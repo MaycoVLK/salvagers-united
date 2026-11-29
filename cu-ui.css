@@ -848,3 +848,14 @@ body.cu-shell.cu-on-landing #view-client-dash{ display:none !important; }
 .mk-col.tight{ gap:20px !important; padding-top:0 !important; }
 .card{ margin-bottom:0; }
 .mk-col > .card, .mk-col > .sotd{ margin:0 !important; }
+
+/* ---- alignements, passe 2 ---- */
+.cu-sec-h{ align-items:flex-start !important; }
+.cu-sec-k{ align-self:flex-start !important; margin-top:3px; }
+.cu-sec-h .mk-link{ align-self:flex-end; padding-bottom:2px !important; }
+/* prix : montant + unité sur la 1re ligne, stock / quantité toujours sur la 2e → toutes les cartes alignées */
+.tt-price{ flex-wrap:wrap !important; row-gap:2px !important; }
+.tt-price em{ flex:1 1 100% !important; margin-left:0 !important; }
+/* visiteur sur PC : le bouton de connexion vit dans le rail */
+@media (min-width:900px){ body.cu-shell.is-guest .app-topbar .guest-login-btn{ display:none !important; } }
+body.cu-shell.is-guest .app-topbar{ min-height:var(--top-h); }

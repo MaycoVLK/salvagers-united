@@ -209,7 +209,7 @@
     return '<header class="cu-hero cu-jobs-hero"><div class="cu-hero-copy"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div>' +
       '<h1 class="cu-hero-t">' + esc(t.a) + ' <span>' + esc(t.b) + '</span></h1><p class="cu-hero-l">' + esc(t.l) + '</p>' +
       '<div class="cu-hero-a"><button type="button" class="btn-primary" data-j="new">' + esc(t.post) + '</button>' +
-      '<button type="button" class="btn-secondary" data-j="tab" data-v="missions">' + esc(t.mine) + '</button></div></div>' +
+      '</div></div>' +
       window.CU.sceneHtml('jobsLock', t.cap) + '</header>';
   }
   function statStrip(items){

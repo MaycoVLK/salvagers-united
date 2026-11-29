@@ -1773,3 +1773,4 @@ body.cu-sec-company #profileBackBtn{ display:none !important; }
   font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.7rem !important; letter-spacing:.14em !important; text-transform:uppercase; }
 .cu-jphoto-pick:hover{ background:color-mix(in srgb, var(--accent) 14%, transparent) !important; }
 .cu-jphoto .cu-jact{ align-items:center; gap:14px; }
+@media (max-width:899.98px){ body.cu-sec-company .cu-sec-title{ visibility:hidden; } }

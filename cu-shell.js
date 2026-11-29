@@ -18,6 +18,7 @@
   var TXT = {
     fr:{
       nav:{ landing:'Accueil', market:'Marché', orders:'Commandes', courier:'Coursier', seller:'Mon shop', admin:'Gestion' },
+      extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
       navSec:'Navigation', online:'en ligne', local:'heure locale', login:'Se connecter',
       hello:['Bonne nuit','Bonjour','Bon après-midi','Bonsoir'], term:'Terminal client · en ligne',
       newOrder:'Nouvelle commande', wanted:'Chercher un objet',
@@ -53,6 +54,7 @@
     },
     en:{
       nav:{ landing:'Home', market:'Market', orders:'Orders', courier:'Courier', seller:'My shop', admin:'Manage' },
+      extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
       navSec:'Navigation', online:'online', local:'local time', login:'Sign in',
       hello:['Good night','Good morning','Good afternoon','Good evening'], term:'Client terminal · online',
       newOrder:'New order', wanted:'Find an item',
@@ -243,6 +245,10 @@
     var st = $('cuSecTitle'); if(!st) return;
     var title = $('pageTitle'), on = activeKey(), t = T();
     var txt = (title && !title.hidden && title.textContent && title.textContent.trim() !== '—') ? title.textContent.trim() : (t.nav[on] || '');
+    var vis = function(id){ var el = $(id); return el && !el.hidden; };
+    if(vis('view-profile')) txt = t.extra.profile;
+    else if(vis('view-public-profile')) txt = t.extra.pilot;
+    else if(vis('view-shops-directory')) txt = t.extra.shops;
     if(isGuest() && on === 'landing') txt = '';
     st.textContent = txt;
     st.hidden = !txt;
@@ -572,7 +578,7 @@
     build();
     // ouvrir une fiche, un shop ou un autre écran quitte la page d'accueil
     ['openListingDetail','openSellerShop','openShopsDirectory','openPublicProfile','openCreateOrder'].forEach(function(n){ before(n, function(){ landingOn = false; }); });
-    ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard'].forEach(function(n){ after(n, sync); });
+    ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard','openProfile','openPublicProfile','openShopsDirectory'].forEach(function(n){ after(n, sync); });
     after('toggleDot', dots);
     after('setLang', function(){ labels(); landingLang = null; var hh = $('cuHomeHead'); if(hh) hh.__html = null; sync(); });
     sync();

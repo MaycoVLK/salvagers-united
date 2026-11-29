@@ -1132,3 +1132,12 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
 .sx-v.accent{ color:var(--accent) !important; text-shadow:var(--glow); } .sx-v.green{ color:var(--ok) !important; }
 /* légende sous les scènes : déjà écrite dans la scène */
 .cu-hero .cu-scene figcaption{ display:none; }
+
+/* ---- profil : l'aperçu reste « sans boîtes » (comme l'accueil), avec des en-têtes de section ---- */
+:is(#ppane-overview,#pubPaneOv) > .card{ background:none !important; border:0 !important; padding:0 !important; }
+:is(#ppane-overview,#pubPaneOv) h3{ font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.92rem !important; letter-spacing:.12em !important;
+  color:var(--text) !important; padding-bottom:12px !important; margin:0 0 18px !important; border-bottom:1px solid var(--line) !important; position:relative; }
+:is(#ppane-overview,#pubPaneOv) h3::after{ content:"" !important; position:absolute; left:0; bottom:-1px; width:40px; height:2px; background:var(--accent); }
+:is(#ppane-overview,#pubPaneOv) .career-stat{ background:none !important; border:0 !important; border-left:1px solid var(--line) !important; padding:2px 20px !important; }
+:is(#ppane-overview,#pubPaneOv) .career-stat .val{ font-size:1.5rem !important; }
+:is(#ppane-overview,#pubPaneOv) .career-stat .val.val-sm{ font-size:1.05rem !important; }

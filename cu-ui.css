@@ -1141,3 +1141,13 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
 :is(#ppane-overview,#pubPaneOv) .career-stat{ background:none !important; border:0 !important; border-left:1px solid var(--line) !important; padding:2px 20px !important; }
 :is(#ppane-overview,#pubPaneOv) .career-stat .val{ font-size:1.5rem !important; }
 :is(#ppane-overview,#pubPaneOv) .career-stat .val.val-sm{ font-size:1.05rem !important; }
+
+/* zones aux couleurs d'un shop / d'une entreprise : filets, lueurs et surbrillances suivent la couleur locale */
+[style*="--accent"]{
+  --line:color-mix(in srgb, var(--accent) 20%, transparent);
+  --line-2:color-mix(in srgb, var(--accent) 40%, transparent);
+  --accent-dim:color-mix(in srgb, var(--accent) 30%, transparent);
+  --accent-soft:color-mix(in srgb, var(--accent) 12%, transparent);
+  --glow:0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+  --on-accent:color-mix(in srgb, var(--accent) 20%, #07080a);
+}

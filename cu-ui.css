@@ -1517,17 +1517,23 @@ body.cu-modal-open{ overflow:hidden; }
 .cu-job:hover .cu-job-cover img{ transform:scale(1.04); }
 .cu-job-cover.has-photo::after{ content:""; position:absolute; inset:0; pointer-events:none;
   background:linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--panel) 85%, transparent)), repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.12) 2px 3px); }
-.cu-job.is-pirate .cu-job-cover:not(.has-photo){ color:var(--danger); background:radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--danger) 16%, transparent), transparent 70%), var(--bg); }
+.cu-job.is-pirate .cu-job-cover:not(.has-photo), .cu-jd.is-pirate .cu-job-cover:not(.has-photo){ color:var(--danger); }
 .cu-jart{ display:block; width:100%; height:100%; }
-.cu-jart .ja-g{ fill:none; stroke:currentColor; stroke-opacity:.09; stroke-width:1; }
-.cu-jart .ja-br path{ fill:none; stroke:currentColor; stroke-width:1.5; stroke-opacity:.7; }
+.cu-job-cover:not(.has-photo), .cu-jphoto-prev:not(.has-photo){
+  background:
+    linear-gradient(currentColor, currentColor) 10px 10px / 16px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 10px 10px / 1.5px 16px no-repeat,
+    linear-gradient(currentColor, currentColor) calc(100% - 10px) calc(100% - 10px) / 16px 1.5px no-repeat, linear-gradient(currentColor, currentColor) calc(100% - 10px) calc(100% - 10px) / 1.5px 16px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 9%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, color-mix(in srgb, currentColor 9%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    radial-gradient(120% 90% at 50% 45%, color-mix(in srgb, currentColor 16%, transparent), transparent 70%), var(--bg) !important; }
+.cu-job-cover, .cu-jphoto-prev{ position:relative; }
+.ja-scan{ position:absolute; left:0; right:0; top:0; height:2px; background:currentColor; opacity:.3; pointer-events:none; animation:cuJaScan 3.6s linear infinite; }
 .cu-jart .ja-ic{ fill:none; stroke:currentColor; stroke-width:1.1; stroke-linecap:square; filter:drop-shadow(0 0 6px currentColor); }
 .cu-jart .ja-d *{ fill:none; stroke:currentColor; stroke-opacity:.35; stroke-width:1.2; }
 .cu-jart .ja-d .dd{ stroke-dasharray:4 6; stroke-opacity:.25; }
 .cu-jart .ja-d rect{ fill:currentColor; fill-opacity:.08; }
 .cu-jart .ja-t text{ font-family:var(--f-mono); font-size:11px; letter-spacing:.14em; fill:currentColor; fill-opacity:.65; }
-.cu-jart .ja-scan{ fill:currentColor; opacity:.35; animation:cuJaScan 3.6s linear infinite; }
-@keyframes cuJaScan{ from{ transform:translateY(0); } to{ transform:translateY(160px); } }
+@keyframes cuJaScan{ from{ top:0; } to{ top:calc(100% - 2px); } }
 .cu-job:hover .cu-jart .ja-d *{ stroke-opacity:.6; }
 .cu-jd-cover{ margin:-30px -30px 18px; height:200px; border-bottom:1px solid var(--line-2); }
 .cu-jd-cover.has-photo{ height:260px; }
@@ -1543,7 +1549,7 @@ body.cu-modal-open{ overflow:hidden; }
   .cu-jphoto{ flex-direction:column; align-items:stretch; }
   .cu-jphoto-prev{ width:100%; height:96px; }
 }
-@media (prefers-reduced-motion:reduce){ .cu-jart .ja-scan{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .ja-scan{ animation:none; display:none; } }
 
 /* =====================================================================
    BARRE DU HAUT · plus haute, infos plus lisibles
@@ -1759,3 +1765,7 @@ html[lang="fr"] .resource-request-card::before{ content:"RECHERCHÉ"; }
 .resource-request-card .mkt-info > .mkt-price-row{ order:3; }
 .resource-request-card .mkt-info > :not(.mkt-item-name):not(.mkt-price-row){ font-size:.82rem; color:var(--text-2); margin-top:4px; }
 body.cu-sec-company #profileBackBtn{ display:none !important; }
+@media (min-width:721px){
+  body.cu-shell #messagesPanel .msg-thread-back{ border:0 !important; background:none !important; box-shadow:none !important; justify-content:flex-start !important; width:auto !important; height:auto !important; min-height:0 !important; padding:0 !important; gap:12px !important; clip-path:none !important; }
+}
+.cu-jmodal-card .modal-close{ z-index:3; }

@@ -122,14 +122,12 @@
   };
   function artHtml(cat){
     var c = CAT_IC[cat] ? cat : 'other';
-    return '<svg class="cu-jart" viewBox="0 0 480 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<defs><pattern id="ja-g-' + c + '" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" class="ja-g"/></pattern></defs>' +
-      '<rect width="480" height="160" fill="url(#ja-g-' + c + ')"/>' + (ART_DECO[c] || '') +
-      '<g class="ja-br"><path d="M12 30V12h18M450 12h18v18M468 130v18h-18M30 148H12v-18"/></g>' +
-      '<g class="ja-ic" transform="translate(204 44) scale(3)">' + CAT_IC[c] + '</g>' +
-      '<g class="ja-t"><text x="26" y="34">JOB // ' + ART_CODE[c] + '</text><text x="454" y="140" text-anchor="end">' + ART_CODE[c] + '-' + (CATS.indexOf(c) + 1) + '0</text></g>' +
-      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '<rect class="ja-scan" x="0" y="0" width="480" height="2"/>') +
-      '</svg>';
+    return '<svg class="cu-jart" viewBox="0 0 360 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      '<g transform="translate(-60 0)">' + (ART_DECO[c] || '') + '</g>' +
+      '<g class="ja-ic" transform="translate(144 44) scale(3)">' + CAT_IC[c] + '</g>' +
+      '<g class="ja-t"><text x="18" y="30">JOB // ' + ART_CODE[c] + '</text><text x="342" y="142" text-anchor="end">' + ART_CODE[c] + '-' + (CATS.indexOf(c) + 1) + '0</text></g>' +
+      '</svg>' +
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '<i class="ja-scan" aria-hidden="true"></i>');
   }
   function coverHtml(j, cls){
     return '<div class="cu-job-cover ' + (cls || '') + (j.photo_url ? ' has-photo' : '') + '">' +

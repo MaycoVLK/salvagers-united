@@ -314,7 +314,7 @@ var TX = {
     nav:{ home:'Pont', jobs:'Jobs', del:'Livraisons', market:'Marché', events:'Events', msg:'Messages', site:'Site' },
     sub:'Terminal en jeu', hi:['Bonjour', 'Bonsoir'], helloS:'Voici ce qui se passe pour toi en ce moment.', local:'Heure locale', sync:'Synchro', off:'Hors ligne', back:'pour revenir au jeu',
     stat:{ missions:'Missions en cours', jobs:'Jobs ouverts', del:'Livraisons dispo', orders:'Mes commandes', msgs:'Messages non lus' },
-    now:'En cours maintenant', nextEv:'Ton prochain event', noNow:['Rien en cours', 'Prends un job ou une livraison pour la suivre ici.'], noEv:['Aucun event prévu', 'Rejoins une opération dans l\'onglet Events.'],
+    now:'En cours maintenant', nextEv:'Ton prochain event', noNow:['Rien en cours', 'Prends un job ou une livraison pour la suivre ici.'], noEv:['Aucun event prévu', 'Rejoins une opération dans l\'onglet Jobs (filtre Opérations).'],
     freshJobs:['Nouveaux jobs', 'Les dernières missions postées'], freshDel:['Livraisons à prendre', 'Des clients attendent un coursier'],
     jobsT:['Jobs', 'Missions ouvertes aux joueurs'], myT:['Mes missions', 'Ce que tu as pris et ce que tu organises'],
     delT:['Livraisons', 'Coursier : prends une commande et suis-la jusqu\'à la remise'], delTabs:{ open:'Disponibles', mine:'Mes livraisons', orders:'Mes commandes' },
@@ -354,7 +354,7 @@ var TX = {
     nav:{ home:'Bridge', jobs:'Jobs', del:'Deliveries', market:'Market', events:'Events', msg:'Messages', site:'Website' },
     sub:'In-game terminal', hi:['Hello', 'Good evening'], helloS:'Here is what is going on for you right now.', local:'Local time', sync:'Synced', off:'Offline', back:'to go back to the game',
     stat:{ missions:'Missions in progress', jobs:'Open jobs', del:'Deliveries available', orders:'My orders', msgs:'Unread messages' },
-    now:'In progress now', nextEv:'Your next event', noNow:['Nothing in progress', 'Take a job or a delivery to follow it here.'], noEv:['No event planned', 'Join an operation in the Events tab.'],
+    now:'In progress now', nextEv:'Your next event', noNow:['Nothing in progress', 'Take a job or a delivery to follow it here.'], noEv:['No event planned', 'Join an operation in the Jobs tab (Fleet ops filter).'],
     freshJobs:['New jobs', 'The latest posted missions'], freshDel:['Deliveries to take', 'Customers are waiting for a courier'],
     jobsT:['Jobs', 'Missions open to players'], myT:['My missions', 'What you took and what you host'],
     delT:['Deliveries', 'Courier: take an order and follow it to the hand-over'], delTabs:{ open:'Available', mine:'My deliveries', orders:'My orders' },
@@ -433,7 +433,7 @@ if(API && API.rects){
   var lastRects = '';
   setInterval(function(){
     var out = [];
-    [].forEach.call(d.querySelectorAll(live ? '#ovL, #comms' : '#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.round(r.left) - 2, Math.round(r.top) - 2, Math.round(r.width) + 4, Math.round(r.height) + 4]); });
+    [].forEach.call(d.querySelectorAll(live ? '#ovL, #comms' : '#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
     var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
   }, 150);
 }
@@ -492,7 +492,7 @@ function show(o){
 function toast(text, bad){ show({ kind:bad ? 'alert' : 'ok', small:true, text:text, ms:3500, silent:!bad, inLive:true }); }
 
 /* ------------------------------------------------------------------ état */
-var S = { me:null, prof:null, view:lsGet('cuo-view', 'home'), cat:'all', delTab:'open', jobs:[], extra:[], takes:{}, mine:[], proofs:{},
+var S = { me:null, prof:null, view:(function(v){ return ['home','jobs','del','market','msg'].indexOf(v) !== -1 ? v : 'home'; })(lsGet('cuo-view', 'home')), cat:'all', delTab:'open', jobs:[], extra:[], takes:{}, mine:[], proofs:{},
   pending:[], myRuns:[], myOrders:[], listings:[], myListings:[], people:{}, convs:{}, thread:null, q:'', seen:null, lastJob:null, ask:null, detail:null, online:false };
 function me(){ return S.me && S.me.id; }
 function isCourier(){ return !!(S.prof && (S.prof.is_courier || S.prof.role === 'admin')); }
@@ -883,7 +883,7 @@ function renderThreadItems(scroll){ var box = $('items'); if(!box) return; var g
 
 /* ------------------------------------------------------------------ rendu : cadre */
 function renderRail(){
-  var x = t(), u = unreadTotal(), items = ['home','jobs','del','market','events'];
+  var x = t(), u = unreadTotal(), items = ['home','jobs','del','market'];   // les events sont dans Jobs
   var narrow = !commsVisible();
   if(narrow) items.push('msg');
   $('rail').innerHTML = items.map(function(k){

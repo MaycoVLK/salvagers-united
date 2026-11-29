@@ -238,7 +238,7 @@
   function filtered(){
     var q = S.q.trim().toLowerCase();
     return S.jobs.filter(function(j){
-      if(j.status === 'cancelled') return false;
+      if(j.status === 'cancelled' || j.status === 'completed') return false;   // terminé : il quitte le board (il reste dans « Mes jobs »)
       if(S.cat && j.category !== S.cat) return false;
       if(S.mode === 'legal' && j.is_pirate) return false;
       if(S.mode === 'pirate' && !j.is_pirate) return false;

@@ -136,7 +136,7 @@
     try{
       if(sessionStorage.getItem('cu_pending_shop')) return false;
       var q = location.search;
-      if(/[?&](tab|item|shop|listing|bp)=/.test(q)) return false;
+      if(/[?&](tab|item|shop|listing|bp|job)=/.test(q)) return false;
       return location.pathname === '/' || location.pathname === '';
     }catch(e){ return true; }
   })();
@@ -267,7 +267,9 @@
     try{
       if(typeof viewingProfileId !== 'undefined') viewingProfileId = null;
       if(sub === 'profile') openProfile();
-      else setAdminView(sub === 'courier' ? 'courier' : 'seller');
+      else if(sub === 'courier') setAdminView('courier');
+      else if(views().indexOf('seller') !== -1) setAdminView('seller');
+      else openOwnSellerShop();
     }catch(e){ console.error(e); }
     top();
   }
@@ -318,7 +320,7 @@
     if(on !== 'company'){ d.body.classList.remove('cu-co-courier', 'cu-co-profile'); }
     dots();
     heroes();
-    coBar();
+    var ob = $('cuCoBar'); if(ob) ob.hidden = true;   // remplacé par l'en-tête de profil (cu-company.js)
     homeHead();
     dashSections();
     applyLanding();

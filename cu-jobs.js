@@ -580,6 +580,53 @@
     if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); var s = $('cuD-jobs'); if(s) s.__h = null; dashBox(); return r; };
     setTimeout(loadAll, 600);
     setInterval(function(){ if(!el.hidden || ($('clientTabDeliveries') && !$('clientTabDeliveries').hidden)) loadAll(); else dot(); }, 60000);
-    window.CUJobs = { open:openJob, reload:loadAll };
+    window.CUJobs = { open:openJob, reload:loadAll, link:openLink };
+    msgHooks();
+    // lien direct vers un job (?job=<id>), par exemple depuis l'alerte Discord
+    try{
+      var jid = new URLSearchParams(location.search).get('job');
+      if(jid && /^[0-9a-f-]{36}$/i.test(jid)) setTimeout(function(){ openLink(jid); }, 700);
+    }catch(e){}
   });
+
+  /* ------------------------------------------------------------------ ouvrir un job depuis un lien ou un message */
+  async function openLink(id){
+    window.CU.go('jobs');
+    for(var i = 0; i < 40 && (!S.ready || S.loading); i++) await new Promise(function(r){ setTimeout(r, 150); });
+    if(!S.jobs.some(function(j){ return j.id === id; })){
+      try{ var r = await sb.from('jobs').select('*').eq('id', id).maybeSingle(); if(r && r.data){ S.jobs.push(r.data); await loadPeople([r.data.poster_id]); } }catch(e){}
+    }
+    openJob(id);
+  }
+
+  /* ------------------------------------------------------------------ messagerie : carte « job accepté » */
+  var JOB_MARK = '::job::';
+  function parseJobMsg(c){ if(!c || c.indexOf(JOB_MARK) !== 0) return null; try{ return JSON.parse(c.slice(JOB_MARK.length)); }catch(e){ return null; } }
+  var MT = {
+    fr:{ recv:'Job accepté', recvS:'a accepté ton job', sent:'Tu as accepté ce job', see:'Voir le job', prev:'Job accepté' },
+    en:{ recv:'Job accepted', recvS:'accepted your job', sent:'You accepted this job', see:'View job', prev:'Job accepted' }
+  };
+  function jobBubble(j, isMine){
+    var m = MT[window.CU.lang()], t = T();
+    return '<div class="cu-jmsg' + (j.p ? ' is-pirate' : '') + '"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + icon(j.c) + '</span>' +
+      '<div><b>' + esc(isMine ? m.sent : m.recv) + '</b><small>' + esc(t.cat[j.c] || '') + (isMine ? '' : ' · ' + esc(m.recvS)) + '</small></div></div>' +
+      '<div class="cu-jmsg-t">' + esc(j.t || '') + '</div>' +
+      '<div class="cu-jmsg-f"><span>' + fmtN(j.r || 0) + ' <small>aUEC</small></span><button type="button" class="mk-link" onclick="CUJobs.link(\'' + esc(j.id) + '\')">' + esc(m.see) + ' ›</button></div></div>';
+  }
+  function msgHooks(){
+    var ob = window.chatBubbleHtml;
+    if(typeof ob === 'function') window.chatBubbleHtml = function(item, isMine){
+      var j = item && parseJobMsg(item.content);
+      if(!j) return ob.apply(this, arguments);
+      var time = ''; try{ time = new Date(item.created_at).toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'fr-FR', { hour:'2-digit', minute:'2-digit' }); }catch(e){}
+      return '<div class="chat-bubble-row ' + (isMine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + jobBubble(j, isMine) + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
+    };
+    var op = window.msgConvPreviewHtml;
+    if(typeof op === 'function') window.msgConvPreviewHtml = function(latest){
+      if(latest && (latest.__kind === 'chat_sent' || latest.__kind === 'chat_received') && parseJobMsg(latest.content)){
+        return '<span class="cu-jmsg-prev">◎ ' + esc(MT[window.CU.lang()].prev) + ' · ' + esc(parseJobMsg(latest.content).t || '') + '</span>';
+      }
+      return op.apply(this, arguments);
+    };
+  }
 })();

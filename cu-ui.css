@@ -2004,3 +2004,4 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-pv + #shopLivePreview, #cuPv ~ #shopLivePreview{ display:none !important; }
 .shop-live-preview-frame:has(#cuPv) > :not(#cuPv){ display:none !important; }
 .shop-frame-swatch{ position:relative; overflow:hidden; background:radial-gradient(120% 120% at 70% 20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--bg) !important; }
+.cu-jcourier #tab-ach, .cu-jcourier #courierAchPane{ display:none !important; }

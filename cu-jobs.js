@@ -621,6 +621,7 @@
     var slot = $('cuJCourier'), cd = $('courierDash'); if(!slot || !cd) return;
     if(cd.parentNode !== slot) slot.appendChild(cd);
     var blk = $('courierBlocked'); if(blk && blk.parentNode !== slot) slot.insertBefore(blk, cd);
+    try{ var ap = $('courierAchPane'); if(ap && !ap.hidden) switchCourierTab('pending'); }catch(e){}
     if(Date.now() - courierAt > 15000){ courierAt = Date.now(); try{ loadCourierData(); }catch(e){} }
   }
   function unmountCourier(){

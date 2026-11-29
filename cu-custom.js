@@ -364,6 +364,7 @@
     var col = '#ffa43a', tex = 'dots', frame = 'none';
     try{ col = selectedShopColor; }catch(e){} try{ tex = selectedShopTexture; }catch(e){} try{ frame = selectedShopFrame; }catch(e){}
     pv.style.setProperty('--accent', col); pv.style.setProperty('--accent-dim', col + '55');
+    var fp = $('shopFramePicker'); if(fp){ fp.style.setProperty('--accent', col); fp.style.setProperty('--accent-dim', col + '55'); }
     try{ setShopTextureLayerClass(pv.querySelector('.shop-texture-layer'), tex); }catch(e){}
     applyFrame(pv.querySelector('.cu-ph-cover'), frame);
     pv.querySelector('.cu-ph-name').textContent = ($('shopLivePreviewName') || {}).textContent || '';

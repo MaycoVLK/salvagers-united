@@ -793,7 +793,7 @@
     build();
     // ouvrir une fiche, un shop ou un autre écran quitte la page d'accueil
     ['openListingDetail','openSellerShop','openShopsDirectory','openPublicProfile','openCreateOrder','openProfile','openSellerCreateOption','openSellerShopEdit'].forEach(function(n){ before(n, function(){ landingOn = false; custom = null; closeMore(); }); });
-    ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard','openProfile','openPublicProfile','openShopsDirectory'].forEach(function(n){ after(n, sync); });
+    ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard','openProfile','openPublicProfile','openShopsDirectory','openSellerShopEdit','openSellerCreateOption','openCreateOrder','openShopAllListings','openShopAllBlueprints','openShopAllResources'].forEach(function(n){ after(n, sync); });
     after('toggleDot', dots);
     // messagerie : bouton fermer, texte d'attente, conversation ouverte en surbrillance
     after('openMessagesPanel', msgDecor);

@@ -1,7 +1,7 @@
 {
   "name": "couriers-united-overlay",
   "productName": "Couriers United Overlay",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Couriers United in-game overlay for Star Citizen",
   "main": "main.js",
   "author": "Couriers United",
@@ -25,7 +25,8 @@
       "signAndEditExecutable": false
     },
     "portable": {
-      "artifactName": "CouriersUnitedOverlay-${version}.exe"
+      "artifactName": "CouriersUnitedOverlay-${version}.exe",
+      "requestExecutionLevel": "admin"
     },
     "directories": {
       "output": "dist"

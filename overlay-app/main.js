@@ -47,6 +47,7 @@ function winApi(){
       GetWindowThreadProcessId: u.func('GetWindowThreadProcessId', 'uint32_t', ['intptr_t', 'void *']),
       AttachThreadInput: u.func('AttachThreadInput', 'int', ['uint32_t', 'uint32_t', 'int']),
       keybd_event: u.func('keybd_event', 'void', ['uint8_t', 'uint8_t', 'uint32_t', 'uintptr_t']),
+      GetAsyncKeyState: u.func('GetAsyncKeyState', 'int16_t', ['int']),
       GetCurrentThreadId: k.func('GetCurrentThreadId', 'uint32_t', [])
     };
   }catch(e){ console.warn('koffi', e); W = false; }
@@ -197,12 +198,35 @@ function setShown(v){
 }
 
 /* ------------------------------------------------------------------ raccourcis (marchent même quand le jeu a le focus) */
+const ACTIONS = {
+  panel: () => setLive(!live),
+  msg: () => { setLive(true); send('cu:msg'); },
+  take: () => send('cu:take')
+};
+let lastFire = {};
+function fire(name){ const now = Date.now(); if(now - (lastFire[name] || 0) < 400) return; lastFire[name] = now; ACTIONS[name](); }
 function shortcuts(){
   globalShortcut.unregisterAll();
-  const reg = (acc, fn) => { try{ if(!globalShortcut.register(acc, fn)) console.warn('raccourci pris :', acc); }catch(e){} };
-  reg('Alt+F6', () => setLive(!live));
-  reg('Alt+M', () => { setLive(true); send('cu:msg'); });
-  reg('Alt+J', () => send('cu:take'));
+  const reg = (acc, name) => { try{ if(!globalShortcut.register(acc, () => fire(name))) console.warn('raccourci pris :', acc); }catch(e){} };
+  reg('Alt+F6', 'panel');
+  reg('Alt+M', 'msg');
+  reg('Alt+J', 'take');
+  // Certains jeux (dont Star Citizen) captent le clavier et Windows ne transmet plus les raccourcis :
+  // on lit aussi directement l'état des touches, plusieurs fois par seconde.
+  const w = winApi();
+  if(!w) return;
+  const KEYS = { panel: 0x75, msg: 0x4D, take: 0x4A };   // F6, M, J (+ Alt)
+  const was = {};
+  setInterval(() => {
+    let alt = false;
+    try{ alt = (w.GetAsyncKeyState(0x12) & 0x8000) !== 0; }catch(e){ return; }
+    Object.keys(KEYS).forEach((name) => {
+      let down = false;
+      try{ down = alt && (w.GetAsyncKeyState(KEYS[name]) & 0x8000) !== 0; }catch(e){}
+      if(down && !was[name]) fire(name);
+      was[name] = down;
+    });
+  }, 25);
 }
 
 /* ------------------------------------------------------------------ icône près de l'horloge */
@@ -214,7 +238,7 @@ function buildTray(){
     { label: 'Couriers United Overlay ' + app.getVersion(), enabled: false },
     { type: 'separator' },
     { label: shown ? 'Masquer l\'overlay' : 'Afficher l\'overlay', click: () => setShown(!shown) },
-    { label: 'Ouvrir le panneau (Alt+F6)', click: () => setLive(true) },
+    { label: 'Ouvrir Couriers United (Alt+F6)', click: () => setLive(true) },
     { label: 'Recharger', click: () => load() },
     { type: 'separator' },
     { label: 'Lancer avec Windows', type: 'checkbox', checked: !!cfg.autostart, click: (it) => {

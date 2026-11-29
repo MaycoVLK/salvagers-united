@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version = "0.5.0"
+	version = "0.5.2"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -37,6 +37,9 @@ var (
 	gdi32    = windows.NewLazySystemDLL("gdi32.dll")
 	shell32  = windows.NewLazySystemDLL("shell32.dll")
 	kernel32 = windows.NewLazySystemDLL("kernel32.dll")
+	dwmapi   = windows.NewLazySystemDLL("dwmapi.dll")
+
+	pDwmEnableBlurBehindWindow = dwmapi.NewProc("DwmEnableBlurBehindWindow")
 
 	pRegisterClassExW         = user32.NewProc("RegisterClassExW")
 	pCreateWindowExW          = user32.NewProc("CreateWindowExW")
@@ -100,6 +103,7 @@ const (
 	msgBlur    = wmApp + 4
 	msgOffline = wmApp + 5
 	msgTopmost = wmApp + 6
+	msgLogin   = wmApp + 7
 )
 
 type wndClassExW struct {
@@ -117,6 +121,12 @@ type wndClassExW struct {
 	HIconSm       windows.Handle
 }
 type point struct{ X, Y int32 }
+type dwmBlurBehind struct {
+	Flags      uint32
+	Enable     int32
+	Rgn        uintptr
+	Transition int32
+}
 type msgT struct {
 	Hwnd    uintptr
 	Message uint32
@@ -128,9 +138,7 @@ type msgT struct {
 
 var (
 	hwnd      uintptr
-	loginHwnd uintptr
 	view      *edge.Chromium
-	loginView *edge.Chromium
 	live      bool
 	prevFg    uintptr
 	ready     int32
@@ -138,6 +146,8 @@ var (
 	dataPath  string
 	hinst     windows.Handle
 	appIcon   uintptr
+	loginMode bool
+	loginURL  string
 )
 
 func u16(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
@@ -145,6 +155,10 @@ func u16(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
 /* ------------------------------------------------------------------ pont avec la page */
 const bridge = `(function(){
   if(window.cuOverlay) return;
+  // retour de Discord sur une autre page du site : la session est enregistrée par cette page, puis on revient à l'overlay
+  if(/(^|\.)couriers-united\.space$/.test(location.hostname) && location.pathname !== '/overlay.html'){
+    setTimeout(function(){ location.replace('/overlay.html'); }, 2500);
+  }
   var L = {};
   function send(o){ try{ window.chrome.webview.postMessage(JSON.stringify(o)); }catch(e){} }
   window.__cuoEmit = function(ch){ (L[ch] || []).forEach(function(f){ try{ f(); }catch(e){} }); };
@@ -184,7 +198,9 @@ func onMessage(raw string) {
 	}
 	switch m.T {
 	case "rects":
-		setShape(m.R, m.D)
+		if !loginMode {
+			setShape(m.R, m.D)
+		}
 	case "mode":
 		setLive(m.V)
 	case "open":
@@ -192,11 +208,16 @@ func onMessage(raw string) {
 			shellOpen(m.U)
 		}
 	case "login":
+		// jamais directement dans un événement WebView2 : on passe par la file de messages de la fenêtre
 		if strings.HasPrefix(m.U, "https://") {
-			openLogin(m.U)
+			loginURL = m.U
+			pPostMessageW.Call(hwnd, msgLogin, 0, 0)
 		}
 	case "ready":
 		atomic.StoreInt32(&ready, 1)
+		if loginMode {
+			endLogin()
+		}
 	case "retry":
 		load()
 	case "quit":
@@ -333,24 +354,30 @@ func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 	case wmSize:
 		if h == hwnd && view != nil {
 			view.Resize()
-		} else if h == loginHwnd && loginView != nil {
-			loginView.Resize()
 		}
 		return 0
 	case wmEraseBkgnd:
 		return 1
 	case wmActivate:
-		if h == hwnd && wp&0xFFFF == 0 && live { // fenêtre désactivée (retour au jeu par Alt+Tab ou clic)
+		if h == hwnd && wp&0xFFFF == 0 && live && !loginMode { // fenêtre désactivée (retour au jeu par Alt+Tab ou clic)
 			go func() { time.Sleep(150 * time.Millisecond); pPostMessageW.Call(hwnd, msgBlur, 0, 0) }()
 		}
 	case msgBlur:
-		if live && foreground() != hwnd && foreground() != loginHwnd {
+		if live && !loginMode && foreground() != hwnd {
 			prevFg = 0
 			setLive(false)
 		}
 		return 0
 	case msgPanel:
+		if loginMode { // Alt+F6 pendant la connexion : on annule
+			load()
+			endLogin()
+			return 0
+		}
 		setLive(!live)
+		return 0
+	case msgLogin:
+		startLogin()
 		return 0
 	case msgMsg:
 		setLive(true)
@@ -368,17 +395,12 @@ func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 		pSetWindowPos.Call(hwnd, hwndTopmost, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate)
 		return 0
 	case wmDisplayChange:
-		if h == hwnd {
+		if h == hwnd && !loginMode {
 			w, _, _ := pGetSystemMetrics.Call(smCxScreen)
 			hh, _, _ := pGetSystemMetrics.Call(smCyScreen)
 			pSetWindowPos.Call(hwnd, hwndTopmost, 0, 0, w, hh, swpNoActivate)
 		}
 	case wmClose:
-		if h == loginHwnd {
-			pDestroyWindow.Call(h)
-			loginHwnd, loginView = 0, nil
-			return 0
-		}
 		pPostQuitMessage.Call(0)
 		return 0
 	}
@@ -398,34 +420,47 @@ func registerClass(name string) {
 	pRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
 }
 
-/* connexion Discord : une vraie fenêtre, qui se ferme toute seule une fois connecté */
-func openLogin(url string) {
-	if loginHwnd != 0 {
-		loginView.Navigate(url)
-		forceForeground(loginHwnd)
+/* connexion Discord : la fenêtre de l'overlay se réduit au centre de l'écran le temps de la connexion,
+   puis Discord renvoie sur la page de l'overlay, qui enregistre la session et reprend sa place */
+func startLogin() {
+	if loginURL == "" {
 		return
+	}
+	loginMode = true
+	if live {
+		live = false
 	}
 	sw, _, _ := pGetSystemMetrics.Call(smCxScreen)
 	sh, _, _ := pGetSystemMetrics.Call(smCyScreen)
-	w, h := uintptr(540), uintptr(860)
-	loginHwnd, _, _ = pCreateWindowExW.Call(wsExTopmost, uintptr(unsafe.Pointer(u16("CUOverlayLogin"))), uintptr(unsafe.Pointer(u16("Couriers United · Connexion"))),
-		wsOverlapped|wsVisible, (sw-w)/2, (sh-h)/2, w, h, 0, 0, uintptr(hinst), 0)
-	loginView = edge.NewChromium()
-	loginView.DataPath = dataPath
-	loginView.MessageCallback = func(s string) {
-		if s == "logged" {
-			pPostMessageW.Call(loginHwnd, wmClose, 0, 0)
-			load()
+	w, h := sw*36/100, sh*82/100
+	if w < 520 {
+		w = 520
+	}
+	pSetWindowRgn.Call(hwnd, 0, 1) // toute la fenêtre visible
+	pSetWindowPos.Call(hwnd, hwndTopmost, (sw-w)/2, (sh-h)/2, w, h, 0)
+	view.Resize()
+	forceForeground(hwnd)
+	pSetFocus.Call(hwnd)
+	view.Focus()
+	atomic.StoreInt32(&ready, 0)
+	view.Navigate(loginURL)
+	loginURL = ""
+}
+func endLogin() {
+	loginMode = false
+	lastRects = "-"
+	empty, _, _ := pCreateRectRgn.Call(0, 0, 0, 0)
+	pSetWindowRgn.Call(hwnd, empty, 1)
+	sw, _, _ := pGetSystemMetrics.Call(smCxScreen)
+	sh, _, _ := pGetSystemMetrics.Call(smCyScreen)
+	pSetWindowPos.Call(hwnd, hwndTopmost, 0, 0, sw, sh, swpNoActivate)
+	view.Resize()
+	if prevFg != 0 {
+		if ok, _, _ := pIsWindow.Call(prevFg); ok != 0 {
+			forceForeground(prevFg)
 		}
 	}
-	if !loginView.Embed(loginHwnd) {
-		return
-	}
-	loginView.Resize()
-	// de retour sur le site après Discord : la page enregistre la session (même stockage que l'overlay), puis on ferme
-	loginView.Init(`if(/(^|\.)couriers-united\.space$/.test(location.hostname)) setTimeout(function(){ try{ window.chrome.webview.postMessage('logged'); }catch(e){} }, 2500);`)
-	loginView.Navigate(url)
-	forceForeground(loginHwnd)
+	prevFg = 0
 }
 
 func shellOpen(url string) {
@@ -446,12 +481,21 @@ func main() {
 	dataPath = filepath.Join(os.Getenv("AppData"), "CouriersUnitedOverlay")
 
 	registerClass("CUOverlay")
-	registerClass("CUOverlayLogin")
 
 	w, _, _ := pGetSystemMetrics.Call(smCxScreen)
 	h, _, _ := pGetSystemMetrics.Call(smCyScreen)
 	hwnd, _, _ = pCreateWindowExW.Call(wsExTopmost|wsExAppWindow, uintptr(unsafe.Pointer(u16("CUOverlay"))), uintptr(unsafe.Pointer(u16("Couriers United Overlay"))),
 		wsPopup|wsSysMenu, 0, 0, w, h, 0, 0, uintptr(hinst), 0)
+
+	// transparence : Windows laisse voir le jeu derrière les zones semi-transparentes de la page
+	// (même technique que les fenêtres transparentes de Tauri : flou d'arrière-plan sur une zone vide)
+	if pDwmEnableBlurBehindWindow.Find() == nil {
+		none, _, _ := pCreateRectRgn.Call(0, 0, ^uintptr(0), ^uintptr(0)) // (0,0,-1,-1)
+		bb := dwmBlurBehind{Flags: 1 | 2, Enable: 1, Rgn: none}
+		pDwmEnableBlurBehindWindow.Call(hwnd, uintptr(unsafe.Pointer(&bb)))
+		pDeleteObject.Call(none)
+	}
+	os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "00000000") // fond de WebView2 transparent
 
 	// forme vide au départ : rien n'est affiché tant que la page n'a pas dit quoi montrer
 	empty, _, _ := pCreateRectRgn.Call(0, 0, 0, 0)

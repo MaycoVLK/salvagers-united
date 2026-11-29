@@ -2167,3 +2167,50 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-cohost-cur .mk-link{ padding:0 !important; height:auto !important; min-height:0 !important; }
 .cu-cohost-tag{ display:inline-block; margin-left:4px; padding:1px 6px; border:1px solid var(--line-2); font-family:var(--f-hud); font-weight:600; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); vertical-align:middle; }
 .cu-cohost-you{ margin-top:8px !important; color:var(--accent) !important; }
+
+/* =====================================================================
+   STATUT COURSIER « Disponible pour livrer » (site + overlay)
+   Un interrupteur d'état, toujours au même endroit : barre du haut (tous les écrans)
+   et en tête de Jobs › Courier runs. Animation brève au changement, rien en boucle.
+   ===================================================================== */
+.cu-duty{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; overflow:hidden; display:inline-flex; align-items:center; gap:10px;
+  height:38px; padding:0 10px 0 12px; border:1px solid var(--line); background:var(--panel);
+  font-family:var(--f-mono); color:var(--muted); white-space:nowrap; flex:none; transition:border-color .15s, color .15s, background .15s; }
+.cu-duty:hover{ border-color:var(--line-2); color:var(--text); }
+.cu-duty:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.cu-duty[aria-busy="true"]{ cursor:progress; opacity:.7; }
+.cu-duty-led{ position:relative; width:8px; height:8px; flex:none; border:1px solid var(--faint); background:transparent; }
+.cu-duty-tx{ display:flex; flex-direction:column; line-height:1.05; gap:2px; }
+.cu-duty-tx small{ font-size:.56rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
+.cu-duty-tx b{ font-family:var(--f-hud); font-weight:700; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:inherit; }
+.cu-duty-sw{ position:relative; width:30px; height:16px; flex:none; border:1px solid var(--line-2); background:var(--bg2, #07090c); }
+.cu-duty-sw i{ position:absolute; top:2px; left:2px; width:10px; height:10px; background:var(--faint); transition:transform .18s cubic-bezier(.3,.7,.2,1), background .18s; }
+.cu-duty.on{ border-color:color-mix(in srgb, var(--ok) 55%, transparent); color:var(--text);
+  background:linear-gradient(90deg, color-mix(in srgb, var(--ok) 10%, transparent), transparent 70%), var(--panel); }
+.cu-duty.on .cu-duty-led{ border-color:var(--ok); background:var(--ok); box-shadow:0 0 8px var(--ok); }
+.cu-duty.on .cu-duty-tx b{ color:var(--ok); }
+.cu-duty.on .cu-duty-sw{ border-color:color-mix(in srgb, var(--ok) 70%, transparent); background:color-mix(in srgb, var(--ok) 18%, transparent); }
+.cu-duty.on .cu-duty-sw i{ transform:translateX(14px); background:var(--ok); box-shadow:0 0 6px var(--ok); }
+/* changement d'état : un balayage de scan + l'onde carrée du voyant, une seule fois */
+.cu-duty::after{ content:""; position:absolute; top:0; bottom:0; left:0; width:40%; pointer-events:none; opacity:0;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 30%, transparent), transparent); }
+.cu-duty.on::after{ background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--ok) 32%, transparent), transparent); }
+.cu-duty.fx::after{ animation:cuDutyScan .5s cubic-bezier(.4,.1,.3,1) 1; }
+.cu-duty-led::after{ content:""; position:absolute; inset:-1px; border:1px solid var(--ok); opacity:0; pointer-events:none; }
+.cu-duty.fx.on .cu-duty-led::after{ animation:cuDutyPing .6s ease-out 1; }
+@keyframes cuDutyScan{ 0%{ opacity:1; transform:translateX(-100%); } 100%{ opacity:1; transform:translateX(260%); } }
+@keyframes cuDutyPing{ 0%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(3.2); } }
+@media (prefers-reduced-motion:reduce){ .cu-duty.fx::after, .cu-duty.fx.on .cu-duty-led::after{ animation:none; } .cu-duty-sw i{ transition:none; } }
+/* barre du haut : forme courte */
+.topbar-actions .cu-duty{ height:38px; }
+@media (max-width:760px){ .topbar-actions .cu-duty .cu-duty-tx{ display:none; } .topbar-actions .cu-duty{ padding:0 8px; gap:8px; } }
+
+/* bandeau en tête de Courier runs */
+.cu-dutybar{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:14px 16px; border:1px solid var(--line); background:var(--panel); position:relative; }
+.cu-dutybar.on{ border-color:color-mix(in srgb, var(--ok) 40%, transparent); }
+.cu-dutybar::before{ content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:3px; background:var(--faint); }
+.cu-dutybar.on::before{ background:var(--ok); box-shadow:0 0 8px var(--ok); }
+.cu-dutybar-t{ display:flex; flex-direction:column; gap:4px; min-width:0; flex:1 1 240px; }
+.cu-dutybar-t b{ font-family:var(--f-hud); font-weight:700; font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); }
+.cu-dutybar-t span{ color:var(--muted); font-size:.86rem; }
+.cu-dutybar .cu-duty{ height:42px; }

@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=74">
+<link rel="stylesheet" href="/cu-ui.css?v=75">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -75,6 +75,10 @@ html[data-size="compact"]{ --lw:620px; } html[data-size="large"]{ --lw:min(900px
 .kbd{ font-family:var(--f-mono); font-size:.64rem; color:var(--accent); border:1px solid var(--line-2); padding:3px 7px; background:var(--bg2); white-space:nowrap; }
 .hint{ display:flex; align-items:center; gap:8px; font-size:.78rem; color:var(--muted); white-space:nowrap; }
 .top .gear-btn{ width:36px; height:36px; min-height:36px !important; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; }
+
+#ov .main .tabs{ flex-wrap:wrap; overflow:visible !important; }
+#ovL.has-duty .top .cu-duty{ height:34px; padding:0 8px 0 10px; }
+html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 
 /* rail (même rendu que le rail compact du site) */
 .rail{ grid-row:2; display:flex; flex-direction:column; gap:4px; padding:10px 6px; border-right:1px solid var(--line-2);
@@ -267,6 +271,7 @@ html.app .webnote, html.live .webnote{ display:none; }
       <div class="brand"><img src="/cu-logo.png" alt="Couriers United"></div>
       <div class="top-t"><b>Couriers United</b><span id="tsub"></span></div>
       <span class="grow"></span>
+      <span id="dutyTop" style="display:contents"></span>
       <div class="lb-seg" id="langSeg"></div>
       <div class="tstat" id="tstat"></div>
       <button class="gear-btn" type="button" id="bSet" aria-label="Réglages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
@@ -311,7 +316,12 @@ applyCfg();
 /* ------------------------------------------------------------------ textes FR / EN */
 var TX = {
   fr:{
-    nav:{ home:'Pont', jobs:'Jobs', del:'Livraisons', market:'Marché', events:'Events', msg:'Messages', site:'Site' },
+    nav:{ home:'Dashboard', market:'Marché', jobs:'Jobs', company:'Mon entreprise', msg:'Messages', site:'Site' }, delivery:'Livraison',
+    jobTabs:{ board:'Tableau', posted:'Mes jobs publiés', missions:'Mes missions', courier:'Livraisons coursier' }, runTabs:{ open:'Commandes disponibles', mine:'Mes livraisons' },
+    co:{ k:'Mon entreprise', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
+    duty:{ k:'Livraisons', on:'Disponible', off:'Indisponible', t:'Disponible pour livrer', hOn:'Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.', hOff:'Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.' },
+    myOrdersT:['Mes commandes', 'Tes livraisons en cours, côté client'], postedT:['Mes jobs publiés', 'Les jobs que tu organises'], missionsT:['Mes missions', 'Les jobs que tu as pris'], runsT:['Livraisons coursier', 'Prends une commande et suis-la jusqu\'à la remise'],
+    shopT:['Mes annonces', 'Ce que tu vends en ce moment'], runsDone:'Livrées', runsLive:'En cours', newOrder:'Nouvelle commande',
     sub:'Terminal en jeu', hi:['Bonjour', 'Bonsoir'], helloS:'Voici ce qui se passe pour toi en ce moment.', local:'Heure locale', sync:'Synchro', off:'Hors ligne', back:'pour revenir au jeu',
     stat:{ missions:'Missions en cours', jobs:'Jobs ouverts', del:'Livraisons dispo', orders:'Mes commandes', msgs:'Messages non lus' },
     now:'En cours maintenant', nextEv:'Ton prochain event', noNow:['Rien en cours', 'Prends un job ou une livraison pour la suivre ici.'], noEv:['Aucun event prévu', 'Rejoins une opération dans l\'onglet Jobs (filtre Opérations).'],
@@ -351,7 +361,12 @@ var TX = {
       jobs:['Jobs', 'Du nouveau sur un de tes jobs.'], client_order_removed:['Commande retirée', 'Un administrateur a retiré une de tes commandes.'], other:['Notification', 'Du nouveau sur Couriers United.'] },
     webnote:'Mode navigateur : cette page est faite pour l\'app Couriers United Overlay (Windows), affichée par-dessus Star Citizen.' },
   en:{
-    nav:{ home:'Bridge', jobs:'Jobs', del:'Deliveries', market:'Market', events:'Events', msg:'Messages', site:'Website' },
+    nav:{ home:'Dashboard', market:'Market', jobs:'Jobs', company:'My company', msg:'Messages', site:'Website' }, delivery:'Delivery',
+    jobTabs:{ board:'Board', posted:'My posted jobs', missions:'My missions', courier:'Courier runs' }, runTabs:{ open:'Available orders', mine:'My deliveries' },
+    co:{ k:'My company', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
+    duty:{ k:'Deliveries', on:'Available', off:'Unavailable', t:'Available for delivery', hOn:'Customers see you as available. Switch it off when you stop delivering.', hOff:'Show clients you\'re ready to take on deliveries right now.' },
+    myOrdersT:['My orders', 'Your deliveries in progress, as a customer'], postedT:['My posted jobs', 'The jobs you host'], missionsT:['My missions', 'The jobs you took'], runsT:['Courier runs', 'Take an order and follow it to the hand-over'],
+    shopT:['My listings', 'What you are selling right now'], runsDone:'Delivered', runsLive:'In progress', newOrder:'New order',
     sub:'In-game terminal', hi:['Hello', 'Good evening'], helloS:'Here is what is going on for you right now.', local:'Local time', sync:'Synced', off:'Offline', back:'to go back to the game',
     stat:{ missions:'Missions in progress', jobs:'Open jobs', del:'Deliveries available', orders:'My orders', msgs:'Unread messages' },
     now:'In progress now', nextEv:'Your next event', noNow:['Nothing in progress', 'Take a job or a delivery to follow it here.'], noEv:['No event planned', 'Join an operation in the Jobs tab (Fleet ops filter).'],
@@ -415,9 +430,10 @@ var IC = {
   mining:'<path d="M12 3 20 9 12 21 4 9z"/><path d="M4 9h16M9 9l3 12 3-12"/>',
   salvage:'<path d="M14.5 5.5a4 4 0 0 0-5.4 5l-5.6 5.6 2.4 2.4 5.6-5.6a4 4 0 0 0 5-5.4l-2.4 2.4-2-.4-.4-2z"/>',
   other:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>',
-  home:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-6h4v6"/>', jobs:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  home:'<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5"/><path d="M12 12v9"/>',
+  company:'<path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/>', profile:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>', jobs:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   del:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
-  market:'<path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9M10 20v-6h4v6"/>', events:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  market:'<path d="M4 9.5 5.2 4h13.6L20 9.5"/><path d="M4 9.5h16"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>', events:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   msg:'<path d="M4 5h16v11H9l-5 4z"/>', site:'<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
   comms:'<path d="M4 5h16v11H9l-5 4z"/>', ok:'<path d="M5 12l4 4 10-10"/>', alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
   order:'<path d="M3 7h13l5 5-5 5H3z"/>', trade:'<path d="M4 7h16M4 7l2 12h12l2-12M9 7V4h6v3"/>', courier:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/>',
@@ -492,7 +508,9 @@ function show(o){
 function toast(text, bad){ show({ kind:bad ? 'alert' : 'ok', small:true, text:text, ms:3500, silent:!bad, inLive:true }); }
 
 /* ------------------------------------------------------------------ état */
-var S = { me:null, prof:null, view:(function(v){ return ['home','jobs','del','market','msg'].indexOf(v) !== -1 ? v : 'home'; })(lsGet('cuo-view', 'home')), cat:'all', delTab:'open', jobs:[], extra:[], takes:{}, mine:[], proofs:{},
+var VIEWS = ['home','market','jobs','company','msg'];
+var S = { me:null, prof:null, view:(function(v){ if(v === 'del') return 'jobs'; return VIEWS.indexOf(v) !== -1 ? v : 'home'; })(lsGet('cuo-view', 'home')), cat:'all', delTab:'open',
+  jobTab:(function(v){ return ['board','posted','missions','courier'].indexOf(v) !== -1 ? v : 'board'; })(lsGet('cuo-view', '') === 'del' ? 'courier' : lsGet('cuo-jtab', 'board')), coTab:lsGet('cuo-cotab', 'shop'), runsDone:null, jobs:[], extra:[], takes:{}, mine:[], proofs:{},
   pending:[], myRuns:[], myOrders:[], listings:[], myListings:[], people:{}, convs:{}, thread:null, q:'', seen:null, lastJob:null, ask:null, detail:null, online:false };
 function me(){ return S.me && S.me.id; }
 function isCourier(){ return !!(S.prof && (S.prof.is_courier || S.prof.role === 'admin')); }
@@ -528,6 +546,7 @@ async function loadOrders(){
   var r = await Promise.all(jobs);
   S.myOrders = r[0].data || [];
   S.pending = r[1] ? (r[1].data || []) : [];
+  S.runsAll = r[2] ? (r[2].data || []) : [];
   S.myRuns = r[2] ? ((r[2].data || []).filter(function(o){ return ['accepted','purchased','in_transit'].indexOf(o.status) !== -1; })) : [];
   await people(S.pending.concat(S.myRuns).map(function(o){ return o.client_id; }));
 }
@@ -643,7 +662,7 @@ function siteDialog(msg, onYes){
 function openSite(fn){ siteOpen = true; $('center').classList.add('site'); var w = ew(); if(w) try{ w.cuOverlayMuted = false; }catch(e){} renderRail(); if(fn) withEngine(fn); }
 function closeSite(){ siteOpen = false; $('center').classList.remove('site'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); refreshView(); }
 
-async function acceptDelivery(id){ withEngine(function(w){ w.acceptOrder(id); }); setTimeout(function(){ S.delTab = 'mine'; loadOrders().then(renderAll); }, 1800); }
+async function acceptDelivery(id){ withEngine(function(w){ w.acceptOrder(id); }); setTimeout(function(){ S.delTab = 'mine'; S.jobTab = 'courier'; loadOrders().then(renderAll); }, 1800); }
 async function advanceDelivery(id, next){ withEngine(function(w){ w.advanceOrder(id, next); }); setTimeout(function(){ loadOrders().then(renderAll); }, next === 'delivered' ? 3200 : 1600); }
 async function releaseDelivery(id){
   var r = await safe(sb.rpc('release_order', { order_id:id }));
@@ -682,7 +701,7 @@ async function onNotif(n){
   }
   var tx = x.notif[cat] || x.notif.other, title = tx[0], text = tx[1], go = null;
   if(cat === 'jobs'){ var jr = await safe(sb.from('jobs').select('title').eq('id', n.ref_id).maybeSingle()); if(jr.data) text = jr.data.title; go = function(){ openTerminal('jobs'); openDetail(n.ref_id); }; loadJobs().then(renderAll); }
-  else if(cat === 'courier_pending' || cat === 'client_orders' || cat === 'client_order_removed'){ go = function(){ S.delTab = cat === 'courier_pending' ? 'open' : 'orders'; openTerminal('del'); }; loadOrders().then(renderAll); }
+  else if(cat === 'courier_pending' || cat === 'client_orders' || cat === 'client_order_removed'){ go = function(){ if(cat === 'courier_pending'){ S.delTab = 'open'; S.jobTab = 'courier'; openTerminal('jobs'); } else openTerminal('home'); }; loadOrders().then(renderAll); }
   else if(/marketplace|resource_offer|blueprint_request/.test(cat)) go = function(){ openTerminal('market'); openSite(function(w){ w.openMessagesPanel(); }); };
   if(live){ play(kind); toast(title + ' · ' + text); return; }
   show({ kind:kind, k:title, title:text, action:go });
@@ -715,7 +734,7 @@ function orderCard(o, mode){
   if(mode === 'open') acts = '<button type="button" class="btn-primary btn-sm" data-a="acceptDel" data-id="' + o.id + '">' + esc(x.acceptDel) + '</button>';
   if(mode === 'mine'){ var nx = nextStep(o); if(nx) acts = '<button type="button" class="btn-primary btn-sm" data-a="advance" data-id="' + o.id + '" data-v="' + nx + '">' + esc(x.next[nx]) + '</button>'; }
   var money = mode === 'client' ? '<b>' + num(o.total_price || o.gross_price) + '</b><small>aUEC · ' + esc(x.total) + '</small>' : '<b>' + num(o.commission) + '</b><small>aUEC · ' + esc(x.margin) + '</small>';
-  return '<div class="cu-job"><div class="cu-job-top"><span class="cu-job-cat">' + ic(o.order_type === 'marketplace' ? 'market' : 'del') + esc(o.order_type === 'marketplace' ? t().nav.market : t().nav.del) + '</span><span class="cu-flag mine">' + esc(x.ost[o.status] || o.status) + '</span></div>' +
+  return '<div class="cu-job"><div class="cu-job-top"><span class="cu-job-cat">' + ic(o.order_type === 'marketplace' ? 'market' : 'del') + esc(o.order_type === 'marketplace' ? t().nav.market : t().delivery) + '</span><span class="cu-flag mine">' + esc(x.ost[o.status] || o.status) + '</span></div>' +
     '<h3 class="cu-job-t">' + esc(orderTitle(o)) + '</h3><div class="cu-job-meta">' + esc(meta) + '</div>' + (mode !== 'open' ? trackHtml(o) : '') +
     (S.ask === 'release:' + o.id ? '<div class="ask"><span class="grow">' + esc(x.sure) + '</span><button type="button" class="btn-cancel btn-sm" data-a="releaseYes" data-id="' + o.id + '">' + esc(x.yes) + '</button><button type="button" class="btn-secondary btn-sm" data-a="askNo">' + esc(x.no) + '</button></div>' : '') +
     (mode === 'mine' && S.ask !== 'release:' + o.id ? '<div class="orel"><button type="button" class="mk-link" data-a="release" data-id="' + o.id + '">' + esc(x.release) + '</button></div>' : '') +
@@ -746,7 +765,7 @@ function homeHtml(){
   out += '<dl class="cu-strip">' +
     '<div><button type="button" class="sv" data-a="view" data-v="jobs"><dt>' + (takes.filter(function(o){ return !isMine(o.j); }).length + S.mine.filter(function(j){ return ['open','full'].indexOf(j.status) !== -1; }).length) + '</dt><dd>' + esc(x.stat.missions) + '</dd></button></div>' +
     '<div><button type="button" class="sv" data-a="view" data-v="jobs"><dt>' + openJobs.length + '</dt><dd>' + esc(x.stat.jobs) + '</dd></button></div>' +
-    '<div><button type="button" class="sv" data-a="view" data-v="del"><dt' + (isCourier() && S.pending.length ? ' class="ok"' : '') + '>' + (isCourier() ? S.pending.length : S.myOrders.length) + '</dt><dd>' + esc(isCourier() ? x.stat.del : x.stat.orders) + '</dd></button></div>' +
+    '<div><button type="button" class="sv" data-a="' + (isCourier() ? 'goRuns' : 'view') + '" data-v="home"><dt' + (isCourier() && S.pending.length ? ' class="ok"' : '') + '>' + (isCourier() ? S.pending.length : S.myOrders.length) + '</dt><dd>' + esc(isCourier() ? x.stat.del : x.stat.orders) + '</dd></button></div>' +
     '<div><button type="button" class="sv" data-a="msgs"><dt>' + unreadTotal() + '</dt><dd>' + esc(x.stat.msgs) + '</dd></button></div></dl>';
   // en cours maintenant + prochain event
   var nowCard;
@@ -762,39 +781,92 @@ function homeHtml(){
   out += '<div class="grid2">' + nowCard + evCard + '</div>';
   out += '<section>' + secHead('01', x.freshJobs[0], x.freshJobs[1], '<button type="button" class="mk-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button>') +
     (openJobs.length ? '<div class="grid">' + openJobs.slice(0, 6).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>';
-  if(isCourier()) out += '<section>' + secHead('02', x.freshDel[0], x.freshDel[1], '<button type="button" class="mk-link" data-a="view" data-v="del">' + esc(x.nav.del) + ' ›</button>') +
+  out += '<section>' + secHead('02', x.myOrdersT[0], x.myOrdersT[1], '<button type="button" class="btn-secondary btn-sm" data-a="newOrder">' + ic('plus') + esc(x.newOrder) + '</button>') +
+    (S.myOrders.length ? '<div class="grid">' + S.myOrders.map(function(o){ return orderCard(o, 'client'); }).join('') + '</div>' : empty(x.noDel)) + '</section>';
+  if(isCourier()) out += '<section>' + secHead('03', x.freshDel[0], x.freshDel[1], '<button type="button" class="mk-link" data-a="goRuns">' + esc(x.jobTabs.courier) + ' ›</button>') +
     (S.pending.length ? '<div class="grid">' + S.pending.slice(0, 3).map(function(o){ return orderCard(o, 'open'); }).join('') + '</div>' : empty(x.noDel)) + '</section>';
   return out;
 }
+function tabsHtml(act, cur, keys, labels, counts){
+  return '<nav class="tabs" style="margin-bottom:18px !important">' + keys.map(function(k){ var c = counts && counts[k] != null ? ' <span class="mono" style="opacity:.7">' + counts[k] + '</span>' : '';
+    return '<button type="button" class="tab-btn' + (cur === k ? ' active' : '') + '" data-a="' + act + '" data-v="' + k + '">' + esc(labels[k]) + c + '</button>'; }).join('') + '</nav>';
+}
+/* statut coursier : même interrupteur que sur le site (.cu-duty de cu-ui.css) */
+function dutyBtn(kicker){
+  var x = t().duty, on = !!(S.prof && S.prof.available_for_delivery);
+  return '<button type="button" class="cu-duty' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-a="duty" title="' + esc(x.t) + '" aria-label="' + esc(x.t) + '">' +
+    '<span class="cu-duty-led" aria-hidden="true"></span><span class="cu-duty-tx">' + (kicker ? '<small>' + esc(x.k) + '</small>' : '') + '<b>' + esc(on ? x.on : x.off) + '</b></span><span class="cu-duty-sw" aria-hidden="true"><i></i></span></button>';
+}
+function dutyBar(){
+  var x = t().duty, on = !!(S.prof && S.prof.available_for_delivery);
+  return '<div class="cu-dutybar' + (on ? ' on' : '') + '"><div class="cu-dutybar-t"><b>' + esc(x.t) + '</b><span>' + esc(on ? x.hOn : x.hOff) + '</span></div>' + dutyBtn(false) + '</div>';
+}
+var dutyBusy = false;
+async function toggleDuty(){
+  if(!S.prof || !me() || dutyBusy) return;
+  dutyBusy = true;
+  var v = !S.prof.available_for_delivery; S.prof.available_for_delivery = v;
+  renderTop(); renderMain(); setTimeout(dutyFx, 0);
+  var r = await safe(sb.from('profiles').update({ available_for_delivery:v }).eq('id', me()));
+  dutyBusy = false;
+  if(r.error){ S.prof.available_for_delivery = !v; renderTop(); renderMain(); toast(t().err, true); return; }
+  play('ok');
+}
+function dutyFx(){ [].forEach.call(d.querySelectorAll('#ov .cu-duty'), function(el){ el.classList.remove('fx'); void el.offsetWidth; el.classList.add('fx'); setTimeout(function(){ el.classList.remove('fx'); }, 700); }); }
+
 function jobsHtml(){
-  var x = t(), cats = ['all','cargo','escort','bounty','fleet','taxi','other'];
-  var list = S.jobs.filter(function(j){ if(j.status !== 'open' || isMine(j) || isTaken(j)) return false; if(S.cat === 'all') return true; if(S.cat === 'fleet') return FLEET.indexOf(j.category) !== -1 || shipsOf(j).length > 0; return j.category === S.cat; });
+  var x = t(), keys = ['board','posted','missions'].concat(isCourier() ? ['courier'] : []);
+  if(keys.indexOf(S.jobTab) === -1) S.jobTab = 'board';
   var mine = S.mine.filter(function(j){ return ['open','full'].indexOf(j.status) !== -1; });
   var takes = activeTakes().filter(function(o){ return !isMine(o.j); });   // un job que j'organise n'apparaît qu'une fois
-  var out = '<section>' + secHead('01', x.jobsT[0], x.jobsT[1], '<button type="button" class="btn-primary btn-sm" data-a="newJob">' + esc(x.postJob) + '</button>') +
-    '<div class="cu-chips" style="margin-bottom:16px">' + cats.map(function(c){ return '<button type="button" class="cu-chip' + (S.cat === c ? ' on' : '') + '" data-a="cat" data-v="' + c + '">' + (c !== 'all' && c !== 'fleet' ? ic(c) : '') + esc(x.cat[c]) + '</button>'; }).join('') + '</div>' +
-    (list.length ? '<div class="grid">' + list.slice(0, 60).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>';
-  out += '<section>' + secHead('02', x.myT[0], x.myT[1]) + (takes.length || mine.length ? '<div class="grid">' +
-    takes.map(function(o){ return jobCard(o.j, '<div class="row">' + stLabel(o.tk.status) + '</div>'); }).join('') +
-    mine.map(function(j){ var p = S.proofs[j.id]; return jobCard(j, p ? '<div class="row"><span class="state">' + esc(x.proofs.replace('{n}', p)) + '</span></div>' : ''); }).join('') + '</div>' : empty(x.noMine)) + '</section>';
-  return out;
-}
-function delHtml(){
-  var x = t(), tabs = isCourier() ? ['open','mine','orders'] : ['orders'];
-  if(tabs.indexOf(S.delTab) === -1) S.delTab = tabs[0];
-  var counts = { open:S.pending.length, mine:S.myRuns.length, orders:S.myOrders.length };
-  var out = '<section>' + secHead('01', x.delT[0], isCourier() ? x.delT[1] : x.notCourier, isCourier() ? '' : '<button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="landing">' + esc(x.becomeCourier) + '</button>') +
-    '<nav class="tabs" style="margin-bottom:18px !important">' + tabs.map(function(k){ return '<button type="button" class="tab-btn' + (S.delTab === k ? ' active' : '') + '" data-a="delTab" data-v="' + k + '">' + esc(x.delTabs[k]) + ' <span class="mono" style="opacity:.7">' + counts[k] + '</span></button>'; }).join('') + '</nav>';
-  var list = S.delTab === 'open' ? S.pending : S.delTab === 'mine' ? S.myRuns : S.myOrders, mode = S.delTab === 'orders' ? 'client' : S.delTab;
-  out += list.length ? '<div class="grid">' + list.map(function(o){ return orderCard(o, mode); }).join('') + '</div>' : empty(x.noDel);
+  var counts = { posted:mine.length, missions:takes.length, courier:S.pending.length };
+  var out = '<section>' + secHead('01', x.jobsT[0], x.jobsT[1], '<button type="button" class="btn-primary btn-sm" data-a="newJob">' + ic('plus') + esc(x.postJob) + '</button>') + tabsHtml('jobTab', S.jobTab, keys, x.jobTabs, counts);
+  if(S.jobTab === 'posted'){
+    out += mine.length ? '<div class="grid">' + mine.map(function(j){ var p = S.proofs[j.id]; return jobCard(j, p ? '<div class="row"><span class="state">' + esc(x.proofs.replace('{n}', p)) + '</span></div>' : ''); }).join('') + '</div>' : empty(x.noMine);
+  } else if(S.jobTab === 'missions'){
+    out += takes.length ? '<div class="grid">' + takes.map(function(o){ return jobCard(o.j, '<div class="row">' + stLabel(o.tk.status) + '</div>'); }).join('') + '</div>' : empty(x.noMine);
+  } else if(S.jobTab === 'courier'){
+    out += runsHtml();
+  } else {
+    var cats = ['all','cargo','escort','bounty','fleet','taxi','other'];
+    var list = S.jobs.filter(function(j){ if(j.status !== 'open' || isMine(j) || isTaken(j)) return false; if(S.cat === 'all') return true; if(S.cat === 'fleet') return FLEET.indexOf(j.category) !== -1 || shipsOf(j).length > 0; return j.category === S.cat; });
+    out += '<div class="cu-chips" style="margin-bottom:16px">' + cats.map(function(c){ return '<button type="button" class="cu-chip' + (S.cat === c ? ' on' : '') + '" data-a="cat" data-v="' + c + '">' + (c !== 'all' && c !== 'fleet' ? ic(c) : '') + esc(x.cat[c]) + '</button>'; }).join('') + '</div>' +
+      (list.length ? '<div class="grid">' + list.slice(0, 60).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs));
+  }
   return out + '</section>';
 }
+/* Jobs › Courier runs (comme sur le site) */
+function runsHtml(){
+  var x = t(); if(['open','mine'].indexOf(S.delTab) === -1) S.delTab = 'open';
+  var list = S.delTab === 'open' ? S.pending : S.myRuns;
+  return dutyBar() + '<div style="height:16px"></div>' + seg('delTab', S.delTab, [['open', x.runTabs.open + ' · ' + S.pending.length], ['mine', x.runTabs.mine + ' · ' + S.myRuns.length]]) + '<div style="height:14px"></div>' +
+    (list.length ? '<div class="grid">' + list.map(function(o){ return orderCard(o, S.delTab); }).join('') + '</div>' : empty(x.noDel));
+}
 function marketHtml(){
-  var x = t();
-  return '<section>' + secHead('01', x.myListings[0], x.myListings[1], '<button type="button" class="btn-primary btn-sm" data-a="newListing">' + ic('plus') + esc(x.newListing) + '</button><button type="button" class="btn-secondary btn-sm" data-a="wanted">' + esc(x.wanted) + '</button><button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(x.myShop) + '</button>') +
-    (S.myListings.length ? '<div class="llist">' + S.myListings.map(function(l){ return listingCard(l, true); }).join('') + '</div>' : empty(x.noList)) + '</section>' +
-    '<section>' + secHead('02', x.latest[0], x.latest[1], '<button type="button" class="mk-link" data-a="siteGo" data-v="market">' + esc(x.fullMarket) + ' ›</button>') +
-    (S.listings.length ? '<div class="llist">' + S.listings.filter(function(l){ return l.seller_id !== me(); }).map(function(l){ return listingCard(l); }).join('') + '</div>' : empty(x.noList)) + '</section>';
+  var x = t(), list = S.listings.filter(function(l){ return l.seller_id !== me(); });
+  return '<section>' + secHead('01', x.latest[0], x.latest[1], '<button type="button" class="btn-primary btn-sm" data-a="newListing">' + ic('plus') + esc(x.newListing) + '</button><button type="button" class="btn-secondary btn-sm" data-a="wanted">' + esc(x.wanted) + '</button><button type="button" class="mk-link" data-a="siteGo" data-v="market">' + esc(x.fullMarket) + ' ›</button>') +
+    (list.length ? '<div class="llist">' + list.map(function(l){ return listingCard(l); }).join('') + '</div>' : empty(x.noList)) + '</section>';
+}
+/* Mon entreprise : shop + livraisons + profil (onglets du site) */
+function companyHtml(){
+  var x = t(), c = x.co, keys = ['shop'].concat(isCourier() ? ['courier'] : []);
+  if(keys.indexOf(S.coTab) === -1) S.coTab = 'shop';
+  var name = S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : '';
+  var av = S.prof && S.prof.avatar_url ? '<img src="' + esc(S.prof.avatar_url) + '" alt="">' : esc((name || '?').charAt(0).toUpperCase());
+  var out = '<div class="hello"><div style="display:flex;align-items:center;gap:16px;min-width:0"><span class="av" style="width:56px;height:56px;font-size:1.1rem">' + av + '</span><div style="min-width:0"><div class="kick">' + esc(c.k) + '</div><h1 style="font-size:1.5rem !important">' + esc(name || c.k) + '</h1><p>' + esc(c.lead) + '</p></div></div>' +
+    '<div class="row"><button type="button" class="btn-secondary btn-sm" data-a="siteProfile">' + ic('profile') + esc(c.profile) + '</button></div></div>';
+  out += '<section>' + tabsHtml('coTab', S.coTab, keys, c, null);
+  if(S.coTab === 'courier'){
+    var done = (S.runsAll || []).filter(function(o){ return o.status === 'delivered'; }).length;
+    out += dutyBar() + '<dl class="cu-strip" style="margin-top:16px"><div><dt>' + S.myRuns.length + '</dt><dd>' + esc(x.runsLive) + '</dd></div><div><dt>' + done + '</dt><dd>' + esc(x.runsDone) + '</dd></div>' +
+      '<div><button type="button" class="sv" data-a="goRuns"><dt' + (S.pending.length ? ' class="ok"' : '') + '>' + S.pending.length + '</dt><dd>' + esc(x.runTabs.open) + '</dd></button></div>' +
+      '<div><button type="button" class="sv" data-a="goRuns"><dt>›</dt><dd>' + esc(x.jobTabs.courier) + '</dd></button></div></dl>' +
+      '<div style="height:18px"></div>' + secHead('02', x.runTabs.mine, '') + (S.myRuns.length ? '<div class="grid">' + S.myRuns.map(function(o){ return orderCard(o, 'mine'); }).join('') + '</div>' : empty(x.noDel));
+  } else {
+    out += secHead('01', x.shopT[0], x.shopT[1], '<button type="button" class="btn-primary btn-sm" data-a="newListing">' + ic('plus') + esc(x.newListing) + '</button><button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(x.myShop) + '</button>') +
+      (S.myListings.length ? '<div class="llist">' + S.myListings.map(function(l){ return listingCard(l, true); }).join('') + '</div>' : empty(x.noList));
+  }
+  return out + '</section>';
 }
 function eventsHtml(){
   var x = t(), evs = eventsList(), mine = evs.filter(myEvent), rest = evs.filter(function(j){ return !myEvent(j); });
@@ -883,18 +955,19 @@ function renderThreadItems(scroll){ var box = $('items'); if(!box) return; var g
 
 /* ------------------------------------------------------------------ rendu : cadre */
 function renderRail(){
-  var x = t(), u = unreadTotal(), items = ['home','jobs','del','market'];   // les events sont dans Jobs
+  var x = t(), u = unreadTotal(), items = ['home','market','jobs','company'];   // mêmes menus que le site
   var narrow = !commsVisible();
   if(narrow) items.push('msg');
   $('rail').innerHTML = items.map(function(k){
     var on = !siteOpen && S.view === k && !S.detail;
-    var badge = k === 'msg' && u ? '<em>' + u + '</em>' : k === 'del' && isCourier() && S.pending.length ? '<em style="background:var(--ok);color:#03140c">' + S.pending.length + '</em>' : '';
-    return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="view" data-v="' + k + '"><span class="ic">' + ic(k === 'events' ? 'events' : k) + '</span>' + esc(x.nav[k]) + badge + '</button>';
+    var badge = k === 'msg' && u ? '<em>' + u + '</em>' : k === 'jobs' && isCourier() && S.pending.length ? '<em style="background:var(--ok);color:#03140c">' + S.pending.length + '</em>' : '';
+    return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="view" data-v="' + k + '"><span class="ic">' + ic(k) + '</span>' + esc(x.nav[k]) + badge + '</button>';
   }).join('') + '<span class="sp"></span><button type="button" class="rb' + (siteOpen ? ' on' : '') + '" data-a="siteGo" data-v="orders"><span class="ic">' + ic('site') + '</span>' + esc(x.nav.site) + '</button>';
 }
 function renderTop(){
   var x = t();
   $('tsub').textContent = x.sub;
+  var dt = $('dutyTop'), du = !!(me() && isCourier()); dt.innerHTML = du ? dutyBtn(false) : ''; $('ovL').classList.toggle('has-duty', du);
   $('tstat').innerHTML = '<span title="' + esc(S.online ? x.sync : x.off) + '"><span class="dotok' + (S.online ? '' : ' off') + '"></span><b id="clock">' + hhmm(Date.now()) + '</b></span>' + (API ? '<span class="kbd" title="' + esc(x.back) + '">' + (CFG.lang === 'fr' ? 'ÉCHAP' : 'ESC') + '</span>' : '');
   $('langSeg').innerHTML = '<button type="button" class="' + (CFG.lang === 'fr' ? 'on' : '') + '" data-a="lang" data-v="fr">FR</button><button type="button" class="' + (CFG.lang === 'en' ? 'on' : '') + '" data-a="lang" data-v="en">EN</button>';
   $('siteBack').textContent = x.siteBack; $('siteHint').textContent = x.siteHint;
@@ -908,9 +981,8 @@ async function renderMain(){
   var html;
   if(S.detail) html = await detailHtml(S.detail);
   else if(S.view === 'jobs') html = jobsHtml();
-  else if(S.view === 'del') html = delHtml();
   else if(S.view === 'market') html = marketHtml();
-  else if(S.view === 'events') html = eventsHtml();
+  else if(S.view === 'company') html = companyHtml();
   else html = homeHtml();
   if(seq !== renderSeq) return;
   var st = main.scrollTop; main.innerHTML = html; main.scrollTop = st;
@@ -958,8 +1030,8 @@ async function login(){
 function openExternal(url){ if(API) API.open(url); else window.open(url, '_blank', 'noopener'); }
 async function refreshView(){
   if(!me()) return;
-  if(S.view === 'del' || S.view === 'home') await loadOrders();
-  if(S.view === 'market') await loadMarket();
+  if(S.view === 'home' || S.view === 'jobs' || S.view === 'company') await loadOrders();
+  if(S.view === 'market' || S.view === 'company') await loadMarket();
   if(live) renderAll();
 }
 
@@ -984,6 +1056,12 @@ d.addEventListener('click', async function(e){
   if(a === 'cancelYes'){ S.ask = null; b.disabled = true; if(await rpc('job_set_status', { p_job:id, p_status:'cancelled' }, t().okCancelJob)){ await loadJobs(); S.detail = null; } renderAll(); return; }
   if(a === 'abandonYes'){ S.ask = null; if(await rpc('job_abandon', { p_job:id }, t().okAbandon)) await loadJobs(); renderAll(); return; }
   if(a === 'delTab'){ S.delTab = v; renderMain(); return; }
+  if(a === 'jobTab'){ S.jobTab = v; lsSet('cuo-jtab', v); renderMain(); return; }
+  if(a === 'coTab'){ S.coTab = v; lsSet('cuo-cotab', v); renderMain(); return; }
+  if(a === 'goRuns'){ S.view = 'jobs'; S.jobTab = 'courier'; S.delTab = 'open'; S.detail = null; lsSet('cuo-view', 'jobs'); lsSet('cuo-jtab', 'courier'); if(siteOpen) closeSite(); renderRail(); renderMain(); $('main').scrollTop = 0; loadOrders().then(renderAll); return; }
+  if(a === 'duty'){ toggleDuty(); return; }
+  if(a === 'siteProfile'){ openSite(function(w){ try{ w.openProfile(); }catch(err){ w.CU.go('company'); } }); return; }
+  if(a === 'newOrder'){ openSite(function(w){ try{ w.openCreateOrder(); }catch(err){} }); return; }
   if(a === 'acceptDel'){ b.disabled = true; acceptDelivery(id); return; }
   if(a === 'advance'){ b.disabled = true; advanceDelivery(id, v); return; }
   if(a === 'release'){ S.ask = 'release:' + id; renderMain(); return; }

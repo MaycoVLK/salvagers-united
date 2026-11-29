@@ -14,7 +14,7 @@ const SITE = 'https://couriers-united.space';
 const PAGE = '/overlay.html';
 const ALLOWED_LOGIN = /(^|\.)(discord\.com|discordapp\.com|supabase\.co|hcaptcha\.com|cloudflare\.com)$/i;
 
-let win = null, loginWin = null, tray = null, base = SITE, shown = true, retry = 0;
+let win = null, loginWin = null, tray = null, base = SITE, shown = true, retry = 0, live = false, rects = [], through = true;
 
 /* ------------------------------------------------------------------ réglages */
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
@@ -47,7 +47,7 @@ function createWindow(){
   win = new BrowserWindow({
     x: b.x, y: b.y, width: b.width, height: b.height,
     transparent: true, frame: false, resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false,
-    skipTaskbar: true, hasShadow: false, alwaysOnTop: true, show: false, backgroundColor: '#00000000',
+    skipTaskbar: false, hasShadow: false, alwaysOnTop: true, show: false, backgroundColor: '#00000000',
     title: 'Couriers United Overlay', icon: path.join(__dirname, 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false }
   });
@@ -67,6 +67,7 @@ function createWindow(){
   win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if(isMain && code !== -3){ clearTimeout(retry); retry = setTimeout(() => load(), 10000); } });
   win.webContents.on('render-process-gone', () => setTimeout(() => load(), 2000));
   win.once('ready-to-show', () => { win.showInactive(); });
+  win.webContents.on('did-finish-load', () => { rects = []; if(live) send('cu:open'); });
   load();
 }
 // la page du site est en ligne : on l'affiche ; sinon (site injoignable, page pas encore publiée) un petit
@@ -102,17 +103,41 @@ function openLogin(url){
 
 /* ------------------------------------------------------------------ pont avec la page */
 function fromSite(e){ try{ return isSite(e.senderFrame.url); }catch(err){ return false; } }
-ipcMain.on('cu:hit', (e, on) => { if(!fromSite(e) || !win) return; win.setIgnoreMouseEvents(!on, { forward: true }); });
-ipcMain.on('cu:focus', (e) => { if(!fromSite(e) || !win) return; win.setIgnoreMouseEvents(false, { forward: true }); win.focus(); });
-ipcMain.on('cu:release', (e) => { if(!fromSite(e) || !win) return; win.blur(); });
-ipcMain.on('cu:open', (e, url) => { if(!fromSite(e)) return; if(typeof url === 'string' && /^https:\/\//.test(url)) shell.openExternal(url); });
+// zones cliquables (panneau, pastille, alertes) envoyées par la page, en pixels de la fenêtre
+ipcMain.on('cu:rects', (e, list) => {
+  if(!fromSite(e) || !Array.isArray(list)) return;
+  rects = list.filter((r) => Array.isArray(r) && r.length === 4 && r.every((n) => typeof n === 'number')).slice(0, 20);
+});
+ipcMain.on('cu:hit', (e, on) => { if(!fromSite(e) || !win || live || rects.length) return; setThrough(!on); });   // ancienne page
+ipcMain.on('cu:mode', (e, on) => { if(!fromSite(e)) return; setLive(!!on); });
+ipcMain.on('cu:url', (e, url) => { if(!fromSite(e)) return; if(typeof url === 'string' && /^https:\/\//.test(url)) shell.openExternal(url); });
+
+function setThrough(v){ if(!win || v === through) return; through = v; win.setIgnoreMouseEvents(v, { forward: true }); }
+/* mode interactif (Alt+F6) : l'overlay prend la souris et le clavier ; Échap, Alt+F6 ou un clic hors du panneau rend la main au jeu */
+function setLive(v){
+  if(!win || win.isDestroyed()) return;
+  if(v && !shown) setShown(true);
+  if(v && live){ win.focus(); return; }   // déjà en mode interactif
+  live = v;
+  if(v){ through = false; win.setIgnoreMouseEvents(false); win.setAlwaysOnTop(true, 'screen-saver'); win.focus(); win.webContents.focus(); send('cu:open'); }
+  else{ through = true; win.setIgnoreMouseEvents(true, { forward: true }); send('cu:close'); if(win.isFocused()) win.blur(); }
+}
+/* hors mode interactif : la souris traverse l'overlay, sauf au-dessus du panneau / des alertes (curseur libre, ex. mobiGlas ou bureau) */
+function hoverLoop(){
+  setInterval(() => {
+    if(!win || win.isDestroyed() || live || !shown) return;
+    const p = screen.getCursorScreenPoint(), b = win.getBounds(), x = p.x - b.x, y = p.y - b.y;
+    const over = rects.some((r) => x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]);
+    setThrough(!over);
+  }, 40);
+}
 ipcMain.handle('cu:info', (e) => fromSite(e) ? { version: app.getVersion(), base } : null);
 
 function send(ch){ if(win && !win.isDestroyed()) win.webContents.send(ch); }
 function setShown(v){
   shown = v;
   if(!win) return;
-  if(v) win.showInactive(); else win.hide();
+  if(v) win.showInactive(); else{ if(live) setLive(false); win.hide(); }
   buildTray();
 }
 
@@ -120,8 +145,8 @@ function setShown(v){
 function shortcuts(){
   globalShortcut.unregisterAll();
   const reg = (acc, fn) => { try{ if(!globalShortcut.register(acc, fn)) console.warn('raccourci pris :', acc); }catch(e){} };
-  reg('Alt+F2', () => { if(!shown) setShown(true); send('cu:toggle'); });
-  reg('Alt+M', () => { if(!shown) setShown(true); win.setIgnoreMouseEvents(false, { forward: true }); win.focus(); send('cu:msg'); });
+  reg('Alt+F6', () => setLive(!live));
+  reg('Alt+M', () => { setLive(true); send('cu:msg'); });
   reg('Alt+J', () => send('cu:take'));
 }
 
@@ -134,7 +159,7 @@ function buildTray(){
     { label: 'Couriers United Overlay ' + app.getVersion(), enabled: false },
     { type: 'separator' },
     { label: shown ? 'Masquer l\'overlay' : 'Afficher l\'overlay', click: () => setShown(!shown) },
-    { label: 'Ouvrir / réduire le panneau (Alt+F2)', click: () => { if(!shown) setShown(true); send('cu:toggle'); } },
+    { label: 'Ouvrir le panneau (Alt+F6)', click: () => setLive(true) },
     { label: 'Recharger', click: () => load() },
     { type: 'separator' },
     { label: 'Lancer avec Windows', type: 'checkbox', checked: !!cfg.autostart, click: (it) => {
@@ -150,12 +175,17 @@ function buildTray(){
 /* ------------------------------------------------------------------ démarrage */
 if(!app.requestSingleInstanceLock()){ app.quit(); }
 else{
-  app.on('second-instance', () => { setShown(true); send('cu:toggle'); });
+  app.on('second-instance', () => setLive(true));
   app.whenReady().then(async () => {
     loadCfg();
     createWindow();
     buildTray();
     shortcuts();
+    hoverLoop();
+    // l'utilisateur repasse sur le jeu (Alt+Tab, clic sur le jeu) : on sort du mode interactif
+    win.on('blur', () => { if(live) setTimeout(() => { if(live && win && !win.isFocused()) setLive(false); }, 150); });
+    // fermer depuis la barre des tâches = quitter l'app
+    win.on('close', () => { app.quit(); });
     screen.on('display-metrics-changed', fitToScreen);
     screen.on('display-added', fitToScreen);
     screen.on('display-removed', fitToScreen);

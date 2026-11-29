@@ -41,7 +41,7 @@
       setupT:'Le module Jobs attend sa base de données', setupS:'L\'administrateur doit lancer le fichier SQL « 2026-11-29-jobs.sql » dans Supabase. Ensuite, recharge la page.',
       fT:'Publier un job', fCat:'Type de job', fMode:'Nature', fTitle:'Titre', fTitlePh:'ex : Prime sur un pirate de Ruin Station',
       fDesc:'Détails', fDescPh:'Ce qu\'il faut faire, les conditions, le rendez-vous…', fReward:'Récompense (aUEC, par joueur)',
-      fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
+      noReward:'Sans récompense', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
       fShips:'Vaisseaux et places', fShipsHint:'Ajoute les vaisseaux de l\'opération et le nombre de places à bord : chaque joueur choisit son vaisseau. Sans vaisseau, le job garde un simple nombre de places.',
       fShipPh:'Vaisseau (ex : Carrack)', fShipAdd:'+ Ajouter un vaisseau', fShipDel:'Retirer ce vaisseau', fShipErr:'Donne au moins un vaisseau à ton event.',
       errV3:'Les events et les vaisseaux ne sont pas encore activés : l\'administrateur doit lancer le SQL « Jobs v3 ».',
@@ -83,7 +83,7 @@
       setupT:'The Jobs module is waiting for its database', setupS:'The administrator needs to run the SQL file "2026-11-29-jobs.sql" in Supabase. Then reload the page.',
       fT:'Post a job', fCat:'Job type', fMode:'Nature', fTitle:'Title', fTitlePh:'e.g. Bounty on a Ruin Station pirate',
       fDesc:'Details', fDescPh:'What to do, conditions, meeting point…', fReward:'Reward (aUEC, per player)',
-      fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
+      noReward:'No reward', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
       fShips:'Ships and seats', fShipsHint:'Add the ships of the operation and how many seats each one has: every player picks a ship. Without ships, the job keeps a simple slot count.',
       fShipPh:'Ship (e.g. Carrack)', fShipAdd:'+ Add a ship', fShipDel:'Remove this ship', fShipErr:'Add at least one ship to your event.',
       errV3:'Events and ships are not enabled yet: the administrator needs to run the "Jobs v3" SQL.',
@@ -272,7 +272,7 @@
       (j.category === 'bounty' && j.target_handle ? '<div class="cu-job-target"><span>' + esc(t.target) + '</span><b>' + esc(j.target_handle) + '</b></div>' : '') +
       (j.starts_at ? '<div class="cu-job-when">' + icon('event') + esc(whenTxt(j.starts_at)) + '</div>' : '') +
       (shipsOf(j).length ? '<div class="cu-job-ships">' + shipsOf(j).slice(0, 4).map(function(sh){ return '<span class="' + ((sh.taken || 0) >= sh.slots ? 'full' : '') + '">' + esc(sh.name) + ' <b>' + (sh.taken || 0) + '/' + sh.slots + '</b></span>'; }).join('') + (shipsOf(j).length > 4 ? '<span>+' + (shipsOf(j).length - 4) + '</span>' : '') + '</div>' : '') +
-      '<div class="cu-job-foot"><div class="cu-job-rw"><b>' + fmtN(j.reward) + '</b><small>aUEC' + ((j.slots || 1) > 1 ? ' · ' + esc(t.perSlot) : '') + '</small></div>' + slotsHtml(j) + '</div>' +
+      '<div class="cu-job-foot"><div class="cu-job-rw">' + (j.reward ? '<b>' + fmtN(j.reward) + '</b><small>aUEC' + ((j.slots || 1) > 1 ? ' · ' + esc(t.perSlot) : '') + '</small>' : '<small class="nr">' + esc(t.noReward) + '</small>') + '</div>' + slotsHtml(j) + '</div>' +
       '<div class="cu-job-by"><span>' + esc(t.by) + ' <b>' + esc(nameOf(j.poster_id)) + '</b></span>' + badge + '</div>' +
       '</article>';
   }
@@ -362,8 +362,8 @@
     }
     var flag = j.is_pirate ? '<span class="cu-flag pirate">' + esc(t.pirate) + '</span>' : '<span class="cu-flag legal">' + esc(t.legal) + '</span>';
     var facts = '<dl class="cu-jfacts">' +
-      '<div><dt>' + esc(t.reward) + '</dt><dd class="rw">' + fmtN(j.reward) + ' <small>aUEC' + ((j.slots || 1) > 1 ? ' · ' + esc(t.perSlot) : '') + '</small></dd></div>' +
       (j.starts_at ? '<div class="wide"><dt>' + esc(t.when) + '</dt><dd>' + esc(whenTxt(j.starts_at, true)) + '</dd></div>' : '') +
+      '<div><dt>' + esc(t.reward) + '</dt><dd class="rw">' + (j.reward ? fmtN(j.reward) + ' <small>aUEC' + ((j.slots || 1) > 1 ? ' · ' + esc(t.perSlot) : '') + '</small>' : '<small>' + esc(t.noReward) + '</small>') + '</dd></div>' +
       '<div><dt>' + esc(t.slots) + '</dt><dd>' + slotsHtml(j) + '</dd></div>' +
       '<div><dt>' + esc(t.fSys) + '</dt><dd>' + esc(j.system && j.system !== 'Any' ? j.system : t.anywhere) + (j.location ? '<small>' + esc(j.location) + '</small>' : '') + '</dd></div>' +
       (j.category === 'bounty' && j.target_handle ? '<div><dt>' + esc(t.target) + '</dt><dd class="tg">' + esc(j.target_handle) + '</dd></div>' : '') +

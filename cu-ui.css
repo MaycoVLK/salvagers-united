@@ -2081,3 +2081,5 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
   .cu-jshipr{ grid-template-columns:minmax(0,1fr) 64px 38px; }
   .cu-jshipr span{ display:none; }
 }
+.cu-job-rw small.nr{ font-family:var(--f-hud); font-weight:600; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.cu-jfacts{ grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)) !important; }

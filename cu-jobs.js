@@ -41,7 +41,7 @@
       setupT:'Le module Jobs attend sa base de données', setupS:'L\'administrateur doit lancer le fichier SQL « 2026-11-29-jobs.sql » dans Supabase. Ensuite, recharge la page.',
       fT:'Publier un job', fCat:'Type de job', fMode:'Nature', fTitle:'Titre', fTitlePh:'ex : Prime sur un pirate de Ruin Station',
       fDesc:'Détails', fDescPh:'Ce qu\'il faut faire, les conditions, le rendez-vous…', fReward:'Récompense (aUEC, par joueur)',
-      noReward:'Sans récompense', cohost:'Co-organisateur', cohostHint:'Il pourra modifier l\'event, approuver les joueurs et le marquer comme terminé.', cohostPh:'Pseudo du joueur…', cohostNone:'Aucun co-organisateur', cohostSet:'Nommer', cohostDel:'Retirer', cohostYou:'Tu es co-organisateur de cet event.', okCohost:'Co-organisateur mis à jour.', noMatch:'Aucun joueur trouvé', edit:'Modifier', fEdit:'Modifier le job', fEditEv:'Modifier l\'event', fSave:'Enregistrer', okEdit:'Modifications enregistrées. L\'annonce Discord est à jour.', errV5:'la modification n\'est pas encore activée : lance le SQL « Jobs v5 ».', crewOn:'équipage à bord', fEditHint:'La catégorie ne change pas. Un vaisseau avec de l\'équipage à bord ne peut pas être retiré ni avoir moins de places que de joueurs.', mySeat:'Ma place à bord', mySeatNone:'Je ne monte pas à bord', leave:'Quitter ma place', evT:'Events à venir', evS:'Les prochains events organisés par des joueurs : clique pour voir le détail et prendre ta place.', evAll:'Tous les events', okSeat:'Place réservée.', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
+      noReward:'Sans récompense', cohost:'Co-organisateur', cohostHint:'Il pourra modifier l\'event, approuver les joueurs et le marquer comme terminé.', cohostPh:'Pseudo du joueur…', cohostNone:'Aucun co-organisateur', cohostSet:'Nommer', cohostDel:'Retirer', cohostYou:'Tu es co-organisateur de cet event.', okCohost:'Co-organisateur mis à jour.', errV7:'le co-organisateur n\'est pas encore activé : lance le SQL « Jobs v7 ».', noMatch:'Aucun joueur trouvé', edit:'Modifier', fEdit:'Modifier le job', fEditEv:'Modifier l\'event', fSave:'Enregistrer', okEdit:'Modifications enregistrées. L\'annonce Discord est à jour.', errV5:'la modification n\'est pas encore activée : lance le SQL « Jobs v5 ».', crewOn:'équipage à bord', fEditHint:'La catégorie ne change pas. Un vaisseau avec de l\'équipage à bord ne peut pas être retiré ni avoir moins de places que de joueurs.', mySeat:'Ma place à bord', mySeatNone:'Je ne monte pas à bord', leave:'Quitter ma place', evT:'Events à venir', evS:'Les prochains events organisés par des joueurs : clique pour voir le détail et prendre ta place.', evAll:'Tous les events', okSeat:'Place réservée.', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
       fShips:'Vaisseaux et places', fShipsHint:'Ajoute les vaisseaux de l\'opération et le nombre de places à bord : chaque joueur choisit son vaisseau. Sans vaisseau, le job garde un simple nombre de places.',
       fShipPh:'Vaisseau (ex : Carrack)', fShipAdd:'+ Ajouter un vaisseau', fShipDel:'Retirer ce vaisseau', fShipErr:'Donne au moins un vaisseau à ton event.',
       errV3:'Les events et les vaisseaux ne sont pas encore activés : l\'administrateur doit lancer le SQL « Jobs v3 ».',
@@ -83,7 +83,7 @@
       setupT:'The Jobs module is waiting for its database', setupS:'The administrator needs to run the SQL file "2026-11-29-jobs.sql" in Supabase. Then reload the page.',
       fT:'Post a job', fCat:'Job type', fMode:'Nature', fTitle:'Title', fTitlePh:'e.g. Bounty on a Ruin Station pirate',
       fDesc:'Details', fDescPh:'What to do, conditions, meeting point…', fReward:'Reward (aUEC, per player)',
-      noReward:'No reward', cohost:'Co-host', cohostHint:'They can edit the event, approve players and mark it as finished.', cohostPh:'Player name…', cohostNone:'No co-host', cohostSet:'Appoint', cohostDel:'Remove', cohostYou:'You are a co-host of this event.', okCohost:'Co-host updated.', noMatch:'No player found', edit:'Edit', fEdit:'Edit the job', fEditEv:'Edit the event', fSave:'Save', okEdit:'Changes saved. The Discord post is up to date.', errV5:'editing isn\'t enabled yet: run the "Jobs v5" SQL.', crewOn:'crew on board', fEditHint:'The category can\'t change. A ship with crew on board can\'t be removed or get fewer seats than players.', mySeat:'My seat on board', mySeatNone:'I\'m not boarding', leave:'Leave my seat', evT:'Upcoming events', evS:'The next events hosted by players: click to see the details and grab your seat.', evAll:'All events', okSeat:'Seat booked.', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
+      noReward:'No reward', cohost:'Co-host', cohostHint:'They can edit the event, approve players and mark it as finished.', cohostPh:'Player name…', cohostNone:'No co-host', cohostSet:'Appoint', cohostDel:'Remove', cohostYou:'You are a co-host of this event.', okCohost:'Co-host updated.', errV7:'co-hosts aren\'t enabled yet: run the "Jobs v7" SQL.', noMatch:'No player found', edit:'Edit', fEdit:'Edit the job', fEditEv:'Edit the event', fSave:'Save', okEdit:'Changes saved. The Discord post is up to date.', errV5:'editing isn\'t enabled yet: run the "Jobs v5" SQL.', crewOn:'crew on board', fEditHint:'The category can\'t change. A ship with crew on board can\'t be removed or get fewer seats than players.', mySeat:'My seat on board', mySeatNone:'I\'m not boarding', leave:'Leave my seat', evT:'Upcoming events', evS:'The next events hosted by players: click to see the details and grab your seat.', evAll:'All events', okSeat:'Seat booked.', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
       fShips:'Ships and seats', fShipsHint:'Add the ships of the operation and how many seats each one has: every player picks a ship. Without ships, the job keeps a simple slot count.',
       fShipPh:'Ship (e.g. Carrack)', fShipAdd:'+ Add a ship', fShipDel:'Remove this ship', fShipErr:'Add at least one ship to your event.',
       errV3:'Events and ships are not enabled yet: the administrator needs to run the "Jobs v3" SQL.',
@@ -433,7 +433,7 @@
     var chb = $('cuCohostBox');
     if(chb) cohostPicker(chb, j.cohost_id ? { id:j.cohost_id, name:nameOf(j.cohost_id) } : null, async function(uid){
       var r = await sb.rpc('job_set_cohost', { p_job:id, p_user:uid });
-      if(r.error){ toast(t.errGeneric + errMsg(r.error), true); return false; }
+      if(r.error){ toast(t.errGeneric + (/job_set_cohost/.test(r.error.message || '') ? t.errV7 : errMsg(r.error)), true); return false; }
       toast(t.okCohost); await loadAll(); closeModal(); openJob(id); return true;
     });
     var form = d.querySelector('#cuJobModal .cu-jproof');
@@ -496,7 +496,7 @@
           '<label>' + esc(t.fShips) + '</label><p class="cu-jhint">' + esc(t.fShipsHint) + '</p><div class="cu-jshipl" id="cuJfShips"></div>' +
           '<button type="button" class="btn-secondary cu-jship-add" data-fs="add">' + esc(t.fShipAdd) + '</button>' +
           '<div class="cu-jseat"><label for="cuJfMe">' + esc(t.mySeat) + '</label><select id="cuJfMe" name="myseat"></select></div>' +
-          (edit ? '' : '<div class="cu-jcohost"><label>' + esc(t.cohost) + '</label><p class="cu-jhint">' + esc(t.cohostHint) + '</p><div class="cu-cohost" id="cuJfCo"></div></div>') + '</div>' +
+          (edit && edit.poster_id !== me() ? '' : '<div class="cu-jcohost"><label>' + esc(t.cohost) + '</label><p class="cu-jhint">' + esc(t.cohostHint) + '</p><div class="cu-cohost" id="cuJfCo"></div></div>') + '</div>' +
         '<div class="cu-jgrid2"><div><label for="cuJfR">' + esc(t.fReward) + '</label><input id="cuJfR" name="reward" inputmode="numeric" placeholder="50 000"></div>' +
         '<div class="cu-jslots"><label for="cuJfN">' + esc(t.fSlots) + '</label><input id="cuJfN" name="slots" type="number" min="1" max="20" value="1"></div></div>' +
         '<div class="cu-jgrid2"><div><label for="cuJfS">' + esc(t.fSys) + '</label><select id="cuJfS" name="sys"><option value="Any">' + esc(t.anywhere) + '</option><option>Stanton</option><option>Pyro</option><option>Nyx</option></select></div>' +
@@ -524,7 +524,8 @@
       shipBox.appendChild(r); syncShips(); return r;
     };
     var seatSel = f.querySelector('#cuJfMe');
-    var coGet = f.querySelector('#cuJfCo') ? cohostPicker(f.querySelector('#cuJfCo'), null, null) : function(){ return null; };
+    var coInit = edit && edit.cohost_id ? { id:edit.cohost_id, name:nameOf(edit.cohost_id) } : null;
+    var coGet = f.querySelector('#cuJfCo') ? cohostPicker(f.querySelector('#cuJfCo'), coInit, null) : function(){ return undefined; };
     var syncShips = function(){
       f.classList.toggle('has-ships', !!shipBox.children.length);
       var cur = seatSel.value, n = 0, opts = '<option value="">' + esc(t.mySeatNone) + '</option>';
@@ -614,6 +615,12 @@
           p_photo_url:row.photo_url || keepPhoto || null, p_ships:row.ships || [] });
         btn.disabled = false;
         if(ur.error){ toast(t.errGeneric + (/job_update/.test(ur.error.message || '') ? t.errV5 : errMsg(ur.error)), true); return; }
+        // co-organisateur ajouté, changé ou retiré depuis le formulaire (auteur uniquement)
+        var coNew = coGet();
+        if(coNew !== undefined && (coNew || null) !== (edit.cohost_id || null)){
+          var cr2 = await sb.rpc('job_set_cohost', { p_job:edit.id, p_user:coNew || null });
+          if(cr2 && cr2.error){ toast(t.errGeneric + (/job_set_cohost/.test(cr2.error.message || '') ? t.errV7 : errMsg(cr2.error)), true); }
+        }
         closeModal(); toast(t.okEdit);
         await loadAll(); openJob(edit.id);
         return;

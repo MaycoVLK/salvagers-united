@@ -140,7 +140,7 @@ function layout({ title, desc, path, body, jsonld, image }) {
 <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${CSS}</style>
-<link rel="stylesheet" href="/cu-ssr.css?v=1">
+<link rel="stylesheet" href="/cu-ssr.css?v=2">
 ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('')}
 <script defer src="/_vercel/insights/script.js"></script>
 </head><body>

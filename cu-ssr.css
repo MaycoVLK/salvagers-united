@@ -91,3 +91,7 @@ footer a{ color:var(--text-2); }
   h1{ font-size:30px; }
 }
 @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+@media (max-width:560px){
+  .bcols, .brow{ grid-template-columns:minmax(0,1fr) 6.4rem; }
+  .bcols span:nth-child(2), .brow .s{ display:none; }
+}

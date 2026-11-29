@@ -224,7 +224,7 @@ button:disabled{ opacity:.35; cursor:not-allowed; }
 .notif-dot, .new-order-dot{ background:var(--danger) !important; border-radius:50% !important; box-shadow:0 0 6px var(--danger) !important; animation:none !important; }
 
 /* ---------- Onglets : encoche façon Pip-Boy ---------- */
-.tabs, .tabs-client{
+.tabs:not([hidden]), .tabs-client:not([hidden]){
   display:flex !important; gap:0 !important; border:0 !important; border-bottom:1px solid var(--line-2) !important; border-radius:0 !important;
   padding:0 !important; background:none !important; margin-bottom:22px !important; overflow-x:auto; scrollbar-width:none; max-width:100%;
 }
@@ -363,7 +363,7 @@ body.cu-shell .app-topbar #pageTitle{ display:none !important; }
   body.cu-shell .app-topbar{ height:56px; gap:10px; margin-bottom:16px; }
   body.cu-shell .app-topbar .logo-anim-header{ width:48px !important; }
   body.cu-shell .app-topbar .logo-wordmark-header{ display:none !important; }
-  body.cu-shell:not(.is-guest) .app-topbar #pageTitle{
+  body.cu-shell:not(.is-guest) .app-topbar #pageTitle:not([hidden]){
     display:block !important; margin:0 !important; font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.95rem !important;
     letter-spacing:.12em !important; text-transform:uppercase; color:var(--accent) !important; text-shadow:var(--glow) !important;
     white-space:nowrap !important; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1 1 auto;

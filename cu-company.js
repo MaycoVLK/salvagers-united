@@ -59,6 +59,8 @@
     load(id, c);
     return c;
   }
+  // les requêtes Supabase sont des « thenables » sans .catch : on les enveloppe
+  function safe(fn){ try{ return Promise.resolve(fn()).catch(function(){ return null; }); }catch(e){ return Promise.resolve(null); } }
   async function load(id, c){
     try{
       var q = await Promise.all([
@@ -78,9 +80,9 @@
       render();
       var isCourier = c.prof && (c.prof.is_courier || c.prof.role === 'admin');
       var extra = await Promise.all([
-        (c.shop ? fetchSellerShopStats(id) : Promise.resolve(null)).catch(function(){ return null; }),
-        (isCourier ? fetchCourierCareerStats(id) : Promise.resolve(null)).catch(function(){ return null; }),
-        (isCourier ? sb.from('courier_achievements').select('key').eq('courier_id', id) : Promise.resolve({ data:null })).catch(function(){ return { data:null }; })
+        safe(function(){ return c.shop ? fetchSellerShopStats(id) : null; }),
+        safe(function(){ return isCourier ? fetchCourierCareerStats(id) : null; }),
+        safe(function(){ return isCourier ? sb.from('courier_achievements').select('key').eq('courier_id', id) : null; })
       ]);
       if(extra[0]){ c.stats.sales = extra[0].salesCount || 0; c.stats.sellEarned = extra[0].totalEarned || 0; }
       c.stats.deliveries = extra[1] ? (extra[1].deliveries || 0) : 0;

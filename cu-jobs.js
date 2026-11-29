@@ -508,7 +508,7 @@
     if(a === 'x'){ closeModal(); return; }
     if(a === 'new'){ openForm(); return; }
     if(a === 'login'){ try{ loginDiscord(); }catch(err){} return; }
-    if(a === 'tab'){ if(window.CU.isGuest() && v !== 'board'){ try{ needLogin('generic'); }catch(err){} return; } S.tab = v; render(); window.CU.top(); return; }
+    if(a === 'tab'){ if(window.CU.isGuest() && v !== 'board'){ try{ needLogin('generic'); }catch(err){} return; } S.tab = v; render(); window.CU.top(); try{ d.dispatchEvent(new Event('cu:nav')); }catch(err){} return; }
     if(a === 'cat'){ S.cat = v; render(); return; }
     if(a === 'mode'){ S.mode = v; render(); return; }
     if(a === 'profile'){ closeModal(); try{ openPublicProfile(u); }catch(err){} return; }
@@ -585,7 +585,9 @@
     if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); var s = $('cuD-jobs'); if(s) s.__h = null; dashBox(); return r; };
     setTimeout(loadAll, 600);
     setInterval(function(){ if(!el.hidden || ($('clientTabDeliveries') && !$('clientTabDeliveries').hidden)) loadAll(); else dot(); }, 60000);
-    window.CUJobs = { open:openJob, reload:loadAll, link:openLink, courier:openCourier };
+    window.CUJobs = { open:openJob, reload:loadAll, link:openLink, courier:openCourier,
+      tab:function(){ return S.tab; },
+      setTab:function(t){ if(['board','posted','missions','courier'].indexOf(t) === -1) t = 'board'; if(S.tab !== t){ S.tab = t; render(); } } };
     msgHooks();
     // l'ancien écran coursier mène désormais à l'onglet Jobs > Livraisons coursier
     var oSAV = window.setAdminView;
@@ -634,6 +636,7 @@
     S.tab = 'courier'; courierAt = 0;
     window.CU.go('jobs');
     render();
+    try{ d.dispatchEvent(new Event('cu:nav')); }catch(e){}
   }
 
   /* ------------------------------------------------------------------ ouvrir un job depuis un lien ou un message */

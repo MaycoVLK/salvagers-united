@@ -2083,3 +2083,14 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 }
 .cu-job-rw small.nr{ font-family:var(--f-hud); font-weight:600; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
 .cu-jfacts{ grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)) !important; }
+/* event : place de l'organisateur */
+.cu-jseat{ display:flex; flex-direction:column; margin-top:14px; }
+.cu-jseat select{ max-width:320px; }
+.cu-jform:not(.has-ships) .cu-jseat{ display:none; }
+.cu-jship-leave{ align-self:center; font-size:.66rem !important; padding:0 !important; height:auto !important; min-height:0 !important; color:var(--muted) !important; }
+.cu-jship-leave:hover{ color:var(--danger) !important; }
+/* dashboard : events à venir */
+.cu-evgrid{ grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
+#cuD-events{ order:4; }
+#cuD-events[hidden]{ display:none !important; }
+#cuD-cur ~ #cuD-events{ order:4; }

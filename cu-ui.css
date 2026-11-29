@@ -591,3 +591,20 @@ footer{ font-family:var(--f-mono); font-size:.68rem !important; letter-spacing:.
 .shop-rank-strip{ border-radius:0 !important; }
 /* pas de doublon d'action : le « + Nouvelle commande » de l'en-tête suffit */
 body.cu-shell #clientCurrentOrders .mk-cta-slim, body.cu-shell #clientCurrentOrders .mk-cta-card .mk-btn{ display:none !important; }
+
+/* ---- correctifs passe 1 (v3) ---- */
+/* logo de la barre du haut : taille fixe, sans l'ancien zoom */
+body.cu-shell .app-topbar .brand-lg{ max-width:none !important; overflow:visible !important; }
+body.cu-shell .app-topbar .logo-icon-wrap-header{ transform:none !important; margin:0 !important; flex:none; display:block !important; }
+body.cu-shell .app-topbar .logo-anim-header{ display:block; width:58px !important; aspect-ratio:1260/750; }
+body.cu-shell .app-topbar .logo-wordmark-header{ overflow:visible !important; }
+@media (max-width:899.98px){ body.cu-shell .app-topbar .logo-anim-header{ width:46px !important; } }
+/* état vide : la carte prend sa hauteur naturelle */
+.mk-cta-big{ flex-direction:column !important; }
+.mk-cta-card, .mk-how{ flex:none !important; min-height:0 !important; }
+.mk-how{ padding:0 4px; display:flex; flex-direction:column; gap:12px; }
+/* colonne de droite : les panneaux s'empilent sans trou */
+@media (min-width:1100px){
+  #clientTabDeliveries{ grid-template-rows:auto auto auto auto 1fr auto auto;
+    grid-template-areas:"head head" "news news" "orders stats" "orders again" "orders ." "fresh fresh" "hist hist" !important; }
+}

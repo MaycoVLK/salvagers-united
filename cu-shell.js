@@ -149,7 +149,11 @@
     app.insertBefore(nav, app.firstChild);
     // titre de section dans la barre du haut, à gauche des actions
     var bar = d.querySelector('.app-topbar'), title = $('pageTitle');
-    if(bar && title){ bar.insertBefore(title, bar.querySelector('.topbar-actions') || null); }
+    if(bar){
+      var st = d.createElement('div'); st.id = 'cuSecTitle'; st.className = 'cu-sec-title';
+      bar.insertBefore(st, bar.querySelector('.topbar-actions') || null);
+      if(title){ title.classList.add('cu-src-title'); try{ new MutationObserver(secTitle).observe(title, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['hidden'] }); }catch(e){} }
+    }
     labels();
     clock(); setInterval(clock, 20000);
     mirrorOnline();
@@ -231,6 +235,16 @@
     dots();
     homeHead();
     applyLanding();
+    secTitle();
+  }
+  // titre de la barre du haut : celui de l'écran s'il existe, sinon le nom de la section
+  function secTitle(){
+    var st = $('cuSecTitle'); if(!st) return;
+    var title = $('pageTitle'), on = activeKey(), t = T();
+    var txt = (title && !title.hidden && title.textContent && title.textContent.trim() !== '—') ? title.textContent.trim() : (t.nav[on] || '');
+    if(isGuest() && on === 'landing') txt = '';
+    st.textContent = txt;
+    st.hidden = !txt;
   }
 
   function dotOn(id){ var el = $(id); return !!(el && el.classList.contains('show')); }

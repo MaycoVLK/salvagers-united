@@ -859,3 +859,11 @@ body.cu-shell.cu-on-landing #view-client-dash{ display:none !important; }
 /* visiteur sur PC : le bouton de connexion vit dans le rail */
 @media (min-width:900px){ body.cu-shell.is-guest .app-topbar .guest-login-btn{ display:none !important; } }
 body.cu-shell.is-guest .app-topbar{ min-height:var(--top-h); }
+
+/* titre de la barre du haut (toujours renseigné) */
+body.cu-shell .app-topbar #pageTitle{ display:none !important; }
+.cu-sec-title{ display:flex; align-items:center; gap:12px; min-width:0; flex:1 1 auto; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  font-family:var(--f-hud); font-weight:600; font-size:1rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); }
+.cu-sec-title::before{ content:""; width:8px; height:8px; background:var(--accent); box-shadow:var(--glow); flex:none; }
+.cu-sec-title[hidden]{ display:none !important; }
+@media (max-width:899.98px){ .cu-sec-title{ font-size:.86rem; letter-spacing:.14em; } .cu-sec-title::before{ display:none; } }

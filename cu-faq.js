@@ -47,7 +47,7 @@
           ['Les rangs coursier ?','Rookie, Junior, Senior puis Master (à 5, 15 et 25 livraisons). Les succès et les rangs débloquent des cadres pour ton shop.']
         ]},
         { id:'jobs', t:'Jobs', s:'Contrats entre joueurs : primes, équipages, taxis…', q:[
-          ['C\'est quoi un job ?','Une mission publiée par un joueur (le jobber) que n\'importe quel joueur connecté peut accepter : prime sur une cible, recrutement d\'équipage, taxi, escorte, transport, minage, salvage…'],
+          ['C\'est quoi un job ?','Une mission publiée par un joueur (le jobber) que n\'importe quel joueur connecté peut accepter : prime sur une cible, recrutement d\'équipage, taxi, escorte, ravitaillement, minage, salvage…'],
           ['Légal ou pirate ?','Chaque job est marqué Légal ou Pirate. Tu peux filtrer le tableau selon ton style de jeu.'],
           ['Comment accepter un job ?','Ouvre le job et clique sur « Accepter ». S\'il a plusieurs places (un équipage par exemple), plusieurs joueurs peuvent l\'accepter jusqu\'à ce qu\'il soit complet.'],
           ['Et la preuve pour une prime ?','Quand le job demande une preuve, tu envoies une capture d\'écran une fois la mission faite. Le jobber la valide ou la refuse.'],
@@ -99,7 +99,7 @@
           ['Courier ranks?','Rookie, Junior, Senior then Master (at 5, 15 and 25 deliveries). Achievements and ranks unlock frames for your shop.']
         ]},
         { id:'jobs', t:'Jobs', s:'Player contracts: bounties, crews, taxis…', q:[
-          ['What is a job?','A mission posted by a player (the jobber) that any signed-in player can accept: bounty on a target, crew recruitment, taxi, escort, hauling, mining, salvage…'],
+          ['What is a job?','A mission posted by a player (the jobber) that any signed-in player can accept: bounty on a target, crew recruitment, taxi, escort, supply, mining, salvage…'],
           ['Lawful or pirate?','Every job is tagged Lawful or Pirate. You can filter the board to match your playstyle.'],
           ['How do I accept a job?','Open the job and click "Accept". If it has several slots (a crew for instance), several players can accept until it\'s full.'],
           ['What about proof for a bounty?','When the job requires proof, you upload a screenshot once the mission is done. The jobber approves or rejects it.'],

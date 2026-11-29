@@ -1507,3 +1507,270 @@ body.cu-modal-open{ overflow:hidden; }
 .cu-jfacts .cu-slots i{ height:14px; }
 .cu-jact button{ width:auto !important; flex:0 0 auto; margin:0 !important; }
 @media (max-width:640px){ .cu-jact button{ flex:1 1 auto; } }
+
+/* =====================================================================
+   JOBS · photo de couverture ou pictogramme HUD par type de job
+   ===================================================================== */
+.cu-job-cover{ position:relative; margin:-18px -18px 4px; height:128px; overflow:hidden; border-bottom:1px solid var(--line);
+  background:radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), var(--bg); color:var(--accent); }
+.cu-job-cover img{ display:block; width:100%; height:100%; object-fit:cover; filter:saturate(.9) contrast(1.05); transition:transform 400ms var(--ease); }
+.cu-job:hover .cu-job-cover img{ transform:scale(1.04); }
+.cu-job-cover.has-photo::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--panel) 85%, transparent)), repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.12) 2px 3px); }
+.cu-job.is-pirate .cu-job-cover:not(.has-photo), .cu-jd.is-pirate .cu-job-cover:not(.has-photo){ color:var(--danger); }
+.cu-jart{ display:block; width:100%; height:100%; }
+.cu-job-cover:not(.has-photo), .cu-jphoto-prev:not(.has-photo){
+  background:
+    linear-gradient(currentColor, currentColor) 10px 10px / 16px 1.5px no-repeat, linear-gradient(currentColor, currentColor) 10px 10px / 1.5px 16px no-repeat,
+    linear-gradient(currentColor, currentColor) calc(100% - 10px) calc(100% - 10px) / 16px 1.5px no-repeat, linear-gradient(currentColor, currentColor) calc(100% - 10px) calc(100% - 10px) / 1.5px 16px no-repeat,
+    linear-gradient(color-mix(in srgb, currentColor 9%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, color-mix(in srgb, currentColor 9%, transparent) 1px, transparent 1px) 0 0 / 16px 16px,
+    radial-gradient(120% 90% at 50% 45%, color-mix(in srgb, currentColor 16%, transparent), transparent 70%), var(--bg) !important; }
+.cu-job-cover, .cu-jphoto-prev{ position:relative; }
+.ja-scan{ position:absolute; left:0; right:0; top:0; height:2px; background:currentColor; opacity:.3; pointer-events:none; animation:cuJaScan 3.6s linear infinite; }
+.cu-jart .ja-ic{ fill:none; stroke:currentColor; stroke-width:1.1; stroke-linecap:square; filter:drop-shadow(0 0 6px currentColor); }
+.cu-jart .ja-d *{ fill:none; stroke:currentColor; stroke-opacity:.35; stroke-width:1.2; }
+.cu-jart .ja-d .dd{ stroke-dasharray:4 6; stroke-opacity:.25; }
+.cu-jart .ja-d rect{ fill:currentColor; fill-opacity:.08; }
+.cu-jart .ja-t text{ font-family:var(--f-mono); font-size:11px; letter-spacing:.14em; fill:currentColor; fill-opacity:.65; }
+@keyframes cuJaScan{ from{ top:0; } to{ top:calc(100% - 2px); } }
+.cu-job:hover .cu-jart .ja-d *{ stroke-opacity:.6; }
+.cu-jd-cover{ margin:-30px -30px 18px; height:200px; border-bottom:1px solid var(--line-2); }
+.cu-jd-cover.has-photo{ height:260px; }
+.cu-jphoto{ display:flex; gap:16px; align-items:center; }
+.cu-jphoto-prev{ flex:none; width:180px; height:72px; overflow:hidden; border:1px solid var(--line-2); background:var(--bg); color:var(--accent); }
+.cu-jphoto-prev img{ display:block; width:100%; height:100%; object-fit:cover; }
+.cu-jphoto-c{ min-width:0; display:flex; flex-direction:column; gap:8px; }
+.cu-jphoto-c .cu-jhint{ margin:0; }
+.cu-jphoto-pick{ cursor:pointer; display:inline-flex !important; align-items:center; }
+.cu-jform.is-pirate .cu-jphoto-prev{ color:var(--danger); }
+@media (max-width:640px){
+  .cu-jd-cover{ margin:-24px -18px 16px; height:160px; }
+  .cu-jphoto{ flex-direction:column; align-items:stretch; }
+  .cu-jphoto-prev{ width:100%; height:96px; }
+}
+@media (prefers-reduced-motion:reduce){ .ja-scan{ animation:none; display:none; } }
+
+/* =====================================================================
+   BARRE DU HAUT · plus haute, infos plus lisibles
+   ===================================================================== */
+@media (min-width:900px){
+  :root{ --top-h:84px; }
+  .cu-sec-title{ font-size:1.32rem; letter-spacing:.16em; gap:14px; }
+  .cu-sec-title::before{ width:10px; height:10px; }
+  .topbar-actions{ gap:10px !important; }
+  .topbar-actions .btn-primary{ min-height:46px !important; height:46px !important; padding:0 20px !important; font-size:.8rem !important; }
+  .topbar-actions :is(.gear-btn, .messages-btn, .avatar-gear-btn, .online-badge-btn){ height:46px !important; min-height:46px !important; }
+  .topbar-actions .gear-btn, .topbar-actions .avatar-gear-btn{ width:46px !important; }
+  .topbar-actions .gear-btn .icon{ width:20px !important; height:20px !important; }
+  .topbar-actions .online-badge-btn{ padding:0 16px !important; font-size:.95rem !important; gap:9px !important; }
+  .topbar-actions .avatar-gear-btn .avatar, .topbar-actions .avatar-gear-btn .avatar-fallback, .topbar-actions .avatar-gear-btn .avatar-wrap{ width:100% !important; height:100% !important; }
+  .topbar-actions .avatar-gear-btn .avatar-fallback{ font-size:1.1rem !important; }
+  .topbar-actions .guest-login-btn{ height:46px !important; min-height:46px !important; }
+  .settings-panel, .online-panel{ top:58px !important; }
+}
+
+/* =====================================================================
+   MESSAGERIE · grand panneau latéral, liste + conversation côte à côte
+   ===================================================================== */
+@media (min-width:721px){
+  body.cu-shell .messages-panel{
+    position:fixed !important; top:0 !important; right:0 !important; bottom:0 !important; left:auto !important;
+    width:min(960px, calc(100vw - 120px)) !important; max-width:none !important; max-height:none !important; height:100vh !important;
+    padding:0 !important; overflow:hidden !important; z-index:120 !important; border-radius:0 !important;
+    border:0 !important; border-left:1px solid var(--line-2) !important; box-shadow:-30px 0 60px -20px rgba(0,0,0,.7) !important;
+    display:grid !important; grid-template-columns:330px minmax(0,1fr); grid-template-rows:minmax(0,1fr);
+    background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent 220px), var(--panel) !important;
+  }
+  body.cu-shell .messages-panel[hidden]{ display:none !important; }
+  body.cu-shell .messages-panel.msg-panel-anim{ animation:cuDrawer 220ms var(--ease) both !important; }
+  @keyframes cuDrawer{ from{ transform:translateX(40px); opacity:0; } to{ transform:none; opacity:1; } }
+  body.cu-shell .msg-overlay:not([hidden]){ display:block !important; position:fixed; inset:0; z-index:119 !important; opacity:1 !important; animation:none !important;
+    background:color-mix(in srgb, var(--bg) 65%, transparent) !important; backdrop-filter:blur(2px); }
+  /* colonne gauche : la liste reste visible quand une conversation est ouverte */
+  body.cu-shell #messagesPanel #msgListView, body.cu-shell #messagesPanel #msgListView[hidden]{
+    display:flex !important; flex-direction:column; min-height:0; border-right:1px solid var(--line-2); background:color-mix(in srgb, var(--bg) 40%, transparent); }
+  body.cu-shell #messagesPanel .messages-panel-title{
+    display:flex; align-items:center; gap:10px; margin:0 !important; padding:0 22px !important; height:var(--top-h); flex:none;
+    font-family:var(--f-hud) !important; font-weight:700 !important; font-size:1.05rem !important; letter-spacing:.18em !important; color:var(--accent) !important; text-shadow:var(--glow);
+    border-bottom:1px solid var(--line-2) !important; }
+  body.cu-shell #messagesPanel .messages-panel-title::before{ content:""; width:8px; height:8px; background:var(--accent); box-shadow:var(--glow); }
+  body.cu-shell #messagesPanel .msg-conv-list{ flex:1 1 auto; overflow-y:auto; padding:10px; gap:2px; scrollbar-width:thin; }
+  /* colonne droite : la conversation */
+  body.cu-shell #messagesPanel #msgThreadView:not([hidden]){ display:flex !important; flex-direction:column; min-height:0; min-width:0; }
+  body.cu-shell #messagesPanel #msgThreadView[hidden]{ display:none !important; }
+  body.cu-shell #messagesPanel:has(#msgThreadView[hidden])::after{
+    content:attr(data-empty); display:flex; align-items:center; justify-content:center; text-align:center; padding:40px;
+    font-family:var(--f-hud); font-size:.8rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted);
+    background:radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 55%),
+      linear-gradient(color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0/24px 24px; }
+  body.cu-shell #messagesPanel .msg-thread-header{ height:var(--top-h); flex:none; margin:0 !important; padding:0 72px 0 26px !important; border-bottom:1px solid var(--line-2) !important; }
+  body.cu-shell #messagesPanel .msg-thread-back{ pointer-events:none; font-family:var(--f-hud) !important; font-weight:700 !important; font-size:1.15rem !important; letter-spacing:.06em !important; color:var(--text) !important; }
+  body.cu-shell #messagesPanel .msg-thread-back > span:first-child{ display:none; }
+  body.cu-shell #messagesPanel .msg-thread-back::before{ content:""; width:9px; height:9px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); flex:none; }
+  body.cu-shell #messagesPanel .msg-thread-items{ flex:1 1 auto; padding:24px 26px !important; gap:14px !important; scrollbar-width:thin !important; }
+  body.cu-shell #messagesPanel .msg-thread-items::-webkit-scrollbar{ display:block !important; width:6px !important; }
+  body.cu-shell #messagesPanel .msg-thread-items::-webkit-scrollbar-thumb{ background:var(--line-2); }
+  body.cu-shell #messagesPanel .msg-compose{ margin:0 !important; padding:16px 22px 18px !important; gap:10px !important; border-top:1px solid var(--line-2) !important; background:color-mix(in srgb, var(--bg) 50%, transparent); }
+  body.cu-shell #messagesPanel .msg-compose-input{ height:48px; font-size:.98rem !important; padding:0 16px !important; }
+  body.cu-shell #messagesPanel .msg-compose-send{ width:48px !important; height:48px !important; min-height:48px !important; }
+  .cu-msg-x{ position:absolute; top:calc((var(--top-h) - 36px) / 2); right:18px; z-index:2; }
+}
+/* lignes de conversation (tous formats) */
+body.cu-shell .msg-conv-row{ gap:14px !important; padding:12px !important; border-radius:0 !important; border:1px solid transparent !important; border-left:2px solid transparent !important; }
+body.cu-shell .msg-conv-row:hover{ background:color-mix(in srgb, var(--accent) 6%, transparent) !important; border-color:var(--line) !important; }
+body.cu-shell .msg-conv-row.cu-on{ background:color-mix(in srgb, var(--accent) 12%, transparent) !important; border-color:var(--line-2) !important; border-left-color:var(--accent) !important; }
+body.cu-shell .msg-conv-avatar{ width:44px !important; height:44px !important; border-radius:0 !important; border:1px solid var(--line-2);
+  clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+body.cu-shell .msg-conv-name{ font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.98rem !important; letter-spacing:.02em; }
+body.cu-shell .msg-conv-preview{ font-size:.82rem !important; margin-top:3px; color:var(--muted) !important; }
+body.cu-shell .msg-conv-row.unread .msg-conv-preview{ color:var(--text-2) !important; }
+/* bulles */
+body.cu-shell .chat-bubble{ max-width:min(78%, 560px) !important; border-radius:0 !important; padding:11px 14px !important; background:var(--panel-2) !important; border:1px solid var(--line) !important;
+  clip-path:polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+body.cu-shell .chat-bubble-row.mine .chat-bubble{ background:color-mix(in srgb, var(--accent) 16%, var(--panel)) !important; border-color:color-mix(in srgb, var(--accent) 55%, transparent) !important;
+  clip-path:polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+body.cu-shell .chat-bubble-text{ font-size:.95rem !important; line-height:1.55 !important; }
+body.cu-shell .chat-bubble-time{ font-family:var(--f-mono) !important; font-size:.66rem !important; margin-top:6px !important; }
+
+/* =====================================================================
+   MON ENTREPRISE · en-tête commun (shop + livraisons + profil)
+   ===================================================================== */
+.cu-cobar{ position:relative; display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap;
+  margin:0 0 26px; padding:26px 28px 0; border:1px solid var(--line-2); overflow:hidden;
+  background:
+    linear-gradient(color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 6%, transparent) 1px, transparent 1px) 0 0/24px 24px,
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--panel); }
+.cu-cobar[hidden]{ display:none !important; }
+.cu-cobar::before{ content:""; position:absolute; top:-1px; left:-1px; width:18px; height:18px; border-top:2px solid var(--accent); border-left:2px solid var(--accent); }
+.cu-cobar::after{ content:""; position:absolute; top:-1px; right:-1px; width:18px; height:18px; border-top:2px solid var(--accent); border-right:2px solid var(--accent); }
+.cu-cobar-id{ display:flex; align-items:center; gap:18px; min-width:0; padding-bottom:22px; }
+.cu-cobar-av{ flex:none; width:64px; height:64px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--accent);
+  background:var(--bg); font-family:var(--f-hud); font-weight:700; font-size:1.6rem; color:var(--accent); box-shadow:0 0 18px -6px var(--accent);
+  clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.cu-cobar-av img{ width:100%; height:100%; object-fit:cover; display:block; }
+.cu-cobar-tt{ min-width:0; }
+.cu-cobar-tt h1{ margin:6px 0 4px !important; font-family:var(--f-hud) !important; font-weight:700 !important; font-size:1.7rem !important; line-height:1.1 !important; letter-spacing:.03em !important; text-transform:uppercase; color:var(--text) !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cu-cobar-tt p{ margin:0; color:var(--muted); font-size:.9rem; }
+.cu-cotabs{ display:flex; gap:4px; align-self:flex-end; margin-bottom:-1px; }
+.cu-cotab{ all:unset; position:relative; box-sizing:border-box; display:inline-flex; align-items:center; gap:9px; cursor:pointer; height:48px; padding:0 20px;
+  font-family:var(--f-hud); font-weight:700; font-size:.76rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted);
+  border:1px solid transparent; border-bottom:0; transition:color var(--t) var(--ease), background var(--t) var(--ease); }
+.cu-cotab .cu-ic svg{ width:18px; height:18px; display:block; fill:none; stroke:currentColor; stroke-width:1.6; }
+.cu-cotab:hover{ color:var(--text); background:color-mix(in srgb, var(--accent) 6%, transparent); }
+.cu-cotab.on{ color:var(--accent); text-shadow:var(--glow); background:var(--bg); border-color:var(--line-2); }
+.cu-cotab.on::before{ content:""; position:absolute; left:-1px; right:-1px; top:-1px; height:2px; background:var(--accent); box-shadow:var(--glow); }
+.cu-cotab:focus-visible{ outline:1px solid var(--accent); outline-offset:-4px; }
+.cu-cotab .cu-dot{ display:none; width:7px; height:7px; border-radius:50%; background:var(--danger); box-shadow:0 0 8px var(--danger); }
+.cu-cotab.has-dot .cu-dot{ display:inline-block; }
+/* un seul en-tête : les héros propres aux anciennes pages disparaissent ici */
+body.cu-sec-company #cuHero-courier, body.cu-sec-company #cuHero-profile{ display:none !important; }
+body.cu-sec-company #shopBackBtn{ display:none !important; }
+@media (max-width:899.98px){
+  .cu-cobar{ padding:18px 16px 0; margin-bottom:18px; gap:14px; }
+  .cu-cobar-id{ padding-bottom:4px; gap:14px; }
+  .cu-cobar-av{ width:48px; height:48px; font-size:1.2rem; }
+  .cu-cobar-tt h1{ font-size:1.25rem !important; }
+  .cu-cobar-tt p{ display:none; }
+  .cu-cotabs{ width:100%; }
+  .cu-cotab{ flex:1 1 0; justify-content:center; padding:0 8px; font-size:.66rem; letter-spacing:.1em; height:44px; }
+}
+
+/* =====================================================================
+   PAGES SHOP (publique, la sienne, « tout voir ») · même ADN que l'accueil
+   - les widgets sans cadre deviennent des sections numérotées 01, 02…
+   - grilles qui remplissent toute la largeur, succès et chiffres en HUD
+   ===================================================================== */
+#shopWidgetGrid{ counter-reset:cushop; display:flex !important; flex-direction:column; gap:40px !important; margin-top:30px; }
+#shopWidgetGrid .rowx{ gap:28px !important; }
+#shopWidgetGrid .sw-in{ height:100%; }
+#shopWidgetGrid .sw[data-wbox="0"] :is(.card.seller-section-card, #shopAchvCard, .shop-progress-card){
+  background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; clip-path:none !important; }
+#shopWidgetGrid .sw[data-wbox="0"] .card.seller-section-card::before, #shopWidgetGrid .sw[data-wbox="0"] .card.seller-section-card::after,
+#shopWidgetGrid .sw[data-wbox="0"] #shopAchvCard::before, #shopWidgetGrid .sw[data-wbox="0"] #shopAchvCard::after{ content:none !important; display:none !important; }
+#shopWidgetGrid .sw[data-wbox="1"] .sw-in{ padding:24px !important; }
+#shopWidgetGrid .sw[data-wbox="1"] :is(.card.seller-section-card, #shopAchvCard){ background:none !important; border:0 !important; padding:0 !important; box-shadow:none !important; }
+/* en-têtes de section façon accueil */
+#shopWidgetGrid :is(.shop-preview-head, .shop-achv-head){
+  display:flex !important; align-items:center !important; justify-content:space-between; gap:12px 18px; flex-wrap:wrap;
+  padding:0 0 14px !important; margin:0 0 22px !important; border-bottom:1px solid var(--line) !important; position:relative; background:none !important; }
+#shopWidgetGrid :is(.shop-preview-head, .shop-achv-head)::after{ content:""; position:absolute; left:0; bottom:-1px; width:64px; height:2px; background:var(--accent); box-shadow:var(--glow); }
+#shopWidgetGrid :is(.shop-preview-head, .shop-achv-head) h3{
+  counter-increment:cushop; display:flex !important; align-items:center; gap:14px; margin:0 !important; padding:0 !important; border:0 !important;
+  font-family:var(--f-hud) !important; font-weight:700 !important; font-size:1.25rem !important; letter-spacing:.08em !important; text-transform:uppercase !important; color:var(--text) !important; }
+#shopWidgetGrid :is(.shop-preview-head, .shop-achv-head) h3::after{ content:none !important; }
+#shopWidgetGrid :is(.shop-preview-head, .shop-achv-head) h3::before{
+  content:counter(cushop, decimal-leading-zero); font-family:var(--f-mono); font-weight:600; font-size:.72rem; letter-spacing:0;
+  color:var(--on-accent, #07090c); background:var(--accent); padding:4px 7px; line-height:1; }
+#shopWidgetGrid .shop-section-head-actions{ display:flex; gap:8px; align-items:center; }
+#shopWidgetGrid :is(.shop-see-more, .shop-achv-viewall){ all:unset; cursor:pointer; font-family:var(--f-hud); font-weight:700; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); }
+#shopWidgetGrid :is(.shop-see-more, .shop-achv-viewall):hover{ text-shadow:var(--glow); filter:brightness(1.2); }
+#shopWidgetGrid .shop-see-more::after, #shopWidgetGrid .shop-achv-viewall::after{ content:" ›"; }
+#shopWidgetGrid .shop-see-more > span ~ span, #shopWidgetGrid .shop-see-more svg{ display:none; }
+/* grilles : toute la largeur, quel que soit le nombre d'objets */
+#shopWidgetGrid :is(.marketplace-grid, .resource-request-grid),
+:is(#view-shop-all-listings, #view-shop-all-blueprints, #view-shop-all-resources) :is(.marketplace-grid, .resource-request-grid){
+  display:grid !important; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)) !important; gap:16px !important; }
+#shopWidgetGrid .colx[style*="flex: 12"] :is(.marketplace-grid, .resource-request-grid){ grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)) !important; }
+#shopWidgetGrid .colx[style*="flex: 12"] :is(.marketplace-grid, .resource-request-grid) > :only-child{ max-width:340px; }
+/* objets recherchés : même carte que le marché, prix « à négocier » discret */
+.resource-request-card{ min-height:132px; display:flex !important; flex-direction:column; position:relative;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 90px), #0a0d10 !important; }
+.resource-request-card::before{ content:"WANTED"; position:absolute; top:12px; right:16px; font-family:var(--f-mono); font-size:.6rem; letter-spacing:.16em; color:var(--accent); opacity:.75; }
+html[lang="fr"] .resource-request-card::before{ content:"RECHERCHÉ"; }
+.resource-request-card .mkt-info{ padding:16px !important; flex:1; display:flex !important; flex-direction:column; }
+.resource-request-card .mkt-item-name{ padding-right:70px; min-height:0 !important; }
+.resource-request-card .mkt-price-row{ margin-top:auto; padding-top:12px; border-top:1px solid var(--line); }
+.mkt-price.mkt-price-tbd{ font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.72rem !important; letter-spacing:.14em !important; text-transform:uppercase;
+  color:var(--accent) !important; text-shadow:none !important; line-height:1.3 !important; }
+.resource-request-card .mkt-qty{ flex:0 0 auto !important; margin-left:auto; font-family:var(--f-mono) !important; font-size:.8rem !important; color:var(--text-2) !important; }
+/* succès du vendeur : tuiles HUD */
+.achv-grid{ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)) !important; gap:10px !important; }
+.achv-grid .achv-badge{ position:relative; display:flex !important; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px; text-align:center;
+  min-height:112px; padding:16px 10px 12px !important; border:1px solid var(--line) !important; border-radius:0 !important; background:var(--panel) !important;
+  clip-path:polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); transition:border-color var(--t) var(--ease); }
+.achv-grid .achv-badge svg{ width:30px !important; height:30px !important; color:var(--accent); filter:drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.achv-grid .achv-badge span{ font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.64rem !important; letter-spacing:.1em !important; text-transform:uppercase; line-height:1.35 !important; color:var(--text-2) !important; }
+.achv-grid .achv-badge:not(.locked){ border-color:color-mix(in srgb, var(--accent) 55%, transparent) !important;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent), var(--panel) !important; }
+.achv-grid .achv-badge:not(.locked) span{ color:var(--text) !important; }
+.achv-grid .achv-badge.locked{ opacity:1 !important; filter:none !important; }
+.achv-grid .achv-badge.locked svg{ color:var(--faint, #4a5260); filter:none; opacity:.7; }
+.achv-grid .achv-badge.locked span{ color:var(--muted) !important; }
+.achv-grid .achv-badge.locked::after{ content:""; position:absolute; top:8px; left:8px; width:6px; height:6px; border:1px solid var(--faint, #4a5260); }
+.achv-grid .achv-badge:hover{ border-color:var(--accent) !important; }
+/* chiffres du shop : bande de stats comme l'accueil */
+#shopStatsStrip{ background:none !important; border:0 !important; padding:0 !important; }
+#shopStatsStrip .sx-grid{ display:grid !important; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)) !important; gap:0 !important;
+  border:1px solid var(--line) !important; background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent), var(--panel) !important; }
+#shopStatsStrip .sx-t{ padding:18px 22px !important; border:0 !important; border-left:1px solid var(--line) !important; background:none !important; display:flex !important; flex-direction:column-reverse; gap:6px; }
+#shopStatsStrip .sx-t:first-child{ border-left:0 !important; }
+#shopStatsStrip .sx-l{ font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.62rem !important; letter-spacing:.16em !important; color:var(--muted) !important; }
+#shopStatsStrip .sx-l .sl{ display:none !important; }
+#shopStatsStrip .sx-v{ font-family:var(--f-mono) !important; font-size:1.9rem !important; line-height:1 !important; }
+#shopStatsStrip .sx-s{ order:-1; font-size:.7rem; color:var(--muted); }
+@media (max-width:640px){
+  #shopWidgetGrid{ gap:30px !important; }
+  #shopWidgetGrid :is(.marketplace-grid, .resource-request-grid){ grid-template-columns:repeat(2, minmax(0,1fr)) !important; gap:10px !important; }
+  #shopWidgetGrid :is(.shop-preview-head, .shop-achv-head) h3{ font-size:1rem !important; }
+  .achv-grid{ grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+  #shopStatsStrip .sx-grid{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
+  #shopStatsStrip .sx-t:nth-child(odd){ border-left:0 !important; }
+  #shopStatsStrip .sx-t:nth-child(n+3){ border-top:1px solid var(--line) !important; }
+  #shopStatsStrip .sx-v{ font-size:1.5rem !important; }
+}
+.resource-request-card .mkt-info > *{ order:1; }
+.resource-request-card .mkt-info > .mkt-price-row{ order:3; }
+.resource-request-card .mkt-info > :not(.mkt-item-name):not(.mkt-price-row){ font-size:.82rem; color:var(--text-2); margin-top:4px; }
+body.cu-sec-company #profileBackBtn{ display:none !important; }
+@media (min-width:721px){
+  body.cu-shell #messagesPanel .msg-thread-back{ border:0 !important; background:none !important; box-shadow:none !important; justify-content:flex-start !important; width:auto !important; height:auto !important; min-height:0 !important; padding:0 !important; gap:12px !important; clip-path:none !important; }
+}
+.cu-jmodal-card .modal-close{ z-index:3; }
+.cu-jphoto-pick{ height:38px; padding:0 16px !important; border:1px solid var(--accent) !important; color:var(--accent) !important; background:transparent !important; text-decoration:none !important;
+  font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.7rem !important; letter-spacing:.14em !important; text-transform:uppercase; }
+.cu-jphoto-pick:hover{ background:color-mix(in srgb, var(--accent) 14%, transparent) !important; }
+.cu-jphoto .cu-jact{ align-items:center; gap:14px; }
+@media (max-width:899.98px){ body.cu-sec-company .cu-sec-title{ visibility:hidden; } }

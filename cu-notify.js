@@ -73,9 +73,22 @@
     client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job',
     client_order_removed:'alert'
   };
+  // Plusieurs onglets du site ouverts : un seul joue le son (le premier visible), pas tous en même temps.
+  function claim(kind){
+    try{
+      var k = 'cu-snd-' + kind, now = Date.now(), last = +localStorage.getItem(k) || 0;
+      if(now - last < 2500) return false;
+      localStorage.setItem(k, String(now)); return true;
+    }catch(e){ return true; }
+  }
   function play(kind, force){
     var on = true; try{ on = notifSoundEnabled; }catch(e){}
     if(!on && !force) return;
+    if(!force){
+      // un onglet caché laisse une petite avance aux onglets visibles
+      if(d.hidden){ setTimeout(function(){ if(claim(kind)) play(kind, 'ok'); }, 250); return; }
+      if(!claim(kind)) return;
+    }
     var a = audio(); if(!a || !SOUNDS[kind]) return;
     try{ if(a.state === 'suspended') a.resume(); master.gain.value = 1; SOUNDS[kind](); }catch(e){ console.warn('son', e); }
   }
@@ -240,6 +253,20 @@
     if(box.__h !== html){ box.innerHTML = html; box.__h = html; }
   }
 
+  /* ------------------------------------------------------------------ nouvelle version du site : proposer de recharger */
+  // Un onglet resté ouvert garde l'ancienne version (anciens sons, anciens écrans) : on le signale.
+  var VTXT = { fr:['Nouvelle version du site', 'Recharge la page pour profiter des dernières nouveautés.'], en:['New version of the site', 'Reload the page to get the latest changes.'] };
+  function assetSig(html){ return (html.match(/\/cu-[a-z]+\.(?:js|css)\?v=\d+/g) || []).sort().join('|'); }
+  var mySig = assetSig(d.documentElement.innerHTML), warned = false;
+  async function checkVersion(){
+    if(warned || d.hidden) return;
+    try{
+      var r = await fetch('/?cuv=' + Date.now(), { cache:'no-store' }); if(!r.ok) return;
+      var sig = assetSig(await r.text());
+      if(sig && mySig && sig !== mySig){ warned = true; show({ kind:'alert', kicker:'Update', title:VTXT[L()][0], text:VTXT[L()][1], ms:600000, action:function(){ location.reload(); } }); }
+    }catch(e){}
+  }
+
   /* ------------------------------------------------------------------ branchements */
   function init(){
     // sons : remplace les mp3 par les sons synthétisés
@@ -257,6 +284,8 @@
     subscribe(); titleCount();
     setInterval(function(){ subscribe(); }, 4000);
     setInterval(titleCount, 60000);
+    setInterval(checkVersion, 5 * 60000);
+    d.addEventListener('visibilitychange', function(){ if(!d.hidden) checkVersion(); });
     try{ settingsTests(); }catch(e){}
   }
   window.CUNotify = { show:show, play:play };

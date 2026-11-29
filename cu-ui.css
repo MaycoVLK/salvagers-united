@@ -1774,3 +1774,134 @@ body.cu-sec-company #profileBackBtn{ display:none !important; }
 .cu-jphoto-pick:hover{ background:color-mix(in srgb, var(--accent) 14%, transparent) !important; }
 .cu-jphoto .cu-jact{ align-items:center; gap:14px; }
 @media (max-width:899.98px){ body.cu-sec-company .cu-sec-title{ visibility:hidden; } }
+
+/* =====================================================================
+   PROFIL D'ENTREPRISE UNIFIÉ (cu-company.js)
+   Un en-tête commun façon profil 2026 + onglets ; les anciens en-têtes disparaissent.
+   ===================================================================== */
+.cu-ph{ position:relative; margin:0 0 30px; border:1px solid var(--line-2); background:var(--panel); }
+.cu-ph[hidden]{ display:none !important; }
+.cu-ph-cover{ position:relative; height:190px; overflow:hidden; border-bottom:1px solid var(--line-2);
+  background:
+    radial-gradient(80% 140% at 85% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%),
+    linear-gradient(120deg, color-mix(in srgb, var(--accent) 16%, var(--bg)), var(--bg) 70%); }
+.cu-ph-cover .shop-texture-layer{ position:absolute; inset:0; opacity:.35; pointer-events:none; }
+.cu-ph-cover::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--panel) 85%, transparent)), repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px); }
+.cu-ph-cover .cu-scene{ position:absolute; right:0; top:0; bottom:0; width:min(560px, 60%); margin:0; opacity:.75; color:var(--accent);
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 35%); mask-image:linear-gradient(90deg, transparent, #000 35%); }
+.cu-ph-cover .cu-scene svg{ width:100%; height:100%; }
+.cu-ph-own, .cu-ph-back{ position:absolute; z-index:2; top:16px; left:20px; display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--f-hud); font-weight:700; font-size:.66rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); }
+.cu-ph-own i{ width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+.cu-ph-back{ all:unset; position:absolute; z-index:2; top:14px; left:18px; cursor:pointer; padding:6px 10px; font-family:var(--f-hud); font-weight:700; font-size:.68rem; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--text); background:color-mix(in srgb, var(--bg) 70%, transparent); border:1px solid var(--line-2); }
+.cu-ph-back:hover{ color:var(--accent); border-color:var(--accent); }
+.cu-ph-body{ position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px 26px; align-items:end; padding:0 28px 22px; }
+.cu-ph-logo{ width:136px; height:136px; margin-top:-68px; position:relative; z-index:2; display:flex; align-items:center; justify-content:center; overflow:hidden;
+  background:var(--bg); border:1px solid var(--accent); box-shadow:0 0 0 6px var(--panel), 0 0 30px -8px var(--accent);
+  clip-path:polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+  font-family:var(--f-hud); font-weight:700; font-size:3rem; color:var(--accent); }
+.cu-ph-logo img{ width:100%; height:100%; object-fit:cover; display:block; }
+.cu-ph-id{ min-width:0; padding-top:16px; }
+.cu-ph-name{ margin:0 !important; font-family:var(--f-hud) !important; font-weight:700 !important; font-size:2.1rem !important; line-height:1.05 !important; letter-spacing:.02em !important;
+  text-transform:uppercase; color:var(--text) !important; overflow-wrap:anywhere; }
+.cu-ph-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:10px; font-size:.86rem; color:var(--muted); }
+.cu-ph-meta .sep{ width:3px; height:3px; background:var(--faint, #4a5260); }
+.cu-ph-handle{ color:var(--text-2); font-family:var(--f-mono); }
+.cu-ph-loc{ display:inline-flex; align-items:center; gap:5px; color:var(--text-2); }
+.cu-ph-loc svg{ width:15px; height:15px; fill:none; stroke:var(--accent); stroke-width:1.8; }
+.cu-ph-status{ margin-top:10px; }
+.cu-ph-status[hidden], .cu-ph-status:empty{ display:none; }
+.cu-ph-desc{ margin:12px 0 0; max-width:70ch; color:var(--text-2); line-height:1.6; white-space:pre-line;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.cu-ph-act{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; align-self:start; padding-top:18px; }
+.cu-ph-act .btn-primary, .cu-ph-act .btn-secondary{ height:44px; min-height:44px; padding:0 18px; }
+.cu-ph-act .gear-btn{ width:44px !important; height:44px !important; min-height:44px !important; }
+.cu-ph-upv:empty{ display:none; }
+.cu-ph-upv .shop-upvote-btn{ height:44px !important; min-height:44px !important; display:inline-flex !important; align-items:center; gap:8px; padding:0 16px !important;
+  border:1px solid var(--accent) !important; background:transparent !important; color:var(--accent) !important; border-radius:0 !important; }
+.cu-ph-upv .shop-upvote-btn *{ color:inherit !important; }
+.cu-ph-upv .shop-upvote-btn .icon{ width:14px; height:14px; }
+.cu-ph-upv .shop-upvote-btn .shop-upvote-label{ font-family:var(--f-hud) !important; font-weight:700; font-size:.72rem !important; letter-spacing:.14em; }
+.cu-ph-upv .shop-upvote-btn .shop-upvote-count{ font-family:var(--f-mono) !important; font-weight:600; }
+.cu-ph-upv .shop-upvote-btn.upvoted{ background:var(--accent) !important; color:var(--on-accent) !important; }
+/* bande rangs + chiffres */
+.cu-ph-band{ display:flex; align-items:stretch; flex-wrap:wrap; border-top:1px solid var(--line); }
+.cu-ph-ranks{ display:flex; gap:10px; align-items:center; padding:14px 28px; border-right:1px solid var(--line); }
+.cu-ph-rank{ display:inline-flex; align-items:center; gap:10px; padding:6px 12px 6px 8px; border:1px solid var(--line-2); background:color-mix(in srgb, var(--accent) 7%, transparent); }
+.cu-ph-rank i{ width:26px; height:26px; color:var(--accent); display:flex; }
+.cu-ph-rank i svg{ width:100%; height:100%; }
+.cu-ph-rank span{ display:flex; flex-direction:column; font-family:var(--f-hud); font-weight:700; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text); line-height:1.1; }
+.cu-ph-rank small{ font-size:.56rem; letter-spacing:.18em; color:var(--muted); font-weight:600; }
+.cu-ph-rank.r-courier{ --accent:var(--ok); }
+.cu-ph-stats{ flex:1; display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); margin:0; }
+.cu-ph-stats div{ padding:14px 22px; border-left:1px solid var(--line); }
+.cu-ph-stats div:first-child{ border-left:0; }
+.cu-ph-stats dt{ font-family:var(--f-mono); font-weight:600; font-size:1.45rem; line-height:1; color:var(--text); }
+.cu-ph-stats dd{ margin:6px 0 0; font-family:var(--f-hud); font-weight:600; font-size:.6rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+/* onglets */
+.cu-ph-tabs{ display:flex; gap:2px; padding:0 20px; border-top:1px solid var(--line); overflow-x:auto; scrollbar-width:none; background:color-mix(in srgb, var(--bg) 45%, transparent); }
+.cu-ph-tabs::-webkit-scrollbar{ display:none; }
+.cu-ph-tab{ all:unset; position:relative; box-sizing:border-box; cursor:pointer; flex:none; height:54px; padding:0 20px; display:inline-flex; align-items:center;
+  font-family:var(--f-hud); font-weight:700; font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); transition:color var(--t) var(--ease); }
+.cu-ph-tab:hover{ color:var(--text); }
+.cu-ph-tab.on{ color:var(--accent); text-shadow:var(--glow); }
+.cu-ph-tab.on::after{ content:""; position:absolute; left:14px; right:14px; bottom:0; height:2px; background:var(--accent); box-shadow:var(--glow); }
+.cu-ph-tab:focus-visible{ outline:1px solid var(--accent); outline-offset:-6px; }
+
+/* ce qui faisait doublon avec l'en-tête */
+body.cu-prof #cuCoBar{ display:none !important; }
+#view-seller-shop.cu-prof-host :is(#shopHeaderCard, #shopBackBtn, #shopLayoutBar, #sw-stats, #sw-ach){ display:none !important; }
+body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
+#view-profile.cu-prof-host :is(#profileBackBtn, .page-title-lg, .profile-id-card, #ptab-overview, #cuHero-profile){ display:none !important; }
+#view-profile.cu-prof-host:has(#ppane-overview:not([hidden])) #profileTabs{ display:none !important; }
+#view-public-profile.cu-prof-host :is(.back, .page-title-lg, .profile-id-card, #pubShopCard, .pub-more-sum){ display:none !important; }
+#view-public-profile.cu-prof-host #pubPaneOv{ margin-top:0 !important; }
+#view-courier-dash.cu-prof-host :is(#cuHero-courier, #courierCompanyCard){ display:none !important; }
+.cu-prof-host .profile-header-row:not(:has(.profile-ship-card:not([hidden]))){ display:none !important; }
+.cu-prof-host .profile-header-row{ grid-template-columns:minmax(0,1fr) !important; }
+#view-seller-shop.cu-prof-host #shopWidgetGrid{ margin-top:0; }
+#view-seller-shop.cu-prof-host #sellerNudgeCard{ margin-bottom:26px; }
+
+@media (max-width:899.98px){
+  .cu-ph{ margin:0 -16px 22px; border-left:0; border-right:0; }
+  .cu-ph-cover{ height:120px; }
+  .cu-ph-cover .cu-scene{ width:100%; opacity:.45; }
+  .cu-ph-body{ grid-template-columns:auto minmax(0,1fr); padding:0 16px 18px; gap:6px 16px; }
+  .cu-ph-logo{ width:88px; height:88px; margin-top:-44px; font-size:2rem; box-shadow:0 0 0 4px var(--panel); }
+  .cu-ph-id{ grid-column:1 / -1; padding-top:4px; }
+  .cu-ph-name{ font-size:1.5rem !important; }
+  .cu-ph-act{ grid-column:1 / -1; justify-content:flex-start; padding-top:6px; }
+  .cu-ph-act .btn-primary, .cu-ph-act .btn-secondary{ flex:1 1 auto; }
+  .cu-ph-ranks{ width:100%; padding:12px 16px; border-right:0; border-bottom:1px solid var(--line); }
+  .cu-ph-stats{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .cu-ph-stats div{ padding:12px 14px; }
+  .cu-ph-stats div:nth-child(3n+1){ border-left:0; }
+  .cu-ph-stats div:nth-child(n+4){ border-top:1px solid var(--line); }
+  .cu-ph-stats dt{ font-size:1.15rem; }
+  .cu-ph-tabs{ padding:0 6px; }
+  .cu-ph-tab{ padding:0 14px; height:48px; font-size:.7rem; }
+}
+
+/* messagerie : carte « job accepté » */
+.chat-bubble.cu-jmsg-b{ padding:0 !important; overflow:hidden; max-width:min(86%, 380px) !important; }
+.cu-jmsg{ min-width:240px; border-left:3px solid var(--accent); background:linear-gradient(120deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); }
+.cu-jmsg.is-pirate{ --accent:var(--danger); }
+.cu-jmsg-h{ display:flex; align-items:center; gap:10px; padding:12px 14px 0; }
+.cu-jmsg-ic{ flex:none; width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:1px solid var(--accent); color:var(--accent); }
+.cu-jmsg-ic svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; }
+.cu-jmsg-h b{ display:block; font-family:var(--f-hud); font-weight:700; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); }
+.cu-jmsg-h small{ display:block; font-size:.74rem; color:var(--muted); margin-top:2px; }
+.cu-jmsg-t{ padding:10px 14px 0; font-family:var(--f-hud); font-weight:600; font-size:1rem; color:var(--text); line-height:1.3; }
+.cu-jmsg-f{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; padding:10px 14px; border-top:1px solid var(--line); }
+.cu-jmsg-f > span{ font-family:var(--f-mono); font-weight:600; color:var(--accent); }
+.cu-jmsg-f small{ color:var(--muted); font-size:.66rem; }
+.cu-jmsg-b .chat-bubble-time{ padding:0 14px 8px; margin-top:0 !important; }
+.cu-jmsg-prev{ color:var(--accent); }
+.cu-ph-logo{ align-self:start; }
+@media (max-width:899.98px){
+  .cu-ph-band{ flex-direction:column; }
+  .cu-ph-stats{ width:100%; flex:none; }
+  .cu-ph-ranks{ flex-wrap:wrap; }
+}

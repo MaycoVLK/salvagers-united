@@ -1,0 +1,483 @@
+//go:build windows
+
+// Couriers United Overlay — application Windows légère (Go + WebView2 déjà présent dans Windows).
+//
+// Une fenêtre au premier plan, posée sur l'écran principal, qui affiche /overlay.html du site.
+// Économie de performances :
+//   - la fenêtre est « découpée » (SetWindowRgn) à la forme exacte des éléments visibles
+//     (pastille, alertes, panneaux) : le reste de l'écran n'appartient pas à la fenêtre, la souris
+//     va directement au jeu et Windows n'a presque rien à composer par-dessus le jeu ;
+//   - sans rien à afficher, la forme est vide : la fenêtre ne coûte plus rien ;
+//   - aucune lecture de la mémoire du jeu, aucune injection (compatible Easy Anti-Cheat).
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync/atomic"
+	"syscall"
+	"time"
+	"unsafe"
+
+	"github.com/jchv/go-webview2/pkg/edge"
+	"golang.org/x/sys/windows"
+)
+
+const (
+	version = "0.5.0"
+	site    = "https://www.couriers-united.space"
+	page    = site + "/overlay.html"
+)
+
+var (
+	user32   = windows.NewLazySystemDLL("user32.dll")
+	gdi32    = windows.NewLazySystemDLL("gdi32.dll")
+	shell32  = windows.NewLazySystemDLL("shell32.dll")
+	kernel32 = windows.NewLazySystemDLL("kernel32.dll")
+
+	pRegisterClassExW         = user32.NewProc("RegisterClassExW")
+	pCreateWindowExW          = user32.NewProc("CreateWindowExW")
+	pDefWindowProcW           = user32.NewProc("DefWindowProcW")
+	pShowWindow               = user32.NewProc("ShowWindow")
+	pSetWindowPos             = user32.NewProc("SetWindowPos")
+	pGetMessageW              = user32.NewProc("GetMessageW")
+	pTranslateMessage         = user32.NewProc("TranslateMessage")
+	pDispatchMessageW         = user32.NewProc("DispatchMessageW")
+	pPostMessageW             = user32.NewProc("PostMessageW")
+	pPostQuitMessage          = user32.NewProc("PostQuitMessage")
+	pDestroyWindow            = user32.NewProc("DestroyWindow")
+	pSetWindowRgn             = user32.NewProc("SetWindowRgn")
+	pGetAsyncKeyState         = user32.NewProc("GetAsyncKeyState")
+	pGetForegroundWindow      = user32.NewProc("GetForegroundWindow")
+	pSetForegroundWindow      = user32.NewProc("SetForegroundWindow")
+	pBringWindowToTop         = user32.NewProc("BringWindowToTop")
+	pGetWindowThreadProcessId = user32.NewProc("GetWindowThreadProcessId")
+	pAttachThreadInput        = user32.NewProc("AttachThreadInput")
+	pKeybdEvent               = user32.NewProc("keybd_event")
+	pGetSystemMetrics         = user32.NewProc("GetSystemMetrics")
+	pLoadImageW               = user32.NewProc("LoadImageW")
+	pIsWindow                 = user32.NewProc("IsWindow")
+	pSetFocus                 = user32.NewProc("SetFocus")
+	pCreateRectRgn            = gdi32.NewProc("CreateRectRgn")
+	pCombineRgn               = gdi32.NewProc("CombineRgn")
+	pDeleteObject             = gdi32.NewProc("DeleteObject")
+	pShellExecuteW            = shell32.NewProc("ShellExecuteW")
+	pCreateMutexW             = kernel32.NewProc("CreateMutexW")
+	pGetCurrentThreadId       = kernel32.NewProc("GetCurrentThreadId")
+)
+
+const (
+	wsPopup         = 0x80000000
+	wsSysMenu       = 0x00080000
+	wsOverlapped    = 0x00CF0000
+	wsVisible       = 0x10000000
+	wsExTopmost     = 0x00000008
+	wsExAppWindow   = 0x00040000
+	swHide          = 0
+	swShow          = 5
+	swShowNoActive  = 4
+	wmDestroy       = 0x0002
+	wmSize          = 0x0005
+	wmActivate      = 0x0006
+	wmClose         = 0x0010
+	wmEraseBkgnd    = 0x0014
+	wmDisplayChange = 0x007E
+	wmApp           = 0x8000
+	rgnOr           = 2
+	smCxScreen      = 0
+	smCyScreen      = 1
+	swpNoSize       = 0x0001
+	swpNoMove       = 0x0002
+	swpNoActivate   = 0x0010
+	hwndTopmost     = ^uintptr(0) // -1
+
+	msgPanel   = wmApp + 1
+	msgMsg     = wmApp + 2
+	msgTake    = wmApp + 3
+	msgBlur    = wmApp + 4
+	msgOffline = wmApp + 5
+	msgTopmost = wmApp + 6
+)
+
+type wndClassExW struct {
+	CbSize        uint32
+	Style         uint32
+	LpfnWndProc   uintptr
+	CbClsExtra    int32
+	CbWndExtra    int32
+	HInstance     windows.Handle
+	HIcon         windows.Handle
+	HCursor       windows.Handle
+	HbrBackground windows.Handle
+	LpszMenuName  *uint16
+	LpszClassName *uint16
+	HIconSm       windows.Handle
+}
+type point struct{ X, Y int32 }
+type msgT struct {
+	Hwnd    uintptr
+	Message uint32
+	WParam  uintptr
+	LParam  uintptr
+	Time    uint32
+	Pt      point
+}
+
+var (
+	hwnd      uintptr
+	loginHwnd uintptr
+	view      *edge.Chromium
+	loginView *edge.Chromium
+	live      bool
+	prevFg    uintptr
+	ready     int32
+	lastRects = ""
+	dataPath  string
+	hinst     windows.Handle
+	appIcon   uintptr
+)
+
+func u16(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
+
+/* ------------------------------------------------------------------ pont avec la page */
+const bridge = `(function(){
+  if(window.cuOverlay) return;
+  var L = {};
+  function send(o){ try{ window.chrome.webview.postMessage(JSON.stringify(o)); }catch(e){} }
+  window.__cuoEmit = function(ch){ (L[ch] || []).forEach(function(f){ try{ f(); }catch(e){} }); };
+  window.cuOverlay = {
+    app:true, native:true, version:"` + version + `",
+    hit:function(){}, mode:function(v){ send({ t:'mode', v:!!v }); },
+    rects:function(r){ send({ t:'rects', r:r, d:window.devicePixelRatio || 1 }); },
+    open:function(u){ send({ t:'open', u:String(u) }); }, login:function(u){ send({ t:'login', u:String(u) }); },
+    ready:function(){ send({ t:'ready' }); }, retry:function(){ send({ t:'retry' }); }, quit:function(){ send({ t:'quit' }); },
+    info:function(){ return Promise.resolve({ version:"` + version + `" }); },
+    on:function(c, f){ (L[c] = L[c] || []).push(f); }
+  };
+})();`
+
+const offlineHTML = `<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#07090c;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif}
+.c{position:fixed;top:16px;right:16px;width:360px;padding:14px 16px;background:#0d0f12;border:1px solid rgba(255,164,58,.4);border-left:3px solid #ffa43a;color:#eef0ea;box-sizing:border-box}
+.k{font:600 10px/1 Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:#ffa43a;margin-bottom:6px}
+.t{font-weight:700;font-size:14px;margin-bottom:4px}.x{font-size:12.5px;color:#b9bcb3;line-height:1.45}
+</style></head><body><div class="c" id="c"><div class="k">Couriers United Overlay</div><div class="t">Connexion au site…</div>
+<div class="x">couriers-united.space ne répond pas pour l'instant. Nouvel essai automatique chaque minute.</div></div>
+<script>setTimeout(function(){ var r = document.getElementById('c').getBoundingClientRect(); cuOverlay.rects([[r.left, r.top, r.width, r.height]]); }, 50);
+setTimeout(function(){ cuOverlay.retry(); }, 60000);</script></body></html>`
+
+type pageMsg struct {
+	T string      `json:"t"`
+	V bool        `json:"v"`
+	U string      `json:"u"`
+	R [][]float64 `json:"r"`
+	D float64     `json:"d"`
+}
+
+func onMessage(raw string) {
+	var m pageMsg
+	if json.Unmarshal([]byte(raw), &m) != nil {
+		return
+	}
+	switch m.T {
+	case "rects":
+		setShape(m.R, m.D)
+	case "mode":
+		setLive(m.V)
+	case "open":
+		if strings.HasPrefix(m.U, "https://") {
+			shellOpen(m.U)
+		}
+	case "login":
+		if strings.HasPrefix(m.U, "https://") {
+			openLogin(m.U)
+		}
+	case "ready":
+		atomic.StoreInt32(&ready, 1)
+	case "retry":
+		load()
+	case "quit":
+		pPostMessageW.Call(hwnd, wmClose, 0, 0)
+	}
+}
+
+func emit(ch string) {
+	if view != nil {
+		view.Eval(`window.__cuoEmit && window.__cuoEmit("` + ch + `")`)
+	}
+}
+
+func load() {
+	atomic.StoreInt32(&ready, 0)
+	view.Navigate(page)
+	go func() {
+		time.Sleep(25 * time.Second)
+		if atomic.LoadInt32(&ready) == 0 {
+			pPostMessageW.Call(hwnd, msgOffline, 0, 0)
+		}
+	}()
+}
+
+/* ------------------------------------------------------------------ forme de la fenêtre */
+func setShape(rects [][]float64, dpr float64) {
+	if dpr <= 0 {
+		dpr = 1
+	}
+	b, _ := json.Marshal(rects)
+	key := string(b)
+	if key == lastRects {
+		return
+	}
+	lastRects = key
+	rgn, _, _ := pCreateRectRgn.Call(0, 0, 0, 0)
+	for _, r := range rects {
+		if len(r) != 4 {
+			continue
+		}
+		x1, y1 := int32(r[0]*dpr), int32(r[1]*dpr)
+		x2, y2 := int32((r[0]+r[2])*dpr+0.5), int32((r[1]+r[3])*dpr+0.5)
+		one, _, _ := pCreateRectRgn.Call(uintptr(x1), uintptr(y1), uintptr(x2), uintptr(y2))
+		pCombineRgn.Call(rgn, rgn, one, rgnOr)
+		pDeleteObject.Call(one)
+	}
+	pSetWindowRgn.Call(hwnd, rgn, 1) // Windows garde la région, pas de DeleteObject
+}
+
+/* ------------------------------------------------------------------ mode interactif (Alt+F6) */
+func foreground() uintptr { r, _, _ := pGetForegroundWindow.Call(); return r }
+func forceForeground(target uintptr) {
+	if target == 0 {
+		return
+	}
+	fg := foreground()
+	if fg == target {
+		return
+	}
+	me, _, _ := pGetCurrentThreadId.Call()
+	var other uintptr
+	if fg != 0 {
+		other, _, _ = pGetWindowThreadProcessId.Call(fg, 0)
+	}
+	if other != 0 && other != me {
+		pAttachThreadInput.Call(me, other, 1)
+	}
+	// une pression « Alt » synthétique lève le verrou de Windows qui empêche de changer de fenêtre active
+	pKeybdEvent.Call(0x12, 0, 0, 0)
+	pKeybdEvent.Call(0x12, 0, 2, 0)
+	pBringWindowToTop.Call(target)
+	pSetForegroundWindow.Call(target)
+	if other != 0 && other != me {
+		pAttachThreadInput.Call(me, other, 0)
+	}
+}
+func setLive(v bool) {
+	if v == live {
+		if v {
+			forceForeground(hwnd)
+		}
+		return
+	}
+	live = v
+	if v {
+		if fg := foreground(); fg != 0 && fg != hwnd {
+			prevFg = fg
+		}
+		pSetWindowPos.Call(hwnd, hwndTopmost, 0, 0, 0, 0, swpNoMove|swpNoSize)
+		forceForeground(hwnd)
+		pSetFocus.Call(hwnd)
+		view.Focus()
+		emit("cu:open")
+	} else {
+		emit("cu:close")
+		if prevFg != 0 {
+			if ok, _, _ := pIsWindow.Call(prevFg); ok != 0 {
+				forceForeground(prevFg) // retour au jeu
+			}
+		}
+		prevFg = 0
+	}
+}
+
+/* ------------------------------------------------------------------ raccourcis : lecture directe du clavier (marche même quand le jeu capte les touches) */
+func keyLoop() {
+	keys := map[uintptr]uint32{0x75: msgPanel, 0x4D: msgMsg, 0x4A: msgTake} // F6, M, J (+ Alt)
+	was := map[uintptr]bool{}
+	last := map[uintptr]time.Time{}
+	tick := 0
+	for {
+		time.Sleep(30 * time.Millisecond)
+		tick++
+		if tick%170 == 0 { // ~5 s : on reste au-dessus du jeu
+			pPostMessageW.Call(hwnd, msgTopmost, 0, 0)
+		}
+		alt, _, _ := pGetAsyncKeyState.Call(0x12)
+		altDown := alt&0x8000 != 0
+		for vk, msg := range keys {
+			s, _, _ := pGetAsyncKeyState.Call(vk)
+			down := altDown && s&0x8000 != 0
+			if down && !was[vk] && time.Since(last[vk]) > 350*time.Millisecond {
+				last[vk] = time.Now()
+				pPostMessageW.Call(hwnd, uintptr(msg), 0, 0)
+			}
+			was[vk] = down
+		}
+	}
+}
+
+/* ------------------------------------------------------------------ fenêtre */
+func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
+	switch msg {
+	case wmSize:
+		if h == hwnd && view != nil {
+			view.Resize()
+		} else if h == loginHwnd && loginView != nil {
+			loginView.Resize()
+		}
+		return 0
+	case wmEraseBkgnd:
+		return 1
+	case wmActivate:
+		if h == hwnd && wp&0xFFFF == 0 && live { // fenêtre désactivée (retour au jeu par Alt+Tab ou clic)
+			go func() { time.Sleep(150 * time.Millisecond); pPostMessageW.Call(hwnd, msgBlur, 0, 0) }()
+		}
+	case msgBlur:
+		if live && foreground() != hwnd && foreground() != loginHwnd {
+			prevFg = 0
+			setLive(false)
+		}
+		return 0
+	case msgPanel:
+		setLive(!live)
+		return 0
+	case msgMsg:
+		setLive(true)
+		emit("cu:msg")
+		return 0
+	case msgTake:
+		emit("cu:take")
+		return 0
+	case msgOffline:
+		if atomic.LoadInt32(&ready) == 0 {
+			view.NavigateToString(offlineHTML)
+		}
+		return 0
+	case msgTopmost:
+		pSetWindowPos.Call(hwnd, hwndTopmost, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate)
+		return 0
+	case wmDisplayChange:
+		if h == hwnd {
+			w, _, _ := pGetSystemMetrics.Call(smCxScreen)
+			hh, _, _ := pGetSystemMetrics.Call(smCyScreen)
+			pSetWindowPos.Call(hwnd, hwndTopmost, 0, 0, w, hh, swpNoActivate)
+		}
+	case wmClose:
+		if h == loginHwnd {
+			pDestroyWindow.Call(h)
+			loginHwnd, loginView = 0, nil
+			return 0
+		}
+		pPostQuitMessage.Call(0)
+		return 0
+	}
+	r, _, _ := pDefWindowProcW.Call(h, uintptr(msg), wp, lp)
+	return r
+}
+
+func registerClass(name string) {
+	wc := wndClassExW{
+		CbSize:        uint32(unsafe.Sizeof(wndClassExW{})),
+		HInstance:     hinst,
+		LpszClassName: u16(name),
+		HIcon:         windows.Handle(appIcon),
+		HIconSm:       windows.Handle(appIcon),
+		LpfnWndProc:   windows.NewCallback(wndProc),
+	}
+	pRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
+}
+
+/* connexion Discord : une vraie fenêtre, qui se ferme toute seule une fois connecté */
+func openLogin(url string) {
+	if loginHwnd != 0 {
+		loginView.Navigate(url)
+		forceForeground(loginHwnd)
+		return
+	}
+	sw, _, _ := pGetSystemMetrics.Call(smCxScreen)
+	sh, _, _ := pGetSystemMetrics.Call(smCyScreen)
+	w, h := uintptr(540), uintptr(860)
+	loginHwnd, _, _ = pCreateWindowExW.Call(wsExTopmost, uintptr(unsafe.Pointer(u16("CUOverlayLogin"))), uintptr(unsafe.Pointer(u16("Couriers United · Connexion"))),
+		wsOverlapped|wsVisible, (sw-w)/2, (sh-h)/2, w, h, 0, 0, uintptr(hinst), 0)
+	loginView = edge.NewChromium()
+	loginView.DataPath = dataPath
+	loginView.MessageCallback = func(s string) {
+		if s == "logged" {
+			pPostMessageW.Call(loginHwnd, wmClose, 0, 0)
+			load()
+		}
+	}
+	if !loginView.Embed(loginHwnd) {
+		return
+	}
+	loginView.Resize()
+	// de retour sur le site après Discord : la page enregistre la session (même stockage que l'overlay), puis on ferme
+	loginView.Init(`if(/(^|\.)couriers-united\.space$/.test(location.hostname)) setTimeout(function(){ try{ window.chrome.webview.postMessage('logged'); }catch(e){} }, 2500);`)
+	loginView.Navigate(url)
+	forceForeground(loginHwnd)
+}
+
+func shellOpen(url string) {
+	pShellExecuteW.Call(0, uintptr(unsafe.Pointer(u16("open"))), uintptr(unsafe.Pointer(u16(url))), 0, 0, swShow)
+}
+
+func main() {
+	runtime.LockOSThread()
+
+	// une seule instance
+	pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(u16("CouriersUnitedOverlay.single"))))
+	if windows.GetLastError() == syscall.Errno(183) { // ERROR_ALREADY_EXISTS
+		return
+	}
+
+	_ = windows.GetModuleHandleEx(0, nil, &hinst)
+	appIcon, _, _ = pLoadImageW.Call(uintptr(hinst), 1, 1, 0, 0, 0x40) // icône intégrée (ressource 1)
+	dataPath = filepath.Join(os.Getenv("AppData"), "CouriersUnitedOverlay")
+
+	registerClass("CUOverlay")
+	registerClass("CUOverlayLogin")
+
+	w, _, _ := pGetSystemMetrics.Call(smCxScreen)
+	h, _, _ := pGetSystemMetrics.Call(smCyScreen)
+	hwnd, _, _ = pCreateWindowExW.Call(wsExTopmost|wsExAppWindow, uintptr(unsafe.Pointer(u16("CUOverlay"))), uintptr(unsafe.Pointer(u16("Couriers United Overlay"))),
+		wsPopup|wsSysMenu, 0, 0, w, h, 0, 0, uintptr(hinst), 0)
+
+	// forme vide au départ : rien n'est affiché tant que la page n'a pas dit quoi montrer
+	empty, _, _ := pCreateRectRgn.Call(0, 0, 0, 0)
+	pSetWindowRgn.Call(hwnd, empty, 0)
+	pShowWindow.Call(hwnd, swShowNoActive)
+
+	view = edge.NewChromium()
+	view.DataPath = dataPath
+	view.MessageCallback = onMessage
+	if !view.Embed(hwnd) {
+		windows.MessageBox(0, u16("WebView2 est introuvable sur ce PC. Installe « Microsoft Edge WebView2 Runtime » puis relance l'overlay."), u16("Couriers United Overlay"), 0x10)
+		return
+	}
+	view.Resize()
+	view.Init(bridge)
+	load()
+
+	go keyLoop()
+
+	var m msgT
+	for {
+		r, _, _ := pGetMessageW.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)
+		if int32(r) <= 0 {
+			break
+		}
+		pTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
+		pDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
+	}
+}

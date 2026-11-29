@@ -1858,7 +1858,7 @@ body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
 #view-profile.cu-prof-host:has(#ppane-overview:not([hidden])) #profileTabs{ display:none !important; }
 #view-public-profile.cu-prof-host :is(.back, .page-title-lg, .profile-id-card, #pubShopCard, .pub-more-sum){ display:none !important; }
 #view-public-profile.cu-prof-host #pubPaneOv{ margin-top:0 !important; }
-#view-courier-dash.cu-prof-host #cuHero-courier{ display:none !important; }
+#view-courier-dash.cu-prof-host :is(#cuHero-courier, #courierCompanyCard){ display:none !important; }
 .cu-prof-host .profile-header-row:not(:has(.profile-ship-card:not([hidden]))){ display:none !important; }
 .cu-prof-host .profile-header-row{ grid-template-columns:minmax(0,1fr) !important; }
 #view-seller-shop.cu-prof-host #shopWidgetGrid{ margin-top:0; }

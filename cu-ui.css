@@ -1500,3 +1500,8 @@ body.cu-modal-open{ overflow:hidden; }
   .cu-catpick{ grid-template-columns:repeat(2, minmax(0,1fr)); }
   .cu-jgrid2{ grid-template-columns:minmax(0,1fr); gap:0; }
 }
+/* l'ancienne règle du classement (.lb-seg{order:2}) ne doit pas déplacer les sélecteurs des Jobs */
+.cu-jform .cu-jmode-f, .cu-jtool .lb-seg{ order:0 !important; }
+.cu-jform > label:not(.cu-check){ margin-top:16px; }
+.cu-jform > label:first-of-type{ margin-top:6px; }
+.cu-jfacts .cu-slots i{ height:14px; }

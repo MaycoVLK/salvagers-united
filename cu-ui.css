@@ -2008,3 +2008,14 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-tracks .cu-track{ padding:20px 18px 22px; }
 .cu-track li{ min-width:0; padding-right:4px; }
 .cu-track li b{ font-size:.66rem !important; letter-spacing:.06em !important; overflow-wrap:anywhere; line-height:1.2; }
+/* bannière : le cadre animé reste derrière le logo */
+.cu-ph-cover{ z-index:0; isolation:isolate; }
+.cu-ph-cover .shop-frame-layer, .cu-ph-cover .shop-frame-extra{ z-index:1 !important; }
+.cu-ph-cover .cu-ph-own, .cu-ph-cover .cu-ph-back{ z-index:5; }
+.cu-ph-body{ z-index:1; }
+.cu-ph-logo{ z-index:3; }
+/* joueurs en ligne : bouton message */
+.online-member-row{ position:relative; }
+.cu-ol-msg{ all:unset; cursor:pointer; margin-left:auto; flex:none; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); border:1px solid transparent; }
+.cu-ol-msg svg{ width:16px; height:16px; }
+.cu-ol-msg:hover, .cu-ol-msg:focus-visible{ color:var(--accent); border-color:var(--line-2); }

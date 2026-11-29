@@ -223,7 +223,7 @@
       var b = e.target.closest('[data-ph]'); if(!b || !cur) return;
       var a = b.getAttribute('data-ph'), id = cur.id;
       try{
-        if(a === 'msg') openMsgThreadWithUser(id);
+        if(a === 'msg'){ e.stopPropagation(); openChat(id); }
         else if(a === 'share') openShopCard(id);
         else if(a === 'edit') openSellerShopEdit();
         else if(a === 'new') openSellerCreateOption('listing');
@@ -333,8 +333,46 @@
       return r;
     };
   }
+  // Ouvre la messagerie directement sur la conversation avec ce joueur (aussi depuis la liste des joueurs en ligne).
+  // On attend la fin du clic (sinon la messagerie se referme aussitôt) et le chargement des conversations
+  // (sinon l'historique existant n'apparaît pas).
+  var oChat = null;
+  function openChat(id){
+    if(!id) return;
+    if(!me()){ try{ needLogin('generic'); }catch(e){} return; }
+    if(id === me()) return;
+    setTimeout(async function(){
+      try{
+        var mobile = false; try{ mobile = isMobileMsgUI(); }catch(e){}
+        if(mobile) openMobileMessages(); else openMessagesPanel();
+        try{ await loadMsgConversations(); }catch(e){}
+        if(!msgConversationsCache[id]) msgConversationsCache[id] = { id:id, items:[], lastAt:new Date().toISOString(), unread:false };
+        await openMsgThread(id);
+        try{ var i = msgEl('msgComposeInput'); if(i && !mobile) i.focus(); }catch(e){}
+      }catch(err){ console.error(err); if(oChat) oChat(id); }
+    }, 0);
+  }
+  // liste des joueurs en ligne : un bouton « message » à côté de chaque pseudo
+  function onlineChatButtons(){
+    ['onlineMembersList','onlineCouriersList'].forEach(function(lid){
+      var box = $(lid); if(!box) return;
+      box.querySelectorAll('.online-member-name-link').forEach(function(a){
+        var row = a.parentNode; if(!row || row.querySelector('.cu-ol-msg')) return;
+        var m = /openPublicProfile\('([0-9a-f-]{36})'\)/i.exec(a.getAttribute('onclick') || ''); if(!m || m[1] === me()) return;
+        var b = d.createElement('button'); b.type = 'button'; b.className = 'cu-ol-msg';
+        b.title = L() === 'en' ? 'Send a message' : 'Envoyer un message'; b.setAttribute('aria-label', b.title);
+        b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+        b.addEventListener('click', function(e){ e.stopPropagation(); try{ $('onlinePanel').hidden = true; }catch(err){} openChat(m[1]); });
+        row.appendChild(b);
+      });
+    });
+  }
   function init(){
+    oChat = window.openMsgThreadWithUser;
+    if(typeof oChat === 'function') window.openMsgThreadWithUser = function(id){ openChat(id); return Promise.resolve(); };
     noWidgets();
+    ['onlineMembersList','onlineCouriersList'].forEach(function(lid){ var bx = $(lid); if(bx && window.MutationObserver) new MutationObserver(onlineChatButtons).observe(bx, { childList:true }); });
+    onlineChatButtons();
     // une fiche joueur = sa page entreprise (l'ancienne fiche « profil » reste accessible aux admins)
     var oPub = window.openPublicProfile;
     if(typeof oPub === 'function') window.openPublicProfile = function(id){

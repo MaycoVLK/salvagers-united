@@ -21,7 +21,7 @@
       k:'Jobs · contrats entre joueurs', a:'Le tableau', b:'des jobs',
       l:'Primes, recrutement d\'équipage, taxis, escortes… Publie une mission ou accepte-en une : la récompense se règle en aUEC, dans le jeu.',
       post:'+ Publier un job', mine:'Mes missions', cap:'Verrouillage cible',
-      tabs:{ board:'Tableau', posted:'Mes jobs publiés', missions:'Mes missions' },
+      tabs:{ board:'Tableau', posted:'Mes jobs publiés', missions:'Mes missions', courier:'Livraisons coursier' },
       st:{ open:'Jobs ouverts', bounty:'Primes en jeu', seats:'Places d\'équipage', done:'Jobs terminés' },
       stP:{ posted:'Publiés', active:'En cours', completed:'Terminés', paid:'aUEC versés' },
       stM:{ active:'En cours', validated:'Validées', earned:'aUEC gagnés', abandoned:'Abandons' },
@@ -58,7 +58,7 @@
       k:'Jobs · player contracts', a:'The job', b:'board',
       l:'Bounties, crew recruitment, taxis, escorts… Post a mission or take one: the reward is paid in aUEC, in game.',
       post:'+ Post a job', mine:'My missions', cap:'Target lock',
-      tabs:{ board:'Board', posted:'My posted jobs', missions:'My missions' },
+      tabs:{ board:'Board', posted:'My posted jobs', missions:'My missions', courier:'Courier runs' },
       st:{ open:'Open jobs', bounty:'Bounties at stake', seats:'Crew seats', done:'Jobs done' },
       stP:{ posted:'Posted', active:'In progress', completed:'Completed', paid:'aUEC paid' },
       stM:{ active:'In progress', validated:'Approved', earned:'aUEC earned', abandoned:'Abandoned' },
@@ -301,14 +301,19 @@
     var body;
     if(!S.ready) body = '<div class="cu-jloading"><span class="cu-empty-ic"></span></div>';
     else if(S.missing) body = '<div class="cu-empty cu-setup"><span class="cu-empty-ic"></span><div><b>' + esc(t.setupT) + '</b><p>' + esc(t.setupS) + '</p></div></div>';
-    else body = S.tab === 'posted' ? postedHtml() : S.tab === 'missions' ? missionsHtml() : boardHtml();
-    var tabs = guest ? '' : '<div class="tabs cu-jtabs">' + ['board','posted','missions'].map(function(k){
+    else body = S.tab === 'posted' ? postedHtml() : S.tab === 'missions' ? missionsHtml() : S.tab === 'courier' ? '<div class="cu-jcourier" id="cuJCourier"></div>' : boardHtml();
+    if(S.tab === 'courier' && !isCourier()){ S.tab = 'board'; body = boardHtml(); }
+    var tabList = ['board','posted','missions'].concat(isCourier() ? ['courier'] : []);
+    var tabs = guest ? '' : '<div class="tabs cu-jtabs">' + tabList.map(function(k){
       var extra = '';
+      if(k === 'courier' && courierDot()) extra = ' <i class="cu-tdot"></i>';
       if(k === 'posted' && S.pendingByJob){ var n = Object.keys(S.pendingByJob).reduce(function(a, x){ return a + S.pendingByJob[x]; }, 0); if(n) extra = ' <em>' + n + '</em>'; }
       return '<button type="button" class="tab-btn' + (S.tab === k ? ' active' : '') + '" data-j="tab" data-v="' + k + '">' + esc(t.tabs[k]) + extra + '</button>';
     }).join('') + '</div>';
     var focus = d.activeElement && d.activeElement.id === 'cuJobQ', pos = focus ? d.activeElement.selectionStart : 0;
+    unmountCourier();
     el.innerHTML = heroHtml() + tabs + '<div class="cu-jbody">' + body + '</div>';
+    if(S.tab === 'courier') mountCourier();
     if(focus){ var q = $('cuJobQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(e){} } }
   }
 
@@ -580,17 +585,65 @@
     if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); var s = $('cuD-jobs'); if(s) s.__h = null; dashBox(); return r; };
     setTimeout(loadAll, 600);
     setInterval(function(){ if(!el.hidden || ($('clientTabDeliveries') && !$('clientTabDeliveries').hidden)) loadAll(); else dot(); }, 60000);
-    window.CUJobs = { open:openJob, reload:loadAll, link:openLink };
+    window.CUJobs = { open:openJob, reload:loadAll, link:openLink, courier:openCourier };
     msgHooks();
-    // lien direct vers un job (?job=<id>), par exemple depuis l'alerte Discord
+    // l'ancien écran coursier mène désormais à l'onglet Jobs > Livraisons coursier
+    var oSAV = window.setAdminView;
+    if(typeof oSAV === 'function') window.setAdminView = function(v){ if(v === 'courier'){ openCourier(); return; } return oSAV.apply(this, arguments); };
+    var oRA = window.routeApp;
+    if(typeof oRA === 'function') window.routeApp = function(){
+      var r = oRA.apply(this, arguments);
+      try{ if(currentView === 'courier'){ currentView = 'client'; openCourier(); } }catch(e){}
+      return r;
+    };
+    setInterval(function(){ if(!el.hidden && S.tab === 'courier'){ courierAt = Date.now(); try{ loadCourierData(); }catch(e){} } }, 30000);
+    // lien direct vers un job (?job=<id>, par exemple depuis l'alerte Discord) : réservé aux joueurs connectés
     try{
-      var jid = new URLSearchParams(location.search).get('job');
-      if(jid && /^[0-9a-f-]{36}$/i.test(jid)) setTimeout(function(){ openLink(jid); }, 700);
+      var jid = new URLSearchParams(location.search).get('job') || sessionStorage.getItem('cu_pending_job');
+      if(jid && /^[0-9a-f-]{36}$/i.test(jid)){
+        var tries = 0;
+        (function wait(){
+          if(!window.CU.isGuest()) return openLink(jid);
+          if(++tries < 25) return setTimeout(wait, 250);   // la session Discord se charge
+          openLink(jid);
+        })();
+      }
     }catch(e){}
   });
 
+  /* ------------------------------------------------------------------ missions de coursier, dans l'onglet Jobs */
+  // Le tableau coursier d'origine (#courierDash) est déplacé ici le temps de l'onglet : toute sa logique reste la même.
+  function views(){ try{ return availableViews(); }catch(e){ return []; } }
+  function isCourier(){ return !window.CU.isGuest() && views().indexOf('courier') !== -1; }
+  function courierDot(){ var x = $('dotTabPending'); return !!(x && x.classList.contains('show')); }
+  var courierAt = 0;
+  function mountCourier(){
+    var slot = $('cuJCourier'), cd = $('courierDash'); if(!slot || !cd) return;
+    if(cd.parentNode !== slot) slot.appendChild(cd);
+    var blk = $('courierBlocked'); if(blk && blk.parentNode !== slot) slot.insertBefore(blk, cd);
+    try{ var ap = $('courierAchPane'); if(ap && !ap.hidden) switchCourierTab('pending'); }catch(e){}
+    if(Date.now() - courierAt > 15000){ courierAt = Date.now(); try{ loadCourierData(); }catch(e){} }
+  }
+  function unmountCourier(){
+    var home = $('view-courier-dash'), cd = $('courierDash'), blk = $('courierBlocked');
+    if(!home || !cd || cd.parentNode === home) return;
+    if(blk) home.appendChild(blk);
+    home.appendChild(cd);
+  }
+  function openCourier(){
+    S.tab = 'courier'; courierAt = 0;
+    window.CU.go('jobs');
+    render();
+  }
+
   /* ------------------------------------------------------------------ ouvrir un job depuis un lien ou un message */
   async function openLink(id){
+    if(window.CU.isGuest()){
+      try{ sessionStorage.setItem('cu_pending_job', id); }catch(e){}
+      try{ needLogin('generic'); }catch(e){}
+      return;
+    }
+    try{ sessionStorage.removeItem('cu_pending_job'); }catch(e){}
     window.CU.go('jobs');
     for(var i = 0; i < 40 && (!S.ready || S.loading); i++) await new Promise(function(r){ setTimeout(r, 150); });
     if(!S.jobs.some(function(j){ return j.id === id; })){

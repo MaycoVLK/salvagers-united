@@ -772,6 +772,52 @@
     if(x) x.classList.toggle('in-thread', !!(th && !th.hidden));
   }
 
+  /* ------------------------------------------------------------------ bouton « Créer » : son menu dépend de la rubrique */
+  var CM = {
+    fr:{ job:['Publier un job','Prime, transport, escorte…'], event:['Organiser un event','Date, vaisseaux et places à bord'], fleet:['Recruter un équipage','Minage, salvage, crew, taxi'],
+         sell:['Vendre un objet','Une annonce dans ton shop'], bp:['Proposer un blueprint','Un objet que tu sais crafter'], want:['Poster un objet recherché','Introuvable en boutique'],
+         order:['Nouvelle commande','Objets vendus en boutique, livrés par un coursier'] },
+    en:{ job:['Post a job','Bounty, supply, escort…'], event:['Host an event','Date, ships and seats on board'], fleet:['Recruit a crew','Mining, salvage, crew, taxi'],
+         sell:['Sell an item','A listing in your shop'], bp:['Offer a blueprint','An item you can craft'], want:['Post a wanted item','Not found in shops'],
+         order:['New order','Shop items, delivered by a courier'] }
+  };
+  var CMI = {
+    job:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    event:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+    fleet:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M2.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14 14.6c.8-.4 1.6-.6 2.5-.6 2.3 0 4.2 1.6 4.8 4.5"/>',
+    sell:ICONS.seller, bp:'<rect x="4" y="4" width="16" height="16"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3"/>',
+    want:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>', order:ICONS.orders
+  };
+  function canSell(){ try{ return views().indexOf('seller') !== -1 || (profile && profile.is_seller !== false); }catch(e){ return false; } }
+  function createMenu(){
+    var m = $('clientCreateMenu'); if(!m) return;
+    if(m.__orig == null) m.__orig = m.innerHTML;
+    var on = activeKey(), keys = null;
+    if(on === 'jobs') keys = ['job','event','fleet'];
+    else if(on === 'market') keys = (canSell() ? ['sell','bp'] : []).concat(['want','order']);
+    if(!keys){ if(m.__ctx){ m.innerHTML = m.__orig; m.__ctx = null; } return; }
+    var t = CM[lang()], ctx = on + lang() + keys.join();
+    if(m.__ctx === ctx) return;
+    m.__ctx = ctx;
+    m.innerHTML = keys.map(function(k){
+      return '<button type="button" class="cu-cm" data-cm="' + k + '"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">' + CMI[k] + '</svg><span><b>' + esc(t[k][0]) + '</b><small>' + esc(t[k][1]) + '</small></span></button>';
+    }).join('');
+  }
+  function onCreateMenu(e){
+    var b = e.target.closest('[data-cm]'); if(!b) return;
+    var k = b.getAttribute('data-cm');
+    try{ closeClientCreateMenu(); }catch(err){}
+    try{
+      if(k === 'job') window.CUJobs && window.CUJobs.form();
+      else if(k === 'event') window.CUJobs && window.CUJobs.form('event');
+      else if(k === 'fleet') window.CUJobs && window.CUJobs.form('mining');
+      else if(k === 'sell') openSellerCreateOption('listing');
+      else if(k === 'bp') openSellerCreateOption('blueprint');
+      else if(k === 'want') openSellerCreateOption('resource');
+      else if(k === 'order') openCreateOrder();
+    }catch(err){ console.error(err); }
+  }
+
   /* ------------------------------------------------------------------ branchements */
   function after(name, fn){
     var orig = window[name];
@@ -795,6 +841,8 @@
     ['openListingDetail','openSellerShop','openShopsDirectory','openPublicProfile','openCreateOrder','openProfile','openSellerCreateOption','openSellerShopEdit'].forEach(function(n){ before(n, function(){ landingOn = false; custom = null; closeMore(); }); });
     ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard','openProfile','openPublicProfile','openShopsDirectory','openSellerShopEdit','openSellerCreateOption','openCreateOrder','openShopAllListings','openShopAllBlueprints','openShopAllResources'].forEach(function(n){ after(n, sync); });
     after('toggleDot', dots);
+    before('toggleClientCreateMenu', createMenu);
+    var cmn = $('clientCreateMenu'); if(cmn) cmn.addEventListener('click', onCreateMenu);
     // messagerie : bouton fermer, texte d'attente, conversation ouverte en surbrillance
     after('openMessagesPanel', msgDecor);
     after('openMsgThread', msgMark);

@@ -27,7 +27,7 @@
       stM:{ active:'En cours', validated:'Validées', earned:'aUEC gagnés', abandoned:'Abandons' },
       all:'Tous', legal:'Légal', pirate:'Pirate', anySys:'Tous les systèmes', anywhere:'Partout',
       ph:'Rechercher un job, une cible, un lieu…',
-      cat:{ bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' },
+      cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' },
       status:{ open:'Ouvert', full:'Complet', completed:'Terminé', cancelled:'Annulé' },
       tstatus:{ accepted:'Acceptée', submitted:'Preuve envoyée', validated:'Validée', rejected:'Preuve refusée', abandoned:'Abandonnée' },
       reward:'Récompense', perSlot:'par joueur', slots:'Places', target:'Cible', by:'Publié par', proofReq:'Preuve demandée',
@@ -41,6 +41,11 @@
       setupT:'Le module Jobs attend sa base de données', setupS:'L\'administrateur doit lancer le fichier SQL « 2026-11-29-jobs.sql » dans Supabase. Ensuite, recharge la page.',
       fT:'Publier un job', fCat:'Type de job', fMode:'Nature', fTitle:'Titre', fTitlePh:'ex : Prime sur un pirate de Ruin Station',
       fDesc:'Détails', fDescPh:'Ce qu\'il faut faire, les conditions, le rendez-vous…', fReward:'Récompense (aUEC, par joueur)',
+      noReward:'Sans récompense', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
+      fShips:'Vaisseaux et places', fShipsHint:'Ajoute les vaisseaux de l\'opération et le nombre de places à bord : chaque joueur choisit son vaisseau. Sans vaisseau, le job garde un simple nombre de places.',
+      fShipPh:'Vaisseau (ex : Carrack)', fShipAdd:'+ Ajouter un vaisseau', fShipDel:'Retirer ce vaisseau', fShipErr:'Donne au moins un vaisseau à ton event.',
+      errV3:'Les events et les vaisseaux ne sont pas encore activés : l\'administrateur doit lancer le SQL « Jobs v3 ».',
+      ships:'Vaisseaux', join:'Rejoindre', when:'Quand', seats:'places', openSeat:'Place libre', yourShip:'Ton vaisseau', crewList:'Équipage', full:'Complet',
       fSlots:'Nombre de places', fSys:'Système', fLoc:'Lieu (facultatif)', fLocPh:'ex : Ruin Station, Lorville…',
       fPhoto:'Photo (facultatif)', fPhotoHint:'Sans photo, un pictogramme du type de job est affiché.', fPhotoPick:'Choisir une image', fPhotoDel:'Retirer', errPhoto:'Photo non enregistrée : la base n\'a pas encore la colonne photo_url. Le job est publié sans photo.', errBig:'Image trop lourde (8 Mo max).',
       fTarget:'Cible (pseudo RSI)', fTargetPh:'ex : Vandal42', fProof:'Demander une capture d\'écran comme preuve', fSubmit:'Publier le job', fCancel:'Annuler',
@@ -52,7 +57,7 @@
       confirmClose:'Clôturer ce job ? Il sera marqué comme terminé.', pending:'{n} preuve(s) à vérifier',
       dashT:'Jobs', dashS:'Tes missions et les jobs que tu as publiés.', dashGo:'Tableau des jobs', dashNewT:'Nouveau : le tableau des jobs',
       dashNewS:'Primes, équipages, taxis : publie ou accepte des missions entre joueurs.', you:'toi', guestAccept:'Se connecter pour accepter',
-      err:{ own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', nothing_to_review:'rien à valider pour ce joueur.' }
+      err:{ ship_required:'choisis un vaisseau.', ship_full:'ce vaisseau est complet.', ship_not_found:'ce vaisseau n\'existe plus.', own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', nothing_to_review:'rien à valider pour ce joueur.' }
     },
     en:{
       k:'Jobs · player contracts', a:'The job', b:'board',
@@ -64,7 +69,7 @@
       stM:{ active:'In progress', validated:'Approved', earned:'aUEC earned', abandoned:'Abandoned' },
       all:'All', legal:'Lawful', pirate:'Pirate', anySys:'All systems', anywhere:'Anywhere',
       ph:'Search a job, a target, a place…',
-      cat:{ bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' },
+      cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' },
       status:{ open:'Open', full:'Full', completed:'Done', cancelled:'Cancelled' },
       tstatus:{ accepted:'Accepted', submitted:'Proof sent', validated:'Approved', rejected:'Proof rejected', abandoned:'Abandoned' },
       reward:'Reward', perSlot:'per player', slots:'Slots', target:'Target', by:'Posted by', proofReq:'Proof required',
@@ -78,6 +83,11 @@
       setupT:'The Jobs module is waiting for its database', setupS:'The administrator needs to run the SQL file "2026-11-29-jobs.sql" in Supabase. Then reload the page.',
       fT:'Post a job', fCat:'Job type', fMode:'Nature', fTitle:'Title', fTitlePh:'e.g. Bounty on a Ruin Station pirate',
       fDesc:'Details', fDescPh:'What to do, conditions, meeting point…', fReward:'Reward (aUEC, per player)',
+      noReward:'No reward', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
+      fShips:'Ships and seats', fShipsHint:'Add the ships of the operation and how many seats each one has: every player picks a ship. Without ships, the job keeps a simple slot count.',
+      fShipPh:'Ship (e.g. Carrack)', fShipAdd:'+ Add a ship', fShipDel:'Remove this ship', fShipErr:'Add at least one ship to your event.',
+      errV3:'Events and ships are not enabled yet: the administrator needs to run the "Jobs v3" SQL.',
+      ships:'Ships', join:'Join', when:'When', seats:'seats', openSeat:'Open seat', yourShip:'Your ship', crewList:'Crew', full:'Full',
       fSlots:'Number of slots', fSys:'System', fLoc:'Location (optional)', fLocPh:'e.g. Ruin Station, Lorville…',
       fPhoto:'Photo (optional)', fPhotoHint:'Without a photo, a pictogram of the job type is shown.', fPhotoPick:'Choose an image', fPhotoDel:'Remove', errPhoto:'Photo not saved: the database doesn\'t have the photo_url column yet. The job is posted without a photo.', errBig:'Image too large (8 MB max).',
       fTarget:'Target (RSI handle)', fTargetPh:'e.g. Vandal42', fProof:'Require a screenshot as proof', fSubmit:'Post the job', fCancel:'Cancel',
@@ -89,14 +99,16 @@
       confirmClose:'Close this job? It will be marked as done.', pending:'{n} proof(s) to review',
       dashT:'Jobs', dashS:'Your missions and the jobs you posted.', dashGo:'Job board', dashNewT:'New: the job board',
       dashNewS:'Bounties, crews, taxis: post or take missions between players.', you:'you', guestAccept:'Sign in to accept',
-      err:{ own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', nothing_to_review:'nothing to review for this player.' }
+      err:{ ship_required:'pick a ship.', ship_full:'this ship is full.', ship_not_found:'this ship no longer exists.', own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', nothing_to_review:'nothing to review for this player.' }
     }
   };
   function T(){ return TXT[window.CU.lang()]; }
   function esc(s){ return window.CU.esc(s); }
 
-  var CATS = ['bounty','crew','taxi','escort','cargo','mining','salvage','other'];
+  var CATS = ['event','bounty','crew','taxi','escort','cargo','mining','salvage','other'];
+  var FLEET = ['event','mining','crew','salvage','taxi'];   // vaisseaux + date possibles
   var CAT_IC = {
+    event:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="m10 14.5 1.6 1.6 3-3"/>',
     bounty:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
     crew:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M2.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M14 14.6c.8-.4 1.6-.6 2.5-.6 2.3 0 4.2 1.6 4.8 4.5"/>',
     taxi:'<path d="M12 3 19 20l-7-3.8L5 20z"/>',
@@ -109,8 +121,9 @@
   function icon(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_IC[k] || CAT_IC.other) + '</svg>'; }
 
   /* Illustration HUD par type de job (affichée quand l'annonce n'a pas de photo) */
-  var ART_CODE = { bounty:'TGT', crew:'CRW', taxi:'NAV', escort:'ESC', cargo:'SUP', mining:'ORE', salvage:'SLV', other:'GEN' };
+  var ART_CODE = { event:'EVT', bounty:'TGT', crew:'CRW', taxi:'NAV', escort:'ESC', cargo:'SUP', mining:'ORE', salvage:'SLV', other:'GEN' };
   var ART_DECO = {
+    event:'<g class="ja-d">' + [0,1,2,3,4,5,6].map(function(i){ return '<rect x="' + (130 + i * 32) + '" y="126" width="22" height="10" class="' + (i === 3 ? '' : 'dd') + '"/>'; }).join('') + '</g>',
     bounty:'<g class="ja-d"><circle cx="240" cy="80" r="52"/><circle cx="240" cy="80" r="70" class="dd"/><path d="M240 2v30M240 128v30M150 80h40M290 80h40"/></g>',
     crew:'<g class="ja-d">' + [0,1,2,3,4].map(function(i){ return '<rect x="' + (150 + i * 38) + '" y="128" width="24" height="10" style="--i:' + i + '"/>'; }).join('') + '</g>',
     taxi:'<g class="ja-d"><path d="M40 130 C120 40 360 140 440 40" class="dd"/><circle cx="40" cy="130" r="4"/><circle cx="440" cy="40" r="4"/></g>',
@@ -237,6 +250,11 @@
       return (o[a.status] - o[b.status]) || (new Date(b.created_at) - new Date(a.created_at));
     });
   }
+  function whenTxt(iso, long){
+    if(!iso) return '';
+    try{ return new Date(iso).toLocaleString(window.CU.lang() === 'en' ? 'en-GB' : 'fr-FR', long ? { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' } : { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; }
+  }
+  function shipsOf(j){ return Array.isArray(j.ships) ? j.ships : []; }
   function slotsHtml(j){
     var n = Math.min(j.slots || 1, 12), s = '';
     for(var i = 0; i < n; i++) s += '<i class="' + (i < (j.taken || 0) ? 'on' : '') + '"></i>';
@@ -252,7 +270,9 @@
       '<h3 class="cu-job-t">' + esc(j.title) + '</h3>' +
       '<div class="cu-job-meta">' + esc(j.system && j.system !== 'Any' ? j.system : t.anywhere) + (j.location ? ' · ' + esc(j.location) : '') + '</div>' +
       (j.category === 'bounty' && j.target_handle ? '<div class="cu-job-target"><span>' + esc(t.target) + '</span><b>' + esc(j.target_handle) + '</b></div>' : '') +
-      '<div class="cu-job-foot"><div class="cu-job-rw"><b>' + fmtN(j.reward) + '</b><small>aUEC' + ((j.slots || 1) > 1 ? ' · ' + esc(t.perSlot) : '') + '</small></div>' + slotsHtml(j) + '</div>' +
+      (j.starts_at ? '<div class="cu-job-when">' + icon('event') + esc(whenTxt(j.starts_at)) + '</div>' : '') +
+      (shipsOf(j).length ? '<div class="cu-job-ships">' + shipsOf(j).slice(0, 4).map(function(sh){ return '<span class="' + ((sh.taken || 0) >= sh.slots ? 'full' : '') + '">' + esc(sh.name) + ' <b>' + (sh.taken || 0) + '/' + sh.slots + '</b></span>'; }).join('') + (shipsOf(j).length > 4 ? '<span>+' + (shipsOf(j).length - 4) + '</span>' : '') + '</div>' : '') +
+      '<div class="cu-job-foot"><div class="cu-job-rw">' + (j.reward ? '<b>' + fmtN(j.reward) + '</b><small>aUEC' + ((j.slots || 1) > 1 ? ' · ' + esc(t.perSlot) : '') + '</small>' : '<small class="nr">' + esc(t.noReward) + '</small>') + '</div>' + slotsHtml(j) + '</div>' +
       '<div class="cu-job-by"><span>' + esc(t.by) + ' <b>' + esc(nameOf(j.poster_id)) + '</b></span>' + badge + '</div>' +
       '</article>';
   }
@@ -342,7 +362,8 @@
     }
     var flag = j.is_pirate ? '<span class="cu-flag pirate">' + esc(t.pirate) + '</span>' : '<span class="cu-flag legal">' + esc(t.legal) + '</span>';
     var facts = '<dl class="cu-jfacts">' +
-      '<div><dt>' + esc(t.reward) + '</dt><dd class="rw">' + fmtN(j.reward) + ' <small>aUEC' + ((j.slots || 1) > 1 ? ' · ' + esc(t.perSlot) : '') + '</small></dd></div>' +
+      (j.starts_at ? '<div class="wide"><dt>' + esc(t.when) + '</dt><dd>' + esc(whenTxt(j.starts_at, true)) + '</dd></div>' : '') +
+      '<div><dt>' + esc(t.reward) + '</dt><dd class="rw">' + (j.reward ? fmtN(j.reward) + ' <small>aUEC' + ((j.slots || 1) > 1 ? ' · ' + esc(t.perSlot) : '') + '</small>' : '<small>' + esc(t.noReward) + '</small>') + '</dd></div>' +
       '<div><dt>' + esc(t.slots) + '</dt><dd>' + slotsHtml(j) + '</dd></div>' +
       '<div><dt>' + esc(t.fSys) + '</dt><dd>' + esc(j.system && j.system !== 'Any' ? j.system : t.anywhere) + (j.location ? '<small>' + esc(j.location) + '</small>' : '') + '</dd></div>' +
       (j.category === 'bounty' && j.target_handle ? '<div><dt>' + esc(t.target) + '</dt><dd class="tg">' + esc(j.target_handle) + '</dd></div>' : '') +
@@ -352,8 +373,25 @@
     else if(mine){
       if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-secondary" data-j="close" data-id="' + id + '">' + esc(t.close) + '</button><button type="button" class="btn-cancel" data-j="cancelJob" data-id="' + id + '">' + esc(t.cancel) + '</button>';
     } else {
-      if(j.status === 'open' && (!take || take.status === 'abandoned')) actions = '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '">' + esc(t.accept) + '</button>';
+      if(j.status === 'open' && (!take || take.status === 'abandoned') && !shipsOf(j).length) actions = '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '">' + esc(t.accept) + '</button>';
       actions += '<button type="button" class="btn-secondary" data-j="msg" data-u="' + j.poster_id + '">' + esc(t.contact) + '</button>';
+    }
+    // vaisseaux : équipage de chacun, places libres, bouton « Rejoindre »
+    var shipsHtml = '';
+    if(shipsOf(j).length){
+      var roster = [];
+      try{ var rr = await sb.rpc('job_roster', { p_job:id }); roster = (rr && rr.data) || []; }catch(e){}
+      var canJoin = !guest && !mine && j.status === 'open' && (!take || take.status === 'abandoned');
+      shipsHtml = '<section class="cu-jsec"><h4>' + esc(t.ships) + '</h4><div class="cu-jships">' + shipsOf(j).map(function(sh){
+        var crew = roster.filter(function(r){ return r.ship_key === sh.k; });
+        var free = Math.max(0, sh.slots - (sh.taken || 0)), mineHere = take && take.ship_key === sh.k && take.status !== 'abandoned';
+        var seats = crew.map(function(r){ return '<li class="on">' + esc(r.handle) + '</li>'; }).join('') +
+          (free ? (free <= 4 ? new Array(free + 1).join('<li>' + esc(t.openSeat) + '</li>') : '<li>' + free + ' × ' + esc(t.openSeat) + '</li>') : '');
+        return '<div class="cu-jship' + (free ? '' : ' is-full') + (mineHere ? ' is-mine' : '') + '"><div class="cu-jship-h"><b>' + esc(sh.name) + '</b><span>' + (sh.taken || 0) + '/' + sh.slots + '</span></div>' +
+          '<div class="cu-jship-bar"><i style="width:' + Math.round((sh.taken || 0) / sh.slots * 100) + '%"></i></div><ul>' + seats + '</ul>' +
+          (mineHere ? '<div class="cu-jship-me">' + esc(t.yourShip) + '</div>' : canJoin ? (free ? '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '" data-ship="' + esc(sh.k) + '">' + esc(t.join) + '</button>' : '<div class="cu-jship-me off">' + esc(t.full) + '</div>') : '') +
+          '</div>';
+      }).join('') + '</div></section>';
     }
     var mission = '';
     if(!mine && take && ['accepted','submitted','rejected','validated'].indexOf(take.status) !== -1){
@@ -382,14 +420,14 @@
       '<h2 class="cu-jd-t">' + esc(j.title) + '</h2>' +
       '<div class="cu-jd-by">' + esc(t.by) + ' <button type="button" data-j="profile" data-u="' + j.poster_id + '">' + esc(nameOf(j.poster_id)) + '</button></div>' +
       facts + (j.description ? '<p class="cu-jd-desc">' + esc(j.description) + '</p>' : '') +
-      (actions ? '<div class="cu-jact main">' + actions + '</div>' : '') + mission + takersHtml,
+      (actions ? '<div class="cu-jact main">' + actions + '</div>' : '') + shipsHtml + mission + takersHtml,
       'cu-jd ' + (j.is_pirate ? 'is-pirate' : ''));
     var form = d.querySelector('#cuJobModal .cu-jproof');
     if(form) form.addEventListener('submit', function(e){ e.preventDefault(); submitProof(id, form); });
     markRead();
   }
 
-  function openForm(){
+  function openForm(preset){
     var t = T();
     if(window.CU.isGuest()){ try{ needLogin('generic'); }catch(e){} return; }
     var m = modal(
@@ -403,15 +441,19 @@
           '<button type="button" class="mk-link cu-jphoto-del" hidden>' + esc(t.fPhotoDel) + '</button></div></div></div>' +
         '<div class="cu-jtarget"><label for="cuJfG">' + esc(t.fTarget) + '</label><input id="cuJfG" name="target" maxlength="40" placeholder="' + esc(t.fTargetPh) + '"></div>' +
         '<label for="cuJfD">' + esc(t.fDesc) + '</label><textarea id="cuJfD" name="desc" maxlength="1200" placeholder="' + esc(t.fDescPh) + '"></textarea>' +
+        '<div class="cu-jfleet"><label for="cuJfW" class="cu-jw-l"></label><input id="cuJfW" name="when" type="datetime-local">' +
+          '<label>' + esc(t.fShips) + '</label><p class="cu-jhint">' + esc(t.fShipsHint) + '</p><div class="cu-jshipl" id="cuJfShips"></div>' +
+          '<button type="button" class="btn-secondary cu-jship-add" data-fs="add">' + esc(t.fShipAdd) + '</button></div>' +
         '<div class="cu-jgrid2"><div><label for="cuJfR">' + esc(t.fReward) + '</label><input id="cuJfR" name="reward" inputmode="numeric" placeholder="50 000"></div>' +
-        '<div><label for="cuJfN">' + esc(t.fSlots) + '</label><input id="cuJfN" name="slots" type="number" min="1" max="20" value="1"></div></div>' +
+        '<div class="cu-jslots"><label for="cuJfN">' + esc(t.fSlots) + '</label><input id="cuJfN" name="slots" type="number" min="1" max="20" value="1"></div></div>' +
         '<div class="cu-jgrid2"><div><label for="cuJfS">' + esc(t.fSys) + '</label><select id="cuJfS" name="sys"><option value="Any">' + esc(t.anywhere) + '</option><option>Stanton</option><option>Pyro</option><option>Nyx</option></select></div>' +
         '<div><label for="cuJfL">' + esc(t.fLoc) + '</label><input id="cuJfL" name="loc" maxlength="80" placeholder="' + esc(t.fLocPh) + '"></div></div>' +
         '<label class="cu-check"><input type="checkbox" name="proof" checked> ' + esc(t.fProof) + '</label>' +
         '<p class="cu-jhint">' + esc(t.fRules) + '</p>' +
         '<div class="cu-jact"><button type="submit" class="btn-primary">' + esc(t.fSubmit) + '</button><button type="button" class="btn-secondary" data-j="x">' + esc(t.fCancel) + '</button></div>' +
-      '</form>', 'cu-jf');
+      '</form><datalist id="cuShipList">' + ['Carrack','Cutlass Black','Constellation Andromeda','Freelancer MAX','Hammerhead','Polaris','Reclaimer','Vulture','Prospector','MOLE','Arrastra','Starfarer','C2 Hercules','Caterpillar','Corsair','Redeemer','Valkyrie','Avenger Titan','Gladius','Arrow','Hornet Mk II','F7A','Pisces','Zeus Mk II ES','Perseus','Idris-P'].map(function(n){ return '<option value="' + n + '">'; }).join('') + '</datalist>', 'cu-jf');
     var f = m.querySelector('#cuJobForm'), pirate = false;
+    if(preset && CATS.indexOf(preset) !== -1){ var pr = f.querySelector('input[name=cat][value="' + preset + '"]'); if(pr) pr.checked = true; }
     var photo = null, prev = f.querySelector('.cu-jphoto-prev'), delB = f.querySelector('.cu-jphoto-del'), pIn = f.querySelector('input[name=photo]');
     var showPrev = function(){
       var c = f.querySelector('input[name=cat]:checked').value;
@@ -419,7 +461,23 @@
       else { prev.innerHTML = artHtml(c); prev.classList.remove('has-photo'); }
       delB.hidden = !photo;
     };
-    var syncCat = function(){ var c = f.querySelector('input[name=cat]:checked').value; f.classList.toggle('is-bounty', c === 'bounty'); f.querySelector('input[name=proof]').checked = (c === 'bounty'); if(!photo) showPrev(); };
+    var shipBox = f.querySelector('#cuJfShips');
+    var shipRow = function(){
+      var r = d.createElement('div'); r.className = 'cu-jshipr';
+      r.innerHTML = '<input class="sn" maxlength="40" placeholder="' + esc(t.fShipPh) + '" list="cuShipList"><input class="ss" type="number" min="1" max="50" value="2" aria-label="' + esc(t.seats) + '"><span>' + esc(t.seats) + '</span>' +
+        '<button type="button" class="gear-btn" data-fs="del" title="' + esc(t.fShipDel) + '" aria-label="' + esc(t.fShipDel) + '">✕</button>';
+      shipBox.appendChild(r); syncShips(); return r;
+    };
+    var syncShips = function(){ f.classList.toggle('has-ships', !!shipBox.children.length); };
+    f.addEventListener('click', function(e){
+      var b = e.target.closest('[data-fs]'); if(!b) return;
+      if(b.getAttribute('data-fs') === 'add'){ var r = shipRow(); r.querySelector('.sn').focus(); }
+      else { b.closest('.cu-jshipr').remove(); syncShips(); }
+    });
+    var syncCat = function(){ var c = f.querySelector('input[name=cat]:checked').value; f.classList.toggle('is-bounty', c === 'bounty');
+      var fleet = FLEET.indexOf(c) !== -1; f.classList.toggle('is-fleet', fleet); f.classList.toggle('is-event', c === 'event');
+      f.querySelector('.cu-jw-l').textContent = c === 'event' ? t.fWhen : t.fWhenOpt;
+      if(c === 'event' && !shipBox.children.length) shipRow(); f.querySelector('input[name=proof]').checked = (c === 'bounty'); if(!photo) showPrev(); };
     f.addEventListener('change', function(e){
       if(e.target.name === 'cat') syncCat();
       if(e.target.name === 'photo'){
@@ -451,6 +509,15 @@
         target_handle: cat === 'bounty' ? (String(fd.get('target') || '').trim() || null) : null,
         proof_required: !!fd.get('proof')
       };
+      if(FLEET.indexOf(cat) !== -1){
+        var ships = [].map.call(shipBox.querySelectorAll('.cu-jshipr'), function(r){ return { name:r.querySelector('.sn').value.trim(), slots:Math.min(50, Math.max(1, parseInt(r.querySelector('.ss').value, 10) || 1)) }; })
+          .filter(function(x){ return x.name; });
+        var wv = String(fd.get('when') || '');
+        if(cat === 'event' && !wv){ toast(t.fWhenReq, true); return; }
+        if(cat === 'event' && !ships.length){ toast(t.fShipErr, true); return; }
+        if(wv){ try{ row.starts_at = new Date(wv).toISOString(); }catch(err){} }
+        if(ships.length){ row.ships = ships; row.slots = Math.min(200, ships.reduce(function(a, x){ return a + x.slots; }, 0)); }
+      }
       var btn = f.querySelector('button[type=submit]'); btn.disabled = true;
       if(photo){
         var ext = ((photo.name || 'png').split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
@@ -467,6 +534,7 @@
         r = await sb.from('jobs').insert(row).select().single();
       }
       btn.disabled = false;
+      if(r.error && (row.ships || row.starts_at || cat === 'event') && (r.error.code === 'PGRST204' || r.error.code === '23514' || /ships|starts_at|category/.test(r.error.message || ''))){ toast(t.errV3, true); return; }
       if(r.error){ toast(t.errGeneric + errMsg(r.error), true); return; }
       closeModal(); toast(noCol ? t.errPhoto : t.okPost, noCol);
       S.tab = 'posted'; await loadAll();
@@ -513,7 +581,7 @@
     if(a === 'mode'){ S.mode = v; render(); return; }
     if(a === 'profile'){ closeModal(); try{ openPublicProfile(u); }catch(err){} return; }
     if(a === 'msg'){ closeModal(); try{ openMsgThreadWithUser(u); }catch(err){} return; }
-    if(a === 'accept'){ if(await rpc('job_accept', { p_job:id }, t.okAccept)){ closeModal(); openJob(id); } return; }
+    if(a === 'accept'){ var shp = b.getAttribute('data-ship'); var args = shp ? { p_job:id, p_ship:shp } : { p_job:id }; if(await rpc('job_accept', args, t.okAccept)){ closeModal(); openJob(id); } return; }
     if(a === 'abandon'){ if(await rpc('job_abandon', { p_job:id }, t.okAbandon, t.confirmAbandon)) closeModal(); return; }
     if(a === 'ok'){ if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:true }, t.okValid)){ closeModal(); openJob(id); } return; }
     if(a === 'ko'){ if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:false }, t.okReject)){ closeModal(); openJob(id); } return; }
@@ -585,7 +653,7 @@
     if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); var s = $('cuD-jobs'); if(s) s.__h = null; dashBox(); return r; };
     setTimeout(loadAll, 600);
     setInterval(function(){ if(!el.hidden || ($('clientTabDeliveries') && !$('clientTabDeliveries').hidden)) loadAll(); else dot(); }, 60000);
-    window.CUJobs = { open:openJob, reload:loadAll, link:openLink, courier:openCourier,
+    window.CUJobs = { open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c); },
       tab:function(){ return S.tab; },
       setTab:function(t){ if(['board','posted','missions','courier'].indexOf(t) === -1) t = 'board'; if(S.tab !== t){ S.tab = t; render(); } } };
     msgHooks();
@@ -666,7 +734,7 @@
     var m = MT[window.CU.lang()], t = T();
     return '<div class="cu-jmsg' + (j.p ? ' is-pirate' : '') + '"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + icon(j.c) + '</span>' +
       '<div><b>' + esc(isMine ? m.sent : m.recv) + '</b><small>' + esc(t.cat[j.c] || '') + (isMine ? '' : ' · ' + esc(m.recvS)) + '</small></div></div>' +
-      '<div class="cu-jmsg-t">' + esc(j.t || '') + '</div>' +
+      '<div class="cu-jmsg-t">' + esc(j.t || '') + (j.s ? ' <small>· ' + esc(j.s) + '</small>' : '') + '</div>' +
       '<div class="cu-jmsg-f"><span>' + fmtN(j.r || 0) + ' <small>aUEC</small></span><button type="button" class="mk-link" onclick="CUJobs.link(\'' + esc(j.id) + '\')">' + esc(m.see) + ' ›</button></div></div>';
   }
   function msgHooks(){

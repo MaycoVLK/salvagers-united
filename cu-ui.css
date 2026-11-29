@@ -1900,3 +1900,8 @@ body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
 .cu-jmsg-b .chat-bubble-time{ padding:0 14px 8px; margin-top:0 !important; }
 .cu-jmsg-prev{ color:var(--accent); }
 .cu-ph-logo{ align-self:start; }
+@media (max-width:899.98px){
+  .cu-ph-band{ flex-direction:column; }
+  .cu-ph-stats{ width:100%; flex:none; }
+  .cu-ph-ranks{ flex-wrap:wrap; }
+}

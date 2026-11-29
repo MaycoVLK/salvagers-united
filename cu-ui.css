@@ -1244,3 +1244,9 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
   #clientCurrentOrders .mk-how-step{ padding:2px 14px !important; }
   #clientCurrentOrders .mk-cta-card{ padding:22px !important; }
 }
+/* dashboard : chaque bloc prend toute la largeur */
+#clientTabDeliveries:not([hidden]){ align-items:stretch !important; }
+#clientTabDeliveries > *{ align-self:stretch !important; width:100%; max-width:none !important; box-sizing:border-box; }
+#clientNews:not([hidden]){ display:flex !important; }
+/* état vide : pas d'illustration sous le texte */
+#clientCurrentOrders .mk-cta-card::after{ content:none !important; display:none !important; }

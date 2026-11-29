@@ -433,6 +433,11 @@
         });
       }
     });
+    // ordre de lecture = ordre du DOM (la numérotation automatique en dépend)
+    var order = ['cuD-cur','cuD-again','cuD-fresh','cuD-hist'].map($).filter(Boolean);
+    for(var i = 1; i < order.length; i++){
+      if(order[i - 1].nextElementSibling !== order[i]) order[i - 1].parentNode.insertBefore(order[i], order[i - 1].nextSibling);
+    }
     dashLabels();
   }
   function dashLabels(){

@@ -2108,7 +2108,7 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-notifs{ position:fixed; z-index:300; top:calc(var(--top-h) + 14px); right:18px; width:min(380px, calc(100vw - 32px)); display:flex; flex-direction:column; gap:10px; pointer-events:none; }
 .cu-nt{ --k:var(--accent); position:relative; pointer-events:auto; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:start;
   padding:14px 12px 16px 14px; border:1px solid color-mix(in srgb, var(--k) 45%, var(--line-2)); border-left:3px solid var(--k);
-  background:linear-gradient(100deg, color-mix(in srgb, var(--k) 14%, transparent), transparent 60%), color-mix(in srgb, var(--panel) 96%, transparent);
+  background:linear-gradient(100deg, color-mix(in srgb, var(--k) 14%, transparent), transparent 60%), var(--panel);
   box-shadow:0 18px 40px -18px rgba(0,0,0,.8), 0 0 24px -12px var(--k); backdrop-filter:blur(6px);
   clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); animation:cuNtIn 260ms var(--ease) both; overflow:hidden; }
 .cu-nt::before{ content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }

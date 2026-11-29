@@ -460,3 +460,14 @@ body.cu-shell .app-topbar .logo-anim-header{ filter:hue-rotate(var(--logo-hue)) 
 .ld-crumbs .back:hover{ border-color:var(--border-2) !important; color:var(--text) !important; background:var(--panel) !important; }
 footer{ letter-spacing:.02em !important; color:var(--faint) !important; text-transform:none; }
 .uex-credit{ color:var(--faint) !important; }
+
+/* PASSE 4 · écrans membres */
+.mk-box{ border:1px solid var(--border-2) !important; box-shadow:none !important; border-radius:var(--r-lg) !important; }
+.mk-cta-card{ background:linear-gradient(120deg, color-mix(in srgb, var(--accent) 7%, var(--panel)), var(--panel) 60%) !important; }
+.mk-cta-card .t{ font-family:var(--f-head) !important; font-weight:700; font-size:1.35rem !important; letter-spacing:0 !important; }
+.mk-cta-card .p{ color:var(--text-2) !important; font-size:.92rem !important; }
+.mk-how-steps b, .mk-how-steps .n{ font-family:var(--f-head) !important; }
+.discord-cta{ border-radius:var(--r-lg) !important; }
+.discord-cta-text{ font-family:var(--f-head) !important; font-weight:600; font-size:.78rem !important; letter-spacing:.08em !important; }
+.discord-cta-btn{ font-family:var(--f-head) !important; font-weight:700; font-size:.85rem !important; border-radius:var(--r) !important; border-color:var(--border-2) !important; color:var(--text) !important; }
+.discord-cta-btn:hover{ background:#5865f2 !important; border-color:#5865f2 !important; color:#fff !important; }

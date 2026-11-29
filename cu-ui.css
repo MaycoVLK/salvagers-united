@@ -2005,3 +2005,6 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .shop-live-preview-frame:has(#cuPv) > :not(#cuPv){ display:none !important; }
 .shop-frame-swatch{ position:relative; overflow:hidden; background:radial-gradient(120% 120% at 70% 20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--bg) !important; }
 .cu-jcourier #tab-ach, .cu-jcourier #courierAchPane{ display:none !important; }
+.cu-tracks .cu-track{ padding:20px 18px 22px; }
+.cu-track li{ min-width:0; padding-right:4px; }
+.cu-track li b{ font-size:.66rem !important; letter-spacing:.06em !important; overflow-wrap:anywhere; line-height:1.2; }

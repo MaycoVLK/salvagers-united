@@ -867,3 +867,5 @@ body.cu-shell .app-topbar #pageTitle{ display:none !important; }
 .cu-sec-title::before{ content:""; width:8px; height:8px; background:var(--accent); box-shadow:var(--glow); flex:none; }
 .cu-sec-title[hidden]{ display:none !important; }
 @media (max-width:899.98px){ .cu-sec-title{ font-size:.86rem; letter-spacing:.14em; } .cu-sec-title::before{ display:none; } }
+/* l'ancien titre de page est remplacé par le titre de la barre du haut */
+body.cu-shell #pageTitle{ display:none !important; }

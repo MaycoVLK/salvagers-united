@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version = "0.5.2"
+	version = "0.5.3"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -154,6 +154,7 @@ func u16(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
 
 /* ------------------------------------------------------------------ pont avec la page */
 const bridge = `(function(){
+  if(window.top !== window) return;   // seulement la page de l'overlay, jamais le site chargé à l'intérieur
   if(window.cuOverlay) return;
   // retour de Discord sur une autre page du site : la session est enregistrée par cette page, puis on revient à l'overlay
   if(/(^|\.)couriers-united\.space$/.test(location.hostname) && location.pathname !== '/overlay.html'){

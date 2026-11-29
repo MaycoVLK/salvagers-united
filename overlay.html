@@ -682,6 +682,8 @@ function listingCard(l){
     '<div class="lst-b"><b>' + esc(l.item_name) + '</b><span>' + esc(nameOf(l.seller_id)) + (l.quantity > 1 ? ' · ×' + l.quantity : '') + '</span><strong>' + num(l.price) + ' <small style="font-size:.6rem;color:var(--muted);text-shadow:none">aUEC</small></strong></div></button>';
 }
 function stLabel(s){ var x = t(), cls = s === 'validated' || s === 'approved' ? ' ok' : s === 'rejected' ? ' ko' : ''; return '<span class="state' + cls + '">' + esc(x.st[s] || s) + '</span>'; }
+function isMine(j){ return j.poster_id === me() || j.cohost_id === me(); }
+function isTaken(j){ var tk = S.takes[j.id]; return !!(tk && tk.status !== 'abandoned'); }
 function myEvent(j){ var tk = S.takes[j.id]; return (tk && tk.status !== 'abandoned') || j.poster_id === me() || j.cohost_id === me(); }
 function eventsList(){ var now = Date.now(), seen = {}; return S.jobs.concat(S.extra).filter(function(j){ if(seen[j.id]) return false; seen[j.id] = 1; return j.starts_at && ['open','full'].indexOf(j.status) !== -1 && new Date(j.starts_at).getTime() > now - 4 * 3600000; }).sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); }); }
 function activeTakes(){ return Object.keys(S.takes).map(function(id){ return { tk:S.takes[id], j:findJob(id) }; }).filter(function(o){ return o.j && ['accepted','submitted','rejected','approved'].indexOf(o.tk.status) !== -1 && ['open','full'].indexOf(o.j.status) !== -1; }); }
@@ -690,18 +692,19 @@ function activeTakes(){ return Object.keys(S.takes).map(function(id){ return { t
 function homeHtml(){
   var x = t(), name = S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : '', hr = new Date().getHours();
   var takes = activeTakes(), evs = eventsList().filter(myEvent), ev = evs[0], run = S.myRuns[0];
-  var openJobs = S.jobs.filter(function(j){ return j.status === 'open' && j.poster_id !== me(); });
+  var openJobs = S.jobs.filter(function(j){ return j.status === 'open' && !isMine(j) && !isTaken(j); });
+  var nowTakes = takes.filter(function(o){ return !o.j.starts_at && !isMine(o.j); });
   var out = '<div class="hello"><div><div class="kick"><span class="dotok' + (S.online ? '' : ' off') + '"></span>' + esc(x.sub) + '</div><h1>' + esc(x.hi[hr >= 18 || hr < 5 ? 1 : 0]) + ', <span>' + esc(name) + '</span></h1><p>' + esc(x.helloS) + '</p></div>' +
     '<div class="row"><button type="button" class="btn-primary" data-a="newJob">' + ic('plus') + esc(x.postJob) + '</button><button type="button" class="btn-secondary" data-a="newListing">' + esc(x.newListing) + '</button></div></div>';
   out += '<dl class="cu-strip">' +
-    '<div><button type="button" class="sv" data-a="view" data-v="jobs"><dt>' + takes.length + '</dt><dd>' + esc(x.stat.missions) + '</dd></button></div>' +
+    '<div><button type="button" class="sv" data-a="view" data-v="jobs"><dt>' + (takes.filter(function(o){ return !isMine(o.j); }).length + S.mine.filter(function(j){ return ['open','full'].indexOf(j.status) !== -1; }).length) + '</dt><dd>' + esc(x.stat.missions) + '</dd></button></div>' +
     '<div><button type="button" class="sv" data-a="view" data-v="jobs"><dt>' + openJobs.length + '</dt><dd>' + esc(x.stat.jobs) + '</dd></button></div>' +
     '<div><button type="button" class="sv" data-a="view" data-v="del"><dt' + (isCourier() && S.pending.length ? ' class="ok"' : '') + '>' + (isCourier() ? S.pending.length : S.myOrders.length) + '</dt><dd>' + esc(isCourier() ? x.stat.del : x.stat.orders) + '</dd></button></div>' +
     '<div><button type="button" class="sv" data-a="msgs"><dt>' + unreadTotal() + '</dt><dd>' + esc(x.stat.msgs) + '</dd></button></div></dl>';
   // en cours maintenant + prochain event
   var nowCard;
   if(run) nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + orderCard(run, 'mine').replace('<div class="cu-job">', '<div>') + '</div>';
-  else if(takes.length){ var tj = takes[0]; nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + jobCard(tj.j, '<div class="row">' + stLabel(tj.tk.status) + '</div>') + '</div>'; }
+  else if(nowTakes.length){ var tj = nowTakes[0]; nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + jobCard(tj.j, '<div class="row">' + stLabel(tj.tk.status) + '</div>') + '</div>'; }
   else nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + empty(x.noNow) + '</div>';
   var evCard;
   if(ev){
@@ -718,8 +721,9 @@ function homeHtml(){
 }
 function jobsHtml(){
   var x = t(), cats = ['all','cargo','escort','bounty','fleet','taxi','other'];
-  var list = S.jobs.filter(function(j){ if(j.status !== 'open') return false; if(S.cat === 'all') return true; if(S.cat === 'fleet') return FLEET.indexOf(j.category) !== -1 || shipsOf(j).length > 0; return j.category === S.cat; });
-  var takes = activeTakes(), mine = S.mine.filter(function(j){ return ['open','full'].indexOf(j.status) !== -1; });
+  var list = S.jobs.filter(function(j){ if(j.status !== 'open' || isMine(j) || isTaken(j)) return false; if(S.cat === 'all') return true; if(S.cat === 'fleet') return FLEET.indexOf(j.category) !== -1 || shipsOf(j).length > 0; return j.category === S.cat; });
+  var mine = S.mine.filter(function(j){ return ['open','full'].indexOf(j.status) !== -1; });
+  var takes = activeTakes().filter(function(o){ return !isMine(o.j); });   // un job que j'organise n'apparaît qu'une fois
   var out = '<section>' + secHead('01', x.jobsT[0], x.jobsT[1], '<button type="button" class="btn-primary btn-sm" data-a="newJob">' + esc(x.postJob) + '</button>') +
     '<div class="cu-chips" style="margin-bottom:16px">' + cats.map(function(c){ return '<button type="button" class="cu-chip' + (S.cat === c ? ' on' : '') + '" data-a="cat" data-v="' + c + '">' + (c !== 'all' && c !== 'fleet' ? ic(c) : '') + esc(x.cat[c]) + '</button>'; }).join('') + '</div>' +
     (list.length ? '<div class="grid">' + list.slice(0, 60).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>';

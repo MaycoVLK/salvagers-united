@@ -747,6 +747,27 @@
     } else if(el){ el.hidden = true; }
   }
 
+  /* ------------------------------------------------------------------ messagerie */
+  function msgDecor(){
+    var p = $('messagesPanel'); if(!p) return;
+    p.setAttribute('data-empty', lang() === 'en' ? 'Pick a conversation' : 'Choisis une conversation');
+    if(!p.querySelector('.cu-msg-x')){
+      var x = d.createElement('button'); x.type = 'button'; x.className = 'modal-close cu-msg-x'; x.setAttribute('aria-label', 'Fermer'); x.textContent = '✕';
+      x.addEventListener('click', function(e){ e.stopPropagation(); try{ closeMessagesPanel(); }catch(err){} });
+      p.appendChild(x);
+    }
+    msgMark();
+  }
+  function msgMark(){
+    var id = null; try{ id = currentMsgThreadPartnerId; }catch(e){}
+    d.querySelectorAll('.msg-conv-row').forEach(function(r){
+      var oc = r.getAttribute('onclick') || '';
+      r.classList.toggle('cu-on', !!id && oc.indexOf("'" + id + "'") !== -1);
+    });
+    var x = d.querySelector('#messagesPanel .cu-msg-x'), th = $('msgThreadView');
+    if(x) x.classList.toggle('in-thread', !!(th && !th.hidden));
+  }
+
   /* ------------------------------------------------------------------ branchements */
   function after(name, fn){
     var orig = window[name];
@@ -770,6 +791,11 @@
     ['openListingDetail','openSellerShop','openShopsDirectory','openPublicProfile','openCreateOrder','openProfile','openSellerCreateOption','openSellerShopEdit'].forEach(function(n){ before(n, function(){ landingOn = false; custom = null; closeMore(); }); });
     ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard','openProfile','openPublicProfile','openShopsDirectory'].forEach(function(n){ after(n, sync); });
     after('toggleDot', dots);
+    // messagerie : bouton fermer, texte d'attente, conversation ouverte en surbrillance
+    after('openMessagesPanel', msgDecor);
+    after('openMsgThread', msgMark);
+    after('loadMsgConversations', msgMark);
+    after('openMsgList', msgMark);
     after('setLang', function(){ labels(); landingLang = null; var hh = $('cuHomeHead'); if(hh) hh.__html = null; sync(); });
     sync();
   }

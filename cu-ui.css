@@ -1899,3 +1899,4 @@ body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
 .cu-jmsg-f small{ color:var(--muted); font-size:.66rem; }
 .cu-jmsg-b .chat-bubble-time{ padding:0 14px 8px; margin-top:0 !important; }
 .cu-jmsg-prev{ color:var(--accent); }
+.cu-ph-logo{ align-self:start; }

@@ -41,8 +41,9 @@
   function data(id){
     if(!id) return null;
     var c = C[id];
-    if(c && Date.now() - c.at < 60000) return c;
-    c = C[id] = { at:Date.now(), shop:undefined, prof:(id === me() ? myProfile() : null), stats:{} };
+    if(c && id === me() && myProfile()) c.prof = myProfile();
+    if(c && Date.now() - c.at < 60000 && (c.own === (id === me()))) return c;
+    c = C[id] = { at:Date.now(), own:(id === me()), shop:undefined, prof:(id === me() ? myProfile() : null), stats:{} };
     load(id, c);
     return c;
   }
@@ -90,7 +91,7 @@
     var own = id === me(), p = (c && c.prof) || {}, out = [];
     var seller = !!(c && c.shop) || (own && (p.is_seller || p.role === 'admin'));
     if(seller || own) out.push('shop');
-    if(!own || p.is_courier || p.is_seller || p.role === 'admin') out.push('pilot');
+    if((!own && me()) || (own && (p.is_courier || p.is_seller || p.role === 'admin'))) out.push('pilot');   // les profils ne sont lisibles qu'une fois connecté
     if(own && views().indexOf('courier') !== -1) out.push('deliveries');
     if(own) out.push('settings');
     return out;

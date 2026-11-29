@@ -138,9 +138,9 @@ function layout({ title, desc, path, body, jsonld, image }) {
 <meta name="theme-color" content="#0a0d12">
 <link rel="icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/barlow-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/oxanium-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${CSS}</style>
-<link rel="stylesheet" href="/cu-ssr.css?v=2">
+<link rel="stylesheet" href="/cu-ssr.css?v=10">
 ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('')}
 <script defer src="/_vercel/insights/script.js"></script>
 </head><body>

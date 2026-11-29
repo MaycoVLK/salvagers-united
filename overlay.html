@@ -28,31 +28,32 @@ html.app, html.app body{ background:transparent !important; }
 html.app body::before{ display:none !important; }
 svg.i{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 
-/* =============================== TERMINAL (Alt+F6) =============================== */
-#back{ position:fixed; inset:0; background:rgba(2,3,5,.6); backdrop-filter:blur(3px); }
-#ov{ position:fixed; display:grid; grid-template-columns:96px minmax(0,1fr) 380px; grid-template-rows:64px minmax(0,1fr); overflow:hidden;
-  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 300px), var(--bg);
-  border:1px solid var(--line-2); box-shadow:0 40px 100px -30px rgba(0,0,0,.9); animation:ovIn 220ms var(--ease) both; }
-#ov::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:20; opacity:.45;
-  background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.4) 100%); }
-.corner{ position:absolute; width:16px; height:16px; z-index:21; pointer-events:none; border:0 solid var(--accent); }
-.corner.tl{ top:-1px; left:-1px; border-width:2px 0 0 2px; } .corner.tr{ top:-1px; right:-1px; border-width:2px 2px 0 0; }
-.corner.bl{ bottom:-1px; left:-1px; border-width:0 0 2px 2px; } .corner.br{ bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
-html[data-size="compact"] #ov{ top:5vh; bottom:5vh; left:6vw; right:6vw; }
-html[data-size="large"] #ov{ top:2.5vh; bottom:2.5vh; left:2.5vw; right:2.5vw; }
-html[data-size="full"] #ov{ inset:0; border:0; }
-@keyframes ovIn{ from{ opacity:0; transform:scale(.985); } to{ opacity:1; transform:none; } }
+/* =============================== TERMINAL (Alt+F6) ===============================
+   Deux panneaux sur les côtés, le jeu reste visible (et cliquable) au milieu. */
+html.native, html.native body{ background:var(--bg) !important; }   /* app native : seules les zones des panneaux sont affichées */
+#ov{ position:fixed; inset:0; pointer-events:none; }
+#ov > .pl, #ov > .pr{ pointer-events:auto; position:fixed; top:16px; bottom:16px; overflow:hidden; border:1px solid var(--line-2);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 300px), var(--bg); box-shadow:0 30px 80px -30px rgba(0,0,0,.9); }
+#ov > .pl::after, #ov > .pr::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:20; opacity:.4;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); }
+#ov > .pl{ left:16px; width:var(--lw, 620px); display:grid; grid-template-columns:84px minmax(0,1fr); grid-template-rows:60px minmax(0,1fr); }
+#ov > .pr{ right:16px; width:380px; display:flex; flex-direction:column; }
+html[data-size="compact"]{ --lw:620px; } html[data-size="large"]{ --lw:min(900px, calc(100vw - 440px)); }
+.corner{ position:absolute; width:14px; height:14px; z-index:21; pointer-events:none; border:0 solid var(--accent); }
+.corner.tl{ top:-1px; left:-1px; border-width:2px 0 0 2px; } .corner.br{ bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+@media (max-width:1100px){ #ov > .pr{ display:none !important; } }
 
 /* barre du haut */
-.top{ grid-column:1 / -1; display:flex; align-items:center; gap:18px; padding:0 14px 0 0; border-bottom:1px solid var(--line-2);
+.top{ grid-column:1 / -1; display:flex; align-items:center; gap:12px; padding:0 10px 0 0; border-bottom:1px solid var(--line-2);
   background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent), color-mix(in srgb, var(--bg) 70%, #000); }
-.brand{ width:96px; height:100%; display:flex; align-items:center; justify-content:center; border-right:1px solid var(--line-2); flex:none; }
-.brand img{ width:58px; filter:drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 40%, transparent)); }
+.brand{ width:84px; height:100%; display:flex; align-items:center; justify-content:center; border-right:1px solid var(--line-2); flex:none; }
+.brand img{ width:52px; filter:drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 40%, transparent)); }
 .top-t{ display:flex; flex-direction:column; min-width:0; }
-.top-t b{ font-family:var(--f-hud); font-weight:700; font-size:.95rem; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); }
+.top-t b{ font-family:var(--f-hud); font-weight:700; font-size:.86rem; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); }
 .top-t span{ font-size:.82rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .top .grow{ flex:1; }
-.tstat{ display:flex; align-items:center; gap:18px; font-family:var(--f-mono); font-size:.72rem; color:var(--muted); white-space:nowrap; }
+.top .lb-seg button{ min-height:26px !important; height:26px !important; padding:0 10px !important; }
+.tstat{ display:flex; align-items:center; gap:14px; font-family:var(--f-mono); font-size:.72rem; color:var(--muted); white-space:nowrap; }
 .tstat b{ color:var(--text); font-weight:600; }
 .dotok{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); margin-right:7px; vertical-align:middle; }
 .dotok.off{ background:var(--faint); box-shadow:none; }
@@ -61,22 +62,22 @@ html[data-size="full"] #ov{ inset:0; border:0; }
 .top .gear-btn{ width:36px; height:36px; min-height:36px !important; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; }
 
 /* rail (même rendu que le rail compact du site) */
-.rail{ grid-row:2; display:flex; flex-direction:column; gap:4px; padding:12px 8px; border-right:1px solid var(--line-2);
+.rail{ grid-row:2; display:flex; flex-direction:column; gap:4px; padding:10px 6px; border-right:1px solid var(--line-2);
   background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent 260px), color-mix(in srgb, var(--bg) 70%, #000); overflow-y:auto; }
-.rb{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; height:70px;
+.rb{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; height:66px;
   font-family:var(--f-hud); font-weight:600; font-size:.56rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); border:1px solid transparent; text-align:center; }
 .rb .ic{ display:flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid var(--line); }
 .rb:hover{ color:var(--accent); background:var(--accent-soft); }
 .rb:hover .ic{ border-color:var(--line-2); }
 .rb.on{ color:var(--accent); text-shadow:var(--glow); background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent); border-color:var(--line); }
 .rb.on .ic{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); box-shadow:var(--glow); }
-.rb.on::before{ content:""; position:absolute; left:-9px; top:10px; bottom:10px; width:3px; background:var(--accent); box-shadow:var(--glow); }
+.rb.on::before{ content:""; position:absolute; left:-7px; top:10px; bottom:10px; width:3px; background:var(--accent); box-shadow:var(--glow); }
 .rb em{ position:absolute; top:6px; right:10px; font-style:normal; font-family:var(--f-mono); font-size:.58rem; letter-spacing:0; background:var(--danger); color:#fff; padding:0 5px; text-shadow:none; }
 .rail .sp{ flex:1; }
 
 /* zone centrale */
 .center{ grid-row:2; position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; }
-.main{ flex:1; min-height:0; overflow-y:auto; padding:28px 32px 40px; }
+.main{ flex:1; min-height:0; overflow-y:auto; padding:22px 22px 40px; container-type:inline-size; }
 .main > * + *{ margin-top:26px; }
 .sitebar{ display:flex; align-items:center; gap:12px; height:44px; padding:0 16px; border-bottom:1px solid var(--line-2); background:var(--panel); flex:none; font-size:.82rem; color:var(--muted); }
 #engine{ flex:1; width:100%; border:0; display:block; background:var(--bg); }
@@ -84,17 +85,17 @@ html[data-size="full"] #ov{ inset:0; border:0; }
 .center.site .main{ display:none; }
 
 /* colonne messagerie */
-.comms{ grid-row:2; display:flex; flex-direction:column; min-height:0; border-left:1px solid var(--line-2); background:color-mix(in srgb, var(--panel) 70%, var(--bg)); }
+.comms{ min-height:0; }
 .comms-h{ display:flex; align-items:center; gap:10px; height:52px; padding:0 14px 0 18px; border-bottom:1px solid var(--line-2); flex:none; }
 .comms-h b{ flex:1; font-family:var(--f-hud); font-weight:700; font-size:.78rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); display:flex; align-items:center; gap:10px; }
 .comms-h b::before{ content:""; width:7px; height:7px; background:var(--accent); box-shadow:var(--glow); }
-@media (max-width:1280px){ #ov{ grid-template-columns:96px minmax(0,1fr) 0; } .comms{ display:none; } }
+
 
 /* titres de section (cu-sec-h du site) */
 .cu-sec-h{ margin:0 0 16px !important; }
 .cu-sec-h .acts{ display:flex; gap:8px; align-self:center; }
 .hello{ display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; }
-.hello h1{ margin:0; font-size:2.1rem !important; letter-spacing:.06em; text-transform:uppercase; line-height:1.05; }
+.hello h1{ margin:0; font-size:1.9rem !important; letter-spacing:.06em; text-transform:uppercase; line-height:1.05; }
 .hello h1 span{ color:var(--accent); text-shadow:var(--glow); }
 .hello p{ margin:8px 0 0; color:var(--text-2); }
 .kick{ font-family:var(--f-mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
@@ -103,9 +104,9 @@ html[data-size="full"] #ov{ inset:0; border:0; }
 .cu-strip button.sv{ all:unset; cursor:pointer; display:block; }
 
 /* grilles et cartes */
-.grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; }
-.grid2{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:18px; }
-@media (max-width:1500px){ .grid2{ grid-template-columns:minmax(0,1fr); } }
+.grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
+.grid2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+@container (max-width:700px){ .grid2{ grid-template-columns:minmax(0,1fr); } .cu-strip{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; } .cu-strip > div:nth-child(2){ border-right:0; } .cu-strip > div:nth-child(-n+2){ border-bottom:1px solid var(--line); } .hello h1{ font-size:1.6rem !important; } }
 .main .cu-job{ animation:none; }
 .main .cu-job-t{ min-height:0; }
 .cu-flag.mine{ color:var(--accent); border-color:var(--line-2); }
@@ -192,7 +193,7 @@ html[data-size="full"] #ov{ inset:0; border:0; }
 .compose .btn-primary{ width:44px; min-height:44px; padding:0 !important; }
 
 /* réglages */
-#setp{ position:absolute; top:64px; right:10px; z-index:30; width:320px; padding:14px 16px; }
+#setp{ position:absolute; top:60px; right:10px; z-index:30; width:320px; padding:14px 16px; }
 .setl{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:.88rem; }
 .setl .lb-seg button{ min-height:26px !important; height:26px !important; }
 
@@ -217,6 +218,10 @@ html[data-size="full"] #ov{ inset:0; border:0; }
 #dock .it.msg b{ color:#fff; background:var(--danger); text-shadow:none; padding:0 6px; font-size:.72rem; }
 #dock .ev{ max-width:170px; overflow:hidden; text-overflow:ellipsis; }
 html.live #dock, html.live #nts{ display:none; }
+#ovToasts > *{ pointer-events:auto; }
+/* performances en jeu : aucune animation en boucle, aucun flou */
+.cu-nt-k::before{ animation:none !important; }
+*{ backdrop-filter:none !important; }
 .webnote{ position:fixed; left:18px; bottom:18px; max-width:460px; font-size:.82rem; color:var(--muted); }
 html.app .webnote, html.live .webnote{ display:none; }
 </style>
@@ -225,26 +230,28 @@ html.app .webnote, html.live .webnote{ display:none; }
 <body>
 <div id="nts" aria-live="polite"></div>
 <button id="dock" type="button"></button>
-<div id="back" hidden></div>
 <section id="ov" hidden aria-label="Couriers United">
-  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-  <header class="top">
-    <div class="brand"><img src="/cu-logo.png" alt="Couriers United"></div>
-    <div class="top-t"><b>Couriers United</b><span id="tsub"></span></div>
-    <span class="grow"></span>
-    <div class="tstat" id="tstat"></div>
-    <span class="hint" id="hint"></span>
-    <button class="gear-btn" type="button" id="bSet" aria-label="Réglages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
-    <button class="gear-btn" type="button" id="bClose" aria-label="Revenir au jeu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  </header>
-  <nav class="rail" id="rail"></nav>
-  <div class="center" id="center">
-    <div class="main" id="main"></div>
-    <div class="sitebar"><button type="button" class="mk-link" data-a="closeSite" id="siteBack"></button><span class="grow"></span><span id="siteHint"></span></div>
-    <iframe id="engine" title="Couriers United"></iframe>
+  <div class="pl" id="ovL">
+    <i class="corner tl"></i><i class="corner br"></i>
+    <header class="top">
+      <div class="brand"><img src="/cu-logo.png" alt="Couriers United"></div>
+      <div class="top-t"><b>Couriers United</b><span id="tsub"></span></div>
+      <span class="grow"></span>
+      <div class="lb-seg" id="langSeg"></div>
+      <div class="tstat" id="tstat"></div>
+      <button class="gear-btn" type="button" id="bSet" aria-label="Réglages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+      <button class="gear-btn" type="button" id="bClose" aria-label="Revenir au jeu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <nav class="rail" id="rail"></nav>
+    <div class="center" id="center">
+      <div class="main" id="main"></div>
+      <div class="sitebar"><button type="button" class="mk-link" data-a="closeSite" id="siteBack"></button><span class="grow"></span><span id="siteHint"></span></div>
+      <iframe id="engine" title="Couriers United"></iframe>
+    </div>
+    <div class="card" id="setp" hidden></div>
+    <div id="ovToasts" style="position:absolute;bottom:16px;left:100px;right:16px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:none"></div>
   </div>
-  <aside class="comms" id="comms"></aside>
-  <div class="card" id="setp" hidden></div>
+  <aside class="pr comms" id="comms"></aside>
 </section>
 <p class="webnote" id="webnote"></p>
 
@@ -257,10 +264,11 @@ var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ flowTyp
 var API = window.cuOverlay || null;
 var d = document, $ = function(id){ return d.getElementById(id); };
 if(API) d.documentElement.classList.add('app');
+if(API && API.native) d.documentElement.classList.add('native');
 
 function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v === null ? def : v; }catch(e){ return def; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
-var CFG = { lang:lsGet('su-lang', (navigator.language || 'en').slice(0,2) === 'fr' ? 'fr' : 'en'), size:lsGet('cuo-size', 'large'),
+var CFG = { lang:lsGet('su-lang', (navigator.language || 'en').slice(0,2) === 'fr' ? 'fr' : 'en'), size:(function(v){ return v === 'large' ? 'large' : 'compact'; })(lsGet('cuo-size', 'compact')),
   snd:lsGet('cuo-snd', '1') === '1', jobAlerts:lsGet('cuo-jobs', '1') === '1', color:lsGet('su-color', '') };
 function applyCfg(){ var h = d.documentElement; h.setAttribute('data-size', CFG.size); h.lang = CFG.lang; if(CFG.color) h.setAttribute('data-color', CFG.color); else h.removeAttribute('data-color'); }
 applyCfg();
@@ -297,7 +305,7 @@ var TX = {
     newJob:'Nouveau job', msgFrom:'Message de {n}', newVersion:'Overlay mis à jour', started:'en cours', inT:'dans {t}', ago:'il y a {t}', now2:'à l\'instant', min:'min', h:'h', d:'j',
     signIn:'Se connecter', missions:'mission(s)', nothing:'Rien en cours',
     loginT:'Connexion', loginS:'Terminal en jeu', loginX:'Connecte-toi avec le même compte Discord que sur le site. Une fenêtre s\'ouvre, tu valides, puis l\'overlay récupère ta session.', loginB:'Se connecter avec Discord',
-    set:{ snd:'Sons des alertes', jobs:'Alerte nouveaux jobs', lang:'Langue', size:'Taille', sizes:[['compact','Compact'],['large','Large'],['full','Plein']], on:'Oui', off:'Non', keys:'Alt+F6 ouvrir · Alt+M messages · Alt+J prendre le dernier job alerté', logout:'Se déconnecter', test:'Tester une alerte' },
+    set:{ snd:'Sons des alertes', jobs:'Alerte nouveaux jobs', lang:'Langue', size:'Largeur', sizes:[['compact','Compact'],['large','Large']], on:'Oui', off:'Non', keys:'Alt+F6 ouvrir · Alt+M messages · Alt+J prendre le dernier job alerté', logout:'Se déconnecter', test:'Tester une alerte' },
     notif:{ seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
       client_resource_offer:['Nouvelle offre', 'Un vendeur propose ton objet recherché.'], seller_resource_offer:['Ton offre a évolué', 'Du nouveau sur un objet recherché.'],
       seller_blueprint_request:['Demande de craft', 'Un joueur veut un de tes blueprints.'], client_blueprint_request:['Ta demande de craft', 'Le crafteur t\'a répondu.'],
@@ -334,7 +342,7 @@ var TX = {
     newJob:'New job', msgFrom:'Message from {n}', newVersion:'Overlay updated', started:'live', inT:'in {t}', ago:'{t} ago', now2:'just now', min:'min', h:'h', d:'d',
     signIn:'Sign in', missions:'mission(s)', nothing:'Nothing in progress',
     loginT:'Sign in', loginS:'In-game terminal', loginX:'Sign in with the same Discord account as on the website. A window opens, you confirm, then the overlay picks up your session.', loginB:'Sign in with Discord',
-    set:{ snd:'Alert sounds', jobs:'New job alerts', lang:'Language', size:'Size', sizes:[['compact','Compact'],['large','Large'],['full','Full']], on:'On', off:'Off', keys:'Alt+F6 open · Alt+M messages · Alt+J take the last alerted job', logout:'Sign out', test:'Test an alert' },
+    set:{ snd:'Alert sounds', jobs:'New job alerts', lang:'Language', size:'Width', sizes:[['compact','Compact'],['large','Large']], on:'On', off:'Off', keys:'Alt+F6 open · Alt+M messages · Alt+J take the last alerted job', logout:'Sign out', test:'Test an alert' },
     notif:{ seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
       client_resource_offer:['New offer', 'A seller offers your wanted item.'], seller_resource_offer:['Your offer changed', 'News about a wanted item.'],
       seller_blueprint_request:['Craft request', 'A player wants one of your blueprints.'], client_blueprint_request:['Your craft request', 'The crafter answered you.'],
@@ -384,7 +392,7 @@ if(API && API.rects){
   var lastRects = '';
   setInterval(function(){
     var out = [];
-    [].forEach.call(d.querySelectorAll('#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.round(r.left) - 4, Math.round(r.top) - 4, Math.round(r.width) + 8, Math.round(r.height) + 8]); });
+    [].forEach.call(d.querySelectorAll(live ? '#ovL, #comms' : '#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.round(r.left) - 2, Math.round(r.top) - 2, Math.round(r.width) + 4, Math.round(r.height) + 4]); });
     var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
   }, 150);
 }
@@ -550,9 +558,11 @@ function findJob(id){ return S.jobs.find(function(j){ return j.id === id; }) || 
 /* le site, chargé en arrière-plan : il exécute les actions qui demandent sa logique complète */
 var engine = $('engine'), engineReady = false, engineQueue = [];
 function ew(){ try{ return engine.contentWindow; }catch(e){ return null; } }
-function loadEngine(){ if(engine.getAttribute('src')) return; engineReady = false; engine.src = location.origin + '/?overlay=1'; }
+var engineIdle = 0;
+function loadEngine(){ var cur = engine.getAttribute('src'); if(cur && cur !== 'about:blank') return; engineReady = false; engine.src = location.origin + '/?overlay=1'; }
+function unloadEngine(){ if(live || siteOpen) return; engineReady = false; engineQueue = []; try{ engine.src = 'about:blank'; }catch(e){} }
 engine.addEventListener('load', function(){
-  var w = ew(); if(!w || !engine.getAttribute('src')) return;
+  var w = ew(); if(!w || !engine.getAttribute('src') || engine.getAttribute('src') === 'about:blank') return;
   try{
     w.cuOverlayMuted = !siteOpen;
     w.loginDiscord = function(){ login(); };
@@ -757,7 +767,7 @@ async function detailHtml(id){
 }
 
 /* ------------------------------------------------------------------ messagerie (colonne Comms) */
-function commsVisible(){ var c = $('comms'); return live && c && c.offsetWidth > 0; }
+function commsVisible(){ var c = $('comms'); return live && !!c && c.offsetWidth > 0; }
 function commsBox(){ return commsVisible() ? $('comms') : (S.view === 'msg' ? $('main') : null); }
 function avHtml(id){ var p = S.people[id], n = nameOf(id); return '<span class="av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(n.slice(0, 2).toUpperCase())) + '</span>'; }
 function renderComms(focus){
@@ -799,7 +809,7 @@ function renderThreadItems(scroll){ var box = $('items'); if(!box) return; var g
 /* ------------------------------------------------------------------ rendu : cadre */
 function renderRail(){
   var x = t(), u = unreadTotal(), items = ['home','jobs','del','market','events'];
-  var narrow = !($('comms').offsetWidth > 0);
+  var narrow = !commsVisible();
   if(narrow) items.push('msg');
   $('rail').innerHTML = items.map(function(k){
     var on = !siteOpen && S.view === k && !S.detail;
@@ -810,8 +820,8 @@ function renderRail(){
 function renderTop(){
   var x = t();
   $('tsub').textContent = x.sub;
-  $('tstat').innerHTML = '<span><span class="dotok' + (S.online ? '' : ' off') + '"></span>' + esc(S.online ? x.sync : x.off) + '</span><span>' + esc(x.local) + ' <b id="clock">' + hhmm(Date.now()) + '</b></span>';
-  $('hint').innerHTML = API ? '<span class="kbd">ÉCHAP</span>' + esc(x.back) : '';
+  $('tstat').innerHTML = '<span title="' + esc(S.online ? x.sync : x.off) + '"><span class="dotok' + (S.online ? '' : ' off') + '"></span><b id="clock">' + hhmm(Date.now()) + '</b></span>' + (API ? '<span class="kbd" title="' + esc(x.back) + '">' + (CFG.lang === 'fr' ? 'ÉCHAP' : 'ESC') + '</span>' : '');
+  $('langSeg').innerHTML = '<button type="button" class="' + (CFG.lang === 'fr' ? 'on' : '') + '" data-a="lang" data-v="fr">FR</button><button type="button" class="' + (CFG.lang === 'en' ? 'on' : '') + '" data-a="lang" data-v="en">EN</button>';
   $('siteBack').textContent = x.siteBack; $('siteHint').textContent = x.siteHint;
 }
 var renderSeq = 0;
@@ -828,7 +838,7 @@ async function renderMain(){
   else if(S.view === 'events') html = eventsHtml();
   else html = homeHtml();
   if(seq !== renderSeq) return;
-  var st = main.scrollTop; main.innerHTML = '<div id="ovToasts" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;width:420px"></div>' + html; main.scrollTop = st;
+  var st = main.scrollTop; main.innerHTML = html; main.scrollTop = st;
 }
 function renderAll(){ if(!live) { renderDock(); return; } renderTop(); renderRail(); renderMain(); var typing = d.activeElement && (d.activeElement.id === 'cin' || d.activeElement.id === 'cq'); if(commsVisible() && !typing) renderComms(); }
 function renderSet(){
@@ -857,14 +867,19 @@ function setOnline(v){ S.online = v; }
 function openTerminal(view){ if(view){ S.view = view; lsSet('cuo-view', view); S.detail = null; } if(siteOpen) closeSite(); if(API){ if(!live) try{ API.mode(true); }catch(e){} else renderAll(); } else showTerminal(true); }
 function showTerminal(v){
   live = v; d.documentElement.classList.toggle('live', v);
-  $('ov').hidden = !v; $('back').hidden = !v; if(!v) $('setp').hidden = true;
+  $('ov').hidden = !v; if(!v) $('setp').hidden = true;
+  clearTimeout(engineIdle);
+  if(!v) engineIdle = setTimeout(unloadEngine, 90000);   // performances : le site complet ne tourne pas en fond pendant le jeu
   if(v){ [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); renderAll(); refreshView(); }
   else{ var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderDock(); }
 }
 function release(){ var a = d.activeElement; try{ if(a && a.blur) a.blur(); }catch(e){} if(API) try{ API.mode(false); }catch(e){} else showTerminal(false); }
 function openDetail(id){ S.detail = id; S.ask = null; if(siteOpen) closeSite(); renderRail(); renderMain(); $('main').scrollTop = 0; }
 function openThread(pid, focus){ S.thread = pid; if(!live) openTerminal(commsVisible() ? null : 'msg'); else if(!commsVisible()){ S.view = 'msg'; S.detail = null; renderRail(); } setTimeout(function(){ renderComms(focus); if(focus && API) try{ API.mode(true); }catch(e){} }, live ? 0 : 260); }
-function login(){ sb.auth.signInWithOAuth({ provider:'discord', options:{ redirectTo:location.origin + location.pathname } }); }
+async function login(){
+  if(API && API.login){ var r = await safe(sb.auth.signInWithOAuth({ provider:'discord', options:{ redirectTo:location.origin + location.pathname, skipBrowserRedirect:true } })); if(r && r.data && r.data.url) API.login(r.data.url); return; }
+  sb.auth.signInWithOAuth({ provider:'discord', options:{ redirectTo:location.origin + location.pathname } });
+}
 function openExternal(url){ if(API) API.open(url); else window.open(url, '_blank', 'noopener'); }
 async function refreshView(){
   if(!me()) return;
@@ -874,7 +889,7 @@ async function refreshView(){
 }
 
 d.addEventListener('click', async function(e){
-  if(e.target.id === 'back'){ release(); return; }
+  if(API && live && !e.target.closest('#ovL, #comms')){ release(); return; }
   var b = e.target.closest('[data-a]'); if(!b) return;
   var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
   if(a !== 'job') e.stopPropagation();
@@ -907,11 +922,11 @@ d.addEventListener('click', async function(e){
   if(a === 'siteGo'){ openSite(function(w){ w.CU.go(v); }); return; }
   if(a === 'closeSite'){ closeSite(); return; }
   if(a === 'size'){ CFG.size = v; lsSet('cuo-size', v); applyCfg(); renderSet(); setTimeout(renderAll, 50); return; }
-  if(a === 'lang'){ CFG.lang = v; lsSet('su-lang', v); applyCfg(); renderSet(); renderAll(); renderDock(); return; }
+  if(a === 'lang'){ CFG.lang = v; lsSet('su-lang', v); applyCfg(); if(!$('setp').hidden) renderSet(); renderAll(); renderDock(); var lw = ew(); if(lw && engineReady) try{ if(lw.setLang) lw.setLang(v); }catch(err){} return; }
   if(a === 'snd'){ CFG.snd = v === '1'; lsSet('cuo-snd', v); renderSet(); if(CFG.snd) play('ok'); return; }
   if(a === 'jobs'){ CFG.jobAlerts = v === '1'; lsSet('cuo-jobs', v); renderSet(); return; }
   if(a === 'test'){ $('setp').hidden = true; release(); setTimeout(function(){ var j = S.jobs.find(function(z){ return z.status === 'open'; }); if(j) alertJob(j); else show({ kind:'comms', k:'Couriers United', title:'Test', text:'OK' }); }, 400); return; }
-  if(a === 'logout'){ await sb.auth.signOut(); engine.removeAttribute('src'); engineReady = false; return; }
+  if(a === 'logout'){ await sb.auth.signOut(); engine.src = 'about:blank'; engineReady = false; return; }
 });
 d.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){ if(!$('setp').hidden){ $('setp').hidden = true; return; } release(); return; }
@@ -952,11 +967,11 @@ async function start(session){
   var p = await safe(sb.from('profiles').select('*').eq('id', S.me.id).maybeSingle());
   S.prof = p.data || null; if(S.prof) S.people[S.prof.id] = S.prof;
   subscribe(); await refresh(); if(live) renderAll();
-  loadEngine();
 }
 var started;
 sb.auth.onAuthStateChange(function(ev, session){ var uid = session && session.user ? session.user.id : null; if(uid === started) return; started = uid; setTimeout(function(){ start(session); }, 0); });
-setInterval(refresh, 45000);
+var lastBg = Date.now();
+setInterval(function(){ if(live || Date.now() - lastBg > 110000){ lastBg = Date.now(); refresh(); } }, 45000);   // terminal fermé : toutes les 2 minutes seulement
 
 /* nouvelle version de cette page en ligne : rechargement (jamais terminal ouvert) */
 var sig0 = null;
@@ -965,6 +980,7 @@ sigNow().then(function(s){ sig0 = s; });
 setInterval(async function(){ var s = await sigNow(); if(s === null || sig0 === null || s === sig0 || live) return; lsSet('cuo-updated', '1'); location.reload(); }, 5 * 60000);
 if(lsGet('cuo-updated', '') === '1'){ lsSet('cuo-updated', ''); setTimeout(function(){ show({ kind:'ok', small:true, text:t().newVersion, ms:4000, silent:true }); }, 1500); }
 renderDock();
+if(API && API.ready) try{ API.ready(); }catch(e){}
 })();
 </script>
 </body>

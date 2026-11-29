@@ -448,3 +448,15 @@ body.cu-shell .app-topbar .logo-anim-header{ filter:hue-rotate(var(--logo-hue)) 
 .tt-card .mkt-photo-wrap{ background:linear-gradient(160deg, #141a22, #0c1016) !important; }
 /* Shop du jour */
 .sotd .mk-btn, .sotd-btn{ border-radius:var(--r) !important; }
+
+/* PASSE 3 · fiche annonce, pied de page */
+.ld-buy .mkt-interest-btn, .ld-buy .tt-guest-btn{
+  background:var(--accent) !important; color:var(--on-accent) !important; border:1px solid var(--accent) !important;
+  font-family:var(--f-head); font-weight:700; letter-spacing:.05em; border-radius:var(--r) !important; height:48px !important;
+  box-shadow:0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.ld-buy .mkt-interest-btn:hover, .ld-buy .tt-guest-btn:hover{ filter:brightness(1.08); }
+.ld-crumbs .back{ border-radius:var(--r) !important; border-color:var(--border) !important; color:var(--text-2) !important; padding:0 12px 0 10px !important; }
+.ld-crumbs .back:hover{ border-color:var(--border-2) !important; color:var(--text) !important; background:var(--panel) !important; }
+footer{ letter-spacing:.02em !important; color:var(--faint) !important; text-transform:none; }
+.uex-credit{ color:var(--faint) !important; }

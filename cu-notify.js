@@ -82,6 +82,7 @@
     }catch(e){ return true; }
   }
   function play(kind, force){
+    if(window.cuOverlayMuted && !force) return;   // site affiché dans l'overlay en jeu, fenêtre fermée : l'overlay gère les alertes
     var on = true; try{ on = notifSoundEnabled; }catch(e){}
     if(!on && !force) return;
     if(!force){
@@ -181,6 +182,7 @@
     }catch(e){ return false; }
   }
   async function onNotif(n){
+    if(window.cuOverlayMuted) return;
     var cat = n.category, t = TXT[L()];
     if(cat === 'client_new_listing') return;            // trop fréquent : la pastille suffit
     var kind = CAT[cat] || 'comms';

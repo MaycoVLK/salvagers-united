@@ -574,7 +574,40 @@ async function loadConvs(){
   });
   Object.keys(g).forEach(function(k){ g[k].items.reverse(); });
   if(S.thread && !g[S.thread]) g[S.thread] = S.convs[S.thread] || { id:S.thread, items:[], lastAt:new Date().toISOString(), unread:0 };
-  S.convs = g; await people(Object.keys(g));
+  S.convs = g; (r.data || []).forEach(function(m){ if(!lastMsgAt || m.created_at > lastMsgAt) lastMsgAt = m.created_at; }); await people(Object.keys(g));
+}
+/* synchro incrémentale : seulement les messages plus récents que le dernier connu (dans les deux sens,
+   donc aussi ceux envoyés depuis le site ou un autre appareil). Filet de sécurité du temps réel. */
+var lastMsgAt = null, syncing = false;
+function threadShown(pid){ return live && S.thread === pid && (commsVisible() || S.view === 'msg'); }
+async function syncMsgs(){
+  var uid = me(); if(!uid || !lastMsgAt || syncing) return; syncing = true;
+  try{
+    var r = await safe(sb.from('direct_messages').select('*').or('sender_id.eq.' + uid + ',recipient_id.eq.' + uid).gt('created_at', lastMsgAt).order('created_at', { ascending:true }).limit(100));
+    var rows = r.data || []; if(!rows.length) return;
+    var fresh = [];
+    rows.forEach(function(m){ if(m.created_at > lastMsgAt) lastMsgAt = m.created_at; if(addMsg(m) && m.sender_id !== uid) fresh.push(m); });
+    await people(rows.map(function(m){ return m.sender_id === uid ? m.recipient_id : m.sender_id; }));
+    fresh.forEach(function(m){ if(!threadShown(m.sender_id)) S.convs[m.sender_id].unread++; });
+    msgsChanged(fresh);
+  } finally { syncing = false; }
+}
+/* ajoute un message à sa conversation ; renvoie false s'il y était déjà (pas de doublon, pas de double compte) */
+function addMsg(m){
+  var uid = me(), pid = m.sender_id === uid ? m.recipient_id : m.sender_id; if(!pid) return false;
+  var g = S.convs[pid] || (S.convs[pid] = { id:pid, items:[], lastAt:m.created_at, unread:0 });
+  if(g.items.some(function(i){ return i.id === m.id; })) return false;
+  g.items.push(m); g.items.sort(function(a, b){ return a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0; });
+  if(m.created_at > g.lastAt) g.lastAt = m.created_at;
+  if(!lastMsgAt || m.created_at > lastMsgAt) lastMsgAt = m.created_at;
+  return true;
+}
+function msgsChanged(fresh){
+  var typing = d.activeElement && (d.activeElement.id === 'cin' || d.activeElement.id === 'cq');
+  if(S.thread && threadShown(S.thread)){ renderThreadItems(true); if((fresh || []).some(function(m){ return m.sender_id === S.thread; })){ markRead(S.thread); if(fresh.length) play('comms'); } }
+  else if(live && !typing && (commsVisible() || S.view === 'msg')) renderComms();
+  if(live && (fresh || []).some(function(m){ return !threadShown(m.sender_id); })) play('comms');
+  renderRail(); renderDock();
 }
 function unreadTotal(){ var n = 0; Object.keys(S.convs).forEach(function(k){ n += S.convs[k].unread; }); return n; }
 async function markRead(pid){
@@ -588,8 +621,7 @@ async function sendMsg(pid, text){
   var r = await safe(sb.from('direct_messages').insert({ sender_id:me(), recipient_id:pid, content:text.slice(0, 2000) }).select().single());
   if(r.error || !r.data){ toast(t().err, true); return false; }
   safe(sb.from('notifications').insert({ user_id:pid, category:'direct_message', ref_id:r.data.id }));
-  var g = S.convs[pid] || (S.convs[pid] = { id:pid, items:[], lastAt:r.data.created_at, unread:0 });
-  g.items.push(r.data); g.lastAt = r.data.created_at;
+  addMsg(r.data);
   if(S.thread === pid) renderThreadItems(true);
   return true;
 }
@@ -678,19 +710,25 @@ function subscribe(){
   if(!me()) return;
   chan = sb.channel('cu-overlay-' + me())
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'notifications', filter:'user_id=eq.' + me() }, function(p){ if(p && p.new) onNotif(p.new); })
-    .subscribe(function(s){ if(s === 'SUBSCRIBED') setOnline(true); });
+    .subscribe(function(st){
+      if(st === 'SUBSCRIBED'){ setOnline(true); if(resubN){ syncMsgs(); } resubN = 0; return; }
+      if(st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED'){ setOnline(false); resubLater(); }
+    });
 }
+var resubT = null, resubN = 0;
+function resubLater(){ if(resubT || !me()) return; resubN++; resubT = setTimeout(function(){ resubT = null; subscribe(); }, Math.min(30000, 2000 * resubN)); }
+function ensureLive(){ if(!me()) return; if(!chan || chan.state !== 'joined'){ clearTimeout(resubT); resubT = null; resubN = resubN || 1; subscribe(); } }
+window.addEventListener('online', function(){ ensureLive(); syncMsgs(); });
 async function onNotif(n){
   var cat = n.category, x = t(), kind = CATK[cat] || 'comms';
   if(cat === 'client_new_listing') return;
   if(cat === 'direct_message'){
     var r = await safe(sb.from('direct_messages').select('*').eq('id', n.ref_id).maybeSingle()), m = r.data; if(!m) return;
     var pid = m.sender_id; await people([pid]);
-    var g = S.convs[pid] || (S.convs[pid] = { id:pid, items:[], lastAt:m.created_at, unread:0 });
-    if(!g.items.some(function(i){ return i.id === m.id; })) g.items.push(m);
-    g.lastAt = m.created_at;
-    if(live && S.thread === pid && commsVisible()){ renderThreadItems(true); markRead(pid); play('comms'); return; }
-    g.unread++; renderRail(); renderDock(); if(live && !S.thread) renderComms();
+    if(!addMsg(m)) return;   // déjà reçu par la synchro
+    var g = S.convs[pid];
+    if(threadShown(pid)){ renderThreadItems(true); markRead(pid); play('comms'); return; }
+    g.unread++; renderRail(); renderDock(); if(live && (!S.thread || !threadShown(S.thread))) renderComms();
     if(live){ play('comms'); return; }
     var c = m.content || '', isJob = c.indexOf('::job::') === 0, txt = preview(c);
     show({ kind:isJob ? 'job' : 'comms', icon:isJob ? 'order' : 'comms', k:x.msgFrom.replace('{n}', nameOf(pid)), text:txt.length > 120 ? txt.slice(0, 117) + '…' : txt, ms:12000,
@@ -1017,7 +1055,7 @@ function showTerminal(v){
   $('ov').hidden = !v; if(!v) $('setp').hidden = true;
   clearTimeout(engineIdle);
   if(!v) engineIdle = setTimeout(unloadEngine, 90000);   // performances : le site complet ne tourne pas en fond pendant le jeu
-  if(v){ [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); renderAll(); refreshView(); }
+  if(v){ [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); renderAll(); refreshView(); ensureLive(); syncMsgs(); loadConvs().then(function(){ msgsChanged([]); if(S.thread && threadShown(S.thread)) renderThreadItems(true); }); }
   else{ var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderDock(); }
 }
 function release(){ var a = d.activeElement; try{ if(a && a.blur) a.blur(); }catch(e){} if(API) try{ API.mode(false); }catch(e){} else showTerminal(false); }
@@ -1128,6 +1166,8 @@ async function start(session){
 }
 var started;
 sb.auth.onAuthStateChange(function(ev, session){ var uid = session && session.user ? session.user.id : null; if(uid === started) return; started = uid; setTimeout(function(){ start(session); }, 0); });
+setInterval(function(){ if(live) syncMsgs(); }, 6000);
+setInterval(function(){ if(!live){ ensureLive(); syncMsgs(); } }, 60000);
 var lastBg = Date.now();
 setInterval(function(){ if(live || Date.now() - lastBg > 110000){ lastBg = Date.now(); refresh(); } }, 45000);   // terminal fermé : toutes les 2 minutes seulement
 

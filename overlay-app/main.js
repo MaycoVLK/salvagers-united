@@ -10,18 +10,15 @@ const { app, BrowserWindow, globalShortcut, ipcMain, screen, Tray, Menu, shell, 
 const path = require('path');
 const fs = require('fs');
 
-const SITES = {
-  prod: 'https://couriers-united.space',
-  test: 'https://couriers-united-git-preview-salvagers-united.vercel.app'
-};
+const SITE = 'https://couriers-united.space';
 const PAGE = '/overlay.html';
 const ALLOWED_LOGIN = /(^|\.)(discord\.com|discordapp\.com|supabase\.co|hcaptcha\.com|cloudflare\.com)$/i;
 
-let win = null, loginWin = null, tray = null, base = SITES.prod, shown = true;
+let win = null, loginWin = null, tray = null, base = SITE, shown = true, retry = 0;
 
 /* ------------------------------------------------------------------ réglages */
 const cfgFile = () => path.join(app.getPath('userData'), 'config.json');
-let cfg = { site: 'prod', autostart: false };
+let cfg = { autostart: false };
 function loadCfg(){ try{ cfg = Object.assign(cfg, JSON.parse(fs.readFileSync(cfgFile(), 'utf8'))); }catch(e){} }
 function saveCfg(){ try{ fs.mkdirSync(path.dirname(cfgFile()), { recursive: true }); fs.writeFileSync(cfgFile(), JSON.stringify(cfg, null, 2)); }catch(e){} }
 
@@ -37,14 +34,6 @@ async function pageExists(siteUrl){
     const tx = await r.text();
     return tx.indexOf('Couriers United Overlay') !== -1;
   }catch(e){ return false; }
-}
-async function pickBase(){
-  const want = SITES[cfg.site] || SITES.prod;
-  if(await pageExists(want)) return want;
-  // la page n'est pas encore en production (pas encore fusionnée) : on prend le site de test
-  const other = want === SITES.prod ? SITES.test : SITES.prod;
-  if(await pageExists(other)) return other;
-  return want;
 }
 
 /* ------------------------------------------------------------------ fenêtre overlay */
@@ -75,12 +64,19 @@ function createWindow(){
   win.webContents.on('did-navigate', (e, url) => {
     if(isSite(url) && new URL(url).pathname !== PAGE) setTimeout(() => load(), 1500);
   });
-  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if(isMain) setTimeout(() => load(), 10000); });
+  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if(isMain && code !== -3){ clearTimeout(retry); retry = setTimeout(() => load(), 10000); } });
   win.webContents.on('render-process-gone', () => setTimeout(() => load(), 2000));
   win.once('ready-to-show', () => { win.showInactive(); });
   load();
 }
-function load(){ if(win) win.loadURL(base + PAGE).catch(() => {}); }
+// la page du site est en ligne : on l'affiche ; sinon (site injoignable, page pas encore publiée) un petit
+// message local, et on réessaie toutes les minutes
+async function load(){
+  if(!win) return;
+  clearTimeout(retry);
+  if(await pageExists(base)) win.loadURL(base + PAGE).catch(() => {});
+  else{ win.loadFile(path.join(__dirname, 'offline.html')).catch(() => {}); retry = setTimeout(load, 60000); }
+}
 
 /* connexion Discord : une vraie fenêtre (opaque, déplaçable), qui se ferme toute seule une fois connecté */
 function openLogin(url){
@@ -110,7 +106,7 @@ ipcMain.on('cu:hit', (e, on) => { if(!fromSite(e) || !win) return; win.setIgnore
 ipcMain.on('cu:focus', (e) => { if(!fromSite(e) || !win) return; win.setIgnoreMouseEvents(false, { forward: true }); win.focus(); });
 ipcMain.on('cu:release', (e) => { if(!fromSite(e) || !win) return; win.blur(); });
 ipcMain.on('cu:open', (e, url) => { if(!fromSite(e)) return; if(typeof url === 'string' && /^https:\/\//.test(url)) shell.openExternal(url); });
-ipcMain.handle('cu:info', (e) => fromSite(e) ? { version: app.getVersion(), site: cfg.site, base } : null);
+ipcMain.handle('cu:info', (e) => fromSite(e) ? { version: app.getVersion(), base } : null);
 
 function send(ch){ if(win && !win.isDestroyed()) win.webContents.send(ch); }
 function setShown(v){
@@ -141,10 +137,6 @@ function buildTray(){
     { label: 'Ouvrir / réduire le panneau (Alt+F2)', click: () => { if(!shown) setShown(true); send('cu:toggle'); } },
     { label: 'Recharger', click: () => load() },
     { type: 'separator' },
-    { label: 'Site', submenu: [
-      { label: 'Production (couriers-united.space)', type: 'radio', checked: base === SITES.prod, click: () => { cfg.site = 'prod'; saveCfg(); base = SITES.prod; load(); buildTray(); } },
-      { label: 'Test (preview)', type: 'radio', checked: base === SITES.test, click: () => { cfg.site = 'test'; saveCfg(); base = SITES.test; load(); buildTray(); } }
-    ] },
     { label: 'Lancer avec Windows', type: 'checkbox', checked: !!cfg.autostart, click: (it) => {
       cfg.autostart = it.checked; saveCfg();
       try{ app.setLoginItemSettings({ openAtLogin: cfg.autostart, path: autostartPath() }); }catch(e){}
@@ -161,7 +153,6 @@ else{
   app.on('second-instance', () => { setShown(true); send('cu:toggle'); });
   app.whenReady().then(async () => {
     loadCfg();
-    base = await pickBase();
     createWindow();
     buildTray();
     shortcuts();

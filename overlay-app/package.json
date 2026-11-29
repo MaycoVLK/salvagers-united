@@ -13,7 +13,7 @@
   "build": {
     "appId": "space.couriers-united.overlay",
     "productName": "Couriers United Overlay",
-    "files": ["main.js", "preload.js", "icon.png"],
+    "files": ["main.js", "preload.js", "offline.html", "icon.png"],
     "win": { "target": "portable", "icon": "icon.png", "signAndEditExecutable": false },
     "portable": { "artifactName": "CouriersUnitedOverlay-${version}.exe" },
     "directories": { "output": "dist" }

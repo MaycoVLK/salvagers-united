@@ -251,6 +251,10 @@ html.left #dock{ right:auto; left:16px; }
 .brand{ display:flex; align-items:center; gap:12px; }
 .brand img{ width:56px; height:auto; }
 .brand b{ display:block; font-family:var(--f-hud); font-weight:700; font-size:1.15rem; letter-spacing:.08em; text-transform:uppercase; }
+html.app.live body{ background:rgba(3,4,6,.38); }
+#livehint{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); display:none; align-items:center; gap:10px; padding:8px 14px; background:var(--panel); border:1px solid var(--line-2);
+  font-family:var(--f-hud); font-weight:600; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--text-2); }
+html.app.live #livehint{ display:flex; }
 .webnote{ position:fixed; left:16px; bottom:16px; max-width:420px; font-size:.8rem; color:var(--muted); }
 html.app .webnote{ display:none; }
 @media (max-width:700px){ #pan{ left:8px; right:8px; width:auto; top:8px; bottom:8px; } #nts{ left:8px; right:8px; width:auto; top:auto; bottom:8px; } }
@@ -264,7 +268,7 @@ html.app .webnote{ display:none; }
 <aside id="pan" data-hit aria-label="Couriers United Overlay">
   <div class="ph">
     <span class="pt" id="ptitle">Couriers United <small>// overlay</small></span>
-    <span class="kbd" id="hk">ALT+F2</span>
+    <span class="kbd" id="hk">ALT+F6</span>
     <button class="bi" type="button" id="bSet" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
     <button class="bi" type="button" id="bMin" aria-label="Réduire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
   </div>
@@ -273,6 +277,7 @@ html.app .webnote{ display:none; }
   <div class="pf"><span id="sync"><span class="dot off"></span> …</span><span id="pfr"></span></div>
 </aside>
 <p class="webnote" id="webnote"></p>
+<div id="livehint" data-hit><span class="kbd">ALT+F6</span><span id="livetx"></span></div>
 
 <script>
 (function(){
@@ -313,7 +318,7 @@ var TX = {
     jobAcc:'a accepté ton job', jobAccH:'Job accepté', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', online:'en ligne', sent:'Envoyé',
     okAccept:'Job pris. L\'auteur est prévenu.', okAbandon:'Tu as quitté le job.', err:'Erreur', errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.', not_signed_in:'Connecte-toi d\'abord.', ship_full:'Ce vaisseau est complet.' },
     newJob:'Nouveau job', msgFrom:'Message de {n}', newVersion:'Overlay mis à jour', sync:'Synchro en direct', offline:'Hors ligne', reply:'Répondre…',
-    set:{ lang:'Langue', op:'Opacité', side:'Côté du panneau', right:'Droite', left:'Gauche', snd:'Sons', jobs:'Alerte nouveaux jobs', on:'Oui', off:'Non', keys:'Raccourcis', kPanel:'Ouvrir / réduire', kMsg:'Messagerie', kTake:'Prendre le dernier job alerté', logout:'Se déconnecter', ver:'Version', test:'Tester une alerte' },
+    live:'ou ÉCHAP pour revenir au jeu', set:{ lang:'Langue', op:'Opacité', side:'Côté du panneau', right:'Droite', left:'Gauche', snd:'Sons', jobs:'Alerte nouveaux jobs', on:'Oui', off:'Non', keys:'Raccourcis', kPanel:'Ouvrir / réduire', kMsg:'Messagerie', kTake:'Prendre le dernier job alerté', logout:'Se déconnecter', ver:'Version', test:'Tester une alerte' },
     market:'Marché sur le site ›', webnote:'Mode navigateur : cette page est faite pour l\'app Couriers United Overlay (Windows), affichée par-dessus Star Citizen.',
     notif:{ seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
       client_resource_offer:['Nouvelle offre', 'Un vendeur propose ton objet recherché.'], seller_resource_offer:['Ton offre a évolué', 'Du nouveau sur un objet recherché.'],
@@ -334,7 +339,7 @@ var TX = {
     jobAcc:'accepted your job', jobAccH:'Job accepted', upv:'sent you an upvote ▲', craft:'Craft request', online:'online', sent:'Sent',
     okAccept:'Job taken. The poster has been notified.', okAbandon:'You left the job.', err:'Error', errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.', not_signed_in:'Sign in first.', ship_full:'This ship is full.' },
     newJob:'New job', msgFrom:'Message from {n}', newVersion:'Overlay updated', sync:'Live sync', offline:'Offline', reply:'Reply…',
-    set:{ lang:'Language', op:'Opacity', side:'Panel side', right:'Right', left:'Left', snd:'Sounds', jobs:'New job alerts', on:'On', off:'Off', keys:'Hotkeys', kPanel:'Open / minimize', kMsg:'Messages', kTake:'Take the last alerted job', logout:'Sign out', ver:'Version', test:'Test an alert' },
+    live:'or ESC to go back to the game', set:{ lang:'Language', op:'Opacity', side:'Panel side', right:'Right', left:'Left', snd:'Sounds', jobs:'New job alerts', on:'On', off:'Off', keys:'Hotkeys', kPanel:'Open / minimize', kMsg:'Messages', kTake:'Take the last alerted job', logout:'Sign out', ver:'Version', test:'Test an alert' },
     market:'Marketplace on the website ›', webnote:'Browser mode: this page is made for the Couriers United Overlay app (Windows), shown on top of Star Citizen.',
     notif:{ seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
       client_resource_offer:['New offer', 'A seller offers your wanted item.'], seller_resource_offer:['Your offer changed', 'News about a wanted item.'],
@@ -371,8 +376,19 @@ var FLEET = ['event','mining','crew','salvage','taxi'];
 function shipsOf(j){ return j && Array.isArray(j.ships) ? j.ships : []; }
 
 /* ------------------------------------------------------------------ zone cliquable (le reste de l'écran laisse passer la souris vers le jeu) */
-var hit = false;
-function setHit(v){ if(v === hit) return; hit = v; if(API) try{ API.hit(v); }catch(e){} }
+var hit = false, live = false;
+function setHit(v){ if(live || v === hit) return; hit = v; if(API && !API.rects) try{ API.hit(v); }catch(e){} }
+// l'app suit elle-même le curseur : on lui envoie les zones cliquables (panneau, pastille, alertes)
+if(API && API.rects){
+  var lastRects = '';
+  setInterval(function(){
+    var out = [];
+    [].forEach.call(d.querySelectorAll('#pan, #dock, #nts > .nt, #livehint'), function(el){
+      var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.round(r.left) - 4, Math.round(r.top) - 4, Math.round(r.width) + 8, Math.round(r.height) + 8]);
+    });
+    var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
+  }, 150);
+}
 d.addEventListener('mousemove', function(e){ setHit(!!(e.target && e.target.closest && e.target.closest('[data-hit]'))); }, { passive:true });
 d.addEventListener('mouseleave', function(){ setHit(false); });
 
@@ -428,7 +444,7 @@ function toast(text, bad){ show({ kind:bad ? 'alert' : 'ok', small:true, text:te
 
 /* ------------------------------------------------------------------ état */
 var S = { me:null, prof:null, tab:lsGet('cuo-tab', 'feed'), view:null, cat:'all', jobs:[], takes:{}, mine:[], proofs:{}, runs:[], people:{}, convs:{}, unread:{}, thread:null, seenJobs:null, lastJob:null, ask:null, online:false };
-var panelOpen = lsGet('cuo-open', '1') === '1';
+var panelOpen = API ? false : lsGet('cuo-open', '1') === '1';   // dans l'app : on démarre en pastille, Alt+F6 ouvre
 function me(){ return S.me && S.me.id; }
 
 /* ------------------------------------------------------------------ chargement des données */
@@ -755,7 +771,7 @@ function settingsHtml(){
     line(s.snd, seg('snd', CFG.snd ? 1 : 0, [[1, s.on],[0, s.off]])) +
     line(s.jobs, seg('jobs', CFG.jobAlerts ? 1 : 0, [[1, s.on],[0, s.off]])) + '</div>' +
     (API ? '<div class="sh"><span class="sk">⌘</span><span class="st">' + esc(s.keys) + '</span></div><div>' +
-      line(s.kPanel, '<span class="kbd">ALT+F2</span>') + line(s.kMsg, '<span class="kbd">ALT+M</span>') + line(s.kTake, '<span class="kbd">ALT+J</span>') + '</div>' : '') +
+      line(s.kPanel, '<span class="kbd">ALT+F6</span>') + line(s.kMsg, '<span class="kbd">ALT+M</span>') + line(s.kTake, '<span class="kbd">ALT+J</span>') + '</div>' : '') +
     '<div class="row" style="flex-wrap:wrap;margin-top:6px"><button type="button" class="bs" data-a="test">' + esc(s.test) + '</button><span class="grow"></span><button type="button" class="bs bd" data-a="logout">' + esc(s.logout) + '</button></div>' +
     '<p class="mono muted" style="font-size:.6rem;margin:6px 0 0">' + esc(s.ver) + ' : ' + esc(S.ver || 'web') + ' · ' + esc(location.host) + '</p>';
 }
@@ -770,18 +786,21 @@ function renderDock(){
     if(ev) txt = '<span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(ev.title) + '</span><span class="cd" data-cd="' + esc(ev.starts_at) + '">' + esc(until(ev.starts_at)) + '</span>';
     else txt = '<span class="grow">' + (act ? act + ' ' + esc(x.tabs.active.toLowerCase()) : esc(x.noActive)) + '</span>';
   }
-  dk.innerHTML = '<span class="sk">CU</span>' + txt + (u ? '<em>' + u + '</em>' : '') + (API ? '<span class="kbd">ALT+F2</span>' : '');
+  dk.innerHTML = '<span class="sk">CU</span>' + txt + (u ? '<em>' + u + '</em>' : '') + (API ? '<span class="kbd">ALT+F6</span>' : '');
 }
 
 /* ------------------------------------------------------------------ navigation */
-function openPanel(tab){ panelOpen = true; lsSet('cuo-open', '1'); if(tab){ S.tab = tab; lsSet('cuo-tab', tab); } S.view = null; S.ask = null; render(); }
-function togglePanel(){ panelOpen = !panelOpen; lsSet('cuo-open', panelOpen ? '1' : '0'); if(!panelOpen){ setHit(false); release(); } render(); }
+function openPanel(tab){ if(API && !live) try{ API.mode(true); }catch(e){}
+  panelOpen = true; lsSet('cuo-open', '1'); if(tab){ S.tab = tab; lsSet('cuo-tab', tab); } S.view = null; S.ask = null; render(); }
+function togglePanel(){ if(API){ try{ API.mode(!(live && panelOpen)); }catch(e){} return; }
+  panelOpen = !panelOpen; lsSet('cuo-open', panelOpen ? '1' : '0'); if(!panelOpen){ setHit(false); release(); } render(); }
 function openJob(id){ S.view = { job:id }; S.ask = null; renderTabs(); renderBody(); }
-function openThread(pid, focus){ S.tab = 'msg'; S.view = null; S.thread = pid; renderTabs(); $('pb').classList.add('flush'); setTitle(t().sub.msg); threadView(focus); if(focus && API) try{ API.focus(); }catch(e){} }
+function openThread(pid, focus){ S.tab = 'msg'; S.view = null; S.thread = pid; renderTabs(); $('pb').classList.add('flush'); setTitle(t().sub.msg); threadView(focus); }
 function openSite(path){ var url = location.origin + (path || '/'); if(API) API.open(url); else window.open(url, '_blank', 'noopener'); }
-function release(){ var a = d.activeElement; if(a && a.blur) a.blur(); if(API) try{ API.release(); }catch(e){} }
+function release(){ var a = d.activeElement; if(a && a.blur) a.blur(); if(API) try{ API.mode(false); }catch(e){} }
 
 d.addEventListener('click', async function(e){
+  if(API && live && !(e.target.closest && e.target.closest('[data-hit]'))){ release(); return; }
   var tb = e.target.closest('[data-tab]');
   if(tb){ S.tab = tb.getAttribute('data-tab'); lsSet('cuo-tab', S.tab); S.view = null; S.ask = null; if(S.tab === 'msg') S.thread = null; render(); if(S.tab !== 'msg') refresh(); return; }
   var b = e.target.closest('[data-a]'); if(!b) return;
@@ -829,12 +848,14 @@ $('bMin').addEventListener('click', togglePanel);
 $('dock').addEventListener('click', function(){ openPanel(); });
 $('bSet').addEventListener('click', function(){ if(!me()) return; S.view = S.view === 'set' ? null : 'set'; render(); });
 
-/* raccourcis venus de l'app (ALT+F2, ALT+M, ALT+J) */
+/* raccourcis venus de l'app (ALT+F6, ALT+M, ALT+J) */
 if(API){
-  API.on('cu:toggle', togglePanel);
+  API.on('cu:open', function(){ live = true; hit = true; d.documentElement.classList.add('live'); if(!panelOpen){ panelOpen = true; lsSet('cuo-open', '1'); S.view = null; } render(); });
+  API.on('cu:close', function(){ live = false; hit = false; d.documentElement.classList.remove('live'); var a = d.activeElement; if(a && a.blur) a.blur(); panelOpen = false; lsSet('cuo-open', '0'); render(); });
   API.on('cu:msg', function(){ openPanel('msg'); if(S.thread) openThread(S.thread, true); else setTimeout(function(){ var q = $('cq'); if(q) q.focus(); }, 30); });
   API.on('cu:take', function(){ var j = S.lastJob && findJob(S.lastJob); if(j) take(j); });
-  try{ API.info().then(function(i){ S.ver = i && i.version; $('hk').textContent = 'ALT+F2'; }); }catch(e){}
+  try{ API.info().then(function(i){ S.ver = i && i.version; $('hk').textContent = 'ALT+F6'; });
+  $('livetx').textContent = t().live; }catch(e){}
 }else{ $('hk').hidden = true; $('webnote').textContent = t().webnote; }
 
 /* comptes à rebours */

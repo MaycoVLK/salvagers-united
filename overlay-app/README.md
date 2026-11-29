@@ -8,5 +8,5 @@ On ne reconstruit l'app que si on change ce dossier (raccourcis, fenêtre, icôn
 - Construire l'exe Windows : `npm run build:win` → `dist/CouriersUnitedOverlay-<version>.exe`
 - Avant chaque nouvelle version : augmenter `version` dans `package.json`.
 
-Raccourcis : Alt+F2 (panneau), Alt+M (messagerie), Alt+J (prendre le dernier job alerté).
+Raccourcis : Alt+F6 (ouvrir le panneau, mode interactif), Alt+M (messagerie), Alt+J (prendre le dernier job alerté).
 Star Citizen doit être en mode « Fenêtré sans bordure » (Borderless) pour que l'overlay passe par-dessus.

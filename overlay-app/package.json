@@ -1,7 +1,7 @@
 {
   "name": "couriers-united-overlay",
   "productName": "Couriers United Overlay",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Couriers United in-game overlay for Star Citizen",
   "main": "main.js",
   "author": "Couriers United",
@@ -13,13 +13,29 @@
   "build": {
     "appId": "space.couriers-united.overlay",
     "productName": "Couriers United Overlay",
-    "files": ["main.js", "preload.js", "offline.html", "icon.png"],
-    "win": { "target": "portable", "icon": "icon.png", "signAndEditExecutable": false },
-    "portable": { "artifactName": "CouriersUnitedOverlay-${version}.exe" },
-    "directories": { "output": "dist" }
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "icon.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "icon.png",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "CouriersUnitedOverlay-${version}.exe"
+    },
+    "directories": {
+      "output": "dist"
+    }
   },
   "devDependencies": {
     "electron": "33.2.1",
     "electron-builder": "25.1.8"
+  },
+  "dependencies": {
+    "koffi": "^2.16.4"
   }
 }

@@ -10,7 +10,7 @@ const { app, BrowserWindow, globalShortcut, ipcMain, screen, Tray, Menu, shell, 
 const path = require('path');
 const fs = require('fs');
 
-const SITE = 'https://couriers-united.space';
+const SITE = 'https://www.couriers-united.space';   // l'adresse sans « www » redirige ici
 const PAGE = '/overlay.html';
 const ALLOWED_LOGIN = /(^|\.)(discord\.com|discordapp\.com|supabase\.co|hcaptcha\.com|cloudflare\.com)$/i;
 
@@ -24,7 +24,50 @@ function saveCfg(){ try{ fs.mkdirSync(path.dirname(cfgFile()), { recursive: true
 
 function origin(u){ try{ return new URL(u).origin; }catch(e){ return ''; } }
 function host(u){ try{ return new URL(u).hostname; }catch(e){ return ''; } }
-function isSite(u){ return origin(u) === origin(base); }
+function isSite(u){ const h = host(u); return u.indexOf('https://') === 0 && (h === 'www.couriers-united.space' || h === 'couriers-united.space'); }
+
+/* ------------------------------------------------------------------ prendre vraiment la main sur le jeu (Windows)
+   Un jeu au premier plan garde la souris et le clavier : un simple focus() ne suffit pas. On passe par les
+   fonctions de Windows (comme les overlays Discord / Steam) pour mettre l'overlay au premier plan, puis
+   rendre la main à la fenêtre du jeu en sortant. */
+let W = null, prevFg = 0;
+function winApi(){
+  if(W !== null) return W;
+  W = false;
+  if(process.platform !== 'win32') return W;
+  try{
+    const koffi = require('koffi');
+    const u = koffi.load('user32.dll'), k = koffi.load('kernel32.dll');
+    W = {
+      GetForegroundWindow: u.func('GetForegroundWindow', 'intptr_t', []),
+      SetForegroundWindow: u.func('SetForegroundWindow', 'int', ['intptr_t']),
+      BringWindowToTop: u.func('BringWindowToTop', 'int', ['intptr_t']),
+      ShowWindow: u.func('ShowWindow', 'int', ['intptr_t', 'int']),
+      IsWindow: u.func('IsWindow', 'int', ['intptr_t']),
+      GetWindowThreadProcessId: u.func('GetWindowThreadProcessId', 'uint32_t', ['intptr_t', 'void *']),
+      AttachThreadInput: u.func('AttachThreadInput', 'int', ['uint32_t', 'uint32_t', 'int']),
+      keybd_event: u.func('keybd_event', 'void', ['uint8_t', 'uint8_t', 'uint32_t', 'uintptr_t']),
+      GetCurrentThreadId: k.func('GetCurrentThreadId', 'uint32_t', [])
+    };
+  }catch(e){ console.warn('koffi', e); W = false; }
+  return W;
+}
+function myHwnd(){ try{ const b = win.getNativeWindowHandle(); return b.length >= 8 ? Number(b.readBigUInt64LE(0)) : b.readUInt32LE(0); }catch(e){ return 0; } }
+function forceForeground(hwnd){
+  const w = winApi(); if(!w || !hwnd) return false;
+  try{
+    const fg = w.GetForegroundWindow();
+    if(fg === hwnd) return true;
+    const me = w.GetCurrentThreadId(), other = fg ? w.GetWindowThreadProcessId(fg, null) : 0;
+    if(other && other !== me) w.AttachThreadInput(me, other, 1);
+    // une pression « Alt » synthétique lève le verrou de Windows qui empêche de changer de fenêtre active
+    w.keybd_event(0x12, 0, 0, 0); w.keybd_event(0x12, 0, 2, 0);
+    w.BringWindowToTop(hwnd);
+    const ok = w.SetForegroundWindow(hwnd);
+    if(other && other !== me) w.AttachThreadInput(me, other, 0);
+    return ok;
+  }catch(e){ return false; }
+}
 
 /* ------------------------------------------------------------------ quel site charger */
 async function pageExists(siteUrl){
@@ -119,8 +162,20 @@ function setLive(v){
   if(v && !shown) setShown(true);
   if(v && live){ win.focus(); return; }   // déjà en mode interactif
   live = v;
-  if(v){ through = false; win.setIgnoreMouseEvents(false); win.setAlwaysOnTop(true, 'screen-saver'); win.focus(); win.webContents.focus(); send('cu:open'); }
-  else{ through = true; win.setIgnoreMouseEvents(true, { forward: true }); send('cu:close'); if(win.isFocused()) win.blur(); }
+  if(v){
+    const w = winApi();
+    if(w){ const fg = w.GetForegroundWindow(); if(fg && fg !== myHwnd()) prevFg = fg; }
+    through = false; win.setIgnoreMouseEvents(false); win.setAlwaysOnTop(true, 'screen-saver');
+    forceForeground(myHwnd()); win.focus(); win.webContents.focus();
+    setTimeout(() => { if(live && win && !win.isFocused()){ forceForeground(myHwnd()); win.focus(); win.webContents.focus(); } }, 120);
+    send('cu:open');
+  }else{
+    through = true; win.setIgnoreMouseEvents(true, { forward: true }); send('cu:close');
+    const w = winApi();
+    if(w && prevFg && w.IsWindow(prevFg)) forceForeground(prevFg);   // retour au jeu
+    else if(win.isFocused()) win.blur();
+    prevFg = 0;
+  }
 }
 /* hors mode interactif : la souris traverse l'overlay, sauf au-dessus du panneau / des alertes (curseur libre, ex. mobiGlas ou bureau) */
 function hoverLoop(){

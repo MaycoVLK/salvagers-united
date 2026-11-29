@@ -41,7 +41,7 @@
       setupT:'Le module Jobs attend sa base de données', setupS:'L\'administrateur doit lancer le fichier SQL « 2026-11-29-jobs.sql » dans Supabase. Ensuite, recharge la page.',
       fT:'Publier un job', fCat:'Type de job', fMode:'Nature', fTitle:'Titre', fTitlePh:'ex : Prime sur un pirate de Ruin Station',
       fDesc:'Détails', fDescPh:'Ce qu\'il faut faire, les conditions, le rendez-vous…', fReward:'Récompense (aUEC, par joueur)',
-      noReward:'Sans récompense', mySeat:'Ma place à bord', mySeatNone:'Je ne monte pas à bord', leave:'Quitter ma place', evT:'Events à venir', evS:'Les prochains events organisés par des joueurs : clique pour voir le détail et prendre ta place.', evAll:'Tous les events', okSeat:'Place réservée.', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
+      noReward:'Sans récompense', edit:'Modifier', fEdit:'Modifier le job', fEditEv:'Modifier l\'event', fSave:'Enregistrer', okEdit:'Modifications enregistrées. L\'annonce Discord est à jour.', errV5:'la modification n\'est pas encore activée : lance le SQL « Jobs v5 ».', crewOn:'équipage à bord', fEditHint:'La catégorie ne change pas. Un vaisseau avec de l\'équipage à bord ne peut pas être retiré ni avoir moins de places que de joueurs.', mySeat:'Ma place à bord', mySeatNone:'Je ne monte pas à bord', leave:'Quitter ma place', evT:'Events à venir', evS:'Les prochains events organisés par des joueurs : clique pour voir le détail et prendre ta place.', evAll:'Tous les events', okSeat:'Place réservée.', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
       fShips:'Vaisseaux et places', fShipsHint:'Ajoute les vaisseaux de l\'opération et le nombre de places à bord : chaque joueur choisit son vaisseau. Sans vaisseau, le job garde un simple nombre de places.',
       fShipPh:'Vaisseau (ex : Carrack)', fShipAdd:'+ Ajouter un vaisseau', fShipDel:'Retirer ce vaisseau', fShipErr:'Donne au moins un vaisseau à ton event.',
       errV3:'Les events et les vaisseaux ne sont pas encore activés : l\'administrateur doit lancer le SQL « Jobs v3 ».',
@@ -57,7 +57,7 @@
       confirmClose:'Clôturer ce job ? Il sera marqué comme terminé.', pending:'{n} preuve(s) à vérifier',
       dashT:'Jobs', dashS:'Tes missions et les jobs que tu as publiés.', dashGo:'Tableau des jobs', dashNewT:'Nouveau : le tableau des jobs',
       dashNewS:'Primes, équipages, taxis : publie ou accepte des missions entre joueurs.', you:'toi', guestAccept:'Se connecter pour accepter',
-      err:{ ship_required:'choisis un vaisseau.', ship_full:'ce vaisseau est complet.', ship_not_found:'ce vaisseau n\'existe plus.', own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', nothing_to_review:'rien à valider pour ce joueur.' }
+      err:{ bad_title:'le titre doit faire au moins 3 caractères.', event_needs_date:'un event a besoin d\'une date.', event_needs_ship:'un event a besoin d\'au moins un vaisseau.', ship_has_crew:'un vaisseau avec de l\'équipage à bord ne peut pas être retiré.', ship_required:'choisis un vaisseau.', ship_full:'ce vaisseau est complet.', ship_not_found:'ce vaisseau n\'existe plus.', own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', nothing_to_review:'rien à valider pour ce joueur.' }
     },
     en:{
       k:'Jobs · player contracts', a:'The job', b:'board',
@@ -83,7 +83,7 @@
       setupT:'The Jobs module is waiting for its database', setupS:'The administrator needs to run the SQL file "2026-11-29-jobs.sql" in Supabase. Then reload the page.',
       fT:'Post a job', fCat:'Job type', fMode:'Nature', fTitle:'Title', fTitlePh:'e.g. Bounty on a Ruin Station pirate',
       fDesc:'Details', fDescPh:'What to do, conditions, meeting point…', fReward:'Reward (aUEC, per player)',
-      noReward:'No reward', mySeat:'My seat on board', mySeatNone:'I\'m not boarding', leave:'Leave my seat', evT:'Upcoming events', evS:'The next events hosted by players: click to see the details and grab your seat.', evAll:'All events', okSeat:'Seat booked.', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
+      noReward:'No reward', edit:'Edit', fEdit:'Edit the job', fEditEv:'Edit the event', fSave:'Save', okEdit:'Changes saved. The Discord post is up to date.', errV5:'editing isn\'t enabled yet: run the "Jobs v5" SQL.', crewOn:'crew on board', fEditHint:'The category can\'t change. A ship with crew on board can\'t be removed or get fewer seats than players.', mySeat:'My seat on board', mySeatNone:'I\'m not boarding', leave:'Leave my seat', evT:'Upcoming events', evS:'The next events hosted by players: click to see the details and grab your seat.', evAll:'All events', okSeat:'Seat booked.', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
       fShips:'Ships and seats', fShipsHint:'Add the ships of the operation and how many seats each one has: every player picks a ship. Without ships, the job keeps a simple slot count.',
       fShipPh:'Ship (e.g. Carrack)', fShipAdd:'+ Add a ship', fShipDel:'Remove this ship', fShipErr:'Add at least one ship to your event.',
       errV3:'Events and ships are not enabled yet: the administrator needs to run the "Jobs v3" SQL.',
@@ -99,7 +99,7 @@
       confirmClose:'Close this job? It will be marked as done.', pending:'{n} proof(s) to review',
       dashT:'Jobs', dashS:'Your missions and the jobs you posted.', dashGo:'Job board', dashNewT:'New: the job board',
       dashNewS:'Bounties, crews, taxis: post or take missions between players.', you:'you', guestAccept:'Sign in to accept',
-      err:{ ship_required:'pick a ship.', ship_full:'this ship is full.', ship_not_found:'this ship no longer exists.', own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', nothing_to_review:'nothing to review for this player.' }
+      err:{ bad_title:'the title needs at least 3 characters.', event_needs_date:'an event needs a date.', event_needs_ship:'an event needs at least one ship.', ship_has_crew:'a ship with crew on board can\'t be removed.', ship_required:'pick a ship.', ship_full:'this ship is full.', ship_not_found:'this ship no longer exists.', own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', nothing_to_review:'nothing to review for this player.' }
     }
   };
   function T(){ return TXT[window.CU.lang()]; }
@@ -371,7 +371,7 @@
     var actions = '';
     if(guest){ actions = '<button type="button" class="btn-primary" data-j="login">' + esc(t.guestAccept) + '</button>'; }
     else if(mine){
-      if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-secondary" data-j="close" data-id="' + id + '">' + esc(t.close) + '</button><button type="button" class="btn-cancel" data-j="cancelJob" data-id="' + id + '">' + esc(t.cancel) + '</button>';
+      if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-primary" data-j="edit" data-id="' + id + '">' + esc(t.edit) + '</button><button type="button" class="btn-secondary" data-j="close" data-id="' + id + '">' + esc(t.close) + '</button><button type="button" class="btn-cancel" data-j="cancelJob" data-id="' + id + '">' + esc(t.cancel) + '</button>';
     } else {
       if(j.status === 'open' && (!take || take.status === 'abandoned') && !shipsOf(j).length) actions = '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '">' + esc(t.accept) + '</button>';
       actions += '<button type="button" class="btn-secondary" data-j="msg" data-u="' + j.poster_id + '">' + esc(t.contact) + '</button>';
@@ -428,12 +428,12 @@
     markRead();
   }
 
-  function openForm(preset){
+  function openForm(preset, edit){
     var t = T();
     if(window.CU.isGuest()){ try{ needLogin('generic'); }catch(e){} return; }
     var m = modal(
-      '<h2 class="cu-jd-t">' + esc(t.fT) + '</h2>' +
-      '<form class="cu-jform" id="cuJobForm">' +
+      '<h2 class="cu-jd-t">' + esc(edit ? (edit.category === 'event' ? t.fEditEv : t.fEdit) : t.fT) + '</h2>' + (edit ? '<p class="cu-jhint">' + esc(t.fEditHint) + '</p>' : '') +
+      '<form class="cu-jform' + (edit ? ' is-edit' : '') + '" id="cuJobForm">' +
         '<label>' + esc(t.fCat) + '</label><div class="cu-catpick">' + CATS.map(function(c, i){ return '<label class="cu-catopt"><input type="radio" name="cat" value="' + c + '"' + (i === 0 ? ' checked' : '') + '><span>' + icon(c) + esc(t.cat[c]) + '</span></label>'; }).join('') + '</div>' +
         '<label>' + esc(t.fMode) + '</label><div class="lb-seg cu-jmode-f"><button type="button" class="on" data-m="0">' + esc(t.legal) + '</button><button type="button" data-m="1">' + esc(t.pirate) + '</button></div>' +
         '<label for="cuJfT">' + esc(t.fTitle) + '</label><input id="cuJfT" name="title" maxlength="80" required placeholder="' + esc(t.fTitlePh) + '">' +
@@ -452,7 +452,7 @@
         '<div><label for="cuJfL">' + esc(t.fLoc) + '</label><input id="cuJfL" name="loc" maxlength="80" placeholder="' + esc(t.fLocPh) + '"></div></div>' +
         '<label class="cu-check"><input type="checkbox" name="proof" checked> ' + esc(t.fProof) + '</label>' +
         '<p class="cu-jhint">' + esc(t.fRules) + '</p>' +
-        '<div class="cu-jact"><button type="submit" class="btn-primary">' + esc(t.fSubmit) + '</button><button type="button" class="btn-secondary" data-j="x">' + esc(t.fCancel) + '</button></div>' +
+        '<div class="cu-jact"><button type="submit" class="btn-primary">' + esc(edit ? t.fSave : t.fSubmit) + '</button><button type="button" class="btn-secondary" data-j="x">' + esc(t.fCancel) + '</button></div>' +
       '</form><datalist id="cuShipList">' + ['Carrack','Cutlass Black','Constellation Andromeda','Freelancer MAX','Hammerhead','Polaris','Reclaimer','Vulture','Prospector','MOLE','Arrastra','Starfarer','C2 Hercules','Caterpillar','Corsair','Redeemer','Valkyrie','Avenger Titan','Gladius','Arrow','Hornet Mk II','F7A','Pisces','Zeus Mk II ES','Perseus','Idris-P'].map(function(n){ return '<option value="' + n + '">'; }).join('') + '</datalist>', 'cu-jf');
     var f = m.querySelector('#cuJobForm'), pirate = false;
     if(preset && CATS.indexOf(preset) !== -1){ var pr = f.querySelector('input[name=cat][value="' + preset + '"]'); if(pr) pr.checked = true; }
@@ -464,10 +464,12 @@
       delB.hidden = !photo;
     };
     var shipBox = f.querySelector('#cuJfShips');
-    var shipRow = function(){
+    var shipRow = function(sh){
       var r = d.createElement('div'); r.className = 'cu-jshipr';
-      r.innerHTML = '<input class="sn" maxlength="40" placeholder="' + esc(t.fShipPh) + '" list="cuShipList"><input class="ss" type="number" min="1" max="50" value="2" aria-label="' + esc(t.seats) + '"><span>' + esc(t.seats) + '</span>' +
-        '<button type="button" class="gear-btn" data-fs="del" title="' + esc(t.fShipDel) + '" aria-label="' + esc(t.fShipDel) + '">✕</button>';
+      var tk = sh ? (sh.taken || 0) : 0;
+      if(sh){ r.setAttribute('data-k', sh.k); r.setAttribute('data-taken', tk); }
+      r.innerHTML = '<input class="sn" maxlength="40" placeholder="' + esc(t.fShipPh) + '" list="cuShipList" value="' + esc(sh ? sh.name : '') + '"><input class="ss" type="number" min="' + Math.max(1, tk) + '" max="50" value="' + (sh ? sh.slots : 2) + '" aria-label="' + esc(t.seats) + '"><span>' + (tk ? tk + ' · ' + esc(t.crewOn) : esc(t.seats)) + '</span>' +
+        '<button type="button" class="gear-btn" data-fs="del" title="' + esc(t.fShipDel) + '" aria-label="' + esc(t.fShipDel) + '"' + (tk ? ' disabled' : '') + '>✕</button>';
       shipBox.appendChild(r); syncShips(); return r;
     };
     var seatSel = f.querySelector('#cuJfMe');
@@ -490,7 +492,7 @@
     var syncCat = function(){ var c = f.querySelector('input[name=cat]:checked').value; f.classList.toggle('is-bounty', c === 'bounty');
       var fleet = FLEET.indexOf(c) !== -1; f.classList.toggle('is-fleet', fleet); f.classList.toggle('is-event', c === 'event');
       f.querySelector('.cu-jw-l').textContent = c === 'event' ? t.fWhen : t.fWhenOpt;
-      if(c === 'event' && !shipBox.children.length) shipRow(); f.querySelector('input[name=proof]').checked = (c === 'bounty'); if(!photo) showPrev(); };
+      if(c === 'event' && !shipBox.children.length && !edit) shipRow(); if(!edit) f.querySelector('input[name=proof]').checked = (c === 'bounty'); if(!photo) showPrev(); };
     f.addEventListener('change', function(e){
       if(e.target.name === 'cat') syncCat();
       if(e.target.name === 'photo'){
@@ -499,8 +501,23 @@
         photo = fl || null; showPrev();
       }
     });
-    delB.addEventListener('click', function(){ photo = null; pIn.value = ''; showPrev(); });
+    var keepPhoto = edit && edit.photo_url ? edit.photo_url : null;
+    delB.addEventListener('click', function(){ photo = null; keepPhoto = null; pIn.value = ''; showPrev(); });
+    if(edit){
+      var put = function(n, v){ var x = f.querySelector('[name="' + n + '"]'); if(x && v != null) x.value = v; };
+      put('title', edit.title); put('desc', edit.description || ''); put('reward', edit.reward ? String(edit.reward) : '');
+      put('sys', edit.system || 'Any'); put('loc', edit.location || ''); put('target', edit.target_handle || '');
+      f.querySelector('input[name=proof]').checked = !!edit.proof_required;
+      if(edit.starts_at){ var dt = new Date(edit.starts_at), z = function(n){ return ('0' + n).slice(-2); }; put('when', dt.getFullYear() + '-' + z(dt.getMonth() + 1) + '-' + z(dt.getDate()) + 'T' + z(dt.getHours()) + ':' + z(dt.getMinutes())); }
+      f.querySelectorAll('input[name=cat]').forEach(function(x){ x.disabled = x.value !== edit.category; });
+      shipsOf(edit).forEach(function(sh){ shipRow(sh); });
+      if(!shipsOf(edit).length && (edit.taken || 0) > 0) f.classList.add('no-ship-edit');   // places déjà prises sans vaisseaux : on ne passe pas en mode vaisseaux
+      if(edit.is_pirate){ pirate = true; f.classList.add('is-pirate'); f.querySelectorAll('.cu-jmode-f button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-m') === '1'); }); }
+    }
+    var showPrev0 = showPrev;
+    showPrev = function(){ showPrev0(); if(!photo && keepPhoto){ prev.innerHTML = '<img src="' + esc(keepPhoto) + '" alt="">'; prev.classList.add('has-photo'); delB.hidden = false; } };
     syncCat();
+    if(edit){ f.querySelector('input[name=proof]').checked = !!edit.proof_required; showPrev(); }
     f.querySelector('.cu-jmode-f').addEventListener('click', function(e){
       var b = e.target.closest('button[data-m]'); if(!b) return;
       pirate = b.getAttribute('data-m') === '1';
@@ -523,7 +540,7 @@
         proof_required: !!fd.get('proof')
       };
       if(FLEET.indexOf(cat) !== -1){
-        var ships = [].map.call(shipBox.querySelectorAll('.cu-jshipr'), function(r){ return { name:r.querySelector('.sn').value.trim(), slots:Math.min(50, Math.max(1, parseInt(r.querySelector('.ss').value, 10) || 1)) }; })
+        var ships = [].map.call(shipBox.querySelectorAll('.cu-jshipr'), function(r){ var o = { name:r.querySelector('.sn').value.trim(), slots:Math.min(50, Math.max(1, parseInt(r.querySelector('.ss').value, 10) || 1)) }; if(r.getAttribute('data-k')) o.k = r.getAttribute('data-k'); return o; })
           .filter(function(x){ return x.name; });
         var wv = String(fd.get('when') || '');
         if(cat === 'event' && !wv){ toast(t.fWhenReq, true); return; }
@@ -538,6 +555,16 @@
         var up = await sb.storage.from('marketplace-photos').upload(path, photo, { upsert:true, cacheControl:'3600' });
         if(up.error){ btn.disabled = false; toast(t.errGeneric + errMsg(up.error), true); return; }
         row.photo_url = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl;
+      }
+      if(edit){
+        var ur = await sb.rpc('job_update', { p_job:edit.id, p_title:row.title, p_description:row.description, p_reward:row.reward, p_system:row.system, p_location:row.location,
+          p_target:row.target_handle, p_pirate:row.is_pirate, p_proof:row.proof_required, p_starts_at:row.starts_at || null,
+          p_photo_url:row.photo_url || keepPhoto || null, p_ships:row.ships || [] });
+        btn.disabled = false;
+        if(ur.error){ toast(t.errGeneric + (/job_update/.test(ur.error.message || '') ? t.errV5 : errMsg(ur.error)), true); return; }
+        closeModal(); toast(t.okEdit);
+        await loadAll(); openJob(edit.id);
+        return;
       }
       var r = await sb.from('jobs').insert(row).select().single();
       var noCol = false;
@@ -591,6 +618,7 @@
     var a = b.getAttribute('data-j'), v = b.getAttribute('data-v'), id = b.getAttribute('data-id'), u = b.getAttribute('data-u'), t = T();
     if(a === 'x'){ closeModal(); return; }
     if(a === 'new'){ openForm(); return; }
+    if(a === 'edit'){ var ej = S.jobs.find(function(x){ return x.id === id; }); if(ej) openForm(ej.category, ej); return; }
     if(a === 'login'){ try{ loginDiscord(); }catch(err){} return; }
     if(a === 'tab'){ if(window.CU.isGuest() && v !== 'board'){ try{ needLogin('generic'); }catch(err){} return; } S.tab = v; render(); window.CU.top(); try{ d.dispatchEvent(new Event('cu:nav')); }catch(err){} return; }
     if(a === 'cat'){ S.cat = v; render(); return; }

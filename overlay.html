@@ -108,7 +108,7 @@ html[data-size="compact"]{ --lw:620px; } html[data-size="large"]{ --lw:min(900px
 
 /* titres de section (cu-sec-h du site) */
 .cu-sec-h{ margin:0 0 16px !important; }
-.cu-sec-h .acts{ display:flex; gap:8px; align-self:center; }
+.cu-sec-h .acts{ display:flex; gap:8px; align-self:center; flex-wrap:wrap; }
 .hello{ display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; }
 .hello h1{ margin:0; font-size:1.9rem !important; letter-spacing:.06em; text-transform:uppercase; line-height:1.05; }
 .hello h1 span{ color:var(--accent); text-shadow:var(--glow); }
@@ -121,6 +121,7 @@ html[data-size="compact"]{ --lw:620px; } html[data-size="large"]{ --lw:min(900px
 /* grilles et cartes */
 .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; }
 .grid2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+@container (max-width:760px){ .cu-sec-h{ flex-wrap:wrap; } .cu-sec-h .cu-sec-tt{ flex:1 1 200px; } .cu-sec-h .acts{ flex:1 1 100%; flex-wrap:wrap; margin-left:42px; } }
 @container (max-width:700px){ .grid2{ grid-template-columns:minmax(0,1fr); } .cu-strip{ grid-template-columns:repeat(2, minmax(0,1fr)) !important; } .cu-strip > div:nth-child(2){ border-right:0; } .cu-strip > div:nth-child(-n+2){ border-bottom:1px solid var(--line); } .hello h1{ font-size:1.6rem !important; } }
 .main .cu-job{ animation:none; }
 .main .cu-job-t{ min-height:0; }
@@ -171,6 +172,20 @@ html[data-size="compact"]{ --lw:620px; } html[data-size="large"]{ --lw:min(900px
 .lst-b b{ font-family:var(--f-hud); font-weight:600; font-size:.95rem; line-height:1.25; color:var(--text); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .lst-b span{ font-family:var(--f-mono); font-size:.68rem; color:var(--muted); }
 .lst-b strong{ font-family:var(--f-mono); font-weight:600; font-size:1.02rem; color:var(--accent); text-shadow:var(--glow); }
+
+/* annonces en lignes compactes */
+.llist{ display:flex; flex-direction:column; border:1px solid var(--line); background:var(--panel); }
+.lrow{ all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:44px minmax(0,1fr) auto 14px; align-items:center; gap:14px; padding:10px 14px; border-top:1px solid var(--line); }
+.lrow:first-child{ border-top:0; }
+.lrow:hover{ background:var(--accent-soft); }
+.lrow-img{ width:44px; height:44px; border:1px solid var(--line-2); background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--faint); overflow:hidden; }
+.lrow-img img{ width:100%; height:100%; object-fit:cover; display:block; }
+.lrow-b{ min-width:0; display:flex; flex-direction:column; gap:3px; }
+.lrow-b b{ font-family:var(--f-hud); font-weight:600; font-size:.92rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lrow-b small{ font-family:var(--f-mono); font-size:.64rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lrow-p{ font-family:var(--f-mono); font-weight:600; font-size:.95rem; color:var(--accent); text-shadow:var(--glow); white-space:nowrap; text-align:right; }
+.lrow-p small{ display:block; font-size:.56rem; font-weight:500; color:var(--muted); text-shadow:none; }
+.lrow-go{ color:var(--accent); font-family:var(--f-mono); }
 
 /* vaisseaux d'un event */
 .main .cu-jships{ grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
@@ -275,7 +290,10 @@ html.app .webnote, html.live .webnote{ display:none; }
 'use strict';
 var SUPABASE_URL = "https://hdstkdubotlmlndmuwnl.supabase.co";
 var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhkc3RrZHVib3RsbWxuZG11d25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0OTQ5ODAsImV4cCI6MjEwNjA3MDk4MH0.mcu8_sH5UEmVXROhf12DN2JKjFUG_WgCOeIbZMsDrRI";
-var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ flowType:'implicit', persistSession:true, detectSessionInUrl:true, autoRefreshToken:true } });
+// lock : la page de l'overlay ne prend pas le verrou de session du navigateur, pour ne jamais bloquer le site
+// chargé dans le terminal (même origine, même session).
+var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ flowType:'implicit', persistSession:true, detectSessionInUrl:true, autoRefreshToken:true,
+  lock:function(name, timeout, fn){ return fn(); } } });
 var API = window.cuOverlay || null;
 var d = document, $ = function(id){ return d.getElementById(id); };
 if(API) d.documentElement.classList.add('app');
@@ -314,6 +332,9 @@ var TX = {
     yourShip:'Ton vaisseau', openSeat:'Place libre', host:'Organisateur', inIt:'Inscrit', slots:'Places', reward:'Récompense', start:'Départ',
     noJobs:['Aucun job ouvert', 'Reviens plus tard ou poste le tien.'], noMine:['Aucune mission', 'Prends un job dans la liste.'], noDel:['Aucune livraison', 'Rien en attente pour l\'instant.'], noList:['Aucune annonce', 'Poste ta première annonce.'], noEvents:['Aucun event', 'Rien de prévu pour le moment.'],
     postJob:'Poster un job',
+    finish:'Job complété', finishEv:'Event terminé', cancelJob:'Annuler le job', cancelEv:'Annuler l\'event',
+    sureFinish:'Marquer ce job comme complété ?', sureFinishEv:'Marquer l\'event comme terminé ? Les joueurs approuvés obtiennent leur mission réussie.', sureCancel:'Annuler ? Les joueurs inscrits seront prévenus.',
+    okFinish:'Job complété.', okFinishEv:'Event terminé. Bravo à l\'équipage !', okCancelJob:'Annulé.',
     comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
     jobRecv:'Job accepté', jobSent:'Tu as accepté ce job', jobRecvS:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', sent:'Message envoyé', reply:'Répondre',
     siteBack:'‹ Retour au terminal', siteHint:'Vue complète du site',
@@ -351,6 +372,9 @@ var TX = {
     yourShip:'Your ship', openSeat:'Open seat', host:'Host', inIt:'Joined', slots:'Slots', reward:'Reward', start:'Start',
     noJobs:['No open job', 'Come back later or post yours.'], noMine:['No mission', 'Take a job from the list.'], noDel:['No delivery', 'Nothing waiting right now.'], noList:['No listing', 'Post your first listing.'], noEvents:['No event', 'Nothing planned yet.'],
     postJob:'Post a job',
+    finish:'Job completed', finishEv:'Event finished', cancelJob:'Cancel job', cancelEv:'Cancel the event',
+    sureFinish:'Mark this job as completed?', sureFinishEv:'Mark the event as finished? Approved players get a successful mission.', sureCancel:'Cancel? Players who joined will be notified.',
+    okFinish:'Job completed.', okFinishEv:'Event finished. Well done, crew!', okCancelJob:'Cancelled.',
     comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
     jobRecv:'Job accepted', jobSent:'You accepted this job', jobRecvS:'accepted your job', upv:'sent you an upvote ▲', craft:'Craft request', sent:'Message sent', reply:'Reply',
     siteBack:'‹ Back to the terminal', siteHint:'Full website view',
@@ -584,6 +608,19 @@ engine.addEventListener('load', function(){
     w.cuOverlayMuted = !siteOpen;
     w.loginDiscord = function(){ login(); };
     w.open = function(u){ if(u) openExternal(new URL(u, w.location.href).href); return null; };
+    // alert / confirm / prompt du navigateur bloqueraient la page hors de la zone visible : l'overlay les affiche lui-même.
+    // confirm : on mémorise le dernier clic, on demande dans l'overlay, et si c'est « Oui » on rejoue le clic (confirm renvoie alors vrai).
+    var lastClick = null, okOnce = {};
+    w.document.addEventListener('click', function(e){ lastClick = e.target; }, true);
+    w.alert = function(m){ siteDialog(String(m == null ? '' : m), null); };
+    w.confirm = function(m){
+      m = String(m == null ? '' : m);
+      if(okOnce[m]){ delete okOnce[m]; return true; }
+      var el = lastClick;
+      siteDialog(m, function(){ okOnce[m] = true; try{ if(el && el.isConnected) el.click(); }catch(err){} setTimeout(function(){ delete okOnce[m]; }, 3000); });
+      return false;
+    };
+    w.prompt = function(){ return null; };
     w.addEventListener('keydown', function(e){
       if(e.key !== 'Escape') return;
       var open = [].some.call(w.document.querySelectorAll('#cuJobModal, .modal-overlay, #messagesPanel, #settingsPanel, #onlinePanel, #loginSheet, #clientCreateMenu, #sellerCreateMenu, .cu-cm'), function(el){
@@ -595,6 +632,14 @@ engine.addEventListener('load', function(){
 });
 function withEngine(fn){ var w = ew(); if(engineReady && w) { try{ fn(w); }catch(e){ console.warn(e); } } else { engineQueue.push(fn); loadEngine(); } }
 var siteOpen = false;
+function siteDialog(msg, onYes){
+  var x = t(), box = $('siteDlg');
+  if(!box){ box = d.createElement('div'); box.id = 'siteDlg'; $('center').appendChild(box); }
+  box.innerHTML = '<div class="card" style="position:absolute;left:50%;top:80px;transform:translateX(-50%);z-index:50;width:min(420px, calc(100% - 32px));padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px -10px rgba(0,0,0,.9)">' +
+    '<p style="margin:0;color:var(--text);white-space:pre-wrap">' + esc(msg) + '</p><div class="row" style="justify-content:flex-end">' +
+    (onYes ? '<button type="button" class="btn-secondary btn-sm" data-dlg="no">' + esc(x.no) + '</button><button type="button" class="btn-primary btn-sm" data-dlg="yes">' + esc(x.yes) + '</button>' : '<button type="button" class="btn-primary btn-sm" data-dlg="no">OK</button>') + '</div></div>';
+  box.onclick = function(e){ var b = e.target.closest('[data-dlg]'); if(!b) return; e.stopPropagation(); box.innerHTML = ''; if(b.getAttribute('data-dlg') === 'yes' && onYes) onYes(); };
+}
 function openSite(fn){ siteOpen = true; $('center').classList.add('site'); var w = ew(); if(w) try{ w.cuOverlayMuted = false; }catch(e){} renderRail(); if(fn) withEngine(fn); }
 function closeSite(){ siteOpen = false; $('center').classList.remove('site'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); refreshView(); }
 
@@ -677,9 +722,11 @@ function orderCard(o, mode){
     '<div class="cu-job-foot"><div class="cu-job-rw">' + money + '</div><div class="ofoot-acts">' +
     (mode !== 'client' ? '<button type="button" class="btn-secondary btn-sm" data-a="dm" data-v="' + o.client_id + '">' + esc(x.contact) + '</button>' : '') + acts + '</div></div></div>';
 }
-function listingCard(l){
-  return '<button type="button" class="lst" data-a="listing" data-id="' + l.id + '"><div class="lst-img">' + (l.photo_url ? '<img src="' + esc(l.photo_url) + '" alt="" loading="lazy">' : ic('box')) + '</div>' +
-    '<div class="lst-b"><b>' + esc(l.item_name) + '</b><span>' + esc(nameOf(l.seller_id)) + (l.quantity > 1 ? ' · ×' + l.quantity : '') + '</span><strong>' + num(l.price) + ' <small style="font-size:.6rem;color:var(--muted);text-shadow:none">aUEC</small></strong></div></button>';
+function listingCard(l, mine){
+  var x = t();
+  return '<button type="button" class="lrow" data-a="listing" data-id="' + l.id + '"><span class="lrow-img">' + (l.photo_url ? '<img src="' + esc(l.photo_url) + '" alt="" loading="lazy">' : ic('box')) + '</span>' +
+    '<span class="lrow-b"><b>' + esc(l.item_name) + '</b><small>' + esc((mine ? '' : nameOf(l.seller_id) + ' · ') + (l.quantity > 1 ? '×' + l.quantity + ' · ' : '') + ago(l.created_at)) + '</small></span>' +
+    '<span class="lrow-p">' + num(l.price) + '<small>aUEC</small></span><span class="lrow-go">›</span></button>';
 }
 function stLabel(s){ var x = t(), cls = s === 'validated' || s === 'approved' ? ' ok' : s === 'rejected' ? ' ko' : ''; return '<span class="state' + cls + '">' + esc(x.st[s] || s) + '</span>'; }
 function isMine(j){ return j.poster_id === me() || j.cohost_id === me(); }
@@ -745,9 +792,9 @@ function delHtml(){
 function marketHtml(){
   var x = t();
   return '<section>' + secHead('01', x.myListings[0], x.myListings[1], '<button type="button" class="btn-primary btn-sm" data-a="newListing">' + ic('plus') + esc(x.newListing) + '</button><button type="button" class="btn-secondary btn-sm" data-a="wanted">' + esc(x.wanted) + '</button><button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(x.myShop) + '</button>') +
-    (S.myListings.length ? '<div class="grid">' + S.myListings.map(listingCard).join('') + '</div>' : empty(x.noList)) + '</section>' +
+    (S.myListings.length ? '<div class="llist">' + S.myListings.map(function(l){ return listingCard(l, true); }).join('') + '</div>' : empty(x.noList)) + '</section>' +
     '<section>' + secHead('02', x.latest[0], x.latest[1], '<button type="button" class="mk-link" data-a="siteGo" data-v="market">' + esc(x.fullMarket) + ' ›</button>') +
-    (S.listings.length ? '<div class="grid">' + S.listings.map(listingCard).join('') + '</div>' : empty(x.noList)) + '</section>';
+    (S.listings.length ? '<div class="llist">' + S.listings.filter(function(l){ return l.seller_id !== me(); }).map(function(l){ return listingCard(l); }).join('') + '</div>' : empty(x.noList)) + '</section>';
 }
 function eventsHtml(){
   var x = t(), evs = eventsList(), mine = evs.filter(myEvent), rest = evs.filter(function(j){ return !myEvent(j); });
@@ -769,7 +816,14 @@ async function detailHtml(id){
   if(!mine && !taken && j.status === 'open' && !ships.length) out += '<button type="button" class="btn-primary btn-lg" data-a="take" data-id="' + j.id + '">' + esc(x.take) + '</button>';
   if(!mine) out += '<button type="button" class="btn-secondary btn-lg" data-a="dm" data-v="' + j.poster_id + '">' + esc(x.contact) + '</button>';
   if(taken && !mine) out += '<button type="button" class="btn-cancel btn-lg" data-a="abandon" data-id="' + j.id + '">' + esc(ships.length ? x.leave : x.abandon) + '</button>';
+  if(mine && ['open','full'].indexOf(j.status) !== -1){
+    var ev = j.category === 'event';
+    out += '<button type="button" class="btn-primary btn-lg" data-a="finish" data-id="' + j.id + '">' + esc(ev ? x.finishEv : x.finish) + '</button>' +
+      '<button type="button" class="btn-cancel btn-lg" data-a="cancelJob" data-id="' + j.id + '">' + esc(ev ? x.cancelEv : x.cancelJob) + '</button>';
+  }
   out += '<button type="button" class="btn-secondary btn-lg" data-a="siteJob" data-id="' + j.id + '">' + esc(mine ? x.manage : x.openSite) + '</button></div></div></section>';
+  if(S.ask === 'finish:' + j.id) out += '<div class="ask" style="border-color:var(--line-2);background:var(--accent-soft)"><span class="grow">' + esc(j.category === 'event' ? x.sureFinishEv : x.sureFinish) + '</span><button type="button" class="btn-primary btn-sm" data-a="finishYes" data-id="' + j.id + '">' + esc(x.yes) + '</button><button type="button" class="btn-secondary btn-sm" data-a="askNo">' + esc(x.no) + '</button></div>';
+  if(S.ask === 'cancel:' + j.id) out += '<div class="ask"><span class="grow">' + esc(x.sureCancel) + '</span><button type="button" class="btn-cancel btn-sm" data-a="cancelYes" data-id="' + j.id + '">' + esc(x.yes) + '</button><button type="button" class="btn-secondary btn-sm" data-a="askNo">' + esc(x.no) + '</button></div>';
   if(S.ask === 'abandon:' + j.id) out += '<div class="ask"><span class="grow">' + esc(x.sure) + '</span><button type="button" class="btn-cancel btn-sm" data-a="abandonYes" data-id="' + j.id + '">' + esc(x.yes) + '</button><button type="button" class="btn-secondary btn-sm" data-a="askNo">' + esc(x.no) + '</button></div>';
   out += '<dl class="cu-strip"><div><dt>' + (j.reward ? num(j.reward) : '—') + '</dt><dd>' + esc(x.reward) + (j.slots > 1 ? ' ' + esc(x.perPlayer) : '') + '</dd></div><div><dt>' + (j.taken || 0) + '/' + j.slots + '</dt><dd>' + esc(x.slots) + '</dd></div>' +
     '<div>' + (j.starts_at ? '<dt data-cd="' + esc(j.starts_at) + '">' + esc(until(j.starts_at)) + '</dt><dd>' + esc(x.start + ' · ' + when(j.starts_at)) + '</dd>' : '<dt class="ok">' + esc(x.st[j.status] || j.status) + '</dt><dd>' + esc(ago(j.created_at)) + '</dd>') + '</div>' +
@@ -924,6 +978,10 @@ d.addEventListener('click', async function(e){
   if(a === 'seat'){ b.disabled = true; await takeJob(findJob(id), v); renderMain(); return; }
   if(a === 'abandon'){ S.ask = 'abandon:' + id; renderMain(); return; }
   if(a === 'askNo'){ S.ask = null; renderMain(); return; }
+  if(a === 'finish'){ S.ask = 'finish:' + id; renderMain(); return; }
+  if(a === 'cancelJob'){ S.ask = 'cancel:' + id; renderMain(); return; }
+  if(a === 'finishYes'){ S.ask = null; b.disabled = true; var fj = findJob(id); if(await rpc('job_set_status', { p_job:id, p_status:'completed' }, fj && fj.category === 'event' ? t().okFinishEv : t().okFinish)){ await loadJobs(); S.detail = null; } renderAll(); return; }
+  if(a === 'cancelYes'){ S.ask = null; b.disabled = true; if(await rpc('job_set_status', { p_job:id, p_status:'cancelled' }, t().okCancelJob)){ await loadJobs(); S.detail = null; } renderAll(); return; }
   if(a === 'abandonYes'){ S.ask = null; if(await rpc('job_abandon', { p_job:id }, t().okAbandon)) await loadJobs(); renderAll(); return; }
   if(a === 'delTab'){ S.delTab = v; renderMain(); return; }
   if(a === 'acceptDel'){ b.disabled = true; acceptDelivery(id); return; }

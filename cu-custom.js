@@ -366,7 +366,7 @@
     pv.style.setProperty('--accent', col); pv.style.setProperty('--accent-dim', col + '55');
     var fp = $('shopFramePicker'); if(fp){ fp.style.setProperty('--accent', col); fp.style.setProperty('--accent-dim', col + '55'); }
     try{ setShopTextureLayerClass(pv.querySelector('.shop-texture-layer'), tex); }catch(e){}
-    applyFrame(pv.querySelector('.cu-ph-cover'), frame);
+    try{ applyShopFrame(pv.querySelector('.cu-ph-cover'), frame); }catch(e){}
     pv.querySelector('.cu-ph-name').textContent = ($('shopLivePreviewName') || {}).textContent || '';
     pv.querySelector('.cu-ph-desc').textContent = ($('shopLivePreviewDesc') || {}).textContent || '';
     var loc = $('shopLivePreviewLoc');
@@ -379,13 +379,15 @@
   }
 
   /* ------------------------------------------------------------------ démarrage */
+  // Cadres : on garde les animations d'origine d'index.html (préférées). Passer à true pour réactiver les cadres HUD.
+  var HUD_FRAMES = false;
   function init(){
-    if(typeof window.applyShopFrame === 'function') window.applyShopFrame = applyFrame;
+    if(HUD_FRAMES && typeof window.applyShopFrame === 'function') window.applyShopFrame = applyFrame;
     installRanks();
     var o = window.updateShopLivePreview;
     if(typeof o === 'function') window.updateShopLivePreview = function(){ var r = o.apply(this, arguments); try{ updatePreview(); }catch(e){ console.warn(e); } return r; };
     // les vignettes déjà construites avec l'ancien moteur sont redessinées
-    d.querySelectorAll('.shop-frame-layer:not(.cu-frm)').forEach(function(l){
+    if(HUD_FRAMES) d.querySelectorAll('.shop-frame-layer:not(.cu-frm)').forEach(function(l){
       var m = /frame-([a-z]+)/.exec(l.className); var host = l.parentNode;
       if(m && host){ l.remove(); applyFrame(host, m[1]); }
     });

@@ -17,7 +17,8 @@
   /* ------------------------------------------------------------------ textes */
   var TXT = {
     fr:{
-      nav:{ landing:'Accueil', market:'Marché', orders:'Commandes', courier:'Coursier', jobs:'Jobs', seller:'Mon shop', admin:'Gestion', faq:'FAQ', more:'Plus' },
+      nav:{ landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', seller:'Mon shop', admin:'Gestion', faq:'FAQ', more:'Plus' },
+      co:{ k:'Mon entreprise', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
       extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
       dash:{ cur:['Commandes en cours','Le suivi en direct de tes livraisons.'], again:['Commander à nouveau','Tes dernières livraisons, en un clic.'],
              fresh:['Nouveautés du marché','Les dernières annonces publiées par des joueurs.'], hist:['Historique','Toutes tes commandes livrées ou annulées.'],
@@ -57,7 +58,8 @@
       }
     },
     en:{
-      nav:{ landing:'Home', market:'Market', orders:'Orders', courier:'Courier', jobs:'Jobs', seller:'My shop', admin:'Manage', faq:'FAQ', more:'More' },
+      nav:{ landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', seller:'My shop', admin:'Manage', faq:'FAQ', more:'More' },
+      co:{ k:'My company', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
       extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
       dash:{ cur:['Orders in progress','Live tracking of your deliveries.'], again:['Order again','Your latest deliveries, one click away.'],
              fresh:['Fresh on the market','The latest listings posted by players.'], hist:['History','All your delivered or cancelled orders.'],
@@ -111,16 +113,19 @@
     faq:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.8-1.1 1.6V14"/><path d="M12 17.4v.2"/>',
     more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
     market:'<path d="M4 9.5 5.2 4h13.6L20 9.5"/><path d="M4 9.5h16"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+    company:'<path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/>',
     orders:'<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5"/><path d="M12 12v9"/>',
     courier:'<path d="M12 3 19 20l-7-3.8L5 20z"/>',
     seller:'<path d="M3.5 12.2V3.5h8.7l8.3 8.3-8.7 8.7z"/><path d="M8 8h.01"/>',
     admin:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><path d="M13 4v4M7 10v4M15 16v4"/>',
     buy:'<path d="M4 6h2l2 10h10l2-7H7"/><circle cx="9.5" cy="19.5" r="1"/><circle cx="17" cy="19.5" r="1"/>',
     sell:'<path d="M3.5 12.2V3.5h8.7l8.3 8.3-8.7 8.7z"/><path d="M8 8h.01"/>',
-    deliver:'<path d="M12 3 19 20l-7-3.8L5 20z"/>'
+    deliver:'<path d="M12 3 19 20l-7-3.8L5 20z"/>',
+    profile:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>'
   };
-  var ITEMS = ['landing','market','orders','courier','jobs','seller','admin','faq','more'];
-  var MOBILE_MORE = ['seller','admin','faq'];
+  var ITEMS = ['landing','orders','market','jobs','company','admin','faq','more'];
+  var MOBILE_MORE = ['admin','faq'];
+  var coSub = null;   // sous-onglet de « Mon entreprise » : shop | courier | profile
   function svg(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>'; }
 
   /* ------------------------------------------------------------------ état */
@@ -204,6 +209,7 @@
     if(k === 'more'){ toggleMore(); return; }
     closeMore();
     if(k === 'home'){ k = isGuest() ? 'landing' : 'orders'; }
+    if(k === 'company' && !isGuest()){ goCo(coSub || 'shop'); return; }
     if(k === 'landing' || CUSTOM[k]){ showCustom(k); return; }
     custom = null; landingOn = false;
     if(isGuest()){
@@ -211,7 +217,7 @@
         try{ if(clientTab === 'deliveries') clientTab = 'marketplace'; routeApp(); }catch(e){}
         top(); return;
       }
-      try{ needLogin(k === 'seller' ? 'sell' : 'generic'); }catch(e){}
+      try{ needLogin(k === 'seller' || k === 'company' ? 'sell' : 'generic'); }catch(e){}
       sync(); return;
     }
     try{
@@ -229,12 +235,66 @@
     var v; try{ v = currentView; }catch(e){ v = 'client'; }
     if(isGuest()) v = 'client';
     var shopOpen = $('view-seller-shop') && !$('view-seller-shop').hidden;
+    if(!isGuest() && coCurrent()) return 'company';
     if(v === 'client'){
       var ct; try{ ct = clientTab; }catch(e){ ct = 'marketplace'; }
       if(shopOpen) return 'market';
       return ct === 'deliveries' ? 'orders' : 'market';
     }
+    if(v === 'seller' || v === 'courier') return 'company';
     return v;
+  }
+  /* ------------------------------------------------------------------ « Mon entreprise » : shop + livraisons + profil */
+  function vis(id){ var el = $(id); return !!(el && !el.hidden); }
+  function myId(){ try{ return session && session.user ? session.user.id : null; }catch(e){ return null; } }
+  function coCurrent(){
+    if(vis('view-profile')) return 'profile';
+    if(vis('view-courier-dash')) return 'courier';
+    if(['view-seller-shop-edit','view-seller-create-listing','view-seller-create-blueprint','view-seller-create-resource'].some(vis)) return 'shop';
+    var sid = null; try{ sid = shopViewingSellerId; }catch(e){}
+    if(['view-seller-shop','view-shop-all-listings','view-shop-all-blueprints','view-shop-all-resources'].some(vis) && sid && sid === myId()) return 'shop';
+    return null;
+  }
+  function coTabs(){
+    var vs = views(), out = ['shop'];
+    if(vs.indexOf('courier') !== -1) out.push('courier');
+    out.push('profile');
+    return out;
+  }
+  function goCo(sub){
+    if(coTabs().indexOf(sub) === -1) sub = 'shop';
+    coSub = sub; custom = null; landingOn = false;
+    try{
+      if(typeof viewingProfileId !== 'undefined') viewingProfileId = null;
+      if(sub === 'profile') openProfile();
+      else setAdminView(sub === 'courier' ? 'courier' : 'seller');
+    }catch(e){ console.error(e); }
+    top();
+  }
+  function coBar(){
+    var on = activeKey() === 'company', bar = $('cuCoBar');
+    if(!on){ if(bar) bar.hidden = true; return; }
+    if(!bar){
+      var anchor = $('view-client-dash'); if(!anchor) return;
+      bar = d.createElement('header'); bar.id = 'cuCoBar'; bar.className = 'cu-cobar';
+      anchor.parentNode.insertBefore(bar, anchor);
+      bar.addEventListener('click', function(e){ var b = e.target.closest('button[data-co]'); if(b) goCo(b.getAttribute('data-co')); });
+    }
+    var t = T().co, cur = coCurrent() || 'shop'; coSub = cur;
+    var p = null; try{ p = profile; }catch(e){}
+    var name = p ? (p.rsi_handle || p.discord_username || '') : '';
+    var av = p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : '<span>' + esc((name || '?').charAt(0).toUpperCase()) + '</span>';
+    var dotFor = { shop: dotOn('dotNavSeller'), courier: dotOn('dotTabPending'), profile:false };
+    var html = '<div class="cu-cobar-id"><span class="cu-cobar-av">' + av + '</span><div class="cu-cobar-tt"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div>' +
+      '<h1>' + esc(name || t.k) + '</h1><p>' + esc(t.lead) + '</p></div></div>' +
+      '<nav class="cu-cotabs" aria-label="' + esc(t.k) + '">' + coTabs().map(function(k){
+        return '<button type="button" class="cu-cotab' + (k === cur ? ' on' : '') + (dotFor[k] ? ' has-dot' : '') + '" data-co="' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '>' +
+          '<span class="cu-ic">' + svg(k === 'shop' ? 'seller' : k === 'courier' ? 'courier' : 'profile') + '</span>' + esc(t[k]) + '<i class="cu-dot"></i></button>';
+      }).join('') + '</nav>';
+    if(bar.__h !== html){ bar.innerHTML = html; bar.__h = html; }
+    bar.hidden = false;
+    d.body.classList.toggle('cu-co-courier', cur === 'courier');
+    d.body.classList.toggle('cu-co-profile', cur === 'profile');
   }
 
   function sync(){
@@ -242,10 +302,10 @@
     var guest = isGuest(), vs = views(), on = activeKey();
     nav.querySelectorAll('.cu-nav-btn').forEach(function(b){
       var k = b.getAttribute('data-k');
-      var show = k === 'landing' ? guest : (k === 'more' || k === 'jobs' || k === 'faq' || k === 'market' || k === 'orders' || (guest ? (k === 'courier' || k === 'seller') : vs.indexOf(k) !== -1));
+      var show = k === 'landing' ? guest : (k === 'more' || k === 'jobs' || k === 'faq' || k === 'market' || k === 'orders' || k === 'company' || (!guest && vs.indexOf(k) !== -1));
       b.classList.toggle('cu-m-more', MOBILE_MORE.indexOf(k) !== -1);
       b.hidden = !show;
-      b.classList.toggle('locked', guest && (k === 'orders' || k === 'courier' || k === 'seller'));
+      b.classList.toggle('locked', guest && (k === 'orders' || k === 'company'));
       var isOn = k === on || (k === 'more' && MOBILE_MORE.indexOf(on) !== -1);
       b.classList.toggle('on', isOn);
       if(isOn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -254,8 +314,11 @@
     d.body.classList.toggle('cu-sec-orders', on === 'orders');
     d.body.classList.toggle('cu-on-landing', on === 'landing' || !!CUSTOM[on]);
     d.body.classList.toggle('cu-on-custom', !!CUSTOM[on]);
+    d.body.classList.toggle('cu-sec-company', on === 'company');
+    if(on !== 'company'){ d.body.classList.remove('cu-co-courier', 'cu-co-profile'); }
     dots();
     heroes();
+    coBar();
     homeHead();
     dashSections();
     applyLanding();
@@ -267,8 +330,8 @@
     var st = $('cuSecTitle'); if(!st) return;
     var title = $('pageTitle'), on = activeKey(), t = T();
     var txt = (title && !title.hidden && title.textContent && title.textContent.trim() !== '—') ? title.textContent.trim() : (t.nav[on] || '');
-    var vis = function(id){ var el = $(id); return el && !el.hidden; };
-    if(vis('view-profile')) txt = t.extra.profile;
+    if(on === 'company') txt = t.nav.company;
+    else if(vis('view-profile')) txt = t.extra.profile;
     else if(vis('view-public-profile')) txt = t.extra.pilot;
     else if(vis('view-shops-directory')) txt = t.extra.shops;
     if(CUSTOM[on]) txt = t.nav[on] || '';
@@ -282,7 +345,7 @@
     var map = {
       market: dotOn('dotTabMarketplace') || dotOn('dotTabResources') || dotOn('dotTabBlueprints'),
       orders: dotOn('dotTabDeliveries'), courier: dotOn('dotTabPending'),
-      seller: dotOn('dotNavSeller'), admin: dotOn('dotNavAdmin')
+      company: dotOn('dotNavSeller') || dotOn('dotTabPending'), admin: dotOn('dotNavAdmin')
     };
     d.querySelectorAll('#cuNav .cu-nav-btn').forEach(function(b){ var k = b.getAttribute('data-k'); b.classList.toggle('has-dot', !!(map[k] || extraDots[k])); });
   }

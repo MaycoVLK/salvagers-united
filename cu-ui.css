@@ -1507,3 +1507,40 @@ body.cu-modal-open{ overflow:hidden; }
 .cu-jfacts .cu-slots i{ height:14px; }
 .cu-jact button{ width:auto !important; flex:0 0 auto; margin:0 !important; }
 @media (max-width:640px){ .cu-jact button{ flex:1 1 auto; } }
+
+/* =====================================================================
+   JOBS · photo de couverture ou pictogramme HUD par type de job
+   ===================================================================== */
+.cu-job-cover{ position:relative; margin:-18px -18px 4px; height:128px; overflow:hidden; border-bottom:1px solid var(--line);
+  background:radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), var(--bg); color:var(--accent); }
+.cu-job-cover img{ display:block; width:100%; height:100%; object-fit:cover; filter:saturate(.9) contrast(1.05); transition:transform 400ms var(--ease); }
+.cu-job:hover .cu-job-cover img{ transform:scale(1.04); }
+.cu-job-cover.has-photo::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--panel) 85%, transparent)), repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,.12) 2px 3px); }
+.cu-job.is-pirate .cu-job-cover:not(.has-photo){ color:var(--danger); background:radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--danger) 16%, transparent), transparent 70%), var(--bg); }
+.cu-jart{ display:block; width:100%; height:100%; }
+.cu-jart .ja-g{ fill:none; stroke:currentColor; stroke-opacity:.09; stroke-width:1; }
+.cu-jart .ja-br path{ fill:none; stroke:currentColor; stroke-width:1.5; stroke-opacity:.7; }
+.cu-jart .ja-ic{ fill:none; stroke:currentColor; stroke-width:1.1; stroke-linecap:square; filter:drop-shadow(0 0 6px currentColor); }
+.cu-jart .ja-d *{ fill:none; stroke:currentColor; stroke-opacity:.35; stroke-width:1.2; }
+.cu-jart .ja-d .dd{ stroke-dasharray:4 6; stroke-opacity:.25; }
+.cu-jart .ja-d rect{ fill:currentColor; fill-opacity:.08; }
+.cu-jart .ja-t text{ font-family:var(--f-mono); font-size:11px; letter-spacing:.14em; fill:currentColor; fill-opacity:.65; }
+.cu-jart .ja-scan{ fill:currentColor; opacity:.35; animation:cuJaScan 3.6s linear infinite; }
+@keyframes cuJaScan{ from{ transform:translateY(0); } to{ transform:translateY(160px); } }
+.cu-job:hover .cu-jart .ja-d *{ stroke-opacity:.6; }
+.cu-jd-cover{ margin:-30px -30px 18px; height:200px; border-bottom:1px solid var(--line-2); }
+.cu-jd-cover.has-photo{ height:260px; }
+.cu-jphoto{ display:flex; gap:16px; align-items:center; }
+.cu-jphoto-prev{ flex:none; width:180px; height:72px; overflow:hidden; border:1px solid var(--line-2); background:var(--bg); color:var(--accent); }
+.cu-jphoto-prev img{ display:block; width:100%; height:100%; object-fit:cover; }
+.cu-jphoto-c{ min-width:0; display:flex; flex-direction:column; gap:8px; }
+.cu-jphoto-c .cu-jhint{ margin:0; }
+.cu-jphoto-pick{ cursor:pointer; display:inline-flex !important; align-items:center; }
+.cu-jform.is-pirate .cu-jphoto-prev{ color:var(--danger); }
+@media (max-width:640px){
+  .cu-jd-cover{ margin:-24px -18px 16px; height:160px; }
+  .cu-jphoto{ flex-direction:column; align-items:stretch; }
+  .cu-jphoto-prev{ width:100%; height:96px; }
+}
+@media (prefers-reduced-motion:reduce){ .cu-jart .ja-scan{ animation:none; } }

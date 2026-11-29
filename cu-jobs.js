@@ -27,7 +27,7 @@
       stM:{ active:'En cours', validated:'Validées', earned:'aUEC gagnés', abandoned:'Abandons' },
       all:'Tous', legal:'Légal', pirate:'Pirate', anySys:'Tous les systèmes', anywhere:'Partout',
       ph:'Rechercher un job, une cible, un lieu…',
-      cat:{ bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Transport', mining:'Minage', salvage:'Salvage', other:'Autre' },
+      cat:{ bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' },
       status:{ open:'Ouvert', full:'Complet', completed:'Terminé', cancelled:'Annulé' },
       tstatus:{ accepted:'Acceptée', submitted:'Preuve envoyée', validated:'Validée', rejected:'Preuve refusée', abandoned:'Abandonnée' },
       reward:'Récompense', perSlot:'par joueur', slots:'Places', target:'Cible', by:'Publié par', proofReq:'Preuve demandée',
@@ -42,6 +42,7 @@
       fT:'Publier un job', fCat:'Type de job', fMode:'Nature', fTitle:'Titre', fTitlePh:'ex : Prime sur un pirate de Ruin Station',
       fDesc:'Détails', fDescPh:'Ce qu\'il faut faire, les conditions, le rendez-vous…', fReward:'Récompense (aUEC, par joueur)',
       fSlots:'Nombre de places', fSys:'Système', fLoc:'Lieu (facultatif)', fLocPh:'ex : Ruin Station, Lorville…',
+      fPhoto:'Photo (facultatif)', fPhotoHint:'Sans photo, un pictogramme du type de job est affiché.', fPhotoPick:'Choisir une image', fPhotoDel:'Retirer', errPhoto:'Photo non enregistrée : la base n\'a pas encore la colonne photo_url. Le job est publié sans photo.', errBig:'Image trop lourde (8 Mo max).',
       fTarget:'Cible (pseudo RSI)', fTargetPh:'ex : Vandal42', fProof:'Demander une capture d\'écran comme preuve', fSubmit:'Publier le job', fCancel:'Annuler',
       fRules:'Les échanges se règlent en jeu. Reste dans les règles de Star Citizen : pas de triche, pas de harcèlement hors jeu.',
       okPost:'Job publié !', okAccept:'Job accepté. Bonne chasse !', okAbandon:'Job abandonné.', okProof:'Preuve envoyée au jobber.',
@@ -63,7 +64,7 @@
       stM:{ active:'In progress', validated:'Approved', earned:'aUEC earned', abandoned:'Abandoned' },
       all:'All', legal:'Lawful', pirate:'Pirate', anySys:'All systems', anywhere:'Anywhere',
       ph:'Search a job, a target, a place…',
-      cat:{ bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Hauling', mining:'Mining', salvage:'Salvage', other:'Other' },
+      cat:{ bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' },
       status:{ open:'Open', full:'Full', completed:'Done', cancelled:'Cancelled' },
       tstatus:{ accepted:'Accepted', submitted:'Proof sent', validated:'Approved', rejected:'Proof rejected', abandoned:'Abandoned' },
       reward:'Reward', perSlot:'per player', slots:'Slots', target:'Target', by:'Posted by', proofReq:'Proof required',
@@ -78,6 +79,7 @@
       fT:'Post a job', fCat:'Job type', fMode:'Nature', fTitle:'Title', fTitlePh:'e.g. Bounty on a Ruin Station pirate',
       fDesc:'Details', fDescPh:'What to do, conditions, meeting point…', fReward:'Reward (aUEC, per player)',
       fSlots:'Number of slots', fSys:'System', fLoc:'Location (optional)', fLocPh:'e.g. Ruin Station, Lorville…',
+      fPhoto:'Photo (optional)', fPhotoHint:'Without a photo, a pictogram of the job type is shown.', fPhotoPick:'Choose an image', fPhotoDel:'Remove', errPhoto:'Photo not saved: the database doesn\'t have the photo_url column yet. The job is posted without a photo.', errBig:'Image too large (8 MB max).',
       fTarget:'Target (RSI handle)', fTargetPh:'e.g. Vandal42', fProof:'Require a screenshot as proof', fSubmit:'Post the job', fCancel:'Cancel',
       fRules:'Trades are settled in game. Play by Star Citizen\'s rules: no cheating, no harassment outside the game.',
       okPost:'Job posted!', okAccept:'Job accepted. Good hunting!', okAbandon:'Job abandoned.', okProof:'Proof sent to the jobber.',
@@ -99,12 +101,40 @@
     crew:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M2.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M14 14.6c.8-.4 1.6-.6 2.5-.6 2.3 0 4.2 1.6 4.8 4.5"/>',
     taxi:'<path d="M12 3 19 20l-7-3.8L5 20z"/>',
     escort:'<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.1 7.5 9.5 4.4-1.4 7.5-5.1 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
-    cargo:'<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/>',
+    cargo:'<path d="M4 8h16v12H4z"/><path d="M7 8V5h10v3"/><path d="M12 11v6M9 14h6"/>',
     mining:'<path d="M12 3 20 9 12 21 4 9z"/><path d="M4 9h16M9 9l3 12 3-12"/>',
     salvage:'<path d="M14.5 5.5a4 4 0 0 0-5.4 5l-5.6 5.6 2.4 2.4 5.6-5.6a4 4 0 0 0 5-5.4l-2.4 2.4-2-.4-.4-2z"/>',
     other:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>'
   };
   function icon(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_IC[k] || CAT_IC.other) + '</svg>'; }
+
+  /* Illustration HUD par type de job (affichée quand l'annonce n'a pas de photo) */
+  var ART_CODE = { bounty:'TGT', crew:'CRW', taxi:'NAV', escort:'ESC', cargo:'SUP', mining:'ORE', salvage:'SLV', other:'GEN' };
+  var ART_DECO = {
+    bounty:'<g class="ja-d"><circle cx="240" cy="80" r="52"/><circle cx="240" cy="80" r="70" class="dd"/><path d="M240 2v30M240 128v30M150 80h40M290 80h40"/></g>',
+    crew:'<g class="ja-d">' + [0,1,2,3,4].map(function(i){ return '<rect x="' + (150 + i * 38) + '" y="128" width="24" height="10" style="--i:' + i + '"/>'; }).join('') + '</g>',
+    taxi:'<g class="ja-d"><path d="M40 130 C120 40 360 140 440 40" class="dd"/><circle cx="40" cy="130" r="4"/><circle cx="440" cy="40" r="4"/></g>',
+    escort:'<g class="ja-d"><path d="M180 80a60 60 0 0 1 120 0"/><path d="M160 80a80 80 0 0 1 160 0" class="dd"/></g>',
+    cargo:'<g class="ja-d"><rect x="120" y="96" width="36" height="36"/><rect x="324" y="96" width="36" height="36"/><rect x="324" y="58" width="36" height="36" class="dd"/></g>',
+    mining:'<g class="ja-d"><path d="M100 140 130 100 160 120 190 90" class="dd"/><path d="M290 90 320 120 350 100 380 140" class="dd"/></g>',
+    salvage:'<g class="ja-d"><path d="M110 120h50l12-18M370 120h-50l-12-18" class="dd"/><path d="M130 60l20 10M350 60l-20 10"/></g>',
+    other:'<g class="ja-d"><circle cx="240" cy="80" r="62" class="dd"/></g>'
+  };
+  function artHtml(cat){
+    var c = CAT_IC[cat] ? cat : 'other';
+    return '<svg class="cu-jart" viewBox="0 0 480 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><pattern id="ja-g-' + c + '" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" class="ja-g"/></pattern></defs>' +
+      '<rect width="480" height="160" fill="url(#ja-g-' + c + ')"/>' + (ART_DECO[c] || '') +
+      '<g class="ja-br"><path d="M12 30V12h18M450 12h18v18M468 130v18h-18M30 148H12v-18"/></g>' +
+      '<g class="ja-ic" transform="translate(204 44) scale(3)">' + CAT_IC[c] + '</g>' +
+      '<g class="ja-t"><text x="26" y="34">JOB // ' + ART_CODE[c] + '</text><text x="454" y="140" text-anchor="end">' + ART_CODE[c] + '-' + (CATS.indexOf(c) + 1) + '0</text></g>' +
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '<rect class="ja-scan" x="0" y="0" width="480" height="2"/>') +
+      '</svg>';
+  }
+  function coverHtml(j, cls){
+    return '<div class="cu-job-cover ' + (cls || '') + (j.photo_url ? ' has-photo' : '') + '">' +
+      (j.photo_url ? '<img src="' + esc(j.photo_url) + '" alt="" loading="lazy">' : artHtml(j.category)) + '</div>';
+  }
 
   /* ------------------------------------------------------------------ état */
   var S = { jobs:[], people:{}, myTakes:{}, myTakeRows:[], tab:'board', cat:'', mode:'all', sys:'', q:'', ready:false, missing:false, loading:false, stats:null };
@@ -219,7 +249,7 @@
     var flag = j.is_pirate ? '<span class="cu-flag pirate">' + esc(t.pirate) + '</span>' : '<span class="cu-flag legal">' + esc(t.legal) + '</span>';
     var badge = j.status !== 'open' ? '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>' :
       (take && take.status !== 'abandoned' ? '<span class="cu-jstatus s-mine">' + esc(t.tstatus[take.status]) + '</span>' : (mine && S.pendingByJob && S.pendingByJob[j.id] ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', S.pendingByJob[j.id])) + '</span>' : ''));
-    return '<article class="cu-job c-' + j.category + (j.is_pirate ? ' is-pirate' : '') + ' st-' + j.status + '" data-id="' + j.id + '" tabindex="0">' +
+    return '<article class="cu-job c-' + j.category + (j.is_pirate ? ' is-pirate' : '') + ' st-' + j.status + '" data-id="' + j.id + '" tabindex="0">' + coverHtml(j) +
       '<div class="cu-job-top"><span class="cu-job-cat">' + icon(j.category) + esc(t.cat[j.category] || j.category) + '</span>' + flag + '</div>' +
       '<h3 class="cu-job-t">' + esc(j.title) + '</h3>' +
       '<div class="cu-job-meta">' + esc(j.system && j.system !== 'Any' ? j.system : t.anywhere) + (j.location ? ' · ' + esc(j.location) : '') + '</div>' +
@@ -344,7 +374,7 @@
           '<button type="button" class="btn-secondary" data-j="msg" data-u="' + x.taker_id + '">' + esc(t.contact) + '</button></div></div>';
       }).join('') : '<p class="cu-jhint">' + esc(t.noTakers) + '</p>') + '</section>';
     }
-    modal(
+    modal(coverHtml(j, 'cu-jd-cover') +
       '<div class="cu-jd-top"><span class="cu-job-cat">' + icon(j.category) + esc(t.cat[j.category]) + '</span>' + flag + '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>' + (j.proof_required ? '<span class="cu-jstatus s-proof">' + esc(t.proofReq) + '</span>' : '') + '</div>' +
       '<h2 class="cu-jd-t">' + esc(j.title) + '</h2>' +
       '<div class="cu-jd-by">' + esc(t.by) + ' <button type="button" data-j="profile" data-u="' + j.poster_id + '">' + esc(nameOf(j.poster_id)) + '</button></div>' +
@@ -365,6 +395,9 @@
         '<label>' + esc(t.fCat) + '</label><div class="cu-catpick">' + CATS.map(function(c, i){ return '<label class="cu-catopt"><input type="radio" name="cat" value="' + c + '"' + (i === 0 ? ' checked' : '') + '><span>' + icon(c) + esc(t.cat[c]) + '</span></label>'; }).join('') + '</div>' +
         '<label>' + esc(t.fMode) + '</label><div class="lb-seg cu-jmode-f"><button type="button" class="on" data-m="0">' + esc(t.legal) + '</button><button type="button" data-m="1">' + esc(t.pirate) + '</button></div>' +
         '<label for="cuJfT">' + esc(t.fTitle) + '</label><input id="cuJfT" name="title" maxlength="80" required placeholder="' + esc(t.fTitlePh) + '">' +
+        '<label>' + esc(t.fPhoto) + '</label><div class="cu-jphoto" id="cuJfPh"><div class="cu-jphoto-prev">' + artHtml('bounty') + '</div>' +
+          '<div class="cu-jphoto-c"><p class="cu-jhint">' + esc(t.fPhotoHint) + '</p><div class="cu-jact"><label class="btn-secondary cu-jphoto-pick">' + esc(t.fPhotoPick) + '<input type="file" accept="image/*" name="photo" hidden></label>' +
+          '<button type="button" class="mk-link cu-jphoto-del" hidden>' + esc(t.fPhotoDel) + '</button></div></div></div>' +
         '<div class="cu-jtarget"><label for="cuJfG">' + esc(t.fTarget) + '</label><input id="cuJfG" name="target" maxlength="40" placeholder="' + esc(t.fTargetPh) + '"></div>' +
         '<label for="cuJfD">' + esc(t.fDesc) + '</label><textarea id="cuJfD" name="desc" maxlength="1200" placeholder="' + esc(t.fDescPh) + '"></textarea>' +
         '<div class="cu-jgrid2"><div><label for="cuJfR">' + esc(t.fReward) + '</label><input id="cuJfR" name="reward" inputmode="numeric" placeholder="50 000"></div>' +
@@ -376,8 +409,23 @@
         '<div class="cu-jact"><button type="submit" class="btn-primary">' + esc(t.fSubmit) + '</button><button type="button" class="btn-secondary" data-j="x">' + esc(t.fCancel) + '</button></div>' +
       '</form>', 'cu-jf');
     var f = m.querySelector('#cuJobForm'), pirate = false;
-    var syncCat = function(){ var c = f.querySelector('input[name=cat]:checked').value; f.classList.toggle('is-bounty', c === 'bounty'); f.querySelector('input[name=proof]').checked = (c === 'bounty'); };
-    f.addEventListener('change', function(e){ if(e.target.name === 'cat') syncCat(); });
+    var photo = null, prev = f.querySelector('.cu-jphoto-prev'), delB = f.querySelector('.cu-jphoto-del'), pIn = f.querySelector('input[name=photo]');
+    var showPrev = function(){
+      var c = f.querySelector('input[name=cat]:checked').value;
+      if(photo){ var u = URL.createObjectURL(photo); prev.innerHTML = '<img src="' + u + '" alt="">'; prev.classList.add('has-photo'); }
+      else { prev.innerHTML = artHtml(c); prev.classList.remove('has-photo'); }
+      delB.hidden = !photo;
+    };
+    var syncCat = function(){ var c = f.querySelector('input[name=cat]:checked').value; f.classList.toggle('is-bounty', c === 'bounty'); f.querySelector('input[name=proof]').checked = (c === 'bounty'); if(!photo) showPrev(); };
+    f.addEventListener('change', function(e){
+      if(e.target.name === 'cat') syncCat();
+      if(e.target.name === 'photo'){
+        var fl = e.target.files && e.target.files[0];
+        if(fl && fl.size > 8 * 1024 * 1024){ toast(t.errBig, true); e.target.value = ''; return; }
+        photo = fl || null; showPrev();
+      }
+    });
+    delB.addEventListener('click', function(){ photo = null; pIn.value = ''; showPrev(); });
     syncCat();
     f.querySelector('.cu-jmode-f').addEventListener('click', function(e){
       var b = e.target.closest('button[data-m]'); if(!b) return;
@@ -401,10 +449,23 @@
         proof_required: !!fd.get('proof')
       };
       var btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+      if(photo){
+        var ext = ((photo.name || 'png').split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+        var path = me() + '/jobs/cover-' + Date.now() + '.' + ext;
+        var up = await sb.storage.from('marketplace-photos').upload(path, photo, { upsert:true, cacheControl:'3600' });
+        if(up.error){ btn.disabled = false; toast(t.errGeneric + errMsg(up.error), true); return; }
+        row.photo_url = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl;
+      }
       var r = await sb.from('jobs').insert(row).select().single();
+      var noCol = false;
+      // base pas encore à jour (colonne photo_url absente) : on publie quand même, sans photo
+      if(r.error && row.photo_url && (r.error.code === 'PGRST204' || /photo_url/.test(r.error.message || ''))){
+        delete row.photo_url; noCol = true;
+        r = await sb.from('jobs').insert(row).select().single();
+      }
       btn.disabled = false;
       if(r.error){ toast(t.errGeneric + errMsg(r.error), true); return; }
-      closeModal(); toast(t.okPost);
+      closeModal(); toast(noCol ? t.errPhoto : t.okPost, noCol);
       S.tab = 'posted'; await loadAll();
     });
     setTimeout(function(){ var i = $('cuJfT'); if(i) i.focus(); }, 60);

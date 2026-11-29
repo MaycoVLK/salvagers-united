@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version = "0.5.1"
+	version = "0.5.2"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -37,6 +37,9 @@ var (
 	gdi32    = windows.NewLazySystemDLL("gdi32.dll")
 	shell32  = windows.NewLazySystemDLL("shell32.dll")
 	kernel32 = windows.NewLazySystemDLL("kernel32.dll")
+	dwmapi   = windows.NewLazySystemDLL("dwmapi.dll")
+
+	pDwmEnableBlurBehindWindow = dwmapi.NewProc("DwmEnableBlurBehindWindow")
 
 	pRegisterClassExW         = user32.NewProc("RegisterClassExW")
 	pCreateWindowExW          = user32.NewProc("CreateWindowExW")
@@ -118,6 +121,12 @@ type wndClassExW struct {
 	HIconSm       windows.Handle
 }
 type point struct{ X, Y int32 }
+type dwmBlurBehind struct {
+	Flags      uint32
+	Enable     int32
+	Rgn        uintptr
+	Transition int32
+}
 type msgT struct {
 	Hwnd    uintptr
 	Message uint32
@@ -477,6 +486,16 @@ func main() {
 	h, _, _ := pGetSystemMetrics.Call(smCyScreen)
 	hwnd, _, _ = pCreateWindowExW.Call(wsExTopmost|wsExAppWindow, uintptr(unsafe.Pointer(u16("CUOverlay"))), uintptr(unsafe.Pointer(u16("Couriers United Overlay"))),
 		wsPopup|wsSysMenu, 0, 0, w, h, 0, 0, uintptr(hinst), 0)
+
+	// transparence : Windows laisse voir le jeu derrière les zones semi-transparentes de la page
+	// (même technique que les fenêtres transparentes de Tauri : flou d'arrière-plan sur une zone vide)
+	if pDwmEnableBlurBehindWindow.Find() == nil {
+		none, _, _ := pCreateRectRgn.Call(0, 0, ^uintptr(0), ^uintptr(0)) // (0,0,-1,-1)
+		bb := dwmBlurBehind{Flags: 1 | 2, Enable: 1, Rgn: none}
+		pDwmEnableBlurBehindWindow.Call(hwnd, uintptr(unsafe.Pointer(&bb)))
+		pDeleteObject.Call(none)
+	}
+	os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "00000000") // fond de WebView2 transparent
 
 	// forme vide au départ : rien n'est affiché tant que la page n'a pas dit quoi montrer
 	empty, _, _ := pCreateRectRgn.Call(0, 0, 0, 0)

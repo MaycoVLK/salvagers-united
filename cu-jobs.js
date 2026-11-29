@@ -29,10 +29,10 @@
       ph:'Rechercher un job, une cible, un lieu…',
       cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' },
       status:{ open:'Ouvert', full:'Complet', completed:'Terminé', cancelled:'Annulé' },
-      tstatus:{ accepted:'Acceptée', submitted:'Preuve envoyée', validated:'Validée', rejected:'Preuve refusée', abandoned:'Abandonnée' },
+      tstatus:{ approved:'Participation confirmée', accepted:'Acceptée', submitted:'Preuve envoyée', validated:'Validée', rejected:'Preuve refusée', abandoned:'Abandonnée' },
       reward:'Récompense', perSlot:'par joueur', slots:'Places', target:'Cible', by:'Publié par', proofReq:'Preuve demandée',
       view:'Voir', accept:'Accepter le job', abandon:'Abandonner', sendProof:'Envoyer la preuve', contact:'Contacter',
-      cancel:'Annuler le job', close:'Clôturer le job', validate:'Valider', reject:'Refuser', takers:'Joueurs sur ce job',
+      cancel:'Annuler le job', close:'Job complété', closeEv:'Event terminé', approve:'Approuver', okApprove:'Participation confirmée.', confirmCloseEv:'Marquer l\'event comme terminé ? Les joueurs approuvés obtiennent leur mission réussie (carrière Jobber).', okCloseEv:'Event terminé. Bravo à l\'équipage !', cancelEv:'Annuler l\'event', validate:'Valider', reject:'Refuser', takers:'Joueurs sur ce job',
       noTakers:'Personne n\'a encore accepté ce job.', proof:'Preuve', note:'Note', noProof:'Pas encore de preuve.',
       yourMission:'Ta mission', proofHint:'Ajoute une capture d\'écran qui prouve que la mission est faite, et une note si besoin.',
       file:'Capture d\'écran', notePh:'ex : Cible abattue à Ruin Station, 21:40', send:'Envoyer',
@@ -51,10 +51,10 @@
       fTarget:'Cible (pseudo RSI)', fTargetPh:'ex : Vandal42', fProof:'Demander une capture d\'écran comme preuve', fSubmit:'Publier le job', fCancel:'Annuler',
       fRules:'Les échanges se règlent en jeu. Reste dans les règles de Star Citizen : pas de triche, pas de harcèlement hors jeu.',
       okPost:'Job publié !', okAccept:'Job accepté. Bonne chasse !', okAbandon:'Job abandonné.', okProof:'Preuve envoyée au jobber.',
-      okValid:'Mission validée.', okReject:'Preuve refusée.', okCancel:'Job annulé.', okClose:'Job clôturé.',
+      okValid:'Mission validée.', okReject:'Preuve refusée.', okCancel:'Job annulé.', okClose:'Job complété.',
       errTitle:'Le titre doit faire au moins 3 caractères.', errGeneric:'Action impossible : ',
       confirmAbandon:'Abandonner ce job ? Ta place sera libérée.', confirmCancel:'Annuler ce job ? Les joueurs qui l\'ont accepté seront prévenus.',
-      confirmClose:'Clôturer ce job ? Il sera marqué comme terminé.', pending:'{n} preuve(s) à vérifier',
+      confirmClose:'Marquer ce job comme complété ?', pending:'{n} preuve(s) à vérifier',
       dashT:'Jobs', dashS:'Tes missions et les jobs que tu as publiés.', dashGo:'Tableau des jobs', dashNewT:'Nouveau : le tableau des jobs',
       dashNewS:'Primes, équipages, taxis : publie ou accepte des missions entre joueurs.', you:'toi', guestAccept:'Se connecter pour accepter',
       err:{ bad_title:'le titre doit faire au moins 3 caractères.', event_needs_date:'un event a besoin d\'une date.', event_needs_ship:'un event a besoin d\'au moins un vaisseau.', ship_has_crew:'un vaisseau avec de l\'équipage à bord ne peut pas être retiré.', ship_required:'choisis un vaisseau.', ship_full:'ce vaisseau est complet.', ship_not_found:'ce vaisseau n\'existe plus.', own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', nothing_to_review:'rien à valider pour ce joueur.' }
@@ -71,10 +71,10 @@
       ph:'Search a job, a target, a place…',
       cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' },
       status:{ open:'Open', full:'Full', completed:'Done', cancelled:'Cancelled' },
-      tstatus:{ accepted:'Accepted', submitted:'Proof sent', validated:'Approved', rejected:'Proof rejected', abandoned:'Abandoned' },
+      tstatus:{ approved:'Participation confirmed', accepted:'Accepted', submitted:'Proof sent', validated:'Approved', rejected:'Proof rejected', abandoned:'Abandoned' },
       reward:'Reward', perSlot:'per player', slots:'Slots', target:'Target', by:'Posted by', proofReq:'Proof required',
       view:'View', accept:'Accept job', abandon:'Abandon', sendProof:'Send proof', contact:'Contact',
-      cancel:'Cancel job', close:'Close job', validate:'Approve', reject:'Reject', takers:'Players on this job',
+      cancel:'Cancel job', close:'Job completed', closeEv:'Event finished', approve:'Approve', okApprove:'Participation confirmed.', confirmCloseEv:'Mark the event as finished? Approved players get a successful mission (Jobber career).', okCloseEv:'Event finished. Well done, crew!', cancelEv:'Cancel the event', validate:'Approve', reject:'Reject', takers:'Players on this job',
       noTakers:'Nobody has accepted this job yet.', proof:'Proof', note:'Note', noProof:'No proof yet.',
       yourMission:'Your mission', proofHint:'Add a screenshot proving the mission is done, and a note if needed.',
       file:'Screenshot', notePh:'e.g. Target down at Ruin Station, 21:40', send:'Send',
@@ -93,10 +93,10 @@
       fTarget:'Target (RSI handle)', fTargetPh:'e.g. Vandal42', fProof:'Require a screenshot as proof', fSubmit:'Post the job', fCancel:'Cancel',
       fRules:'Trades are settled in game. Play by Star Citizen\'s rules: no cheating, no harassment outside the game.',
       okPost:'Job posted!', okAccept:'Job accepted. Good hunting!', okAbandon:'Job abandoned.', okProof:'Proof sent to the jobber.',
-      okValid:'Mission approved.', okReject:'Proof rejected.', okCancel:'Job cancelled.', okClose:'Job closed.',
+      okValid:'Mission approved.', okReject:'Proof rejected.', okCancel:'Job cancelled.', okClose:'Job completed.',
       errTitle:'The title needs at least 3 characters.', errGeneric:'Action not possible: ',
       confirmAbandon:'Abandon this job? Your slot will be freed.', confirmCancel:'Cancel this job? Players who accepted it will be notified.',
-      confirmClose:'Close this job? It will be marked as done.', pending:'{n} proof(s) to review',
+      confirmClose:'Mark this job as completed?', pending:'{n} proof(s) to review',
       dashT:'Jobs', dashS:'Your missions and the jobs you posted.', dashGo:'Job board', dashNewT:'New: the job board',
       dashNewS:'Bounties, crews, taxis: post or take missions between players.', you:'you', guestAccept:'Sign in to accept',
       err:{ bad_title:'the title needs at least 3 characters.', event_needs_date:'an event needs a date.', event_needs_ship:'an event needs at least one ship.', ship_has_crew:'a ship with crew on board can\'t be removed.', ship_required:'pick a ship.', ship_full:'this ship is full.', ship_not_found:'this ship no longer exists.', own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', nothing_to_review:'nothing to review for this player.' }
@@ -255,6 +255,7 @@
     try{ return new Date(iso).toLocaleString(window.CU.lang() === 'en' ? 'en-GB' : 'fr-FR', long ? { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' } : { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); }catch(e){ return ''; }
   }
   function shipsOf(j){ return Array.isArray(j.ships) ? j.ships : []; }
+  function isGroup(j){ return !!j && (j.category === 'event' || shipsOf(j).length > 0); }   // event ou opération avec vaisseaux
   function slotsHtml(j){
     var n = Math.min(j.slots || 1, 12), s = '';
     for(var i = 0; i < n; i++) s += '<i class="' + (i < (j.taken || 0) ? 'on' : '') + '"></i>';
@@ -371,7 +372,7 @@
     var actions = '';
     if(guest){ actions = '<button type="button" class="btn-primary" data-j="login">' + esc(t.guestAccept) + '</button>'; }
     else if(mine){
-      if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-primary" data-j="edit" data-id="' + id + '">' + esc(t.edit) + '</button><button type="button" class="btn-secondary" data-j="close" data-id="' + id + '">' + esc(t.close) + '</button><button type="button" class="btn-cancel" data-j="cancelJob" data-id="' + id + '">' + esc(t.cancel) + '</button>';
+      if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-primary" data-j="edit" data-id="' + id + '">' + esc(t.edit) + '</button><button type="button" class="btn-secondary" data-j="close" data-id="' + id + '">' + esc(j.category === 'event' ? t.closeEv : t.close) + '</button><button type="button" class="btn-cancel" data-j="cancelJob" data-id="' + id + '">' + esc(j.category === 'event' ? t.cancelEv : t.cancel) + '</button>';
     } else {
       if(j.status === 'open' && (!take || take.status === 'abandoned') && !shipsOf(j).length) actions = '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '">' + esc(t.accept) + '</button>';
       actions += '<button type="button" class="btn-secondary" data-j="msg" data-u="' + j.poster_id + '">' + esc(t.contact) + '</button>';
@@ -394,10 +395,11 @@
       }).join('') + '</div></section>';
     }
     var mission = '';
-    if(!mine && take && ['accepted','submitted','rejected','validated'].indexOf(take.status) !== -1){   // (l'organisateur à bord n'a pas de preuve à envoyer)
+    if(!mine && take && ['accepted','submitted','rejected','approved','validated'].indexOf(take.status) !== -1){   // (l'organisateur à bord n'a pas de preuve à envoyer)
       mission = '<section class="cu-jsec"><h4>' + esc(t.yourMission) + ' <span class="cu-jstatus s-t-' + take.status + '">' + esc(t.tstatus[take.status]) + '</span></h4>' +
         (take.proof_url ? '<a class="cu-proof" href="' + esc(take.proof_url) + '" target="_blank" rel="noopener"><img src="' + esc(take.proof_url) + '" alt=""></a>' : '') +
-        (take.status === 'accepted' || take.status === 'rejected' ? '<p class="cu-jhint">' + esc(t.proofHint) + '</p>' +
+        (isGroup(j) ? (['accepted','approved'].indexOf(take.status) !== -1 && (j.status === 'open' || j.status === 'full') ? '<div class="cu-jact"><button type="button" class="btn-cancel" data-j="abandon" data-id="' + id + '">' + esc(t.leave) + '</button></div>' : '') :
+        take.status === 'accepted' || take.status === 'rejected' ? '<p class="cu-jhint">' + esc(t.proofHint) + '</p>' +
           '<form class="cu-jproof" data-id="' + id + '"><label>' + esc(t.file) + '<input type="file" accept="image/*" name="f"></label>' +
           '<label>' + esc(t.note) + '<input type="text" name="n" maxlength="500" placeholder="' + esc(t.notePh) + '"></label>' +
           '<div class="cu-jact"><button type="submit" class="btn-primary">' + esc(t.sendProof) + '</button><button type="button" class="btn-cancel" data-j="abandon" data-id="' + id + '">' + esc(t.abandon) + '</button></div></form>' : '') +
@@ -411,7 +413,7 @@
           '<span class="cu-jstatus s-t-' + x.status + '">' + esc(t.tstatus[x.status]) + '</span></div>' +
           (x.proof_url ? '<a class="cu-proof" href="' + esc(x.proof_url) + '" target="_blank" rel="noopener"><img src="' + esc(x.proof_url) + '" alt=""></a>' : (j.proof_required ? '<p class="cu-jhint">' + esc(t.noProof) + '</p>' : '')) +
           (x.proof_note ? '<p class="cu-jnote">' + esc(x.proof_note) + '</p>' : '') +
-          '<div class="cu-jact">' + (x.status === 'submitted' || x.status === 'accepted' ? '<button type="button" class="btn-primary" data-j="ok" data-id="' + id + '" data-u="' + x.taker_id + '">' + esc(t.validate) + '</button>' : '') +
+          '<div class="cu-jact">' + (x.status === 'submitted' || x.status === 'accepted' ? '<button type="button" class="btn-primary" data-j="ok" data-id="' + id + '" data-u="' + x.taker_id + '">' + esc(isGroup(j) ? t.approve : t.validate) + '</button>' : '') +
           (x.status === 'submitted' ? '<button type="button" class="btn-cancel" data-j="ko" data-id="' + id + '" data-u="' + x.taker_id + '">' + esc(t.reject) + '</button>' : '') +
           '<button type="button" class="btn-secondary" data-j="msg" data-u="' + x.taker_id + '">' + esc(t.contact) + '</button></div></div>';
       }).join('') : '<p class="cu-jhint">' + esc(t.noTakers) + '</p>') + '</section>';
@@ -627,10 +629,10 @@
     if(a === 'msg'){ closeModal(); try{ openMsgThreadWithUser(u); }catch(err){} return; }
     if(a === 'accept'){ var shp = b.getAttribute('data-ship'); var args = shp ? { p_job:id, p_ship:shp } : { p_job:id }; if(await rpc('job_accept', args, t.okAccept)){ closeModal(); openJob(id); } return; }
     if(a === 'abandon'){ if(await rpc('job_abandon', { p_job:id }, t.okAbandon, t.confirmAbandon)) closeModal(); return; }
-    if(a === 'ok'){ if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:true }, t.okValid)){ closeModal(); openJob(id); } return; }
+    if(a === 'ok'){ var gj = S.jobs.find(function(x){ return x.id === id; }); if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:true }, isGroup(gj) ? t.okApprove : t.okValid)){ closeModal(); openJob(id); } return; }
     if(a === 'ko'){ if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:false }, t.okReject)){ closeModal(); openJob(id); } return; }
     if(a === 'cancelJob'){ if(await rpc('job_set_status', { p_job:id, p_status:'cancelled' }, t.okCancel, t.confirmCancel)) closeModal(); return; }
-    if(a === 'close'){ if(await rpc('job_set_status', { p_job:id, p_status:'completed' }, t.okClose, t.confirmClose)) closeModal(); return; }
+    if(a === 'close'){ var cj = S.jobs.find(function(x){ return x.id === id; }), ev = cj && cj.category === 'event'; if(await rpc('job_set_status', { p_job:id, p_status:'completed' }, ev ? t.okCloseEv : t.okClose, ev ? t.confirmCloseEv : t.confirmClose)) closeModal(); return; }
   }
 
   /* ------------------------------------------------------------------ notifications + encadré du dashboard */
@@ -682,7 +684,7 @@
     sec.hidden = false;
     var s = S.stats || {};
     var mine = S.jobs.filter(function(j){ return j.poster_id === me() && (j.status === 'open' || j.status === 'full'); });
-    var active = S.myTakeRows.filter(function(x){ return ['accepted','submitted','rejected'].indexOf(x.status) !== -1; });
+    var active = S.myTakeRows.filter(function(x){ return ['accepted','submitted','rejected','approved'].indexOf(x.status) !== -1; });
     var head = '<header class="cu-sec-h"><span class="cu-sec-k"></span><div class="cu-sec-tt"><h2>' + esc(t.dashT) + '</h2><p>' + esc(t.dashS) + '</p></div><button type="button" class="mk-link" data-dj="1">' + esc(t.dashGo) + ' ›</button></header>';
     var body;
     if(!mine.length && !active.length){

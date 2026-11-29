@@ -2146,3 +2146,4 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-snd svg{ width:18px; height:18px; color:var(--accent); }
 .cu-snd:hover, .cu-snd:focus-visible{ border-color:var(--accent); color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); }
 .cu-snd:active{ transform:scale(.96); }
+.cu-jstatus.s-t-approved{ color:var(--ok); border-color:var(--ok); }

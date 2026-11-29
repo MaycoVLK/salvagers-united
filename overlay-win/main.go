@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version = "0.5.3"
+	version = "0.5.4"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -40,6 +40,7 @@ var (
 	dwmapi   = windows.NewLazySystemDLL("dwmapi.dll")
 
 	pDwmEnableBlurBehindWindow = dwmapi.NewProc("DwmEnableBlurBehindWindow")
+	pDwmSetWindowAttribute     = dwmapi.NewProc("DwmSetWindowAttribute")
 
 	pRegisterClassExW         = user32.NewProc("RegisterClassExW")
 	pCreateWindowExW          = user32.NewProc("CreateWindowExW")
@@ -421,8 +422,11 @@ func registerClass(name string) {
 	pRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
 }
 
-/* connexion Discord : la fenêtre de l'overlay se réduit au centre de l'écran le temps de la connexion,
-   puis Discord renvoie sur la page de l'overlay, qui enregistre la session et reprend sa place */
+/*
+connexion Discord : la fenêtre de l'overlay se réduit au centre de l'écran le temps de la connexion,
+
+	puis Discord renvoie sur la page de l'overlay, qui enregistre la session et reprend sa place
+*/
 func startLogin() {
 	if loginURL == "" {
 		return
@@ -497,6 +501,15 @@ func main() {
 		pDeleteObject.Call(none)
 	}
 	os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "00000000") // fond de WebView2 transparent
+	// Windows 11 dessine un liseré clair et des coins arrondis autour des fenêtres : on les désactive
+	if pDwmSetWindowAttribute.Find() == nil {
+		none := uint32(0xFFFFFFFE)                                                  // DWMWA_COLOR_NONE
+		pDwmSetWindowAttribute.Call(hwnd, 34, uintptr(unsafe.Pointer(&none)), 4)    // DWMWA_BORDER_COLOR
+		square := uint32(1)                                                         // DWMWCP_DONOTROUND
+		pDwmSetWindowAttribute.Call(hwnd, 33, uintptr(unsafe.Pointer(&square)), 4)  // DWMWA_WINDOW_CORNER_PREFERENCE
+		disabled := uint32(1)                                                       // DWMNCRP_DISABLED : pas d'ombre ni de cadre
+		pDwmSetWindowAttribute.Call(hwnd, 2, uintptr(unsafe.Pointer(&disabled)), 4) // DWMWA_NCRENDERING_POLICY
+	}
 
 	// forme vide au départ : rien n'est affiché tant que la page n'a pas dit quoi montrer
 	empty, _, _ := pCreateRectRgn.Call(0, 0, 0, 0)

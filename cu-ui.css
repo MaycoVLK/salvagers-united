@@ -1250,3 +1250,5 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
 #clientNews:not([hidden]){ display:flex !important; }
 /* état vide : pas d'illustration sous le texte */
 #clientCurrentOrders .mk-cta-card::after{ content:none !important; display:none !important; }
+/* barre du haut opaque : le contenu ne transparaît plus au défilement */
+body.cu-shell .app-topbar{ background:var(--bg) !important; }

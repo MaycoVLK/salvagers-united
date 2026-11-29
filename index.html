@@ -418,38 +418,6 @@
   .online-admin-badge{display:inline-block; flex:none; margin-left:2px; font-size:.62rem; text-transform:uppercase; letter-spacing:.5px; color:var(--accent); border:1px solid var(--accent-dim); border-radius:3px; padding:1px 5px;}
   .online-empty{color:var(--muted); font-size:.85rem; padding:4px 8px;}
 
-  .crate-fx-layer{position:fixed; left:0; top:0; width:34px; height:34px; pointer-events:none; z-index:200; overflow:visible; display:none;}
-  .crate-fx-layer.run{display:block;}
-  .crate-fx-lines{position:absolute; inset:0; overflow:hidden; opacity:0; mask-image:linear-gradient(to right, transparent, rgba(0,0,0,.85) 55%, #000 100%); -webkit-mask-image:linear-gradient(to right, transparent, rgba(0,0,0,.85) 55%, #000 100%);}
-  .crate-fx-line{position:absolute; height:2px; border-radius:1px; background:var(--accent); left:-15%;}
-  .crate-fx-layer.run .crate-fx-line{animation-name:crateLineMove; animation-timing-function:linear; animation-fill-mode:forwards;}
-  .crate-fx-box{position:absolute; left:50%; top:50%; width:17px; height:17px; opacity:0; color:var(--accent); filter:drop-shadow(0 0 3px var(--accent));}
-  .crate-fx-box svg{display:block; width:100%; height:100%;}
-  .crate-fx-layer.run:not(.fx-off) .crate-fx-lines{animation:crateLinesFade 1s ease forwards;}
-  .crate-fx-layer.run:not(.fx-off) .crate-fx-box{animation:crateLevitate 1s cubic-bezier(.3,.6,.2,1) forwards;}
-  .crate-fx-layer.run.fx-off .crate-fx-box{animation:crateCrossLevitate 1s cubic-bezier(.3,.6,.2,1) forwards;}
-  @keyframes crateLevitate{
-    0%{ opacity:0; transform:translate(-50%,-50%) translate(0,8px) scale(.6); }
-    18%{ opacity:.9; transform:translate(-50%,-50%) translate(-4px,-5px) scale(1); }
-    38%{ opacity:.9; transform:translate(-50%,-50%) translate(4px,-8px) scale(1); }
-    58%{ opacity:.9; transform:translate(-50%,-50%) translate(-4px,-6px) scale(1); }
-    80%{ opacity:.8; transform:translate(-50%,-50%) translate(4px,-10px) scale(1); }
-    100%{ opacity:0; transform:translate(-50%,-50%) translate(0,-16px) scale(.85); }
-  }
-  @keyframes crateCrossLevitate{
-    0%{ opacity:0; transform:translate(-50%,-50%) translateY(8px) scale(.5) rotate(0deg); }
-    20%{ opacity:.9; transform:translate(-50%,-50%) translateY(-6px) scale(1) rotate(8deg); }
-    50%{ opacity:.9; transform:translate(-50%,-50%) translateY(-10px) scale(1) rotate(-8deg); }
-    80%{ opacity:.8; transform:translate(-50%,-50%) translateY(-8px) scale(1) rotate(5deg); }
-    100%{ opacity:0; transform:translate(-50%,-50%) translateY(-18px) scale(.7) rotate(0deg); }
-  }
-  @keyframes crateLinesFade{
-    0%{ opacity:0; } 15%{ opacity:.6; } 78%{ opacity:.4; } 100%{ opacity:0; }
-  }
-  @keyframes crateLineMove{
-    from{ transform:translateX(0); }
-    to{ transform:translateX(var(--travel, 140px)); }
-  }
   .msg-conv-row{display:flex; align-items:center; gap:10px; padding:8px; border-radius:4px; cursor:pointer; border:1px solid transparent; text-align:left;}
   .msg-conv-row:hover{background:var(--bg2); border-color:var(--border);}
   .msg-conv-row.unread .msg-conv-name{color:var(--accent);}
@@ -2848,7 +2816,7 @@ body.sw-medit{padding-bottom:88px;}
     .shop-widget-grid:not(.editing):not(.mprev) .colx{flex:0 0 auto !important; width:100% !important; min-width:0;}
   }
 </style>
-<link rel="stylesheet" href="/cu-ui.css?v=74">
+<link rel="stylesheet" href="/cu-ui.css?v=75">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -3095,12 +3063,6 @@ body.sw-medit{padding-bottom:88px;}
       </div>
     </div>
 
-    <div class="crate-fx-layer" id="crateFxLayer" hidden>
-      <div class="crate-fx-lines" id="crateFxLines"></div>
-      <div class="crate-fx-box">
-        <svg viewBox="0 0 10 10"><g id="crateFxBoxG"></g></svg>
-      </div>
-    </div>
 
     <h1 id="pageTitle" class="page-title-lg">—</h1>
 
@@ -3426,13 +3388,13 @@ body.sw-medit{padding-bottom:88px;}
       </div>
       <div id="courierDash" class="mk-col" style="padding-top:0; gap:30px;" hidden>
         <div id="courierCompanyCard"></div>
+        <div class="cu-dutybar" id="courierAvailCard"></div>
         <div class="tabs">
           <button class="tab-btn active" id="tab-pending" onclick="switchCourierTab('pending')"><span data-i18n="cTabAvail">COMMANDES DISPONIBLES</span><span class="notif-dot" id="dotTabPending"></span></button>
           <button class="tab-btn" id="tab-mine" onclick="switchCourierTab('mine')" data-i18n="cTabMine">MES LIVRAISONS</button>
           <button class="tab-btn" id="tab-ach" onclick="switchCourierTab('ach')" data-i18n="cTabAch">SUCCÈS</button>
         </div>
         <div class="mk-stats" id="courierStats"></div>
-        <div class="mk-slim" id="courierAvailCard"></div>
         <div id="courierPendingPane"></div>
         <div id="courierMinePane" hidden></div>
         <div id="courierAchPane" hidden><div class="card" id="courierAchievementsCard"></div></div>
@@ -4627,7 +4589,7 @@ const T = {
     rsiGateTitle:"IDENTIFICATION PILOTE", rsiGateHint:"Renseigne ton pseudo RSI pour accéder au site. Ça permet aux autres membres de t'ajouter facilement en jeu pour échanger et livrer.", rsiGateBtn:"VALIDER ET ACCÉDER AU SITE",
     soundNotifTitle:"Sons de notification", soundNotifHint:"Joue un petit son quand tu reçois un message ou une nouvelle course (coursiers).", soundOn:"🔊 ACTIVÉS", soundOff:"🔇 COUPÉS", soundPreviewBtn:"▶ TESTER LE SON",
     onlineMembersTitle:"Membres en ligne", onlineCouriersAvailTitle:"🚀 Coursiers disponibles", onlineAllMembersTitle:"Tous les membres en ligne", onlineNoneYet:"Personne pour le moment",
-    availForDeliveryTitle:"Disponible pour livrer", availForDeliveryHint:"Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.", availForDeliveryOn:"DISPONIBLE", availForDeliveryOff:"DEVENIR DISPONIBLE",
+    availForDeliveryTitle:"Disponible pour livrer", availForDeliveryHint:"Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.", availForDeliveryOn:"DISPONIBLE", availForDeliveryOff:"DEVENIR DISPONIBLE", dutyK:"Livraisons", dutyOn:"Disponible", dutyOff:"Indisponible", dutyHintOn:"Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.",
     rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"livraisons",
     rankToNext:"Encore {n} livraison(s) avant {rank}", rankMaxed:"Rang maximum atteint !",
     lblDeadline:"Date et heure de livraison souhaitée (optionnel)", orderDeadline:"Deadline : ",
@@ -4803,7 +4765,7 @@ const T = {
     rsiGateTitle:"PILOT IDENTIFICATION", rsiGateHint:"Enter your RSI handle to access the site. It lets other members add you easily in-game for trading and deliveries.", rsiGateBtn:"CONFIRM AND ENTER THE SITE",
     soundNotifTitle:"Notification sounds", soundNotifHint:"Plays a short sound when you get a message or a new order (couriers).", soundOn:"🔊 ON", soundOff:"🔇 OFF", soundPreviewBtn:"▶ TEST SOUND",
     onlineMembersTitle:"Online members", onlineCouriersAvailTitle:"🚀 Couriers available", onlineAllMembersTitle:"All online members", onlineNoneYet:"No one right now",
-    availForDeliveryTitle:"Available for delivery", availForDeliveryHint:"Show clients you're ready to take on deliveries right now.", availForDeliveryOn:"AVAILABLE", availForDeliveryOff:"BECOME AVAILABLE",
+    availForDeliveryTitle:"Available for delivery", availForDeliveryHint:"Show clients you're ready to take on deliveries right now.", availForDeliveryOn:"AVAILABLE", availForDeliveryOff:"BECOME AVAILABLE", dutyK:"Deliveries", dutyOn:"Available", dutyOff:"Unavailable", dutyHintOn:"Customers see you as available. Switch it off when you stop delivering.",
     rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"deliveries",
     rankToNext:"{n} more deliveries to reach {rank}", rankMaxed:"Maximum rank reached!",
     lblDeadline:"Desired delivery date & time (optional)", orderDeadline:"Deadline: ",
@@ -4940,7 +4902,7 @@ function applyLang(){
   updateSoundToggleBtn();
   refreshCategorySelects(); updateCatBtn('mkt'); updateCatBtn('bp');
 }
-function setLang(l){ LANG = l; try{ localStorage.setItem('su-lang', l); }catch(e){} applyLang(); }
+function setLang(l){ LANG = l; try{ localStorage.setItem('su-lang', l); }catch(e){} applyLang(); try{ renderCourierAvailToggle(); }catch(e){} }
 // Aligne la largeur de l'encart Discord sur celle du texte du footer (qui change de longueur selon
 // la langue et se recentre naturellement grâce à son display:table). Recalculé aussi au redimensionnement.
 function syncDiscordCtaWidth(){
@@ -13918,6 +13880,7 @@ function memberRoleLabel(p){
   return parts.join(' & ');
 }
 function updateProfileChip(){
+  try{ renderDutyTop(); }catch(e){}
   if(!profile || !session) return;
   fillAvatar($('chipAvatarImg'), $('chipAvatarFallback'));
   $('chipName').textContent = discordDisplayName();
@@ -14816,73 +14779,61 @@ async function renderOnlinePanelContent(){
   listBox.innerHTML = members.length ? members.map(p => onlineMemberRowHtml(p, false)).join('') : `<div class="online-empty">${d.onlineNoneYet}</div>`;
 }
 
-// --- DISPONIBILITÉ COURSIER (affichage "disponible pour livrer") ---
-const AVAIL_CHECK_ICON = `<svg class="icon" viewBox="0 0 8 8" shape-rendering="crispEdges"><g fill="currentColor"><rect x="1" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/></g></svg>`;
+// --- DISPONIBILITÉ COURSIER (« disponible pour livrer ») ---
+// Un seul interrupteur d'état (.cu-duty, style dans cu-ui.css), rendu à deux endroits :
+// la barre du haut (visible partout pour un coursier) et le bandeau en tête de Jobs › Courier runs.
+// L'overlay en jeu écrit la même colonne : le canal temps réel du profil remet tout à jour.
+function dutyCanUse(){ return !!(session && profile && (profile.is_courier || profile.role === 'admin')); }
+function dutyBtnHtml(on, withKicker){
+  const d = T[LANG];
+  return `<button type="button" class="cu-duty${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-duty title="${d.availForDeliveryTitle}" aria-label="${d.availForDeliveryTitle}">
+    <span class="cu-duty-led" aria-hidden="true"></span>
+    <span class="cu-duty-tx">${withKicker ? `<small>${d.dutyK}</small>` : ''}<b>${on ? d.dutyOn : d.dutyOff}</b></span>
+    <span class="cu-duty-sw" aria-hidden="true"><i></i></span></button>`;
+}
+function renderDutyTop(){
+  const bar = document.querySelector('.app-topbar .topbar-actions'); if(!bar) return;
+  let slot = $('cuDutyTop');
+  if(!dutyCanUse()){ if(slot) slot.remove(); return; }
+  if(!slot){ slot = document.createElement('div'); slot.id = 'cuDutyTop'; slot.style.display = 'contents'; bar.insertBefore(slot, bar.firstChild); }
+  const html = dutyBtnHtml(!!profile.available_for_delivery, true);
+  if(slot.__h !== html){ slot.innerHTML = html; slot.__h = html; }
+}
 function renderCourierAvailToggle(){
+  renderDutyTop();
   const box = $('courierAvailCard'); if(!box || !profile) return;
   const d = T[LANG];
   const on = !!profile.available_for_delivery;
-  box.innerHTML = `
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-      <div style="display:flex; flex-direction:column; gap:3px;">
-        <span class="mk-lbl"><span class="sl">//</span> ${d.cAvailFor}</span>
-        <span style="color:var(--muted); font-size:13px;">${d.availForDeliveryHint}</span>
-      </div>
-      <button class="mk-btn ${on ? '' : 'ghost'}" style="min-width:170px;" onclick="toggleAvailForDelivery(this)">${on ? AVAIL_CHECK_ICON : ''}${on ? d.availForDeliveryOn : d.availForDeliveryOff}</button>
-    </div>`;
+  box.className = 'cu-dutybar' + (on ? ' on' : '');
+  box.innerHTML = `<div class="cu-dutybar-t"><b>${d.availForDeliveryTitle}</b><span>${on ? d.dutyHintOn : d.availForDeliveryHint}</span></div>${dutyBtnHtml(on, false)}`;
 }
-async function toggleAvailForDelivery(btnEl){
-  if(!session || !profile) return;
+function dutyFx(){
+  document.querySelectorAll('.cu-duty[data-duty]').forEach(el => { el.classList.remove('fx'); void el.offsetWidth; el.classList.add('fx'); setTimeout(() => el.classList.remove('fx'), 700); });
+}
+let dutyBusy = false;
+async function toggleAvailForDelivery(){
+  if(!session || !profile || dutyBusy) return;
+  dutyBusy = true;
   const newVal = !profile.available_for_delivery;
-  playCrateFx(btnEl, newVal);
+  profile.available_for_delivery = newVal;               // retour immédiat, annulé en cas d'erreur
+  renderCourierAvailToggle(); dutyFx();
+  document.querySelectorAll('.cu-duty[data-duty]').forEach(el => el.setAttribute('aria-busy', 'true'));
   const { error } = await sb.from('profiles').update({ available_for_delivery: newVal }).eq('id', session.user.id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  profile.available_for_delivery = newVal;
+  dutyBusy = false;
+  if(error){ profile.available_for_delivery = !newVal; renderCourierAvailToggle(); alert('Erreur : ' + error.message); return; }
   renderCourierAvailToggle();
+  try{ if(typeof refreshCouriersOnlineStat === 'function') refreshCouriersOnlineStat(); }catch(e){}
 }
-
-// --- FX "flèche" monochrome + lignes de vitesse (devenir disponible) / "croix" qui lévite (devenir indisponible) ---
-const CRATE_FX_HEIGHT = 34;
-const CRATE_FX_TRIANGLE = `<polygon points="1,1 9,5 1,9" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>`;
-const CRATE_FX_CROSS = `<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></g>`;
-let crateFxTimer = null;
-function buildCrateFxLines(container, widthPx){
-  if(!container) return;
-  container.innerHTML = '';
-  const travel = Math.max(widthPx * 1.3, 60);
-  const count = 18;
-  for(let i = 0; i < count; i++){
-    const el = document.createElement('div');
-    el.className = 'crate-fx-line';
-    el.style.top = Math.round(4 + Math.random() * 88) + '%';
-    el.style.width = Math.round(14 + Math.random() * 26) + '%';
-    el.style.opacity = (0.3 + Math.random() * 0.5).toFixed(2);
-    el.style.setProperty('--travel', travel + 'px');
-    el.style.animationDuration = (0.5 + Math.random() * 0.4).toFixed(2) + 's';
-    el.style.animationDelay = (Math.random() * 0.15).toFixed(2) + 's';
-    container.appendChild(el);
-  }
-}
-function playCrateFx(btnEl, turningOn){
-  const layer = $('crateFxLayer'); if(!layer) return;
-  const g = $('crateFxBoxG');
-  if(g) g.innerHTML = turningOn ? CRATE_FX_TRIANGLE : CRATE_FX_CROSS;
-  const linesBox = $('crateFxLines');
-  const rect = btnEl && btnEl.getBoundingClientRect ? btnEl.getBoundingClientRect() : null;
-  if(rect){
-    layer.style.width = rect.width + 'px';
-    layer.style.height = CRATE_FX_HEIGHT + 'px';
-    layer.style.left = rect.left + 'px';
-    layer.style.top = (rect.top - CRATE_FX_HEIGHT - 6) + 'px';
-    if(turningOn) buildCrateFxLines(linesBox, rect.width);
-  }
-  if(!turningOn && linesBox) linesBox.innerHTML = '';
-  layer.classList.toggle('fx-off', !turningOn);
-  layer.hidden = false;
-  layer.classList.remove('run'); void layer.offsetWidth; layer.classList.add('run');
-  clearTimeout(crateFxTimer);
-  crateFxTimer = setTimeout(() => { layer.hidden = true; layer.classList.remove('run'); }, 1050);
-}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.cu-duty[data-duty]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation(); toggleAvailForDelivery();
+});
+// retour sur l'onglet : relit l'état (il a pu changer depuis l'overlay en jeu)
+document.addEventListener('visibilitychange', async () => {
+  if(document.hidden || !dutyCanUse()) return;
+  const { data } = await sb.from('profiles').select('available_for_delivery').eq('id', session.user.id).maybeSingle();
+  if(data && !!data.available_for_delivery !== !!profile.available_for_delivery){ profile.available_for_delivery = data.available_for_delivery; renderCourierAvailToggle(); }
+});
 
 // --- SONS DE NOTIFICATION (messagerie + nouvelles courses coursier) ---
 const SND_MSG_B64 = ""; // ancien son mp3 retiré : les sons sont générés par cu-notify.js
@@ -15021,7 +14972,7 @@ function subscribeProfileChannel(){
       updateProfileChip();
       if(!$('view-profile').hidden) renderProfileView();
       if(!$('view-client-dash').hidden){ renderCourierAd(); renderSellerAd(); }
-      if(!$('view-courier-dash').hidden) renderCourierAvailToggle();
+      renderCourierAvailToggle();
       if(profile && profile.role === 'admin' && !$('view-admin-dash').hidden){ loadAdmin(); }
     })
     .subscribe();

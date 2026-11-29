@@ -2091,3 +2091,6 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-jship-leave:hover{ color:var(--danger) !important; }
 /* dashboard : events à venir */
 .cu-evgrid{ grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
+#cuD-events{ order:4; }
+#cuD-events[hidden]{ display:none !important; }
+#cuD-cur ~ #cuD-events{ order:4; }

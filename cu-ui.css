@@ -423,11 +423,6 @@ body.cu-shell .app-topbar .logo-anim-header{ filter:hue-rotate(var(--logo-hue)) 
   body.cu-shell .topbar-actions .btn-primary span{ display:none; }
   body.cu-shell .topbar-actions .btn-primary{ width:38px; padding:0 !important; justify-content:center; }
 }
-/* Libellés d'onglets en casse normale (les textes i18n sont en capitales) */
-.tabs-client .tab-btn > span[data-i18n], #courierDash > .tabs .tab-btn > span[data-i18n], .cu-sc{
-  display:inline-block; text-transform:lowercase;
-}
-.tabs-client .tab-btn > span[data-i18n]::first-letter, #courierDash > .tabs .tab-btn > span[data-i18n]::first-letter, .cu-sc::first-letter{ text-transform:uppercase; }
 /* Titres de sections du marché : un vrai titre, pas un sur-titre gris */
 #clientTabMarketplace > h3, #clientTabBlueprints > h3, #clientTabResources > h3{
   font-family:var(--f-head) !important; font-weight:600 !important; font-size:1.2rem !important; letter-spacing:0 !important;
@@ -471,3 +466,6 @@ footer{ letter-spacing:.02em !important; color:var(--faint) !important; text-tra
 .discord-cta-text{ font-family:var(--f-head) !important; font-weight:600; font-size:.78rem !important; letter-spacing:.08em !important; }
 .discord-cta-btn{ font-family:var(--f-head) !important; font-weight:700; font-size:.85rem !important; border-radius:var(--r) !important; border-color:var(--border-2) !important; color:var(--text) !important; }
 .discord-cta-btn:hover{ background:#5865f2 !important; border-color:#5865f2 !important; color:#fff !important; }
+
+/* PASSE 5 · moins de doublons d'actions sur téléphone (le « + » de la barre du haut et la carte suffisent) */
+body.cu-shell .mk-cta-top{ display:none !important; }

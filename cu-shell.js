@@ -19,6 +19,9 @@
     fr:{
       nav:{ landing:'Accueil', market:'Marché', orders:'Commandes', courier:'Coursier', seller:'Mon shop', admin:'Gestion' },
       extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
+      dash:{ cur:['Commandes en cours','Le suivi en direct de tes livraisons.'], again:['Commander à nouveau','Tes dernières livraisons, en un clic.'],
+             fresh:['Nouveautés du marché','Les dernières annonces publiées par des joueurs.'], hist:['Historique','Toutes tes commandes livrées ou annulées.'],
+             all:'Tout le marché', full:'Historique complet', show:'Afficher', hide:'Masquer' },
       navSec:'Navigation', online:'en ligne', local:'heure locale', login:'Se connecter',
       hello:['Bonne nuit','Bonjour','Bon après-midi','Bonsoir'], term:'Terminal client · en ligne',
       newOrder:'Nouvelle commande', wanted:'Chercher un objet',
@@ -55,6 +58,9 @@
     en:{
       nav:{ landing:'Home', market:'Market', orders:'Orders', courier:'Courier', seller:'My shop', admin:'Manage' },
       extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
+      dash:{ cur:['Orders in progress','Live tracking of your deliveries.'], again:['Order again','Your latest deliveries, one click away.'],
+             fresh:['Fresh on the market','The latest listings posted by players.'], hist:['History','All your delivered or cancelled orders.'],
+             all:'Whole market', full:'Full history', show:'Show', hide:'Hide' },
       navSec:'Navigation', online:'online', local:'local time', login:'Sign in',
       hello:['Good night','Good morning','Good afternoon','Good evening'], term:'Client terminal · online',
       newOrder:'New order', wanted:'Find an item',
@@ -237,6 +243,7 @@
     dots();
     heroes();
     homeHead();
+    dashSections();
     applyLanding();
     secTitle();
   }
@@ -395,6 +402,52 @@
     if(dcol) placeHero('dir', dcol, dcol.firstChild, function(){});
   }
 
+
+  /* ------------------------------------------------------------------ dashboard : sections numérotées (comme l'accueil) */
+  var DSEC = [
+    { id:'clientCurrentOrders', k:'cur' },
+    { id:'clientOrderAgain', k:'again', act:'full' },
+    { id:'clientHomeFreshWrap', k:'fresh', act:'all' },
+    { id:'clientHistoryWrap', k:'hist', act:'toggle' }
+  ];
+  function dashSections(){
+    var box = $('clientTabDeliveries'); if(!box) return;
+    var t = T().dash;
+    DSEC.forEach(function(c){
+      var el = $(c.id); if(!el) return;
+      var sec = $('cuD-' + c.k);
+      if(!sec){
+        sec = d.createElement('section'); sec.id = 'cuD-' + c.k; sec.className = 'cu-dsec cu-dsec-' + c.k;
+        el.parentNode.insertBefore(sec, el);
+        sec.innerHTML = '<header class="cu-sec-h"><span class="cu-sec-k"></span><div class="cu-sec-tt"><h2></h2><p></p></div>' +
+          (c.act ? '<button type="button" class="mk-link cu-dsec-act"></button>' : '') + '</header>';
+        sec.appendChild(el);
+        var b = sec.querySelector('.cu-dsec-act');
+        if(b) b.addEventListener('click', function(){
+          try{
+            if(c.act === 'all') go('market');
+            else if(c.act === 'full'){ openFullHistory(); }
+            else { toggleHistory(); }
+          }catch(e){ console.error(e); }
+          dashLabels();
+        });
+      }
+    });
+    dashLabels();
+  }
+  function dashLabels(){
+    var t = T().dash;
+    DSEC.forEach(function(c){
+      var sec = $('cuD-' + c.k); if(!sec) return;
+      var h = sec.querySelector('h2'), p = sec.querySelector('.cu-sec-tt p'), b = sec.querySelector('.cu-dsec-act');
+      if(h.textContent !== t[c.k][0]) h.textContent = t[c.k][0];
+      if(p.textContent !== t[c.k][1]) p.textContent = t[c.k][1];
+      if(b){
+        var txt = c.act === 'all' ? t.all + ' ›' : c.act === 'full' ? t.full + ' ›' : (($('clientHistoryList') && !$('clientHistoryList').hidden) ? t.hide : t.show) + ' ›';
+        if(b.textContent !== txt) b.textContent = txt;
+      }
+    });
+  }
   /* ------------------------------------------------------------------ dashboard : en-tête */
   function homeHead(){
     var box = $('clientTabDeliveries'); if(!box || isGuest()) return;

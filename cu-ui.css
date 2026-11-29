@@ -1151,3 +1151,96 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
   --glow:0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
   --on-accent:color-mix(in srgb, var(--accent) 20%, #07080a);
 }
+
+/* =====================================================================
+   DASHBOARD CLIENT v2 : une colonne, sections numérotées comme l'accueil
+   ===================================================================== */
+#clientTabDeliveries:not([hidden]){ display:flex !important; flex-direction:column !important; gap:52px !important; grid-template-columns:none !important; grid-template-areas:none !important; counter-reset:dsec; }
+#clientTabDeliveries > *{ grid-area:auto !important; }
+#cuHomeHead{ order:1; margin-bottom:-18px !important; }
+#clientNews{ order:2; }
+#clientHomeStats{ order:3; }
+#cuD-cur{ order:4; } #cuD-again{ order:5; } #cuD-fresh{ order:6; } #cuD-hist{ order:7; }
+#clientTabDeliveries > .mk-cta-top, #clientTabDeliveries > #courierAdCard, #clientTabDeliveries > #sellerAdCard{ order:9; }
+
+/* numérotation automatique (une section masquée ne compte pas) */
+.cu-dsec{ counter-increment:dsec; display:flex; flex-direction:column; min-width:0; }
+.cu-dsec .cu-sec-k::before{ content:counter(dsec, decimal-leading-zero); }
+.cu-dsec:has(> #clientOrderAgain[hidden]), .cu-dsec:has(> #clientHomeFreshWrap[hidden]), .cu-dsec:has(> #clientHistoryWrap[hidden]){ display:none !important; }
+.cu-dsec > :not(.cu-sec-h){ margin:0 !important; }
+/* les anciens intitulés internes sont remplacés par l'en-tête de section */
+#clientOrderAgain > .mk-lbl-row, #clientHomeFreshWrap > .mk-lbl-row, #clientHistoryWrap > .mk-lbl-row, #clientCurrentOrders .mk-gap > .mk-lbl-row{ display:none !important; }
+
+/* chiffres clés : une bande unique, comme sur l'accueil */
+#clientHomeStats:not([hidden]){
+  display:grid !important; grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:0 !important; padding:0 !important;
+  border:1px solid var(--line) !important; background:var(--panel) !important;
+}
+#clientHomeStats .mk-stat{ border:0 !important; border-right:1px solid var(--line) !important; padding:16px 22px !important; display:flex; flex-direction:column-reverse; gap:6px !important; }
+#clientHomeStats .mk-stat:last-child{ border-right:0 !important; }
+#clientHomeStats .mk-stat:nth-child(-n+2){ border-bottom:0 !important; }
+#clientHomeStats .mk-stat::after{ content:none !important; display:none !important; }
+#clientHomeStats .mk-stat-l{ font-size:.62rem !important; letter-spacing:.16em !important; }
+#clientHomeStats .mk-stat-l .sl{ display:none !important; }
+#clientHomeStats .mk-stat-v{ font-size:1.7rem !important; color:var(--accent) !important; text-shadow:var(--glow); }
+#clientHomeStats .mk-stat-v.green{ color:var(--ok) !important; text-shadow:0 0 10px color-mix(in srgb, var(--ok) 45%, transparent); }
+
+/* 01 · état vide : un seul panneau, appel à gauche, 3 étapes à droite */
+#clientCurrentOrders{ display:block !important; }
+#clientCurrentOrders .mk-cta-big{
+  display:grid !important; grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr); gap:0 !important; align-items:stretch;
+  border:1px solid var(--line); background:linear-gradient(110deg, color-mix(in srgb, var(--accent) 9%, var(--panel)), var(--panel) 55%);
+}
+#clientCurrentOrders .mk-cta-card{ background:none !important; border:0 !important; border-right:1px solid var(--line) !important; padding:28px !important; justify-content:center !important; gap:10px !important; }
+#clientCurrentOrders .mk-cta-card::after{ width:150px; height:150px; right:-46px; opacity:.22; }
+#clientCurrentOrders .mk-cta-card > *{ max-width:100% !important; }
+#clientCurrentOrders .mk-cta-card .t{ font-size:1.15rem !important; }
+#clientCurrentOrders .mk-how{ padding:24px 26px !important; justify-content:center; gap:14px !important; }
+#clientCurrentOrders .mk-how > .mk-lbl{ font-size:.62rem !important; }
+#clientCurrentOrders .mk-how-steps{ display:grid !important; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 !important; }
+#clientCurrentOrders .mk-how-step{ flex:none !important; padding:2px 18px !important; }
+/* 01 · commandes en cours : la liste occupe toute la largeur */
+#clientCurrentOrders .mk-gap{ gap:0 !important; }
+#clientCurrentOrders .mk-orders{ border:1px solid var(--line) !important; }
+
+/* 02 · commander à nouveau : lignes de tableau, tout sur une ligne */
+#clientOrderAgain:not([hidden]){ padding:0 !important; border:1px solid var(--line) !important; background:var(--panel) !important; }
+.mk-again-row{
+  display:grid !important; grid-template-columns:minmax(0,2.2fr) minmax(0,1.6fr) 96px 140px auto auto; align-items:center !important;
+  gap:16px !important; padding:14px 20px !important; border-top:1px solid var(--line) !important; transition:background var(--t-fast) var(--ease);
+}
+#clientOrderAgain > .mk-again-row:first-of-type{ border-top:0 !important; }
+.mk-again-row:hover{ background:var(--accent-soft); }
+.mk-again-row .it{ font-size:.95rem !important; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mk-again-row .wh{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-family:var(--f-mono); font-size:.74rem !important; color:var(--muted) !important; }
+.mk-again-row .stt, .mk-again-row .pr{ white-space:nowrap; }
+.mk-again-row .pr{ text-align:right; font-size:.95rem !important; text-shadow:var(--glow); }
+.mk-again-row button{ height:32px !important; min-height:32px !important; padding:0 12px !important; font-size:.66rem !important; white-space:nowrap; justify-self:end; }
+
+/* 03 · nouveautés */
+#clientHomeFreshWrap{ gap:0 !important; }
+/* 04 · historique */
+#clientHistoryWrap:not([hidden]){ padding:0 !important; background:none !important; border:0 !important; }
+#clientHistoryList:not([hidden]){ display:flex; flex-direction:column; gap:10px; }
+
+@media (max-width:1000px){
+  #clientCurrentOrders .mk-cta-big{ grid-template-columns:minmax(0,1fr); }
+  #clientCurrentOrders .mk-cta-card{ border-right:0 !important; border-bottom:1px solid var(--line) !important; }
+  .mk-again-row{ grid-template-columns:minmax(0,1fr) auto; gap:6px 12px !important; }
+  .mk-again-row .it{ grid-column:1 / -1; white-space:normal; }
+  .mk-again-row .wh{ grid-column:1 / 2; }
+  .mk-again-row .stt{ grid-column:2; justify-self:end; }
+  .mk-again-row .pr{ grid-column:1; text-align:left; }
+  .mk-again-row .upv-cta{ grid-column:2; grid-row:3; }
+  .mk-again-row > button:last-child{ grid-column:2; }
+}
+@media (max-width:700px){
+  #clientTabDeliveries:not([hidden]){ gap:40px !important; }
+  #clientHomeStats:not([hidden]){ grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
+  #clientHomeStats .mk-stat:nth-child(2){ border-right:0 !important; }
+  #clientHomeStats .mk-stat:nth-child(-n+2){ border-bottom:1px solid var(--line) !important; }
+  #clientHomeStats .mk-stat-v{ font-size:1.4rem !important; }
+  #clientCurrentOrders .mk-how-steps{ grid-template-columns:minmax(0,1fr); gap:14px !important; }
+  #clientCurrentOrders .mk-how-step{ padding:2px 14px !important; }
+  #clientCurrentOrders .mk-cta-card{ padding:22px !important; }
+}

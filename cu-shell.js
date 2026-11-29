@@ -233,6 +233,7 @@
     d.body.classList.toggle('cu-sec-orders', on === 'orders');
     d.body.classList.toggle('cu-on-landing', on === 'landing');
     dots();
+    heroes();
     homeHead();
     applyLanding();
     secTitle();
@@ -257,11 +258,142 @@
     d.querySelectorAll('#cuNav .cu-nav-btn').forEach(function(b){ b.classList.toggle('has-dot', !!map[b.getAttribute('data-k')]); });
   }
 
+  /* ------------------------------------------------------------------ scènes HUD animées */
+  // Petites scènes SVG (même famille que la carte de l'accueil) pour donner vie aux en-têtes de section.
+  // Tout est dessiné avec currentColor / var(--accent) : elles suivent la couleur de thème et celle des shops.
+  function hudText(a, b){
+    return '<g class="cs-t"><text x="14" y="22">' + a + '</text><text x="466" y="22" text-anchor="end">' + b + '</text></g>';
+  }
+  function frameDefs(id){
+    return '<defs><pattern id="' + id + '" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" class="cs-g"/></pattern></defs>' +
+      '<rect width="480" height="200" fill="url(#' + id + ')" class="cs-grid"/>';
+  }
+  var SCENES = {
+    // Commandes : une route de livraison vers « toi », un cargo qui avance
+    route:function(){
+      var path = 'M44 140 C140 60 220 160 300 100 S420 60 440 84';
+      return frameDefs('cgR') + hudText('DELIVERY ROUTE', 'ETA --:--') +
+        '<path class="cs-route-bg" d="' + path + '"/><path class="cs-route" d="' + path + '"/>' +
+        '<g class="cs-node" transform="translate(44 140)"><circle r="16" class="ring"/><circle r="5" class="dot"/><text y="34">SHOP</text></g>' +
+        '<g class="cs-node me" transform="translate(440 84)"><circle r="20" class="ring pulse"/><circle r="6" class="dot"/><text y="40">YOU</text></g>' +
+        [0.2,0.4,0.6,0.8].map(function(f, i){ return '<circle class="cs-wp" cx="' + (44 + f * 396) + '" cy="' + (i % 2 ? 98 : 120) + '" r="2"/>'; }).join('') +
+        (reduced ? '' : '<g class="cs-ship"><path d="M0 -6 L5 6 L0 3 L-5 6 Z"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto" path="' + path + '"/></g>') +
+        '<g class="cs-bars">' + [0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){ return '<rect x="' + (14 + i * 9) + '" y="176" width="5" height="10" style="--i:' + i + '"/>'; }).join('') + '</g>';
+    },
+    // Coursier : radar de contrats avec balayage et échos
+    radar:function(){
+      var cx = 330, cy = 104;
+      var blips = [[290,70],[372,132],[352,60],[268,140],[400,98]];
+      return frameDefs('cgD') + hudText('CONTRACT SCAN', 'RANGE 3 SYS') +
+        '<g class="cs-radar"><circle cx="' + cx + '" cy="' + cy + '" r="84"/><circle cx="' + cx + '" cy="' + cy + '" r="56" class="d"/><circle cx="' + cx + '" cy="' + cy + '" r="28"/>' +
+        '<path d="M' + (cx - 96) + ' ' + cy + 'H' + (cx + 96) + 'M' + cx + ' ' + (cy - 96) + 'V' + (cy + 96) + '"/></g>' +
+        (reduced ? '' : '<g class="cs-sweep" style="transform-origin:' + cx + 'px ' + cy + 'px"><path d="M' + cx + ' ' + cy + ' L' + cx + ' ' + (cy - 84) + ' A84 84 0 0 1 ' + (cx + 72.7) + ' ' + (cy - 42) + ' Z"/></g>') +
+        blips.map(function(b, i){ return '<circle class="cs-blip" cx="' + b[0] + '" cy="' + b[1] + '" r="3" style="--i:' + i + '"/>'; }).join('') +
+        '<g class="cs-list">' + ['STANTON','PYRO','NYX'].map(function(n, i){ return '<text x="24" y="' + (70 + i * 30) + '">' + n + '</text><rect x="104" y="' + (62 + i * 30) + '" width="' + [70,46,58][i] + '" height="8" style="--i:' + i + '"/>'; }).join('') + '</g>';
+    },
+    // Marché : voies commerciales entre les trois systèmes, cargos dans les deux sens, activité
+    lanes:function(){
+      var y = 96, xs = [70, 240, 410], names = ['STANTON','PYRO','NYX'], cols = ['var(--sys-stanton)','var(--sys-pyro)','var(--sys-nyx)'];
+      var lane = 'M70 ' + y + ' L410 ' + y;
+      var html = frameDefs('cgL') + hudText('TRADE LANES', 'LIVE') +
+        '<path class="cs-lane" d="' + lane + '"/><path class="cs-lane b" d="M70 ' + (y + 8) + ' L410 ' + (y + 8) + '"/>';
+      xs.forEach(function(x, i){
+        html += '<g class="cs-sys" style="--s:' + cols[i] + '" transform="translate(' + x + ' ' + (y + 4) + ')"><circle r="26" class="o"/><circle r="15" class="o d"/><circle r="6" class="st"/><text y="48">' + names[i] + '</text></g>';
+      });
+      if(!reduced){
+        [[0,'6s'],[ -2,'8s'],[-4,'7s']].forEach(function(c){ html += '<rect class="cs-cargo" width="7" height="3" y="' + (y - 1.5) + '"><animate attributeName="x" from="70" to="410" dur="' + c[1] + '" begin="' + c[0] + 's" repeatCount="indefinite"/></rect>'; });
+        [[-1,'9s'],[-5,'6.5s']].forEach(function(c){ html += '<rect class="cs-cargo b" width="7" height="3" y="' + (y + 6.5) + '"><animate attributeName="x" from="410" to="70" dur="' + c[1] + '" begin="' + c[0] + 's" repeatCount="indefinite"/></rect>'; });
+      }
+      html += '<g class="cs-bars">' + Array.apply(null, Array(30)).map(function(_, i){ return '<rect x="' + (14 + i * 15.2) + '" y="170" width="9" height="16" style="--i:' + i + '"/>'; }).join('') + '</g>';
+      return html;
+    },
+    // Profils / annuaire : planète, anneaux en rotation, station en orbite
+    orbit:function(){
+      var cx = 330, cy = 104;
+      return frameDefs('cgO') + hudText('NAV // ORBIT', 'STATION LOCK') +
+        '<defs><radialGradient id="cgP" cx="35%" cy="35%"><stop offset="0%" stop-color="currentColor" stop-opacity=".55"/><stop offset="100%" stop-color="currentColor" stop-opacity=".05"/></radialGradient></defs>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="34" fill="url(#cgP)" class="cs-planet"/>' +
+        '<g class="cs-orb" style="transform-origin:' + cx + 'px ' + cy + 'px"><ellipse cx="' + cx + '" cy="' + cy + '" rx="92" ry="30"/><circle cx="' + (cx + 92) + '" cy="' + cy + '" r="4" class="sat"/></g>' +
+        '<g class="cs-orb r" style="transform-origin:' + cx + 'px ' + cy + 'px"><ellipse cx="' + cx + '" cy="' + cy + '" rx="62" ry="62" class="d"/><circle cx="' + cx + '" cy="' + (cy - 62) + '" r="3" class="sat"/></g>' +
+        '<g class="cs-list">' + ['ID','RANK','SHIP'].map(function(n, i){ return '<text x="24" y="' + (70 + i * 30) + '">' + n + '</text><rect x="74" y="' + (62 + i * 30) + '" width="' + [96,60,80][i] + '" height="8" style="--i:' + i + '"/>'; }).join('') + '</g>';
+    },
+    // Gestion : moniteur système (courbe + barres)
+    monitor:function(){
+      var pts = []; for(var i = 0; i <= 40; i++){ pts.push((14 + i * 11.3).toFixed(1) + ',' + (100 + Math.sin(i * .7) * 22 + Math.sin(i * 1.9) * 9).toFixed(1)); }
+      return frameDefs('cgM') + hudText('SYS MONITOR', 'NOMINAL') +
+        '<path class="cs-axis" d="M14 100H466"/>' +
+        '<polyline class="cs-wave" points="' + pts.join(' ') + '"/>' +
+        '<g class="cs-bars">' + Array.apply(null, Array(30)).map(function(_, i){ return '<rect x="' + (14 + i * 15.2) + '" y="166" width="9" height="20" style="--i:' + i + '"/>'; }).join('') + '</g>';
+    }
+  };
+  function sceneHtml(kind, label){
+    return '<figure class="cu-scene" aria-hidden="true"><svg viewBox="0 0 480 200" preserveAspectRatio="xMidYMid slice">' + SCENES[kind]() + '</svg>' +
+      (label ? '<figcaption>' + esc(label) + '</figcaption>' : '') + '</figure>';
+  }
+
+  /* ------------------------------------------------------------------ en-têtes de section */
+  var HERO = {
+    fr:{
+      market:{ k:'Marché · Stanton · Pyro · Nyx', a:'Le marché', b:'des joueurs', l:'Objets, blueprints et objets recherchés, publiés par des joueurs. Ouvre une carte pour voir le détail et contacter le vendeur.', p:'Vendre un objet', s:'Poster un objet recherché', sc:'lanes', cap:'Voies commerciales' },
+      courier:{ k:'Carrière coursier', a:'Contrats', b:'de livraison', l:'Prends une commande, achète la marchandise, livre-la au client : la commission est pour toi.', p:'', s:'Mes livraisons', sc:'radar', cap:'Scan des contrats' },
+      admin:{ k:'Accès administrateur', a:'Console', b:'de gestion', l:'Activité du site, demandes à traiter et réglages des membres.', p:'', s:'', sc:'monitor', cap:'Moniteur système' },
+      profile:{ k:'Dossier pilote', a:'Mon', b:'profil', l:'Ton identité en jeu, ton vaisseau et ta progression, visibles par les autres joueurs.', p:'', s:'', sc:'orbit', cap:'Verrouillage station' },
+      dir:{ k:'Annuaire', a:'Tous', b:'les shops', l:'Cherche, trie et trouve ton prochain vendeur.', p:'', s:'', sc:'orbit', cap:'Réseau des shops' },
+      orders:{ cap:'Route de livraison' }
+    },
+    en:{
+      market:{ k:'Market · Stanton · Pyro · Nyx', a:'The players\'', b:'market', l:'Items, blueprints and wanted items, posted by players. Open a card to see the details and contact the seller.', p:'Sell an item', s:'Post a wanted item', sc:'lanes', cap:'Trade lanes' },
+      courier:{ k:'Courier career', a:'Delivery', b:'contracts', l:'Take an order, buy the cargo, deliver it to the client: the commission is yours.', p:'', s:'My deliveries', sc:'radar', cap:'Contract scan' },
+      admin:{ k:'Administrator access', a:'Management', b:'console', l:'Site activity, pending requests and member settings.', p:'', s:'', sc:'monitor', cap:'System monitor' },
+      profile:{ k:'Pilot file', a:'My', b:'profile', l:'Your in-game identity, your ship and your progress, visible to other players.', p:'', s:'', sc:'orbit', cap:'Station lock' },
+      dir:{ k:'Directory', a:'All', b:'shops', l:'Search, sort and find your next seller.', p:'', s:'', sc:'orbit', cap:'Shop network' },
+      orders:{ cap:'Delivery route' }
+    }
+  };
+  function heroHtml(o, extraKicker){
+    return '<div class="cu-hero-copy"><div class="cu-kicker"><i></i>' + esc(o.k) + (extraKicker || '') + '</div>' +
+      '<h1 class="cu-hero-t">' + esc(o.a) + ' <span>' + esc(o.b) + '</span></h1>' +
+      '<p class="cu-hero-l">' + esc(o.l) + '</p>' +
+      ((o.p || o.s) ? '<div class="cu-hero-a">' + (o.p ? '<button type="button" class="btn-primary" data-h="p">' + esc(o.p) + '</button>' : '') +
+        (o.s ? '<button type="button" class="btn-secondary" data-h="s">' + esc(o.s) + '</button>' : '') + '</div>' : '') +
+      '</div>' + sceneHtml(o.sc, o.cap);
+  }
+  function placeHero(key, parent, before, onAction){
+    if(!parent) return null;
+    var id = 'cuHero-' + key, h = $(id);
+    if(!h){
+      h = d.createElement('header'); h.id = id; h.className = 'cu-hero';
+      parent.insertBefore(h, before || parent.firstChild);
+      h.addEventListener('click', function(e){
+        var b = e.target.closest('button[data-h]'); if(!b) return;
+        try{ onAction(b.getAttribute('data-h')); }catch(err){ console.error(err); }
+      });
+    }
+    var html = heroHtml(HERO[lang()][key]);
+    if(h.__lang !== lang()){ h.innerHTML = html; h.__lang = lang(); }
+    return h;
+  }
+  function heroes(){
+    var dash = $('view-client-dash');
+    if(dash) placeHero('market', dash, dash.querySelector('.tabs-client'), function(a){
+      if(isGuest()){ try{ needLogin(a === 'p' ? 'sell' : 'generic'); }catch(e){} return; }
+      openSellerCreateOption(a === 'p' ? 'listing' : 'resource');
+    });
+    var cd = $('courierDash');
+    if(cd) placeHero('courier', cd, cd.firstChild, function(){ try{ switchCourierTab('mine'); }catch(e){} });
+    var ad = $('view-admin-dash');
+    if(ad) placeHero('admin', ad, ad.querySelector('.ax'), function(){});
+    var pv = $('view-profile'); var pcol = pv && pv.querySelector('.mk-col');
+    if(pcol) placeHero('profile', pcol, pcol.firstChild, function(){});
+    var dv = $('view-shops-directory'); var dcol = dv && dv.querySelector('.mk-col');
+    if(dcol) placeHero('dir', dcol, dcol.firstChild, function(){});
+  }
+
   /* ------------------------------------------------------------------ dashboard : en-tête */
   function homeHead(){
     var box = $('clientTabDeliveries'); if(!box || isGuest()) return;
     var h = $('cuHomeHead');
-    if(!h){ h = d.createElement('header'); h.id = 'cuHomeHead'; h.className = 'cu-home-head'; box.insertBefore(h, box.firstChild); }
+    if(!h){ h = d.createElement('header'); h.id = 'cuHomeHead'; h.className = 'cu-hero cu-home-head'; box.insertBefore(h, box.firstChild); }
     var t = T(), p = null; try{ p = profile; }catch(e){}
     var name = p ? (p.rsi_handle || p.discord_username || '') : '';
     var orders = []; try{ orders = clientOrdersCache || []; }catch(e){}
@@ -272,11 +404,12 @@
     var hr = new Date().getHours();
     var hello = t.hello[hr < 5 ? 0 : hr < 12 ? 1 : hr < 18 ? 2 : 3];
     var html =
-      '<div class="cu-hh-l"><div class="cu-kicker"><i></i>' + esc(t.term) + '</div>' +
-      '<h1 class="cu-hh-t">' + esc(hello) + (name ? ', <span>' + esc(name) + '</span>' : '') + '</h1>' +
-      '<p class="cu-hh-s">' + sum + '</p></div>' +
-      '<div class="cu-hh-a"><button type="button" class="btn-primary" data-a="order">+ ' + esc(t.newOrder) + '</button>' +
-      '<button type="button" class="btn-secondary" data-a="wanted">' + esc(t.wanted) + '</button></div>';
+      '<div class="cu-hero-copy"><div class="cu-kicker"><i></i>' + esc(t.term) + '</div>' +
+      '<h1 class="cu-hero-t">' + esc(hello) + (name ? ', <span>' + esc(name) + '</span>' : '') + '</h1>' +
+      '<p class="cu-hero-l">' + sum + '</p>' +
+      '<div class="cu-hero-a"><button type="button" class="btn-primary" data-a="order">+ ' + esc(t.newOrder) + '</button>' +
+      '<button type="button" class="btn-secondary" data-a="wanted">' + esc(t.wanted) + '</button></div></div>' +
+      sceneHtml('route', HERO[lang()].orders.cap);
     if(h.__html !== html){ h.innerHTML = html; h.__html = html; }
     if(!h.__bound){
       h.__bound = true;
@@ -441,7 +574,7 @@
     ['openListingDetail','openSellerShop','openShopsDirectory','openPublicProfile','openCreateOrder'].forEach(function(n){ before(n, function(){ landingOn = false; }); });
     ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard'].forEach(function(n){ after(n, sync); });
     after('toggleDot', dots);
-    after('setLang', function(){ labels(); landingLang = null; sync(); });
+    after('setLang', function(){ labels(); landingLang = null; var hh = $('cuHomeHead'); if(hh) hh.__html = null; sync(); });
     sync();
   }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();

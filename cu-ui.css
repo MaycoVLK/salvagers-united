@@ -1106,3 +1106,29 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
 .item-row button{ height:42px; min-height:42px; border-color:var(--line-2) !important; color:var(--muted) !important; }
 .breakdown{ border-top:1px dashed var(--line-2) !important; }
 .line.total{ color:var(--accent) !important; font-size:1.2rem !important; text-shadow:var(--glow); border-top-color:var(--line-2) !important; }
+
+/* ---- cartes « gestion » (mes annonces, shop, objets recherchés) alignées sur les cartes du marché ---- */
+.mkt-card:not(.tt-card){
+  border-radius:0 !important; border:1px solid var(--line) !important; background:#0a0d10 !important; overflow:hidden !important;
+  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); height:100%;
+}
+.mkt-card:not(.tt-card).mkt-card-clickable:hover{ border-color:var(--accent) !important; transform:none !important; }
+.mkt-card:not(.tt-card) .mkt-photo-wrap{ border:0 !important; border-radius:0 !important; position:relative; }
+.mkt-card:not(.tt-card) .mkt-photo-wrap::after{ content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
+.mkt-info{ padding:12px !important; gap:8px !important; }
+.mkt-item-name{ font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.95rem !important; line-height:1.25 !important; letter-spacing:.02em; min-height:2.5em !important; }
+.mkt-price-row{ flex-wrap:wrap !important; justify-content:flex-start !important; align-items:baseline !important; gap:2px 6px !important; }
+.mkt-price{ font-size:1.1rem !important; font-weight:600; color:var(--accent) !important; text-shadow:var(--glow); }
+.mkt-price-unit{ font-family:var(--f-mono); font-size:.66rem !important; color:var(--muted) !important; }
+.mkt-qty{ flex:1 1 100%; font-size:.66rem !important; color:var(--faint) !important; letter-spacing:.04em !important; }
+.my-listing-actions{ display:grid !important; grid-template-columns:1fr 1fr; gap:8px !important; margin-top:auto; }
+.my-listing-actions button, .my-listing-card .btn-cancel{ height:34px !important; min-height:34px !important; padding:0 8px !important; font-size:.66rem !important; justify-content:center; }
+.mkt-info .courier-box{ border-radius:0 !important; }
+/* chiffres du shop (widget statistiques) */
+.sx-t{ border-left-color:var(--line) !important; }
+.sx-l{ min-height:0 !important; }
+.sx-v{ font-size:1.5rem !important; font-weight:600; color:var(--text) !important; }
+.sx-v.sm{ font-size:1.15rem !important; }
+.sx-v.accent{ color:var(--accent) !important; text-shadow:var(--glow); } .sx-v.green{ color:var(--ok) !important; }
+/* légende sous les scènes : déjà écrite dans la scène */
+.cu-hero .cu-scene figcaption{ display:none; }

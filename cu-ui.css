@@ -1905,3 +1905,102 @@ body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
   .cu-ph-stats{ width:100%; flex:none; }
   .cu-ph-ranks{ flex-wrap:wrap; }
 }
+
+/* =====================================================================
+   MON ENTREPRISE v2 · une seule page : carrières, shop, succès
+   ===================================================================== */
+.cu-ph-careers{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); border-top:1px solid var(--line); }
+.cu-car{ display:flex; gap:16px; align-items:flex-start; padding:20px 24px; border-left:1px solid var(--line); min-width:0; }
+.cu-car:first-child{ border-left:0; }
+.cu-car-ic{ flex:none; width:58px; height:62px; color:var(--accent); filter:drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.cu-car-ic svg{ width:100%; height:100%; display:block; }
+.cu-car.c-courier{ --accent:var(--ok); }
+.cu-car.c-jobber{ --accent:var(--sys-nyx, #7aa7ff); }
+.cu-car-b{ flex:1; min-width:0; }
+.cu-car-k{ font-family:var(--f-hud); font-weight:600; font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+.cu-car-r{ margin-top:3px; font-family:var(--f-hud); font-weight:700; font-size:1.15rem; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); }
+.cu-car-r.off{ font-size:.85rem; color:var(--muted); text-shadow:none; letter-spacing:.08em; }
+.cu-car-n{ margin-top:6px; font-size:.82rem; color:var(--text-2); }
+.cu-car-n b{ font-family:var(--f-mono); font-weight:600; font-size:1.05rem; color:var(--text); }
+.cu-car-n span{ color:var(--muted); }
+.cu-car-bar{ position:relative; height:4px; margin-top:10px; background:color-mix(in srgb, var(--accent) 14%, transparent); overflow:hidden; }
+.cu-car-bar i{ position:absolute; left:0; top:0; bottom:0; background:var(--accent); box-shadow:0 0 8px var(--accent); }
+.cu-car-p{ margin-top:6px; font-family:var(--f-mono); font-size:.66rem; color:var(--muted); }
+.cu-car.is-off .cu-car-ic{ color:var(--faint, #4a5260); filter:none; opacity:.7; }
+.cu-car .mk-link{ margin-top:8px; padding:0 !important; height:auto !important; min-height:0 !important; }
+.cu-ph-ship{ display:inline-flex; align-items:center; gap:5px; color:var(--text-2); }
+.cu-ph-ship svg{ width:14px; height:14px; fill:none; stroke:var(--accent); stroke-width:1.8; }
+/* réglages : en-tête compact */
+.cu-ph.is-settings .cu-ph-cover{ height:110px; }
+.cu-ph.is-settings .cu-ph-logo{ width:96px; height:96px; margin-top:-48px; font-size:2.2rem; }
+.cu-ph.is-settings .cu-ph-name{ font-size:1.6rem !important; }
+#view-profile.cu-prof-host #ptab-overview, #view-profile.cu-prof-host #ppane-overview{ display:none !important; }
+#view-profile.cu-prof-host #profileTabs{ display:flex !important; }
+/* sections du shop : 01 = carrières dans l'en-tête, donc le shop commence à 01 aussi ; compteurs */
+#shopWidgetGrid .shop-preview-head h3[data-n]::after{ content:attr(data-n); margin-left:4px; font-family:var(--f-mono); font-weight:500; font-size:.8rem; letter-spacing:0; color:var(--muted); }
+#view-seller-shop.cu-noshop :is(#shopMainContent){ display:none !important; }
+/* succès (vendeur + coursier) */
+.cu-coach{ margin-top:46px; }
+.cu-coach[hidden]{ display:none !important; }
+.cu-coach-g{ margin-top:6px; }
+.cu-coach-g + .cu-coach-g{ margin-top:30px; }
+.cu-coach-g[hidden]{ display:none !important; }
+.cu-coach-g > h4{ display:flex; align-items:center; gap:10px; margin:0 0 14px !important; font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.72rem !important; letter-spacing:.2em !important; text-transform:uppercase; color:var(--accent) !important; }
+.cu-coach-g > h4::after{ content:""; flex:1; height:1px; background:var(--line); }
+.cu-coach-g[data-g="courier"]{ --accent:var(--ok); }
+.cu-coach #shopAchvCard{ background:none !important; border:0 !important; padding:0 !important; box-shadow:none !important; clip-path:none !important; }
+.cu-coach #shopAchvCard .shop-achv-head{ display:flex !important; justify-content:flex-end; margin:-38px 0 14px !important; padding:0 !important; border:0 !important; min-height:24px; }
+.cu-coach #shopAchvCard .shop-achv-head::after{ content:none !important; }
+.cu-coach #shopAchvCard .shop-achv-head h3{ display:none !important; }
+.cu-coach #shopAchvCard .shop-achv-viewall{ all:unset; cursor:pointer; font-family:var(--f-hud); font-weight:700; font-size:.68rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); background:var(--bg); padding-left:10px; }
+.cu-coach #shopAchvCard .shop-achv-viewall::after{ content:" ›"; }
+.cu-coach .achv-grid{ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)) !important; gap:10px !important; }
+.cu-coach .achv-badge.unlocked{ border-color:color-mix(in srgb, var(--accent) 55%, transparent) !important; background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent), var(--panel) !important; }
+.cu-coach .achv-badge.unlocked span{ color:var(--text) !important; }
+.cu-coach .achv-badge.unlocked svg{ color:var(--accent) !important; }
+@media (max-width:899.98px){
+  .cu-ph-careers{ grid-template-columns:minmax(0,1fr); }
+  .cu-car{ border-left:0; border-top:1px solid var(--line); padding:14px 16px; }
+  .cu-car:first-child{ border-top:0; }
+  .cu-car-ic{ width:44px; height:48px; }
+  .cu-coach .achv-grid{ grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+}
+
+/* missions de coursier dans l'onglet Jobs */
+.cu-jcourier #cuHero-courier, .cu-jcourier #courierCompanyCard{ display:none !important; }
+.cu-jcourier #courierDash{ padding-top:0 !important; }
+.cu-tdot{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--danger); box-shadow:0 0 8px var(--danger); vertical-align:middle; }
+
+/* pictogrammes de rang */
+svg.cu-rk{ overflow:visible; }
+svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
+.rank-badge svg.cu-rk, .shop-rank-strip svg.cu-rk{ width:100%; height:100%; }
+/* accueil : trois carrières */
+.cu-tracks{ grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+.cu-track.c-courier{ --accent:var(--ok); }
+.cu-track.c-jobber{ --accent:var(--sys-nyx, #7aa7ff); }
+.cu-track ol::before{ top:15px !important; }
+.cu-track li{ padding-top:42px !important; }
+.cu-track li i{ width:30px !important; height:32px !important; transform:none !important; border:0 !important; background:var(--panel) !important; color:var(--accent); top:0 !important; left:0 !important; box-shadow:none !important; }
+.cu-track li i svg{ width:100%; height:100%; display:block; }
+.cu-track li:last-child i{ background:var(--panel) !important; filter:drop-shadow(0 0 6px var(--accent)); }
+@media (max-width:899.98px){ .cu-tracks{ grid-template-columns:minmax(0,1fr) !important; } }
+
+/* cadres animés (HUD) */
+.cu-frm{ color:var(--accent); }
+.cu-frm svg{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:hidden; }
+.cu-frm .cf-ln, .cu-frm .cf-br{ fill:none; stroke:currentColor; stroke-width:1.3; vector-effect:non-scaling-stroke; }
+.cu-frm .cf-br{ stroke-width:2; }
+.cu-frm .cf-dim{ opacity:.35; }
+.cu-frm .cf-fill{ fill:currentColor; stroke:none; }
+.cu-frm .cf-glow{ filter:drop-shadow(0 0 4px currentColor); }
+.shop-frame-swatch .cu-frm .cf-glow{ filter:none; }
+/* aperçu de l'éditeur = bannière du profil */
+.cu-pv{ margin:0 !important; pointer-events:none; }
+.cu-pv .cu-ph-cover{ height:130px; }
+.cu-pv .cu-ph-body{ grid-template-columns:auto minmax(0,1fr); padding:0 20px 20px; gap:8px 18px; }
+.cu-pv .cu-ph-logo{ width:96px; height:96px; margin-top:-48px; font-size:2.2rem; }
+.cu-pv .cu-ph-name{ font-size:1.5rem !important; }
+.cu-pv + #shopLivePreview, #cuPv ~ #shopLivePreview{ display:none !important; }
+.shop-live-preview-frame:has(#cuPv) > :not(#cuPv){ display:none !important; }
+.shop-frame-swatch{ position:relative; overflow:hidden; background:radial-gradient(120% 120% at 70% 20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--bg) !important; }

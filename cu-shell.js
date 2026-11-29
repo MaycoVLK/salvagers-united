@@ -44,8 +44,8 @@
           { k:'deliver', t:'Livrer', h:'Deviens coursier', s:['Accepte des commandes près de toi','Achète et transporte la marchandise','Touche ta commission et monte en rang'], c:'Devenir coursier' }
         ],
         freshK:'02', freshT:'Derniers arrivages', freshS:'Mis en vente par des joueurs, en ce moment.', freshAll:'Tout le marché',
-        rankK:'03', rankT:'Progresse, débloque, affiche-le', rankS:'Chaque livraison et chaque vente compte. Les rangs débloquent des cadres animés pour ton shop.',
-        trackC:'Carrière coursier', trackS:'Carrière vendeur', unitC:'livraisons', unitS:'ventes',
+        rankK:'03', rankT:'Progresse, débloque, affiche-le', rankS:'Chaque vente, chaque livraison et chaque mission compte. Les rangs débloquent des cadres animés pour ta bannière.',
+        trackC:'Carrière coursier', trackS:'Carrière vendeur', trackJ:'Carrière jobber', unitC:'livraisons', unitS:'ventes', unitJ:'missions',
         faqK:'04', faqT:'Questions fréquentes',
         faq:[
           ['C\'est gratuit ?','Oui. Tu te connectes avec Discord, sans rien payer. Tous les échanges se règlent en aUEC, dans le jeu.'],
@@ -85,8 +85,8 @@
           { k:'deliver', t:'Deliver', h:'Become a courier', s:['Accept orders near you','Buy and haul the cargo','Earn your commission and rank up'], c:'Become a courier' }
         ],
         freshK:'02', freshT:'Just landed', freshS:'Listed by players, right now.', freshAll:'Whole market',
-        rankK:'03', rankT:'Progress, unlock, show it off', rankS:'Every delivery and every sale counts. Ranks unlock animated frames for your shop.',
-        trackC:'Courier career', trackS:'Seller career', unitC:'deliveries', unitS:'sales',
+        rankK:'03', rankT:'Progress, unlock, show it off', rankS:'Every sale, delivery and mission counts. Ranks unlock animated frames for your banner.',
+        trackC:'Courier career', trackS:'Seller career', trackJ:'Jobber career', unitC:'deliveries', unitS:'sales', unitJ:'missions',
         faqK:'04', faqT:'FAQ',
         faq:[
           ['Is it free?','Yes. You sign in with Discord and pay nothing. Every trade is settled in aUEC, in game.'],
@@ -209,7 +209,9 @@
     if(k === 'more'){ toggleMore(); return; }
     closeMore();
     if(k === 'home'){ k = isGuest() ? 'landing' : 'orders'; }
-    if(k === 'company' && !isGuest()){ goCo(coSub || 'shop'); return; }
+    if(k === 'company' && !isGuest()){ goCo('shop'); return; }
+    // Jobs : réservé aux joueurs connectés avec Discord
+    if(k === 'jobs' && isGuest()){ try{ needLogin('generic'); }catch(e){} sync(); return; }
     if(k === 'landing' || CUSTOM[k]){ showCustom(k); return; }
     custom = null; landingOn = false;
     if(isGuest()){
@@ -249,7 +251,6 @@
   function myId(){ try{ return session && session.user ? session.user.id : null; }catch(e){ return null; } }
   function coCurrent(){
     if(vis('view-profile')) return 'profile';
-    if(vis('view-courier-dash')) return 'courier';
     if(['view-seller-shop-edit','view-seller-create-listing','view-seller-create-blueprint','view-seller-create-resource'].some(vis)) return 'shop';
     var sid = null; try{ sid = shopViewingSellerId; }catch(e){}
     if(['view-seller-shop','view-shop-all-listings','view-shop-all-blueprints','view-shop-all-resources'].some(vis) && sid && sid === myId()) return 'shop';
@@ -266,8 +267,7 @@
     coSub = sub; custom = null; landingOn = false;
     try{
       if(typeof viewingProfileId !== 'undefined') viewingProfileId = null;
-      if(sub === 'profile') openProfile();
-      else if(sub === 'courier') setAdminView('courier');
+      if(window.CUProfile) window.CUProfile.home();
       else if(views().indexOf('seller') !== -1) setAdminView('seller');
       else openOwnSellerShop();
     }catch(e){ console.error(e); }
@@ -307,7 +307,7 @@
       var show = k === 'landing' ? guest : (k === 'more' || k === 'jobs' || k === 'faq' || k === 'market' || k === 'orders' || k === 'company' || (!guest && vs.indexOf(k) !== -1));
       b.classList.toggle('cu-m-more', MOBILE_MORE.indexOf(k) !== -1);
       b.hidden = !show;
-      b.classList.toggle('locked', guest && (k === 'orders' || k === 'company'));
+      b.classList.toggle('locked', guest && (k === 'orders' || k === 'company' || k === 'jobs'));
       var isOn = k === on || (k === 'more' && MOBILE_MORE.indexOf(on) !== -1);
       b.classList.toggle('on', isOn);
       if(isOn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -346,8 +346,8 @@
   function dots(){
     var map = {
       market: dotOn('dotTabMarketplace') || dotOn('dotTabResources') || dotOn('dotTabBlueprints'),
-      orders: dotOn('dotTabDeliveries'), courier: dotOn('dotTabPending'),
-      company: dotOn('dotNavSeller') || dotOn('dotTabPending'), admin: dotOn('dotNavAdmin')
+      orders: dotOn('dotTabDeliveries'), jobs: dotOn('dotTabPending'),
+      company: dotOn('dotNavSeller'), admin: dotOn('dotNavAdmin')
     };
     d.querySelectorAll('#cuNav .cu-nav-btn').forEach(function(b){ var k = b.getAttribute('data-k'); b.classList.toggle('has-dot', !!(map[k] || extraDots[k])); });
   }
@@ -610,11 +610,13 @@
       '<g class="cu-hud-t"><text x="22" y="34">NAV // SYS-MAP</text><text x="698" y="34" text-anchor="end">3 SYS</text><text x="22" y="404">LAT 00.00</text><text x="698" y="404" text-anchor="end">ROUTES OK</text></g>' +
       '</svg>';
   }
-  function trackHtml(title, unit, ranks){
+  function trackHtml(title, unit, ranks, kind){
     var th = [0, 5, 15, 25];
-    return '<div class="cu-track"><div class="cu-track-h"><span>' + esc(title) + '</span><em>' + esc(unit) + '</em></div><ol>' +
+    return '<div class="cu-track c-' + kind + '"><div class="cu-track-h"><span>' + esc(title) + '</span><em>' + esc(unit) + '</em></div><ol>' +
       ranks.map(function(r, i){
-        return '<li style="--i:' + i + '"><i></i><b>' + esc(r) + '</b><span>' + th[i] + (i === 3 ? '+' : '') + '</span></li>';
+        var ic = window.CURanks ? window.CURanks.svg(kind, i + 1) : '';
+        var lbl = window.CURanks ? window.CURanks.label(r) : r;
+        return '<li style="--i:' + i + '"><i>' + ic + '</i><b>' + esc(lbl) + '</b><span>' + th[i] + (i === 3 ? '+' : '') + '</span></li>';
       }).join('') + '</ol></div>';
   }
   function landingHtml(){
@@ -644,7 +646,7 @@
       '<div class="marketplace-grid cu-l-fresh" id="cuLFresh"></div></section>' +
 
     '<section class="cu-l-sec">' + secHead(L.rankK, L.rankT, L.rankS) +
-      '<div class="cu-tracks">' + trackHtml(L.trackC, L.unitC, ['Rookie','Junior','Senior','Master']) + trackHtml(L.trackS, L.unitS, ['Novice','Trader','Merchant','Tycoon']) + '</div></section>' +
+      '<div class="cu-tracks">' + trackHtml(L.trackS, L.unitS, ['novice','trader','merchant','tycoon'], 'seller') + trackHtml(L.trackC, L.unitC, ['rookie','junior','senior','master'], 'courier') + trackHtml(L.trackJ, L.unitJ, ['freelancer','mercenary','veteran','legend'], 'jobber') + '</div></section>' +
 
     '<section class="cu-l-sec cu-l-faq">' + secHead(L.faqK, L.faqT, '') +
       '<div class="cu-faq">' + L.faq.map(function(q){ return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div></section>' +

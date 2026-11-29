@@ -65,23 +65,23 @@ begin
     select * into h from cu_private.discord_hooks where key = 'jobs' and enabled;
     if not found then return new; end if;
 
-    select coalesce(nullif(p.rsi_handle, ''), p.discord_username, 'Un joueur') into who from public.profiles p where p.id = new.poster_id;
+    select coalesce(nullif(p.rsi_handle, ''), p.discord_username, 'A player') into who from public.profiles p where p.id = new.poster_id;
     cat := case new.category
-      when 'bounty' then '🎯 Prime / Bounty' when 'crew' then '👥 Équipage / Crew' when 'taxi' then '🚀 Taxi'
-      when 'escort' then '🛡️ Escorte / Escort' when 'cargo' then '📦 Ravitaillement / Supply' when 'mining' then '💎 Minage / Mining'
-      when 'salvage' then '🔧 Salvage' else '✳️ Autre / Other' end;
+      when 'bounty' then '🎯 Bounty' when 'crew' then '👥 Crew' when 'taxi' then '🚀 Taxi'
+      when 'escort' then '🛡️ Escort' when 'cargo' then '📦 Supply' when 'mining' then '💎 Mining'
+      when 'salvage' then '🔧 Salvage' else '✳️ Other' end;
     mention := case when coalesce(h.role_id, '') <> '' then '<@&' || h.role_id || '>' else '@CREW ALERT' end;
 
     fields := jsonb_build_array(
       jsonb_build_object('name', 'Type', 'value', cat, 'inline', true),
-      jsonb_build_object('name', 'Récompense / Reward', 'value', replace(to_char(new.reward, 'FM999,999,999,999'), ',', ' ') || ' aUEC' || case when new.slots > 1 then ' / joueur' else '' end, 'inline', true),
-      jsonb_build_object('name', 'Places / Slots', 'value', new.slots::text, 'inline', true),
-      jsonb_build_object('name', 'Système / System', 'value', case when coalesce(new.system, 'Any') = 'Any' then 'Partout / Anywhere' else new.system end
+      jsonb_build_object('name', 'Reward', 'value', to_char(new.reward, 'FM999,999,999,999') || ' aUEC' || case when new.slots > 1 then ' / player' else '' end, 'inline', true),
+      jsonb_build_object('name', 'Slots', 'value', new.slots::text, 'inline', true),
+      jsonb_build_object('name', 'System', 'value', case when coalesce(new.system, 'Any') = 'Any' then 'Anywhere' else new.system end
         || coalesce(' · ' || nullif(new.location, ''), ''), 'inline', true),
-      jsonb_build_object('name', 'Nature', 'value', case when new.is_pirate then '☠️ Pirate' else '✅ Légal / Lawful' end, 'inline', true)
+      jsonb_build_object('name', 'Legality', 'value', case when new.is_pirate then '☠️ Pirate' else '✅ Lawful' end, 'inline', true)
     );
     if new.category = 'bounty' and coalesce(new.target_handle, '') <> '' then
-      fields := fields || jsonb_build_array(jsonb_build_object('name', 'Cible / Target', 'value', new.target_handle, 'inline', true));
+      fields := fields || jsonb_build_array(jsonb_build_object('name', 'Target', 'value', new.target_handle, 'inline', true));
     end if;
 
     emb := jsonb_build_object(
@@ -89,7 +89,7 @@ begin
       'url', h.site_url || '/?job=' || new.id,
       'description', coalesce(left(new.description, 600), ''),
       'color', case when new.is_pirate then 16731469 else 16753722 end,
-      'author', jsonb_build_object('name', 'Publié par ' || coalesce(who, 'un joueur')),
+      'author', jsonb_build_object('name', 'Posted by ' || coalesce(who, 'a player')),
       'fields', fields,
       'footer', jsonb_build_object('text', 'Couriers United · Jobs'),
       'timestamp', to_char(new.created_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
@@ -99,7 +99,7 @@ begin
     perform net.http_post(
       url := h.url,
       body := jsonb_build_object(
-        'content', mention || ' Nouveau job sur le tableau ! · New job posted!',
+        'content', mention || ' New job on the board!',
         'embeds', jsonb_build_array(emb),
         'allowed_mentions', case when coalesce(h.role_id, '') <> '' then jsonb_build_object('roles', jsonb_build_array(h.role_id)) else jsonb_build_object('parse', '[]'::jsonb) end
       ),

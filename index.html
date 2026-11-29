@@ -1318,7 +1318,7 @@
 
 
 
-  .slashes::before{content:"// "; color:var(--accent);}
+  .slashes::before{content:none; color:var(--accent);}
   .sd-h1{font-family:var(--f-legacy); font-size:40px !important; font-weight:400; letter-spacing:1px; margin:0 !important;}
   .sd-toolbar{display:flex; flex-wrap:wrap; gap:12px; align-items:stretch;}
   input.sd-search{flex:1 1 320px; min-width:0; width:auto; padding:14px 16px; background:var(--bg2); border:1px solid var(--border); color:var(--text); font-family:var(--f-body); font-size:15px; border-radius:2px;}
@@ -1355,7 +1355,7 @@
   @media (max-width:520px){ .sd-grid{grid-template-columns:1fr;} .sd-h1{font-size:34px !important;} .sd-menu{left:0; right:auto; width:100%;} .sd-toolbar > div{width:100%;} button.sd-sort-btn{width:100%; justify-content:space-between;} }
   /* ===== MK : DA des maquettes (libellés //, bande de stats, boîtes orange) ===== */
   .page-title-lg{font-family:var(--f-legacy); font-size:40px !important; font-weight:400; letter-spacing:1px; margin:8px 0 20px !important; white-space:normal !important; line-height:1.1;}
-  .page-title-lg::before{content:"// "; color:var(--accent);}
+  .page-title-lg::before{content:none; color:var(--accent);}
   .page-title-lg[hidden]{display:none;}
   .tabs-client .tab-icon{display:none;}
   .tabs-client .tab-btn, #courierDash > .tabs .tab-btn{border-top:none !important; border-left:none !important; border-right:none !important;}
@@ -1465,12 +1465,12 @@
 
   .mk-col.tight{gap:20px;}
   #clientTabMarketplace > h3, #clientTabBlueprints > h3, #clientTabResources > h3{font-family:var(--f-body); font-size:11px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; text-shadow:none; margin:0 !important;}
-  #clientTabMarketplace > h3::before, #clientTabBlueprints > h3::before, #clientTabResources > h3::before{content:"// "; color:var(--accent);}
+  #clientTabMarketplace > h3::before, #clientTabBlueprints > h3::before, #clientTabResources > h3::before{content:none; color:var(--accent);}
   #clientTabBlueprints > p.muted{margin:-8px 0 0 !important;}
   .shop-leaderboard-card{border:1px solid var(--border); border-radius:4px; padding:22px 24px; margin-bottom:0; box-shadow:none; background:var(--panel);}
   .shop-leaderboard-card .trophy-icon{display:none;}
   .shop-leaderboard-card h3{font-size:26px !important; color:var(--accent); letter-spacing:1px; margin-bottom:0 !important;}
-  .shop-leaderboard-card h3 span::before{content:"// ";}
+  .shop-leaderboard-card h3 span::before{content:none;}
   .shops-dir-entry{margin-top:20px; padding-top:18px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:14px 16px; align-items:center; justify-content:space-between;}
   .shops-dir-entry-txt{color:var(--muted); font-size:13px;}
   .shops-dir-entry-txt .sl{color:var(--accent);}
@@ -1491,7 +1491,7 @@
   :is(#ppane-overview,#pubPaneOv) > .card{background:none; border:none; box-shadow:none; padding:0; margin:0; border-radius:0;}
   :is(#ppane-overview,#pubPaneOv) > .card::before, :is(#ppane-overview,#pubPaneOv) > .card::after{display:none !important;}
   :is(#ppane-overview,#pubPaneOv) h3{font-family:var(--f-body) !important; font-size:11px !important; font-weight:400 !important; letter-spacing:3px !important; text-transform:uppercase; color:var(--muted) !important; text-shadow:none !important; margin:0 0 14px !important;}
-  :is(#ppane-overview,#pubPaneOv) h3::before{content:"// "; color:var(--accent);}
+  :is(#ppane-overview,#pubPaneOv) h3::before{content:none; color:var(--accent);}
   :is(#ppane-overview,#pubPaneOv) h3 + .rank-track, :is(#ppane-overview,#pubPaneOv) .shop-achv-head + .rank-track{margin-top:6px;}
   :is(#ppane-overview,#pubPaneOv) .career-stats-grid{display:flex; flex-wrap:wrap; gap:18px 0; margin:0;}
   :is(#ppane-overview,#pubPaneOv) .career-stat{flex:1 1 200px; min-width:0; border:none; border-left:1px solid var(--border); background:none; box-shadow:none; text-align:left; padding:2px 24px; display:flex; flex-direction:column; gap:2px; transform:none;}
@@ -1508,7 +1508,7 @@
   :is(#view-profile,#view-public-profile) .prof-grid > .card[hidden]{display:none;}
   :is(#view-profile,#view-public-profile) .prof-grid > .card::before, :is(#view-profile,#view-public-profile) .prof-grid > .card::after, #ppane-account > .card::before, #ppane-account > .card::after{display:none !important;}
   :is(#view-profile,#view-public-profile) .prof-grid > .card h3, #ppane-account > .card h3{font-family:var(--f-legacy); font-size:24px; font-weight:400; color:var(--accent); letter-spacing:1px; margin:0 0 12px; text-shadow:none;}
-  :is(#view-profile,#view-public-profile) .prof-grid > .card h3::before, #ppane-account > .card h3::before{content:"// ";}
+  :is(#view-profile,#view-public-profile) .prof-grid > .card h3::before, #ppane-account > .card h3::before{content:none;}
   :is(#view-profile,#view-public-profile) .prof-grid label{font-size:11px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin:14px 0 6px; display:block;}
   :is(#view-profile,#view-public-profile) .prof-grid .btn-secondary{width:auto !important; margin:16px 0 0 auto !important; padding:11px 24px; background:transparent; color:var(--accent); border:1px solid var(--accent); border-radius:2px; font-size:12px; letter-spacing:1px; display:block;}
   #ppane-account{display:flex; flex-direction:column; gap:18px; max-width:760px;}
@@ -1516,7 +1516,7 @@
   #pubPaneExtra > .card{margin:0; padding:22px 24px; background:var(--panel); border:1px solid var(--border); border-radius:4px; box-shadow:none;}
   #pubPaneExtra > .card::before, #pubPaneExtra > .card::after{display:none !important;}
   #pubPaneExtra > .card h3{font-family:var(--f-legacy); font-size:24px; font-weight:400; color:var(--accent); letter-spacing:1px; margin:0; text-shadow:none;}
-  #pubPaneExtra > .card h3::before{content:"// ";}
+  #pubPaneExtra > .card h3::before{content:none;}
   #pubSendMsgBtn{margin:0 0 0 auto;}
   @media (max-width:900px){ :is(#view-profile,#view-public-profile) .prof-grid{columns:1;} :is(#ppane-overview,#pubPaneOv) .career-stat{flex-basis:45%; padding:2px 16px;} }
   @media (max-width:600px){ :is(#view-profile,#view-public-profile) .profile-id-card{flex-direction:column; text-align:center; align-items:center; gap:10px;} :is(#view-profile,#view-public-profile) .profile-hero-rsi{font-size:36px;} :is(#view-profile,#view-public-profile) #profileTabs{flex-wrap:nowrap; overflow-x:auto;} :is(#view-profile,#view-public-profile) #profileTabs .tab-btn{padding:14px 12px; font-size:12px;} :is(#view-profile,#view-public-profile) .prof-pane{gap:30px;} }
@@ -1610,7 +1610,7 @@
   @media (prefers-reduced-motion:reduce){ .del-float,.mk-mar.del-pop,.mk-stat-v.stat-bump{animation-duration:.01s !important;} }
   .shop-banner-card .shop-banner-actions .gear-btn{width:44px; height:44px; border-radius:2px;}
   .shop-banner-card .shop-description{border:none; border-left:3px solid var(--accent); border-radius:0; background:rgba(10,13,12,.82); box-shadow:0 0 14px var(--accent-dim); padding:16px 18px; margin:14px 0 0; line-height:1.55; font-size:15px;}
-  .shop-banner-card .shop-description::before{content:"// "; color:var(--accent);}
+  .shop-banner-card .shop-description::before{content:none; color:var(--accent);}
   .shop-banner-card .shop-loc-tag, .shop-banner-card .shop-banner-meta .shop-owner-box{border-radius:2px; padding:5px 12px; font-size:12px; border-color:color-mix(in srgb, var(--accent) 60%, transparent);}
   @container shopbanner (max-width: 640px){
     .shop-banner-row{flex-direction:column !important; align-items:center !important; text-align:center; gap:14px !important;}
@@ -1687,15 +1687,15 @@
     .mk-avl{padding:16px 14px;} .mk-orow .m{flex:1 1 auto; text-align:left;}
   }
   /* ===== Nouvelle DA : libellés // sur les titres, bannière shop, côté coursier ===== */
-  section > header h1:not(.slashes)::before{content:"// "; color:var(--accent);}
+  section > header h1:not(.slashes)::before{content:none; color:var(--accent);}
   .shop-banner-kicker{font-size:.72rem; letter-spacing:2px; color:var(--muted); margin-bottom:6px; position:relative; z-index:1;}
   .shop-banner-card{border-color:var(--accent); box-shadow:0 0 18px var(--accent-dim);}
-  .shop-preview-head h3::before, .seller-section-card h3::before{content:"// "; color:var(--accent);}
-  .delivery-mini-list-title::before{content:"// "; color:var(--accent);}
+  .shop-preview-head h3::before, .seller-section-card h3::before{content:none; color:var(--accent);}
+  .delivery-mini-list-title::before{content:none; color:var(--accent);}
   .delivery-main-wrap .order-card.big{border-color:var(--accent); border-radius:6px; box-shadow:0 0 18px var(--accent-dim);}
   .delivery-main-wrap .order-card.big ul{max-height:260px; overflow-y:auto;}
-  .history-toggle::before{content:"// "; color:var(--accent);}
-  .shop-leaderboard-card h3 span::before{content:"// "; color:var(--accent);}
+  .history-toggle::before{content:none; color:var(--accent);}
+  .shop-leaderboard-card h3 span::before{content:none; color:var(--accent);}
   .home-fresh .home-section-label{margin-bottom:12px;}
   @media (max-width:600px){ .shop-banner-kicker{text-align:center;} .shop-status-wrap{justify-content:center;} }
   .status-pop.sheet{position:fixed; left:10px; right:10px; bottom:10px; top:auto; width:auto; z-index:400;}
@@ -2717,7 +2717,7 @@ body.sw-grabbing, body.sw-grabbing *{cursor:grabbing !important; user-select:non
 .swi-sec{padding:16px 0; border-bottom:1px solid var(--border);}
 .swi-sec:last-child{border-bottom:none;}
 .swi-h{font-size:.78rem; letter-spacing:3px; color:var(--muted); margin:0 0 12px; text-transform:uppercase;}
-.swi-h::before{content:"// "; color:var(--accent);}
+.swi-h::before{content:none; color:var(--accent);}
 .swi-h small{letter-spacing:.5px; text-transform:none; color:var(--muted); margin-left:8px;}
 .swi-row{display:flex; flex-wrap:wrap; gap:8px;}
 .swi-opt{font-family:inherit; background:var(--panel); border:1px solid var(--border); color:var(--text); min-width:48px; min-height:40px; padding:8px 14px; font-size:.9rem; cursor:pointer; border-radius:2px; letter-spacing:1px;}
@@ -3909,7 +3909,7 @@ body.sw-medit{padding-bottom:88px;}
                     <div class="shop-status-wrap" id="shopStatusWrap" hidden>
                       <button type="button" class="status-pill" id="shopStatusPill" onclick="toggleStatusEditor(event)"></button>
                       <div class="status-pop" id="statusPop" hidden onclick="event.stopPropagation()">
-                        <div class="st-lbl"><b>//</b> <span data-i18n="statusPopTitle">TON STATUT</span></div>
+                        <div class="st-lbl"><span data-i18n="statusPopTitle">TON STATUT</span></div>
                         <div class="status-input-row" id="statusInputRow"><span class="status-dot none" id="statusInputDot"></span>
                           <input type="text" id="statusInput" maxlength="40" autocomplete="off" data-i18n-ph="statusPh" placeholder="ex : En vacances jusqu'au 20/10" oninput="onStatusInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveStatus();} if(event.key==='Escape'){closeStatusEditor();}">
                           <span class="status-count" id="statusCount">0/40</span></div>
@@ -4669,10 +4669,10 @@ const T = {
     desiredIntroNote:"DESIRED ITEM : un objet que tu cherches et qui n'est PAS achetable en boutique (loot, craft, qualité supérieure…). N'importe quel joueur peut te proposer de te le fournir ; tu choisis l'offre, puis vous pouvez demander un coursier pour la livraison.", myDesiredTitle:"MES DESIRED ITEMS", noMyDesired:"Tu n'as posté aucun desired item.", postDesiredBtn:"+ POSTER", marketplaceTag:"MARKETPLACE", desiredBadge:"DESIRED ITEM", desiredDeliveryBadge:"LIVRAISON DESIRED ITEM",
     offerMarkDeliveredBtn:"MARK AS DELIVERED", offerRequestCourierBtn:"DEMANDER UN COURIER", offerCourierPending:"Coursier demandé — en attente d'un coursier.", offerCourierAssigned:"Coursier assigné :", offerDeliveredDone:"Marqué comme livré.", offerNeedLocation:"Renseigne un lieu de livraison valide (liste de lieux).", offerDeliveryFeeNote:"Frais coursier (min 50 000 aUEC) ajoutés à la commande.",
  adminRemoveBtn:"RETIRER", adminRemoveTitle:"Retirer cette commande ?", adminRemoveIntro:"La commande sera supprimée et le client verra ce message dans une fenêtre à sa prochaine connexion.", adminRemoveReasonLbl:"Message au client", adminRemoveDefaultReason:"Ta commande a été retirée car elle contient des objets qui ne sont pas achetables en boutique en jeu, ce qui ne respecte pas les conditions d'utilisation du service. Tu peux en passer une nouvelle avec des objets disponibles en boutique.", adminRemoveConfirm:"RETIRER LA COMMANDE", adminRemoveDone:"Commande retirée, le client sera prévenu.", removedOrderTitle:"Commande retirée", removedOrderIntro:"Une de tes commandes a été retirée par un administrateur :", removedOrderMsgLbl:"MESSAGE", removedOrderOk:"COMPRIS", pAccTitle:"Mon compte", pAccRole:"Rôle", pTabOverview:"APERÇU", pTabSettings:"RÉGLAGES", pTabAccount:"COMPTE", newsTag:"// BETA 04", newsTxt:"Nouveau : annuaire des shops, statut personnalisable sur chaque shop et nouvelle interface.", newsDismiss:"MASQUER ✕", homeHello:"Salut, {name}", homeFresh:"NOUVEAUTÉS SUR LA MARKETPLACE", homeSeeAll:"TOUT VOIR ▸", homeInProgress:"En cours", homeStatOrders:"COMMANDES", homeStatDelivered:"LIVRÉES", homeStatSpent:"DÉPENSÉ (aUEC)", homeStatActive:"EN COURS", homeMore:"+{n} DE PLUS ▾", homeLess:"MOINS ▴", homeCargo:"CARGAISON",
-    hmOrdersIn:"COMMANDES EN COURS ({n})", hmMostAdv:"LES PLUS AVANCÉES D'ABORD", hmViewAll:"VOIR TOUTES LES COMMANDES ▸", hmShowLess:"VOIR MOINS ▴", hmNeedElse:"Besoin d'autre chose ?", hmCtaTitle:"Besoin de quelque chose ? Commande maintenant !", hmCtaSub:"Choisis tes objets et une destination à Stanton, Nyx ou Pyro. Un coursier s'occupe du reste.", hmHow:"COMMENT ÇA MARCHE", hm1t:"Tu commandes", hm1x:"Objets et destination. Le prix est affiché avant de confirmer.", hm2t:"Un coursier achète", hm2x:"Il reçoit un itinéraire d'achat suggéré et livre ta cargaison.", hm3t:"Tu suis", hm3x:"Acheté, en transit, livré. Discute avec ton coursier à tout moment.", hmAgain:"COMMANDER À NOUVEAU", hmFullHist:"HISTORIQUE COMPLET ({n}) ▸", hmReorder:"RECOMMANDER", hmDelivered:"LIVRÉE", hmMessage:"MESSAGE", hmWaiting:"// EN ATTENTE D'UN COURSIER", hmCargo:"LISTE DE LA CARGAISON", hmStDel:"LIVRÉES", hmStAct:"EN COURS", hmStDes:"OBJETS RECHERCHÉS", hmStCour:"COURSIERS EN LIGNE", hmNewOrderBtn:"CRÉER UNE COMMANDE", titleOrders:"Dashboard client", titleMkt:"Marketplace", titleDesired:"Objets recherchés", titleBp:"Blueprints", titleCourier:"Coursier", titleSeller:"Vendeur",
+    hmOrdersIn:"COMMANDES EN COURS ({n})", hmMostAdv:"LES PLUS AVANCÉES D'ABORD", hmViewAll:"VOIR TOUTES LES COMMANDES ▸", hmShowLess:"VOIR MOINS ▴", hmNeedElse:"Besoin d'autre chose ?", hmCtaTitle:"Besoin de quelque chose ? Commande maintenant !", hmCtaSub:"Choisis tes objets et une destination à Stanton, Nyx ou Pyro. Un coursier s'occupe du reste.", hmHow:"COMMENT ÇA MARCHE", hm1t:"Tu commandes", hm1x:"Objets et destination. Le prix est affiché avant de confirmer.", hm2t:"Un coursier achète", hm2x:"Il reçoit un itinéraire d'achat suggéré et livre ta cargaison.", hm3t:"Tu suis", hm3x:"Acheté, en transit, livré. Discute avec ton coursier à tout moment.", hmAgain:"COMMANDER À NOUVEAU", hmFullHist:"HISTORIQUE COMPLET ({n}) ▸", hmReorder:"RECOMMANDER", hmDelivered:"LIVRÉE", hmMessage:"MESSAGE", hmWaiting:"EN ATTENTE D'UN COURSIER", hmCargo:"LISTE DE LA CARGAISON", hmStDel:"LIVRÉES", hmStAct:"EN COURS", hmStDes:"OBJETS RECHERCHÉS", hmStCour:"COURSIERS EN LIGNE", hmNewOrderBtn:"CRÉER UNE COMMANDE", titleOrders:"Dashboard client", titleMkt:"Marketplace", titleDesired:"Objets recherchés", titleBp:"Blueprints", titleCourier:"Coursier", titleSeller:"Vendeur",
     sdTitle:"Shops", sdSub:"Tous les shops ouverts sur Couriers United. Trouve un vendeur, parcours ses annonces et ses blueprints.", sdSearchPh:"Chercher un shop par nom ou spécialité...", sdSortLbl:"TRIER", sdSortedBy:"TRIÉ PAR {x}", sdCount:"{n} SHOPS", sdNone:"Aucun shop ne correspond à ta recherche.", sdSales:"ventes", sdListings:"annonces", sdBp:"bp", sdVisit:"VISITER ▸", sdSinceWeek:"Ouvert cette semaine", sdSinceDays:"Ouvert depuis {n} jours", sdS_newest:"LES PLUS RÉCENTS", sdS_sales:"PLUS DE VENTES (TOTAL)", sdS_blueprints:"PLUS DE BLUEPRINTS", sdS_listings:"PLUS D'ANNONCES", sdS_name:"NOM DE A À Z",
     shStSales:"VENTES (TOTAL)", shStListings:"ANNONCES", shStBp:"BLUEPRINTS", shStUp:"UPVOTES",
-    cTabAvail:"COMMANDES DISPONIBLES", cTabMine:"MES LIVRAISONS", cTabAch:"SUCCÈS", cStDel:"LIVRÉES", cStProg:"EN COURS", cStMargin:"MARGE TOTALE", cStOpen:"COMMANDES OUVERTES", cActive:"LIVRAISON ACTIVE", cMsgClient:"MESSAGE AU CLIENT", cClient:"Client :", cDeadline:"// Échéance :", cCargo:"CARGAISON", cOrderTotal:"Total de la commande", cYourMargin:"Ta marge", cRoute:"// ITINÉRAIRE D'ACHAT SUGGÉRÉ", cRelease:"RELÂCHER CETTE COMMANDE", cOthers:"MES AUTRES LIVRAISONS ({n})", cClickRow:"CLIQUE SUR UNE LIGNE POUR L'ACTIVER", cAvailFor:"DISPONIBLE POUR LIVRER", cNextTransit:"MARQUER EN TRANSIT ▸", cNextPurchased:"MARQUER ACHETÉE ▸", cNextDelivered:"MARQUER LIVRÉE ▸", cWaiting:"EN ATTENTE D'UN COURSIER",
+    cTabAvail:"COMMANDES DISPONIBLES", cTabMine:"MES LIVRAISONS", cTabAch:"SUCCÈS", cStDel:"LIVRÉES", cStProg:"EN COURS", cStMargin:"MARGE TOTALE", cStOpen:"COMMANDES OUVERTES", cActive:"LIVRAISON ACTIVE", cMsgClient:"MESSAGE AU CLIENT", cClient:"Client :", cDeadline:"Échéance :", cCargo:"CARGAISON", cOrderTotal:"Total de la commande", cYourMargin:"Ta marge", cRoute:"ITINÉRAIRE D'ACHAT SUGGÉRÉ", cRelease:"RELÂCHER CETTE COMMANDE", cOthers:"MES AUTRES LIVRAISONS ({n})", cClickRow:"CLIQUE SUR UNE LIGNE POUR L'ACTIVER", cAvailFor:"DISPONIBLE POUR LIVRER", cNextTransit:"MARQUER EN TRANSIT ▸", cNextPurchased:"MARQUER ACHETÉE ▸", cNextDelivered:"MARQUER LIVRÉE ▸", cWaiting:"EN ATTENTE D'UN COURSIER",
     shopTextureLbl:"Texture de fond", shopTextureNone:"Aucune", shopTextureDots:"Points", shopTextureScan:"Scanlines", shopTextureGrid:"Grille", shopTextureDiag:"Diagonales", shopTextureNoise:"Grain", shopTextureGlow:"Lueur", shopTextureStars:"Étoiles", shopTextureRays:"Faisceaux",
     viewMyShopBtn:"VOIR MA BOUTIQUE", seeMoreBtn:"VOIR PLUS →", shopOwnerLbl:"Tenue par ", shopListingsTitle:"Objets en vente",
     upvoteBtn:"UPVOTE", upvoteLoginNote:"Connecte-toi pour upvote cette boutique.", upvoteCta:"UPVOTER", cardBtnTitle:"Carte de visite", cardTitle:"CARTE DE VISITE", cardHint:"Partage ce lien : dans un salon Discord, il affiche cette carte et ouvre directement le shop.", cardCopyLink:"COPIER LE LIEN", cardDownload:"TÉLÉCHARGER L'IMAGE", cardCopyImg:"COPIER L'IMAGE", cardShare:"PARTAGER", cardImgCopied:"Image copiée !", cardNeedShop:"Crée d'abord ton shop ou ton entreprise pour avoir une carte de visite.", cardOpen:"OUVRIR LE SHOP ▸", cardClose:"FERMER", rewardFrame:"RÉCOMPENSE · CADRE", rewardFrames:"RÉCOMPENSES · CADRES", upvoteBpHint:"Craft terminé ! Un upvote met en avant le travail du vendeur :", upvMsgBp:"pour un blueprint", upvMsgRecv:"{n} a upvoté ton travail", upvMsgSent:"Tu as envoyé un upvote", upvMsgShop:"depuis ta page", upvMsgOrder:"pour une livraison", upvMsgSale:"pour une vente", upvMsgValid:"VALIDÉ", upvMsgPrev:"▲ Upvote", upvoteSellerWho:"vendeur", upvotedLbl:"UPVOTÉ", upvoteCourierTip:"Upvote ton coursier pour mettre en avant son travail", upvoteSellerHint:"Vente terminée ! Un upvote met en avant le travail du vendeur et du coursier :", upvoteDoneToast:"Livraison terminée ! Pense à upvoter ton coursier (Commander à nouveau / Historique).", pubMoreTitle:"STATS & SUCCÈS", pubNoCompany:"Ce joueur n'a ni entreprise de livraison ni shop pour le moment.", viewShopBtn:"VOIR LA BOUTIQUE →", kickerBoth:"SHOP · ENTREPRISE DE LIVRAISON",
@@ -4845,10 +4845,10 @@ const T = {
     desiredIntroNote:"DESIRED ITEM: something you're looking for that is NOT sold in shops (loot, crafted, higher quality…). Any player can offer to supply it; you pick an offer, then you can request a courier for the delivery.", myDesiredTitle:"MY DESIRED ITEMS", noMyDesired:"You haven't posted any desired item.", postDesiredBtn:"+ POST", marketplaceTag:"MARKETPLACE", desiredBadge:"DESIRED ITEM", desiredDeliveryBadge:"DESIRED ITEM DELIVERY",
     offerMarkDeliveredBtn:"MARK AS DELIVERED", offerRequestCourierBtn:"REQUEST A COURIER", offerCourierPending:"Courier requested — waiting for a courier.", offerCourierAssigned:"Courier assigned:", offerDeliveredDone:"Marked as delivered.", offerNeedLocation:"Enter a valid delivery location (from the list).", offerDeliveryFeeNote:"Courier fee (min 50,000 aUEC) added to the order.",
  adminRemoveBtn:"REMOVE", adminRemoveTitle:"Remove this order?", adminRemoveIntro:"The order will be deleted and the client will see this message in a pop-up the next time they log in.", adminRemoveReasonLbl:"Message to the client", adminRemoveDefaultReason:"Your order was removed because it contains items that can't be bought in in-game shops, which doesn't comply with the service's terms of use. You can place a new one with items available in shops.", adminRemoveConfirm:"REMOVE ORDER", adminRemoveDone:"Order removed, the client will be notified.", removedOrderTitle:"Order removed", removedOrderIntro:"One of your orders was removed by an administrator:", removedOrderMsgLbl:"MESSAGE", removedOrderOk:"GOT IT", pAccTitle:"My account", pAccRole:"Role", pTabOverview:"OVERVIEW", pTabSettings:"SETTINGS", pTabAccount:"ACCOUNT", newsTag:"// BETA 04", newsTxt:"New: shops directory, custom status on every shop and a refreshed interface.", newsDismiss:"DISMISS ✕", homeHello:"Hello, {name}", homeFresh:"FRESH ON THE MARKETPLACE", homeSeeAll:"SEE ALL ▸", homeInProgress:"In progress", homeStatOrders:"ORDERS", homeStatDelivered:"DELIVERED", homeStatSpent:"SPENT (aUEC)", homeStatActive:"IN PROGRESS", homeMore:"+{n} MORE ▾", homeLess:"LESS ▴", homeCargo:"CARGO",
-    hmOrdersIn:"ORDERS IN PROGRESS ({n})", hmMostAdv:"MOST ADVANCED FIRST", hmViewAll:"VIEW ALL ORDERS ▸", hmShowLess:"SHOW LESS ▴", hmNeedElse:"Need something else?", hmCtaTitle:"Need something? Order now!", hmCtaSub:"Pick your items, choose a destination in Stanton, Nyx or Pyro. A courier takes it from there.", hmHow:"HOW IT WORKS", hm1t:"You order", hm1x:"Items and destination. The price is shown before you confirm.", hm2t:"A courier buys", hm2x:"He gets a suggested shopping route and ships your cargo.", hm3t:"You track it", hm3x:"Bought, in transit, delivered. Chat with your courier any time.", hmAgain:"ORDER AGAIN", hmFullHist:"FULL HISTORY ({n}) ▸", hmReorder:"REORDER", hmDelivered:"DELIVERED", hmMessage:"MESSAGE", hmWaiting:"// WAITING FOR A COURIER", hmCargo:"FULL CARGO LIST", hmStDel:"DELIVERED", hmStAct:"IN PROGRESS", hmStDes:"DESIRED ITEMS", hmStCour:"COURIERS ONLINE", hmNewOrderBtn:"CREATE AN ORDER", titleOrders:"Client dashboard", titleMkt:"Marketplace", titleDesired:"Desired items", titleBp:"Blueprints", titleCourier:"Courier", titleSeller:"Seller",
+    hmOrdersIn:"ORDERS IN PROGRESS ({n})", hmMostAdv:"MOST ADVANCED FIRST", hmViewAll:"VIEW ALL ORDERS ▸", hmShowLess:"SHOW LESS ▴", hmNeedElse:"Need something else?", hmCtaTitle:"Need something? Order now!", hmCtaSub:"Pick your items, choose a destination in Stanton, Nyx or Pyro. A courier takes it from there.", hmHow:"HOW IT WORKS", hm1t:"You order", hm1x:"Items and destination. The price is shown before you confirm.", hm2t:"A courier buys", hm2x:"He gets a suggested shopping route and ships your cargo.", hm3t:"You track it", hm3x:"Bought, in transit, delivered. Chat with your courier any time.", hmAgain:"ORDER AGAIN", hmFullHist:"FULL HISTORY ({n}) ▸", hmReorder:"REORDER", hmDelivered:"DELIVERED", hmMessage:"MESSAGE", hmWaiting:"WAITING FOR A COURIER", hmCargo:"FULL CARGO LIST", hmStDel:"DELIVERED", hmStAct:"IN PROGRESS", hmStDes:"DESIRED ITEMS", hmStCour:"COURIERS ONLINE", hmNewOrderBtn:"CREATE AN ORDER", titleOrders:"Client dashboard", titleMkt:"Marketplace", titleDesired:"Desired items", titleBp:"Blueprints", titleCourier:"Courier", titleSeller:"Seller",
     sdTitle:"Shops", sdSub:"Every shop open on Couriers United. Find a seller, browse their listings and blueprints.", sdSearchPh:"Search a shop by name or specialty...", sdSortLbl:"SORT", sdSortedBy:"SORTED BY {x}", sdCount:"{n} SHOPS", sdNone:"No shop matches your search.", sdSales:"sales", sdListings:"listings", sdBp:"bp", sdVisit:"VISIT ▸", sdSinceWeek:"Opened this week", sdSinceDays:"Open for {n} days", sdS_newest:"NEWEST", sdS_sales:"MOST SALES (ALL TIME)", sdS_blueprints:"MOST BLUEPRINTS", sdS_listings:"MOST LISTINGS", sdS_name:"NAME A TO Z",
     shStSales:"SALES (ALL TIME)", shStListings:"LISTINGS", shStBp:"BLUEPRINTS", shStUp:"UPVOTES",
-    cTabAvail:"AVAILABLE ORDERS", cTabMine:"MY DELIVERIES", cTabAch:"ACHIEVEMENTS", cStDel:"DELIVERED", cStProg:"IN PROGRESS", cStMargin:"TOTAL MARGIN", cStOpen:"OPEN ORDERS", cActive:"ACTIVE DELIVERY", cMsgClient:"MESSAGE CLIENT", cClient:"Client:", cDeadline:"// Deadline:", cCargo:"CARGO", cOrderTotal:"Order total", cYourMargin:"Your margin", cRoute:"// SUGGESTED SHOPPING ROUTE", cRelease:"RELEASE THIS ORDER", cOthers:"MY OTHER DELIVERIES ({n})", cClickRow:"CLICK A ROW TO MAKE IT ACTIVE", cAvailFor:"AVAILABLE FOR DELIVERY", cNextTransit:"MARK AS IN TRANSIT ▸", cNextPurchased:"MARK AS PURCHASED ▸", cNextDelivered:"MARK AS DELIVERED ▸", cWaiting:"WAITING FOR A COURIER",
+    cTabAvail:"AVAILABLE ORDERS", cTabMine:"MY DELIVERIES", cTabAch:"ACHIEVEMENTS", cStDel:"DELIVERED", cStProg:"IN PROGRESS", cStMargin:"TOTAL MARGIN", cStOpen:"OPEN ORDERS", cActive:"ACTIVE DELIVERY", cMsgClient:"MESSAGE CLIENT", cClient:"Client:", cDeadline:"Deadline:", cCargo:"CARGO", cOrderTotal:"Order total", cYourMargin:"Your margin", cRoute:"SUGGESTED SHOPPING ROUTE", cRelease:"RELEASE THIS ORDER", cOthers:"MY OTHER DELIVERIES ({n})", cClickRow:"CLICK A ROW TO MAKE IT ACTIVE", cAvailFor:"AVAILABLE FOR DELIVERY", cNextTransit:"MARK AS IN TRANSIT ▸", cNextPurchased:"MARK AS PURCHASED ▸", cNextDelivered:"MARK AS DELIVERED ▸", cWaiting:"WAITING FOR A COURIER",
     shopTextureLbl:"Background texture", shopTextureNone:"None", shopTextureDots:"Dots", shopTextureScan:"Scanlines", shopTextureGrid:"Grid", shopTextureDiag:"Diagonal", shopTextureNoise:"Grain", shopTextureGlow:"Glow", shopTextureStars:"Stars", shopTextureRays:"Rays",
     viewMyShopBtn:"VIEW MY SHOP", seeMoreBtn:"SEE MORE →", shopOwnerLbl:"Run by ", shopListingsTitle:"Items for sale",
     upvoteBtn:"UPVOTE", upvoteLoginNote:"Log in to upvote this shop.", upvoteCta:"UPVOTE", cardBtnTitle:"Business card", cardTitle:"BUSINESS CARD", cardHint:"Share this link: in a Discord channel it shows this card and opens the shop directly.", cardCopyLink:"COPY LINK", cardDownload:"DOWNLOAD IMAGE", cardCopyImg:"COPY IMAGE", cardShare:"SHARE", cardImgCopied:"Image copied!", cardNeedShop:"Create your shop or company first to get a business card.", cardOpen:"OPEN SHOP ▸", cardClose:"CLOSE", rewardFrame:"REWARD · FRAME", rewardFrames:"REWARDS · FRAMES", upvoteBpHint:"Craft complete! An upvote highlights the seller's work:", upvMsgBp:"for a blueprint", upvMsgRecv:"{n} upvoted your work", upvMsgSent:"You sent an upvote", upvMsgShop:"from your page", upvMsgOrder:"for a delivery", upvMsgSale:"for a sale", upvMsgValid:"VALIDATED", upvMsgPrev:"▲ Upvote", upvoteSellerWho:"seller", upvotedLbl:"UPVOTED", upvoteCourierTip:"Upvote your courier to highlight their work", upvoteSellerHint:"Sale complete! An upvote highlights the seller's and courier's work:", upvoteDoneToast:"Delivery complete! Remember to upvote your courier (Order again / History).", pubMoreTitle:"STATS & ACHIEVEMENTS", pubNoCompany:"This player has no delivery company or shop yet.", viewShopBtn:"VIEW THE SHOP →", kickerBoth:"SHOP · DELIVERY COMPANY",
@@ -6871,11 +6871,11 @@ async function loadClientDashboard(){
         <div class="mk-box mk-orders">${rows.map(rowHtml).join('')}</div>
         ${overflow ? `<span class="mk-m12"><button type="button" class="mk-link" onclick="showAllClientOrders()">${clientOrdersShowAll ? d.hmShowLess : d.hmViewAll}</button></span>` : ''}
       </div>
-      <div class="mk-cta-slim"><span class="t"><span style="color:var(--accent);">//</span> ${d.hmNeedElse}</span><button type="button" class="mk-btn" onclick="openCreateOrder()" onmouseenter="pixelSwoosh(this)">${d.hmNewOrderBtn}</button></div>`;
+      <div class="mk-cta-slim"><span class="t">${d.hmNeedElse}</span><button type="button" class="mk-btn" onclick="openCreateOrder()" onmouseenter="pixelSwoosh(this)">${d.hmNewOrderBtn}</button></div>`;
   } else {
     curBox.innerHTML = `
       <div class="mk-cta-big">
-        <div class="mk-box mk-cta-card"><span class="t"><span style="color:var(--accent);">//</span> ${d.hmCtaTitle}</span><span class="p">${d.hmCtaSub}</span><button type="button" class="mk-btn" style="padding:14px 34px;" onclick="openCreateOrder()" onmouseenter="pixelSwoosh(this)">${d.hmNewOrderBtn}</button></div>
+        <div class="mk-box mk-cta-card"><span class="t">${d.hmCtaTitle}</span><span class="p">${d.hmCtaSub}</span><button type="button" class="mk-btn" style="padding:14px 34px;" onclick="openCreateOrder()" onmouseenter="pixelSwoosh(this)">${d.hmNewOrderBtn}</button></div>
         <div class="mk-how"><span class="mk-lbl"><span class="sl">//</span> ${d.hmHow}</span><div class="mk-how-steps">
           ${[['01',d.hm1t,d.hm1x],['02',d.hm2t,d.hm2x],['03',d.hm3t,d.hm3x]].map(([n,t,x]) => `<div class="mk-how-step"><span class="n">${n}</span><span class="h">${t}</span><span class="x">${x}</span></div>`).join('')}
         </div></div>
@@ -7449,9 +7449,9 @@ function renderShopsDirectory(){
     name: (a,b) => a.shop.shop_name.localeCompare(b.shop.shop_name, undefined, {sensitivity:'base'})
   };
   list.sort(by[shopsDirSort] || by.name);
-  $('shopsDirCount').innerHTML = `<span style="color:var(--accent);">//</span> ` + d.sdCount.replace('{n}', list.length);
+  $('shopsDirCount').innerHTML = `` + d.sdCount.replace('{n}', list.length);
   $('shopsDirSortedBy').textContent = d.sdSortedBy.replace('{x}', d['sdS_'+shopsDirSort]);
-  const empty = $('shopsDirEmpty'); empty.hidden = list.length > 0; empty.innerHTML = `<span style="color:var(--accent);">//</span> ${d.sdNone}`;
+  const empty = $('shopsDirEmpty'); empty.hidden = list.length > 0; empty.innerHTML = `${d.sdNone}`;
   grid.innerHTML = list.map(r => {
     const sh = r.shop, col = normalizeShopColor(sh.theme_color);
     const logo = sh.logo_url ? `<img src="${escHtml(sh.logo_url)}" alt="">` : escHtml((sh.shop_name[0]||'?').toUpperCase());
@@ -12695,7 +12695,7 @@ function swInspect(id, quiet){
       <div class="swi-sec"><div class="swi-h">${d.swiTexture}</div><div class="swi-pick" id="swiTex"></div></div>
       <div class="swi-sec"><div class="swi-h">${d.swiFrames}</div><div class="swi-pick" id="swiFrm"></div></div>`;
   }
-  a.querySelector('.swi-head').innerHTML = `<h3><b>//</b> ${escHtml(swTitleOf(id))}</h3><button type="button" class="swi-x" onclick="swCloseInspector()" aria-label="${d.swiClose}">×</button>`;
+  a.querySelector('.swi-head').innerHTML = `<h3>${escHtml(swTitleOf(id))}</h3><button type="button" class="swi-x" onclick="swCloseInspector()" aria-label="${d.swiClose}">×</button>`;
   if(mob) h = `<div class="swi-mtag">${d.mSet}</div>` + h + `<p class="swi-note" style="margin:14px 0 0;text-align:center">${d.swiMNote}</p>`;
   body.innerHTML = h;
   a.querySelector('.swi-foot').innerHTML = `<button type="button" class="swi-opt" onclick="swHide('${id}')">${mob?d.swiHideM:d.swiHide}</button>${custom?`<button type="button" class="swi-opt danger" onclick="swDeleteCustom('${id}')">${d.swiDelete}</button>`:''}<button type="button" class="swi-opt on" onclick="swCloseInspector()">${d.swiClose}</button>`;
@@ -13861,7 +13861,7 @@ function rankBarHtml(o){
     <div class="rk${o.isMax ? ' maxed' : ''}${adv ? ' adv' : ''}${still && !adv ? ' still' : ''}" style="--p:${pct}%${adv ? `; --p0:${o.fromPct}%` : ''}">
       <div class="rk-ico cur" title="${o.curLabel}"${o.kind ? ` data-rk="${o.kind}:${o.curKey}"` : ''}>${o.curIcon}</div>
       <div class="rk-mid">
-        <div class="rk-top"><span class="rk-cur"><b>//</b> ${o.curLabel}</span><span class="rk-pct">${o.isMax ? 'MAX' : pct + '%'}</span><span class="rk-next">${o.nextLabel}</span></div>
+        <div class="rk-top"><span class="rk-cur">${o.curLabel}</span><span class="rk-pct">${o.isMax ? 'MAX' : pct + '%'}</span><span class="rk-next">${o.nextLabel}</span></div>
         <div class="rk-bar"><div class="rk-fill"><i class="rk-head"></i></div><div class="rk-ticks"></div></div>
         <div class="rk-bot">${o.midText}</div>
       </div>

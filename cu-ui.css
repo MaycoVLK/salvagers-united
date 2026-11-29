@@ -410,3 +410,41 @@ body.cu-shell .app-topbar .logo-anim-header{ filter:hue-rotate(var(--logo-hue)) 
 .note-box{ border-radius:var(--r); }
 .career-stat{ border-radius:var(--r); border-color:var(--border) !important; }
 .career-stat .val{ font-family:var(--f-head) !important; font-weight:700 !important; font-size:1.4rem !important; }
+
+/* =====================================================================
+   PASSE 2 · ajustements après revue visuelle
+   ===================================================================== */
+/* Grand écran : le logo vit dans le rail, la barre du haut ne garde que le mot-symbole (visiteur) */
+@media (min-width:860px){
+  body.cu-shell .app-topbar .logo-icon-wrap-header{ display:none !important; }
+}
+@media (max-width:859.98px){
+  body.cu-shell .app-topbar .logo-anim-header{ width:64px !important; height:auto !important; }
+  body.cu-shell .topbar-actions .btn-primary span{ display:none; }
+  body.cu-shell .topbar-actions .btn-primary{ width:38px; padding:0 !important; justify-content:center; }
+}
+/* Libellés d'onglets en casse normale (les textes i18n sont en capitales) */
+.tabs-client .tab-btn > span[data-i18n], #courierDash > .tabs .tab-btn > span[data-i18n], .cu-sc{
+  display:inline-block; text-transform:lowercase;
+}
+.tabs-client .tab-btn > span[data-i18n]::first-letter, #courierDash > .tabs .tab-btn > span[data-i18n]::first-letter, .cu-sc::first-letter{ text-transform:uppercase; }
+/* Titres de sections du marché : un vrai titre, pas un sur-titre gris */
+#clientTabMarketplace > h3, #clientTabBlueprints > h3, #clientTabResources > h3{
+  font-family:var(--f-head) !important; font-weight:600 !important; font-size:1.2rem !important; letter-spacing:0 !important;
+  text-transform:none !important; color:var(--text) !important; margin:8px 0 14px !important;
+}
+.shop-leaderboard-card h3{ font-family:var(--f-head) !important; font-weight:600 !important; font-size:1.2rem !important; color:var(--text) !important; letter-spacing:0 !important; }
+.shop-leaderboard-card{ border-radius:var(--r-lg); }
+.shops-dir-entry{ border-top-color:var(--border) !important; }
+.shops-dir-entry .mk-btn{ background:transparent !important; color:var(--text) !important; border-color:var(--border-2) !important; box-shadow:none !important; }
+.shops-dir-entry .mk-btn:hover{ background:var(--panel-2) !important; }
+/* Classement vide : un état calme au lieu de trois gros « personne » orange */
+.lb-empty{ border:1px dashed var(--border-2) !important; border-radius:var(--r-lg); background:transparent; color:var(--faint) !important; font-size:.84rem !important; }
+.lb-empty b{ font-family:var(--f-head) !important; font-weight:600 !important; font-size:1rem !important; color:var(--text-2) !important; margin-bottom:6px; }
+/* Étiquettes de qualité en bas de l'image (la catégorie et le système sont en haut) */
+.tt-card .mkt-tags-overlay{ top:auto !important; bottom:8px !important; }
+.mkt-tag{ padding:2px 8px !important; font-size:.64rem !important; background:rgba(8,10,14,.78) !important; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+/* Image absente : fond neutre au lieu d'un rectangle noir */
+.tt-card .mkt-photo-wrap{ background:linear-gradient(160deg, #141a22, #0c1016) !important; }
+/* Shop du jour */
+.sotd .mk-btn, .sotd-btn{ border-radius:var(--r) !important; }

@@ -12,59 +12,201 @@
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
    Affichée par l'app Windows « Couriers United Overlay » par-dessus Star Citizen.
-   - En jeu : une petite pastille (prochain event, missions, messages) + les alertes.
-   - Alt+F6 : une grande fenêtre qui contient LE SITE COMPLET (marché, livraisons, jobs,
-     mon entreprise, messagerie...), donc tout ce qui existe sur le site est dans l'overlay.
+   En jeu : une pastille + des alertes. Alt+F6 : le terminal Couriers United
+   (pont, jobs, livraisons, marché, events, messagerie en direct), pensé pour le jeu.
+   Les actions qui demandent la logique complète du site (accepter / faire avancer une
+   livraison, formulaires d'annonce) passent par le site, chargé en arrière-plan.
    ===================================================================== */
 html, body{ height:100%; overflow:hidden; }
 body{ margin:0; user-select:none; }
+input, textarea{ user-select:text; }
 [hidden]{ display:none !important; }
-*{ scrollbar-width:none; }
-::-webkit-scrollbar{ display:none; width:0; height:0; }
+*{ scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+::-webkit-scrollbar{ width:6px; height:6px; }
+::-webkit-scrollbar-thumb{ background:var(--line); }
 html.app, html.app body{ background:transparent !important; }
 html.app body::before{ display:none !important; }
+svg.i{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 
-/* ---------- fenêtre du site (Alt+F6) ---------- */
-#back{ position:fixed; inset:0; background:rgba(2,3,5,.55); backdrop-filter:blur(2px); }
-#win{ position:fixed; display:flex; flex-direction:column; overflow:hidden;
-  background:var(--bg); border:1px solid var(--line-2); box-shadow:0 30px 80px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(0,0,0,.6);
-  animation:winIn 200ms var(--ease) both; }
-#win::before, #win::after{ content:""; position:absolute; width:14px; height:14px; pointer-events:none; z-index:3; border-color:var(--accent); border-style:solid; }
-#win::before{ top:-1px; left:-1px; border-width:2px 0 0 2px; }
-#win::after{ bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
-html[data-size="compact"] #win{ top:6vh; bottom:6vh; left:50%; width:min(1180px, 92vw); transform:translateX(-50%); }
-html[data-size="large"] #win{ top:3vh; bottom:3vh; left:50%; width:min(1560px, 94vw); transform:translateX(-50%); }
-html[data-size="full"] #win{ inset:0; border:0; }
-@keyframes winIn{ from{ opacity:0; margin-top:12px; } to{ opacity:1; margin-top:0; } }
-.wbar{ position:relative; z-index:2; display:flex; align-items:center; gap:14px; height:46px; padding:0 10px 0 16px; flex:none;
-  border-bottom:1px solid var(--line-2); background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent), var(--panel); }
-.wbar-t{ display:flex; align-items:center; gap:10px; font-family:var(--f-hud); font-weight:700; font-size:.74rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); white-space:nowrap; }
-.wbar-t::before{ content:""; width:7px; height:7px; background:var(--accent); box-shadow:var(--glow); }
-.wbar-s{ font-family:var(--f-body); font-weight:500; font-size:.8rem; letter-spacing:0; text-transform:none; color:var(--muted); text-shadow:none; }
-.wbar .grow{ flex:1; }
-.wbar .lb-seg button{ min-height:26px !important; height:26px !important; }
-.wbar .gear-btn{ width:32px; height:32px; min-height:32px !important; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; }
-.wbar .gear-btn svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6; }
+/* =============================== TERMINAL (Alt+F6) =============================== */
+#back{ position:fixed; inset:0; background:rgba(2,3,5,.6); backdrop-filter:blur(3px); }
+#ov{ position:fixed; display:grid; grid-template-columns:96px minmax(0,1fr) 380px; grid-template-rows:64px minmax(0,1fr); overflow:hidden;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 300px), var(--bg);
+  border:1px solid var(--line-2); box-shadow:0 40px 100px -30px rgba(0,0,0,.9); animation:ovIn 220ms var(--ease) both; }
+#ov::after{ content:""; position:absolute; inset:0; pointer-events:none; z-index:20; opacity:.45;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.4) 100%); }
+.corner{ position:absolute; width:16px; height:16px; z-index:21; pointer-events:none; border:0 solid var(--accent); }
+.corner.tl{ top:-1px; left:-1px; border-width:2px 0 0 2px; } .corner.tr{ top:-1px; right:-1px; border-width:2px 2px 0 0; }
+.corner.bl{ bottom:-1px; left:-1px; border-width:0 0 2px 2px; } .corner.br{ bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+html[data-size="compact"] #ov{ top:5vh; bottom:5vh; left:6vw; right:6vw; }
+html[data-size="large"] #ov{ top:2.5vh; bottom:2.5vh; left:2.5vw; right:2.5vw; }
+html[data-size="full"] #ov{ inset:0; border:0; }
+@keyframes ovIn{ from{ opacity:0; transform:scale(.985); } to{ opacity:1; transform:none; } }
+
+/* barre du haut */
+.top{ grid-column:1 / -1; display:flex; align-items:center; gap:18px; padding:0 14px 0 0; border-bottom:1px solid var(--line-2);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent), color-mix(in srgb, var(--bg) 70%, #000); }
+.brand{ width:96px; height:100%; display:flex; align-items:center; justify-content:center; border-right:1px solid var(--line-2); flex:none; }
+.brand img{ width:58px; filter:drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 40%, transparent)); }
+.top-t{ display:flex; flex-direction:column; min-width:0; }
+.top-t b{ font-family:var(--f-hud); font-weight:700; font-size:.95rem; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); }
+.top-t span{ font-size:.82rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.top .grow{ flex:1; }
+.tstat{ display:flex; align-items:center; gap:18px; font-family:var(--f-mono); font-size:.72rem; color:var(--muted); white-space:nowrap; }
+.tstat b{ color:var(--text); font-weight:600; }
+.dotok{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); margin-right:7px; vertical-align:middle; }
+.dotok.off{ background:var(--faint); box-shadow:none; }
 .kbd{ font-family:var(--f-mono); font-size:.64rem; color:var(--accent); border:1px solid var(--line-2); padding:3px 7px; background:var(--bg2); white-space:nowrap; }
 .hint{ display:flex; align-items:center; gap:8px; font-size:.78rem; color:var(--muted); white-space:nowrap; }
-#site{ flex:1; width:100%; border:0; display:block; background:var(--bg); }
-#wbody{ flex:1; min-height:0; overflow:auto; display:flex; align-items:center; justify-content:center; padding:32px; }
-.login{ width:min(460px, 100%); display:flex; flex-direction:column; gap:18px; }
+.top .gear-btn{ width:36px; height:36px; min-height:36px !important; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; }
+
+/* rail (même rendu que le rail compact du site) */
+.rail{ grid-row:2; display:flex; flex-direction:column; gap:4px; padding:12px 8px; border-right:1px solid var(--line-2);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent 260px), color-mix(in srgb, var(--bg) 70%, #000); overflow-y:auto; }
+.rb{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; height:70px;
+  font-family:var(--f-hud); font-weight:600; font-size:.56rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); border:1px solid transparent; text-align:center; }
+.rb .ic{ display:flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid var(--line); }
+.rb:hover{ color:var(--accent); background:var(--accent-soft); }
+.rb:hover .ic{ border-color:var(--line-2); }
+.rb.on{ color:var(--accent); text-shadow:var(--glow); background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent); border-color:var(--line); }
+.rb.on .ic{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); box-shadow:var(--glow); }
+.rb.on::before{ content:""; position:absolute; left:-9px; top:10px; bottom:10px; width:3px; background:var(--accent); box-shadow:var(--glow); }
+.rb em{ position:absolute; top:6px; right:10px; font-style:normal; font-family:var(--f-mono); font-size:.58rem; letter-spacing:0; background:var(--danger); color:#fff; padding:0 5px; text-shadow:none; }
+.rail .sp{ flex:1; }
+
+/* zone centrale */
+.center{ grid-row:2; position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; }
+.main{ flex:1; min-height:0; overflow-y:auto; padding:28px 32px 40px; }
+.main > * + *{ margin-top:26px; }
+.sitebar{ display:flex; align-items:center; gap:12px; height:44px; padding:0 16px; border-bottom:1px solid var(--line-2); background:var(--panel); flex:none; font-size:.82rem; color:var(--muted); }
+#engine{ flex:1; width:100%; border:0; display:block; background:var(--bg); }
+.center:not(.site) #engine, .center:not(.site) .sitebar{ display:none; }
+.center.site .main{ display:none; }
+
+/* colonne messagerie */
+.comms{ grid-row:2; display:flex; flex-direction:column; min-height:0; border-left:1px solid var(--line-2); background:color-mix(in srgb, var(--panel) 70%, var(--bg)); }
+.comms-h{ display:flex; align-items:center; gap:10px; height:52px; padding:0 14px 0 18px; border-bottom:1px solid var(--line-2); flex:none; }
+.comms-h b{ flex:1; font-family:var(--f-hud); font-weight:700; font-size:.78rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); display:flex; align-items:center; gap:10px; }
+.comms-h b::before{ content:""; width:7px; height:7px; background:var(--accent); box-shadow:var(--glow); }
+@media (max-width:1280px){ #ov{ grid-template-columns:96px minmax(0,1fr) 0; } .comms{ display:none; } }
+
+/* titres de section (cu-sec-h du site) */
+.cu-sec-h{ margin:0 0 16px !important; }
+.cu-sec-h .acts{ display:flex; gap:8px; align-self:center; }
+.hello{ display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+.hello h1{ margin:0; font-size:2.1rem !important; letter-spacing:.06em; text-transform:uppercase; line-height:1.05; }
+.hello h1 span{ color:var(--accent); text-shadow:var(--glow); }
+.hello p{ margin:8px 0 0; color:var(--text-2); }
+.kick{ font-family:var(--f-mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.cu-strip{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+.cu-strip > div{ cursor:default; }
+.cu-strip button.sv{ all:unset; cursor:pointer; display:block; }
+
+/* grilles et cartes */
+.grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; }
+.grid2{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:18px; }
+@media (max-width:1500px){ .grid2{ grid-template-columns:minmax(0,1fr); } }
+.main .cu-job{ animation:none; }
+.main .cu-job-t{ min-height:0; }
+.cu-flag.mine{ color:var(--accent); border-color:var(--line-2); }
+.empty{ padding:30px 14px; text-align:center; border:1px dashed var(--line); }
+.empty b{ display:block; font-family:var(--f-hud); font-weight:600; font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.empty span{ display:block; margin-top:6px; font-size:.86rem; color:var(--faint); }
+.state{ font-family:var(--f-hud); font-weight:700; font-size:.6rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); }
+.state.ok{ color:var(--ok); } .state.ko{ color:var(--danger); }
+.cd{ font-family:var(--f-mono); font-weight:600; color:var(--accent); text-shadow:var(--glow); }
+.row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.grow{ flex:1; min-width:0; }
+#ov .btn-primary, #ov .btn-secondary, #ov .btn-cancel{ display:inline-flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap; }
+#ov .btn-primary svg.i, #ov .btn-secondary svg.i{ width:15px; height:15px; }
+.cu-job-rw b{ white-space:nowrap; }
+.ofoot-acts{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.orel{ display:flex; justify-content:flex-end; margin-top:-2px; }
+.orel .mk-link{ color:var(--muted) !important; font-size:.62rem !important; }
+.orel .mk-link:hover{ color:var(--danger) !important; }
+.btn-sm{ min-height:32px !important; height:32px; padding:0 12px !important; font-size:.64rem !important; }
+.btn-lg{ min-height:46px !important; padding:0 22px !important; }
+.desc{ font-size:.94rem; color:var(--text-2); white-space:pre-wrap; overflow-wrap:anywhere; }
+.ask{ display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px solid color-mix(in srgb, var(--danger) 45%, transparent); background:color-mix(in srgb, var(--danger) 8%, transparent); }
+
+/* carte « maintenant » (mission ou livraison en cours) */
+.now{ position:relative; padding:22px 22px 18px; display:flex; flex-direction:column; gap:14px; }
+.now-k{ display:flex; align-items:center; gap:10px; font-family:var(--f-hud); font-weight:700; font-size:.64rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); }
+.now-k::before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+.now h3{ margin:0; font-size:1.35rem !important; line-height:1.2; }
+.now .meta{ font-family:var(--f-mono); font-size:.74rem; color:var(--muted); }
+.big-cd{ font-family:var(--f-mono); font-weight:600; font-size:2.4rem; line-height:1; color:var(--accent); text-shadow:var(--glow); }
+
+/* suivi de livraison (étapes) */
+.track{ display:grid; grid-template-columns:repeat(var(--n, 4), minmax(0,1fr)); gap:0; margin:4px 0 2px; }
+.track div{ position:relative; padding-top:16px; font-family:var(--f-hud); font-weight:600; font-size:.56rem; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); }
+.track div::before{ content:""; position:absolute; top:4px; left:0; right:0; height:2px; background:var(--line); }
+.track div::after{ content:""; position:absolute; top:0; left:0; width:10px; height:10px; border:1px solid var(--line-2); background:var(--bg2); }
+.track div.done{ color:var(--text-2); } .track div.done::before{ background:var(--accent); box-shadow:var(--glow); } .track div.done::after{ background:var(--accent); border-color:var(--accent); }
+.track div.cur{ color:var(--accent); } .track div.cur::after{ background:var(--accent); border-color:var(--accent); box-shadow:0 0 10px var(--accent); }
+
+/* annonces du marché */
+.lst{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; flex-direction:column; border:1px solid var(--line); background:var(--panel); overflow:hidden;
+  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.lst:hover{ border-color:var(--accent); }
+.lst-img{ height:118px; background:var(--bg2); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--faint); overflow:hidden; }
+.lst-img img{ width:100%; height:100%; object-fit:cover; display:block; }
+.lst-b{ padding:12px 14px 13px; display:flex; flex-direction:column; gap:6px; }
+.lst-b b{ font-family:var(--f-hud); font-weight:600; font-size:.95rem; line-height:1.25; color:var(--text); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.lst-b span{ font-family:var(--f-mono); font-size:.68rem; color:var(--muted); }
+.lst-b strong{ font-family:var(--f-mono); font-weight:600; font-size:1.02rem; color:var(--accent); text-shadow:var(--glow); }
+
+/* vaisseaux d'un event */
+.main .cu-jships{ grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
+.main .cu-jship ul{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:4px 10px; }
+.main .cu-jship li{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* messagerie */
+.msgw{ display:flex; flex-direction:column; flex:1; min-height:0; }
+.msearch{ padding:12px 14px; border-bottom:1px solid var(--line); }
+.msearch input{ width:100%; box-sizing:border-box; margin:0; }
+.mlist{ flex:1; min-height:0; overflow-y:auto; padding:8px; display:flex; flex-direction:column; gap:2px; }
+.mrow{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:12px; padding:10px; border:1px solid transparent; border-left:2px solid transparent; }
+.mrow:hover{ background:color-mix(in srgb, var(--accent) 6%, transparent); border-color:var(--line); }
+.mrow.unread{ background:color-mix(in srgb, var(--accent) 12%, transparent); border-color:var(--line-2); border-left-color:var(--accent); }
+.av{ width:40px; height:40px; flex:none; border:1px solid var(--line-2); background:var(--panel-2); display:flex; align-items:center; justify-content:center; overflow:hidden;
+  font-family:var(--f-hud); font-weight:700; font-size:.76rem; color:var(--accent); clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.av img{ width:100%; height:100%; object-fit:cover; display:block; }
+.mn{ display:flex; align-items:center; gap:8px; font-family:var(--f-hud); font-weight:600; font-size:.92rem; color:var(--text); }
+.mn time{ margin-left:auto; font-family:var(--f-mono); font-weight:500; font-size:.6rem; color:var(--muted); }
+.mn em{ font-style:normal; font-family:var(--f-mono); background:var(--danger); color:#fff; padding:0 5px; font-size:.6rem; }
+.mp{ display:block; font-size:.8rem; margin-top:2px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mrow.unread .mp{ color:var(--text-2); }
+.th{ display:flex; align-items:center; gap:10px; height:56px; padding:0 14px; border-bottom:1px solid var(--line); flex:none; }
+.th b{ font-family:var(--f-hud); font-weight:700; font-size:1rem; letter-spacing:.05em; }
+.items{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:16px 14px; }
+.chat-bubble-row{ display:flex; } .chat-bubble-row.mine{ justify-content:flex-end; }
+.chat-bubble{ max-width:86%; padding:10px 13px; background:var(--panel-2); border:1px solid var(--line); user-select:text; clip-path:polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.chat-bubble-row.mine .chat-bubble{ background:color-mix(in srgb, var(--accent) 16%, var(--panel)); border-color:color-mix(in srgb, var(--accent) 55%, transparent); clip-path:polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.chat-bubble-text{ font-size:.9rem; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.chat-bubble-time{ font-family:var(--f-mono); font-size:.6rem; margin-top:5px; color:var(--muted); }
+.chat-bubble.cu-jmsg-b{ max-width:92% !important; }
+.quick{ display:flex; gap:6px; flex-wrap:wrap; padding:10px 14px 0; border-top:1px solid var(--line-2); flex:none; }
+.compose{ display:flex; gap:8px; padding:10px 14px 14px; flex:none; }
+.compose input{ flex:1; min-width:0; height:44px !important; min-height:44px; margin:0 !important; box-sizing:border-box; }
+.compose .btn-primary{ width:44px; min-height:44px; padding:0 !important; }
+
+/* réglages */
+#setp{ position:absolute; top:64px; right:10px; z-index:30; width:320px; padding:14px 16px; }
+.setl{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:.88rem; }
+.setl .lb-seg button{ min-height:26px !important; height:26px !important; }
+
+/* connexion */
+.login{ max-width:480px; margin:8vh auto 0; display:flex; flex-direction:column; gap:18px; }
 .login p{ margin:0; color:var(--text-2); }
 .login .lb-seg{ align-self:flex-start; }
-#setp{ position:absolute; top:46px; right:10px; z-index:4; width:300px; padding:14px 16px; }
-.setl{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:.88rem; }
-.setl:last-child{ border-bottom:0; }
 
-/* ---------- alertes (cartes .cu-nt du site) ---------- */
+/* =============================== EN JEU : alertes + pastille =============================== */
 #nts{ position:fixed; top:18px; left:18px; width:380px; display:flex; flex-direction:column; gap:10px; pointer-events:none; z-index:10; }
 #nts > *{ pointer-events:auto; }
 #nts .cu-nt{ cursor:pointer; }
 .cu-nt-a{ display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
-.btn-sm{ min-height:30px !important; height:30px; padding:0 12px !important; font-size:.64rem !important; }
-
-/* ---------- pastille en jeu ---------- */
-#dock{ position:fixed; top:18px; right:18px; z-index:9; display:flex; align-items:center; gap:12px; padding:6px 12px 6px 8px; cursor:pointer; max-width:420px;
+#dock{ position:fixed; top:18px; right:18px; z-index:9; display:flex; align-items:center; gap:12px; padding:6px 12px 6px 8px; cursor:pointer; max-width:440px;
   min-height:0; height:auto; text-transform:none; letter-spacing:0; font-family:var(--f-body); font-weight:500; font-size:.86rem; color:var(--text-2);
   background:var(--panel) !important; border:1px solid var(--line-2) !important; box-shadow:0 10px 30px -10px rgba(0,0,0,.8); opacity:.94; }
 #dock:hover{ border-color:var(--accent) !important; opacity:1; }
@@ -76,7 +218,7 @@ html[data-size="full"] #win{ inset:0; border:0; }
 #dock .ev{ max-width:170px; overflow:hidden; text-overflow:ellipsis; }
 html.live #dock, html.live #nts{ display:none; }
 .webnote{ position:fixed; left:18px; bottom:18px; max-width:460px; font-size:.82rem; color:var(--muted); }
-html.app .webnote{ display:none; }
+html.app .webnote, html.live .webnote{ display:none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 </head>
@@ -84,19 +226,25 @@ html.app .webnote{ display:none; }
 <div id="nts" aria-live="polite"></div>
 <button id="dock" type="button"></button>
 <div id="back" hidden></div>
-<section id="win" hidden aria-label="Couriers United">
-  <div class="wbar">
-    <span class="wbar-t">Couriers United <span class="wbar-s" id="wsub"></span></span>
+<section id="ov" hidden aria-label="Couriers United">
+  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+  <header class="top">
+    <div class="brand"><img src="/cu-logo.png" alt="Couriers United"></div>
+    <div class="top-t"><b>Couriers United</b><span id="tsub"></span></div>
     <span class="grow"></span>
-    <div class="lb-seg" id="sizes"></div>
+    <div class="tstat" id="tstat"></div>
     <span class="hint" id="hint"></span>
-    <button class="gear-btn" type="button" id="bReload" aria-label="Recharger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
-    <button class="gear-btn" type="button" id="bSet" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
-    <button class="gear-btn" type="button" id="bClose" aria-label="Revenir au jeu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="gear-btn" type="button" id="bSet" aria-label="Réglages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    <button class="gear-btn" type="button" id="bClose" aria-label="Revenir au jeu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <nav class="rail" id="rail"></nav>
+  <div class="center" id="center">
+    <div class="main" id="main"></div>
+    <div class="sitebar"><button type="button" class="mk-link" data-a="closeSite" id="siteBack"></button><span class="grow"></span><span id="siteHint"></span></div>
+    <iframe id="engine" title="Couriers United"></iframe>
   </div>
+  <aside class="comms" id="comms"></aside>
   <div class="card" id="setp" hidden></div>
-  <div id="wbody" hidden></div>
-  <iframe id="site" title="Couriers United" hidden></iframe>
 </section>
 <p class="webnote" id="webnote"></p>
 
@@ -106,7 +254,7 @@ html.app .webnote{ display:none; }
 var SUPABASE_URL = "https://hdstkdubotlmlndmuwnl.supabase.co";
 var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhkc3RrZHVib3RsbWxuZG11d25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0OTQ5ODAsImV4cCI6MjEwNjA3MDk4MH0.mcu8_sH5UEmVXROhf12DN2JKjFUG_WgCOeIbZMsDrRI";
 var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ flowType:'implicit', persistSession:true, detectSessionInUrl:true, autoRefreshToken:true } });
-var API = window.cuOverlay || null;          // pont vers l'app Windows (absent dans un navigateur)
+var API = window.cuOverlay || null;
 var d = document, $ = function(id){ return d.getElementById(id); };
 if(API) d.documentElement.classList.add('app');
 
@@ -114,54 +262,99 @@ function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v === null 
 function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 var CFG = { lang:lsGet('su-lang', (navigator.language || 'en').slice(0,2) === 'fr' ? 'fr' : 'en'), size:lsGet('cuo-size', 'large'),
   snd:lsGet('cuo-snd', '1') === '1', jobAlerts:lsGet('cuo-jobs', '1') === '1', color:lsGet('su-color', '') };
-function applyCfg(){
-  var h = d.documentElement;
-  h.setAttribute('data-size', CFG.size); h.lang = CFG.lang;
-  if(CFG.color) h.setAttribute('data-color', CFG.color); else h.removeAttribute('data-color');
-}
+function applyCfg(){ var h = d.documentElement; h.setAttribute('data-size', CFG.size); h.lang = CFG.lang; if(CFG.color) h.setAttribute('data-color', CFG.color); else h.removeAttribute('data-color'); }
 applyCfg();
 
 /* ------------------------------------------------------------------ textes FR / EN */
 var TX = {
-  fr:{ sub:'Overlay en jeu', sizes:[['compact','Compact'],['large','Large'],['full','Plein écran']], back:'pour revenir au jeu',
-    loginT:'Connexion', loginS:'Overlay en jeu', loginX:'Connecte-toi avec le même compte Discord que sur le site. Une fenêtre s\'ouvre, tu valides, puis l\'overlay récupère ta session.', loginB:'Se connecter avec Discord',
-    signIn:'Se connecter', missions:'mission(s)', nothing:'Rien en cours', perPlayer:'/ joueur', anywhere:'Partout', take:'Prendre', see:'Voir', reply:'Répondre',
-    quick:['J\'arrive', '5 min'], sent:'Message envoyé', newJob:'Nouveau job', msgFrom:'Message de {n}', jobAcc:'Job accepté', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft',
-    okAccept:'Job pris. L\'auteur est prévenu.', err:'Erreur', errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.' },
-    started:'en cours', inT:'dans {t}', min:'min', h:'h', d:'j', newVersion:'Overlay mis à jour',
-    set:{ snd:'Sons des alertes', jobs:'Alerte nouveaux jobs', lang:'Langue', on:'Oui', off:'Non', keys:'Alt+F6 ouvrir · Alt+M messages · Alt+J prendre le dernier job alerté', logout:'Se déconnecter', test:'Tester une alerte' },
-    webnote:'Mode navigateur : cette page est faite pour l\'app Couriers United Overlay (Windows), affichée par-dessus Star Citizen.',
+  fr:{
+    nav:{ home:'Pont', jobs:'Jobs', del:'Livraisons', market:'Marché', events:'Events', msg:'Messages', site:'Site' },
+    sub:'Terminal en jeu', hi:['Bonjour', 'Bonsoir'], helloS:'Voici ce qui se passe pour toi en ce moment.', local:'Heure locale', sync:'Synchro', off:'Hors ligne', back:'pour revenir au jeu',
+    stat:{ missions:'Missions en cours', jobs:'Jobs ouverts', del:'Livraisons dispo', orders:'Mes commandes', msgs:'Messages non lus' },
+    now:'En cours maintenant', nextEv:'Ton prochain event', noNow:['Rien en cours', 'Prends un job ou une livraison pour la suivre ici.'], noEv:['Aucun event prévu', 'Rejoins une opération dans l\'onglet Events.'],
+    freshJobs:['Nouveaux jobs', 'Les dernières missions postées'], freshDel:['Livraisons à prendre', 'Des clients attendent un coursier'],
+    jobsT:['Jobs', 'Missions ouvertes aux joueurs'], myT:['Mes missions', 'Ce que tu as pris et ce que tu organises'],
+    delT:['Livraisons', 'Coursier : prends une commande et suis-la jusqu\'à la remise'], delTabs:{ open:'Disponibles', mine:'Mes livraisons', orders:'Mes commandes' },
+    notCourier:'Tu n\'es pas encore coursier. Tu peux candidater depuis le site.', becomeCourier:'Devenir coursier',
+    mktT:['Marché', 'Ta boutique et les nouveautés'], myListings:['Mes annonces', 'Ce que tu vends en ce moment'], latest:['Nouveautés', 'Arrivées sur le marché'],
+    newListing:'Nouvelle annonce', wanted:'Objet recherché', myShop:'Ma boutique', fullMarket:'Marché complet',
+    evT:['Events', 'Opérations à venir'], myEv:['Mes events', 'Ceux où tu as une place'], upEv:['À venir', 'Rejoins une opération'], ships:['Vaisseaux', 'Choisis ta place'],
+    cat:{ all:'Tout', event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre', fleet:'Opérations' },
+    legal:'Légal', pirate:'Pirate', yours:'Ton job', taken:'Pris', perPlayer:'/ joueur', take:'Prendre', join:'Rejoindre', see:'Voir', back2:'‹ Retour', anywhere:'Partout', by:'par',
+    st:{ accepted:'En cours', submitted:'Preuve envoyée', approved:'Participation confirmée', validated:'Validé', rejected:'Preuve refusée', abandoned:'Abandonné', open:'Ouvert', full:'Complet', completed:'Terminé', cancelled:'Annulé' },
+    ost:{ pending:'En attente', accepted:'Acceptée', purchased:'Achetée', in_transit:'En route', delivered:'Livrée', cancelled:'Annulée' },
+    track:{ accepted:'Acceptée', purchased:'Achat', in_transit:'En route', delivered:'Remise' },
+    next:{ purchased:'J\'ai acheté', in_transit:'Je pars livrer', delivered:'Marquer livrée' }, acceptDel:'Accepter la livraison', release:'Rendre la commande', margin:'Ta marge', total:'Total',
+    deadline:'Avant', client:'Client', proofs:'{n} preuve(s) à valider', manage:'Gérer', openSite:'Voir sur le site', contact:'Contacter', abandon:'Abandonner', leave:'Quitter', sure:'Tu confirmes ?', yes:'Oui', no:'Non',
+    yourShip:'Ton vaisseau', openSeat:'Place libre', host:'Organisateur', inIt:'Inscrit', slots:'Places', reward:'Récompense', start:'Départ',
+    noJobs:['Aucun job ouvert', 'Reviens plus tard ou poste le tien.'], noMine:['Aucune mission', 'Prends un job dans la liste.'], noDel:['Aucune livraison', 'Rien en attente pour l\'instant.'], noList:['Aucune annonce', 'Poste ta première annonce.'], noEvents:['Aucun event', 'Rien de prévu pour le moment.'],
+    postJob:'Poster un job',
+    comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
+    jobRecv:'Job accepté', jobSent:'Tu as accepté ce job', jobRecvS:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', sent:'Message envoyé', reply:'Répondre',
+    siteBack:'‹ Retour au terminal', siteHint:'Vue complète du site',
+    okAccept:'Job pris. L\'auteur est prévenu.', okAbandon:'Tu as quitté le job.', okRelease:'Commande rendue.', err:'Erreur',
+    errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.' },
+    newJob:'Nouveau job', msgFrom:'Message de {n}', newVersion:'Overlay mis à jour', started:'en cours', inT:'dans {t}', ago:'il y a {t}', now2:'à l\'instant', min:'min', h:'h', d:'j',
+    signIn:'Se connecter', missions:'mission(s)', nothing:'Rien en cours',
+    loginT:'Connexion', loginS:'Terminal en jeu', loginX:'Connecte-toi avec le même compte Discord que sur le site. Une fenêtre s\'ouvre, tu valides, puis l\'overlay récupère ta session.', loginB:'Se connecter avec Discord',
+    set:{ snd:'Sons des alertes', jobs:'Alerte nouveaux jobs', lang:'Langue', size:'Taille', sizes:[['compact','Compact'],['large','Large'],['full','Plein']], on:'Oui', off:'Non', keys:'Alt+F6 ouvrir · Alt+M messages · Alt+J prendre le dernier job alerté', logout:'Se déconnecter', test:'Tester une alerte' },
     notif:{ seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
       client_resource_offer:['Nouvelle offre', 'Un vendeur propose ton objet recherché.'], seller_resource_offer:['Ton offre a évolué', 'Du nouveau sur un objet recherché.'],
       seller_blueprint_request:['Demande de craft', 'Un joueur veut un de tes blueprints.'], client_blueprint_request:['Ta demande de craft', 'Le crafteur t\'a répondu.'],
       client_orders:['Ta commande', 'Le statut de ta livraison a changé.'], courier_pending:['Nouvelle livraison', 'Une commande attend un coursier.'],
       jobs:['Jobs', 'Du nouveau sur un de tes jobs.'], client_order_removed:['Commande retirée', 'Un administrateur a retiré une de tes commandes.'], other:['Notification', 'Du nouveau sur Couriers United.'] },
-    cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' } },
-  en:{ sub:'In-game overlay', sizes:[['compact','Compact'],['large','Large'],['full','Full screen']], back:'to go back to the game',
-    loginT:'Sign in', loginS:'In-game overlay', loginX:'Sign in with the same Discord account as on the website. A window opens, you confirm, then the overlay picks up your session.', loginB:'Sign in with Discord',
-    signIn:'Sign in', missions:'mission(s)', nothing:'Nothing in progress', perPlayer:'/ player', anywhere:'Anywhere', take:'Take', see:'View', reply:'Reply',
-    quick:['On my way', '5 min'], sent:'Message sent', newJob:'New job', msgFrom:'Message from {n}', jobAcc:'Job accepted', upv:'sent you an upvote ▲', craft:'Craft request',
-    okAccept:'Job taken. The poster has been notified.', err:'Error', errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.' },
-    started:'live', inT:'in {t}', min:'min', h:'h', d:'d', newVersion:'Overlay updated',
-    set:{ snd:'Alert sounds', jobs:'New job alerts', lang:'Language', on:'On', off:'Off', keys:'Alt+F6 open · Alt+M messages · Alt+J take the last alerted job', logout:'Sign out', test:'Test an alert' },
-    webnote:'Browser mode: this page is made for the Couriers United Overlay app (Windows), shown on top of Star Citizen.',
+    webnote:'Mode navigateur : cette page est faite pour l\'app Couriers United Overlay (Windows), affichée par-dessus Star Citizen.' },
+  en:{
+    nav:{ home:'Bridge', jobs:'Jobs', del:'Deliveries', market:'Market', events:'Events', msg:'Messages', site:'Website' },
+    sub:'In-game terminal', hi:['Hello', 'Good evening'], helloS:'Here is what is going on for you right now.', local:'Local time', sync:'Synced', off:'Offline', back:'to go back to the game',
+    stat:{ missions:'Missions in progress', jobs:'Open jobs', del:'Deliveries available', orders:'My orders', msgs:'Unread messages' },
+    now:'In progress now', nextEv:'Your next event', noNow:['Nothing in progress', 'Take a job or a delivery to follow it here.'], noEv:['No event planned', 'Join an operation in the Events tab.'],
+    freshJobs:['New jobs', 'The latest posted missions'], freshDel:['Deliveries to take', 'Customers are waiting for a courier'],
+    jobsT:['Jobs', 'Missions open to players'], myT:['My missions', 'What you took and what you host'],
+    delT:['Deliveries', 'Courier: take an order and follow it to the hand-over'], delTabs:{ open:'Available', mine:'My deliveries', orders:'My orders' },
+    notCourier:'You are not a courier yet. You can apply on the website.', becomeCourier:'Become a courier',
+    mktT:['Market', 'Your shop and what is new'], myListings:['My listings', 'What you are selling right now'], latest:['New arrivals', 'Fresh on the market'],
+    newListing:'New listing', wanted:'Wanted item', myShop:'My shop', fullMarket:'Full market',
+    evT:['Events', 'Upcoming operations'], myEv:['My events', 'Where you have a seat'], upEv:['Upcoming', 'Join an operation'], ships:['Ships', 'Pick your seat'],
+    cat:{ all:'All', event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other', fleet:'Fleet ops' },
+    legal:'Lawful', pirate:'Pirate', yours:'Your job', taken:'Taken', perPlayer:'/ player', take:'Take', join:'Join', see:'View', back2:'‹ Back', anywhere:'Anywhere', by:'by',
+    st:{ accepted:'In progress', submitted:'Proof sent', approved:'Participation confirmed', validated:'Validated', rejected:'Proof rejected', abandoned:'Abandoned', open:'Open', full:'Full', completed:'Done', cancelled:'Cancelled' },
+    ost:{ pending:'Waiting', accepted:'Accepted', purchased:'Purchased', in_transit:'On the way', delivered:'Delivered', cancelled:'Cancelled' },
+    track:{ accepted:'Accepted', purchased:'Purchase', in_transit:'On the way', delivered:'Hand-over' },
+    next:{ purchased:'I bought it', in_transit:'Heading out', delivered:'Mark delivered' }, acceptDel:'Accept delivery', release:'Give the order back', margin:'Your margin', total:'Total',
+    deadline:'Before', client:'Customer', proofs:'{n} proof(s) to review', manage:'Manage', openSite:'See on the website', contact:'Contact', abandon:'Abandon', leave:'Leave', sure:'Confirm?', yes:'Yes', no:'No',
+    yourShip:'Your ship', openSeat:'Open seat', host:'Host', inIt:'Joined', slots:'Slots', reward:'Reward', start:'Start',
+    noJobs:['No open job', 'Come back later or post yours.'], noMine:['No mission', 'Take a job from the list.'], noDel:['No delivery', 'Nothing waiting right now.'], noList:['No listing', 'Post your first listing.'], noEvents:['No event', 'Nothing planned yet.'],
+    postJob:'Post a job',
+    comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
+    jobRecv:'Job accepted', jobSent:'You accepted this job', jobRecvS:'accepted your job', upv:'sent you an upvote ▲', craft:'Craft request', sent:'Message sent', reply:'Reply',
+    siteBack:'‹ Back to the terminal', siteHint:'Full website view',
+    okAccept:'Job taken. The poster has been notified.', okAbandon:'You left the job.', okRelease:'Order given back.', err:'Error',
+    errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.' },
+    newJob:'New job', msgFrom:'Message from {n}', newVersion:'Overlay updated', started:'live', inT:'in {t}', ago:'{t} ago', now2:'just now', min:'min', h:'h', d:'d',
+    signIn:'Sign in', missions:'mission(s)', nothing:'Nothing in progress',
+    loginT:'Sign in', loginS:'In-game terminal', loginX:'Sign in with the same Discord account as on the website. A window opens, you confirm, then the overlay picks up your session.', loginB:'Sign in with Discord',
+    set:{ snd:'Alert sounds', jobs:'New job alerts', lang:'Language', size:'Size', sizes:[['compact','Compact'],['large','Large'],['full','Full']], on:'On', off:'Off', keys:'Alt+F6 open · Alt+M messages · Alt+J take the last alerted job', logout:'Sign out', test:'Test an alert' },
     notif:{ seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
       client_resource_offer:['New offer', 'A seller offers your wanted item.'], seller_resource_offer:['Your offer changed', 'News about a wanted item.'],
       seller_blueprint_request:['Craft request', 'A player wants one of your blueprints.'], client_blueprint_request:['Your craft request', 'The crafter answered you.'],
       client_orders:['Your order', 'Your delivery status changed.'], courier_pending:['New delivery', 'An order is waiting for a courier.'],
       jobs:['Jobs', 'News about one of your jobs.'], client_order_removed:['Order removed', 'An administrator removed one of your orders.'], other:['Notification', 'News on Couriers United.'] },
-    cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' } }
+    webnote:'Browser mode: this page is made for the Couriers United Overlay app (Windows), shown on top of Star Citizen.' }
 };
 function t(){ return TX[CFG.lang] || TX.en; }
 
 /* ------------------------------------------------------------------ utilitaires */
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
 function num(n){ return new Intl.NumberFormat('fr-FR').format(Math.round(n || 0)).replace(/[  ]/g, ' '); }
-function until(ts){ var x = t(), ms = new Date(ts).getTime() - Date.now(); if(ms <= 0) return x.started; var s = Math.floor(ms / 1000);
-  if(s < 3600) return 'T-' + ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2);
-  var m = Math.round(s / 60), h = Math.floor(m / 60); return x.inT.replace('{t}', h < 48 ? h + x.h + (m % 60 ? ' ' + ('0' + m % 60).slice(-2) : '') : Math.floor(h / 24) + ' ' + x.d); }
+function dur(ms){ var x = t(), m = Math.round(Math.abs(ms) / 60000); if(m < 60) return m + ' ' + x.min; var h = Math.floor(m / 60); if(h < 48) return h + x.h + (m % 60 ? ' ' + ('0' + m % 60).slice(-2) : ''); return Math.floor(h / 24) + ' ' + x.d; }
+function ago(ts){ var ms = Date.now() - new Date(ts).getTime(); return ms < 60000 ? t().now2 : t().ago.replace('{t}', dur(ms)); }
+function until(ts){ var x = t(), ms = new Date(ts).getTime() - Date.now(); if(ms <= 0) return x.started; var s = Math.floor(ms / 1000); if(s < 3600) return 'T-' + ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); return x.inT.replace('{t}', dur(ms)); }
+function hhmm(ts){ var x = new Date(ts); return ('0' + x.getHours()).slice(-2) + ':' + ('0' + x.getMinutes()).slice(-2); }
+function when(ts){ var x = new Date(ts), td = new Date(); return (x.toDateString() === td.toDateString() ? '' : x.toLocaleDateString(CFG.lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday:'short', day:'numeric', month:'short' }) + ' · ') + hhmm(ts); }
 function safe(p){ return Promise.resolve(p).then(function(r){ return r; }, function(e){ return { data:null, error:e }; }); }
-function secHead(k, title, sub){ return '<header class="cu-sec-h"><span class="cu-sec-k">' + esc(k) + '</span><div class="cu-sec-tt"><h2>' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></header>'; }
+function secHead(k, title, sub, acts){ return '<header class="cu-sec-h"><span class="cu-sec-k">' + esc(k) + '</span><div class="cu-sec-tt"><h2>' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + (acts ? '<div class="acts">' + acts + '</div>' : '') + '</header>'; }
+function empty(p){ return '<div class="empty"><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></div>'; }
 function seg(a, cur, opts){ return '<div class="lb-seg">' + opts.map(function(o){ return '<button type="button" class="' + (String(cur) === String(o[0]) ? 'on' : '') + '" data-a="' + a + '" data-v="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; }
 var IC = {
   event:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="m10 14.5 1.6 1.6 3-3"/>',
@@ -173,21 +366,25 @@ var IC = {
   mining:'<path d="M12 3 20 9 12 21 4 9z"/><path d="M4 9h16M9 9l3 12 3-12"/>',
   salvage:'<path d="M14.5 5.5a4 4 0 0 0-5.4 5l-5.6 5.6 2.4 2.4 5.6-5.6a4 4 0 0 0 5-5.4l-2.4 2.4-2-.4-.4-2z"/>',
   other:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>',
+  home:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-6h4v6"/>', jobs:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  del:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
+  market:'<path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9M10 20v-6h4v6"/>', events:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  msg:'<path d="M4 5h16v11H9l-5 4z"/>', site:'<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
   comms:'<path d="M4 5h16v11H9l-5 4z"/>', ok:'<path d="M5 12l4 4 10-10"/>', alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
-  order:'<path d="M3 7h13l5 5-5 5H3z"/>', trade:'<path d="M4 7h16M4 7l2 12h12l2-12M9 7V4h6v3"/>', courier:'<path d="M3 7h13l5 5-5 5H3z"/>', job:'<circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/>'
+  order:'<path d="M3 7h13l5 5-5 5H3z"/>', trade:'<path d="M4 7h16M4 7l2 12h12l2-12M9 7V4h6v3"/>', courier:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/>',
+  send:'<path d="M4 12l16-8-6 16-2-6z"/>', plus:'<path d="M12 5v14M5 12h14"/>', box:'<path d="M4 8h16v12H4z"/><path d="M4 8l2-4h12l2 4"/>'
 };
-function ic(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.other) + '</svg>'; }
+function ic(k){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || IC.other) + '</svg>'; }
+var FLEET = ['event','mining','crew','salvage','taxi'];
 function shipsOf(j){ return j && Array.isArray(j.ships) ? j.ships : []; }
 
-/* ------------------------------------------------------------------ zones cliquables (l'app suit le curseur ; le reste laisse passer la souris vers le jeu) */
+/* ------------------------------------------------------------------ zones cliquables en jeu */
 var live = false;
 if(API && API.rects){
   var lastRects = '';
   setInterval(function(){
     var out = [];
-    [].forEach.call(d.querySelectorAll('#dock, #nts > .cu-nt'), function(el){
-      var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.round(r.left) - 4, Math.round(r.top) - 4, Math.round(r.width) + 8, Math.round(r.height) + 8]);
-    });
+    [].forEach.call(d.querySelectorAll('#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.round(r.left) - 4, Math.round(r.top) - 4, Math.round(r.width) + 8, Math.round(r.height) + 8]); });
     var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
   }, 150);
 }
@@ -215,10 +412,11 @@ function play(kind){ if(!CFG.snd) return; var a = audio(); if(!a) return; try{ i
 var CATK = { direct_message:'comms', client_marketplace:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
   client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job', client_order_removed:'alert' };
 
-/* ------------------------------------------------------------------ alertes en jeu (cartes .cu-nt du site) */
+/* ------------------------------------------------------------------ alertes (cartes .cu-nt du site) */
 function show(o){
-  if(live) return null;               // fenêtre ouverte : c'est le site qui affiche ses propres alertes
+  if(live && !o.inLive) return null;
   var box = $('nts'), el = d.createElement('div'), life = o.ms || 9000;
+  if(live){ box = $('ovToasts') || box; }
   el.className = 'cu-nt k-' + (o.kind || 'comms') + (o.small ? ' is-small' : '');
   el.style.setProperty('--life', life + 'ms');
   el.innerHTML = '<span class="cu-nt-ic">' + ic(o.icon || o.kind) + '</span><div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.k || '') + '</div>') +
@@ -242,232 +440,525 @@ function show(o){
   if(!o.silent) play(o.sound || o.kind);
   return close;
 }
-function toast(text, bad){ show({ kind:bad ? 'alert' : 'ok', small:true, text:text, ms:3500, silent:!bad }); }
+function toast(text, bad){ show({ kind:bad ? 'alert' : 'ok', small:true, text:text, ms:3500, silent:!bad, inLive:true }); }
 
-/* ------------------------------------------------------------------ données légères (pastille + alertes) */
-var S = { me:null, jobs:[], takes:{}, people:{}, unread:0, seen:null, lastJob:null };
+/* ------------------------------------------------------------------ état */
+var S = { me:null, prof:null, view:lsGet('cuo-view', 'home'), cat:'all', delTab:'open', jobs:[], extra:[], takes:{}, mine:[], proofs:{},
+  pending:[], myRuns:[], myOrders:[], listings:[], myListings:[], people:{}, convs:{}, thread:null, q:'', seen:null, lastJob:null, ask:null, detail:null, online:false };
 function me(){ return S.me && S.me.id; }
+function isCourier(){ return !!(S.prof && (S.prof.is_courier || S.prof.role === 'admin')); }
+
+/* ------------------------------------------------------------------ données */
 async function people(ids){
   ids = ids.filter(function(id, i){ return id && !S.people[id] && ids.indexOf(id) === i; }); if(!ids.length) return;
-  var r = await safe(sb.from('profiles').select('id,discord_username,rsi_handle').in('id', ids));
+  var r = await safe(sb.from('profiles').select('id,discord_username,rsi_handle,avatar_url').in('id', ids));
   (r.data || []).forEach(function(p){ S.people[p.id] = p; });
 }
 function nameOf(id){ var p = S.people[id]; return p ? (p.rsi_handle || p.discord_username || '—') : '—'; }
-async function refresh(){
-  if(!me()) return;
-  var r = await safe(sb.from('jobs').select('*').in('status', ['open','full']).order('created_at', { ascending:false }).limit(120));
-  if(!r.error){
-    S.jobs = r.data || [];
-    var fresh = [];
-    if(S.seen){ S.jobs.forEach(function(j){ if(!S.seen[j.id] && j.poster_id !== me() && j.status === 'open' && Date.now() - new Date(j.created_at).getTime() < 15 * 60000) fresh.push(j); }); }
-    S.seen = S.seen || {}; S.jobs.forEach(function(j){ S.seen[j.id] = 1; });
-    if(CFG.jobAlerts) fresh.slice(0, 2).forEach(alertJob);
-  }
-  var tk = await safe(sb.from('job_takers').select('job_id,status,ship_key').eq('taker_id', me()).limit(100));
+async function loadJobs(){
+  var r = await safe(sb.from('jobs').select('*').in('status', ['open','full']).order('created_at', { ascending:false }).limit(150));
+  if(r.error){ setOnline(false); return; }
+  setOnline(true);
+  S.jobs = r.data || [];
+  var tk = await safe(sb.from('job_takers').select('*').eq('taker_id', me()).order('updated_at', { ascending:false }).limit(100));
   S.takes = {}; (tk.data || []).forEach(function(x){ S.takes[x.job_id] = x; });
-  var un = await safe(sb.from('notifications').select('id', { count:'exact', head:true }).eq('user_id', me()).eq('category', 'direct_message').eq('read', false));
-  S.unread = (un && typeof un.count === 'number') ? un.count : 0;
-  renderDock();
+  var missing = Object.keys(S.takes).filter(function(id){ return !S.jobs.some(function(j){ return j.id === id; }); });
+  S.extra = missing.length ? ((await safe(sb.from('jobs').select('*').in('id', missing))).data || []) : [];
+  S.mine = S.jobs.filter(function(j){ return j.poster_id === me() || j.cohost_id === me(); });
+  S.proofs = {};
+  if(S.mine.length){ var pr = await safe(sb.from('job_takers').select('job_id').in('job_id', S.mine.map(function(j){ return j.id; })).eq('status', 'submitted')); (pr.data || []).forEach(function(x){ S.proofs[x.job_id] = (S.proofs[x.job_id] || 0) + 1; }); }
+  await people(S.jobs.map(function(j){ return j.poster_id; }).concat(S.jobs.map(function(j){ return j.cohost_id; })));
+  var fresh = [];
+  if(S.seen){ S.jobs.forEach(function(j){ if(!S.seen[j.id] && j.poster_id !== me() && j.status === 'open' && Date.now() - new Date(j.created_at).getTime() < 15 * 60000) fresh.push(j); }); }
+  S.seen = S.seen || {}; S.jobs.forEach(function(j){ S.seen[j.id] = 1; });
+  if(CFG.jobAlerts) fresh.slice(0, 2).forEach(alertJob);
 }
-function myEvent(j){ var tk = S.takes[j.id]; return (tk && tk.status !== 'abandoned') || j.poster_id === me() || j.cohost_id === me(); }
-function renderDock(){
-  var x = t(), dk = $('dock'), html = '<img src="/cu-logo.png" alt="">';
-  if(!me()) html += '<span class="it">' + esc(x.signIn) + '</span>';
-  else{
-    var ev = S.jobs.filter(function(j){ return j.starts_at && myEvent(j) && new Date(j.starts_at).getTime() > Date.now() - 3600000; })
-      .sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); })[0];
-    var act = Object.keys(S.takes).filter(function(id){ var k = S.takes[id], j = S.jobs.find(function(z){ return z.id === id; }); return j && ['accepted','submitted','approved'].indexOf(k.status) !== -1; }).length;
-    if(ev) html += '<span class="it"><span class="ev">' + esc(ev.title) + '</span><b data-cd="' + esc(ev.starts_at) + '">' + esc(until(ev.starts_at)) + '</b></span>';
-    html += (ev ? '<span class="sep"></span>' : '') + '<span class="it">' + (act ? '<b>' + act + '</b> ' + esc(x.missions) : esc(x.nothing)) + '</span>';
-    if(S.unread) html += '<span class="sep"></span><span class="it msg">' + ic('comms') + '<b>' + S.unread + '</b></span>';
-  }
-  if(API) html += '<span class="kbd">ALT+F6</span>';
-  dk.innerHTML = html;
+async function loadOrders(){
+  var jobs = [safe(sb.from('orders').select('*').eq('client_id', me()).in('status', ['pending','accepted','purchased','in_transit']).order('created_at', { ascending:false }).limit(20))];
+  if(isCourier()){ jobs.push(safe(sb.from('orders').select('*').eq('status', 'pending').order('created_at', { ascending:true }).limit(40)), safe(sb.rpc('my_courier_orders'))); }
+  var r = await Promise.all(jobs);
+  S.myOrders = r[0].data || [];
+  S.pending = r[1] ? (r[1].data || []) : [];
+  S.myRuns = r[2] ? ((r[2].data || []).filter(function(o){ return ['accepted','purchased','in_transit'].indexOf(o.status) !== -1; })) : [];
+  await people(S.pending.concat(S.myRuns).map(function(o){ return o.client_id; }));
 }
+async function loadMarket(){
+  var r = await Promise.all([
+    safe(sb.from('marketplace_listings').select('id,item_name,price,quantity,photo_url,seller_id,created_at,is_stock').eq('is_deleted', false).order('created_at', { ascending:false }).limit(16)),
+    safe(sb.from('marketplace_listings').select('id,item_name,price,quantity,photo_url,seller_id,created_at,is_stock').eq('is_deleted', false).eq('seller_id', me()).order('created_at', { ascending:false }).limit(24))
+  ]);
+  S.listings = r[0].data || []; S.myListings = r[1].data || [];
+  await people(S.listings.map(function(l){ return l.seller_id; }));
+}
+var UPV = '::upvote::', BPR = '§BPREQ§';
+function parseJob(c){ try{ return JSON.parse(String(c).slice(7)); }catch(e){ return null; } }
+function preview(c){ c = String(c || ''); if(c.indexOf('::job::') === 0){ var j = parseJob(c); if(j) return '◎ ' + t().jobRecv + ' · ' + (j.t || ''); } if(c.indexOf(UPV) === 0) return t().upv; if(c.indexOf(BPR) !== -1) return t().craft; return c; }
+async function loadConvs(){
+  var uid = me();
+  var r = await safe(sb.from('direct_messages').select('*').or('sender_id.eq.' + uid + ',recipient_id.eq.' + uid).order('created_at', { ascending:false }).limit(400));
+  var un = await safe(sb.from('notifications').select('ref_id').eq('user_id', uid).eq('category', 'direct_message').eq('read', false).not('ref_id', 'is', null));
+  var unread = {}; (un.data || []).forEach(function(n){ unread[n.ref_id] = 1; });
+  var g = {};
+  (r.data || []).forEach(function(m){
+    var other = m.sender_id === uid ? m.recipient_id : m.sender_id; if(!other) return;
+    if(!g[other]) g[other] = { id:other, items:[], lastAt:m.created_at, unread:0 };
+    g[other].items.push(m); if(m.sender_id !== uid && unread[m.id]) g[other].unread++;
+  });
+  Object.keys(g).forEach(function(k){ g[k].items.reverse(); });
+  if(S.thread && !g[S.thread]) g[S.thread] = S.convs[S.thread] || { id:S.thread, items:[], lastAt:new Date().toISOString(), unread:0 };
+  S.convs = g; await people(Object.keys(g));
+}
+function unreadTotal(){ var n = 0; Object.keys(S.convs).forEach(function(k){ n += S.convs[k].unread; }); return n; }
+async function markRead(pid){
+  var g = S.convs[pid]; if(!g) return;
+  var ids = g.items.filter(function(m){ return m.sender_id === pid; }).map(function(m){ return m.id; }).slice(-80);
+  g.unread = 0; renderRail(); renderDock();
+  if(ids.length) await safe(sb.from('notifications').update({ read:true }).eq('user_id', me()).eq('category', 'direct_message').eq('read', false).in('ref_id', ids));
+}
+async function sendMsg(pid, text){
+  text = String(text || '').trim(); if(!pid || !text) return false;
+  var r = await safe(sb.from('direct_messages').insert({ sender_id:me(), recipient_id:pid, content:text.slice(0, 2000) }).select().single());
+  if(r.error || !r.data){ toast(t().err, true); return false; }
+  safe(sb.from('notifications').insert({ user_id:pid, category:'direct_message', ref_id:r.data.id }));
+  var g = S.convs[pid] || (S.convs[pid] = { id:pid, items:[], lastAt:r.data.created_at, unread:0 });
+  g.items.push(r.data); g.lastAt = r.data.created_at;
+  if(S.thread === pid) renderThreadItems(true);
+  return true;
+}
+
+/* ------------------------------------------------------------------ actions */
 async function rpc(name, args, okText){
   var r = await safe(sb.rpc(name, args));
-  if(r.error){ var m = String(r.error.message || ''), k = Object.keys(t().errs).find(function(z){ return m.indexOf(z) !== -1; }); toast(k ? t().errs[k] : t().err + ' : ' + m, true); return false; }
+  if(r.error){ var m = String(r.error.message || ''), k = Object.keys(t().errs).find(function(x){ return m.indexOf(x) !== -1; }); toast(k ? t().errs[k] : t().err + ' : ' + m, true); return false; }
   if(okText) toast(okText); return true;
+}
+async function takeJob(j, ship){
+  if(!j) return;
+  if(shipsOf(j).length && !ship){ openTerminal('jobs'); openDetail(j.id); return; }
+  if(await rpc('job_accept', ship ? { p_job:j.id, p_ship:ship } : { p_job:j.id }, t().okAccept)){ await loadJobs(); renderAll(); }
 }
 function alertJob(j){
   S.lastJob = j;
   var x = t(), group = shipsOf(j).length > 0;
   show({ kind:'job', icon:j.category, k:x.newJob + ' · ' + (x.cat[j.category] || j.category), title:j.title,
     text:(j.reward ? num(j.reward) + ' aUEC' + (j.slots > 1 ? ' ' + x.perPlayer : '') + ' · ' : '') + (j.system && j.system !== 'Any' ? j.system : x.anywhere),
-    ms:14000, action:function(){ openSiteAt('job', j.id); },
+    ms:14000, action:function(){ openTerminal('jobs'); openDetail(j.id); },
     buttons:[{ label:(group ? x.see : x.take) + (API ? ' · Alt+J' : ''), primary:true, fn:function(){ takeJob(j); } }] });
 }
-async function takeJob(j){
-  if(!j) return;
-  if(shipsOf(j).length){ openSiteAt('job', j.id); return; }        // event : on choisit son vaisseau sur la fiche
-  if(await rpc('job_accept', { p_job:j.id }, t().okAccept)) refresh();
-}
-function preview(c){
-  c = String(c || '');
-  if(c.indexOf('::job::') === 0){ try{ var j = JSON.parse(c.slice(7)); return t().jobAcc + ' · ' + (j.t || ''); }catch(e){} }
-  if(c.indexOf('::upvote::') === 0) return t().upv;
-  if(c.indexOf('§BPREQ§') !== -1) return t().craft;
-  return c;
-}
-async function sendMsg(pid, text){
-  var r = await safe(sb.from('direct_messages').insert({ sender_id:me(), recipient_id:pid, content:text }).select().single());
-  if(r.error || !r.data){ toast(t().err, true); return false; }
-  safe(sb.from('notifications').insert({ user_id:pid, category:'direct_message', ref_id:r.data.id }));
-  return true;
+function findJob(id){ return S.jobs.find(function(j){ return j.id === id; }) || S.extra.find(function(j){ return j.id === id; }); }
+
+/* le site, chargé en arrière-plan : il exécute les actions qui demandent sa logique complète */
+var engine = $('engine'), engineReady = false, engineQueue = [];
+function ew(){ try{ return engine.contentWindow; }catch(e){ return null; } }
+function loadEngine(){ if(engine.getAttribute('src')) return; engineReady = false; engine.src = location.origin + '/?overlay=1'; }
+engine.addEventListener('load', function(){
+  var w = ew(); if(!w || !engine.getAttribute('src')) return;
+  try{
+    w.cuOverlayMuted = !siteOpen;
+    w.loginDiscord = function(){ login(); };
+    w.open = function(u){ if(u) openExternal(new URL(u, w.location.href).href); return null; };
+    w.addEventListener('keydown', function(e){
+      if(e.key !== 'Escape') return;
+      var open = [].some.call(w.document.querySelectorAll('#cuJobModal, .modal-overlay, #messagesPanel, #settingsPanel, #onlinePanel, #loginSheet, #clientCreateMenu, #sellerCreateMenu, .cu-cm'), function(el){
+        if(el.hidden) return false; var cs = w.getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0; });
+      if(!open) release();
+    }, true);
+  }catch(e){}
+  setTimeout(function(){ engineReady = true; var q = engineQueue; engineQueue = []; q.forEach(function(f){ try{ f(w); }catch(e){ console.warn(e); } }); }, 900);
+});
+function withEngine(fn){ var w = ew(); if(engineReady && w) { try{ fn(w); }catch(e){ console.warn(e); } } else { engineQueue.push(fn); loadEngine(); } }
+var siteOpen = false;
+function openSite(fn){ siteOpen = true; $('center').classList.add('site'); var w = ew(); if(w) try{ w.cuOverlayMuted = false; }catch(e){} renderRail(); if(fn) withEngine(fn); }
+function closeSite(){ siteOpen = false; $('center').classList.remove('site'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); refreshView(); }
+
+async function acceptDelivery(id){ withEngine(function(w){ w.acceptOrder(id); }); setTimeout(function(){ S.delTab = 'mine'; loadOrders().then(renderAll); }, 1800); }
+async function advanceDelivery(id, next){ withEngine(function(w){ w.advanceOrder(id, next); }); setTimeout(function(){ loadOrders().then(renderAll); }, next === 'delivered' ? 3200 : 1600); }
+async function releaseDelivery(id){
+  var r = await safe(sb.rpc('release_order', { order_id:id }));
+  if(r.error){ toast(t().err, true); return; }
+  var row = r.data && r.data[0]; if(row) safe(sb.from('notifications').insert({ user_id:row.client_id, category:'client_orders', ref_id:null }));
+  toast(t().okRelease); await loadOrders(); renderAll();
 }
 
-/* temps réel : les mêmes notifications que le site */
+/* ------------------------------------------------------------------ temps réel */
 var chan = null;
 function subscribe(){
   if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; }
   if(!me()) return;
   chan = sb.channel('cu-overlay-' + me())
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'notifications', filter:'user_id=eq.' + me() }, function(p){ if(p && p.new) onNotif(p.new); })
-    .subscribe();
+    .subscribe(function(s){ if(s === 'SUBSCRIBED') setOnline(true); });
 }
 async function onNotif(n){
   var cat = n.category, x = t(), kind = CATK[cat] || 'comms';
   if(cat === 'client_new_listing') return;
   if(cat === 'direct_message'){
-    S.unread++; renderDock();
-    if(live) return;
-    var r = await safe(sb.from('direct_messages').select('sender_id,content').eq('id', n.ref_id).maybeSingle()), m = r.data;
-    if(!m) return;
+    var r = await safe(sb.from('direct_messages').select('*').eq('id', n.ref_id).maybeSingle()), m = r.data; if(!m) return;
     var pid = m.sender_id; await people([pid]);
+    var g = S.convs[pid] || (S.convs[pid] = { id:pid, items:[], lastAt:m.created_at, unread:0 });
+    if(!g.items.some(function(i){ return i.id === m.id; })) g.items.push(m);
+    g.lastAt = m.created_at;
+    if(live && S.thread === pid && commsVisible()){ renderThreadItems(true); markRead(pid); play('comms'); return; }
+    g.unread++; renderRail(); renderDock(); if(live && !S.thread) renderComms();
+    if(live){ play('comms'); return; }
     var c = m.content || '', isJob = c.indexOf('::job::') === 0, txt = preview(c);
     show({ kind:isJob ? 'job' : 'comms', icon:isJob ? 'order' : 'comms', k:x.msgFrom.replace('{n}', nameOf(pid)), text:txt.length > 120 ? txt.slice(0, 117) + '…' : txt, ms:12000,
-      action:function(){ openSiteAt('dm', pid); },
-      buttons:isJob ? [{ label:x.see, primary:true, fn:function(){ openSiteAt('dm', pid); } }]
-        : x.quick.map(function(q){ return { label:q, fn:async function(){ if(await sendMsg(pid, q)) toast(x.sent); } }; }).concat([{ label:x.reply, primary:true, fn:function(){ openSiteAt('dm', pid); } }]) });
+      action:function(){ openThread(pid, true); },
+      buttons:isJob ? [{ label:x.see, primary:true, fn:function(){ openThread(pid); } }]
+        : x.quick.slice(0, 2).map(function(q){ return { label:q, fn:async function(){ if(await sendMsg(pid, q)) toast(x.sent); } }; }).concat([{ label:x.reply, primary:true, fn:function(){ openThread(pid, true); } }]) });
     return;
   }
-  var tx = x.notif[cat] || x.notif.other, title = tx[0], text = tx[1], where = null;
-  if(cat === 'jobs'){ var jr = await safe(sb.from('jobs').select('title').eq('id', n.ref_id).maybeSingle()); if(jr.data) text = jr.data.title; where = ['job', n.ref_id]; refresh(); }
-  else if(cat === 'courier_pending') where = ['courier'];
-  else if(cat === 'client_orders' || cat === 'client_order_removed') where = ['go', 'orders'];
-  else if(/marketplace|resource_offer|blueprint_request/.test(cat)) where = ['msgs'];
-  show({ kind:kind, k:title, title:text, action:function(){ openSiteAt.apply(null, where || ['go', 'orders']); } });
+  var tx = x.notif[cat] || x.notif.other, title = tx[0], text = tx[1], go = null;
+  if(cat === 'jobs'){ var jr = await safe(sb.from('jobs').select('title').eq('id', n.ref_id).maybeSingle()); if(jr.data) text = jr.data.title; go = function(){ openTerminal('jobs'); openDetail(n.ref_id); }; loadJobs().then(renderAll); }
+  else if(cat === 'courier_pending' || cat === 'client_orders' || cat === 'client_order_removed'){ go = function(){ S.delTab = cat === 'courier_pending' ? 'open' : 'orders'; openTerminal('del'); }; loadOrders().then(renderAll); }
+  else if(/marketplace|resource_offer|blueprint_request/.test(cat)) go = function(){ openTerminal('market'); openSite(function(w){ w.openMessagesPanel(); }); };
+  if(live){ play(kind); toast(title + ' · ' + text); return; }
+  show({ kind:kind, k:title, title:text, action:go });
 }
 
-/* ------------------------------------------------------------------ la fenêtre du site */
-var frame = $('site'), frameReady = false, pending = null;
-function siteWin(){ try{ return frame.contentWindow; }catch(e){ return null; } }
-function muteSite(){ var w = siteWin(); if(w) try{ w.cuOverlayMuted = !live; }catch(e){} }
-function loadSite(){
-  if(frame.getAttribute('src')) return;
-  frameReady = false;
-  frame.src = location.origin + '/?overlay=1';
+/* ------------------------------------------------------------------ rendu : cartes */
+function jobCard(j, extra){
+  var x = t(), mine = j.poster_id === me() || j.cohost_id === me(), tk = S.takes[j.id], taken = tk && tk.status !== 'abandoned';
+  var ships = shipsOf(j), canTake = !mine && !taken && j.status === 'open';
+  var slots = '';
+  if(j.slots > 1){ var n = Math.min(j.slots, 10), on = Math.min(j.taken || 0, n), cells = ''; for(var i = 0; i < n; i++) cells += '<i' + (i < on ? ' class="on"' : '') + '></i>'; slots = '<span class="cu-slots">' + cells + '<b>' + (j.taken || 0) + '/' + j.slots + '</b></span>'; }
+  var flag = mine ? '<span class="cu-flag mine">' + esc(x.yours) + '</span>' : taken ? '<span class="cu-flag mine">' + esc(x.taken) + '</span>' : '<span class="cu-flag ' + (j.is_pirate ? 'pirate' : 'legal') + '">' + esc(j.is_pirate ? x.pirate : x.legal) + '</span>';
+  var meta = [j.system && j.system !== 'Any' ? j.system : x.anywhere, j.location || '', j.starts_at ? when(j.starts_at) : ago(j.created_at), x.by + ' ' + nameOf(j.poster_id)].filter(Boolean).join(' · ');
+  var btn = canTake ? '<button type="button" class="' + (j.is_pirate ? 'btn-cancel' : 'btn-primary') + ' btn-sm" data-a="take" data-id="' + j.id + '">' + esc(ships.length ? x.join : x.take) + '</button>' : '';
+  return '<div class="cu-job' + (j.is_pirate ? ' is-pirate' : '') + '" role="button" tabindex="0" data-a="job" data-id="' + j.id + '">' +
+    '<div class="cu-job-top"><span class="cu-job-cat">' + ic(j.category) + esc(x.cat[j.category] || j.category) + '</span>' + flag + '</div>' +
+    '<h3 class="cu-job-t">' + esc(j.title) + '</h3><div class="cu-job-meta">' + esc(meta) + '</div>' + (extra || '') +
+    '<div class="cu-job-foot"><div class="cu-job-rw">' + (j.reward ? '<b>' + num(j.reward) + '</b><small>aUEC' + (j.slots > 1 ? ' ' + esc(x.perPlayer) : '') + '</small>' : '<b>—</b>') + '</div>' + slots + btn + '</div></div>';
 }
-frame.addEventListener('load', function(){
-  var w = siteWin(); if(!w) return;
-  frameReady = true; muteSite();
-  try{
-    // connexion Discord depuis le site : on passe par la fenêtre de connexion de l'app (Discord refuse d'être affiché dans un cadre)
-    w.loginDiscord = function(){ login(); };
-    // Échap dans le site : retour au jeu (sauf si le site vient de fermer une fenêtre à lui)
-    // (on regarde AVANT que le site réagisse : si une de ses fenêtres est ouverte, Échap la ferme seulement)
-    w.addEventListener('keydown', function(e){
-      if(e.key !== 'Escape') return;
-      var open = [].some.call(w.document.querySelectorAll('#cuJobModal, .modal-overlay, #messagesPanel, #settingsPanel, #onlinePanel, #loginSheet, #clientCreateMenu, #sellerCreateMenu, .cu-cm'), function(el){
-        if(el.hidden) return false; var cs = w.getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
-      });
-      if(!open) release();
-    }, true);
-    w.open = function(u){ if(u) openExternal(new URL(u, w.location.href).href); return null; };
-  }catch(e){}
-  if(pending){ var p = pending; pending = null; setTimeout(function(){ goSite.apply(null, p); }, 600); }
-});
-function goSite(kind, arg){
-  var w = siteWin(); if(!w || !frameReady){ pending = [kind, arg]; return; }
-  try{
-    if(kind === 'job' && w.CUJobs) w.CUJobs.link(arg);
-    else if(kind === 'dm' && w.openMsgThreadWithUser) w.openMsgThreadWithUser(arg);
-    else if(kind === 'msgs' && w.openMessagesPanel) w.openMessagesPanel();
-    else if(kind === 'courier' && w.CUJobs) w.CUJobs.courier();
-    else if(kind === 'go' && w.CU) w.CU.go(arg);
-  }catch(e){ console.warn('overlay', e); }
+function orderTitle(o){ var it = Array.isArray(o.items) ? o.items : []; return it.length ? it.slice(0, 2).map(function(i){ return (i.name || '?') + (i.qty > 1 ? ' ×' + i.qty : ''); }).join(', ') + (it.length > 2 ? ' +' + (it.length - 2) : '') : '#' + String(o.id).slice(0, 6); }
+function trackHtml(o){
+  var x = t(), steps = o.order_type === 'marketplace' ? ['accepted','in_transit','delivered'] : ['accepted','purchased','in_transit','delivered'], cur = steps.indexOf(o.status);
+  return '<div class="track" style="--n:' + steps.length + '">' + steps.map(function(s, i){ return '<div class="' + (i < cur ? 'done' : i === cur ? 'cur' : '') + '">' + esc(x.track[s]) + '</div>'; }).join('') + '</div>';
 }
-function openSiteAt(kind, arg){ openWin(); if(kind) goSite(kind, arg); }
-function renderWin(){
+function nextStep(o){ if(o.status === 'accepted') return o.order_type === 'marketplace' ? 'in_transit' : 'purchased'; if(o.status === 'purchased') return 'in_transit'; if(o.status === 'in_transit') return 'delivered'; return null; }
+function orderCard(o, mode){
+  var x = t(), where = [o.destination_system, o.exact_location].filter(Boolean).join(' · ');
+  var meta = [where, o.deadline ? x.deadline + ' ' + when(o.deadline) : '', mode !== 'client' ? x.client + ' ' + nameOf(o.client_id) : ago(o.created_at)].filter(Boolean).join(' · ');
+  var acts = '';
+  if(mode === 'open') acts = '<button type="button" class="btn-primary btn-sm" data-a="acceptDel" data-id="' + o.id + '">' + esc(x.acceptDel) + '</button>';
+  if(mode === 'mine'){ var nx = nextStep(o); if(nx) acts = '<button type="button" class="btn-primary btn-sm" data-a="advance" data-id="' + o.id + '" data-v="' + nx + '">' + esc(x.next[nx]) + '</button>'; }
+  var money = mode === 'client' ? '<b>' + num(o.total_price || o.gross_price) + '</b><small>aUEC · ' + esc(x.total) + '</small>' : '<b>' + num(o.commission) + '</b><small>aUEC · ' + esc(x.margin) + '</small>';
+  return '<div class="cu-job"><div class="cu-job-top"><span class="cu-job-cat">' + ic(o.order_type === 'marketplace' ? 'market' : 'del') + esc(o.order_type === 'marketplace' ? t().nav.market : t().nav.del) + '</span><span class="cu-flag mine">' + esc(x.ost[o.status] || o.status) + '</span></div>' +
+    '<h3 class="cu-job-t">' + esc(orderTitle(o)) + '</h3><div class="cu-job-meta">' + esc(meta) + '</div>' + (mode !== 'open' ? trackHtml(o) : '') +
+    (S.ask === 'release:' + o.id ? '<div class="ask"><span class="grow">' + esc(x.sure) + '</span><button type="button" class="btn-cancel btn-sm" data-a="releaseYes" data-id="' + o.id + '">' + esc(x.yes) + '</button><button type="button" class="btn-secondary btn-sm" data-a="askNo">' + esc(x.no) + '</button></div>' : '') +
+    (mode === 'mine' && S.ask !== 'release:' + o.id ? '<div class="orel"><button type="button" class="mk-link" data-a="release" data-id="' + o.id + '">' + esc(x.release) + '</button></div>' : '') +
+    '<div class="cu-job-foot"><div class="cu-job-rw">' + money + '</div><div class="ofoot-acts">' +
+    (mode !== 'client' ? '<button type="button" class="btn-secondary btn-sm" data-a="dm" data-v="' + o.client_id + '">' + esc(x.contact) + '</button>' : '') + acts + '</div></div></div>';
+}
+function listingCard(l){
+  return '<button type="button" class="lst" data-a="listing" data-id="' + l.id + '"><div class="lst-img">' + (l.photo_url ? '<img src="' + esc(l.photo_url) + '" alt="" loading="lazy">' : ic('box')) + '</div>' +
+    '<div class="lst-b"><b>' + esc(l.item_name) + '</b><span>' + esc(nameOf(l.seller_id)) + (l.quantity > 1 ? ' · ×' + l.quantity : '') + '</span><strong>' + num(l.price) + ' <small style="font-size:.6rem;color:var(--muted);text-shadow:none">aUEC</small></strong></div></button>';
+}
+function stLabel(s){ var x = t(), cls = s === 'validated' || s === 'approved' ? ' ok' : s === 'rejected' ? ' ko' : ''; return '<span class="state' + cls + '">' + esc(x.st[s] || s) + '</span>'; }
+function myEvent(j){ var tk = S.takes[j.id]; return (tk && tk.status !== 'abandoned') || j.poster_id === me() || j.cohost_id === me(); }
+function eventsList(){ var now = Date.now(), seen = {}; return S.jobs.concat(S.extra).filter(function(j){ if(seen[j.id]) return false; seen[j.id] = 1; return j.starts_at && ['open','full'].indexOf(j.status) !== -1 && new Date(j.starts_at).getTime() > now - 4 * 3600000; }).sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); }); }
+function activeTakes(){ return Object.keys(S.takes).map(function(id){ return { tk:S.takes[id], j:findJob(id) }; }).filter(function(o){ return o.j && ['accepted','submitted','rejected','approved'].indexOf(o.tk.status) !== -1 && ['open','full'].indexOf(o.j.status) !== -1; }); }
+
+/* ------------------------------------------------------------------ rendu : vues */
+function homeHtml(){
+  var x = t(), name = S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : '', hr = new Date().getHours();
+  var takes = activeTakes(), evs = eventsList().filter(myEvent), ev = evs[0], run = S.myRuns[0];
+  var openJobs = S.jobs.filter(function(j){ return j.status === 'open' && j.poster_id !== me(); });
+  var out = '<div class="hello"><div><div class="kick"><span class="dotok' + (S.online ? '' : ' off') + '"></span>' + esc(x.sub) + '</div><h1>' + esc(x.hi[hr >= 18 || hr < 5 ? 1 : 0]) + ', <span>' + esc(name) + '</span></h1><p>' + esc(x.helloS) + '</p></div>' +
+    '<div class="row"><button type="button" class="btn-primary" data-a="newJob">' + ic('plus') + esc(x.postJob) + '</button><button type="button" class="btn-secondary" data-a="newListing">' + esc(x.newListing) + '</button></div></div>';
+  out += '<dl class="cu-strip">' +
+    '<div><button type="button" class="sv" data-a="view" data-v="jobs"><dt>' + takes.length + '</dt><dd>' + esc(x.stat.missions) + '</dd></button></div>' +
+    '<div><button type="button" class="sv" data-a="view" data-v="jobs"><dt>' + openJobs.length + '</dt><dd>' + esc(x.stat.jobs) + '</dd></button></div>' +
+    '<div><button type="button" class="sv" data-a="view" data-v="del"><dt' + (isCourier() && S.pending.length ? ' class="ok"' : '') + '>' + (isCourier() ? S.pending.length : S.myOrders.length) + '</dt><dd>' + esc(isCourier() ? x.stat.del : x.stat.orders) + '</dd></button></div>' +
+    '<div><button type="button" class="sv" data-a="msgs"><dt>' + unreadTotal() + '</dt><dd>' + esc(x.stat.msgs) + '</dd></button></div></dl>';
+  // en cours maintenant + prochain event
+  var nowCard;
+  if(run) nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + orderCard(run, 'mine').replace('<div class="cu-job">', '<div>') + '</div>';
+  else if(takes.length){ var tj = takes[0]; nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + jobCard(tj.j, '<div class="row">' + stLabel(tj.tk.status) + '</div>') + '</div>'; }
+  else nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + empty(x.noNow) + '</div>';
+  var evCard;
+  if(ev){
+    var tk = S.takes[ev.id], ship = tk && tk.ship_key ? (shipsOf(ev).find(function(s){ return s.k === tk.ship_key; }) || {}).name : '';
+    evCard = '<div class="card now" role="button" tabindex="0" data-a="job" data-id="' + ev.id + '" style="cursor:pointer"><div class="now-k">' + esc(x.nextEv) + '</div><div class="big-cd" data-cd="' + esc(ev.starts_at) + '">' + esc(until(ev.starts_at)) + '</div>' +
+      '<h3>' + esc(ev.title) + '</h3><div class="meta">' + esc([when(ev.starts_at), ev.location || ev.system, ship ? x.yourShip + ' : ' + ship : (ev.poster_id === me() ? x.host : '')].filter(Boolean).join(' · ')) + '</div></div>';
+  } else evCard = '<div class="card now"><div class="now-k">' + esc(x.nextEv) + '</div>' + empty(x.noEv) + '</div>';
+  out += '<div class="grid2">' + nowCard + evCard + '</div>';
+  out += '<section>' + secHead('01', x.freshJobs[0], x.freshJobs[1], '<button type="button" class="mk-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button>') +
+    (openJobs.length ? '<div class="grid">' + openJobs.slice(0, 6).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>';
+  if(isCourier()) out += '<section>' + secHead('02', x.freshDel[0], x.freshDel[1], '<button type="button" class="mk-link" data-a="view" data-v="del">' + esc(x.nav.del) + ' ›</button>') +
+    (S.pending.length ? '<div class="grid">' + S.pending.slice(0, 3).map(function(o){ return orderCard(o, 'open'); }).join('') + '</div>' : empty(x.noDel)) + '</section>';
+  return out;
+}
+function jobsHtml(){
+  var x = t(), cats = ['all','cargo','escort','bounty','fleet','taxi','other'];
+  var list = S.jobs.filter(function(j){ if(j.status !== 'open') return false; if(S.cat === 'all') return true; if(S.cat === 'fleet') return FLEET.indexOf(j.category) !== -1 || shipsOf(j).length > 0; return j.category === S.cat; });
+  var takes = activeTakes(), mine = S.mine.filter(function(j){ return ['open','full'].indexOf(j.status) !== -1; });
+  var out = '<section>' + secHead('01', x.jobsT[0], x.jobsT[1], '<button type="button" class="btn-primary btn-sm" data-a="newJob">' + esc(x.postJob) + '</button>') +
+    '<div class="cu-chips" style="margin-bottom:16px">' + cats.map(function(c){ return '<button type="button" class="cu-chip' + (S.cat === c ? ' on' : '') + '" data-a="cat" data-v="' + c + '">' + (c !== 'all' && c !== 'fleet' ? ic(c) : '') + esc(x.cat[c]) + '</button>'; }).join('') + '</div>' +
+    (list.length ? '<div class="grid">' + list.slice(0, 60).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>';
+  out += '<section>' + secHead('02', x.myT[0], x.myT[1]) + (takes.length || mine.length ? '<div class="grid">' +
+    takes.map(function(o){ return jobCard(o.j, '<div class="row">' + stLabel(o.tk.status) + '</div>'); }).join('') +
+    mine.map(function(j){ var p = S.proofs[j.id]; return jobCard(j, p ? '<div class="row"><span class="state">' + esc(x.proofs.replace('{n}', p)) + '</span></div>' : ''); }).join('') + '</div>' : empty(x.noMine)) + '</section>';
+  return out;
+}
+function delHtml(){
+  var x = t(), tabs = isCourier() ? ['open','mine','orders'] : ['orders'];
+  if(tabs.indexOf(S.delTab) === -1) S.delTab = tabs[0];
+  var counts = { open:S.pending.length, mine:S.myRuns.length, orders:S.myOrders.length };
+  var out = '<section>' + secHead('01', x.delT[0], isCourier() ? x.delT[1] : x.notCourier, isCourier() ? '' : '<button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="landing">' + esc(x.becomeCourier) + '</button>') +
+    '<nav class="tabs" style="margin-bottom:18px !important">' + tabs.map(function(k){ return '<button type="button" class="tab-btn' + (S.delTab === k ? ' active' : '') + '" data-a="delTab" data-v="' + k + '">' + esc(x.delTabs[k]) + ' <span class="mono" style="opacity:.7">' + counts[k] + '</span></button>'; }).join('') + '</nav>';
+  var list = S.delTab === 'open' ? S.pending : S.delTab === 'mine' ? S.myRuns : S.myOrders, mode = S.delTab === 'orders' ? 'client' : S.delTab;
+  out += list.length ? '<div class="grid">' + list.map(function(o){ return orderCard(o, mode); }).join('') + '</div>' : empty(x.noDel);
+  return out + '</section>';
+}
+function marketHtml(){
   var x = t();
-  $('wsub').textContent = '· ' + x.sub;
-  $('sizes').innerHTML = x.sizes.map(function(o){ return '<button type="button" class="' + (CFG.size === o[0] ? 'on' : '') + '" data-a="size" data-v="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('');
-  $('hint').innerHTML = API ? '<span class="kbd">ÉCHAP</span><span class="kbd">ALT+F6</span>' + esc(x.back) : '';
-  var logged = !!me();
-  $('wbody').hidden = logged; frame.hidden = !logged;
-  if(!logged) $('wbody').innerHTML = '<div class="login">' + secHead('01', x.loginT, x.loginS) + '<p>' + esc(x.loginX) + '</p>' +
-    '<button type="button" class="btn-primary" data-a="login" style="min-height:46px">' + esc(x.loginB) + '</button>' + seg('lang', CFG.lang, [['fr','FR'],['en','EN']]) + '</div>';
-  else loadSite();
+  return '<section>' + secHead('01', x.myListings[0], x.myListings[1], '<button type="button" class="btn-primary btn-sm" data-a="newListing">' + ic('plus') + esc(x.newListing) + '</button><button type="button" class="btn-secondary btn-sm" data-a="wanted">' + esc(x.wanted) + '</button><button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(x.myShop) + '</button>') +
+    (S.myListings.length ? '<div class="grid">' + S.myListings.map(listingCard).join('') + '</div>' : empty(x.noList)) + '</section>' +
+    '<section>' + secHead('02', x.latest[0], x.latest[1], '<button type="button" class="mk-link" data-a="siteGo" data-v="market">' + esc(x.fullMarket) + ' ›</button>') +
+    (S.listings.length ? '<div class="grid">' + S.listings.map(listingCard).join('') + '</div>' : empty(x.noList)) + '</section>';
 }
+function eventsHtml(){
+  var x = t(), evs = eventsList(), mine = evs.filter(myEvent), rest = evs.filter(function(j){ return !myEvent(j); });
+  function card(j, extra){ return jobCard(j, '<div class="row"><span class="cd" data-cd="' + esc(j.starts_at) + '">' + esc(until(j.starts_at)) + '</span><span class="grow"></span>' + (extra || '') + '</div>'); }
+  return '<section>' + secHead('01', x.myEv[0], x.myEv[1], '<button type="button" class="btn-primary btn-sm" data-a="newEvent">' + esc(x.postJob) + '</button>') +
+    (mine.length ? '<div class="grid">' + mine.map(function(j){ return card(j, '<span class="state">' + esc(j.poster_id === me() || j.cohost_id === me() ? x.host : x.inIt) + '</span>'); }).join('') + '</div>' : empty(x.noEvents)) + '</section>' +
+    (rest.length ? '<section>' + secHead('02', x.upEv[0], x.upEv[1]) + '<div class="grid">' + rest.map(function(j){ return card(j); }).join('') + '</div></section>' : '');
+}
+async function detailHtml(id){
+  var x = t(), j = findJob(id);
+  if(!j){ var r = await safe(sb.from('jobs').select('*').eq('id', id).maybeSingle()); j = r.data; if(j){ S.extra = S.extra.concat([j]); await people([j.poster_id, j.cohost_id]); } }
+  if(!j) return '<button type="button" class="mk-link" data-a="back">' + esc(x.back2) + '</button>' + empty(['—', '']);
+  var mine = j.poster_id === me() || j.cohost_id === me(), tk = S.takes[j.id], taken = tk && tk.status !== 'abandoned', ships = shipsOf(j), roster = [];
+  if(ships.length){ roster = (await safe(sb.rpc('job_roster', { p_job:id }))).data || []; }
+  var host = nameOf(j.poster_id) + (j.cohost_id ? ' & ' + nameOf(j.cohost_id) : '');
+  var out = '<button type="button" class="mk-link" data-a="back">' + esc(x.back2) + '</button>' +
+    '<section><div class="cu-job-top" style="margin-bottom:10px"><span class="cu-job-cat">' + ic(j.category) + esc(x.cat[j.category] || j.category) + '</span><span class="cu-flag ' + (j.is_pirate ? 'pirate' : 'legal') + '">' + esc(j.is_pirate ? x.pirate : x.legal) + '</span></div>' +
+    '<div class="hello"><div><h1 style="font-size:1.7rem !important">' + esc(j.title) + '</h1><p>' + esc(x.by + ' ' + host + ' · ' + (j.system && j.system !== 'Any' ? j.system : x.anywhere) + (j.location ? ' · ' + j.location : '')) + '</p></div><div class="row">';
+  if(!mine && !taken && j.status === 'open' && !ships.length) out += '<button type="button" class="btn-primary btn-lg" data-a="take" data-id="' + j.id + '">' + esc(x.take) + '</button>';
+  if(!mine) out += '<button type="button" class="btn-secondary btn-lg" data-a="dm" data-v="' + j.poster_id + '">' + esc(x.contact) + '</button>';
+  if(taken && !mine) out += '<button type="button" class="btn-cancel btn-lg" data-a="abandon" data-id="' + j.id + '">' + esc(ships.length ? x.leave : x.abandon) + '</button>';
+  out += '<button type="button" class="btn-secondary btn-lg" data-a="siteJob" data-id="' + j.id + '">' + esc(mine ? x.manage : x.openSite) + '</button></div></div></section>';
+  if(S.ask === 'abandon:' + j.id) out += '<div class="ask"><span class="grow">' + esc(x.sure) + '</span><button type="button" class="btn-cancel btn-sm" data-a="abandonYes" data-id="' + j.id + '">' + esc(x.yes) + '</button><button type="button" class="btn-secondary btn-sm" data-a="askNo">' + esc(x.no) + '</button></div>';
+  out += '<dl class="cu-strip"><div><dt>' + (j.reward ? num(j.reward) : '—') + '</dt><dd>' + esc(x.reward) + (j.slots > 1 ? ' ' + esc(x.perPlayer) : '') + '</dd></div><div><dt>' + (j.taken || 0) + '/' + j.slots + '</dt><dd>' + esc(x.slots) + '</dd></div>' +
+    '<div>' + (j.starts_at ? '<dt data-cd="' + esc(j.starts_at) + '">' + esc(until(j.starts_at)) + '</dt><dd>' + esc(x.start + ' · ' + when(j.starts_at)) + '</dd>' : '<dt class="ok">' + esc(x.st[j.status] || j.status) + '</dt><dd>' + esc(ago(j.created_at)) + '</dd>') + '</div>' +
+    '<div><dt>' + (taken ? esc(x.st[tk.status] || '') : '—') + '</dt><dd>' + esc(x.yours) + '</dd></div></dl>';
+  if(j.description) out += '<p class="desc">' + esc(j.description) + '</p>';
+  if(ships.length){
+    var canJoin = !taken && j.status === 'open', myName = S.prof ? (S.prof.rsi_handle || S.prof.discord_username) : '';
+    out += '<section>' + secHead('01', x.ships[0], canJoin ? x.ships[1] : '') + '<div class="cu-jships">' + ships.map(function(sh){
+      var crew = roster.filter(function(r){ return r.ship_key === sh.k; }), took = sh.taken || 0, free = Math.max(0, sh.slots - took), here = taken && tk.ship_key === sh.k;
+      var seats = crew.map(function(r){ return '<li class="on">' + esc(r.handle) + (here && r.handle === myName ? ' ◂' : '') + '</li>'; }).join('') + (free ? (free <= 6 ? new Array(free + 1).join('<li>' + esc(x.openSeat) + '</li>') : '<li>' + free + ' × ' + esc(x.openSeat) + '</li>') : '');
+      return '<div class="cu-jship' + (free ? '' : ' is-full') + (here ? ' is-mine' : '') + '"><div class="cu-jship-h"><b>' + esc(sh.name) + '</b><span>' + took + '/' + sh.slots + '</span></div><div class="cu-jship-bar"><i style="width:' + Math.round(took / sh.slots * 100) + '%"></i></div><ul>' + seats + '</ul>' +
+        (here ? '<div class="cu-jship-me">' + esc(x.yourShip) + '</div>' : canJoin && free ? '<button type="button" class="btn-primary" data-a="seat" data-id="' + j.id + '" data-v="' + esc(sh.k) + '">' + esc(x.join) + '</button>' : '') + '</div>';
+    }).join('') + '</div></section>';
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ messagerie (colonne Comms) */
+function commsVisible(){ var c = $('comms'); return live && c && c.offsetWidth > 0; }
+function commsBox(){ return commsVisible() ? $('comms') : (S.view === 'msg' ? $('main') : null); }
+function avHtml(id){ var p = S.people[id], n = nameOf(id); return '<span class="av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(n.slice(0, 2).toUpperCase())) + '</span>'; }
+function renderComms(focus){
+  var box = commsBox(); if(!box) return;
+  var x = t();
+  if(S.thread){ threadView(box, focus); return; }
+  var list = Object.keys(S.convs).map(function(k){ return S.convs[k]; }).sort(function(a, b){ return new Date(b.lastAt) - new Date(a.lastAt); });
+  var q = (S.q || '').toLowerCase(); if(q) list = list.filter(function(g){ return nameOf(g.id).toLowerCase().indexOf(q) !== -1; });
+  var u = unreadTotal();
+  box.innerHTML = '<div class="comms-h"><b>' + esc(x.comms) + (u ? ' <span class="mono" style="font-size:.66rem;background:var(--danger);color:#fff;padding:0 6px;text-shadow:none">' + u + '</span>' : '') + '</b><span class="kbd">ALT+M</span></div>' +
+    '<div class="msgw"><div class="msearch"><label for="cq" class="ov-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0">' + esc(x.search) + '</label><input id="cq" autocomplete="off" placeholder="' + esc(x.search) + '" value="' + esc(S.q || '') + '"></div>' +
+    '<div class="mlist">' + (list.length ? list.map(function(g){
+      var last = g.items[g.items.length - 1];
+      return '<button type="button" class="mrow' + (g.unread ? ' unread' : '') + '" data-a="thread" data-v="' + g.id + '">' + avHtml(g.id) +
+        '<span class="grow"><span class="mn">' + esc(nameOf(g.id)) + (g.unread ? '<em>' + g.unread + '</em>' : '') + '<time>' + esc(last ? ago(last.created_at) : '') + '</time></span><span class="mp">' + esc(last ? preview(last.content) : '') + '</span></span></button>';
+    }).join('') : '<div style="padding:8px">' + empty(x.noConv) + '</div>') + '</div></div>';
+}
+function bubble(m){
+  var mine = m.sender_id === me(), c = m.content || '', x = t(), time = when(m.created_at);
+  if(c.indexOf('::job::') === 0){ var j = parseJob(c);
+    if(j) return '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b"><div class="cu-jmsg' + (j.p ? ' is-pirate' : '') + '"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + ic(j.c) + '</span>' +
+      '<div><b>' + esc(mine ? x.jobSent : x.jobRecv) + '</b><small>' + esc(x.cat[j.c] || '') + (mine ? '' : ' · ' + esc(x.jobRecvS)) + '</small></div></div><div class="cu-jmsg-t">' + esc(j.t || '') + '</div>' +
+      '<div class="cu-jmsg-f"><span>' + num(j.r || 0) + ' <small>aUEC</small></span><button type="button" class="mk-link" data-a="job" data-id="' + esc(j.id) + '">' + esc(x.see) + ' ›</button></div></div><div class="chat-bubble-time">' + esc(time) + '</div></div></div>'; }
+  return '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '"><div class="chat-bubble"><div class="chat-bubble-text">' + esc(preview(c)) + '</div><div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
+}
+async function threadView(box, focus){
+  var x = t(), pid = S.thread;
+  box.innerHTML = '<div class="th"><button type="button" class="mk-link" data-a="convs">‹</button>' + avHtml(pid) + '<b class="grow">' + esc(nameOf(pid)) + '</b><span class="kbd">ALT+M</span></div>' +
+    '<div class="items" id="items"></div><div class="quick">' + x.quick.map(function(q, i){ return '<button type="button" class="btn-secondary btn-sm" data-a="quick" data-v="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+    '<form class="compose" id="compose" autocomplete="off"><input id="cin" maxlength="2000" placeholder="' + esc(x.write) + '" aria-label="' + esc(x.write) + '"><button type="submit" class="btn-primary" aria-label="Envoyer">' + ic('send') + '</button></form>';
+  renderThreadItems(true);
+  if(focus) setTimeout(function(){ var i = $('cin'); if(i) i.focus(); }, 40);
+  var r = await safe(sb.from('direct_messages').select('*').or('and(sender_id.eq.' + me() + ',recipient_id.eq.' + pid + '),and(sender_id.eq.' + pid + ',recipient_id.eq.' + me() + ')').order('created_at', { ascending:false }).limit(120));
+  if(r.data && S.thread === pid){ var g = S.convs[pid] || (S.convs[pid] = { id:pid, items:[], lastAt:new Date().toISOString(), unread:0 }); g.items = r.data.reverse(); renderThreadItems(true); }
+  markRead(pid);
+}
+function renderThreadItems(scroll){ var box = $('items'); if(!box) return; var g = S.convs[S.thread], items = g ? g.items.slice(-120) : []; box.innerHTML = items.map(bubble).join(''); if(scroll) box.scrollTop = box.scrollHeight; }
+
+/* ------------------------------------------------------------------ rendu : cadre */
+function renderRail(){
+  var x = t(), u = unreadTotal(), items = ['home','jobs','del','market','events'];
+  var narrow = !($('comms').offsetWidth > 0);
+  if(narrow) items.push('msg');
+  $('rail').innerHTML = items.map(function(k){
+    var on = !siteOpen && S.view === k && !S.detail;
+    var badge = k === 'msg' && u ? '<em>' + u + '</em>' : k === 'del' && isCourier() && S.pending.length ? '<em style="background:var(--ok);color:#03140c">' + S.pending.length + '</em>' : '';
+    return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="view" data-v="' + k + '"><span class="ic">' + ic(k === 'events' ? 'events' : k) + '</span>' + esc(x.nav[k]) + badge + '</button>';
+  }).join('') + '<span class="sp"></span><button type="button" class="rb' + (siteOpen ? ' on' : '') + '" data-a="siteGo" data-v="orders"><span class="ic">' + ic('site') + '</span>' + esc(x.nav.site) + '</button>';
+}
+function renderTop(){
+  var x = t();
+  $('tsub').textContent = x.sub;
+  $('tstat').innerHTML = '<span><span class="dotok' + (S.online ? '' : ' off') + '"></span>' + esc(S.online ? x.sync : x.off) + '</span><span>' + esc(x.local) + ' <b id="clock">' + hhmm(Date.now()) + '</b></span>';
+  $('hint').innerHTML = API ? '<span class="kbd">ÉCHAP</span>' + esc(x.back) : '';
+  $('siteBack').textContent = x.siteBack; $('siteHint').textContent = x.siteHint;
+}
+var renderSeq = 0;
+async function renderMain(){
+  var main = $('main'), x = t(), seq = ++renderSeq;
+  if(!me()){ main.innerHTML = '<div class="login">' + secHead('01', x.loginT, x.loginS) + '<p>' + esc(x.loginX) + '</p><button type="button" class="btn-primary btn-lg" data-a="login">' + esc(x.loginB) + '</button>' + seg('lang', CFG.lang, [['fr','FR'],['en','EN']]) + '</div>'; return; }
+  var typing = d.activeElement && d.activeElement.id === 'cin' && main.contains(d.activeElement);
+  if(S.view === 'msg' && !commsVisible()){ if(!typing) renderComms(); return; }
+  var html;
+  if(S.detail) html = await detailHtml(S.detail);
+  else if(S.view === 'jobs') html = jobsHtml();
+  else if(S.view === 'del') html = delHtml();
+  else if(S.view === 'market') html = marketHtml();
+  else if(S.view === 'events') html = eventsHtml();
+  else html = homeHtml();
+  if(seq !== renderSeq) return;
+  var st = main.scrollTop; main.innerHTML = '<div id="ovToasts" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;width:420px"></div>' + html; main.scrollTop = st;
+}
+function renderAll(){ if(!live) { renderDock(); return; } renderTop(); renderRail(); renderMain(); var typing = d.activeElement && (d.activeElement.id === 'cin' || d.activeElement.id === 'cq'); if(commsVisible() && !typing) renderComms(); }
 function renderSet(){
   var x = t(), s = x.set;
   function line(l, ctl){ return '<div class="setl"><span>' + esc(l) + '</span>' + ctl + '</div>'; }
-  $('setp').innerHTML = line(s.snd, seg('snd', CFG.snd ? 1 : 0, [[1, s.on],[0, s.off]])) + line(s.jobs, seg('jobs', CFG.jobAlerts ? 1 : 0, [[1, s.on],[0, s.off]])) +
-    line(s.lang, seg('lang', CFG.lang, [['fr','FR'],['en','EN']])) +
-    '<p class="muted" style="margin:10px 0">' + esc(s.keys) + '</p>' +
+  $('setp').innerHTML = line(s.size, seg('size', CFG.size, s.sizes)) + line(s.snd, seg('snd', CFG.snd ? 1 : 0, [[1, s.on],[0, s.off]])) + line(s.jobs, seg('jobs', CFG.jobAlerts ? 1 : 0, [[1, s.on],[0, s.off]])) +
+    line(s.lang, seg('lang', CFG.lang, [['fr','FR'],['en','EN']])) + '<p class="muted" style="margin:10px 0">' + esc(s.keys) + '</p>' +
     '<div style="display:flex;gap:8px;justify-content:space-between"><button type="button" class="btn-secondary btn-sm" data-a="test">' + esc(s.test) + '</button>' + (me() ? '<button type="button" class="btn-cancel btn-sm" data-a="logout">' + esc(s.logout) + '</button>' : '') + '</div>';
 }
-function showWin(v){
-  live = v;
-  d.documentElement.classList.toggle('live', v);
-  $('win').hidden = !v; $('back').hidden = !v;
-  if(!v) $('setp').hidden = true;
-  if(v){ renderWin(); [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); }
-  muteSite();
-  if(!v) refresh();
+function renderDock(){
+  var x = t(), html = '<img src="/cu-logo.png" alt="">';
+  if(!me()) html += '<span class="it">' + esc(x.signIn) + '</span>';
+  else{
+    var ev = eventsList().filter(function(j){ return myEvent(j) && new Date(j.starts_at).getTime() > Date.now() - 3600000; })[0];
+    var act = activeTakes().length + S.myRuns.length, u = unreadTotal();
+    if(ev) html += '<span class="it"><span class="ev">' + esc(ev.title) + '</span><b data-cd="' + esc(ev.starts_at) + '">' + esc(until(ev.starts_at)) + '</b></span><span class="sep"></span>';
+    html += '<span class="it">' + (act ? '<b>' + act + '</b> ' + esc(x.missions) : esc(x.nothing)) + '</span>';
+    if(u) html += '<span class="sep"></span><span class="it msg">' + ic('comms') + '<b>' + u + '</b></span>';
+  }
+  if(API) html += '<span class="kbd">ALT+F6</span>';
+  $('dock').innerHTML = html;
 }
-function openWin(){ if(API){ if(!live) try{ API.mode(true); }catch(e){} } else showWin(true); }
-function release(){ var a = d.activeElement; try{ if(a && a.blur) a.blur(); }catch(e){} if(API) try{ API.mode(false); }catch(e){} else showWin(false); }
+function setOnline(v){ S.online = v; }
+
+/* ------------------------------------------------------------------ navigation */
+function openTerminal(view){ if(view){ S.view = view; lsSet('cuo-view', view); S.detail = null; } if(siteOpen) closeSite(); if(API){ if(!live) try{ API.mode(true); }catch(e){} else renderAll(); } else showTerminal(true); }
+function showTerminal(v){
+  live = v; d.documentElement.classList.toggle('live', v);
+  $('ov').hidden = !v; $('back').hidden = !v; if(!v) $('setp').hidden = true;
+  if(v){ [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); renderAll(); refreshView(); }
+  else{ var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderDock(); }
+}
+function release(){ var a = d.activeElement; try{ if(a && a.blur) a.blur(); }catch(e){} if(API) try{ API.mode(false); }catch(e){} else showTerminal(false); }
+function openDetail(id){ S.detail = id; S.ask = null; if(siteOpen) closeSite(); renderRail(); renderMain(); $('main').scrollTop = 0; }
+function openThread(pid, focus){ S.thread = pid; if(!live) openTerminal(commsVisible() ? null : 'msg'); else if(!commsVisible()){ S.view = 'msg'; S.detail = null; renderRail(); } setTimeout(function(){ renderComms(focus); if(focus && API) try{ API.mode(true); }catch(e){} }, live ? 0 : 260); }
 function login(){ sb.auth.signInWithOAuth({ provider:'discord', options:{ redirectTo:location.origin + location.pathname } }); }
 function openExternal(url){ if(API) API.open(url); else window.open(url, '_blank', 'noopener'); }
+async function refreshView(){
+  if(!me()) return;
+  if(S.view === 'del' || S.view === 'home') await loadOrders();
+  if(S.view === 'market') await loadMarket();
+  if(live) renderAll();
+}
 
 d.addEventListener('click', async function(e){
   if(e.target.id === 'back'){ release(); return; }
   var b = e.target.closest('[data-a]'); if(!b) return;
-  var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
+  var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
+  if(a !== 'job') e.stopPropagation();
   if(a === 'login'){ login(); return; }
-  if(a === 'size'){ CFG.size = v; lsSet('cuo-size', v); applyCfg(); renderWin(); return; }
-  if(a === 'lang'){ CFG.lang = v; lsSet('su-lang', v); applyCfg(); renderWin(); renderSet(); renderDock(); return; }
-  if(a === 'snd'){ CFG.snd = v === '1'; lsSet('cuo-snd', v); renderSet(); return; }
+  if(a === 'view'){ S.view = v; S.detail = null; S.ask = null; lsSet('cuo-view', v); if(siteOpen) closeSite(); renderRail(); renderMain(); $('main').scrollTop = 0; refreshView(); return; }
+  if(a === 'msgs'){ if(commsVisible()){ var q = $('cq') || $('cin'); if(q) q.focus(); } else { S.view = 'msg'; S.detail = null; renderRail(); renderMain(); } return; }
+  if(a === 'cat'){ S.cat = v; renderMain(); return; }
+  if(a === 'job'){ openDetail(id); return; }
+  if(a === 'back'){ S.detail = null; S.ask = null; renderRail(); renderMain(); return; }
+  if(a === 'take'){ b.disabled = true; await takeJob(findJob(id)); return; }
+  if(a === 'seat'){ b.disabled = true; await takeJob(findJob(id), v); renderMain(); return; }
+  if(a === 'abandon'){ S.ask = 'abandon:' + id; renderMain(); return; }
+  if(a === 'askNo'){ S.ask = null; renderMain(); return; }
+  if(a === 'abandonYes'){ S.ask = null; if(await rpc('job_abandon', { p_job:id }, t().okAbandon)) await loadJobs(); renderAll(); return; }
+  if(a === 'delTab'){ S.delTab = v; renderMain(); return; }
+  if(a === 'acceptDel'){ b.disabled = true; acceptDelivery(id); return; }
+  if(a === 'advance'){ b.disabled = true; advanceDelivery(id, v); return; }
+  if(a === 'release'){ S.ask = 'release:' + id; renderMain(); return; }
+  if(a === 'releaseYes'){ S.ask = null; releaseDelivery(id); return; }
+  if(a === 'dm'){ await people([v]); openThread(v, true); return; }
+  if(a === 'thread'){ openThread(v, true); return; }
+  if(a === 'convs'){ S.thread = null; renderComms(); loadConvs().then(function(){ if(!S.thread) renderComms(); renderRail(); }); return; }
+  if(a === 'quick'){ await sendMsg(S.thread, t().quick[+v]); return; }
+  if(a === 'listing'){ openSite(function(w){ w.openListingDetail(id); }); return; }
+  if(a === 'newListing'){ openSite(function(w){ w.openSellerCreateOption('listing'); }); return; }
+  if(a === 'wanted'){ openSite(function(w){ try{ w.CU.go('market'); setTimeout(function(){ try{ w.openSellerCreateOption('resource'); }catch(err){} }, 300); }catch(err){} }); return; }
+  if(a === 'newJob'){ openSite(function(w){ w.CU.go('jobs'); setTimeout(function(){ try{ w.CUJobs.form(); }catch(err){} }, 400); }); return; }
+  if(a === 'newEvent'){ openSite(function(w){ w.CU.go('jobs'); setTimeout(function(){ try{ w.CUJobs.form('event'); }catch(err){} }, 400); }); return; }
+  if(a === 'siteJob'){ openSite(function(w){ w.CUJobs.link(id); }); return; }
+  if(a === 'siteGo'){ openSite(function(w){ w.CU.go(v); }); return; }
+  if(a === 'closeSite'){ closeSite(); return; }
+  if(a === 'size'){ CFG.size = v; lsSet('cuo-size', v); applyCfg(); renderSet(); setTimeout(renderAll, 50); return; }
+  if(a === 'lang'){ CFG.lang = v; lsSet('su-lang', v); applyCfg(); renderSet(); renderAll(); renderDock(); return; }
+  if(a === 'snd'){ CFG.snd = v === '1'; lsSet('cuo-snd', v); renderSet(); if(CFG.snd) play('ok'); return; }
   if(a === 'jobs'){ CFG.jobAlerts = v === '1'; lsSet('cuo-jobs', v); renderSet(); return; }
   if(a === 'test'){ $('setp').hidden = true; release(); setTimeout(function(){ var j = S.jobs.find(function(z){ return z.status === 'open'; }); if(j) alertJob(j); else show({ kind:'comms', k:'Couriers United', title:'Test', text:'OK' }); }, 400); return; }
-  if(a === 'logout'){ await sb.auth.signOut(); frame.removeAttribute('src'); frame.src = 'about:blank'; frame.removeAttribute('src'); renderWin(); return; }
+  if(a === 'logout'){ await sb.auth.signOut(); engine.removeAttribute('src'); engineReady = false; return; }
 });
-d.addEventListener('keydown', function(e){ if(e.key === 'Escape') release(); });
-$('dock').addEventListener('click', function(){ openWin(); });
+d.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){ if(!$('setp').hidden){ $('setp').hidden = true; return; } release(); return; }
+  if(e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('cu-job')) e.target.click();
+});
+d.addEventListener('submit', async function(e){ if(e.target.id !== 'compose') return; e.preventDefault(); var i = $('cin'), v = i.value; if(!v.trim()) return; i.value = ''; if(!(await sendMsg(S.thread, v))) i.value = v; });
+d.addEventListener('input', function(e){ if(e.target.id !== 'cq') return; S.q = e.target.value; var pos = e.target.selectionStart; renderComms(); var n = $('cq'); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(er){} } });
+$('dock').addEventListener('click', function(){ openTerminal(); });
 $('bClose').addEventListener('click', release);
-$('bReload').addEventListener('click', function(){ frameReady = false; try{ frame.contentWindow.location.reload(); }catch(e){ frame.src = frame.src; } });
 $('bSet').addEventListener('click', function(){ var p = $('setp'); p.hidden = !p.hidden; if(!p.hidden) renderSet(); });
+window.addEventListener('resize', function(){ if(live) renderAll(); });
 
-/* raccourcis venus de l'app (Alt+F6, Alt+M, Alt+J) */
 if(API){
-  API.on('cu:open', function(){ showWin(true); setTimeout(function(){ try{ frame.focus(); }catch(e){} }, 50); });
-  API.on('cu:close', function(){ showWin(false); });
-  API.on('cu:msg', function(){ goSite('msgs'); });
+  API.on('cu:open', function(){ showTerminal(true); });
+  API.on('cu:close', function(){ showTerminal(false); });
+  API.on('cu:msg', function(){ setTimeout(function(){ if(commsVisible()){ renderComms(true); var q = $('cin') || $('cq'); if(q) q.focus(); } else { S.view = 'msg'; S.detail = null; renderAll(); } }, 60); });
   API.on('cu:take', function(){ if(S.lastJob) takeJob(S.lastJob); });
 }else{ $('webnote').textContent = t().webnote; }
 
-/* comptes à rebours de la pastille */
-setInterval(function(){ [].forEach.call(d.querySelectorAll('[data-cd]'), function(el){ el.textContent = until(el.getAttribute('data-cd')); }); }, 1000);
+setInterval(function(){
+  [].forEach.call(d.querySelectorAll('[data-cd]'), function(el){ el.textContent = until(el.getAttribute('data-cd')); });
+  var c = $('clock'); if(c) c.textContent = hhmm(Date.now());
+}, 1000);
 
 /* ------------------------------------------------------------------ cycle de vie */
+var busy = false;
+async function refresh(){
+  if(!me() || busy) return; busy = true;
+  try{
+    await Promise.all([loadJobs(), loadConvs(), loadOrders()]);
+    if(live && !siteOpen){ var typing = d.activeElement && (d.activeElement.tagName === 'INPUT'); renderTop(); renderRail(); if(!typing) renderMain(); if(commsVisible() && !typing) renderComms(); }
+    renderDock();
+  }finally{ busy = false; }
+}
 async function start(session){
   S.me = session ? session.user : null;
-  renderDock(); if(live) renderWin();
-  if(!S.me){ if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; } S.seen = null; return; }
-  subscribe(); await refresh();
-  loadSite();                                   // le site se prépare en arrière-plan : l'ouverture avec Alt+F6 est immédiate
+  if(!S.me){ if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; } S.seen = null; renderDock(); if(live) renderAll(); return; }
+  var p = await safe(sb.from('profiles').select('*').eq('id', S.me.id).maybeSingle());
+  S.prof = p.data || null; if(S.prof) S.people[S.prof.id] = S.prof;
+  subscribe(); await refresh(); if(live) renderAll();
+  loadEngine();
 }
 var started;
-sb.auth.onAuthStateChange(function(ev, session){
-  var uid = session && session.user ? session.user.id : null;
-  if(uid === started) return;
-  started = uid;
-  setTimeout(function(){ start(session); }, 0);
-});
-setInterval(function(){ if(!live) refresh(); }, 45000);
+sb.auth.onAuthStateChange(function(ev, session){ var uid = session && session.user ? session.user.id : null; if(uid === started) return; started = uid; setTimeout(function(){ start(session); }, 0); });
+setInterval(refresh, 45000);
 
-/* nouvelle version de cette page en ligne : rechargement (jamais pendant que la fenêtre est ouverte) */
+/* nouvelle version de cette page en ligne : rechargement (jamais terminal ouvert) */
 var sig0 = null;
 async function sigNow(){ try{ var r = await fetch(location.pathname + '?v=' + Date.now(), { cache:'no-store' }); if(!r.ok) return null; var tx = await r.text(); var h = 0; for(var i = 0; i < tx.length; i++){ h = (h * 31 + tx.charCodeAt(i)) | 0; } return h; }catch(e){ return null; } }
 sigNow().then(function(s){ sig0 = s; });

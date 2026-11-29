@@ -17,11 +17,12 @@
   /* ------------------------------------------------------------------ textes */
   var TXT = {
     fr:{
-      nav:{ landing:'Accueil', market:'Marché', orders:'Commandes', courier:'Coursier', seller:'Mon shop', admin:'Gestion' },
+      nav:{ landing:'Accueil', market:'Marché', orders:'Commandes', courier:'Coursier', jobs:'Jobs', seller:'Mon shop', admin:'Gestion', faq:'FAQ', more:'Plus' },
       extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
       dash:{ cur:['Commandes en cours','Le suivi en direct de tes livraisons.'], again:['Commander à nouveau','Tes dernières livraisons, en un clic.'],
              fresh:['Nouveautés du marché','Les dernières annonces publiées par des joueurs.'], hist:['Historique','Toutes tes commandes livrées ou annulées.'],
-             all:'Tout le marché', full:'Historique complet', show:'Afficher', hide:'Masquer' },
+             all:'Tout le marché', full:'Historique complet', show:'Afficher', hide:'Masquer',
+             none:['Aucune commande en cours','Le prochain cargo n\'attend que toi.'] },
       navSec:'Navigation', online:'en ligne', local:'heure locale', login:'Se connecter',
       hello:['Bonne nuit','Bonjour','Bon après-midi','Bonsoir'], term:'Terminal client · en ligne',
       newOrder:'Nouvelle commande', wanted:'Chercher un objet',
@@ -56,11 +57,12 @@
       }
     },
     en:{
-      nav:{ landing:'Home', market:'Market', orders:'Orders', courier:'Courier', seller:'My shop', admin:'Manage' },
+      nav:{ landing:'Home', market:'Market', orders:'Orders', courier:'Courier', jobs:'Jobs', seller:'My shop', admin:'Manage', faq:'FAQ', more:'More' },
       extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
       dash:{ cur:['Orders in progress','Live tracking of your deliveries.'], again:['Order again','Your latest deliveries, one click away.'],
              fresh:['Fresh on the market','The latest listings posted by players.'], hist:['History','All your delivered or cancelled orders.'],
-             all:'Whole market', full:'Full history', show:'Show', hide:'Hide' },
+             all:'Whole market', full:'Full history', show:'Show', hide:'Hide',
+             none:['No order in progress','The next cargo is waiting for you.'] },
       navSec:'Navigation', online:'online', local:'local time', login:'Sign in',
       hello:['Good night','Good morning','Good afternoon','Good evening'], term:'Client terminal · online',
       newOrder:'New order', wanted:'Find an item',
@@ -105,6 +107,9 @@
   /* ------------------------------------------------------------------ icônes */
   var ICONS = {
     landing:'<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/>',
+    jobs:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    faq:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.8-1.1 1.6V14"/><path d="M12 17.4v.2"/>',
+    more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
     market:'<path d="M4 9.5 5.2 4h13.6L20 9.5"/><path d="M4 9.5h16"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
     orders:'<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5"/><path d="M12 12v9"/>',
     courier:'<path d="M12 3 19 20l-7-3.8L5 20z"/>',
@@ -114,11 +119,14 @@
     sell:'<path d="M3.5 12.2V3.5h8.7l8.3 8.3-8.7 8.7z"/><path d="M8 8h.01"/>',
     deliver:'<path d="M12 3 19 20l-7-3.8L5 20z"/>'
   };
-  var ITEMS = ['landing','market','orders','courier','seller','admin'];
+  var ITEMS = ['landing','market','orders','courier','jobs','seller','admin','faq','more'];
+  var MOBILE_MORE = ['seller','admin','faq'];
   function svg(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>'; }
 
   /* ------------------------------------------------------------------ état */
   // La page d'accueil s'affiche pour un visiteur qui arrive sur la racine du site, sans lien profond.
+  var CUSTOM = {};
+  var extraDots = {};   // pages ajoutées par des modules (faq, jobs...) : key -> { el(), onShow() }
   var landingOn = (function(){
     try{
       if(sessionStorage.getItem('cu_pending_shop')) return false;
@@ -127,6 +135,7 @@
       return location.pathname === '/' || location.pathname === '';
     }catch(e){ return true; }
   })();
+  var custom = landingOn ? 'landing' : null;   // page « maison » affichée (landing, faq, jobs) ou null
 
   /* ------------------------------------------------------------------ navigation */
   function build(){
@@ -192,9 +201,11 @@
   function go(k){
     try{ if($('settingsPanel')) $('settingsPanel').hidden = true; }catch(e){}
     if(k === 'login'){ try{ loginDiscord(); }catch(e){} return; }
+    if(k === 'more'){ toggleMore(); return; }
+    closeMore();
     if(k === 'home'){ k = isGuest() ? 'landing' : 'orders'; }
-    if(k === 'landing'){ showLanding(); return; }
-    landingOn = false;
+    if(k === 'landing' || CUSTOM[k]){ showCustom(k); return; }
+    custom = null; landingOn = false;
     if(isGuest()){
       if(k === 'market'){
         try{ if(clientTab === 'deliveries') clientTab = 'marketplace'; routeApp(); }catch(e){}
@@ -213,7 +224,8 @@
   }
 
   function activeKey(){
-    if(isGuest() && landingOn) return 'landing';
+    if(custom === 'landing' && isGuest()) return 'landing';
+    if(custom && custom !== 'landing') return custom;
     var v; try{ v = currentView; }catch(e){ v = 'client'; }
     if(isGuest()) v = 'client';
     var shopOpen = $('view-seller-shop') && !$('view-seller-shop').hidden;
@@ -230,21 +242,24 @@
     var guest = isGuest(), vs = views(), on = activeKey();
     nav.querySelectorAll('.cu-nav-btn').forEach(function(b){
       var k = b.getAttribute('data-k');
-      var show = k === 'landing' ? guest : (k === 'market' || k === 'orders' || (guest ? (k === 'courier' || k === 'seller') : vs.indexOf(k) !== -1));
+      var show = k === 'landing' ? guest : (k === 'more' || k === 'jobs' || k === 'faq' || k === 'market' || k === 'orders' || (guest ? (k === 'courier' || k === 'seller') : vs.indexOf(k) !== -1));
+      b.classList.toggle('cu-m-more', MOBILE_MORE.indexOf(k) !== -1);
       b.hidden = !show;
       b.classList.toggle('locked', guest && (k === 'orders' || k === 'courier' || k === 'seller'));
-      var isOn = k === on;
+      var isOn = k === on || (k === 'more' && MOBILE_MORE.indexOf(on) !== -1);
       b.classList.toggle('on', isOn);
       if(isOn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     var lg = nav.querySelector('.cu-rail-login'); if(lg) lg.hidden = !guest;
     d.body.classList.toggle('cu-sec-orders', on === 'orders');
-    d.body.classList.toggle('cu-on-landing', on === 'landing');
+    d.body.classList.toggle('cu-on-landing', on === 'landing' || !!CUSTOM[on]);
+    d.body.classList.toggle('cu-on-custom', !!CUSTOM[on]);
     dots();
     heroes();
     homeHead();
     dashSections();
     applyLanding();
+    applyCustom();
     secTitle();
   }
   // titre de la barre du haut : celui de l'écran s'il existe, sinon le nom de la section
@@ -256,6 +271,7 @@
     if(vis('view-profile')) txt = t.extra.profile;
     else if(vis('view-public-profile')) txt = t.extra.pilot;
     else if(vis('view-shops-directory')) txt = t.extra.shops;
+    if(CUSTOM[on]) txt = t.nav[on] || '';
     if(isGuest() && on === 'landing') txt = '';
     st.textContent = txt;
     st.hidden = !txt;
@@ -268,7 +284,7 @@
       orders: dotOn('dotTabDeliveries'), courier: dotOn('dotTabPending'),
       seller: dotOn('dotNavSeller'), admin: dotOn('dotNavAdmin')
     };
-    d.querySelectorAll('#cuNav .cu-nav-btn').forEach(function(b){ b.classList.toggle('has-dot', !!map[b.getAttribute('data-k')]); });
+    d.querySelectorAll('#cuNav .cu-nav-btn').forEach(function(b){ var k = b.getAttribute('data-k'); b.classList.toggle('has-dot', !!(map[k] || extraDots[k])); });
   }
 
   /* ------------------------------------------------------------------ scènes HUD animées */
@@ -406,7 +422,6 @@
   /* ------------------------------------------------------------------ dashboard : sections numérotées (comme l'accueil) */
   var DSEC = [
     { id:'clientCurrentOrders', k:'cur' },
-    { id:'clientOrderAgain', k:'again', act:'full' },
     { id:'clientHomeFreshWrap', k:'fresh', act:'all' },
     { id:'clientHistoryWrap', k:'hist', act:'toggle' }
   ];
@@ -433,8 +448,26 @@
         });
       }
     });
+    // Encadré « Besoin de quelque chose ? » : seulement pour les joueurs avec moins de 2 commandes.
+    var all = []; try{ all = clientOrdersCache || []; }catch(e){}
+    var active = all.filter(function(o){ return ['delivered','cancelled'].indexOf(o.status) === -1; }).length;
+    var xp = all.length >= 2;
+    d.body.classList.toggle('cu-xp', xp);
+    var cur = $('cuD-cur');
+    if(cur){
+      var empty = $('cuNoOrders');
+      if(!empty){
+        empty = d.createElement('div'); empty.id = 'cuNoOrders'; empty.className = 'cu-empty';
+        cur.appendChild(empty);
+        empty.addEventListener('click', function(e){ if(e.target.closest('button')){ try{ openCreateOrder(); }catch(err){} } });
+      }
+      var et = T().dash;
+      var eh = '<span class="cu-empty-ic"></span><div><b>' + esc(et.none[0]) + '</b><p>' + esc(et.none[1]) + '</p></div><button type="button" class="btn-secondary">+ ' + esc(T().newOrder) + '</button>';
+      if(empty.__h !== eh){ empty.innerHTML = eh; empty.__h = eh; }
+      empty.hidden = !(xp && !active);
+    }
     // ordre de lecture = ordre du DOM (la numérotation automatique en dépend)
-    var order = ['cuD-cur','cuD-again','cuD-fresh','cuD-hist'].map($).filter(Boolean);
+    var order = ['cuD-cur','cuD-jobs','cuD-fresh','cuD-hist'].map($).filter(Boolean);
     for(var i = 1; i < order.length; i++){
       if(order[i - 1].nextElementSibling !== order[i]) order[i - 1].parentNode.insertBefore(order[i], order[i - 1].nextSibling);
     }
@@ -599,15 +632,51 @@
       box.innerHTML = listings.map(function(l){ return mktCardHtml(l, map); }).join('');
     }catch(e){ console.warn('landing', e); }
   }
-  function showLanding(){
-    landingOn = true;
+  function showCustom(k){
+    custom = k; landingOn = (k === 'landing');
     try{ hideAllViews(); }catch(e){}
     var dash = $('view-client-dash'); if(dash) dash.hidden = true;
     sync(); top();
+    if(CUSTOM[k] && CUSTOM[k].onShow){ try{ CUSTOM[k].onShow(); }catch(e){ console.error(e); } }
   }
+  function hideCoreViews(){
+    try{ (ALL_VIEWS || []).forEach(function(id){ var v = $(id); if(v) v.hidden = true; }); }catch(e){}
+  }
+  function applyCustom(){
+    var on = activeKey();
+    Object.keys(CUSTOM).forEach(function(k){
+      var el = CUSTOM[k].el && CUSTOM[k].el();
+      if(el) el.hidden = (k !== on);
+    });
+    if(CUSTOM[on]) hideCoreViews();
+  }
+  /* menu « Plus » (téléphone) */
+  function toggleMore(){
+    var m = $('cuMore');
+    if(!m){
+      m = d.createElement('div'); m.id = 'cuMore'; m.className = 'cu-more'; m.hidden = true;
+      d.body.appendChild(m);
+      m.addEventListener('click', function(e){
+        var b = e.target.closest('button[data-k]');
+        if(b){ go(b.getAttribute('data-k')); return; }
+        if(e.target === m) closeMore();
+      });
+    }
+    if(!m.hidden){ closeMore(); return; }
+    var t = T();
+    var html = '<div class="cu-more-sheet">';
+    d.querySelectorAll('#cuNav .cu-nav-btn.cu-m-more').forEach(function(b){
+      if(b.hidden) return;
+      var k = b.getAttribute('data-k');
+      html += '<button type="button" class="cu-more-it' + (b.classList.contains('on') ? ' on' : '') + '" data-k="' + k + '"><span class="cu-ic">' + svg(k) + '</span><span>' + esc(t.nav[k]) + '</span></button>';
+    });
+    m.innerHTML = html + '</div>';
+    m.hidden = false;
+  }
+  function closeMore(){ var m = $('cuMore'); if(m) m.hidden = true; }
   function applyLanding(){
     var el = $('cuLanding');
-    var want = isGuest() && landingOn;
+    var want = isGuest() && custom === 'landing';
     if(want){
       el = ensureLanding(); if(!el) return;
       ['view-client-dash','view-listing-detail','view-seller-shop'].forEach(function(id){ var v = $(id); if(v) v.hidden = true; });
@@ -635,11 +704,20 @@
     d.body.classList.add('cu-shell');
     build();
     // ouvrir une fiche, un shop ou un autre écran quitte la page d'accueil
-    ['openListingDetail','openSellerShop','openShopsDirectory','openPublicProfile','openCreateOrder'].forEach(function(n){ before(n, function(){ landingOn = false; }); });
+    ['openListingDetail','openSellerShop','openShopsDirectory','openPublicProfile','openCreateOrder','openProfile','openSellerCreateOption','openSellerShopEdit'].forEach(function(n){ before(n, function(){ landingOn = false; custom = null; closeMore(); }); });
     ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard','openProfile','openPublicProfile','openShopsDirectory'].forEach(function(n){ after(n, sync); });
     after('toggleDot', dots);
     after('setLang', function(){ labels(); landingLang = null; var hh = $('cuHomeHead'); if(hh) hh.__html = null; sync(); });
     sync();
   }
+  /* ------------------------------------------------------------------ API pour les modules (cu-faq.js, cu-jobs.js) */
+  window.CU = {
+    register:function(key, opts){ CUSTOM[key] = opts; sync(); },
+    go:go, sync:sync, top:top, esc:esc, lang:lang, isGuest:isGuest, sceneHtml:sceneHtml, svg:svg,
+    current:function(){ return activeKey(); },
+    setDot:function(key, on){ extraDots[key] = !!on; dots(); },
+    addScene:function(name, fn){ SCENES[name] = fn; },
+    secHead:secHead
+  };
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();

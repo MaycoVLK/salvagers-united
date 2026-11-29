@@ -2848,7 +2848,7 @@ body.sw-medit{padding-bottom:88px;}
     .shop-widget-grid:not(.editing):not(.mprev) .colx{flex:0 0 auto !important; width:100% !important; min-width:0;}
   }
 </style>
-<link rel="stylesheet" href="/cu-ui.css?v=42">
+<link rel="stylesheet" href="/cu-ui.css?v=50">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -6811,7 +6811,7 @@ async function loadClientDashboard(){
   const [ordersRes, desiredRes, couriersRes] = await Promise.all([
     sb.from('orders').select('*').eq('client_id', session.user.id).order('created_at',{ascending:false}),
     sb.from('resource_requests').select('id',{count:'exact',head:true}).eq('status','open').eq('seller_id', session.user.id),
-    sb.from('profiles').select('id',{count:'exact',head:true}).eq('available_for_delivery', true)
+    couriersOnlineCountQuery()
   ]);
   const { data, error } = ordersRes;
   if(error){ $('clientCurrentOrders').textContent = error.message; return; }
@@ -14745,6 +14745,24 @@ function unsubscribePresenceChannel(){
 }
 function renderOnlineBadge(){
   const el = $('onlineCountLabel'); if(el) el.textContent = String(onlineUserIds.size);
+  refreshCouriersOnlineStat();
+}
+// « Coursiers en ligne » = coursiers marqués disponibles ET réellement connectés en ce moment (présence temps réel),
+// et non plus tous les coursiers disponibles (même déconnectés).
+function couriersOnlineCountQuery(){
+  const ids = Array.from(onlineUserIds || []);
+  if(!ids.length) return Promise.resolve({ count:0 });
+  return sb.from('profiles').select('id',{count:'exact',head:true}).eq('available_for_delivery', true).in('id', ids);
+}
+let couriersOnlineStatT = null;
+function refreshCouriersOnlineStat(){
+  clearTimeout(couriersOnlineStatT);
+  couriersOnlineStatT = setTimeout(async () => {
+    const box = $('clientHomeStats'); if(!box || !box.children.length) return;
+    const { count } = await couriersOnlineCountQuery();
+    const v = box.children[3] && box.children[3].querySelector('.mk-stat-v');
+    if(v && typeof count === 'number') v.textContent = count;
+  }, 400);
 }
 function toggleOnlinePanel(){
   const panel = $('onlinePanel');
@@ -15655,6 +15673,8 @@ applyLang();
 initNotifSounds();
 initAuth();
 </script>
-<script src="/cu-shell.js?v=41"></script>
+<script src="/cu-shell.js?v=50"></script>
+<script src="/cu-faq.js?v=50"></script>
+<script src="/cu-jobs.js?v=50"></script>
 </body>
 </html>

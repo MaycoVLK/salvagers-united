@@ -469,3 +469,5 @@ footer{ letter-spacing:.02em !important; color:var(--faint) !important; text-tra
 
 /* PASSE 5 · moins de doublons d'actions sur téléphone (le « + » de la barre du haut et la carte suffisent) */
 body.cu-shell .mk-cta-top{ display:none !important; }
+/* panneaux flottants : opaques pour rester lisibles au-dessus du contenu */
+.settings-panel, .messages-panel, .online-panel, .create-menu{ background:var(--panel) !important; }

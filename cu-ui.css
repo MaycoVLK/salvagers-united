@@ -2147,3 +2147,23 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-snd:hover, .cu-snd:focus-visible{ border-color:var(--accent); color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); }
 .cu-snd:active{ transform:scale(.96); }
 .cu-jstatus.s-t-approved{ color:var(--ok); border-color:var(--ok); }
+/* co-organisateur */
+.cu-jform:not(.is-event):not(.has-ships) .cu-jcohost{ display:none; }
+.cu-jcohost{ display:flex; flex-direction:column; margin-top:16px; }
+.cu-jcohost .cu-jhint{ margin:2px 0 8px; }
+.cu-cohost{ position:relative; max-width:420px; }
+.cu-cohost-q input{ width:100%; margin:0 !important; }
+.cu-cohost-sug{ position:absolute; z-index:5; left:0; right:0; top:calc(100% + 4px); display:flex; flex-direction:column; border:1px solid var(--line-2); background:var(--panel); box-shadow:0 14px 30px -12px rgba(0,0,0,.7); }
+.cu-cohost-sug[hidden]{ display:none; }
+.cu-cohost-sug button{ all:unset; cursor:pointer; display:flex; align-items:baseline; gap:8px; padding:9px 12px; border-bottom:1px solid var(--line); }
+.cu-cohost-sug button:last-child{ border-bottom:0; }
+.cu-cohost-sug button:hover, .cu-cohost-sug button:focus-visible{ background:color-mix(in srgb, var(--accent) 10%, transparent); }
+.cu-cohost-sug b{ font-family:var(--f-hud); font-weight:600; color:var(--text); }
+.cu-cohost-sug small{ color:var(--muted); font-size:.74rem; }
+.cu-cohost-none{ padding:10px 12px; color:var(--muted); font-size:.82rem; }
+.cu-cohost-cur{ display:flex; align-items:center; gap:10px; padding:8px 12px; border:1px solid var(--line-2); background:color-mix(in srgb, var(--accent) 6%, transparent); }
+.cu-cohost-cur b{ flex:1; font-family:var(--f-hud); font-weight:700; letter-spacing:.04em; color:var(--text); }
+.cu-cohost-av{ width:28px; height:28px; display:flex; align-items:center; justify-content:center; border:1px solid var(--accent); color:var(--accent); font-family:var(--f-hud); font-weight:700; }
+.cu-cohost-cur .mk-link{ padding:0 !important; height:auto !important; min-height:0 !important; }
+.cu-cohost-tag{ display:inline-block; margin-left:4px; padding:1px 6px; border:1px solid var(--line-2); font-family:var(--f-hud); font-weight:600; font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); vertical-align:middle; }
+.cu-cohost-you{ margin-top:8px !important; color:var(--accent) !important; }

@@ -170,7 +170,6 @@ end $$;
 
 -- (le message est mis à jour par crew_set() et par le nettoyage des expirations)
 drop trigger if exists cu_crew_board on public.crew_lfg;
-drop function if exists cu_private.crew_on_change();
 
 -- ---------------------------------------------------------------------
 -- 5. Toutes les 5 minutes : expirations, rappel au joueur, compteur dans le nom du salon
@@ -247,3 +246,40 @@ end $$;
 --      on conflict (id) do update set token = excluded.token, enabled = true;
 --    update cu_private.discord_hooks set channel_id = 'COLLE_ICI_L_ID_DU_SALON' where key = 'crew';
 -- =====================================================================
+
+-- =====================================================================
+-- v2 · Le compteur du salon se met à jour tout de suite quand quelqu'un se met dispo / se coupe
+-- (dans la limite Discord : 1 renommage toutes les 5 min ; sinon la tâche des 5 min rattrape)
+-- =====================================================================
+create or replace function cu_private.crew_rename()
+returns void language plpgsql security definer set search_path = public, cu_private, extensions as $$
+declare h cu_private.discord_hooks; st cu_private.crew_state; n int; want text; r extensions.http_response;
+begin
+  select * into h from cu_private.discord_hooks where key = 'crew' and enabled;
+  if not found or h.channel_id is null then return; end if;
+  if not exists (select 1 from cu_private.discord_bot where id = 1 and enabled) then return; end if;
+  select * into st from cu_private.crew_state where id = 1 for update;
+  select count(*) into n from public.crew_lfg where expires_at > now();
+  want := case when n = 0 then st.name_off else replace(st.name_on, '{n}', n::text) end;
+  if want is not distinct from st.chan_name then return; end if;
+  if st.renamed_at is not null and st.renamed_at > now() - interval '5 minutes' then return; end if;
+  r := cu_private.discord_api('PATCH', '/channels/' || h.channel_id, jsonb_build_object('name', want));
+  if r is not null and r.status between 200 and 299 then
+    update cu_private.crew_state set chan_name = want, renamed_at = now() where id = 1;
+  elsif r is not null then
+    raise warning 'crew rename %: %', r.status, left(r.content, 300);
+  end if;
+exception when others then
+  raise warning 'crew_rename: %', sqlerrm;
+end $$;
+revoke all on function cu_private.crew_rename() from public, anon, authenticated;
+
+create or replace function cu_private.crew_on_change()
+returns trigger language plpgsql security definer set search_path = public, cu_private as $$
+begin
+  perform cu_private.crew_rename();
+  return null;
+end $$;
+drop trigger if exists cu_crew_rename on public.crew_lfg;
+create trigger cu_crew_rename after insert or update or delete on public.crew_lfg
+  for each statement execute function cu_private.crew_on_change();

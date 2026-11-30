@@ -80,6 +80,14 @@ html[data-size="compact"]{ --lw:620px; } html[data-size="large"]{ --lw:min(900px
 #ovL.has-duty .top .cu-duty{ height:34px; padding:0 8px 0 10px; }
 html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 
+/* équipage dispo (cu-crew.js) : formulaire dans la fenêtre de l'overlay (seule zone cliquable) */
+
+.cu-crew-ov.is-compact{ position:absolute; z-index:60; }
+#ov .cu-crew{ margin-bottom:18px; padding:16px; }
+#ov .cu-crew-list{ grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); }
+#ov .cu-crew-f{ background:color-mix(in srgb, var(--accent) 4%, #0b0d10); }
+.cu-crew-ov.is-compact{ background:rgba(3,5,7,.82); backdrop-filter:none; padding:14px; }
+
 /* rail (même rendu que le rail compact du site) */
 .rail{ grid-row:2; display:flex; flex-direction:column; gap:4px; padding:10px 6px; border-right:1px solid var(--line-2);
   background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent 260px), color-mix(in srgb, var(--bg) 70%, #000); overflow-y:auto; }
@@ -267,6 +275,7 @@ html.live #dock, html.live #nts{ display:none; }
 html.app .webnote, html.live .webnote{ display:none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="/cu-crew.js?v=1"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -482,7 +491,16 @@ var SOUNDS = {
 };
 function play(kind){ if(!CFG.snd) return; var a = audio(); if(!a) return; try{ if(a.state === 'suspended') a.resume(); (SOUNDS[kind] || SOUNDS.comms)(); }catch(e){} }
 var CATK = { direct_message:'comms', client_marketplace:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
-  client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job', client_order_removed:'alert' };
+  client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job', client_order_removed:'alert', crew_expired:'job' };
+/* « Équipage dispo » : même module que le site (cu-crew.js), dans la fenêtre de l'overlay */
+var crew = null;
+function crewKit(){
+  if(crew || !window.CUCrewKit) return crew;
+  crew = window.CUCrewKit.create({ sb:sb, me:function(){ return me(); }, lang:function(){ return CFG.lang; }, compact:true, root:$('ovL'),
+    toast:function(m, bad){ toast(m, bad); }, openChat:function(id){ openThread(id, true); },
+    notify:function(n){ show({ kind:'job', k:'Crew', title:n.title, ms:600000, inLive:true, buttons:[{ label:n.btn, primary:true, fn:n.action }] }); } });
+  return crew;
+}
 
 /* ------------------------------------------------------------------ alertes (cartes .cu-nt du site) */
 function show(o){
@@ -744,6 +762,7 @@ async function onNotif(n){
         : x.quick.slice(0, 2).map(function(q){ return { label:q, fn:async function(){ if(await sendMsg(pid, q)) toast(x.sent); } }; }).concat([{ label:x.reply, primary:true, fn:function(){ openThread(pid, true); } }]) });
     return;
   }
+  if(cat === 'crew_expired' && crewKit()){ var ct = crew.text(); play('job'); show({ kind:'job', k:'Crew', title:ct.expired, ms:600000, inLive:true, buttons:[{ label:ct.resume, primary:true, fn:function(){ crew.resume(); } }] }); return; }
   var tx = x.notif[cat] || x.notif.other, title = tx[0], text = tx[1], go = null;
   if(cat === 'jobs'){ var jr = await safe(sb.from('jobs').select('title').eq('id', n.ref_id).maybeSingle()); if(jr.data) text = jr.data.title; go = function(){ openTerminal('jobs'); openDetail(n.ref_id); }; loadJobs().then(renderAll); }
   else if(cat === 'courier_pending' || cat === 'client_orders' || cat === 'client_order_removed'){ go = function(){ if(cat === 'courier_pending'){ S.delTab = 'open'; S.jobTab = 'courier'; openTerminal('jobs'); } else openTerminal('home'); }; loadOrders().then(renderAll); }
@@ -875,6 +894,7 @@ function jobsHtml(){
   } else {
     var cats = ['all','cargo','escort','bounty','fleet','taxi','other'];
     var list = S.jobs.filter(function(j){ if(j.status !== 'open' || isMine(j) || isTaken(j)) return false; if(S.cat === 'all') return true; if(S.cat === 'fleet') return FLEET.indexOf(j.category) !== -1 || shipsOf(j).length > 0; return j.category === S.cat; });
+    out += '<section id="ovCrew" class="cu-crew is-compact"></section>';
     out += '<div class="cu-chips" style="margin-bottom:16px">' + cats.map(function(c){ return '<button type="button" class="cu-chip' + (S.cat === c ? ' on' : '') + '" data-a="cat" data-v="' + c + '">' + (c !== 'all' && c !== 'fleet' ? ic(c) : '') + esc(x.cat[c]) + '</button>'; }).join('') + '</div>' +
       (list.length ? '<div class="grid">' + list.slice(0, 60).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs));
   }
@@ -1045,6 +1065,7 @@ async function renderMain(){
   else html = homeHtml();
   if(seq !== renderSeq) return;
   var st = main.scrollTop; main.innerHTML = html; main.scrollTop = st;
+  var oc = $('ovCrew'); if(oc && crewKit()) crew.mount(oc);
 }
 function renderAll(){ if(!live) { renderDock(); return; } renderTop(); renderRail(); renderMain(); var typing = d.activeElement && (d.activeElement.id === 'cin' || d.activeElement.id === 'cq'); if(commsVisible() && !typing) renderComms(); }
 function renderSet(){

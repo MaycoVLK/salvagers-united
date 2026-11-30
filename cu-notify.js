@@ -157,6 +157,7 @@
       courier_pending:['Nouvelle livraison', 'Une commande attend un coursier.'],
       jobs:['Jobs', 'Du nouveau sur un de tes jobs.'],
       client_order_removed:['Commande retirée', 'Un administrateur a retiré une de tes commandes.'],
+      crew_expired:['Statut dispo crew expiré', 'Tu joues encore ? Clique ici pour te remettre dispo.'],
       other:['Notification', 'Du nouveau sur Couriers United.']
     },
     en:{
@@ -171,6 +172,7 @@
       courier_pending:['New delivery', 'An order is waiting for a courier.'],
       jobs:['Jobs', 'News about one of your jobs.'],
       client_order_removed:['Order removed', 'An administrator removed one of your orders.'],
+      crew_expired:['Crew availability expired', 'Still playing? Click here to be available again.'],
       other:['Notification', 'News on Couriers United.']
     }
   };
@@ -203,6 +205,7 @@
       try{ var jr = await sb.from('jobs').select('title').eq('id', n.ref_id).maybeSingle(); if(jr && jr.data) text = jr.data.title; }catch(e){}
       action = function(){ if(window.CUJobs) window.CUJobs.link(n.ref_id); };
     }
+    else if(cat === 'crew_expired'){ kind = 'job'; action = function(){ if(window.CUCrew) window.CUCrew.resume(); }; return show({ kind:kind, title:title, text:text, action:action, ms:300000 }); }
     else if(cat === 'courier_pending') action = function(){ if(window.CUJobs) window.CUJobs.courier(); };
     else if(cat === 'client_orders' || cat === 'client_order_removed') action = function(){ window.CU.go('orders'); };
     else if(/marketplace|resource_offer|blueprint_request/.test(cat)) action = function(){ try{ if(isMobileMsgUI()) openMobileMessages(); else openMessagesPanel(); }catch(e){} };

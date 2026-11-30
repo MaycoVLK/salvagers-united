@@ -286,7 +286,7 @@
       '<select id="cuJobSys"><option value="">' + esc(t.anySys) + '</option>' + ['Stanton','Pyro','Nyx'].map(function(s){ return '<option' + (S.sys === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>';
     var grid = list.length ? '<div class="cu-jgrid">' + list.map(cardHtml).join('') + '</div>' :
       '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(S.jobs.length ? t.emptyBoard : t.emptyBoardAll) + '</b></div>' + (S.jobs.length ? '' : '<button type="button" class="btn-secondary" data-j="new">' + esc(t.post) + '</button>') + '</div>';
-    return boardStats() + tool + chips + grid;
+    return '<section id="cuCrew" class="cu-crew" aria-live="polite"></section>' + boardStats() + tool + chips + grid;
   }
   function rowHtml(j, sub){
     var t = T();
@@ -335,6 +335,7 @@
     unmountCourier();
     el.innerHTML = heroHtml() + tabs + '<div class="cu-jbody">' + body + '</div>';
     if(S.tab === 'courier') mountCourier();
+    if(window.CUCrew){ var cc = $('cuCrew'); if(cc) window.CUCrew.mount(cc); }   // « Équipage dispo » (cu-crew.js)
     if(focus){ var q = $('cuJobQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(e){} } }
   }
 

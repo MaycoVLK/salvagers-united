@@ -2425,3 +2425,62 @@ button:disabled, button[aria-disabled="true"]{ opacity:.4 !important; cursor:not
 .cu-co.no-shop .cu-tc-body{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:22px 28px; }
 .cu-co.no-shop .cu-tc-grid{ grid-template-columns:repeat(7, minmax(0, 1fr)); }
 .cu-co.no-shop .cu-tc-seg, .cu-co.no-shop .cu-tc-all{ max-width:560px; }
+
+/* =====================================================================
+   ÉQUIPAGE DISPO (« Dispo crew ») · site + overlay
+   ===================================================================== */
+.cu-crew{ display:block; margin:0 0 26px; padding:20px 22px; border:1px solid var(--line-2); background:var(--panel); position:relative; }
+.cu-crew::before{ content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:3px; background:var(--line-2); transition:background .2s, box-shadow .2s; }
+.cu-crew:has(.cu-crew-list)::before{ background:var(--ok); box-shadow:0 0 10px var(--ok); }
+.cu-crew-h{ display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+.cu-crew-k{ display:flex; align-items:center; gap:8px; font-family:var(--f-mono); font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.cu-crew-k i{ width:7px; height:7px; border-radius:50%; border:1.5px solid var(--faint); box-sizing:border-box; }
+.cu-crew-k i.on{ background:var(--ok); border-color:var(--ok); box-shadow:0 0 8px var(--ok); animation:cuCrewPulse 2.4s ease-in-out infinite; }
+@keyframes cuCrewPulse{ 50%{ opacity:.45; } }
+@media (prefers-reduced-motion:reduce){ .cu-crew-k i.on{ animation:none; } }
+.cu-crew-h h2{ margin:6px 0 0; display:flex; align-items:center; gap:10px; font-family:var(--f-hud); font-weight:700; font-size:1.05rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); }
+.cu-crew-n{ font-family:var(--f-mono); font-weight:600; font-size:.78rem; letter-spacing:0; min-width:24px; height:22px; padding:0 7px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--text-2); }
+.cu-crew:has(.cu-crew-list) .cu-crew-n{ background:var(--ok); color:#04140b; }
+.cu-crew-h p{ margin:6px 0 0; font-size:.88rem; color:var(--muted); max-width:560px; }
+.cu-crew-me{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.cu-crew-me .cu-duty{ height:44px; }
+.cu-crew-mi{ display:flex; flex-direction:column; gap:2px; font-family:var(--f-mono); font-size:.72rem; color:var(--ok); }
+.cu-crew-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; margin-top:18px; }
+.cu-crew-card{ display:flex; flex-direction:column; gap:10px; padding:12px 14px; border:1px solid var(--line); background:var(--bg2); min-width:0; }
+.cu-crew-card.is-me{ border-color:color-mix(in srgb, var(--ok) 45%, transparent); }
+.cu-crew-top{ display:flex; align-items:center; gap:12px; min-width:0; }
+.cu-crew-av{ position:relative; width:38px; height:38px; flex:none; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--line-2); background:var(--panel-2);
+  font-family:var(--f-hud); font-weight:700; color:var(--accent); clip-path:polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%); }
+.cu-crew-av img{ width:100%; height:100%; object-fit:cover; }
+.cu-crew-top::after{ content:none; }
+.cu-crew-id{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.cu-crew-id b{ font-family:var(--f-hud); font-weight:700; font-size:.92rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cu-crew-id b em{ font-style:normal; font-family:var(--f-mono); font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ok); }
+.cu-crew-id small{ font-family:var(--f-mono); font-size:.66rem; color:var(--muted); }
+.cu-crew-roles{ display:flex; flex-wrap:wrap; gap:5px; }
+.cu-crew-roles span{ font-family:var(--f-hud); font-weight:600; font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-2); border:1px solid var(--line-2); padding:3px 7px; }
+.cu-crew-note{ margin:0; font-size:.84rem; line-height:1.4; color:var(--text-2); font-style:italic; overflow-wrap:anywhere; }
+.cu-crew-empty{ margin-top:16px; padding:16px; border:1px dashed var(--line-2); font-size:.88rem; color:var(--muted); }
+.cu-crew-load{ margin-top:16px; height:64px; background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 6%, transparent), transparent) 0 0/200% 100%; animation:cuTcLoad 1.4s linear infinite; }
+/* formulaire */
+.cu-crew-ov{ position:fixed; inset:0; z-index:160; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(3,5,7,.72); backdrop-filter:blur(3px); }
+.cu-crew-f{ width:min(560px, 100%); max-height:92vh; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line-2); box-shadow:0 24px 60px rgba(0,0,0,.6); }
+.cu-crew-fh{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid var(--line-2); }
+.cu-crew-fh h3{ margin:0; font-family:var(--f-hud); font-weight:700; font-size:.98rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
+.cu-crew-fh .modal-close{ position:static !important; }
+.cu-crew-fb{ padding:16px 20px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+.cu-crew-fb label{ font-family:var(--f-hud); font-weight:700; font-size:.64rem; letter-spacing:.14em; text-transform:uppercase; color:var(--text-2); margin-top:8px; }
+.cu-crew-pick{ display:flex; flex-wrap:wrap; gap:6px; }
+.cu-crew-g2{ display:grid; grid-template-columns:1fr auto; gap:14px; }
+.cu-crew-g2 .lb-seg{ display:flex; }
+.cu-crew-g2 .lb-seg button{ flex:1 1 auto; }
+.cu-crew-fb input{ width:100%; box-sizing:border-box; margin:0; }
+.cu-crew-hint{ margin:6px 0 0; font-size:.8rem; line-height:1.45; color:var(--muted); }
+.cu-crew-ft{ display:flex; justify-content:flex-end; gap:10px; padding:14px 20px; border-top:1px solid var(--line-2); }
+@media (max-width:640px){
+  .cu-crew{ padding:16px 14px; }
+  .cu-crew-me{ width:100%; }
+  .cu-crew-g2{ grid-template-columns:1fr; }
+  .cu-crew-ov{ padding:0; align-items:flex-end; }
+  .cu-crew-f{ width:100%; }
+}

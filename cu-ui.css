@@ -2680,3 +2680,10 @@ button:disabled, button[aria-disabled="true"]{ opacity:.4 !important; cursor:not
   font-family:var(--f-hud); font-weight:700; font-size:.8rem; letter-spacing:.18em; text-transform:uppercase; color:var(--text); border:1px solid var(--line-2); background:var(--bg2); }
 .cu-tour-skipm:active{ color:var(--accent); border-color:var(--accent); }
 .cu-tour.is-reduced *, .cu-tour.is-reduced{ animation:none !important; transition:none !important; }
+
+/* FAQ : relancer la visite guidée */
+.cu-faq-tour{ display:inline-flex !important; align-items:center; gap:12px; margin-top:14px; height:48px; padding:0 20px 0 16px; }
+.cu-faq-tour svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; flex:none; }
+.cu-faq-tour svg path{ fill:currentColor; stroke:none; }
+.cu-faq-tour em{ font-style:normal; font-family:var(--f-mono); font-size:.68rem; letter-spacing:.06em; text-transform:none; color:var(--muted); padding-left:12px; border-left:1px solid var(--line-2); }
+@media (max-width:699.98px){ .cu-faq-tour{ width:100%; justify-content:center; } }

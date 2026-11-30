@@ -404,19 +404,22 @@
   .online-badge-btn:active{transform:scale(.96);}
   .online-badge-dot{width:8px; height:8px; border-radius:50%; background:#39ff6a; box-shadow:0 0 6px rgba(57,255,106,.9); flex:none; animation:onlineDotPulse 1.8s ease-in-out infinite;}
   @keyframes onlineDotPulse{0%,100%{opacity:1; transform:scale(1);} 50%{opacity:.5; transform:scale(.78);}}
-  .online-panel{position:absolute; top:48px; right:0; background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:12px; width:290px; max-width:88vw; max-height:70vh; overflow-y:auto; box-shadow:0 10px 26px rgba(0,0,0,.55); z-index:60;}
+  .online-panel{position:absolute; top:48px; right:0; background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:12px; width:360px; max-width:92vw; max-height:70vh; overflow-y:auto; box-shadow:0 10px 26px rgba(0,0,0,.55); z-index:60;}
   .online-panel[hidden]{display:none;}
   .online-panel.msg-panel-anim{animation:msgPanelIn .22s steps(6) both;}
   .online-section-label{font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:10px 0 6px;}
   .online-section-label:first-of-type{margin-top:0;}
   .online-list{display:flex; flex-direction:column; gap:4px;}
-  .online-member-row{display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:4px; font-size:.95rem;}
+  .online-member-row{display:flex; align-items:center; gap:8px; padding:5px 6px 5px 8px; border-radius:4px; font-size:.95rem; min-width:0;}
+  .online-member-row > .online-member-name-link, .online-member-row > span:not([class]){min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .online-member-row .cu-ol-msg{margin-left:0; flex:none;}
+  .online-member-row .online-push{margin-left:auto;}
   .online-member-row.is-courier-avail{border:1px solid var(--accent); background:var(--accent-dim);}
   .online-dot-sm{width:7px; height:7px; border-radius:50%; background:#39ff6a; box-shadow:0 0 5px rgba(57,255,106,.8); flex:none;}
   .online-member-name-link{cursor:pointer;}
   .online-member-name-link:hover{color:var(--accent); text-decoration:underline;}
   .online-kind{display:inline-block; flex:none; font-family:var(--f-hud, inherit); font-weight:700; font-size:.58rem; text-transform:uppercase; letter-spacing:.1em; padding:1px 5px; border:1px solid var(--line-2, #333); color:var(--text-2, #bbb);}
-  .online-kinds{margin-left:auto; display:inline-flex; gap:4px; flex:none;}
+  .online-kinds{display:inline-flex; gap:4px; flex:none;}
   .online-kind.k-crew{color:var(--ok, #6fdc8c); border-color:color-mix(in srgb, var(--ok, #6fdc8c) 45%, transparent);}
   .online-kind.k-courier{color:var(--accent); border-color:var(--accent-dim);}
   .online-admin-badge{display:inline-block; flex:none; margin-left:2px; font-size:.62rem; text-transform:uppercase; letter-spacing:.5px; color:var(--accent); border:1px solid var(--accent-dim); border-radius:3px; padding:1px 5px;}
@@ -14705,7 +14708,13 @@ function onlineMemberRowHtml(p, highlight, kinds){
   const d = T[LANG];
   const kb0 = kinds ? (kinds.crew ? `<span class="online-kind k-crew">${d.onlineKCrew}</span>` : '') + (kinds.courier ? `<span class="online-kind k-courier">${d.onlineKCourier}</span>` : '') : '';
   const kb = kb0 ? `<span class="online-kinds">${kb0}</span>` : '';
-  return `<div class="online-member-row${highlight ? ' is-courier-avail' : ''}"><span class="online-dot-sm"></span>${nameHtml}${adminBadge}${kb}</div>`;
+  // bouton « envoyer un message » directement dans la ligne (sauf pour soi-même)
+  const meId = session && session.user ? session.user.id : null;
+  const msgLbl = LANG === 'en' ? 'Send a message' : 'Envoyer un message';
+  const msgBtn = clickable && p.id !== meId && session
+    ? `<button type="button" class="cu-ol-msg" title="${msgLbl}" aria-label="${msgLbl}" onclick="event.stopPropagation(); $('onlinePanel').hidden = true; openMsgThreadWithUser('${p.id}');"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg></button>`
+    : '';
+  return `<div class="online-member-row${highlight ? ' is-courier-avail' : ''}"><span class="online-dot-sm"></span>${nameHtml}${adminBadge}<span class="online-push"></span>${kb}${msgBtn}</div>`;
 }
 async function renderOnlinePanelContent(){
   const d = T[LANG];

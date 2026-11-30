@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'1 min · 8 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -75,7 +75,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'1 min · 8 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
@@ -157,6 +157,7 @@
       '<h1 class="cu-hero-t">' + esc(t.a) + ' <span>' + esc(t.b) + '</span></h1>' +
       '<p class="cu-hero-l">' + esc(t.l) + '</p>' +
       '<label class="cu-faq-search"><span class="cu-faq-lens" aria-hidden="true"></span><input type="search" id="cuFaqQ" placeholder="' + esc(t.ph) + '" autocomplete="off"></label>' +
+      '<button type="button" class="btn-secondary cu-faq-tour" data-tour><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span>' + esc(t.tour) + '</span><em>' + esc(t.tourS) + '</em></button>' +
       '</div>' + window.CU.sceneHtml('faqComms', t.cap) + '</header>' +
       '<div class="cu-faq-body"><nav class="cu-faq-nav" aria-label="' + esc(t.cats) + '"><div class="cu-faq-nav-h">' + esc(t.cats) + ' <em>' + esc(t.count.replace('{n}', total)) + '</em></div>' +
       t.sec.map(function(s, i){ return '<button type="button" data-go="' + s.id + '"><span>0' + (i + 1) + '</span>' + esc(s.t) + '<em>' + s.q.length + '</em></button>'; }).join('') +
@@ -182,6 +183,12 @@
         sec.hidden = !n; if(n) any = true;
       });
       el.querySelector('#cuFaqNone').hidden = any;
+    });
+    el.querySelector('[data-tour]').addEventListener('click', function(){
+      var logged = false; try{ logged = !!(session && session.user); }catch(e){}
+      if(!logged){ try{ needLogin('generic'); }catch(e){} return; }   // la visite montre l'espace membre
+      try{ window.CU.go('orders'); }catch(e){}
+      setTimeout(function(){ try{ window.CUTour.start(); }catch(e){} }, 250);
     });
     el.querySelector('.cu-faq-nav').addEventListener('click', function(e){
       var b = e.target.closest('button[data-go]'); if(!b) return;

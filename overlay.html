@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=75">
+<link rel="stylesheet" href="/cu-ui.css?v=78">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -83,7 +83,10 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 /* équipage dispo (cu-crew.js) : formulaire dans la fenêtre de l'overlay (seule zone cliquable) */
 
 .cu-crew-ov.is-compact{ position:absolute; z-index:60; }
-#ov .cu-crew{ margin-bottom:18px; padding:16px; }
+#ov .cu-crew{ display:block; margin-bottom:16px; }
+#ov .cu-crew-bar{ width:100%; }
+#ov .cu-crew-sum{ flex:1 1 auto; }
+#ov .cu-crew-bar .cu-duty .cu-duty-tx small{ display:none; }
 #ov .cu-crew-list{ grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); }
 #ov .cu-crew-f{ background:color-mix(in srgb, var(--accent) 4%, #0b0d10); }
 .cu-crew-ov.is-compact{ background:rgba(3,5,7,.82); backdrop-filter:none; padding:14px; }
@@ -275,7 +278,7 @@ html.live #dock, html.live #nts{ display:none; }
 html.app .webnote, html.live .webnote{ display:none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="/cu-crew.js?v=1"></script>
+<script src="/cu-crew.js?v=2"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -361,7 +364,7 @@ var TX = {
     finish:'Job complété', finishEv:'Event terminé', cancelJob:'Annuler le job', cancelEv:'Annuler l\'event',
     sureFinish:'Marquer ce job comme complété ?', sureFinishEv:'Marquer l\'event comme terminé ? Les joueurs approuvés obtiennent leur mission réussie.', sureCancel:'Annuler ? Les joueurs inscrits seront prévenus.',
     okFinish:'Job complété.', okFinishEv:'Event terminé. Bravo à l\'équipage !', okCancelJob:'Annulé.',
-    presOn:'En ligne', presOff:'Hors ligne', comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
+    presOn:'En ligne', presOff:'Hors ligne', rv:{ approve:'Approuver', validate:'Mission réussie', reject:'Refuser', sure:'Confirmer le refus', okA:'Participation approuvée.', okV:'Mission validée.', okR:'Participation refusée.', st:{ accepted:'En attente de ta réponse', submitted:'Preuve envoyée', approved:'Participation approuvée', validated:'Mission validée', rejected:'Participation refusée', abandoned:'A abandonné ce job' } }, comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
     jobRecv:'Job accepté', jobSent:'Tu as accepté ce job', jobRecvS:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', sent:'Message envoyé', reply:'Répondre',
     siteBack:'‹ Retour au terminal', siteHint:'Vue complète du site',
     okAccept:'Job pris. L\'auteur est prévenu.', okAbandon:'Tu as quitté le job.', okRelease:'Commande rendue.', err:'Erreur',
@@ -406,7 +409,7 @@ var TX = {
     finish:'Job completed', finishEv:'Event finished', cancelJob:'Cancel job', cancelEv:'Cancel the event',
     sureFinish:'Mark this job as completed?', sureFinishEv:'Mark the event as finished? Approved players get a successful mission.', sureCancel:'Cancel? Players who joined will be notified.',
     okFinish:'Job completed.', okFinishEv:'Event finished. Well done, crew!', okCancelJob:'Cancelled.',
-    presOn:'Online', presOff:'Offline', comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
+    presOn:'Online', presOff:'Offline', rv:{ approve:'Approve', validate:'Mission complete', reject:'Decline', sure:'Confirm decline', okA:'Participation approved.', okV:'Mission validated.', okR:'Participation declined.', st:{ accepted:'Waiting for your answer', submitted:'Proof sent', approved:'Participation approved', validated:'Mission validated', rejected:'Participation declined', abandoned:'Left this job' } }, comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
     jobRecv:'Job accepted', jobSent:'You accepted this job', jobRecvS:'accepted your job', upv:'sent you an upvote ▲', craft:'Craft request', sent:'Message sent', reply:'Reply',
     siteBack:'‹ Back to the terminal', siteHint:'Full website view',
     okAccept:'Job taken. The poster has been notified.', okAbandon:'You left the job.', okRelease:'Order given back.', err:'Error',
@@ -1016,7 +1019,9 @@ function bubble(m){
   if(c.indexOf('::job::') === 0){ var j = parseJob(c);
     if(j) return '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b"><div class="cu-jmsg' + (j.p ? ' is-pirate' : '') + '"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + ic(j.c) + '</span>' +
       '<div><b>' + esc(mine ? x.jobSent : x.jobRecv) + '</b><small>' + esc(x.cat[j.c] || '') + (mine ? '' : ' · ' + esc(x.jobRecvS)) + '</small></div></div><div class="cu-jmsg-t">' + esc(j.t || '') + '</div>' +
-      '<div class="cu-jmsg-f"><span>' + num(j.r || 0) + ' <small>aUEC</small></span><button type="button" class="mk-link" data-a="job" data-id="' + esc(j.id) + '">' + esc(x.see) + ' ›</button></div></div><div class="chat-bubble-time">' + esc(time) + '</div></div></div>'; }
+      '<div class="cu-jmsg-f"><span>' + num(j.r || 0) + ' <small>aUEC</small></span><button type="button" class="mk-link" data-a="job" data-id="' + esc(j.id) + '">' + esc(x.see) + ' ›</button></div>' +
+      (mine ? '' : '<div class="cu-jmsg-rv" data-job="' + esc(j.id) + '" data-taker="' + esc(m.sender_id) + '" data-grp="' + (j.c === 'event' || j.s ? 1 : 0) + '"></div>') +
+      '</div><div class="chat-bubble-time">' + esc(time) + '</div></div></div>'; }
   return '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '"><div class="chat-bubble"><div class="chat-bubble-text">' + esc(preview(c)) + '</div><div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
 }
 async function threadView(box, focus){
@@ -1030,7 +1035,31 @@ async function threadView(box, focus){
   if(r.data && S.thread === pid){ var g = S.convs[pid] || (S.convs[pid] = { id:pid, items:[], lastAt:new Date().toISOString(), unread:0 }); g.items = r.data.reverse(); renderThreadItems(true); }
   markRead(pid);
 }
-function renderThreadItems(scroll){ var box = $('items'); if(!box) return; var g = S.convs[S.thread], items = g ? g.items.slice(-120) : []; box.innerHTML = items.map(bubble).join(''); if(scroll) box.scrollTop = box.scrollHeight; }
+function renderThreadItems(scroll){ var box = $('items'); if(!box) return; var g = S.convs[S.thread], items = g ? g.items.slice(-120) : []; box.innerHTML = items.map(bubble).join(''); if(scroll) box.scrollTop = box.scrollHeight; fillReviews(); }
+/* message « job accepté » : l'organisateur approuve / refuse le joueur directement ici */
+function rvHtml(b, st){
+  var r = t().rv, grp = b.getAttribute('data-grp') === '1'; if(!st) return '';
+  if(st === 'accepted' || st === 'submitted') return '<div class="cu-jmsg-rvst">' + esc(r.st[st]) + '</div><div class="cu-jmsg-rva"><button type="button" class="btn-logout btn-sm" data-a="jrv" data-v="0">' + esc(r.reject) + '</button><button type="button" class="btn-primary btn-sm" data-a="jrv" data-v="1">' + esc(grp ? r.approve : r.validate) + '</button></div>';
+  return '<div class="cu-jmsg-rvst is-' + st + '">' + (st === 'approved' || st === 'validated' ? '✓ ' : '') + esc(r.st[st] || st) + '</div>';
+}
+async function fillReviews(){
+  var bs = [].slice.call(d.querySelectorAll('#ov .cu-jmsg-rv:not([data-st])')); if(!bs.length || !me()) return;
+  var jobs = {}, tk = {}; bs.forEach(function(b){ jobs[b.getAttribute('data-job')] = 1; tk[b.getAttribute('data-taker')] = 1; b.setAttribute('data-st', '…'); });
+  var r = await safe(sb.from('job_takers').select('job_id,taker_id,status').in('job_id', Object.keys(jobs)).in('taker_id', Object.keys(tk)));
+  var map = {}; (r.data || []).forEach(function(x){ map[x.job_id + ':' + x.taker_id] = x.status; });
+  bs.forEach(function(b){ var st = map[b.getAttribute('data-job') + ':' + b.getAttribute('data-taker')] || ''; b.setAttribute('data-st', st); b.innerHTML = rvHtml(b, st); });
+}
+async function reviewFromMsg(btn){
+  var box = btn.closest('.cu-jmsg-rv'), ok = btn.getAttribute('data-v') === '1', r = t().rv;
+  if(!ok && !btn.classList.contains('is-sure')){ btn.classList.add('is-sure'); btn.textContent = r.sure; return; }
+  [].forEach.call(box.querySelectorAll('button'), function(b){ b.disabled = true; });
+  var res = await safe(sb.rpc('job_review', { p_job:box.getAttribute('data-job'), p_taker:box.getAttribute('data-taker'), p_ok:ok }));
+  if(res.error){ toast(t().err, true); box.removeAttribute('data-st'); fillReviews(); return; }
+  var grp = box.getAttribute('data-grp') === '1', st = !ok ? 'rejected' : grp ? 'approved' : 'validated';
+  box.setAttribute('data-st', st); box.innerHTML = rvHtml(box, st);
+  toast(!ok ? r.okR : grp ? r.okA : r.okV); play('ok');
+  loadJobs().then(renderAll);
+}
 
 /* ------------------------------------------------------------------ rendu : cadre */
 function renderRail(){
@@ -1148,6 +1177,7 @@ d.addEventListener('click', async function(e){
   if(a === 'releaseYes'){ S.ask = null; releaseDelivery(id); return; }
   if(a === 'dm'){ await people([v]); openThread(v, true); return; }
   if(a === 'thread'){ openThread(v, true); return; }
+  if(a === 'jrv'){ reviewFromMsg(b); return; }
   if(a === 'convs'){ S.thread = null; renderComms(); loadConvs().then(function(){ if(!S.thread) renderComms(); renderRail(); }); return; }
   if(a === 'quick'){ await sendMsg(S.thread, t().quick[+v]); return; }
   if(a === 'listing'){ openSite(function(w){ w.openListingDetail(id); }); return; }

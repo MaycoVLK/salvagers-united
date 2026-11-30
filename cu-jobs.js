@@ -286,7 +286,7 @@
       '<select id="cuJobSys"><option value="">' + esc(t.anySys) + '</option>' + ['Stanton','Pyro','Nyx'].map(function(s){ return '<option' + (S.sys === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>';
     var grid = list.length ? '<div class="cu-jgrid">' + list.map(cardHtml).join('') + '</div>' :
       '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(S.jobs.length ? t.emptyBoard : t.emptyBoardAll) + '</b></div>' + (S.jobs.length ? '' : '<button type="button" class="btn-secondary" data-j="new">' + esc(t.post) + '</button>') + '</div>';
-    return '<section id="cuCrew" class="cu-crew" aria-live="polite"></section>' + boardStats() + tool + chips + grid;
+    return boardStats() + tool + chips + grid;
   }
   function rowHtml(j, sub){
     var t = T();
@@ -333,9 +333,11 @@
     }).join('') + '</div>';
     var focus = d.activeElement && d.activeElement.id === 'cuJobQ', pos = focus ? d.activeElement.selectionStart : 0;
     unmountCourier();
-    el.innerHTML = heroHtml() + tabs + '<div class="cu-jbody">' + body + '</div>';
+    // barre : onglets à gauche, « Équipage dispo » à droite (la liste se déroule juste en dessous)
+    el.innerHTML = heroHtml() + '<div class="cu-jbar">' + tabs + '<div id="cuCrew" class="cu-crew" aria-live="polite"></div></div><div id="cuCrewDrop" class="cu-crew-drop" hidden></div>' +
+      '<div class="cu-jbody">' + body + '</div>';
     if(S.tab === 'courier') mountCourier();
-    if(window.CUCrew){ var cc = $('cuCrew'); if(cc) window.CUCrew.mount(cc); }   // « Équipage dispo » (cu-crew.js)
+    if(window.CUCrew){ var cc = $('cuCrew'); if(cc) window.CUCrew.mount(cc, $('cuCrewDrop')); }   // « Équipage dispo » (cu-crew.js)
     if(focus){ var q = $('cuJobQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(e){} } }
   }
 
@@ -854,23 +856,70 @@
   var JOB_MARK = '::job::';
   function parseJobMsg(c){ if(!c || c.indexOf(JOB_MARK) !== 0) return null; try{ return JSON.parse(c.slice(JOB_MARK.length)); }catch(e){ return null; } }
   var MT = {
-    fr:{ recv:'Job accepté', recvS:'a accepté ton job', sent:'Tu as accepté ce job', see:'Voir le job', prev:'Job accepté' },
-    en:{ recv:'Job accepted', recvS:'accepted your job', sent:'You accepted this job', see:'View job', prev:'Job accepted' }
+    fr:{ recv:'Job accepté', recvS:'a accepté ton job', sent:'Tu as accepté ce job', see:'Voir le job', prev:'Job accepté',
+      approve:'Approuver', validate:'Mission réussie', reject:'Refuser', sure:'Confirmer le refus',
+      st:{ accepted:'En attente de ta réponse', submitted:'Preuve envoyée', approved:'Participation approuvée', validated:'Mission validée', rejected:'Participation refusée', abandoned:'A abandonné ce job' },
+      okA:'Participation approuvée.', okV:'Mission validée.', okR:'Participation refusée.' },
+    en:{ recv:'Job accepted', recvS:'accepted your job', sent:'You accepted this job', see:'View job', prev:'Job accepted',
+      approve:'Approve', validate:'Mission complete', reject:'Decline', sure:'Confirm decline',
+      st:{ accepted:'Waiting for your answer', submitted:'Proof sent', approved:'Participation approved', validated:'Mission validated', rejected:'Participation declined', abandoned:'Left this job' },
+      okA:'Participation approved.', okV:'Mission validated.', okR:'Participation declined.' }
   };
-  function jobBubble(j, isMine){
+  function jobBubble(j, isMine, sender){
     var m = MT[window.CU.lang()], t = T();
+    // côté organisateur : approuver / refuser le joueur directement depuis le message
+    var rv = !isMine && sender && j.id ? '<div class="cu-jmsg-rv" data-job="' + esc(j.id) + '" data-taker="' + esc(sender) + '" data-grp="' + (j.c === 'event' || j.s ? 1 : 0) + '"></div>' : '';
     return '<div class="cu-jmsg' + (j.p ? ' is-pirate' : '') + '"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + icon(j.c) + '</span>' +
       '<div><b>' + esc(isMine ? m.sent : m.recv) + '</b><small>' + esc(t.cat[j.c] || '') + (isMine ? '' : ' · ' + esc(m.recvS)) + '</small></div></div>' +
       '<div class="cu-jmsg-t">' + esc(j.t || '') + (j.s ? ' <small>· ' + esc(j.s) + '</small>' : '') + '</div>' +
-      '<div class="cu-jmsg-f"><span>' + fmtN(j.r || 0) + ' <small>aUEC</small></span><button type="button" class="mk-link" onclick="CUJobs.link(\'' + esc(j.id) + '\')">' + esc(m.see) + ' ›</button></div></div>';
+      '<div class="cu-jmsg-f"><span>' + fmtN(j.r || 0) + ' <small>aUEC</small></span><button type="button" class="mk-link" onclick="CUJobs.link(\'' + esc(j.id) + '\')">' + esc(m.see) + ' ›</button></div>' + rv + '</div>';
   }
+  /* état de la participation + boutons, chargés après l'affichage de la conversation */
+  var rvT = null;
+  function rvLater(){ clearTimeout(rvT); rvT = setTimeout(fillReviews, 30); }
+  function rvHtml(box, st){
+    var m = MT[window.CU.lang()], grp = box.getAttribute('data-grp') === '1';
+    if(!st) return '';
+    if(st === 'accepted' || st === 'submitted'){
+      return '<div class="cu-jmsg-rvst">' + esc(m.st[st]) + '</div><div class="cu-jmsg-rva">' +
+        '<button type="button" class="btn-logout btn-sm" data-jrv="0">' + esc(m.reject) + '</button>' +
+        '<button type="button" class="btn-primary btn-sm" data-jrv="1">' + esc(grp ? m.approve : m.validate) + '</button></div>';
+    }
+    return '<div class="cu-jmsg-rvst is-' + st + '">' + (st === 'approved' || st === 'validated' ? '✓ ' : '') + esc(m.st[st] || st) + '</div>';
+  }
+  async function fillReviews(){
+    var boxes = [].slice.call(d.querySelectorAll('.cu-jmsg-rv:not([data-st])'));
+    if(!boxes.length || !me()) return;
+    var jobs = {}, takers = {};
+    boxes.forEach(function(b){ jobs[b.getAttribute('data-job')] = 1; takers[b.getAttribute('data-taker')] = 1; b.setAttribute('data-st', '…'); });
+    var r = null;
+    try{ r = await sb.from('job_takers').select('job_id,taker_id,status').in('job_id', Object.keys(jobs)).in('taker_id', Object.keys(takers)); }catch(e){}
+    var map = {}; ((r && r.data) || []).forEach(function(x){ map[x.job_id + ':' + x.taker_id] = x.status; });
+    boxes.forEach(function(b){ var st = map[b.getAttribute('data-job') + ':' + b.getAttribute('data-taker')] || ''; b.setAttribute('data-st', st); b.innerHTML = rvHtml(b, st); });
+  }
+  d.addEventListener('click', async function(e){
+    var btn = e.target.closest && e.target.closest('.cu-jmsg-rv [data-jrv]'); if(!btn) return;
+    e.stopPropagation();
+    var box = btn.closest('.cu-jmsg-rv'), ok = btn.getAttribute('data-jrv') === '1', m = MT[window.CU.lang()];
+    if(!ok && !btn.classList.contains('is-sure')){ btn.classList.add('is-sure'); btn.textContent = m.sure; return; }   // refus : 2e clic pour confirmer
+    [].forEach.call(box.querySelectorAll('button'), function(b){ b.disabled = true; });
+    var r = null;
+    try{ r = await sb.rpc('job_review', { p_job:box.getAttribute('data-job'), p_taker:box.getAttribute('data-taker'), p_ok:ok }); }catch(err){ r = { error:err }; }
+    if(!r || r.error){ toast(errMsg(r && r.error), true); box.removeAttribute('data-st'); rvLater(); return; }
+    var grp = box.getAttribute('data-grp') === '1', st = !ok ? 'rejected' : grp ? 'approved' : 'validated';
+    // toutes les cartes de ce joueur pour ce job (site, tiroir mobile) passent au nouvel état
+    [].forEach.call(d.querySelectorAll('.cu-jmsg-rv[data-job="' + box.getAttribute('data-job') + '"][data-taker="' + box.getAttribute('data-taker') + '"]'), function(b){ b.setAttribute('data-st', st); b.innerHTML = rvHtml(b, st); });
+    toast(!ok ? m.okR : grp ? m.okA : m.okV);
+    try{ loadAll(); }catch(err){}
+  }, true);
   function msgHooks(){
     var ob = window.chatBubbleHtml;
     if(typeof ob === 'function') window.chatBubbleHtml = function(item, isMine){
       var j = item && parseJobMsg(item.content);
       if(!j) return ob.apply(this, arguments);
       var time = ''; try{ time = new Date(item.created_at).toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'fr-FR', { hour:'2-digit', minute:'2-digit' }); }catch(e){}
-      return '<div class="chat-bubble-row ' + (isMine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + jobBubble(j, isMine) + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
+      rvLater();
+      return '<div class="chat-bubble-row ' + (isMine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + jobBubble(j, isMine, item.sender_id) + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
     };
     var op = window.msgConvPreviewHtml;
     if(typeof op === 'function') window.msgConvPreviewHtml = function(latest){

@@ -2429,22 +2429,36 @@ button:disabled, button[aria-disabled="true"]{ opacity:.4 !important; cursor:not
 /* =====================================================================
    ÉQUIPAGE DISPO (« Dispo crew ») · site + overlay
    ===================================================================== */
-.cu-crew{ display:block; margin:0 0 26px; padding:20px 22px; border:1px solid var(--line-2); background:var(--panel); position:relative; }
-.cu-crew::before{ content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:3px; background:var(--line-2); transition:background .2s, box-shadow .2s; }
-.cu-crew:has(.cu-crew-list)::before{ background:var(--ok); box-shadow:0 0 10px var(--ok); }
-.cu-crew-h{ display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; }
-.cu-crew-k{ display:flex; align-items:center; gap:8px; font-family:var(--f-mono); font-size:.64rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
-.cu-crew-k i{ width:7px; height:7px; border-radius:50%; border:1.5px solid var(--faint); box-sizing:border-box; }
-.cu-crew-k i.on{ background:var(--ok); border-color:var(--ok); box-shadow:0 0 8px var(--ok); animation:cuCrewPulse 2.4s ease-in-out infinite; }
+/* barre « Équipage dispo » : un résumé cliquable + l'interrupteur ; la liste se déroule en dessous */
+.cu-crew{ display:flex; align-items:center; min-width:0; }
+.cu-crew-bar{ display:flex; align-items:center; gap:10px; min-width:0; }
+.cu-crew-sum{ all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:10px; height:44px; padding:0 14px; min-width:0;
+  border:1px solid var(--line-2); background:var(--panel); color:var(--text-2); transition:border-color .15s, background .15s, color .15s; }
+.cu-crew-sum:hover{ border-color:var(--accent); color:var(--text); }
+.cu-crew-sum:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.cu-crew-sum.has{ border-color:color-mix(in srgb, var(--ok) 50%, transparent); background:linear-gradient(90deg, color-mix(in srgb, var(--ok) 10%, transparent), transparent 80%), var(--panel); }
+.cu-crew-dot{ width:8px; height:8px; flex:none; border-radius:50%; border:1.5px solid var(--faint); box-sizing:border-box; }
+.cu-crew-dot.on{ background:var(--ok); border-color:var(--ok); box-shadow:0 0 8px var(--ok); animation:cuCrewPulse 2.4s ease-in-out infinite; }
 @keyframes cuCrewPulse{ 50%{ opacity:.45; } }
-@media (prefers-reduced-motion:reduce){ .cu-crew-k i.on{ animation:none; } }
-.cu-crew-h h2{ margin:6px 0 0; display:flex; align-items:center; gap:10px; font-family:var(--f-hud); font-weight:700; font-size:1.05rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); }
-.cu-crew-n{ font-family:var(--f-mono); font-weight:600; font-size:.78rem; letter-spacing:0; min-width:24px; height:22px; padding:0 7px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--text-2); }
-.cu-crew:has(.cu-crew-list) .cu-crew-n{ background:var(--ok); color:#04140b; }
-.cu-crew-h p{ margin:6px 0 0; font-size:.88rem; color:var(--muted); max-width:560px; }
-.cu-crew-me{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-.cu-crew-me .cu-duty{ height:44px; }
-.cu-crew-mi{ display:flex; flex-direction:column; gap:2px; font-family:var(--f-mono); font-size:.72rem; color:var(--ok); }
+@media (prefers-reduced-motion:reduce){ .cu-crew-dot.on{ animation:none; } }
+.cu-crew-stack{ display:inline-flex; flex:none; }
+.cu-crew-stack .cu-crew-av{ width:24px; height:24px; font-size:.62rem; margin-left:-6px; border-color:var(--bg); clip-path:none; border-radius:0; }
+.cu-crew-stack .cu-crew-av:first-child{ margin-left:0; }
+.cu-crew-stack .cu-crew-av.more{ font-family:var(--f-mono); font-weight:600; color:var(--text-2); background:var(--bg2); }
+.cu-crew-lbl{ display:inline-flex; align-items:baseline; gap:6px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-family:var(--f-hud); font-weight:700; font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; }
+.cu-crew-lbl b{ font-family:var(--f-mono); font-size:.95rem; letter-spacing:0; color:var(--ok); }
+.cu-crew-chev{ width:12px; height:12px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; transition:transform .2s var(--ease); }
+.cu-crew.is-open .cu-crew-chev{ transform:rotate(180deg); }
+.cu-crew-bar .cu-duty{ height:44px; }
+.cu-crew-drop[hidden]{ display:none !important; }
+.cu-crew-drop{ display:block; margin:14px 0 0; padding:16px 18px 18px; border:1px solid var(--line-2); background:var(--panel); position:relative; animation:cuCrewIn .18s ease-out; }
+.cu-crew-drop::before{ content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:3px; background:var(--ok); box-shadow:0 0 10px var(--ok); }
+@keyframes cuCrewIn{ from{ opacity:0; transform:translateY(-4px); } }
+.cu-crew-dh{ display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; }
+.cu-crew-dh p{ margin:0; flex:1 1 280px; font-size:.86rem; color:var(--muted); }
+.cu-crew-mi{ font-family:var(--f-mono); font-size:.72rem; color:var(--ok); display:inline-flex; align-items:center; gap:6px; }
+.cu-crew-test{ color:var(--warn) !important; }
 .cu-crew-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; margin-top:18px; }
 .cu-crew-card{ display:flex; flex-direction:column; gap:10px; padding:12px 14px; border:1px solid var(--line); background:var(--bg2); min-width:0; }
 .cu-crew-card.is-me{ border-color:color-mix(in srgb, var(--ok) 45%, transparent); }
@@ -2478,9 +2492,51 @@ button:disabled, button[aria-disabled="true"]{ opacity:.4 !important; cursor:not
 .cu-crew-hint{ margin:6px 0 0; font-size:.8rem; line-height:1.45; color:var(--muted); }
 .cu-crew-ft{ display:flex; justify-content:flex-end; gap:10px; padding:14px 20px; border-top:1px solid var(--line-2); }
 @media (max-width:640px){
-  .cu-crew{ padding:16px 14px; }
-  .cu-crew-me{ width:100%; }
   .cu-crew-g2{ grid-template-columns:1fr; }
   .cu-crew-ov{ padding:0; align-items:flex-end; }
   .cu-crew-f{ width:100%; }
 }
+
+/* ----- page Jobs · mise en page resserrée ----- */
+.cu-jobs-hero{ grid-template-columns:minmax(0,1fr) minmax(0,380px) !important; gap:32px !important; padding:0 0 22px !important; }
+.cu-jobs-hero .cu-hero-t{ font-size:clamp(1.6rem, 1.1rem + 1.4vw, 2.3rem) !important; margin:10px 0 8px !important; }
+.cu-jobs-hero .cu-hero-l{ font-size:.95rem; line-height:1.55; }
+.cu-jobs-hero .cu-hero-a{ margin-top:16px; }
+.cu-jobs-hero .cu-scene{ aspect-ratio:480/180; }
+@media (max-width:1100px){ .cu-jobs-hero{ grid-template-columns:minmax(0,1fr) !important; } .cu-jobs-hero .cu-scene{ display:none; } }
+.cu-jbar{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px 18px; flex-wrap:wrap; margin:20px 0 0; border-bottom:1px solid var(--line); }
+.cu-jbar .cu-jtabs{ border-bottom:0 !important; margin:0 !important; flex:1 1 auto; min-width:0; }
+.cu-jbar > .cu-crew{ padding-bottom:8px; margin-left:auto; }
+#cuCrewDrop{ margin:14px 0 0; }
+.cu-jbody{ margin-top:18px; }
+.cu-jbody > .cu-strip > div{ padding:12px 18px; }
+.cu-jbody > .cu-strip dt{ font-size:1.25rem; }
+@media (max-width:760px){
+  .cu-jbar{ align-items:stretch; }
+  .cu-jbar > .cu-crew{ width:100%; padding-bottom:10px; }
+  .cu-jbar .cu-crew-bar{ width:100%; }
+  .cu-jbar .cu-crew-sum{ flex:1 1 auto; }
+  .cu-jbar .cu-crew-bar .cu-duty .cu-duty-tx small{ display:none; }
+  .cu-crew-drop{ padding:14px 12px; }
+}
+
+/* message « job accepté » : réponse de l'organisateur directement dans la bulle */
+.cu-jmsg-rv:empty{ display:none; }
+.cu-jmsg-rv{ margin-top:12px; padding-top:12px; border-top:1px dashed var(--line-2); display:flex; flex-direction:column; gap:10px; }
+.cu-jmsg-rvst{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--warn); display:flex; align-items:center; gap:7px; }
+.cu-jmsg-rvst::before{ content:""; width:6px; height:6px; background:currentColor; flex:none; }
+.cu-jmsg-rvst.is-approved, .cu-jmsg-rvst.is-validated{ color:var(--ok); }
+.cu-jmsg-rvst.is-approved::before, .cu-jmsg-rvst.is-validated::before{ display:none; }
+.cu-jmsg-rvst.is-rejected, .cu-jmsg-rvst.is-abandoned{ color:var(--muted); }
+.cu-jmsg-rva{ display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+.cu-jmsg-rva .is-sure{ background:var(--danger) !important; color:#fff !important; border-color:var(--danger) !important; }
+.cu-crew-lbl .sh{ display:none; }
+@media (max-width:760px){ .cu-crew-lbl .lg{ display:none; } .cu-crew-lbl .sh{ display:inline; } }
+#ov .cu-crew-lbl .lg{ display:none; } #ov .cu-crew-lbl .sh{ display:inline; }
+.cu-jbar .tabs{ margin-top:0 !important; }
+.cu-jobs-hero{ margin-bottom:0 !important; }
+/* le conteneur de la page espace déjà ses blocs (gap) : pas de marge en plus */
+.cu-jbar{ margin-top:0 !important; }
+.cu-jbody{ margin-top:0 !important; }
+#cuCrewDrop{ margin-top:0 !important; }
+@media (max-width:760px){ .cu-jbar .cu-crew-stack{ display:none; } .cu-jbar .cu-crew-sum{ padding:0 12px; gap:8px; } .cu-jbar .cu-crew-bar .cu-duty{ padding:0 10px; gap:8px; } }

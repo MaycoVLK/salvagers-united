@@ -1,5 +1,5 @@
 -- =====================================================================
--- COURIERS UNITED · Un seul bouton « Dispo » : crewman, coursier, ou les deux
+-- COURIERS UNITED · Un seul bouton « Dispo » : crewman OU coursier
 -- - crew_lfg garde UNE ligne par joueur, avec deux cases : as_crew / as_courier ;
 -- - la dispo coursier (profiles.available_for_delivery) suit maintenant la même minuterie
 --   (1 à 4 h) : elle se coupe toute seule, comme la dispo crew (plus de coursier « dispo » parti dormir) ;
@@ -24,6 +24,7 @@ begin
   select coalesce(p.is_courier, false) or coalesce(p.role, '') = 'admin' into can_courier from public.profiles p where p.id = uid;
   c_on := coalesce(p_crew, true);
   k_on := coalesce(p_courier, false) and coalesce(can_courier, false);
+  if k_on then c_on := false; end if;   -- soit crewman, soit coursier : jamais les deux
   if not p_on or not (c_on or k_on) then
     delete from public.crew_lfg where user_id = uid;
     update public.profiles set available_for_delivery = false where id = uid and available_for_delivery;
@@ -162,4 +163,6 @@ revoke all on function cu_private.crew_tick() from public, anon, authenticated;
 update public.profiles p set available_for_delivery = false
  where p.available_for_delivery
    and not exists (select 1 from public.crew_lfg c where c.user_id = p.id and c.as_courier and c.expires_at > now());
+-- anciennes dispo « les deux » : on garde coursier
+update public.crew_lfg set as_crew = false where as_crew and as_courier;
 select cu_private.crew_board_sync();

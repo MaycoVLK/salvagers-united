@@ -53,7 +53,7 @@
     function toast(msg, bad){ try{ o.toast(msg, bad); }catch(e){} }
     function canCourier(){ try{ return !!(o.canCourier && o.canCourier()); }catch(e){ return false; } }
     // une ligne = crewman, coursier ou les deux (avant le SQL « dispo unifiée » : crewman seulement)
-    function modeOf(x){ if(!x) return 'crew'; var k = !!x.as_courier, c = x.as_crew !== false; return k && c ? 'both' : k ? 'courier' : 'crew'; }
+    function modeOf(x){ return x && x.as_courier ? 'courier' : 'crew'; }   // soit crewman, soit coursier (plus de « les deux »)
     function modeLbl(m){ var t = L(); return m === 'both' ? t.mBoth : m === 'courier' ? t.mCourier : t.mCrew; }
     function kindsHtml(x){ var m = modeOf(x), t = L(), h = '';
       if(m !== 'courier') h += '<span class="cu-crew-kind k-crew">' + esc(t.mCrew) + '</span>';
@@ -160,8 +160,8 @@
     async function setOn(p, quiet){
       if(S.busy) return; S.busy = true;
       var r = null;
-      var m = p.mode === 'courier' || p.mode === 'both' ? (canCourier() ? p.mode : 'crew') : 'crew';
-      var args = { p_on:true, p_hours:p.hours, p_roles:p.roles, p_system:p.system, p_note:p.note || null, p_crew:m !== 'courier', p_courier:m !== 'crew' };
+      var m = p.mode === 'courier' && canCourier() ? 'courier' : 'crew';
+      var args = { p_on:true, p_hours:p.hours, p_roles:p.roles, p_system:p.system, p_note:p.note || null, p_crew:m === 'crew', p_courier:m === 'courier' };
       try{ r = await sb.rpc('crew_set', args); }catch(e){ r = { error:e }; }
       // SQL « dispo unifiée » pas encore lancé : on retombe sur l'ancienne version (crewman seulement)
       if(r && r.error && m === 'crew' && /crew_set|function|schema cache/i.test(r.error.message || '')){ delete args.p_crew; delete args.p_courier; try{ r = await sb.rpc('crew_set', args); }catch(e){ r = { error:e }; } }
@@ -189,10 +189,10 @@
     function openForm(){
       var t = L(), p = lastPrefs(), cur = S.mine;
       if(cur){ p = { hours:cur.hours, roles:cur.roles || [], system:cur.system, note:cur.note || '', mode:modeOf(cur) }; }
-      var cc = canCourier(); if(!cc || ['crew','courier','both'].indexOf(p.mode) === -1) p.mode = 'crew';
+      var cc = canCourier(); if(!cc || ['crew','courier'].indexOf(p.mode) === -1) p.mode = 'crew';
       var ov = d.createElement('div'); ov.className = 'cu-crew-ov' + (o.compact ? ' is-compact' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', t.fT);
       ov.innerHTML = '<form class="cu-crew-f" autocomplete="off"><div class="cu-crew-fh"><h3>' + esc(t.fT) + '</h3><button type="button" class="modal-close" data-x aria-label="' + esc(t.fCancel) + '">✕</button></div>' +
-        '<div class="cu-crew-fb">' + (cc ? '<label>' + esc(t.fAs) + '</label><div class="lb-seg cu-crew-as" data-seg="mode">' + ['crew','courier','both'].map(function(m){ return '<button type="button" class="' + (p.mode === m ? 'on' : '') + '" data-v="' + m + '">' + esc(modeLbl(m)) + '</button>'; }).join('') + '</div><p class="cu-crew-hint cu-crew-ash">' + esc(t.fAsHint[p.mode]) + '</p>' : '') +
+        '<div class="cu-crew-fb">' + (cc ? '<label>' + esc(t.fAs) + '</label><div class="lb-seg cu-crew-as" data-seg="mode">' + ['crew','courier'].map(function(m){ return '<button type="button" class="' + (p.mode === m ? 'on' : '') + '" data-v="' + m + '">' + esc(modeLbl(m)) + '</button>'; }).join('') + '</div><p class="cu-crew-hint cu-crew-ash">' + esc(t.fAsHint[p.mode]) + '</p>' : '') +
         '<div class="cu-crew-rolesbox"' + (p.mode === 'courier' ? ' hidden' : '') + '><label>' + esc(t.fRoles) + '</label><div class="cu-crew-pick">' + ROLES.map(function(r){ var on = p.roles.indexOf(r) !== -1; return '<button type="button" class="cu-chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-r="' + r + '">' + esc(t.roles[r]) + '</button>'; }).join('') + '</div></div>' +
         '<div class="cu-crew-g2"><div><label>' + esc(t.fSys) + '</label><div class="lb-seg" data-seg="system">' + ['Any','Stanton','Pyro','Nyx'].map(function(s){ return '<button type="button" class="' + (p.system === s ? 'on' : '') + '" data-v="' + s + '">' + esc(s === 'Any' ? t.fAny : s) + '</button>'; }).join('') + '</div></div>' +
         '<div><label>' + esc(t.fDur) + '</label><div class="lb-seg" data-seg="hours">' + [1,2,3,4].map(function(h){ return '<button type="button" class="' + (p.hours === h ? 'on' : '') + '" data-v="' + h + '">' + h + ' h</button>'; }).join('') + '</div></div></div>' +

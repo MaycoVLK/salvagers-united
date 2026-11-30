@@ -119,32 +119,14 @@
   /* ------------------------------------------------------------------ en-tête + carrières */
   var SHARE = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>';
   var GEAR = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg>';
-  function careers(id, c){
-    var own = id === me(), p = c.prof || {}, s = c.stats || {}, t = T();
-    var on = {
-      seller: !!c.shop,
-      courier: !!(p.is_courier || p.role === 'admin'),
-      jobber: (s.jobs || 0) > 0 || own || !!me()
+  function careers(id, c){   // rendu commun : cu-career.js (mêmes cartes sur le dashboard et dans l'overlay)
+    var own = id === me(), p = c.prof || {}, s = c.stats || {};
+    var data = {
+      seller:{ on:!!c.shop, n:s.sales, earned:s.sellEarned },
+      courier:{ on:!!(p.is_courier || p.role === 'admin'), n:s.deliveries, earned:s.delivEarned },
+      jobber:{ on:(s.jobs || 0) > 0 || own || !!me(), n:s.jobs, earned:s.jobsEarned }
     };
-    var val = { seller:s.sales, courier:s.deliveries, jobber:s.jobs };
-    var earn = { seller:s.sellEarned, courier:s.delivEarned, jobber:s.jobsEarned };
-    var out = '';
-    ['seller','courier','jobber'].forEach(function(k){
-      if(!on[k] && !own) return;
-      var n = val[k] || 0, R = window.CURanks ? window.CURanks.of(k, n) : { key:'', tier:1, pct:0 };
-      var icon = window.CURanks ? window.CURanks.svg(k, on[k] ? R.tier : 1) : '';
-      var lbl = window.CURanks ? window.CURanks.label(R.key) : R.key;
-      var prog = R.next ? esc(t.next.replace('{n}', Math.max(0, R.nextAt - n)).replace('{r}', window.CURanks.label(R.next))) : esc(t.max);
-      out += '<div class="cu-car c-' + k + (on[k] ? '' : ' is-off') + '">' +
-        '<span class="cu-car-ic">' + icon + '</span>' +
-        '<div class="cu-car-b"><div class="cu-car-k">' + esc(t[k]) + '</div>' +
-          (on[k] ? '<div class="cu-car-r">' + esc(lbl) + '</div>' +
-            '<div class="cu-car-n"><b>' + (typeof val[k] === 'number' ? fmt(n) : '—') + '</b> ' + esc(t.unit[k]) + (earn[k] ? ' · <span>' + fmt(earn[k]) + ' ' + esc(t.earned) + '</span>' : '') + '</div>' +
-            '<div class="cu-car-bar"><i style="width:' + R.pct + '%"></i></div><div class="cu-car-p">' + prog + '</div>'
-          : '<div class="cu-car-r off">' + esc(t.off[k]) + '</div>' + (own ? '<button type="button" class="mk-link" data-ph="cta" data-v="' + k + '">' + esc(t.cta[k]) + ' ›</button>' : '')) +
-        '</div></div>';
-    });
-    return out;
+    return window.CUCareer ? window.CUCareer.html(data, { own:own, lang:L(), fmt:fmt }) : '';
   }
   function headHtml(id, c, mode){
     var t = T(), own = id === me(), shop = c.shop || null, p = c.prof || null;

@@ -68,12 +68,13 @@
     }catch(e){ C.market = C.market || []; }
     C.marketAt = Date.now();
   }
-  async function loadCareer(){
+  async function loadCareer(){   // mêmes chiffres que « Mon entreprise » (cu-company.js)
     var uid = me(); if(!uid) return;
-    var p = prof() || {}, out = { jobber:0, courier:null, seller:null };
-    try{ var js = jobsS(); var st = js && js.stats; if(!st){ var r = await sb.rpc('job_stats', { p_user:uid }); st = r && r.data; } out.jobber = st ? (st.validated || 0) + (st.completed || 0) : 0; }catch(e){}
-    if(p.is_courier || p.role === 'admin'){ try{ var c = await fetchCourierCareerStats(uid); out.courier = c ? c.deliveries || 0 : 0; }catch(e){ out.courier = 0; } }
-    try{ var sh = await sb.from('marketplace_shops').select('id').eq('id', uid).maybeSingle(); if(sh && sh.data){ var ss = await fetchSellerShopStats(uid); out.seller = ss ? ss.salesCount || 0 : 0; } }catch(e){}
+    var p = prof() || {}, st = null, out = { shop:false, jobs:0, jobsEarned:0, deliveries:0, delivEarned:0, sales:0, sellEarned:0, courier:!!(p.is_courier || p.role === 'admin') };
+    try{ var js = jobsS(); st = js && js.stats; if(!st){ var r = await sb.rpc('job_stats', { p_user:uid }); st = r && r.data; } }catch(e){}
+    if(st){ out.jobs = (st.validated || 0) + (st.completed || 0); out.jobsEarned = st.earned || 0; }
+    if(out.courier){ try{ var c = await fetchCourierCareerStats(uid); if(c){ out.deliveries = c.deliveries || 0; out.delivEarned = c.totalEarned || 0; } }catch(e){} }
+    try{ var sh = await sb.from('marketplace_shops').select('id').eq('id', uid).maybeSingle(); if(sh && sh.data){ out.shop = true; var ss = await fetchSellerShopStats(uid); if(ss){ out.sales = ss.salesCount || 0; out.sellEarned = ss.totalEarned || 0; } } }catch(e){}
     C.career = out; C.careerAt = Date.now();
   }
   async function refreshData(force){
@@ -98,20 +99,6 @@
     return dd ? dd + 'j ' + p(h) + ':' + p(m) + ':' + p(ss) : p(h) + ':' + p(m) + ':' + p(ss);
   }
   function short(iso){ var ms = new Date(iso).getTime() - Date.now(); var h = Math.floor(ms / 3600000), m = Math.max(1, Math.round(ms % 3600000 / 60000)); return h ? h + ' h ' + (m < 10 ? '0' : '') + m : m + ' min'; }
-
-  function pulseHtml(){
-    var t = T(), js = jobsS(), cs = crewS(), jobs = js ? js.jobs || [] : [];
-    var open = jobs.filter(function(j){ return j.status === 'open'; });
-    var seats = open.reduce(function(a, j){ return a + Math.max(0, (j.slots || 1) - (j.taken || 0)); }, 0);
-    var crew = cs && cs.list ? cs.list.length : 0;
-    var cells = [['jobs', open.length], ['seats', seats], ['crew', crew], ['online', online()]];
-    var arr = (C.market || []).slice(0, 8).map(function(l){ return '<span><i></i>' + esc(l.item_name || '') + ' <em>' + fmt(l.price) + ' aUEC</em></span>'; }).join('');
-    return '<section class="cu-dk-t cu-dk-pulse" style="--i:0">' +
-      '<header><h3><i class="cu-dk-live"></i>' + esc(t.pulse) + '</h3><small>' + esc(t.live) + '</small></header>' +
-      '<div class="cu-dk-pk">' + cells.map(function(c, i){ return '<div style="--i:' + i + '">' + countUp(c[1]) + '<span>' + esc(t.pk[c[0]]) + '</span><svg class="cu-dk-spark" viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 L8 10 L14 13 L22 6 L30 9 L38 4 L46 8 L54 3 L60 6"/></svg></div>'; }).join('') + '</div>' +
-      (arr ? '<div class="cu-dk-tick" aria-label="' + esc(t.arrivals) + '"><b>' + esc(t.arrivals) + '</b><div class="cu-dk-tick-v"><div class="cu-dk-tick-r">' + arr + arr + '</div></div></div>' : '') +
-      '</section>';
-  }
 
   function prioItems(){
     var t = T(), out = [], js = jobsS();
@@ -165,19 +152,15 @@
   }
 
   function careerHtml(){
-    var t = T(), c = C.career || { jobber:0, courier:null, seller:null };
-    var kinds = ['jobber', 'courier', 'seller'].filter(function(k){ return c[k] !== null && c[k] !== undefined; });
-    var R = 30, Cc = 2 * Math.PI * R;
-    return '<section class="cu-dk-t cu-dk-car" style="--i:3"><header><h3>' + esc(t.career) + '</h3><button type="button" class="mk-link" data-dk="company">' + esc(t.careerGo) + '</button></header><div class="cu-dk-rings">' +
-      kinds.map(function(k, i){
-        var n = c[k] || 0, r = window.CURanks ? window.CURanks.of(k, n) : { pct:0, key:'', next:null, nextAt:null, tier:1 };
-        var lbl = window.CURanks ? window.CURanks.label(r.key) : r.key, nl = r.next && window.CURanks ? window.CURanks.label(r.next) : '';
-        var ic = window.CURanks ? window.CURanks.svg(k, r.tier) : '';
-        return '<div class="cu-dk-rg k-' + k + '" style="--i:' + i + '"><div class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="' + R + '" class="bg"/><circle cx="36" cy="36" r="' + R + '" class="fg" style="--c:' + Cc.toFixed(1) + ';--o:' + (Cc * (1 - r.pct / 100)).toFixed(1) + '"/></svg><span class="ic">' + ic + '</span></div>' +
-          '<div class="tx"><small>' + esc(t.kinds[k]) + '</small><b>' + esc(lbl) + '</b><span>' + countUp(n) + ' ' + esc(n > 1 ? t.units[k] : t.unit1[k]) + '</span><em>' + esc(r.nextAt != null ? t.toNext.replace('{n}', r.nextAt - n).replace('{r}', nl) : t.max) + '</em></div></div>';
-      }).join('') + '</div></section>';
+    var t = T(), c = C.career;
+    var cards = c && window.CUCareer ? window.CUCareer.html({
+      seller:{ on:c.shop, n:c.sales, earned:c.sellEarned },
+      courier:{ on:c.courier, n:c.deliveries, earned:c.delivEarned },
+      jobber:{ on:true, n:c.jobs, earned:c.jobsEarned }
+    }, { own:true, lang:L(), fmt:fmt, cta:'data-dk' }) : '';
+    return '<section class="cu-dk-t cu-dk-car" style="--i:3"><header><h3>' + esc(t.career) + '</h3><button type="button" class="mk-link" data-dk="company">' + esc(t.careerGo) + '</button></header>' +
+      (cards ? '<div class="cu-ph-careers">' + cards + '</div>' : '<p class="cu-dk-sub">…</p>') + '</section>';
   }
-
   function quickHtml(){
     var t = T();
     return '<section class="cu-dk-t cu-dk-qa" style="--i:4"><header><h3>' + esc(t.quick) + '</h3></header><div class="cu-dk-qg">' +
@@ -202,12 +185,17 @@
     var head = $('cuHomeHead');
     var anchor = head ? head.nextSibling : host.firstChild;
     if(deck.parentNode !== host || (head && deck.previousSibling !== head)) host.insertBefore(deck, anchor);
-    var html = pulseHtml() + prioHtml() + eventHtml() + careerHtml() + quickHtml() + marketHtml();
-    var sig = html.replace(/data-cd="[^"]*">[^<]*</g, '').replace(/<b class="cu-dk-n" data-to="(\d+)">[^<]*</g, 'N$1');
-    if(sig === shownSig) return;
+    // tuile par tuile : seule une tuile qui a changé est redessinée (pas d'animation rejouée ailleurs)
+    var parts = [prioHtml(), eventHtml(), careerHtml(), quickHtml(), marketHtml()];
+    var sigs = parts.map(function(h){ return h.replace(/data-cd="[^"]*">[^<]*</g, '').replace(/<b class="cu-dk-n" data-to="(\d+)">[^<]*</g, 'N$1'); });
     var first = !shownSig;
-    shownSig = sig; deck.innerHTML = html;
-    deck.classList.toggle('in', true);
+    if(first){ deck.innerHTML = parts.join(''); }
+    else {
+      var old = shownSig.split('\u0001');
+      sigs.forEach(function(sg, i){ if(sg !== old[i]){ var cur = deck.children[i]; var tmp = d.createElement('div'); tmp.innerHTML = parts[i]; var nu = tmp.firstElementChild; if(cur) deck.replaceChild(nu, cur); else deck.appendChild(nu); } });
+    }
+    var joined = sigs.join('\u0001'); if(joined === shownSig) return;
+    shownSig = joined;
     if(first && !reduce){ deck.classList.add('enter'); setTimeout(function(){ deck.classList.remove('enter'); }, 1600); }
     countAll(first || animate);
     d.body.classList.add('cu-deck-on');
@@ -233,6 +221,7 @@
       else if(a === 'order'){ var c = d.querySelector('#clientCurrentOrders [data-order-id="' + id + '"], #clientCurrentOrders [data-id="' + id + '"]') || $('cuD-cur'); if(c) c.scrollIntoView({ behavior:'smooth', block:'start' }); }
       else if(a === 'newEvent'){ if(window.CUJobs) window.CUJobs.form('event'); }
       else if(a === 'company') window.CU.go('company');
+      else if(a === 'cta'){ var k = b.getAttribute('data-v'); if(k === 'courier'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('courier'); }catch(err){} }, 300); } else if(k === 'jobber') window.CU.go('jobs'); else window.CU.go('company'); }
       else if(a === 'market') window.CU.go('market');
       else if(a === 'q-buy') openCreateOrder();
       else if(a === 'q-jobs'){ if(window.CUJobs) window.CUJobs.form(); }

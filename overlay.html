@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=88">
+<link rel="stylesheet" href="/cu-ui.css?v=89">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -349,6 +349,29 @@ html.live #dock, html.live #nts{ display:none; }
 *{ backdrop-filter:none !important; }
 .webnote{ position:fixed; left:18px; bottom:18px; max-width:460px; font-size:.82rem; color:var(--muted); }
 html.app .webnote, html.live .webnote{ display:none; }
+/* ---------- carrière : cartes communes (cu-career.js), version compacte pour la colonne ---------- */
+.ov-car{ grid-template-columns:minmax(0,1fr) !important; border-top:0 !important; border:1px solid var(--line) !important; margin-bottom:12px; }
+.ov-car .cu-car{ padding:10px 12px; gap:12px; border-left:0; border-top:1px solid var(--line); }
+.ov-car .cu-car:first-child{ border-top:0; }
+.ov-car .cu-car-ic{ width:38px; height:42px; }
+.ov-car .cu-car-r{ font-size:.92rem; margin-top:1px; } .ov-car .cu-car-n{ margin-top:2px; font-size:.74rem; } .ov-car .cu-car-n b{ font-size:.9rem; }
+.ov-car .cu-car-bar{ margin-top:6px; } .ov-car .cu-car-p{ margin-top:4px; font-size:.62rem; }
+.ov-car .cu-car-bar i{ animation:none; }
+.ov-car .cu-car.is-up{ animation:ovCarUp 1.6s ease-out 2; } @keyframes ovCarUp{ 30%{ background:var(--accent-soft); } }
+/* ---------- accueil du terminal : tuiles « Command Deck » (styles communs dans cu-ui.css) ---------- */
+#main{ container-type:inline-size; }
+.ov-deck{ margin-top:18px; }
+.ov-deck::before{ display:none; }
+.ov-deck .ov-dk-prio{ grid-column:span 7; } .ov-deck .ov-dk-ev{ grid-column:span 5; } .ov-deck .ov-dk-wide{ grid-column:span 12; }
+.ov-deck .cu-dk-qg{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+.ov-deck .cu-dk-ev-b{ grid-template-columns:104px minmax(0,1fr); gap:14px; } .ov-deck .cu-dk-ring{ width:104px; }
+.ov-deck .cu-dk-t h3 em.n{ background:var(--accent); }
+.ov-deck .cu-dk-t > .grid{ margin:0; }
+.ov-deck:not(.enter) .cu-dk-t, .ov-deck:not(.enter) .cu-dk-pl li, .ov-deck:not(.enter) .cu-dk-ring .fg, .ov-deck:not(.enter) .cu-dk-ships i::after{ animation-duration:0s !important; animation-delay:0s !important; }
+@container (max-width:760px){
+  .ov-deck .ov-dk-prio, .ov-deck .ov-dk-ev{ grid-column:span 12; }
+  .ov-deck .cu-dk-qg{ grid-template-columns:1fr 1fr; }
+}
 /* ---------- visite guidée du terminal ---------- */
 #ovTour{ position:fixed; inset:0; z-index:200; pointer-events:none; }
 #ovTour .spot{ position:fixed; border:1px solid var(--accent); box-shadow:0 0 0 9999px rgba(4,5,4,.66), 0 0 24px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
@@ -379,6 +402,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/cu-crew.js?v=5"></script>
+<script src="/cu-career.js?v=1"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -973,7 +997,9 @@ function renderCareer(){
   var box = $('career'); if(!box) return;
   if(!me() || !CAR){ box.innerHTML = ''; return; }
   var x = t().car, list = ['jobber'].concat(isCourier() || CAR.n.courier ? ['courier'] : []).concat(CAR.shop || CAR.n.seller ? ['seller'] : []);
-  var rows = list.map(function(c){
+  // mêmes cartes que « Mon entreprise » et le dashboard du site (cu-career.js)
+  var data = {}; list.forEach(function(c){ data[c] = { on:true, n:CAR.n[c] || 0, up:!!carNew['rank:' + c] }; });
+  var rows = window.CUCareer ? '<div class="cu-ph-careers ov-car">' + window.CUCareer.html(data, { lang:CFG.lang, order:list }) + '</div>' : list.map(function(c){
     var n = CAR.n[c], R = rankAt(n), nextLbl = R.next != null ? x.rk[RK[c][R.i + 1]] : '';
     return '<div class="car-row' + (carNew['rank:' + c] ? ' up' : '') + '"><span class="car-ic">' + rankIc(c, R.i + 1) + '</span><div style="min-width:0">' +
       '<div class="car-t"><b>' + esc(x[c]) + '</b><span>' + esc(x.rk[RK[c][R.i]]) + '</span><em>' + n + '</em></div>' +
@@ -1050,30 +1076,61 @@ function homeHtml(){
   var nowTakes = takes.filter(function(o){ return !o.j.starts_at && !isMine(o.j); });
   var out = '<div class="hello"><div><div class="kick"><span class="dotok' + (S.online ? '' : ' off') + '"></span>' + esc(x.sub) + '</div><h1>' + esc(x.hi[hr >= 18 || hr < 5 ? 1 : 0]) + ', <span>' + esc(name) + '</span></h1><p>' + esc(x.helloS) + '</p></div>' +
     '<div class="row"><button type="button" class="btn-primary" data-a="newJob">' + ic('plus') + esc(x.postJob) + '</button><button type="button" class="btn-secondary" data-a="newListing">' + esc(x.newListing) + '</button></div></div>';
-  out += '<dl class="cu-strip">' +
-    '<div><button type="button" class="sv" data-a="view" data-v="jobs"><dt>' + (takes.filter(function(o){ return !isMine(o.j); }).length + S.mine.filter(function(j){ return ['open','full'].indexOf(j.status) !== -1; }).length) + '</dt><dd>' + esc(x.stat.missions) + '</dd></button></div>' +
-    '<div><button type="button" class="sv" data-a="view" data-v="jobs"><dt>' + openJobs.length + '</dt><dd>' + esc(x.stat.jobs) + '</dd></button></div>' +
-    '<div><button type="button" class="sv" data-a="' + (isCourier() ? 'goRuns' : 'view') + '" data-v="home"><dt' + (isCourier() && S.pending.length ? ' class="ok"' : '') + '>' + (isCourier() ? S.pending.length : S.myOrders.length) + '</dt><dd>' + esc(isCourier() ? x.stat.del : x.stat.orders) + '</dd></button></div>' +
-    '<div><button type="button" class="sv" data-a="msgs"><dt>' + unreadTotal() + '</dt><dd>' + esc(x.stat.msgs) + '</dd></button></div></dl>';
-  // en cours maintenant + prochain event
-  var nowCard;
-  if(run) nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + orderCard(run, 'mine').replace('<div class="cu-job">', '<div>') + '</div>';
-  else if(nowTakes.length){ var tj = nowTakes[0]; nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + jobCard(tj.j, '<div class="row">' + stLabel(tj.tk.status) + '</div>') + '</div>'; }
-  else nowCard = '<div class="card now"><div class="now-k">' + esc(x.now) + '</div>' + empty(x.noNow) + '</div>';
-  var evCard;
-  if(ev){
-    var tk = S.takes[ev.id], ship = tk && tk.ship_key ? (shipsOf(ev).find(function(s){ return s.k === tk.ship_key; }) || {}).name : '';
-    evCard = '<div class="card now" role="button" tabindex="0" data-a="job" data-id="' + ev.id + '" style="cursor:pointer"><div class="now-k">' + esc(x.nextEv) + '</div><div class="big-cd" data-cd="' + esc(ev.starts_at) + '">' + esc(until(ev.starts_at)) + '</div>' +
-      '<h3>' + esc(ev.title) + '</h3><div class="meta">' + esc([when(ev.starts_at), ev.location || ev.system, ship ? x.yourShip + ' : ' + ship : (ev.poster_id === me() ? x.host : '')].filter(Boolean).join(' · ')) + '</div></div>';
-  } else evCard = '<div class="card now"><div class="now-k">' + esc(x.nextEv) + '</div>' + empty(x.noEv) + '</div>';
-  out += '<div class="grid2">' + nowCard + evCard + '</div>';
-  out += '<section>' + secHead('01', x.freshJobs[0], x.freshJobs[1], '<button type="button" class="mk-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button>') +
-    (openJobs.length ? '<div class="grid">' + openJobs.slice(0, 6).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>';
-  out += '<section>' + secHead('02', x.myOrdersT[0], x.myOrdersT[1], '<button type="button" class="btn-secondary btn-sm" data-a="newOrder">' + ic('plus') + esc(x.newOrder) + '</button>') +
-    (S.myOrders.length ? '<div class="grid">' + S.myOrders.map(function(o){ return orderCard(o, 'client'); }).join('') + '</div>' : empty(x.noDel)) + '</section>';
-  if(isCourier()) out += '<section>' + secHead('03', x.freshDel[0], x.freshDel[1], '<button type="button" class="mk-link" data-a="goRuns">' + esc(x.jobTabs.courier) + ' ›</button>') +
-    (S.pending.length ? '<div class="grid">' + S.pending.slice(0, 3).map(function(o){ return orderCard(o, 'open'); }).join('') + '</div>' : empty(x.noDel)) + '</section>';
+  // même grammaire que le dashboard du site (cu-dash.js) : tuiles « Command Deck »
+  var k = DK[CFG.lang === 'en' ? 'en' : 'fr'];
+  out += '<div class="cu-deck ov-deck' + (S.deckIn ? '' : ' enter') + '">' + ovPrio(k, takes, ev) + ovEvent(k, ev) + ovQuick(k) +
+    '<section class="cu-dk-t ov-dk-wide" style="--i:3"><header><h3>' + esc(x.freshJobs[0]) + '</h3><button type="button" class="mk-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button></header>' +
+      (openJobs.length ? '<div class="grid">' + openJobs.slice(0, 4).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>' +
+    '<section class="cu-dk-t ov-dk-wide" style="--i:4"><header><h3>' + esc(x.myOrdersT[0]) + (S.myOrders.length ? ' <em class="n">' + S.myOrders.length + '</em>' : '') + '</h3><button type="button" class="mk-link" data-a="newOrder">+ ' + esc(x.newOrder) + '</button></header>' +
+      (S.myOrders.length ? '<div class="grid">' + S.myOrders.map(function(o){ return orderCard(o, 'client'); }).join('') + '</div>' : empty(x.noDel)) + '</section>' +
+    (isCourier() ? '<section class="cu-dk-t ov-dk-wide" style="--i:5"><header><h3>' + esc(x.freshDel[0]) + (S.pending.length ? ' <em class="n">' + S.pending.length + '</em>' : '') + '</h3><button type="button" class="mk-link" data-a="goRuns">' + esc(x.jobTabs.courier) + ' ›</button></header>' +
+      (S.pending.length ? '<div class="grid">' + S.pending.slice(0, 3).map(function(o){ return orderCard(o, 'open'); }).join('') + '</div>' : empty(x.noDel)) + '</section>' : '') +
+    '</div>';
+  S.deckIn = true;
   return out;
+}
+var DK = {
+  fr:{ prio:'Priorités', calm:'Tout est calme', calmS:'Rien n\'attend ton action.', run:'Livraison en cours', send:'Envoie ta preuve', resend:'Preuve refusée : renvoie-la', wait:'Preuve envoyée, en attente', ok:'Participation confirmée',
+    msgs:'{n} message(s) non lu(s)', ev:'Event dans {t}', next:'Prochain event', noEv:'Aucun event prévu', newEv:'+ Créer un event', open:'Voir l\'event', aboard:'à bord', quick:'Actions rapides',
+    ost:{ accepted:'en route vers l\'achat', purchased:'achetée, à livrer', in_transit:'en transit' },
+    qa:[['newJob','Publier un job','Prime, équipage…','plus'],['newListing','Vendre','Nouvelle annonce','market'],['newOrder','Commander','Un coursier livre','order'],['msgs','Messagerie','Alt+M','msg']] },
+  en:{ prio:'Priorities', calm:'All quiet', calmS:'Nothing needs your action.', run:'Delivery in progress', send:'Send your proof', resend:'Proof rejected: send it again', wait:'Proof sent, waiting', ok:'Participation confirmed',
+    msgs:'{n} unread message(s)', ev:'Event in {t}', next:'Next event', noEv:'No event planned', newEv:'+ Create an event', open:'View event', aboard:'aboard', quick:'Quick actions',
+    ost:{ accepted:'heading to buy', purchased:'bought, to deliver', in_transit:'in transit' },
+    qa:[['newJob','Post a job','Bounty, crew…','plus'],['newListing','Sell','New listing','market'],['newOrder','Order','A courier delivers','order'],['msgs','Messages','Alt+M','msg']] }
+};
+function ovShort(iso){ var ms = new Date(iso).getTime() - Date.now(); var h = Math.floor(ms / 3600000), m = Math.max(1, Math.round(ms % 3600000 / 60000)); return h ? h + ' h ' + (m < 10 ? '0' : '') + m : m + ' min'; }
+function ovPrio(k, takes, ev){
+  var items = [];
+  S.myRuns.forEach(function(o){ var nm = (o.items || []).map(function(it){ return it.name; }).slice(0, 2).join(', '); items.push({ w:3, hot:o.status === 'in_transit', a:'goRuns', ic:'del', t:k.run + ' · ' + nm, s:k.ost[o.status] || o.status }); });
+  takes.filter(function(o){ return !isMine(o.j); }).forEach(function(o){
+    var st = o.tk.status, grp = o.j.category === 'event' || shipsOf(o.j).length;
+    if(st === 'rejected') items.push({ w:3, hot:true, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.resend });
+    else if(st === 'accepted' && !grp) items.push({ w:2, hot:true, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.send });
+    else if(st === 'submitted') items.push({ w:1, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.wait });
+  });
+  var un = unreadTotal(); if(un) items.push({ w:2, a:'msgs', ic:'msg', t:k.msgs.replace('{n}', un), s:'Alt+M' });
+  if(ev && new Date(ev.starts_at).getTime() - Date.now() < 24 * 3600000 && new Date(ev.starts_at).getTime() > Date.now()) items.push({ w:2, a:'job', id:ev.id, ic:'event', t:ev.title, s:k.ev.replace('{t}', ovShort(ev.starts_at)) });
+  items.sort(function(a, b){ return b.w - a.w; }); items = items.slice(0, 5);
+  var body = items.length ? '<ol class="cu-dk-pl">' + items.map(function(it, i){
+    return '<li style="--i:' + i + '"><button type="button" class="cu-dk-pi' + (it.hot ? ' hot' : '') + '" data-a="' + it.a + '"' + (it.id ? ' data-id="' + esc(it.id) + '"' : '') + '><span class="ic">' + ic(it.ic) + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span><span class="go">›</span></button></li>'; }).join('') + '</ol>' :
+    '<div class="cu-dk-calm"><div class="cu-dk-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div><b>' + esc(k.calm) + '</b><p>' + esc(k.calmS) + '</p></div>';
+  return '<section class="cu-dk-t ov-dk-prio" style="--i:0"><header><h3>' + esc(k.prio) + (items.length ? ' <em>' + items.length + '</em>' : '') + '</h3></header>' + body + '</section>';
+}
+function ovEvent(k, j){
+  if(!j) return '<section class="cu-dk-t ov-dk-ev is-empty" style="--i:1"><header><h3>' + esc(k.next) + '</h3></header><div class="cu-dk-ev-empty"><div class="cu-dk-orbit" aria-hidden="true"><i></i></div><b>' + esc(k.noEv) + '</b><button type="button" class="btn-secondary btn-sm" data-a="newEvent">' + esc(k.newEv) + '</button></div></section>';
+  var ms = Math.max(0, new Date(j.starts_at).getTime() - Date.now()), pct = Math.max(0, Math.min(1, 1 - ms / (7 * 86400000))), R = 54, C = 2 * Math.PI * R, ships = shipsOf(j);
+  return '<section class="cu-dk-t ov-dk-ev" style="--i:1"><header><h3>' + esc(k.next) + '</h3><small>' + esc(j.system && j.system !== 'Any' ? j.system : '') + '</small></header>' +
+    '<div class="cu-dk-ev-b"><div class="cu-dk-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + R + '" class="bg"/><circle cx="60" cy="60" r="' + R + '" class="fg" style="--c:' + C.toFixed(1) + ';--o:' + (C * (1 - pct)).toFixed(1) + '"/></svg>' +
+      '<div class="cu-dk-cd"><b data-cd="' + esc(j.starts_at) + '">' + esc(until(j.starts_at)) + '</b></div></div>' +
+    '<div class="cu-dk-ev-i"><b class="ttl">' + esc(j.title) + '</b><div class="cu-dk-ships">' +
+      (ships.length ? ships.slice(0, 3).map(function(sh){ return '<div><span>' + esc(sh.name) + '</span><i style="--f:' + Math.min(1, (sh.taken || 0) / (sh.slots || 1)).toFixed(2) + '"></i><em>' + (sh.taken || 0) + '/' + sh.slots + '</em></div>'; }).join('')
+        : '<div><span>' + esc(k.aboard) + '</span><i style="--f:' + Math.min(1, (j.taken || 0) / (j.slots || 1)).toFixed(2) + '"></i><em>' + (j.taken || 0) + '/' + (j.slots || 1) + '</em></div>') +
+    '</div><button type="button" class="btn-primary btn-sm" data-a="job" data-id="' + esc(j.id) + '">' + esc(k.open) + ' ›</button></div></div></section>';
+}
+function ovQuick(k){
+  return '<section class="cu-dk-t cu-dk-qa ov-dk-wide" style="--i:2"><header><h3>' + esc(k.quick) + '</h3></header><div class="cu-dk-qg">' +
+    k.qa.map(function(q, i){ return '<button type="button" class="cu-dk-q" data-a="' + q[0] + '" style="--i:' + i + '"><span class="ic">' + ic(q[3]) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') + '</div></section>';
 }
 function tabsHtml(act, cur, keys, labels, counts){
   return '<nav class="tabs" style="margin-bottom:18px !important">' + keys.map(function(k){ var c = counts && counts[k] != null ? ' <span class="mono" style="opacity:.7">' + counts[k] + '</span>' : '';

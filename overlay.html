@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=89">
+<link rel="stylesheet" href="/cu-ui.css?v=90">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -1635,6 +1635,7 @@ async function start(session){
   var p = await safe(sb.from('profiles').select('*').eq('id', S.me.id).maybeSingle());
   S.prof = p.data || null; if(S.prof) S.people[S.prof.id] = S.prof;
   subscribe(); subscribePresence(); await refresh(); if(live) renderAll();
+  if(API) safe(sb.rpc('overlay_ping'));   // statistiques de la console : joueurs qui utilisent l'overlay
 }
 var started;
 sb.auth.onAuthStateChange(function(ev, session){ var uid = session && session.user ? session.user.id : null; if(uid === started) return; started = uid; setTimeout(function(){ start(session); }, 0); });

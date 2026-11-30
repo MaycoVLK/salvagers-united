@@ -919,7 +919,17 @@
     current:function(){ return activeKey(); },
     setDot:function(key, on){ extraDots[key] = !!on; dots(); },
     addScene:function(name, fn){ SCENES[name] = fn; },
-    secHead:secHead
+    secHead:secHead,
+    // économie de requêtes : rien à rafraîchir quand l'onglet est en arrière-plan,
+    // ni dans la copie du site chargée en fond par l'overlay (tant qu'il ne l'affiche pas)
+    quiet:function(){ return d.hidden || window.cuOverlayMuted === true; },
+    onWake:function(fn){ wakeFns.push(fn); }
   };
+  var wakeFns = [], hidAt = 0;
+  d.addEventListener('visibilitychange', function(){
+    if(d.hidden){ hidAt = Date.now(); return; }
+    if(hidAt && Date.now() - hidAt > 45000) wakeFns.forEach(function(f){ try{ f(); }catch(e){} });   // retour après une vraie absence : une seule mise à jour
+    hidAt = 0;
+  });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();

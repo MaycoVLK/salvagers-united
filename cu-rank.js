@@ -13,9 +13,9 @@
     fr:{
       k:'Hall of fame · mis à jour en direct', a:'Le classement', b:'des pilotes',
       l:'Les companies les plus actives, les meilleurs jobbers et les coursiers les plus fiables du \'verse. Le compteur repart à zéro chaque lundi.',
-      cap:'Leaderboard · semaine en cours', you:'Ta place', none:'Pas encore classé',
-      s1:['01','Companies de la semaine','Ventes, upvotes et plus grosse vente : les shops qui ont fait bouger le marché.'],
-      s2:['02','Pilotes','Missions réussies et livraisons terminées. Seules les missions validées par l\'organisateur comptent.'],
+      cap:'Leaderboard · semaine en cours', you:'Ta place (général)', none:'Pas encore classé',
+      s1:['02','Companies de la semaine','Ventes, upvotes et plus grosse vente : les shops qui ont fait bouger le marché.'],
+      s2:['01','Pilotes','Missions réussies et livraisons terminées. Seules les missions validées par l\'organisateur comptent.'],
       s3:['03','Toutes les companies','Cherche, trie et trouve ton prochain vendeur.'],
       kinds:{ jobber:'Jobbers', courier:'Coursiers' }, units:{ jobber:'missions', courier:'livraisons' }, unit1:{ jobber:'mission', courier:'livraison' },
       per:{ week:'Cette semaine', last:'Semaine passée', all:'Depuis toujours' },
@@ -27,9 +27,9 @@
     en:{
       k:'Hall of fame · updated live', a:'The leaderboard', b:'of pilots',
       l:'The most active companies, the best jobbers and the most reliable couriers in the \'verse. The counter resets every Monday.',
-      cap:'Leaderboard · current week', you:'Your rank', none:'Not ranked yet',
-      s1:['01','Companies of the week','Sales, upvotes and biggest sale: the shops that moved the market.'],
-      s2:['02','Pilots','Successful missions and completed deliveries. Only missions approved by the host count.'],
+      cap:'Leaderboard · current week', you:'Your rank (all time)', none:'Not ranked yet',
+      s1:['02','Companies of the week','Sales, upvotes and biggest sale: the shops that moved the market.'],
+      s2:['01','Pilots','Successful missions and completed deliveries. Only missions approved by the host count.'],
       s3:['03','All companies','Search, sort and find your next seller.'],
       kinds:{ jobber:'Jobbers', courier:'Couriers' }, units:{ jobber:'missions', courier:'deliveries' }, unit1:{ jobber:'mission', courier:'delivery' },
       per:{ week:'This week', last:'Last week', all:'All time' },
@@ -74,11 +74,11 @@
       '<header class="cu-hero cu-rk-hero"><div class="cu-hero-copy"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div>' +
         '<h1 class="cu-hero-t">' + esc(t.a) + ' <span>' + esc(t.b) + '</span></h1><p class="cu-hero-l">' + esc(t.l) + '</p>' +
         '<div class="cu-rk-me" id="cuRkMe"></div></div>' + window.CU.sceneHtml('rkPodium', t.cap) + '</header>' +
-      '<section class="cu-rk-sec">' + head(t.s1) + '<div id="cuRkShops"></div></section>' +
       '<section class="cu-rk-sec" id="cuRkPilots">' + head(t.s2) +
         '<div class="cu-rk-bar"><div class="tabs cu-rk-kinds">' + ['jobber','courier'].map(function(k){ return '<button type="button" class="tab-btn' + (S.kind === k ? ' active' : '') + '" data-rk="kind" data-v="' + k + '">' + esc(t.kinds[k]) + '</button>'; }).join('') + '</div>' +
         '<div class="lb-seg cu-rk-per">' + ['week','last','all'].map(function(p){ return '<button type="button" class="' + (S.per === p ? 'on' : '') + '" data-rk="per" data-v="' + p + '">' + esc(t.per[p]) + '</button>'; }).join('') + '</div></div>' +
         '<div id="cuRkList" class="cu-rk-list"></div></section>' +
+      '<section class="cu-rk-sec cu-rk-shops">' + head(t.s1) + '<div id="cuRkShops"></div></section>' +
       '<section class="cu-rk-sec" id="cuRkDirSec">' + head(t.s3) + '<div id="cuRkDir"></div></section>';
     el.__lang = L();
   }
@@ -133,7 +133,7 @@
     var t = T(), box = d.getElementById('cuRkMe'); if(!box) return;
     if(!me()){ box.innerHTML = ''; return; }
     box.innerHTML = ['jobber','courier'].map(function(k){
-      var cur = S.data[k + ':week'], v = cur && cur.v, m = v && v.me;
+      var cur = S.data[k + ':all'], v = cur && cur.v, m = v && v.me;
       return '<button type="button" class="cu-rk-mine" data-rk="mine" data-v="' + k + '"><small>' + esc(t.you) + ' · ' + esc(t.kinds[k]) + '</small><b>' + (m ? esc(t.rankOf.replace('{r}', m.rank).replace('{t}', v.total)) : esc(t.none)) + '</b></button>';
     }).join('') + '<span class="cu-rk-ends"><i></i>' + esc(t.endsIn.replace('{t}', endsIn())) + '</span>';
   }
@@ -165,7 +165,7 @@
       var b = e.target.closest('[data-rk]'); if(!b) return;
       var a = b.getAttribute('data-rk'), v = b.getAttribute('data-v');
       if(a === 'kind' || a === 'per'){ S[a] = v; [].forEach.call(el.querySelectorAll('[data-rk="' + a + '"]'), function(x){ x.classList.toggle(a === 'kind' ? 'active' : 'on', x === b); }); loadPeople(); }
-      else if(a === 'mine'){ S.kind = v; S.per = 'week'; [].forEach.call(el.querySelectorAll('[data-rk="kind"]'), function(x){ x.classList.toggle('active', x.getAttribute('data-v') === v); }); [].forEach.call(el.querySelectorAll('[data-rk="per"]'), function(x){ x.classList.toggle('on', x.getAttribute('data-v') === 'week'); }); loadPeople(); scrollTo('pilots'); }
+      else if(a === 'mine'){ S.kind = v; S.per = 'all'; [].forEach.call(el.querySelectorAll('[data-rk="kind"]'), function(x){ x.classList.toggle('active', x.getAttribute('data-v') === v); }); [].forEach.call(el.querySelectorAll('[data-rk="per"]'), function(x){ x.classList.toggle('on', x.getAttribute('data-v') === 'all'); }); loadPeople(); scrollTo('pilots'); }
       else if(a === 'who'){ try{ openPublicProfile(v); }catch(err){} }
       else if(a === 'go'){ window.CU.go('jobs'); if(S.kind === 'courier') setTimeout(function(){ try{ window.CUJobs.setTab('courier'); }catch(err){} }, 300); }
     });
@@ -178,10 +178,17 @@
         try{ loadShopLeaderboard(); }catch(e){}
         try{ loadShopsDirData(); }catch(e){}
         loadPeople();
-        // la place du joueur dans les deux classements de la semaine (en-tête)
-        ['jobber','courier'].forEach(function(k){ if(k !== S.kind || S.per !== 'week'){ var key = k + ':week'; if(!S.data[key]){ var r = range('week'); sb.rpc('leaderboard_people', { p_kind:k, p_from:r.from, p_to:r.to }).then(function(res){ S.data[key] = { at:Date.now(), v:res && !res.error ? res.data : null }; renderMe(); }, function(){}); } } });
+        // la place du joueur dans les deux classements « depuis toujours » (en-tête)
+        ['jobber','courier'].forEach(function(k){ if(k !== S.kind || S.per !== 'all'){ var key = k + ':all'; if(!S.data[key]){ var r = range('all'); sb.rpc('leaderboard_people', { p_kind:k, p_from:r.from, p_to:r.to }).then(function(res){ S.data[key] = { at:Date.now(), v:res && !res.error ? res.data : null }; renderMe(); }, function(){}); } } });
       }
     });
+    // « Visiter » depuis le classement / l'annuaire : la boutique (ou My company) s'ouvre en haut de page, pas au scroll de l'annuaire
+    var oSS = window.openSellerShop;
+    if(typeof oSS === 'function') window.openSellerShop = function(){
+      var fromRank = !el.hidden, r = oSS.apply(this, arguments);
+      if(fromRank){ var top = function(){ window.scrollTo({ top:0, behavior:'auto' }); }; top(); Promise.resolve(r).then(function(){ top(); setTimeout(top, 60); }, top); }
+      return r;
+    };
     // le Marché : bande « Top 3 » à la place du classement complet
     var oLb = window.loadShopLeaderboard;
     if(typeof oLb === 'function') window.loadShopLeaderboard = function(){ var r = oLb.apply(this, arguments); try{ strip(); }catch(e){} return r; };

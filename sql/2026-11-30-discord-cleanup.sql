@@ -3,8 +3,8 @@
 -- - job ou event annulé : son message est supprimé ;
 -- - commande de livraison annulée ou supprimée : son message est supprimé.
 -- Les commandes portent maintenant leur identifiant dans le lien de l'annonce (?order=…),
--- ce qui permet au bot de retrouver le message. Pour les anciennes annonces, le bot cherche
--- aussi par contenu (client + date).
+-- ce qui permet au bot de retrouver le message. Les annonces de commandes publiées AVANT ce script
+-- n'ont pas cet identifiant : elles restent à supprimer à la main si besoin.
 -- À lancer APRÈS 2026-11-30-jobs-discord-recup.sql. Ré-exécutable sans risque.
 -- Le bot doit pouvoir lire le salon (Voir le salon + Voir les anciens messages).
 -- =====================================================================

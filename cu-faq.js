@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      tour:'Relancer la visite guidée', tourS:'1 min · 8 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'1 min · 9 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -79,7 +79,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      tour:'Replay the guided tour', tourS:'1 min · 8 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'1 min · 9 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[

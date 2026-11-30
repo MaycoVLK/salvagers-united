@@ -308,16 +308,40 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 #nts > *{ pointer-events:auto; }
 #nts .cu-nt{ cursor:pointer; }
 .cu-nt-a{ display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
-#dock{ position:fixed; top:18px; right:18px; z-index:9; display:flex; align-items:center; gap:12px; padding:6px 12px 6px 8px; cursor:pointer; max-width:440px;
-  min-height:0; height:auto; text-transform:none; letter-spacing:0; font-family:var(--f-body); font-weight:500; font-size:.86rem; color:var(--text-2);
-  background:var(--panel) !important; border:1px solid var(--line-2) !important; box-shadow:0 10px 30px -10px rgba(0,0,0,.8); opacity:.94; }
-#dock:hover{ border-color:var(--accent) !important; opacity:1; }
-#dock img{ width:38px; height:auto; }
-#dock .sep{ width:1px; align-self:stretch; background:var(--line); }
-#dock .it{ display:flex; align-items:center; gap:7px; white-space:nowrap; }
-#dock .it b{ font-family:var(--f-mono); font-weight:600; color:var(--accent); text-shadow:var(--glow); }
-#dock .it.msg b{ color:#fff; background:var(--danger); text-shadow:none; padding:0 6px; font-size:.72rem; }
-#dock .ev{ max-width:170px; overflow:hidden; text-overflow:ellipsis; }
+/* pastille en jeu : une barre HUD fine, des modules courts (chiffres + icônes), le détail au survol */
+#dock{ position:fixed; top:16px; right:16px; z-index:9; display:flex; align-items:stretch; height:40px; padding:0; cursor:pointer; max-width:none;
+  min-height:0; text-transform:none; letter-spacing:0; font-family:var(--f-body); font-weight:500; color:var(--text-2);
+  background:color-mix(in srgb, var(--accent) 4%, rgb(8 10 13 / .82)) !important; border:1px solid color-mix(in srgb, var(--accent) 22%, transparent) !important;
+  box-shadow:0 12px 30px -14px rgba(0,0,0,.9); opacity:.9; transition:opacity .2s, border-color .2s, transform .2s; overflow:visible; }
+#dock::before, #dock::after{ content:""; position:absolute; width:8px; height:8px; border:0 solid var(--accent); pointer-events:none; }
+#dock::before{ left:-1px; top:-1px; border-width:1.5px 0 0 1.5px; }
+#dock::after{ right:-1px; bottom:-1px; border-width:0 1.5px 1.5px 0; }
+#dock:hover{ opacity:1; border-color:color-mix(in srgb, var(--accent) 55%, transparent) !important; transform:translateY(1px); }
+#dock .dk-logo{ width:44px; display:flex; align-items:center; justify-content:center; border-right:1px solid color-mix(in srgb, var(--accent) 18%, transparent); position:relative; }
+#dock .dk-logo img{ width:30px; height:auto; filter:drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent)); }
+#dock .dk-logo i{ position:absolute; right:5px; bottom:6px; width:6px; height:6px; border-radius:50%; background:var(--faint); box-shadow:0 0 0 2px rgb(8 10 13); }
+#dock .dk-logo i.on{ background:var(--ok); box-shadow:0 0 0 2px rgb(8 10 13), 0 0 6px var(--ok); }
+#dock .dk{ display:flex; align-items:center; gap:7px; padding:0 11px; border-right:1px solid color-mix(in srgb, var(--accent) 12%, transparent); white-space:nowrap; }
+#dock .dk:last-child{ border-right:0; }
+#dock .dk .i{ width:15px; height:15px; color:var(--muted); }
+#dock .dk b{ font-family:var(--f-mono); font-weight:600; font-size:.86rem; color:var(--text); }
+#dock .dk small{ font-family:var(--f-hud); font-weight:700; font-size:.56rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+#dock .dk-ev b{ color:var(--accent); text-shadow:var(--glow); }
+#dock .dk-ev .i{ color:var(--accent); }
+#dock .dk-ev.soon b{ animation:dkSoon 1.6s ease-in-out infinite; }
+@keyframes dkSoon{ 50%{ opacity:.45; } }
+#dock .dk-msg b{ color:#fff; background:var(--danger); padding:1px 6px; font-size:.7rem; }
+#dock .dk-msg .i{ color:var(--text-2); }
+#dock .dk-crew b{ color:var(--ok); font-size:.66rem; font-family:var(--f-hud); letter-spacing:.14em; }
+#dock .dk-crew i{ width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 6px var(--ok); }
+#dock .dk-key{ padding:0 10px; }
+#dock .dk-key span{ font-family:var(--f-mono); font-size:.6rem; color:var(--muted); border:1px solid var(--line-2); padding:2px 5px; transition:color .2s, border-color .2s; }
+#dock:hover .dk-key span{ color:var(--accent); border-color:color-mix(in srgb, var(--accent) 50%, transparent); }
+#dock .dk.bump{ animation:dkBump .6s cubic-bezier(.22,.9,.24,1); }
+@keyframes dkBump{ 0%{ background:color-mix(in srgb, var(--accent) 22%, transparent); } 100%{ background:transparent; } }
+#dock .dk-tip{ position:absolute; top:calc(100% + 6px); right:0; max-width:300px; padding:7px 10px; font-size:.76rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  background:rgb(8 10 13 / .92); border:1px solid var(--line-2); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; pointer-events:none; }
+#dock:hover .dk-tip{ opacity:1; transform:none; }
 html.live #dock, html.live #nts{ display:none; }
 #ovToasts > *{ pointer-events:auto; }
 /* performances en jeu : aucune animation en boucle, aucun flou */
@@ -1275,18 +1299,34 @@ function renderSet(){
     line(s.lang, seg('lang', CFG.lang, [['fr','FR'],['en','EN']])) + '<p class="muted" style="margin:10px 0">' + esc(s.keys) + '</p>' +
     '<div style="display:flex;gap:8px;justify-content:space-between"><button type="button" class="btn-secondary btn-sm" data-a="test">' + esc(s.test) + '</button>' + (me() ? '<button type="button" class="btn-cancel btn-sm" data-a="logout">' + esc(s.logout) + '</button>' : '') + '</div>';
 }
+var dockPrev = {};
 function renderDock(){
-  var x = t(), html = '<img src="/cu-logo.png" alt="">';
-  if(!me()) html += '<span class="it">' + esc(x.signIn) + '</span>';
+  var x = t(), html = '<span class="dk-logo"><img src="/cu-logo.png" alt=""><i class="' + (me() ? 'on' : '') + '"></i></span>', tip = '';
+  var now = { ev:'', act:0, u:0 };
+  if(!me()) html += '<span class="dk"><small>' + esc(x.signIn) + '</small></span>';
   else{
     var ev = eventsList().filter(function(j){ return myEvent(j) && new Date(j.starts_at).getTime() > Date.now() - 3600000; })[0];
-    var act = activeTakes().length + S.myRuns.length, u = unreadTotal();
-    if(ev) html += '<span class="it"><span class="ev">' + esc(ev.title) + '</span><b data-cd="' + esc(ev.starts_at) + '">' + esc(until(ev.starts_at)) + '</b></span><span class="sep"></span>';
-    html += '<span class="it">' + (act ? '<b>' + act + '</b> ' + esc(x.missions) : esc(x.nothing)) + '</span>';
-    if(u) html += '<span class="sep"></span><span class="it msg">' + ic('comms') + '<b>' + u + '</b></span>';
+    var act = activeTakes().length + S.myRuns.length, u = unreadTotal(), cs = null;
+    try{ cs = crewKit() ? crew.state() : null; }catch(e){}
+    if(ev){
+      var soon = new Date(ev.starts_at).getTime() - Date.now() < 15 * 60000;
+      html += '<span class="dk dk-ev' + (soon ? ' soon' : '') + '" data-k="ev">' + ic('events') + '<b data-cd="' + esc(ev.starts_at) + '">' + esc(until(ev.starts_at)) + '</b></span>';
+      tip = ev.title; now.ev = ev.id;
+    }
+    if(act) html += '<span class="dk" data-k="act">' + ic('bounty') + '<b>' + act + '</b></span>';
+    if(u) html += '<span class="dk dk-msg" data-k="u">' + ic('comms') + '<b>' + u + '</b></span>';
+    if(cs && cs.mine) html += '<span class="dk dk-crew"><i></i><b>' + esc(cs.mine.as_courier ? 'COURIER' : 'CREW') + '</b></span>';
+    if(!ev && !act && !u && !(cs && cs.mine)) html += '<span class="dk"><small>' + esc(x.nothing) + '</small></span>';
+    now.act = act; now.u = u;
   }
-  if(API) html += '<span class="kbd">ALT+F6</span>';
-  $('dock').innerHTML = html;
+  if(API) html += '<span class="dk dk-key"><span>ALT+F6</span></span>';
+  if(tip) html += '<span class="dk-tip">' + esc(tip) + '</span>';
+  var dk = $('dock'); dk.innerHTML = html;
+  dk.title = tip;
+  // un chiffre qui change clignote une fois : on le remarque sans être dérangé
+  if(dockPrev.act != null && now.act > dockPrev.act){ var e1 = dk.querySelector('[data-k="act"]'); if(e1) e1.classList.add('bump'); }
+  if(dockPrev.u != null && now.u > dockPrev.u){ var e2 = dk.querySelector('[data-k="u"]'); if(e2) e2.classList.add('bump'); }
+  dockPrev = now;
 }
 function setOnline(v){ S.online = v; }
 

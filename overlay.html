@@ -213,7 +213,14 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 .mp{ display:block; font-size:.8rem; margin-top:2px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .mrow.unread .mp{ color:var(--text-2); }
 .th{ display:flex; align-items:center; gap:10px; height:56px; padding:0 14px; border-bottom:1px solid var(--line); flex:none; }
-.th b{ font-family:var(--f-hud); font-weight:700; font-size:1rem; letter-spacing:.05em; }
+.th b{ display:block; font-family:var(--f-hud); font-weight:700; font-size:1rem; letter-spacing:.05em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.avw{ position:relative; flex:none; display:flex; }
+.avw .pres{ position:absolute; right:-3px; bottom:-3px; width:11px; height:11px; border-radius:50%; box-sizing:border-box; background:var(--bg); border:2px solid var(--faint); }
+.avw .pres.on{ background:var(--ok); border-color:var(--bg); box-shadow:0 0 6px var(--ok); }
+.mrow .avw .pres:not(.on){ display:none; }
+.ptag{ display:flex; align-items:center; gap:6px; margin-top:3px; font-family:var(--f-mono); font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
+.ptag::before{ content:""; width:7px; height:7px; border-radius:50%; border:1.5px solid currentColor; box-sizing:border-box; }
+.ptag.on{ color:var(--ok); } .ptag.on::before{ background:currentColor; box-shadow:0 0 6px currentColor; }
 .items{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:16px 14px; }
 .chat-bubble-row{ display:flex; } .chat-bubble-row.mine{ justify-content:flex-end; }
 .chat-bubble{ max-width:86%; padding:10px 13px; background:var(--panel-2); border:1px solid var(--line); user-select:text; clip-path:polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
@@ -345,7 +352,7 @@ var TX = {
     finish:'Job complété', finishEv:'Event terminé', cancelJob:'Annuler le job', cancelEv:'Annuler l\'event',
     sureFinish:'Marquer ce job comme complété ?', sureFinishEv:'Marquer l\'event comme terminé ? Les joueurs approuvés obtiennent leur mission réussie.', sureCancel:'Annuler ? Les joueurs inscrits seront prévenus.',
     okFinish:'Job complété.', okFinishEv:'Event terminé. Bravo à l\'équipage !', okCancelJob:'Annulé.',
-    comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
+    presOn:'En ligne', presOff:'Hors ligne', comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
     jobRecv:'Job accepté', jobSent:'Tu as accepté ce job', jobRecvS:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', sent:'Message envoyé', reply:'Répondre',
     siteBack:'‹ Retour au terminal', siteHint:'Vue complète du site',
     okAccept:'Job pris. L\'auteur est prévenu.', okAbandon:'Tu as quitté le job.', okRelease:'Commande rendue.', err:'Erreur',
@@ -390,7 +397,7 @@ var TX = {
     finish:'Job completed', finishEv:'Event finished', cancelJob:'Cancel job', cancelEv:'Cancel the event',
     sureFinish:'Mark this job as completed?', sureFinishEv:'Mark the event as finished? Approved players get a successful mission.', sureCancel:'Cancel? Players who joined will be notified.',
     okFinish:'Job completed.', okFinishEv:'Event finished. Well done, crew!', okCancelJob:'Cancelled.',
-    comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
+    presOn:'Online', presOff:'Offline', comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
     jobRecv:'Job accepted', jobSent:'You accepted this job', jobRecvS:'accepted your job', upv:'sent you an upvote ▲', craft:'Craft request', sent:'Message sent', reply:'Reply',
     siteBack:'‹ Back to the terminal', siteHint:'Full website view',
     okAccept:'Job taken. The poster has been notified.', okAbandon:'You left the job.', okRelease:'Order given back.', err:'Error',
@@ -717,7 +724,7 @@ function subscribe(){
 }
 var resubT = null, resubN = 0;
 function resubLater(){ if(resubT || !me()) return; resubN++; resubT = setTimeout(function(){ resubT = null; subscribe(); }, Math.min(30000, 2000 * resubN)); }
-function ensureLive(){ if(!me()) return; if(!chan || chan.state !== 'joined'){ clearTimeout(resubT); resubT = null; resubN = resubN || 1; subscribe(); } }
+function ensureLive(){ if(!me()) return; if(!chan || chan.state !== 'joined'){ clearTimeout(resubT); resubT = null; resubN = resubN || 1; subscribe(); } if(!pres || pres.state !== 'joined') subscribePresence(); }
 window.addEventListener('online', function(){ ensureLive(); syncMsgs(); });
 async function onNotif(n){
   var cat = n.category, x = t(), kind = CATK[cat] || 'comms';
@@ -954,7 +961,21 @@ async function detailHtml(id){
 /* ------------------------------------------------------------------ messagerie (colonne Comms) */
 function commsVisible(){ var c = $('comms'); return live && !!c && c.offsetWidth > 0; }
 function commsBox(){ return commsVisible() ? $('comms') : (S.view === 'msg' ? $('main') : null); }
-function avHtml(id){ var p = S.people[id], n = nameOf(id); return '<span class="av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(n.slice(0, 2).toUpperCase())) + '</span>'; }
+function avHtml(id, pres){ var p = S.people[id], n = nameOf(id); var a = '<span class="av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(n.slice(0, 2).toUpperCase())) + '</span>';
+  return pres ? '<span class="avw" data-pid="' + esc(id) + '">' + a + '<i class="pres' + (onlineIds[id] ? ' on' : '') + '" aria-hidden="true"></i></span>' : a; }
+/* présence : vert = connecté maintenant sur le site ou l'overlay (même canal que le site), gris = hors ligne */
+var pres = null, onlineIds = {};
+function subscribePresence(){
+  if(pres){ try{ sb.removeChannel(pres); }catch(e){} pres = null; }
+  onlineIds = {}; if(!me()) return;
+  pres = sb.channel('site-presence', { config:{ presence:{ key:me() } } });
+  pres.on('presence', { event:'sync' }, function(){ var st = pres.presenceState(); onlineIds = {}; Object.keys(st).forEach(function(k){ onlineIds[k] = 1; }); renderPres(); })
+    .subscribe(function(st){ if(st === 'SUBSCRIBED') pres.track({ online_at:new Date().toISOString(), via:'overlay' }); });
+}
+function renderPres(){
+  [].forEach.call(d.querySelectorAll('#ov .avw[data-pid]'), function(w){ var i = w.querySelector('.pres'); if(i) i.classList.toggle('on', !!onlineIds[w.getAttribute('data-pid')]); });
+  var tg = d.querySelector('#ov .th .ptag'); if(tg && S.thread){ var on = !!onlineIds[S.thread]; tg.classList.toggle('on', on); tg.textContent = on ? t().presOn : t().presOff; }
+}
 function renderComms(focus){
   var box = commsBox(); if(!box) return;
   var x = t();
@@ -966,7 +987,7 @@ function renderComms(focus){
     '<div class="msgw"><div class="msearch"><label for="cq" class="ov-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0">' + esc(x.search) + '</label><input id="cq" autocomplete="off" placeholder="' + esc(x.search) + '" value="' + esc(S.q || '') + '"></div>' +
     '<div class="mlist">' + (list.length ? list.map(function(g){
       var last = g.items[g.items.length - 1];
-      return '<button type="button" class="mrow' + (g.unread ? ' unread' : '') + '" data-a="thread" data-v="' + g.id + '">' + avHtml(g.id) +
+      return '<button type="button" class="mrow' + (g.unread ? ' unread' : '') + '" data-a="thread" data-v="' + g.id + '">' + avHtml(g.id, true) +
         '<span class="grow"><span class="mn">' + esc(nameOf(g.id)) + (g.unread ? '<em>' + g.unread + '</em>' : '') + '<time>' + esc(last ? ago(last.created_at) : '') + '</time></span><span class="mp">' + esc(last ? preview(last.content) : '') + '</span></span></button>';
     }).join('') : '<div style="padding:8px">' + empty(x.noConv) + '</div>') + '</div></div>';
 }
@@ -980,7 +1001,7 @@ function bubble(m){
 }
 async function threadView(box, focus){
   var x = t(), pid = S.thread;
-  box.innerHTML = '<div class="th"><button type="button" class="mk-link" data-a="convs">‹</button>' + avHtml(pid) + '<b class="grow">' + esc(nameOf(pid)) + '</b><span class="kbd">ALT+M</span></div>' +
+  box.innerHTML = '<div class="th"><button type="button" class="mk-link" data-a="convs">‹</button>' + avHtml(pid, true) + '<span class="grow" style="min-width:0"><b>' + esc(nameOf(pid)) + '</b><span class="ptag' + (onlineIds[pid] ? ' on' : '') + '">' + esc(onlineIds[pid] ? x.presOn : x.presOff) + '</span></span><span class="kbd">ALT+M</span></div>' +
     '<div class="items" id="items"></div><div class="quick">' + x.quick.map(function(q, i){ return '<button type="button" class="btn-secondary btn-sm" data-a="quick" data-v="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
     '<form class="compose" id="compose" autocomplete="off"><input id="cin" maxlength="2000" placeholder="' + esc(x.write) + '" aria-label="' + esc(x.write) + '"><button type="submit" class="btn-primary" aria-label="Envoyer">' + ic('send') + '</button></form>';
   renderThreadItems(true);
@@ -1159,10 +1180,10 @@ async function refresh(){
 }
 async function start(session){
   S.me = session ? session.user : null;
-  if(!S.me){ if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; } S.seen = null; renderDock(); if(live) renderAll(); return; }
+  if(!S.me){ if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; } if(pres){ try{ sb.removeChannel(pres); }catch(e){} pres = null; } onlineIds = {}; S.seen = null; renderDock(); if(live) renderAll(); return; }
   var p = await safe(sb.from('profiles').select('*').eq('id', S.me.id).maybeSingle());
   S.prof = p.data || null; if(S.prof) S.people[S.prof.id] = S.prof;
-  subscribe(); await refresh(); if(live) renderAll();
+  subscribe(); subscribePresence(); await refresh(); if(live) renderAll();
 }
 var started;
 sb.auth.onAuthStateChange(function(ev, session){ var uid = session && session.user ? session.user.id : null; if(uid === started) return; started = uid; setTimeout(function(){ start(session); }, 0); });

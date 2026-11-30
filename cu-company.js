@@ -24,7 +24,12 @@
       contact:'Envoyer un message', share:'Partager', edit:'Personnaliser', settings:'Réglages', admin:'Fiche admin',
       newL:'Nouvelle annonce', since:'Membre depuis', yours:'Ton entreprise', back:'Retour', backCo:'Mon entreprise',
       ach:'Succès', achS:'Ce que ce joueur a accompli sur Couriers United.', achSeller:'Vendeur', achCourier:'Coursier',
-      careerT:'Carrières'
+      careerT:'Carrières',
+      tabs:{ listings:'Annonces', blueprints:'Blueprints', requests:'Recherchés' },
+      add:{ listings:'Nouvelle annonce', blueprints:'Nouveau blueprint', requests:'Objet recherché' },
+      seeAll:'Tout voir', shopT:'Shop',
+      empty:{ listings:['Aucune annonce en ligne', 'Mets un objet en vente : il apparaît aussi sur le marché.'], blueprints:['Aucun blueprint', 'Propose un craft sur commande à partir de tes blueprints.'], requests:['Aucun objet recherché', 'Dis aux autres joueurs ce que tu cherches à acheter.'] },
+      emptyV:{ listings:'Rien en vente pour le moment.', blueprints:'Aucun blueprint proposé.', requests:'Aucun objet recherché.' }
     },
     en:{
       seller:'Seller', courier:'Courier', jobber:'Jobber',
@@ -35,7 +40,12 @@
       contact:'Send a message', share:'Share', edit:'Customize', settings:'Settings', admin:'Admin file',
       newL:'New listing', since:'Member since', yours:'Your company', back:'Back', backCo:'My company',
       ach:'Achievements', achS:'What this player has achieved on Couriers United.', achSeller:'Seller', achCourier:'Courier',
-      careerT:'Careers'
+      careerT:'Careers',
+      tabs:{ listings:'Listings', blueprints:'Blueprints', requests:'Wanted' },
+      add:{ listings:'New listing', blueprints:'New blueprint', requests:'Wanted item' },
+      seeAll:'See all', shopT:'Shop',
+      empty:{ listings:['No listing online', 'Put an item up for sale: it also shows on the market.'], blueprints:['No blueprint', 'Offer crafting on demand from your blueprints.'], requests:['No wanted item', 'Tell other players what you want to buy.'] },
+      emptyV:{ listings:'Nothing for sale right now.', blueprints:'No blueprint offered.', requests:'No wanted item.' }
     }
   };
   function L(){ return window.CU ? window.CU.lang() : 'fr'; }
@@ -88,6 +98,7 @@
       c.stats.deliveries = extra[1] ? (extra[1].deliveries || 0) : 0;
       c.stats.delivEarned = extra[1] ? (extra[1].totalEarned || 0) : 0;
       c.cach = extra[2] && extra[2].data ? new Set(extra[2].data.map(function(r){ return r.key; })) : (isCourier ? new Set() : null);
+      if(window.CUAch) c.ach = await window.CUAch.load(id, true);
       render();
     }catch(e){ console.warn('company', e); }
   }
@@ -174,41 +185,79 @@
       (car ? '<div class="cu-ph-careers" aria-label="' + esc(t.careerT) + '">' + car + '</div>' : '');
   }
 
-  /* ------------------------------------------------------------------ section « Succès » (vendeur + coursier) */
-  function achSection(id, c, host){
-    var box = $('cuCoAch');
-    if(!box){
-      box = d.createElement('section'); box.id = 'cuCoAch'; box.className = 'cu-coach';
-      box.innerHTML = '<header class="cu-sec-h"><span class="cu-sec-k"></span><div class="cu-sec-tt"><h2></h2><p></p></div></header><div class="cu-coach-g" data-g="seller"><h4></h4></div><div class="cu-coach-g" data-g="courier"><h4></h4><div class="achv-grid" id="cuCourierAch"></div></div>';
+  /* ------------------------------------------------------------------ corps de la page : shop (onglets) + vitrine de succès
+     Le shop garde ses grilles d'origine (index.html) : on les range dans des onglets au lieu de trois
+     longues sections empilées, et les succès des 3 carrières passent dans une colonne compacte. */
+  var TABS = [['listings', 'sw-listings'], ['blueprints', 'sw-blueprints'], ['requests', 'sw-requests']];
+  var tab = 'listings', tcCareer = 'all';
+  try{ tab = localStorage.getItem('cu-co-tab') || 'listings'; }catch(e){}
+  var co = null, parkAch = null;
+  function ensureCo(host){
+    if(!co){
+      co = d.createElement('div'); co.id = 'cuCo'; co.className = 'cu-co';
+      co.innerHTML = '<section class="cu-co-main" aria-label="Shop"><div class="cu-co-bar"><div class="cu-co-tabs" role="tablist"></div><div class="cu-co-acts"></div></div><div class="cu-co-empty" hidden></div><div class="cu-co-slot"></div></section>' +
+        '<aside class="cu-co-side"><section class="cu-tc" id="cuTC"></section></aside>';
+      co.addEventListener('click', function(e){
+        var b = e.target.closest('[data-cot]'); if(b){ tab = b.getAttribute('data-cot'); try{ localStorage.setItem('cu-co-tab', tab); }catch(err){} render(); return; }
+        b = e.target.closest('[data-coa]');
+        if(b){ var a = b.getAttribute('data-coa');
+          try{
+            if(a === 'add') openSellerCreateOption(tab === 'listings' ? 'listing' : tab === 'blueprints' ? 'blueprint' : 'resource');
+            else if(a === 'all'){ if(tab === 'listings') openShopAllListings(); else if(tab === 'blueprints') openShopAllBlueprints(); else openShopAllResources(); }
+          }catch(err){ console.error(err); }
+          return; }
+        b = e.target.closest('[data-tc]'); if(b){ tcCareer = b.getAttribute('data-tc'); render(); return; }
+        b = e.target.closest('.cu-tc-tile'); if(b && cur){ var cc = C[cur.id]; if(cc && cc.ach) window.CUAch.openDetail(cc.ach, b.getAttribute('data-c'), b.getAttribute('data-k')); return; }
+        b = e.target.closest('[data-tc-all]'); if(b && cur){ var c2 = C[cur.id]; if(c2 && c2.ach) window.CUAch.openDetail(c2.ach, tcCareer); }
+      });
     }
-    if(box.parentNode !== host) host.appendChild(box);
-    var t = T();
-    // numéro : à la suite des sections du shop
-    var n = 1 + d.querySelectorAll('#shopWidgetGrid .seller-section-card:not([hidden])').length;
-    if(!c.shop || !vis('shopMainContent')) n = 1;
-    box.querySelector('.cu-sec-k').textContent = (n < 10 ? '0' : '') + n;
-    box.querySelector('h2').textContent = t.ach; box.querySelector('.cu-sec-tt p').textContent = t.achS;
-    var gs = box.querySelector('[data-g="seller"]'), gc = box.querySelector('[data-g="courier"]');
-    gs.querySelector('h4').textContent = t.achSeller; gc.querySelector('h4').textContent = t.achCourier;
-    // succès vendeur : la carte d'origine (remplie par la page shop) est déplacée ici
-    var sa = $('shopAchvCard'), sid = null; try{ sid = shopViewingSellerId; }catch(e){}
-    var sellerOk = !!(c.shop && sa && sid === id);
-    if(sa && sellerOk && sa.parentNode !== gs) gs.appendChild(sa);
-    gs.hidden = !sellerOk;
-    // succès coursier
-    var okC = !!c.cach;
-    gc.hidden = !okC;
-    if(okC){
-      var html = '';
-      try{
-        var dd = idxT();
-        html = ACHIEVEMENTS.map(function(a){
-          return '<div class="achv-badge ' + (c.cach.has(a.key) ? 'unlocked' : 'locked') + '" data-key="' + esc(a.key) + '" data-tip="' + esc((dd.achvDesc || {})[a.key] || '') + '">' + (ACHV_ICONS[a.key] || '') + '<span>' + esc((dd.achvLabels || {})[a.key] || a.key) + '</span></div>';
-        }).join('');
-      }catch(e){}
-      var g = $('cuCourierAch'); if(g.__h !== html){ g.innerHTML = html; g.__h = html; }
+    var hdr = $('cuPH');
+    if(co.parentNode !== host || co.previousElementSibling !== hdr) host.insertBefore(co, hdr ? hdr.nextSibling : host.firstChild);
+    return co;
+  }
+  function body(id, c, host){
+    var t = T(), own = id === me(), k = ctx();
+    var el = ensureCo(host), main = el.querySelector('.cu-co-main');
+    // le contenu d'origine du shop est rangé dans la colonne principale
+    var smc = $('shopMainContent'), slot = el.querySelector('.cu-co-slot');
+    if(smc && smc.parentNode !== slot) slot.appendChild(smc);
+    // l'ancienne carte de succès vendeur reste vivante (elle sert à débloquer les succès), mais cachée
+    var sa = $('shopAchvCard');
+    if(sa){ if(!parkAch){ parkAch = d.createElement('div'); parkAch.hidden = true; d.body.appendChild(parkAch); } if(sa.parentNode !== parkAch) parkAch.appendChild(sa); }
+    var old = $('cuCoAch'); if(old) old.remove();
+    var hasShop = !!c.shop && vis('shopMainContent');
+    main.hidden = !hasShop;
+    el.classList.toggle('no-shop', !hasShop);
+    if(hasShop){
+      var s = c.stats || {}, n = { listings:s.listings, blueprints:s.bps, requests:s.req };
+      if(!own && typeof n[tab] === 'number' && n[tab] === 0){ var f = TABS.filter(function(x){ return n[x[0]] > 0; })[0]; if(f) tab = f[0]; }
+      var tabsH = TABS.map(function(x){
+        var v = n[x[0]];
+        return '<button type="button" role="tab" aria-selected="' + (tab === x[0]) + '" class="' + (tab === x[0] ? 'on' : '') + '" data-cot="' + x[0] + '">' + esc(t.tabs[x[0]]) + (typeof v === 'number' ? '<span>' + v + '</span>' : '') + '</button>';
+      }).join('');
+      var tb = el.querySelector('.cu-co-tabs'); if(tb.__h !== tabsH){ tb.innerHTML = tabsH; tb.__h = tabsH; }
+      var cap = window.swCap ? window.swCap(tab) : 12, many = typeof n[tab] === 'number' && n[tab] > cap;
+      var acts = (many ? '<button type="button" class="mk-link" data-coa="all">' + esc(t.seeAll) + ' (' + n[tab] + ') ›</button>' : '') +
+        (own ? '<button type="button" class="btn-secondary btn-sm" data-coa="add">+ ' + esc(t.add[tab]) + '</button>' : '');
+      var ac = el.querySelector('.cu-co-acts'); if(ac.__h !== acts){ ac.innerHTML = acts; ac.__h = acts; }
+      main.setAttribute('data-tab', tab);
+      TABS.forEach(function(x){ var w = $(x[1]); if(w){ var rw = w.closest('.rowwrap'); w.classList.remove('cu-co-hide'); if(rw) rw.classList.remove('cu-co-hide'); (rw || w).classList.toggle('cu-co-hide', x[0] !== tab); } });
+      var em = el.querySelector('.cu-co-empty'), isEmpty = typeof n[tab] === 'number' && n[tab] === 0;
+      em.hidden = !isEmpty;
+      if(isEmpty){
+        var eh = own ? '<b>' + esc(t.empty[tab][0]) + '</b><p>' + esc(t.empty[tab][1]) + '</p><button type="button" class="btn-secondary btn-sm" data-coa="add">+ ' + esc(t.add[tab]) + '</button>'
+                     : '<p>' + esc(t.emptyV[tab]) + '</p>';
+        if(em.__h !== eh){ em.innerHTML = eh; em.__h = eh; }
+      }
+      main.classList.toggle('is-empty', isEmpty);
     }
-    box.hidden = !(sellerOk || okC);
+    // vitrine de succès
+    var tc = $('cuTC');
+    if(c.ach && window.CUAch){
+      var html = window.CUAch.trophyHtml(c.ach, { career:tcCareer });
+      if(tc.__h !== html){ tc.innerHTML = html; tc.__h = html; }
+      tc.hidden = false;
+    } else if(!tc.__h){ tc.innerHTML = '<div class="cu-tc-load"></div>'; }
   }
   // textes d'index.html (const T globale, masquée ici par la fonction T locale)
   function LANGX(){ try{ return LANG; }catch(e){ return 'fr'; } }
@@ -243,7 +292,8 @@
     var k = ctx();
     d.body.classList.toggle('cu-prof', !!k);
     ['view-seller-shop','view-public-profile','view-profile'].forEach(function(v){ var el = $(v); if(el) el.classList.toggle('cu-prof-host', !!k && k.view === v); });
-    if(!k){ if(head) head.hidden = true; cur = null; return; }
+    if(!k){ if(head) head.hidden = true; if(co) co.hidden = true; cur = null; return; }
+    if(co) co.hidden = k.view !== 'view-seller-shop';
     var c = data(k.id); if(!c) return;
     cur = k;
     var h = ensureHead(), host = $(k.view);
@@ -267,8 +317,8 @@
     if(k.view === 'view-seller-shop'){
       host.classList.toggle('cu-noshop', c.shop === null);
       counts(c);
-      achSection(k.id, c, host);
-      if(col) { var a = $('cuCoAch'); if(a){ a.style.setProperty('--accent', col); a.style.setProperty('--accent-dim', col + '55'); } }
+      body(k.id, c, host);
+      if(co){ if(col){ co.style.setProperty('--accent', col); co.style.setProperty('--accent-dim', col + '55'); } else { co.style.removeProperty('--accent'); co.style.removeProperty('--accent-dim'); } }
     }
     if(k.mode === 'settings'){
       var ov = $('ppane-overview');
@@ -319,8 +369,8 @@
     }
     window.swCap = function(kind){
       var mob = window.matchMedia && window.matchMedia('(max-width:640px)').matches;
-      if(kind === 'requests') return mob ? 4 : 6;
-      return mob ? 4 : 8;
+      if(kind === 'requests') return mob ? 6 : 12;
+      return mob ? 6 : 12;
     };
   }
 
@@ -389,7 +439,7 @@
       return openHome();
     };
     ['routeApp','openSellerShop','openOwnSellerShop','openProfile','openPublicProfile','switchProfileTab','setAdminView','hideAllViews','loadShopUpvotes','renderShopStatus','renderSellerAchievements'].forEach(function(n){ after(n, render); });
-    after('setLang', function(){ if(head) head.__html = null; var g = $('cuCourierAch'); if(g) g.__h = null; render(); });
+    after('setLang', function(){ if(head) head.__html = null; if(co){ ['.cu-co-tabs','.cu-co-acts','.cu-co-empty'].forEach(function(q){ var x = co.querySelector(q); if(x) x.__h = null; }); } var g = $('cuTC'); if(g) g.__h = null; render(); });
     ['saveShopSettings','saveShopEdit','saveSellerShop','saveProfile','saveStatus','clearStatus','toggleShopUpvote','saveShipInfo','saveRsiHandle'].forEach(function(n){ after(n, function(){ if(cur) delete C[cur.id]; render(); }); });
     render();
   }

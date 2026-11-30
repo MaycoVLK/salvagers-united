@@ -1608,7 +1608,8 @@ body.cu-modal-open{ overflow:hidden; }
   body.cu-shell #messagesPanel .msg-thread-header{ height:var(--top-h); flex:none; margin:0 !important; padding:0 72px 0 26px !important; border-bottom:1px solid var(--line-2) !important; }
   body.cu-shell #messagesPanel .msg-thread-back{ pointer-events:none; font-family:var(--f-hud) !important; font-weight:700 !important; font-size:1.15rem !important; letter-spacing:.06em !important; color:var(--text) !important; }
   body.cu-shell #messagesPanel .msg-thread-back > span:first-child{ display:none; }
-  body.cu-shell #messagesPanel .msg-thread-back::before{ content:""; width:9px; height:9px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); flex:none; }
+  body.cu-shell #messagesPanel .msg-thread-back::before{ content:""; width:9px; height:9px; border-radius:50%; background:transparent; border:1.5px solid var(--faint); box-sizing:border-box; flex:none; transition:background .2s, border-color .2s, box-shadow .2s; }
+  body.cu-shell #messagesPanel #msgThreadView.partner-online .msg-thread-back::before{ background:var(--ok); border-color:var(--ok); box-shadow:0 0 8px var(--ok); }
   body.cu-shell #messagesPanel .msg-thread-items{ flex:1 1 auto; padding:24px 26px !important; gap:14px !important; scrollbar-width:thin !important; }
   body.cu-shell #messagesPanel .msg-thread-items::-webkit-scrollbar{ display:block !important; width:6px !important; }
   body.cu-shell #messagesPanel .msg-thread-items::-webkit-scrollbar-thumb{ background:var(--line-2); }
@@ -2214,3 +2215,213 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-dutybar-t b{ font-family:var(--f-hud); font-weight:700; font-size:.78rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); }
 .cu-dutybar-t span{ color:var(--muted); font-size:.86rem; }
 .cu-dutybar .cu-duty{ height:42px; }
+
+/* ===== Présence (messagerie) : vert = connecté maintenant (site ou overlay), gris = hors ligne ===== */
+.msg-conv-avatar-w{ position:relative; flex:none; display:flex; }
+.cu-pres{ position:absolute; right:-3px; bottom:-3px; width:11px; height:11px; border-radius:50%; background:var(--bg, #0a0c0f); border:2px solid var(--bg, #0a0c0f); box-sizing:border-box; display:none; }
+.cu-pres.on{ display:block; background:var(--ok); box-shadow:0 0 0 1px var(--bg, #0a0c0f), 0 0 6px var(--ok); }
+.msg-pres-tag{ flex:none; display:inline-flex; align-items:center; gap:6px; font-family:var(--f-mono); font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); white-space:nowrap; }
+.msg-pres-tag.on{ color:var(--ok); }
+.msg-mobile-header .msg-pres-tag::before{ content:""; width:7px; height:7px; border-radius:50%; border:1.5px solid currentColor; box-sizing:border-box; }
+.msg-mobile-header .msg-pres-tag.on::before{ background:currentColor; box-shadow:0 0 6px currentColor; }
+body.cu-shell #messagesPanel .msg-pres-tag{ margin-left:auto; margin-right:14px; }
+
+/* =====================================================================
+   MON ENTREPRISE · corps de page (v2)
+   Colonne principale : le shop en onglets (Annonces / Blueprints / Recherchés).
+   Colonne latérale : la vitrine de succès des 3 carrières, compacte et lisible.
+   ===================================================================== */
+.cu-co{ display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:28px; align-items:start; }
+.cu-co[hidden]{ display:none; }
+.cu-co.no-shop{ grid-template-columns:minmax(0,1fr); }
+.cu-co.no-shop .cu-co-side{ position:static; max-width:none; }
+.cu-co-main[hidden]{ display:none !important; }
+.cu-co-main{ min-width:0; }
+.cu-co-side{ position:sticky; top:calc(var(--top-h) + 18px); min-width:0; }
+@media (max-width:1180px){ .cu-co{ grid-template-columns:minmax(0,1fr); } .cu-co-side{ position:static; } }
+
+/* barre d'onglets du shop */
+.cu-co-bar{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:0 0 18px; border-bottom:1px solid var(--line-2); }
+.cu-co-tabs{ display:flex; gap:4px; min-width:0; overflow-x:auto; scrollbar-width:none; }
+.cu-co-tabs::-webkit-scrollbar{ display:none; }
+.cu-co-tabs button{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:inline-flex; align-items:center; gap:10px; height:48px; padding:0 16px;
+  font-family:var(--f-hud); font-weight:700; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); white-space:nowrap; transition:color .15s; }
+.cu-co-tabs button span{ font-family:var(--f-mono); font-weight:600; font-size:.7rem; letter-spacing:0; min-width:22px; height:20px; padding:0 6px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  background:color-mix(in srgb, var(--accent) 10%, transparent); color:var(--text-2); }
+.cu-co-tabs button:hover{ color:var(--text); }
+.cu-co-tabs button.on{ color:var(--accent); }
+.cu-co-tabs button.on span{ background:var(--accent); color:var(--on-accent); }
+.cu-co-tabs button.on::after{ content:""; position:absolute; left:10px; right:10px; bottom:-1px; height:2px; background:var(--accent); box-shadow:var(--glow); }
+.cu-co-tabs button:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.cu-co-acts{ display:flex; align-items:center; gap:18px; padding-bottom:8px; }
+
+/* le shop d'origine, mis au propre dans la colonne */
+#cuCo .cu-co-main #shopWidgetGrid{ margin:0 !important; }
+#cuCo .cu-co-main .cu-co-hide{ display:none !important; }
+.cu-co-main.is-empty #shopWidgetGrid{ display:none !important; }
+#cuCo .cu-co-main .seller-section-card{ padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; margin:0 !important; }
+#cuCo .cu-co-main .seller-section-card::before, #cuCo .cu-co-main .seller-section-card::after{ display:none !important; }
+#cuCo .cu-co-main .shop-preview-head, #cuCo .cu-co-main .cu-sec-h, #cuCo .cu-co-main .rowwrap:not(:has(.sw)){ display:none !important; }
+#cuCo .cu-co-main :is(.shop-widget-grid, .rowx, .colx, .sw, .sw-in){ gap:0 !important; padding:0 !important; margin:0 !important; min-height:0 !important; border:0 !important; background:none !important; box-shadow:none !important; }
+#cuCo .cu-co-main .sw::before, #cuCo .cu-co-main .sw::after{ display:none !important; }
+#cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid){ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(196px, 1fr)) !important; gap:14px !important; }
+#cuCo .cu-co-main #shopResourceRequestsGrid{ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)) !important; gap:12px !important; }
+#cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid) .mkt-card{ width:auto !important; min-width:0 !important; max-width:none !important; height:auto !important; }
+#cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid) .mkt-photo-wrap{ aspect-ratio:4/3; height:auto !important; min-height:0 !important; max-height:none !important; }
+#cuCo .cu-co-main .my-listing-actions{ display:flex !important; gap:6px !important; margin-top:12px !important; }
+#cuCo .cu-co-main .my-listing-actions > *{ flex:1 1 0; min-width:0; }
+#cuCo .cu-co-main #sellerNudgeCard{ margin:0 0 18px !important; }
+
+/* état vide */
+.cu-co-empty{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:28px 26px; border:1px dashed var(--line-2);
+  background:repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--accent) 3%, transparent) 10px 11px); }
+.cu-co-empty[hidden]{ display:none; }
+.cu-co-empty b{ font-family:var(--f-hud); font-weight:700; font-size:.92rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text); }
+.cu-co-empty p{ margin:0 0 6px; color:var(--muted); font-size:.92rem; }
+
+/* ----- vitrine de succès ----- */
+.cu-tc{ border:1px solid var(--line-2); background:var(--panel); padding:20px 20px 18px; position:relative; }
+.cu-tc::before{ content:""; position:absolute; left:-1px; top:-1px; width:14px; height:14px; border-left:2px solid var(--accent); border-top:2px solid var(--accent); }
+.cu-tc-load{ height:260px; background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 6%, transparent), transparent) 0 0/200% 100%; animation:cuTcLoad 1.4s linear infinite; }
+@keyframes cuTcLoad{ to{ background-position:-200% 0; } }
+.cu-tc-h{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.cu-tc-h h2{ margin:0; font-family:var(--f-hud); font-weight:700; font-size:1.05rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); }
+.cu-tc-h p{ margin:6px 0 0; font-size:.82rem; line-height:1.45; color:var(--muted); }
+.cu-tc-score{ font-family:var(--f-mono); line-height:1; white-space:nowrap; text-align:right; }
+.cu-tc-score b{ font-size:1.9rem; font-weight:600; color:var(--accent); text-shadow:var(--glow); }
+.cu-tc-score span{ font-size:.9rem; color:var(--muted); }
+.cu-tc-total{ height:3px; background:color-mix(in srgb, var(--accent) 12%, transparent); margin:14px 0 16px; }
+.cu-tc-total i{ display:block; height:100%; background:var(--accent); box-shadow:var(--glow); }
+.cu-tc-seg{ display:flex; gap:0; border:1px solid var(--line-2); padding:2px; background:var(--bg2); margin-bottom:16px; }
+.cu-tc-seg button{ all:unset; box-sizing:border-box; cursor:pointer; flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:44px; padding:0 4px;
+  font-family:var(--f-hud); font-weight:700; font-size:.64rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); text-align:center; transition:background .15s, color .15s; }
+.cu-tc-seg button span{ font-family:var(--f-mono); font-weight:500; font-size:.66rem; letter-spacing:0; opacity:.8; }
+.cu-tc-seg button:hover{ color:var(--accent); background:var(--accent-soft); }
+.cu-tc-seg button.on{ background:var(--accent); color:var(--on-accent); }
+.cu-tc-seg button:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+.cu-tc-body{ display:flex; flex-direction:column; gap:18px; }
+.cu-tc-gh{ display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.cu-tc-gh b{ font-family:var(--f-hud); font-weight:700; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text-2); flex:none; }
+.cu-tc-gh em{ font-style:normal; font-family:var(--f-mono); font-size:.68rem; color:var(--muted); flex:none; }
+.cu-tc-bar{ flex:1; height:2px; background:color-mix(in srgb, var(--accent) 12%, transparent); }
+.cu-tc-bar i{ display:block; height:100%; background:var(--accent); }
+.cu-tc-grid{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; }
+@media (max-width:1180px){ .cu-tc-grid{ grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); } }
+.cu-tc-tile{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--line); background:var(--bg2); color:color-mix(in srgb, var(--accent) 26%, #3a3f44); transition:border-color .15s, background .15s, transform .15s; }
+.cu-tc-tile .cu-tc-ic{ width:56%; height:56%; display:flex; }
+.cu-tc-tile .cu-tc-ic svg{ width:100%; height:100%; }
+.cu-tc-tile.on{ color:var(--accent); border-color:color-mix(in srgb, var(--accent) 55%, transparent); background:color-mix(in srgb, var(--accent) 12%, var(--bg2)); box-shadow:inset 0 0 12px color-mix(in srgb, var(--accent) 18%, transparent); }
+.cu-tc-tile.on .cu-tc-ic{ filter:drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 70%, transparent)); }
+.cu-tc-tile:hover{ border-color:var(--accent); transform:translateY(-1px); }
+.cu-tc-tile:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.cu-tc-rw{ position:absolute; right:3px; top:3px; width:5px; height:5px; background:currentColor; opacity:.8; }
+.cu-tc-tile:not(.on) .cu-tc-rw{ background:var(--accent); opacity:.3; }
+.cu-tc-all{ width:100%; margin-top:16px; justify-content:center; }
+/* info-bulle */
+.cu-tc-tip{ position:fixed; z-index:200; width:250px; padding:12px 14px; background:var(--bg2); border:1px solid var(--accent); box-shadow:0 12px 30px rgba(0,0,0,.6); pointer-events:none; }
+.cu-tc-tip-h{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.cu-tc-tip-h b{ font-family:var(--f-hud); font-weight:700; font-size:.82rem; letter-spacing:.06em; color:var(--text); }
+.cu-tc-tip-h span{ flex:none; font-family:var(--f-mono); font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line-2); padding:2px 5px; }
+.cu-tc-tip-h span.on{ color:var(--on-accent); background:var(--accent); border-color:var(--accent); }
+.cu-tc-tip p{ margin:7px 0 0; font-size:.82rem; line-height:1.45; color:var(--text-2); }
+.cu-tc-tip-rw{ margin-top:9px; padding-top:8px; border-top:1px solid var(--line); font-family:var(--f-mono); font-size:.66rem; letter-spacing:.06em; color:var(--accent); text-transform:uppercase; }
+/* fenêtre de détail */
+.cu-tc-ov{ position:fixed; inset:0; z-index:150; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(3,5,7,.72); backdrop-filter:blur(3px); animation:cuTcIn .18s ease-out; }
+@keyframes cuTcIn{ from{ opacity:0; } }
+body.cu-tc-open{ overflow:hidden; }
+.cu-tc-p{ width:min(720px, 100%); max-height:min(86vh, 900px); display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line-2); box-shadow:0 24px 60px rgba(0,0,0,.6); }
+.cu-tc-p > header{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 22px; border-bottom:1px solid var(--line-2); }
+.cu-tc-p > header h3{ margin:0; font-family:var(--f-hud); font-weight:700; font-size:1.05rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); }
+.cu-tc-tools{ display:flex; gap:10px; flex-wrap:wrap; padding:14px 22px 0; }
+.cu-tc-tools .cu-tc-seg{ flex:1 1 280px; margin:0; }
+.cu-tc-tools .cu-tc-seg button{ height:34px; }
+.cu-tc-list{ overflow-y:auto; padding:6px 22px 22px; scrollbar-width:thin; }
+.cu-tc-list h4{ display:flex; align-items:center; gap:10px; margin:18px 0 8px; font-family:var(--f-hud); font-weight:700; font-size:.68rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text-2); }
+.cu-tc-list h4 span{ font-family:var(--f-mono); font-weight:500; color:var(--muted); }
+.cu-tc-row{ display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:14px; align-items:center; padding:12px; border:1px solid transparent; border-bottom-color:var(--line); }
+.cu-tc-row .cu-tc-ic{ width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); background:var(--bg2); color:color-mix(in srgb, var(--accent) 26%, #3a3f44); }
+.cu-tc-row .cu-tc-ic svg{ width:24px; height:24px; }
+.cu-tc-row.on .cu-tc-ic{ color:var(--accent); border-color:color-mix(in srgb, var(--accent) 55%, transparent); background:color-mix(in srgb, var(--accent) 12%, var(--bg2)); }
+.cu-tc-row-t b{ font-family:var(--f-hud); font-weight:700; font-size:.88rem; letter-spacing:.04em; color:var(--text); }
+.cu-tc-row:not(.on) .cu-tc-row-t b{ color:var(--text-2); }
+.cu-tc-row-t p{ margin:3px 0 0; font-size:.84rem; line-height:1.4; color:var(--muted); }
+.cu-tc-chip{ display:inline-flex; align-items:center; gap:6px; margin-top:7px; padding:3px 8px; border:1px solid var(--line-2); font-family:var(--f-mono); font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); cursor:help; }
+.cu-tc-chip::before{ content:""; width:6px; height:6px; background:var(--accent); }
+.cu-tc-st{ font-family:var(--f-mono); font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line-2); padding:4px 7px; white-space:nowrap; }
+.cu-tc-row.on .cu-tc-st{ color:var(--on-accent); background:var(--accent); border-color:var(--accent); }
+.cu-tc-row.hl{ border-color:var(--accent); background:var(--accent-soft); }
+.cu-tc-empty{ color:var(--muted); padding:24px 0; text-align:center; }
+@media (max-width:640px){
+  .cu-tc-ov{ padding:0; align-items:flex-end; }
+  .cu-tc-p{ max-height:92vh; width:100%; }
+  .cu-tc-row{ grid-template-columns:40px minmax(0,1fr); }
+  .cu-tc-row .cu-tc-st{ grid-column:2; justify-self:start; }
+  .cu-tc{ padding:16px 14px; }
+}
+
+/* ----- cadres-récompenses jobber ----- */
+.shop-frame-layer:is(.frame-radar, .frame-reticle, .frame-convoy, .frame-formation, .frame-blackflag){ border:1px solid color-mix(in srgb, var(--accent) 45%, transparent); box-shadow:inset 0 0 16px var(--accent-dim); }
+
+/* =====================================================================
+   BOUTONS · couche d'harmonisation (à garder en fin de fichier)
+   Une seule échelle de tailles et 5 variantes, partout sur le site :
+     PRINCIPAL  plein accent, coins biseautés      → l'action n°1 d'un écran
+     SECONDAIRE contour, accent au survol          → actions d'appoint
+     DANGER     contour rouge                      → supprimer, annuler, quitter
+     LIEN       texte accent, sans cadre (tertiaire)→ « tout voir », navigation douce
+     ICÔNE      carré, même hauteur que les autres
+   Tailles : md 40 px (défaut) · sm 32 px (cartes, barres d'outils) · lg 48 px (accroches)
+   La barre du haut, le rail et l'envoi de message gardent leurs dimensions propres.
+   Les :not(#…) donnent à cette couche la priorité sur les anciens réglages au cas par cas.
+   ===================================================================== */
+:root{ --b-h:40px; --b-px:18px; --b-fs:.74rem; --b-ls:.12em; }
+:is(.btn-sm, .my-listing-actions, .resource-request-card, .shop-section-head-actions, .cu-co-acts, .cu-co-empty, .shop-achv-head, .cu-car, .cu-jact, .cu-jshipr){ --b-h:32px; --b-px:12px; --b-fs:.64rem; --b-ls:.1em; }
+:is(.btn-lg, .cu-l-cta, .cu-l-end){ --b-h:48px; --b-px:26px; --b-fs:.82rem; --b-ls:.14em; }
+
+:is(.btn-primary, .mk-btn, .tt-btn, .ls-go, .sotd-btn, .guest-login-btn, .cu-btn-primary, .shop-ad-cta,
+    .btn-secondary, .lb-btn, .ax-btn, .mkt-filter-btn, .sd-sort-btn, .rb-btn, .discord-cta-btn, .cbn-view-btn, .mk-relbtn, .tt-guest-btn,
+    .mkt-interest-btn, .ld-share, .shop-share-btn, .cu-btn, .cu-jphoto-pick,
+    .btn-logout, .btn-cancel, .btn-danger):not(.topbar-actions *):not(.cu-rail-foot *):not(.msg-compose-send):not(#cu-b1):not(#cu-b2){
+  box-sizing:border-box !important; height:auto !important; min-height:var(--b-h) !important; padding-top:0 !important; padding-bottom:0 !important;
+  padding-left:var(--b-px) !important; padding-right:var(--b-px) !important;
+  font-family:var(--f-hud) !important; font-size:var(--b-fs) !important; letter-spacing:var(--b-ls) !important; line-height:1.15 !important;
+  text-transform:uppercase !important; border-radius:0 !important; white-space:nowrap; gap:8px;
+}
+/* même graisse par rôle */
+:is(.btn-primary, .mk-btn:not(.ghost):not(.mute), .tt-btn:not(.ghost), .ls-go, .sotd-btn, .guest-login-btn, .cu-btn-primary, .shop-ad-cta):not(#cu-b1):not(#cu-b2){ font-weight:700 !important; }
+:is(.btn-secondary, .mk-btn.ghost, .tt-btn.ghost, .cu-btn, .btn-logout, .btn-cancel, .btn-danger, .cu-jphoto-pick):not(#cu-b1):not(#cu-b2){ font-weight:600 !important; }
+/* l'encart « shop vide » et la photo d'un job suivent enfin la même famille */
+.shop-ad-cta:not(#cu-b1){ background:var(--accent) !important; color:var(--on-accent) !important; border:0 !important; box-shadow:none !important;
+  clip-path:polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+.shop-ad-cta:not(#cu-b1):hover{ filter:brightness(1.12) drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.btn-danger:not(#cu-b1){ background:transparent !important; color:var(--danger) !important; border:1px solid color-mix(in srgb, var(--danger) 45%, transparent) !important; }
+.btn-danger:not(#cu-b1):hover{ background:var(--danger-dim) !important; border-color:var(--danger) !important; }
+/* ICÔNE : carré à la hauteur des boutons du contexte */
+:is(.gear-btn, .avatar-gear-btn, .modal-close, .ls-x, .biz-x, .swi-x, .shop-ad-x):not(.topbar-actions *):not(#cu-b1):not(#cu-b2){
+  width:var(--b-h) !important; height:var(--b-h) !important; min-height:var(--b-h) !important; padding:0 !important; justify-content:center; }
+.cu-ph-act{ --b-h:40px; }
+/* LIEN (tertiaire) : jamais de cadre ni de hauteur imposée */
+:is(.mk-link, .mk-more, .lb-all):not(#cu-b1){ min-height:0 !important; height:auto !important; padding:4px 0 !important; font-size:.72rem !important; letter-spacing:.12em !important; }
+/* pastilles de filtre : même hauteur que les petits boutons */
+.cu-chip:not(#cu-b1){ min-height:32px !important; height:32px !important; }
+/* focus clavier visible partout, dans la couleur du thème */
+:is(button, [role="button"], a.btn-primary, a.btn-secondary, .mk-link):focus-visible{ outline:2px solid var(--accent) !important; outline-offset:2px !important; }
+button:disabled, button[aria-disabled="true"]{ opacity:.4 !important; cursor:not-allowed !important; filter:none !important; }
+/* barre du haut : le statut coursier s'aligne sur les autres boutons */
+@media (min-width:900px){ .topbar-actions .cu-duty{ height:46px !important; } }
+.cu-tc-p > header .modal-close{ position:static !important; inset:auto !important; flex:none; }
+@media (max-width:640px){
+  #cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid){ grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:10px !important; }
+  #cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid) .mkt-info, #cuCo .cu-co-main .tt-body{ padding:10px !important; }
+  #cuCo .cu-co-main .my-listing-actions{ flex-direction:column; }
+  .cu-co-tabs button{ padding:0 10px; letter-spacing:.1em; font-size:.72rem; }
+  .cu-co-bar{ gap:8px; }
+  .cu-co-acts{ width:100%; justify-content:space-between; }
+}
+/* en-tête d'entreprise pleine largeur sur mobile, sans déborder de 2 px (la marge fixe de -16 px dépassait la gouttière de 14 px) */
+@media (max-width:899.98px){ .cu-ph{ margin-left:calc(50% - 50vw) !important; margin-right:calc(50% - 50vw) !important; } }
+/* fiche sans shop : la vitrine prend la largeur, les 3 carrières côte à côte (tuiles à taille normale) */
+.cu-co.no-shop .cu-tc-body{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:22px 28px; }
+.cu-co.no-shop .cu-tc-grid{ grid-template-columns:repeat(7, minmax(0, 1fr)); }
+.cu-co.no-shop .cu-tc-seg, .cu-co.no-shop .cu-tc-all{ max-width:560px; }

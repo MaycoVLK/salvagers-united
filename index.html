@@ -2816,7 +2816,7 @@ body.sw-medit{padding-bottom:88px;}
     .shop-widget-grid:not(.editing):not(.mprev) .colx{flex:0 0 auto !important; width:100% !important; min-width:0;}
   }
 </style>
-<link rel="stylesheet" href="/cu-ui.css?v=75">
+<link rel="stylesheet" href="/cu-ui.css?v=76">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -4588,7 +4588,7 @@ const T = {
     rsiTitle:"Pseudo RSI (Handle)", rsiHint:"Permet aux autres membres de t'ajouter facilement en jeu.", phRsiHandle:"ex: Mayco_SC", savedRsi:"PSEUDO RSI ENREGISTRÉ !",
     rsiGateTitle:"IDENTIFICATION PILOTE", rsiGateHint:"Renseigne ton pseudo RSI pour accéder au site. Ça permet aux autres membres de t'ajouter facilement en jeu pour échanger et livrer.", rsiGateBtn:"VALIDER ET ACCÉDER AU SITE",
     soundNotifTitle:"Sons de notification", soundNotifHint:"Joue un petit son quand tu reçois un message ou une nouvelle course (coursiers).", soundOn:"🔊 ACTIVÉS", soundOff:"🔇 COUPÉS", soundPreviewBtn:"▶ TESTER LE SON",
-    onlineMembersTitle:"Membres en ligne", onlineCouriersAvailTitle:"🚀 Coursiers disponibles", onlineAllMembersTitle:"Tous les membres en ligne", onlineNoneYet:"Personne pour le moment",
+    presOn:"En ligne", presOff:"Hors ligne", onlineMembersTitle:"Membres en ligne", onlineCouriersAvailTitle:"🚀 Coursiers disponibles", onlineAllMembersTitle:"Tous les membres en ligne", onlineNoneYet:"Personne pour le moment",
     availForDeliveryTitle:"Disponible pour livrer", availForDeliveryHint:"Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.", availForDeliveryOn:"DISPONIBLE", availForDeliveryOff:"DEVENIR DISPONIBLE", dutyK:"Livraisons", dutyOn:"Disponible", dutyOff:"Indisponible", dutyHintOn:"Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.",
     rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"livraisons",
     rankToNext:"Encore {n} livraison(s) avant {rank}", rankMaxed:"Rang maximum atteint !",
@@ -4764,7 +4764,7 @@ const T = {
     rsiTitle:"RSI Handle", rsiHint:"Lets other members add you easily in-game.", phRsiHandle:"e.g. Mayco_SC", savedRsi:"RSI HANDLE SAVED!",
     rsiGateTitle:"PILOT IDENTIFICATION", rsiGateHint:"Enter your RSI handle to access the site. It lets other members add you easily in-game for trading and deliveries.", rsiGateBtn:"CONFIRM AND ENTER THE SITE",
     soundNotifTitle:"Notification sounds", soundNotifHint:"Plays a short sound when you get a message or a new order (couriers).", soundOn:"🔊 ON", soundOff:"🔇 OFF", soundPreviewBtn:"▶ TEST SOUND",
-    onlineMembersTitle:"Online members", onlineCouriersAvailTitle:"🚀 Couriers available", onlineAllMembersTitle:"All online members", onlineNoneYet:"No one right now",
+    presOn:"Online", presOff:"Offline", onlineMembersTitle:"Online members", onlineCouriersAvailTitle:"🚀 Couriers available", onlineAllMembersTitle:"All online members", onlineNoneYet:"No one right now",
     availForDeliveryTitle:"Available for delivery", availForDeliveryHint:"Show clients you're ready to take on deliveries right now.", availForDeliveryOn:"AVAILABLE", availForDeliveryOff:"BECOME AVAILABLE", dutyK:"Deliveries", dutyOn:"Available", dutyOff:"Unavailable", dutyHintOn:"Customers see you as available. Switch it off when you stop delivering.",
     rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"deliveries",
     rankToNext:"{n} more deliveries to reach {rank}", rankMaxed:"Maximum rank reached!",
@@ -5565,8 +5565,8 @@ async function loadMsgConversations(){
     const latest = g.items.slice().sort((a,b)=> new Date(b.created_at)-new Date(a.created_at))[0];
     const avatarHtml = p && p.avatar_url ? `<img src="${p.avatar_url}" alt="">` : `<div class="msg-conv-avatar-fb">${(name||'?').charAt(0).toUpperCase()}</div>`;
     return `
-      <div class="msg-conv-row${g.unread?' unread':''}" onclick="openMsgThread('${g.id}')">
-        <div class="msg-conv-avatar">${avatarHtml}</div>
+      <div class="msg-conv-row${g.unread?' unread':''}" data-uid="${g.id}" onclick="openMsgThread('${g.id}')">
+        <div class="msg-conv-avatar-w"><div class="msg-conv-avatar">${avatarHtml}</div><i class="cu-pres${onlineUserIds.has(g.id) ? ' on' : ''}" aria-hidden="true"></i></div>
         <div class="msg-conv-info">
           <div class="msg-conv-name">${name}${g.unread ? '<span class="new-order-dot" style="position:relative; top:auto; right:auto; display:inline-block; margin-left:6px;"></span>' : ''}</div>
           <div class="msg-conv-preview">${msgConvPreviewHtml(latest, uid)}</div>
@@ -5597,6 +5597,7 @@ async function openMsgThread(counterpartId){
   }
   const { data: p } = await sb.from('profiles').select('id,discord_username,rsi_handle').eq('id', counterpartId).maybeSingle();
   msgEl('msgThreadPartnerName').textContent = p ? displayName(p) : '—';
+  renderMsgPresence();
   await renderMsgThreadItems(g);
   scrollMsgThreadToBottom();
   // Marque comme lus tous les messages non lus de ce fil. On interroge directement la base pour
@@ -14694,6 +14695,7 @@ function subscribePresenceChannel(){
       const state = presenceChannel.presenceState();
       onlineUserIds = new Set(Object.keys(state));
       renderOnlineBadge();
+      renderMsgPresence();
       const panel = $('onlinePanel');
       if(panel && !panel.hidden) renderOnlinePanelContent();
     })
@@ -14705,6 +14707,24 @@ function unsubscribePresenceChannel(){
   if(presenceChannel){ sb.removeChannel(presenceChannel); presenceChannel = null; }
   onlineUserIds = new Set();
   renderOnlineBadge();
+}
+// Pastille de présence de la messagerie : verte si la personne est connectée en ce moment (site ou overlay),
+// grise sinon. Avant, la pastille du fil était toujours verte (purement décorative) : trompeur.
+function renderMsgPresence(){
+  const d = T[LANG];
+  document.querySelectorAll('.msg-conv-row[data-uid]').forEach(r => {
+    const on = onlineUserIds.has(r.dataset.uid);
+    const dot = r.querySelector('.cu-pres'); if(dot) dot.classList.toggle('on', on);
+  });
+  const pid = currentMsgThreadPartnerId, on = !!(pid && onlineUserIds.has(pid));
+  ['msgThreadView', 'msgThreadViewMobile'].forEach(id => {
+    const v = $(id); if(!v) return;
+    v.classList.toggle('partner-online', on);
+    let tag = v.querySelector('.msg-pres-tag');
+    const head = v.querySelector('.msg-thread-header, .msg-mobile-header');
+    if(!tag && head){ tag = document.createElement('span'); tag.className = 'msg-pres-tag'; const clr = head.querySelector('.msg-thread-clear'); head.insertBefore(tag, clr); }
+    if(tag){ tag.textContent = on ? d.presOn : d.presOff; tag.classList.toggle('on', on); }
+  });
 }
 function renderOnlineBadge(){
   const el = $('onlineCountLabel'); if(el) el.textContent = String(onlineUserIds.size);
@@ -15633,7 +15653,8 @@ initAuth();
 <script src="/cu-shell.js?v=58"></script>
 <script src="/cu-faq.js?v=51"></script>
 <script src="/cu-jobs.js?v=67"></script>
-<script src="/cu-company.js?v=5"></script>
+<script src="/cu-achv.js?v=1"></script>
+<script src="/cu-company.js?v=6"></script>
 <script src="/cu-history.js?v=1"></script>
 <script src="/cu-notify.js?v=3"></script>
 </body>

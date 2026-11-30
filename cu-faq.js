@@ -43,7 +43,7 @@
           ['Comment fonctionne une commande livrée ?','Tu choisis des objets vendus en boutique dans le jeu, un système et un lieu de livraison. Un coursier accepte, achète la marchandise, la transporte et te la remet sur place.'],
           ['Combien coûte une livraison ?','Le prix des objets plus la commission du coursier (déplacement et risque). Le total est affiché avant que tu confirmes.'],
           ['Comment suivre ma commande ?','Dans le Dashboard : en attente, acceptée, marchandise achetée, en transit, livrée. Tu peux écrire au coursier à tout moment, et l\'annuler tant qu\'il n\'a pas acheté la marchandise.'],
-          ['Comment devenir coursier ?','Fais ta demande depuis l\'onglet Livraisons coursier. Un administrateur valide ton accès.'],
+          ['Comment devenir coursier ?','Dans Jobs › Livraisons coursier, clique sur « Postuler » : écris pourquoi tu veux devenir coursier et accepte la charte. Les admins reçoivent ta candidature dans leur messagerie et te répondent au même endroit. Un coursier est un pilier de confiance : tout abus (vol de marchandise ou d\'aUEC, arnaque) mène au bannissement.'],
           ['Comment je montre que je livre en ce moment ?','Avec « Ma dispo » : choisis « Coursier » ou « Crew + coursier ». Les clients te voient disponible jusqu\'à la fin de ta dispo, puis ça se coupe tout seul.'],
           ['Comment je gagne de l\'argent ?','Tu touches la commission de chaque livraison. Ta marge totale est affichée dans ton espace coursier.']
         ]},
@@ -110,7 +110,7 @@
           ['How does a delivered order work?','You pick items sold in in-game shops, a system and a delivery spot. A courier accepts, buys the cargo, hauls it and hands it over on site.'],
           ['How much does delivery cost?','The item price plus the courier commission (travel and risk). The total is shown before you confirm.'],
           ['How do I track my order?','In the Dashboard: pending, accepted, cargo bought, in transit, delivered. You can message the courier any time, and cancel as long as they haven\'t bought the cargo.'],
-          ['How do I become a courier?','Apply from the Courier runs tab. An administrator approves your access.'],
+          ['How do I become a courier?','In Jobs › Courier runs, click "Apply": write why you want to become a courier and accept the charter. Admins get your application in their messages and answer you there. A courier is a pillar of trust: any abuse (stealing goods or aUEC, scams) leads to a ban.'],
           ['How do I show I\'m delivering right now?','With "My availability": pick "Courier" or "Crew + courier". Customers see you as available until it ends, then it turns itself off.'],
           ['How do I earn money?','You keep the commission of every delivery. Your total margin is shown in your courier space.']
         ]},

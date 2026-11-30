@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=87">
+<link rel="stylesheet" href="/cu-ui.css?v=88">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -349,6 +349,33 @@ html.live #dock, html.live #nts{ display:none; }
 *{ backdrop-filter:none !important; }
 .webnote{ position:fixed; left:18px; bottom:18px; max-width:460px; font-size:.82rem; color:var(--muted); }
 html.app .webnote, html.live .webnote{ display:none; }
+/* ---------- visite guidée du terminal ---------- */
+#ovTour{ position:fixed; inset:0; z-index:200; pointer-events:none; }
+#ovTour .spot{ position:fixed; border:1px solid var(--accent); box-shadow:0 0 0 9999px rgba(4,5,4,.66), 0 0 24px color-mix(in srgb, var(--accent) 55%, transparent), inset 0 0 18px color-mix(in srgb, var(--accent) 22%, transparent);
+  transition:top .5s cubic-bezier(.22,.9,.24,1), left .5s cubic-bezier(.22,.9,.24,1), width .5s cubic-bezier(.22,.9,.24,1), height .5s cubic-bezier(.22,.9,.24,1), opacity .3s; }
+#ovTour .spot::before, #ovTour .spot::after{ content:""; position:absolute; width:14px; height:14px; border:2px solid var(--accent); }
+#ovTour .spot::before{ left:-4px; top:-4px; border-right:0; border-bottom:0; } #ovTour .spot::after{ right:-4px; bottom:-4px; border-left:0; border-top:0; }
+#ovTour .spot.none{ width:0 !important; height:0 !important; left:50% !important; top:50% !important; border-color:transparent; box-shadow:0 0 0 9999px rgba(4,5,4,.72); }
+#ovTour .spot.none::before, #ovTour .spot.none::after{ display:none; }
+#ovTour .tcard{ position:fixed; width:min(340px, calc(100vw - 24px)); pointer-events:auto; background:var(--bg2); border:1px solid var(--line-2); border-top:2px solid var(--accent);
+  box-shadow:0 24px 60px rgba(0,0,0,.6); padding:16px 18px 14px; transition:top .5s cubic-bezier(.22,.9,.24,1), left .5s cubic-bezier(.22,.9,.24,1); }
+#ovTour .tcard.pop{ animation:ovTpop .45s cubic-bezier(.22,.9,.24,1) both; }
+@keyframes ovTpop{ from{ opacity:0; transform:translateY(8px) scale(.98); } }
+#ovTour .th{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#ovTour .tn{ font-family:var(--f-mono); font-weight:600; color:var(--accent); text-shadow:var(--glow); font-size:.8rem; letter-spacing:.08em; }
+#ovTour .tskip{ all:unset; cursor:pointer; font-family:var(--f-hud); font-weight:700; font-size:.62rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text-2); padding:6px 10px; border:1px solid var(--line-2); }
+#ovTour .tskip:hover, #ovTour .tskip:focus-visible{ color:var(--danger); border-color:var(--danger); }
+#ovTour h3{ margin:10px 0 6px; font-family:var(--f-hud); font-weight:700; font-size:1.02rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
+#ovTour p{ margin:0; color:var(--text-2); font-size:.9rem; line-height:1.55; }
+#ovTour .tk{ display:grid; grid-template-columns:auto 1fr; gap:8px 12px; align-items:center; margin-top:12px; font-size:.84rem; color:var(--text-2); }
+#ovTour kbd{ display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:26px; padding:0 7px; font-family:var(--f-mono); font-weight:600; font-size:.74rem; color:var(--accent); background:var(--bg); border:1px solid var(--accent); box-shadow:0 2px 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+#ovTour .tk span{ display:flex; gap:4px; align-items:center; }
+#ovTour .tf{ display:flex; align-items:center; gap:10px; margin-top:16px; }
+#ovTour .tdots{ display:flex; gap:4px; flex:1; } #ovTour .tdots i{ flex:1; max-width:22px; height:3px; background:var(--line-2); transition:background .3s; } #ovTour .tdots i.on{ background:var(--accent); box-shadow:var(--glow); }
+#ovTour .tprev{ all:unset; cursor:pointer; width:34px; height:34px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line-2); color:var(--text-2); }
+#ovTour .tprev:hover{ color:var(--accent); border-color:var(--accent); } #ovTour .tprev[disabled]{ opacity:.35; cursor:default; }
+#ovTour .tnext{ height:34px; padding:0 16px !important; }
+@media (prefers-reduced-motion:reduce){ #ovTour .spot, #ovTour .tcard{ transition:none; } #ovTour .tcard.pop{ animation:none; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/cu-crew.js?v=5"></script>
@@ -543,7 +570,7 @@ if(API && API.rects){
   var lastRects = '';
   setInterval(function(){
     var out = [];
-    [].forEach.call(d.querySelectorAll(live ? '#ovL, #ovR' : '#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
+    [].forEach.call(d.querySelectorAll(live ? '#ovL, #ovR, #ovTour .tcard' : '#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
     var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
   }, 150);
 }
@@ -1303,6 +1330,7 @@ function renderSet(){
   function line(l, ctl){ return '<div class="setl"><span>' + esc(l) + '</span>' + ctl + '</div>'; }
   $('setp').innerHTML = line(s.size, seg('size', CFG.size, s.sizes)) + (d.documentElement.classList.contains('glass') ? line(s.op, seg('op', CFG.op, [['55','55 %'],['70','70 %'],['90','90 %']])) : '') + line(s.snd, seg('snd', CFG.snd ? 1 : 0, [[1, s.on],[0, s.off]])) + line(s.jobs, seg('jobs', CFG.jobAlerts ? 1 : 0, [[1, s.on],[0, s.off]])) +
     line(s.lang, seg('lang', CFG.lang, [['fr','FR'],['en','EN']])) + '<p class="muted" style="margin:10px 0">' + esc(s.keys) + '</p>' +
+    '<button type="button" class="btn-secondary btn-sm" data-a="tour" style="width:100%;margin-bottom:8px">▶ ' + esc(tx().replay) + '</button>' +
     '<div style="display:flex;gap:8px;justify-content:space-between"><button type="button" class="btn-secondary btn-sm" data-a="test">' + esc(s.test) + '</button>' + (me() ? '<button type="button" class="btn-cancel btn-sm" data-a="logout">' + esc(s.logout) + '</button>' : '') + '</div>';
 }
 var dockPrev = {};
@@ -1343,7 +1371,8 @@ function showTerminal(v){
   $('ov').hidden = !v; if(!v) $('setp').hidden = true;
   clearTimeout(engineIdle);
   if(!v) engineIdle = setTimeout(unloadEngine, 90000);   // performances : le site complet ne tourne pas en fond pendant le jeu
-  if(v){ [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); renderAll(); refreshView(); ensureLive(); syncMsgs(); loadConvs().then(function(){ msgsChanged([]); if(S.thread && threadShown(S.thread)) renderThreadItems(true); }); }
+  if(!v && tourOn){ tourOn = false; clearInterval(tourT); var tb = $('ovTour'); if(tb) tb.remove(); }   // terminal replié en pleine visite : elle reprendra à la prochaine ouverture
+  if(v){ tourMaybe(); [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); renderAll(); refreshView(); ensureLive(); syncMsgs(); loadConvs().then(function(){ msgsChanged([]); if(S.thread && threadShown(S.thread)) renderThreadItems(true); }); }
   else{ var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderDock(); }
 }
 function release(){ var a = d.activeElement; try{ if(a && a.blur) a.blur(); }catch(e){} if(API) try{ API.mode(false); }catch(e){} else showTerminal(false); }
@@ -1362,7 +1391,7 @@ async function refreshView(){
 }
 
 d.addEventListener('click', async function(e){
-  if(API && live && !e.target.closest('#ovL, #ovR')){ release(); return; }
+  if(API && live && !e.target.closest('#ovL, #ovR, #ovTour')){ release(); return; }
   var b = e.target.closest('[data-a]'); if(!b) return;
   var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
   if(a !== 'job') e.stopPropagation();
@@ -1419,9 +1448,11 @@ d.addEventListener('click', async function(e){
   if(a === 'snd'){ CFG.snd = v === '1'; lsSet('cuo-snd', v); renderSet(); if(CFG.snd) play('ok'); return; }
   if(a === 'jobs'){ CFG.jobAlerts = v === '1'; lsSet('cuo-jobs', v); renderSet(); return; }
   if(a === 'test'){ $('setp').hidden = true; release(); setTimeout(function(){ var j = S.jobs.find(function(z){ return z.status === 'open'; }); if(j) alertJob(j); else show({ kind:'comms', k:'Couriers United', title:'Test', text:'OK' }); }, 400); return; }
+  if(a === 'tour'){ tourStart(); return; }
   if(a === 'logout'){ await sb.auth.signOut(); engine.src = 'about:blank'; engineReady = false; return; }
 });
 d.addEventListener('keydown', function(e){
+  if(tourOn){ if(e.key === 'Escape'){ e.preventDefault(); tourEnd(); return; } if(e.key === 'ArrowRight'){ tourGo(tourI + 1); return; } if(e.key === 'ArrowLeft'){ tourGo(tourI - 1); return; } }
   if(e.key === 'Escape'){ if(!$('setp').hidden){ $('setp').hidden = true; return; } release(); return; }
   if(e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('cu-job')) e.target.click();
 });
@@ -1443,6 +1474,93 @@ setInterval(function(){
   [].forEach.call(d.querySelectorAll('[data-cd]'), function(el){ el.textContent = until(el.getAttribute('data-cd')); });
   var c = $('clock'); if(c) c.textContent = hhmm(Date.now());
 }, 1000);
+
+
+/* ------------------------------------------------------------------ visite guidée du terminal (1re ouverture, ou Réglages › Revoir la visite) */
+var TOUR = {
+  fr:{ skip:'Passer la visite', next:'Suivant', go:'C\'est parti', done:'Terminer', prev:'Précédent', replay:'Revoir la visite guidée',
+    steps:[
+      [null, 'Bienvenue dans le terminal', 'L\'overlay garde Couriers United à portée de main, sans quitter Star Citizen. Petit tour en une minute.'],
+      ['#rail', 'Les rubriques', 'Jobs, livraisons, marché, ton entreprise : tout le site, rangé ici. Un clic et la rubrique s\'ouvre au centre.'],
+      ['#main', 'Le centre', 'Les annonces et leurs fiches s\'affichent ici. Accepter un job, publier un event, répondre à une commande : tout se fait sans ouvrir le navigateur.'],
+      ['#comms', 'La messagerie', 'Tes conversations avec les autres joueurs. Les nouveaux messages arrivent en direct, même terminal fermé, avec une alerte discrète.'],
+      ['#career', 'Ta carrière', 'Ta progression de jobber, coursier ou vendeur, et tes succès. Un nouveau succès s\'affiche à l\'instant où tu l\'obtiens.'],
+      [null, 'Les raccourcis', 'Garde les mains sur le HOTAS :', 'keys'],
+      ['#bSet', 'Les réglages', 'Largeur, opacité, sons, alertes et langue. Tu peux aussi y relancer cette visite.'],
+      ['#bClose', 'Retour au jeu', 'Cette croix (ou Échap) replie le terminal. Il ne reste qu\'une petite pastille ; la souris retourne au jeu.']
+    ],
+    keys:[['Alt+F6','ouvrir / fermer le terminal'],['Alt+M','la messagerie'],['Alt+J','prendre le dernier job alerté'],['Échap','retour au jeu']] },
+  en:{ skip:'Skip the tour', next:'Next', go:'Let\'s go', done:'Finish', prev:'Back', replay:'Replay the guided tour',
+    steps:[
+      [null, 'Welcome to the terminal', 'The overlay keeps Couriers United at hand without leaving Star Citizen. Quick one-minute tour.'],
+      ['#rail', 'Sections', 'Jobs, deliveries, market, your company: the whole site, right here. One click opens the section in the center.'],
+      ['#main', 'The center', 'Listings and their details show up here. Take a job, post an event, answer an order: all without opening your browser.'],
+      ['#comms', 'Messages', 'Your conversations with other players. New messages arrive live, even with the terminal closed, with a discreet alert.'],
+      ['#career', 'Your career', 'Your jobber, courier or seller progress, and your achievements. A new achievement shows up the moment you earn it.'],
+      [null, 'Shortcuts', 'Keep your hands on the HOTAS:', 'keys'],
+      ['#bSet', 'Settings', 'Width, opacity, sounds, alerts and language. You can replay this tour from here too.'],
+      ['#bClose', 'Back to the game', 'This cross (or Esc) folds the terminal away. Only a small pill stays; your mouse goes back to the game.']
+    ],
+    keys:[['Alt+F6','open / close the terminal'],['Alt+M','messages'],['Alt+J','take the last alerted job'],['Esc','back to the game']] }
+};
+var tourOn = false, tourI = 0, tourT = null;
+function tx(){ return TOUR[CFG.lang] || TOUR.en; }
+function tourTarget(i){ var st = tx().steps[i], sel = st && st[0]; if(!sel) return null; var el = d.querySelector(sel); if(!el) return null; var r = el.getBoundingClientRect(); return (r.width > 4 && r.height > 4) ? r : null; }
+function tourStart(){
+  if(!live) return;
+  $('setp').hidden = true;
+  var box = $('ovTour'); if(!box){ box = d.createElement('div'); box.id = 'ovTour'; box.innerHTML = '<div class="spot none"></div><div class="tcard" role="dialog" aria-modal="true" aria-live="polite"></div>'; d.body.appendChild(box);
+    box.addEventListener('click', function(e){ e.stopPropagation(); var b = e.target.closest('[data-t]'); if(!b) return; var a = b.getAttribute('data-t');
+      if(a === 'skip') tourEnd(); else if(a === 'prev') tourGo(tourI - 1); else if(a === 'next') tourGo(tourI + 1); }); }
+  tourOn = true; tourGo(0);
+  clearInterval(tourT); tourT = setInterval(function(){ if(tourOn) tourPlace(); }, 350);   // suit les panneaux s'ils bougent
+}
+function tourGo(i){
+  var n = tx().steps.length;
+  if(i >= n){ tourEnd(); return; }
+  if(i < 0) i = 0;
+  // étape dont la zone n'est pas affichée : on passe
+  var dir = i >= tourI ? 1 : -1;
+  while(i > 0 && i < n && tx().steps[i][0] && !tourTarget(i)) i += dir;
+  if(i >= n){ tourEnd(); return; } if(i < 0) i = 0;
+  tourI = i; tourRender(); tourPlace();
+}
+function tourRender(){
+  var x = tx(), st = x.steps[tourI], n = x.steps.length, c = d.querySelector('#ovTour .tcard'); if(!c) return;
+  var last = tourI === n - 1;
+  c.innerHTML = '<div class="th"><span class="tn">' + String(tourI + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0') + '</span><button type="button" class="tskip" data-t="skip">' + esc(x.skip) + ' ✕</button></div>' +
+    '<h3>' + esc(st[1]) + '</h3><p>' + esc(st[2]) + '</p>' +
+    (st[3] === 'keys' ? '<div class="tk">' + x.keys.map(function(k){ return '<span>' + k[0].split('+').map(function(p){ return '<kbd>' + esc(p) + '</kbd>'; }).join('+') + '</span><em style="font-style:normal">' + esc(k[1]) + '</em>'; }).join('') + '</div>' : '') +
+    '<div class="tf"><div class="tdots">' + x.steps.map(function(_, k){ return '<i class="' + (k <= tourI ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+    '<button type="button" class="tprev" data-t="prev" aria-label="' + esc(x.prev) + '"' + (tourI ? '' : ' disabled') + '>‹</button>' +
+    '<button type="button" class="btn-primary btn-sm tnext" data-t="next">' + esc(tourI === 0 ? x.go : last ? x.done : x.next) + (last ? '' : ' ›') + '</button></div>';
+  c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+  var nb = c.querySelector('.tnext'); if(nb) try{ nb.focus({ preventScroll:true }); }catch(e){}
+}
+function tourPlace(){
+  var box = $('ovTour'); if(!box) return;
+  var spot = box.querySelector('.spot'), c = box.querySelector('.tcard'), r = tourTarget(tourI), W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, x, y, P = 6, G = 14;
+  if(!r){
+    spot.classList.add('none');
+    var ref = $('ovL').getBoundingClientRect();   // carte centrée sur le terminal
+    x = ref.left + (ref.width - cw) / 2; y = ref.top + Math.max(60, (ref.height - ch) / 2.4);
+  } else {
+    spot.classList.remove('none');
+    spot.style.left = (r.left - P) + 'px'; spot.style.top = (r.top - P) + 'px'; spot.style.width = (r.width + P * 2) + 'px'; spot.style.height = (r.height + P * 2) + 'px';
+    if(r.right + G + cw < W - 8){ x = r.right + G; y = r.top; }
+    else if(r.left - G - cw > 8){ x = r.left - G - cw; y = r.top; }
+    else if(r.bottom + G + ch < H - 8){ x = r.left + (r.width - cw) / 2; y = r.bottom + G; }
+    else if(r.top - G - ch > 8){ x = r.left + (r.width - cw) / 2; y = r.top - G - ch; }
+    else { x = r.left + (r.width - cw) / 2; y = r.top + (r.height - ch) / 2; }   // grande zone (le centre) : carte posée dessus
+  }
+  x = Math.max(8, Math.min(W - cw - 8, x)); y = Math.max(8, Math.min(H - ch - 8, y));
+  c.style.left = Math.round(x) + 'px'; c.style.top = Math.round(y) + 'px';
+}
+function tourEnd(){
+  tourOn = false; clearInterval(tourT); lsSet('cuo-tour', 'done');
+  var box = $('ovTour'); if(box){ box.style.transition = 'opacity .25s'; box.style.opacity = '0'; setTimeout(function(){ if(box.parentNode) box.remove(); }, 260); }
+}
+function tourMaybe(){ if(live && me() && !siteOpen && !tourOn && lsGet('cuo-tour', '') !== 'done') setTimeout(function(){ if(live && !tourOn && lsGet('cuo-tour', '') !== 'done') tourStart(); }, 700); }
 
 /* ------------------------------------------------------------------ cycle de vie */
 var busy = false;

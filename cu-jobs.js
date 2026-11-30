@@ -206,6 +206,7 @@
       await loadPeople(S.jobs.map(function(j){ return j.poster_id; }).concat(S.jobs.map(function(j){ return j.cohost_id; }).filter(Boolean)));
       S.ready = true;
       render(); dashBox(); eventsBox(); dot();
+      try{ d.dispatchEvent(new Event('cu:jobs')); }catch(e){}
     }catch(e){ console.warn('jobs', e); }
     finally{ S.loading = false; }
   }
@@ -874,7 +875,7 @@
     setTimeout(loadAll, 600);
     setInterval(function(){ if(window.CU.quiet()) return; if(!el.hidden || ($('clientTabDeliveries') && !$('clientTabDeliveries').hidden)) loadAll(); else dot(); }, 90000);
     window.CU.onWake(function(){ if(!el.hidden) loadAll(); else dot(); });
-    window.CUJobs = { open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c); },
+    window.CUJobs = { state:function(){ return S; }, mine:function(){ return S.ready ? myItems() : []; }, open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c); },
       tab:function(){ return S.tab; },
       setTab:function(t){ if(t === 'posted' || t === 'missions'){ S.mf = t === 'posted' ? 'host' : 'take'; t = 'mine'; } if(['board','mine','courier'].indexOf(t) === -1) t = 'board'; S.tab = t; render(); } };
     msgHooks();

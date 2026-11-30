@@ -325,8 +325,10 @@
     if(!S.ready) body = '<div class="cu-jloading"><span class="cu-empty-ic"></span></div>';
     else if(S.missing) body = '<div class="cu-empty cu-setup"><span class="cu-empty-ic"></span><div><b>' + esc(t.setupT) + '</b><p>' + esc(t.setupS) + '</p></div></div>';
     else body = S.tab === 'posted' ? postedHtml() : S.tab === 'missions' ? missionsHtml() : S.tab === 'courier' ? '<div class="cu-jcourier" id="cuJCourier"></div>' : boardHtml();
-    if(S.tab === 'courier' && !isCourier()){ S.tab = 'board'; body = boardHtml(); }
-    var tabList = ['board','posted','missions'].concat(isCourier() ? ['courier'] : []);
+    // pas encore coursier : l'onglet présente le métier et la candidature (cu-courier.js)
+    if(S.tab === 'courier' && !isCourier()) body = '<div data-cp-slot="full"></div>';
+    else if(S.tab === 'board' && S.ready && !S.missing && !guest && !isCourier()) body += '<div data-cp-slot="mini"></div>';
+    var tabList = ['board','posted','missions'].concat(guest ? [] : ['courier']);
     var tabs = guest ? '' : '<div class="tabs cu-jtabs">' + tabList.map(function(k){
       var extra = '';
       if(k === 'courier' && courierDot()) extra = ' <i class="cu-tdot"></i>';
@@ -338,7 +340,8 @@
     // barre : onglets à gauche, « Équipage dispo » à droite (la liste se déroule juste en dessous)
     el.innerHTML = heroHtml() + '<div class="cu-jbar">' + tabs + '<div id="cuCrew" class="cu-crew" aria-live="polite"></div></div><div id="cuCrewDrop" class="cu-crew-drop" hidden></div>' +
       '<div class="cu-jbody">' + body + '</div>';
-    if(S.tab === 'courier') mountCourier();
+    if(S.tab === 'courier' && isCourier()) mountCourier();
+    if(window.CUCourier) [].forEach.call(el.querySelectorAll('[data-cp-slot]'), function(x){ window.CUCourier.promo(x, x.getAttribute('data-cp-slot') === 'mini'); });
     if(window.CUCrew){ var cc = $('cuCrew'); if(cc) window.CUCrew.mount(cc, $('cuCrewDrop')); }   // « Équipage dispo » (cu-crew.js)
     if(focus){ var q = $('cuJobQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(e){} } }
   }
@@ -808,7 +811,7 @@
       try{ if(currentView === 'courier'){ currentView = 'client'; openCourier(); } }catch(e){}
       return r;
     };
-    setInterval(function(){ if(!el.hidden && S.tab === 'courier'){ courierAt = Date.now(); try{ loadCourierData(); }catch(e){} } }, 30000);
+    setInterval(function(){ if(!el.hidden && S.tab === 'courier' && isCourier()){ courierAt = Date.now(); try{ loadCourierData(); }catch(e){} } }, 30000);
     // lien direct vers un job (?job=<id>, par exemple depuis l'alerte Discord) : réservé aux joueurs connectés
     try{
       var jid = new URLSearchParams(location.search).get('job') || sessionStorage.getItem('cu_pending_job');

@@ -407,7 +407,7 @@
     ['onlineMembersList','onlineCouriersList'].forEach(function(lid){
       var box = $(lid); if(!box) return;
       box.querySelectorAll('.online-member-name-link').forEach(function(a){
-        var row = a.parentNode; if(!row || row.querySelector('.cu-ol-msg')) return;
+        var row = a.closest('.online-member-row') || a.parentNode; if(!row || row.querySelector('.cu-ol-msg, .ol-act')) return;
         var m = /openPublicProfile\('([0-9a-f-]{36})'\)/i.exec(a.getAttribute('onclick') || ''); if(!m || m[1] === me()) return;
         var b = d.createElement('button'); b.type = 'button'; b.className = 'cu-ol-msg';
         b.title = L() === 'en' ? 'Send a message' : 'Envoyer un message'; b.setAttribute('aria-label', b.title);

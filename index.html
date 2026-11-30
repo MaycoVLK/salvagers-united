@@ -404,25 +404,41 @@
   .online-badge-btn:active{transform:scale(.96);}
   .online-badge-dot{width:8px; height:8px; border-radius:50%; background:#39ff6a; box-shadow:0 0 6px rgba(57,255,106,.9); flex:none; animation:onlineDotPulse 1.8s ease-in-out infinite;}
   @keyframes onlineDotPulse{0%,100%{opacity:1; transform:scale(1);} 50%{opacity:.5; transform:scale(.78);}}
-  .online-panel{position:absolute; top:48px; right:0; background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:12px; width:360px; max-width:92vw; max-height:70vh; overflow-y:auto; box-shadow:0 10px 26px rgba(0,0,0,.55); z-index:60;}
+  .online-panel{position:absolute; top:48px; right:0; background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:14px; width:360px; max-width:92vw; max-height:70vh; overflow-y:auto; box-shadow:0 10px 26px rgba(0,0,0,.55); z-index:60;}
   .online-panel[hidden]{display:none;}
   .online-panel.msg-panel-anim{animation:msgPanelIn .22s steps(6) both;}
-  .online-section-label{font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:10px 0 6px;}
-  .online-section-label:first-of-type{margin-top:0;}
-  .online-list{display:flex; flex-direction:column; gap:4px;}
-  .online-member-row{display:flex; align-items:center; gap:8px; padding:5px 6px 5px 8px; border-radius:4px; font-size:.95rem; min-width:0;}
-  .online-member-row > .online-member-name-link, .online-member-row > span:not([class]){min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .online-member-row .cu-ol-msg{margin-left:0; flex:none;}
-  .online-member-row .online-push{margin-left:auto;}
-  .online-member-row.is-courier-avail{border:1px solid var(--accent); background:var(--accent-dim);}
-  .online-dot-sm{width:7px; height:7px; border-radius:50%; background:#39ff6a; box-shadow:0 0 5px rgba(57,255,106,.8); flex:none;}
+  .ol-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 12px; margin-bottom:4px; border-bottom:1px solid var(--line, #2a2a2a); font-family:var(--f-hud, inherit); font-weight:700; font-size:.74rem; letter-spacing:.2em; text-transform:uppercase; color:var(--text-2, #ccc);}
+  .ol-head b{font-family:var(--f-mono, monospace); font-weight:600; font-size:.8rem; letter-spacing:0; color:var(--ok, #39ff6a); border:1px solid color-mix(in srgb, var(--ok, #39ff6a) 40%, transparent); padding:1px 8px;}
+  .ol-sec{margin-top:12px;}
+  .ol-sec[hidden]{display:none;}
+  .ol-sec-h{display:flex; align-items:center; gap:8px; margin:0 2px 6px; font-family:var(--f-hud, inherit); font-weight:700; font-size:.64rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted, #888);}
+  .ol-sec-h i{width:6px; height:6px; border-radius:50%; background:var(--muted, #888);}
+  .ol-sec-av .ol-sec-h{color:var(--ok, #39ff6a);} .ol-sec-av .ol-sec-h i{background:var(--ok, #39ff6a); box-shadow:0 0 6px var(--ok, #39ff6a);}
+  .ol-sec-h em{font-style:normal; font-family:var(--f-mono, monospace); letter-spacing:0; margin-left:auto; color:inherit; opacity:.8;}
+  .online-list{display:flex; flex-direction:column; gap:2px;}
+  .ol-row{display:grid; grid-template-columns:34px minmax(0,1fr) auto; align-items:center; gap:10px; padding:7px 6px 7px 8px; border:1px solid transparent; border-radius:0; transition:background .15s, border-color .15s;}
+  .ol-row:hover{background:var(--accent-soft, rgba(255,160,40,.06)); border-color:var(--line, #2a2a2a);}
+  .ol-row.is-av{border-left:2px solid var(--ok, #39ff6a); background:color-mix(in srgb, var(--ok, #39ff6a) 5%, transparent);}
+  .ol-row.is-me{background:var(--bg2, rgba(255,255,255,.02));}
+  .ol-av{position:relative; width:34px; height:34px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line-2, #333); background:var(--panel-2, #161616); font-family:var(--f-hud, inherit); font-weight:700; color:var(--accent);}
+  .ol-av img{width:100%; height:100%; object-fit:cover; display:block;}
+  .ol-pres{position:absolute; right:-4px; bottom:-4px; width:10px; height:10px; border-radius:50%; background:#39ff6a; border:2px solid var(--panel, #111); box-shadow:0 0 6px rgba(57,255,106,.7);}
+  .ol-id{min-width:0; display:flex; flex-direction:column; gap:3px;}
+  .ol-n{display:flex; align-items:center; gap:6px; min-width:0;}
+  .ol-n .online-member-name-link, .ol-n > span{font-weight:600; font-size:.95rem; color:var(--text, #eee); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
   .online-member-name-link{cursor:pointer;}
-  .online-member-name-link:hover{color:var(--accent); text-decoration:underline;}
-  .online-kind{display:inline-block; flex:none; font-family:var(--f-hud, inherit); font-weight:700; font-size:.58rem; text-transform:uppercase; letter-spacing:.1em; padding:1px 5px; border:1px solid var(--line-2, #333); color:var(--text-2, #bbb);}
-  .online-kinds{display:inline-flex; gap:4px; flex:none;}
-  .online-kind.k-crew{color:var(--ok, #6fdc8c); border-color:color-mix(in srgb, var(--ok, #6fdc8c) 45%, transparent);}
-  .online-kind.k-courier{color:var(--accent); border-color:var(--accent-dim);}
-  .online-admin-badge{display:inline-block; flex:none; margin-left:2px; font-size:.62rem; text-transform:uppercase; letter-spacing:.5px; color:var(--accent); border:1px solid var(--accent-dim); border-radius:3px; padding:1px 5px;}
+  .online-member-name-link:hover{color:var(--accent) !important; text-decoration:underline;}
+  .ol-n em{flex:none; font-style:normal; font-family:var(--f-mono, monospace); font-size:.62rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted, #888);}
+  .ol-n em.ol-adm{color:var(--accent);}
+  .ol-s{font-family:var(--f-mono, monospace); font-size:.68rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted, #888);}
+  .ol-s b{font-weight:600; text-transform:uppercase; letter-spacing:.06em;}
+  .ol-s b.k-crew{color:var(--ok, #39ff6a);} .ol-s b.k-courier{color:var(--accent);}
+  .ol-plus{color:var(--muted, #888); margin:0 4px;}
+  .ol-act{all:unset; box-sizing:border-box; cursor:pointer; flex:none; height:30px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 10px; border:1px solid var(--line-2, #333); color:var(--text-2, #ccc); font-family:var(--f-hud, inherit); font-weight:700; font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; transition:color .15s, border-color .15s, background .15s;}
+  .ol-act svg{width:14px; height:14px;}
+  .ol-act:hover, .ol-act:focus-visible{color:var(--accent); border-color:var(--accent); background:var(--accent-soft, rgba(255,160,40,.08));}
+  .ol-act.ol-msg{width:32px; height:32px; padding:0;} .ol-act.ol-msg span{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);}
+  .ol-act.ol-msg svg{width:16px; height:16px;}
   .online-empty{color:var(--muted); font-size:.85rem; padding:4px 8px;}
 
   .msg-conv-row{display:flex; align-items:center; gap:10px; padding:8px; border-radius:4px; cursor:pointer; border:1px solid transparent; text-align:left;}
@@ -2973,13 +2989,15 @@ body.sw-medit{padding-bottom:88px;}
             <span id="onlineCountLabel">0</span>
           </button>
           <div class="online-panel" id="onlinePanel" hidden>
-            <div class="messages-panel-title" data-i18n="onlineMembersTitle">Membres en ligne</div>
-            <div id="onlineCouriersSection" hidden>
-              <div class="online-section-label" data-i18n="onlineCouriersAvailTitle">Dispo maintenant · crew / coursier</div>
+            <div class="ol-head"><span data-i18n="onlineMembersTitle">Membres en ligne</span><b id="olTotal">0</b></div>
+            <div id="onlineCouriersSection" class="ol-sec ol-sec-av" hidden>
+              <div class="ol-sec-h"><i></i><span data-i18n="onlineCouriersAvailTitle">Dispo maintenant</span><em id="olAvN">0</em></div>
               <div id="onlineCouriersList" class="online-list"></div>
             </div>
-            <div class="online-section-label" data-i18n="onlineAllMembersTitle">Tous les membres en ligne</div>
-            <div id="onlineMembersList" class="online-list"></div>
+            <div class="ol-sec">
+              <div class="ol-sec-h"><i></i><span data-i18n="onlineAllMembersTitle">En ligne</span><em id="olOnN">0</em></div>
+              <div id="onlineMembersList" class="online-list"></div>
+            </div>
           </div>
         </div>
         <div class="gear-wrap">
@@ -4565,7 +4583,7 @@ const T = {
     rsiTitle:"Pseudo RSI (Handle)", rsiHint:"Permet aux autres membres de t'ajouter facilement en jeu.", phRsiHandle:"ex: Mayco_SC", savedRsi:"PSEUDO RSI ENREGISTRÉ !",
     rsiGateTitle:"IDENTIFICATION PILOTE", rsiGateHint:"Renseigne ton pseudo RSI pour accéder au site. Ça permet aux autres membres de t'ajouter facilement en jeu pour échanger et livrer.", rsiGateBtn:"VALIDER ET ACCÉDER AU SITE",
     soundNotifTitle:"Sons de notification", soundNotifHint:"Joue un petit son quand tu reçois un message ou une nouvelle course (coursiers).", soundOn:"🔊 ACTIVÉS", soundOff:"🔇 COUPÉS", soundPreviewBtn:"▶ TESTER LE SON",
-    presOn:"En ligne", presOff:"Hors ligne", onlineMembersTitle:"Membres en ligne", onlineCouriersAvailTitle:"Dispo maintenant · crew / coursier", onlineKCrew:"Crew", onlineKCourier:"Coursier", onlineAllMembersTitle:"Tous les membres en ligne", onlineNoneYet:"Personne pour le moment",
+    presOn:"En ligne", presOff:"Hors ligne", onlineMembersTitle:"Membres en ligne", onlineCouriersAvailTitle:"Dispo maintenant", onlineKCrew:"Crew", onlineKCourier:"Coursier", onlineYou:"toi", onlineIdle:"En ligne", onlineUntil:"jusqu'à {t}", onlineAlone:"Personne d'autre en ligne pour l'instant.", onlineMyAvail:"Ma dispo", onlineMsg:"Message", onlineAllMembersTitle:"En ligne", onlineNoneYet:"Personne pour le moment",
     availForDeliveryTitle:"Disponible pour livrer", availForDeliveryHint:"Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.", availForDeliveryOn:"DISPONIBLE", availForDeliveryOff:"DEVENIR DISPONIBLE", dutyK:"Livraisons", dutyOn:"Disponible", dutyOff:"Indisponible", dutyHintOn:"Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.",
     rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"livraisons",
     rankToNext:"Encore {n} livraison(s) avant {rank}", rankMaxed:"Rang maximum atteint !",
@@ -4741,7 +4759,7 @@ const T = {
     rsiTitle:"RSI Handle", rsiHint:"Lets other members add you easily in-game.", phRsiHandle:"e.g. Mayco_SC", savedRsi:"RSI HANDLE SAVED!",
     rsiGateTitle:"PILOT IDENTIFICATION", rsiGateHint:"Enter your RSI handle to access the site. It lets other members add you easily in-game for trading and deliveries.", rsiGateBtn:"CONFIRM AND ENTER THE SITE",
     soundNotifTitle:"Notification sounds", soundNotifHint:"Plays a short sound when you get a message or a new order (couriers).", soundOn:"🔊 ON", soundOff:"🔇 OFF", soundPreviewBtn:"▶ TEST SOUND",
-    presOn:"Online", presOff:"Offline", onlineMembersTitle:"Online members", onlineCouriersAvailTitle:"Available now · crew / courier", onlineKCrew:"Crew", onlineKCourier:"Courier", onlineAllMembersTitle:"All online members", onlineNoneYet:"No one right now",
+    presOn:"Online", presOff:"Offline", onlineMembersTitle:"Online members", onlineCouriersAvailTitle:"Available now", onlineKCrew:"Crew", onlineKCourier:"Courier", onlineYou:"you", onlineIdle:"Online", onlineUntil:"until {t}", onlineAlone:"Nobody else online right now.", onlineMyAvail:"My availability", onlineMsg:"Message", onlineAllMembersTitle:"Online", onlineNoneYet:"No one right now",
     availForDeliveryTitle:"Available for delivery", availForDeliveryHint:"Show clients you're ready to take on deliveries right now.", availForDeliveryOn:"AVAILABLE", availForDeliveryOff:"BECOME AVAILABLE", dutyK:"Deliveries", dutyOn:"Available", dutyOff:"Unavailable", dutyHintOn:"Customers see you as available. Switch it off when you stop delivering.",
     rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"deliveries",
     rankToNext:"{n} more deliveries to reach {rank}", rankMaxed:"Maximum rank reached!",
@@ -14696,25 +14714,34 @@ document.addEventListener('click', (e) => {
   if(!panel || panel.hidden) return;
   if(!panel.contains(e.target) && !e.target.closest('.online-badge-btn')) panel.hidden = true;
 });
-function onlineMemberRowHtml(p, highlight, kinds){
-  const name = (p && (p.rsi_handle || p.discord_username)) || '—';
-  const clickable = p && p.id;
-  const nameHtml = clickable
-    ? `<span class="online-member-name-link" onclick="event.stopPropagation(); openPublicProfile('${p.id}'); $('onlinePanel').hidden = true;">${name}</span>`
-    : `<span>${name}</span>`;
-  const adminBadge = p && p.role === 'admin'
-    ? `<span class="online-admin-badge">ADMIN</span>`
-    : '';
+// Liste des joueurs en ligne : une ligne = avatar (pastille), pseudo, statut lisible, action à droite.
+// Deux groupes sans doublon : « Dispo maintenant » (crew / coursier) puis « En ligne ». Toi toujours en premier.
+function olEsc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+function onlineMemberRowHtml(p, av){
   const d = T[LANG];
-  const kb0 = kinds ? (kinds.crew ? `<span class="online-kind k-crew">${d.onlineKCrew}</span>` : '') + (kinds.courier ? `<span class="online-kind k-courier">${d.onlineKCourier}</span>` : '') : '';
-  const kb = kb0 ? `<span class="online-kinds">${kb0}</span>` : '';
-  // bouton « envoyer un message » directement dans la ligne (sauf pour soi-même)
-  const meId = session && session.user ? session.user.id : null;
-  const msgLbl = LANG === 'en' ? 'Send a message' : 'Envoyer un message';
-  const msgBtn = clickable && p.id !== meId && session
-    ? `<button type="button" class="cu-ol-msg" title="${msgLbl}" aria-label="${msgLbl}" onclick="event.stopPropagation(); $('onlinePanel').hidden = true; openMsgThreadWithUser('${p.id}');"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg></button>`
-    : '';
-  return `<div class="online-member-row${highlight ? ' is-courier-avail' : ''}"><span class="online-dot-sm"></span>${nameHtml}${adminBadge}<span class="online-push"></span>${kb}${msgBtn}</div>`;
+  const name = (p && (p.rsi_handle || p.discord_username)) || '—';
+  const meId = session && session.user ? session.user.id : null, isMe = p.id === meId;
+  const ini = olEsc(name.charAt(0).toUpperCase());
+  const avatar = `<span class="ol-av">${p.avatar_url ? `<img src="${olEsc(p.avatar_url)}" alt="" loading="lazy">` : ini}<i class="ol-pres"></i></span>`;
+  const nameHtml = p.id
+    ? `<span class="online-member-name-link" onclick="event.stopPropagation(); openPublicProfile('${p.id}'); $('onlinePanel').hidden = true;">${olEsc(name)}</span>`
+    : `<span>${olEsc(name)}</span>`;
+  let tags = (isMe ? `<em class="ol-me">${d.onlineYou}</em>` : '') + (p.role === 'admin' ? `<em class="ol-adm">admin</em>` : '');
+  let sub;
+  if(av){
+    const parts = [];
+    if(av.crew) parts.push(`<b class="k-crew">${d.onlineKCrew}</b>`);
+    if(av.courier) parts.push(`<b class="k-courier">${d.onlineKCourier}</b>`);
+    const where = av.system && av.system !== 'Any' ? av.system : '';  // ordre : rôle(s) · heure de fin · système
+    let until = '';
+    if(av.expires_at){ try{ until = d.onlineUntil.replace('{t}', new Date(av.expires_at).toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'fr-FR', { hour:'2-digit', minute:'2-digit' })); }catch(e){} }
+    sub = parts.join('<span class="ol-plus">+</span>') + (until ? `<span class="ol-dim"> · ${olEsc(until)}</span>` : '');
+    if(where) tags += `<em class="ol-sys">${olEsc(where)}</em>`;
+  } else sub = `<span class="ol-dim">${d.onlineIdle}</span>`;
+  let act = '';
+  if(isMe) act = `<button type="button" class="ol-act ol-act-txt" onclick="event.stopPropagation(); $('onlinePanel').hidden = true; try{ window.CUCrew.openForm(); }catch(e){}">${d.onlineMyAvail}</button>`;
+  else if(p.id && session) act = `<button type="button" class="ol-act ol-msg" title="${d.onlineMsg}" aria-label="${d.onlineMsg} · ${olEsc(name)}" onclick="event.stopPropagation(); $('onlinePanel').hidden = true; openMsgThreadWithUser('${p.id}');"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg><span>${d.onlineMsg}</span></button>`;
+  return `<div class="online-member-row ol-row${av ? ' is-av' : ''}${isMe ? ' is-me' : ''}">${avatar}<div class="ol-id"><div class="ol-n">${nameHtml}${tags}</div><div class="ol-s">${sub}</div></div>${act}</div>`;
 }
 async function renderOnlinePanelContent(){
   const d = T[LANG];
@@ -14723,28 +14750,34 @@ async function renderOnlinePanelContent(){
   const courierBox = $('onlineCouriersList');
   const courierSection = $('onlineCouriersSection');
   if(!listBox || !courierBox || !courierSection) return;
+  const setN = (id, n) => { const el = $(id); if(el) el.textContent = n; };
+  setN('olTotal', ids.length);
   if(!ids.length){
     listBox.innerHTML = `<div class="online-empty">${d.onlineNoneYet}</div>`;
-    courierSection.hidden = true;
+    courierSection.hidden = true; setN('olOnN', 0);
     return;
   }
-  const { data } = await sb.from('profiles').select('id,discord_username,rsi_handle,is_courier,available_for_delivery,role').in('id', ids);
+  const { data } = await sb.from('profiles').select('id,discord_username,rsi_handle,avatar_url,is_courier,available_for_delivery,role').in('id', ids);
   const byId = {};
   (data || []).forEach(p => { byId[p.id] = p; });
+  const meId = session && session.user ? session.user.id : null;
   const members = ids.map(id => byId[id] || { id });
-  members.sort((a, b) => (a.rsi_handle || a.discord_username || '').localeCompare(b.rsi_handle || b.discord_username || ''));
-  // dispo crew / coursier (bouton « Ma dispo ») : une ligne active dans crew_lfg ; avant le SQL « dispo unifiée »,
-  // as_crew / as_courier n'existent pas encore → crew seulement, et la colonne coursier historique reste prise en compte
-  const kinds = {};
+  members.sort((a, b) => (a.id === meId ? -1 : b.id === meId ? 1 : 0) || (a.rsi_handle || a.discord_username || '').localeCompare(b.rsi_handle || b.discord_username || ''));
+  // dispo (bouton « Ma dispo ») : ligne active dans crew_lfg ; avant le SQL « dispo unifiée », as_crew / as_courier
+  // n'existent pas → crew seulement, et l'ancienne colonne coursier reste prise en compte
+  const av = {};
   try{
     const r = await sb.from('crew_lfg').select('*').in('user_id', ids).gt('expires_at', new Date().toISOString());
-    ((r && r.data) || []).forEach(x => { kinds[x.user_id] = { crew: x.as_crew !== false, courier: !!x.as_courier }; });
+    ((r && r.data) || []).forEach(x => { av[x.user_id] = { crew: x.as_crew !== false, courier: !!x.as_courier, system: x.system, expires_at: x.expires_at }; });
   }catch(e){}
-  members.forEach(p => { if(p.is_courier && p.available_for_delivery){ kinds[p.id] = kinds[p.id] || { crew:false, courier:false }; kinds[p.id].courier = true; } });
-  const available = members.filter(p => kinds[p.id] && (kinds[p.id].crew || kinds[p.id].courier));
+  members.forEach(p => { if(p.is_courier && p.available_for_delivery){ av[p.id] = av[p.id] || { crew:false, courier:false }; av[p.id].courier = true; } });
+  const isAv = p => av[p.id] && (av[p.id].crew || av[p.id].courier);
+  const available = members.filter(isAv), others = members.filter(p => !isAv(p));
   courierSection.hidden = !available.length;
-  courierBox.innerHTML = available.map(p => onlineMemberRowHtml(p, true, kinds[p.id])).join('');
-  listBox.innerHTML = members.length ? members.map(p => onlineMemberRowHtml(p, false, kinds[p.id])).join('') : `<div class="online-empty">${d.onlineNoneYet}</div>`;
+  courierBox.innerHTML = available.map(p => onlineMemberRowHtml(p, av[p.id])).join('');
+  setN('olAvN', available.length); setN('olOnN', others.length);
+  listBox.closest('.ol-sec').hidden = !others.length && available.length > 0 && members.length > 1;
+  listBox.innerHTML = others.map(p => onlineMemberRowHtml(p, null)).join('') + (members.length === 1 && members[0].id === meId ? `<div class="online-empty">${d.onlineAlone}</div>` : '');
 }
 
 // --- DISPONIBILITÉ COURSIER (« disponible pour livrer ») ---
@@ -15595,7 +15628,7 @@ initAuth();
 <script src="/cu-crew.js?v=3"></script>
 <script src="/cu-jobs.js?v=69"></script>
 <script src="/cu-achv.js?v=1"></script>
-<script src="/cu-company.js?v=6"></script>
+<script src="/cu-company.js?v=7"></script>
 <script src="/cu-history.js?v=1"></script>
 <script src="/cu-notify.js?v=5"></script>
 </body>

@@ -70,7 +70,7 @@
       '<text x="360" y="22" text-anchor="middle" class="tx">DROP</text><text x="40" y="146" text-anchor="middle" class="tx">PICKUP</text>' +
       '</svg>';
   }
-  function state(){ var p = prof(); if(!p) return 'guest'; if(p.is_courier || p.role === 'admin') return 'courier'; return p.courier_request === 'pending' ? 'pending' : p.courier_request === 'rejected' ? 'rejected' : 'none'; }
+  function state(){ var p = prof(); if(!p) return 'guest'; if(p.is_courier) return 'courier'; /* un admin sans le rôle coursier voit aussi l'encart */ return p.courier_request === 'pending' ? 'pending' : p.courier_request === 'rejected' ? 'rejected' : 'none'; }
   function promo(el, compact){
     if(!el) return;
     var st = state(), t = T();

@@ -262,10 +262,11 @@
   // Un onglet resté ouvert garde l'ancienne version (anciens sons, anciens écrans) : on le signale.
   var VTXT = { fr:['Nouvelle version du site', 'Recharge la page pour profiter des dernières nouveautés.'], en:['New version of the site', 'Reload the page to get the latest changes.'] };
   function assetSig(html){ return (html.match(/\/cu-[a-z]+\.(?:js|css)\?v=\d+/g) || []).sort().join('|'); }
-  var mySig = assetSig(d.documentElement.innerHTML), warned = false, pending = false, pendingAt = 0, hiddenAt = 0;
-  // Une nouvelle version est appliquée en douceur : rechargement silencieux au bon moment
-  // (onglet laissé de côté, ou changement de page sans formulaire en cours). La carte « Recharge »
-  // n'apparaît que si aucun bon moment ne s'est présenté au bout de 30 minutes.
+  // signature de la page CHARGÉE : calculée une fois le HTML entièrement lu (sinon les scripts placés après
+  // ce fichier manquaient, la page se croyait toujours périmée et se rechargeait au hasard)
+  var mySig = null, warned = false, pending = false, pendingAt = 0, hiddenAt = 0;
+  // Une nouvelle version est appliquée sans déranger : rechargement silencieux seulement quand l'onglet
+  // est en arrière-plan. Sinon, la carte « Recharge » apparaît au bout de 30 minutes.
   function busyNow(){
     var a = d.activeElement;
     if(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable)) return true;
@@ -274,6 +275,7 @@
   function applyNow(){ if(pending && !busyNow()){ try{ sessionStorage.setItem('cu-upd-scroll', String(window.scrollY)); }catch(e){} location.reload(); return true; } return false; }
   async function checkVersion(){
     if(warned || pending) return;
+    if(!mySig){ if(d.readyState === 'loading') return; mySig = assetSig(d.documentElement.innerHTML); }
     if(d.documentElement.classList.contains('cu-ovengine')) return;   // dans l'overlay, c'est l'overlay qui gère ses mises à jour
     try{
       var r = await fetch('/?cuv=' + Date.now(), { cache:'no-store' }); if(!r.ok) return;
@@ -288,11 +290,6 @@
   }, 10000);
   d.addEventListener('visibilitychange', function(){ hiddenAt = d.hidden ? Date.now() : 0; });
   // changement de page dans le site : moment idéal pour passer à la nouvelle version
-  d.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('#cuNav [data-k], #cuMore [data-k]'); if(!b || !pending) return;
-    var k = b.getAttribute('data-k');
-    setTimeout(function(){ if(!busyNow()){ try{ sessionStorage.setItem('cu-upd-go', k); }catch(err){} applyNow(); } }, 60);
-  }, true);
   try{ var gk = sessionStorage.getItem('cu-upd-go'); if(gk){ sessionStorage.removeItem('cu-upd-go'); (function back(n){ if(window.CU && window.CU.go && d.getElementById('cuNav')){ setTimeout(function(){ try{ window.CU.go(gk); }catch(e){} }, 300); } else if(n < 60) setTimeout(function(){ back(n + 1); }, 200); })(0); } }catch(e){}
   try{ var sy = sessionStorage.getItem('cu-upd-scroll'); if(sy !== null){ sessionStorage.removeItem('cu-upd-scroll'); window.addEventListener('load', function(){ setTimeout(function(){ window.scrollTo(0, +sy || 0); }, 400); }); } }catch(e){}
 

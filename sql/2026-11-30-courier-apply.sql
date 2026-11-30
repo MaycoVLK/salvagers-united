@@ -17,14 +17,16 @@ begin
   if me is null then raise exception 'not_signed_in'; end if;
   select * into p from public.profiles where id = me;
   if not found then raise exception 'no_profile'; end if;
-  if coalesce(p.is_courier, false) or p.role = 'admin' then raise exception 'already_courier'; end if;
+  if coalesce(p.is_courier, false) then raise exception 'already_courier'; end if;
   if p.courier_request = 'pending' then raise exception 'already_pending'; end if;
   if p.courier_app_at is not null and p.courier_app_at > now() - interval '24 hours' and p.courier_request = 'rejected' then raise exception 'too_soon'; end if;
   if not coalesce(p_charter, false) then raise exception 'charter_required'; end if;
   if char_length(m) < 40 then raise exception 'message_too_short'; end if;
   m := left(m, 1200);
   update public.profiles set courier_request = 'pending', courier_app_msg = m, courier_app_at = now() where id = me;
-  for a in select id from public.profiles where role = 'admin' and id <> me loop
+  -- tous les admins (le candidat lui-même seulement s'il est le seul admin, pour pouvoir tester)
+  for a in select id from public.profiles where role = 'admin'
+             and (id <> me or not exists (select 1 from public.profiles x where x.role = 'admin' and x.id <> me)) loop
     insert into public.direct_messages (sender_id, recipient_id, content)
     values (me, a.id, '::capp::' || jsonb_build_object('m', m)::text)
     returning id into mid;

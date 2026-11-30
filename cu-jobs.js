@@ -326,8 +326,9 @@
     else if(S.missing) body = '<div class="cu-empty cu-setup"><span class="cu-empty-ic"></span><div><b>' + esc(t.setupT) + '</b><p>' + esc(t.setupS) + '</p></div></div>';
     else body = S.tab === 'posted' ? postedHtml() : S.tab === 'missions' ? missionsHtml() : S.tab === 'courier' ? '<div class="cu-jcourier" id="cuJCourier"></div>' : boardHtml();
     // pas encore coursier : l'onglet présente le métier et la candidature (cu-courier.js)
-    if(S.tab === 'courier' && !isCourier()) body = '<div data-cp-slot="full"></div>';
-    else if(S.tab === 'board' && S.ready && !S.missing && !guest && !isCourier()) body += '<div data-cp-slot="mini"></div>';
+    var noRole = !guest && !hasCourierRole();
+    if(S.tab === 'courier' && noRole) body = '<div data-cp-slot="full"></div>';
+    else if(S.tab === 'board' && S.ready && !S.missing && noRole) body += '<div data-cp-slot="mini"></div>';
     var tabList = ['board','posted','missions'].concat(guest ? [] : ['courier']);
     var tabs = guest ? '' : '<div class="tabs cu-jtabs">' + tabList.map(function(k){
       var extra = '';
@@ -340,7 +341,7 @@
     // barre : onglets à gauche, « Équipage dispo » à droite (la liste se déroule juste en dessous)
     el.innerHTML = heroHtml() + '<div class="cu-jbar">' + tabs + '<div id="cuCrew" class="cu-crew" aria-live="polite"></div></div><div id="cuCrewDrop" class="cu-crew-drop" hidden></div>' +
       '<div class="cu-jbody">' + body + '</div>';
-    if(S.tab === 'courier' && isCourier()) mountCourier();
+    if(S.tab === 'courier' && isCourier() && hasCourierRole()) mountCourier();
     if(window.CUCourier) [].forEach.call(el.querySelectorAll('[data-cp-slot]'), function(x){ window.CUCourier.promo(x, x.getAttribute('data-cp-slot') === 'mini'); });
     if(window.CUCrew){ var cc = $('cuCrew'); if(cc) window.CUCrew.mount(cc, $('cuCrewDrop')); }   // « Équipage dispo » (cu-crew.js)
     if(focus){ var q = $('cuJobQ'); if(q){ q.focus(); try{ q.setSelectionRange(pos, pos); }catch(e){} } }
@@ -829,6 +830,8 @@
   /* ------------------------------------------------------------------ missions de coursier, dans l'onglet Jobs */
   // Le tableau coursier d'origine (#courierDash) est déplacé ici le temps de l'onglet : toute sa logique reste la même.
   function views(){ try{ return availableViews(); }catch(e){ return []; } }
+  // rôle coursier réel (un admin a accès à tout, mais sans ce rôle il voit l'encart « Deviens coursier »)
+  function hasCourierRole(){ try{ return !!(profile && profile.is_courier); }catch(e){ return false; } }
   function isCourier(){ return !window.CU.isGuest() && views().indexOf('courier') !== -1; }
   function courierDot(){ var x = $('dotTabPending'); return !!(x && x.classList.contains('show')); }
   var courierAt = 0;

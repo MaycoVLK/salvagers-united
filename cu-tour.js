@@ -1,0 +1,234 @@
+/* =====================================================================
+   COURIERS UNITED · Visite guidée (première connexion Discord)
+   - se lance une seule fois par joueur, une fois le site prêt (écran de démarrage et
+     portail « pseudo RSI » terminés) ;
+   - mémorisée dans profiles.tour_done_at (sql/2026-11-30-tour.sql) + localStorage en secours ;
+   - un projecteur glisse d'un élément à l'autre, une carte explique, « Passer le tutoriel » partout ;
+   - clavier : → / Entrée = suivant, ← = précédent, Échap = passer. Respecte prefers-reduced-motion.
+   Relancer à la main : window.CUTour.start()
+   ===================================================================== */
+(function(){
+  'use strict';
+  var d = document, w = window;
+  var TX = {
+    fr:{
+      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'1 minute · 8 étapes',
+      hiT:'Bienvenue à bord', hiS:'Couriers United, c\'est des jobs entre joueurs, des équipages qui se montent en direct, des coursiers qui livrent et des carrières à faire grimper. On te fait le tour en une minute ?',
+      byeT:'Paré au décollage', byeS:'Tu connais l\'essentiel. Mets-toi dispo, accepte ton premier job et commence ta carrière. Tu peux revoir cette visite à tout moment depuis tes réglages.',
+      byeGo:'Voir les jobs', replay:'Revoir la visite guidée',
+      steps:{
+        nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
+        jobs:['Le tableau des jobs','Primes, escortes, taxi, events… Les contrats publiés par les joueurs. Accepte-en un, joue, l\'organisateur valide ta mission.'],
+        crew:['Ma dispo','Un clic pour dire « je suis prêt » : crewman ou coursier, de 1 à 4 h. Tu apparais sur le site, dans l\'overlay et sur Discord, puis ça se coupe tout seul.'],
+        create:['Créer','Publie un job, organise un event, recrute un équipage ou mets un objet en vente. Le menu s\'adapte à la page où tu es.'],
+        company:['Mon entreprise','Ton profil de pilote : rangs jobber, coursier et vendeur, succès débloqués, cadres animés et ton shop.'],
+        online:['Joueurs en ligne','Qui est connecté maintenant, qui est dispo en crew ou en coursier. Un clic sur la bulle pour leur écrire.'],
+        msgs:['Messagerie','Tes conversations, les demandes de participation à tes jobs (à approuver d\'un clic) et les échanges avec les vendeurs.'],
+        settings:['Profil & réglages','Langue, sons, déconnexion… et le bouton pour revoir cette visite.']
+      }
+    },
+    en:{
+      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'1 minute · 8 steps',
+      hiT:'Welcome aboard', hiS:'Couriers United is player-run jobs, crews that form live, couriers who deliver and careers to climb. Want the one-minute tour?',
+      byeT:'Ready for launch', byeS:'You know the essentials. Set yourself available, take your first job and start your career. You can replay this tour any time from your settings.',
+      byeGo:'See the jobs', replay:'Replay the guided tour',
+      steps:{
+        nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
+        jobs:['The job board','Bounties, escorts, taxi, events… Contracts posted by players. Accept one, play, the host approves your mission.'],
+        crew:['My availability','One click to say "I\'m ready": crewman or courier, for 1 to 4 h. You show up on the site, in the overlay and on Discord, then it turns itself off.'],
+        create:['Create','Post a job, host an event, recruit a crew or sell an item. The menu adapts to the page you\'re on.'],
+        company:['My company','Your pilot file: jobber, courier and seller ranks, unlocked achievements, animated frames and your shop.'],
+        online:['Players online','Who\'s connected now, who\'s available as crew or courier. Click the bubble to message them.'],
+        msgs:['Messages','Your conversations, join requests on your jobs (approve in one click) and chats with sellers.'],
+        settings:['Profile & settings','Language, sounds, sign-out… and the button to replay this tour.']
+      }
+    }
+  };
+  // étapes : cible = premier sélecteur visible ; prep = navigation avant de viser
+  var STEPS = [
+    { k:'hi' },
+    { k:'nav',      sel:['#cuNav'], prep:function(){ go('orders'); } },
+    { k:'jobs',     sel:['#cuNav .cu-nav-btn[data-k="jobs"]'] },
+    { k:'crew',     sel:['#cuCrew'], prep:function(){ go('jobs'); try{ w.CUJobs && w.CUJobs.setTab && w.CUJobs.setTab('board'); }catch(e){} } },
+    { k:'create',   sel:['.create-wrap:not([hidden]) > .btn-primary:not([hidden])', '#cuCreate', '.cu-create'] },
+    { k:'company',  sel:['#cuNav .cu-nav-btn[data-k="company"]'] },
+    { k:'online',   sel:['#onlineBadgeBtn'] },
+    { k:'msgs',     sel:['#messagesBtn'] },
+    { k:'settings', sel:['.avatar-gear-btn'] },
+    { k:'bye' }
+  ];
+  var reduced = (function(){ try{ return w.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
+  function lang(){ try{ return LANG === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
+  function T(){ return TX[lang()]; }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function uid(){ try{ return session && session.user ? session.user.id : null; }catch(e){ return null; } }
+  function prof(){ try{ return profile || null; }catch(e){ return null; } }
+  function go(k){ try{ w.CU && w.CU.go(k); }catch(e){} }
+  function LSK(){ return 'cu-tour-done:' + (uid() || '-'); }
+  function doneLocal(){ try{ return localStorage.getItem(LSK()) === '1'; }catch(e){ return false; } }
+  function visible(el){ if(!el || el.hidden) return false; var r = el.getBoundingClientRect(); if(r.width < 4 || r.height < 4) return false; var cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; }
+  function find(sels){ for(var i = 0; i < (sels || []).length; i++){ var list = d.querySelectorAll(sels[i]); for(var j = 0; j < list.length; j++){ if(visible(list[j])) return list[j]; } } return null; }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  var root = null, hole = null, card = null, i = 0, target = null, running = false, raf = 0, busy = false;
+
+  function build(){
+    root = d.createElement('div'); root.className = 'cu-tour' + (reduced ? ' is-reduced' : ''); root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T().k);
+    root.innerHTML = '<div class="cu-tour-hole is-none" aria-hidden="true"><i class="cu-tour-scan"></i><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b></div>' +
+      '<div class="cu-tour-card" aria-live="polite"></div>' +
+      '<button type="button" class="cu-tour-skip" data-t="skip"><span>' + esc(T().skip) + '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
+    hole = root.querySelector('.cu-tour-hole'); card = root.querySelector('.cu-tour-card');
+    root.addEventListener('click', function(e){
+      var b = e.target.closest('[data-t]'); if(!b) return;
+      var a = b.getAttribute('data-t');
+      if(a === 'skip') finish(true); else if(a === 'next') next(); else if(a === 'prev') prev(); else if(a === 'end') finish(false);
+      else if(a === 'jobs'){ finish(false); go('jobs'); }
+    });
+    d.body.appendChild(root);
+    requestAnimationFrame(function(){ root.classList.add('on'); });
+  }
+  function bar(){
+    var n = STEPS.length - 2, cur = Math.min(Math.max(i, 0), n);
+    var h = '<div class="cu-tour-bar" aria-hidden="true">';
+    for(var k = 1; k <= n; k++) h += '<i class="' + (k < cur ? 'done' : k === cur ? 'cur' : '') + '"></i>';
+    return h + '</div>';
+  }
+  function hudSvg(){
+    return '<svg class="cu-tour-radar" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="38"/><circle cx="60" cy="60" r="20"/>' +
+      '<path d="M60 2v116M2 60h116" class="ax"/><path class="sw" d="M60 60 L60 4 A56 56 0 0 1 108 32 Z"/><circle class="bl" cx="86" cy="38" r="3"/><circle class="bl b2" cx="38" cy="82" r="2.4"/></svg>';
+  }
+  function name(){ var p = prof(); return p ? (p.rsi_handle || p.discord_username || '') : ''; }
+
+  function renderCard(s){
+    var t = T(), n = STEPS.length - 2;
+    var html;
+    if(s.k === 'hi'){
+      html = '<div class="cu-tour-in cu-tour-hi">' + hudSvg() +
+        '<div class="cu-tour-k"><i></i>' + esc(t.k) + ' · ' + esc(t.dur) + '</div>' +
+        '<h2>' + esc(t.hiT) + (name() ? ',<br><span>' + esc(name()) + '</span>' : '') + '</h2><p>' + esc(t.hiS) + '</p>' +
+        '<div class="cu-tour-big"><button type="button" class="btn-primary" data-t="next">' + esc(t.go) + ' ›</button>' +
+        '<button type="button" class="btn-secondary" data-t="skip">' + esc(t.skip) + '</button></div></div>';
+    } else if(s.k === 'bye'){
+      html = '<div class="cu-tour-in cu-tour-hi is-bye">' + hudSvg() +
+        '<div class="cu-tour-k"><i></i>' + esc(t.k) + ' · ' + n + '/' + n + '</div>' +
+        '<h2>' + esc(t.byeT) + '</h2><p>' + esc(t.byeS) + '</p>' + bar() +
+        '<div class="cu-tour-big"><button type="button" class="btn-primary" data-t="jobs">' + esc(t.byeGo) + ' ›</button>' +
+        '<button type="button" class="btn-secondary" data-t="end">' + esc(t.end) + '</button></div></div>';
+    } else {
+      var st = t.steps[s.k];
+      html = '<div class="cu-tour-in">' +
+        '<div class="cu-tour-k"><i></i>' + esc(t.k) + '<em>' + (i < 10 ? '0' : '') + i + ' / ' + (n < 10 ? '0' : '') + n + '</em></div>' +
+        '<h3>' + esc(st[0]) + '</h3><p>' + esc(st[1]) + '</p>' + bar() +
+        '<div class="cu-tour-nav"><button type="button" class="btn-secondary btn-sm" data-t="prev"' + (i <= 1 ? ' disabled' : '') + '>‹ ' + esc(t.prev) + '</button>' +
+        '<button type="button" class="btn-primary btn-sm" data-t="next">' + esc(t.next) + ' ›</button></div>' +
+        '<button type="button" class="cu-tour-skipm" data-t="skip">' + esc(t.skip) + ' ✕</button></div>';
+    }
+    card.classList.toggle('is-modal', s.k === 'hi' || s.k === 'bye');
+    card.innerHTML = html;
+    root.classList.toggle('is-modal', s.k === 'hi' || s.k === 'bye');
+    var f = card.querySelector('[data-t="next"], [data-t="jobs"]'); if(f) try{ f.focus({ preventScroll:true }); }catch(e){}
+  }
+
+  // projecteur + carte autour de la cible
+  function place(){
+    if(!root) return;
+    var vw = w.innerWidth, vh = w.innerHeight, mobile = vw < 700;
+    // la page peut redessiner l'élément visé (rendu des Jobs…) : on le retrouve par son sélecteur
+    if(target && !target.isConnected){ var st0 = STEPS[i]; target = st0 && st0.sel ? find(st0.sel) : null; }
+    if(!target){
+      hole.classList.add('is-none');
+      hole.style.left = (vw / 2) + 'px'; hole.style.top = (vh / 2) + 'px'; hole.style.width = '0px'; hole.style.height = '0px';
+      card.style.left = ''; card.style.top = ''; card.removeAttribute('data-side');
+      return;
+    }
+    var r = target.getBoundingClientRect(), pad = 8;
+    var x = Math.max(4, r.left - pad), y = Math.max(4, r.top - pad), ww = Math.min(vw - 8, r.width + pad * 2), hh = Math.min(vh - 8, r.height + pad * 2);
+    hole.classList.remove('is-none');
+    hole.style.left = x + 'px'; hole.style.top = y + 'px'; hole.style.width = ww + 'px'; hole.style.height = hh + 'px';
+    if(mobile){ card.style.left = ''; card.style.top = ''; card.setAttribute('data-side', (y + hh / 2) > vh * 0.55 ? 'top' : 'bottom'); return; }
+    var cw = card.offsetWidth || 360, ch = card.offsetHeight || 220, gap = 18, side, cx, cy;
+    if(x + ww + gap + cw < vw - 12){ side = 'right'; cx = x + ww + gap; cy = y + hh / 2 - ch / 2; }
+    else if(y + hh + gap + ch < vh - 12){ side = 'bottom'; cx = x + ww / 2 - cw / 2; cy = y + hh + gap; }
+    else if(y - gap - ch > 12){ side = 'top'; cx = x + ww / 2 - cw / 2; cy = y - gap - ch; }
+    else { side = 'left'; cx = x - gap - cw; cy = y + hh / 2 - ch / 2; }
+    cx = Math.max(12, Math.min(vw - cw - 12, cx)); cy = Math.max(12, Math.min(vh - ch - 84, cy));
+    card.setAttribute('data-side', side); card.style.left = cx + 'px'; card.style.top = cy + 'px';
+  }
+  function loop(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(function(){ place(); }); }
+
+  async function show(n, dir){
+    if(busy) return; busy = true;
+    i = n; var s = STEPS[i];
+    card.classList.add('out');
+    if(s.prep){ try{ s.prep(); }catch(e){} }
+    target = null;
+    if(s.sel){
+      for(var k = 0; k < 20 && !target; k++){ target = find(s.sel); if(!target) await wait(100); }
+      if(!target){ busy = false; return show(Math.max(1, Math.min(STEPS.length - 1, i + (dir || 1))), dir); }   // élément absent (mobile, droits…) : on saute l'étape
+      try{ var r0 = target.getBoundingClientRect(); if(r0.top < 0 || r0.bottom > w.innerHeight) target.scrollIntoView({ block:'center', behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
+    }
+    await wait(reduced ? 0 : 160);
+    renderCard(s); place();
+    requestAnimationFrame(function(){ card.classList.remove('out'); place(); });
+    setTimeout(place, 350); setTimeout(place, 900);
+    busy = false;
+  }
+  function next(){ if(i < STEPS.length - 1) show(i + 1, 1); else finish(false); }
+  function prev(){ if(i > 1) show(i - 1, -1); }
+  function onKey(e){
+    if(!running) return;
+    if(e.key === 'Escape'){ e.preventDefault(); finish(true); }
+    else if(e.key === 'ArrowRight' || (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button')))){ e.preventDefault(); next(); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); prev(); }
+  }
+  function markDone(){
+    try{ localStorage.setItem(LSK(), '1'); }catch(e){}
+    var id = uid(), p = prof(); if(!id) return;
+    if(p) p.tour_done_at = new Date().toISOString();
+    try{ sb.from('profiles').update({ tour_done_at:new Date().toISOString() }).eq('id', id).then(function(){}, function(){}); }catch(e){}
+  }
+  function finish(){
+    if(!running) return; running = false; markDone();
+    d.removeEventListener('keydown', onKey, true); w.removeEventListener('resize', loop); w.removeEventListener('scroll', loop, true);
+    var r = root; root = null; r.classList.remove('on'); r.classList.add('bye');
+    setTimeout(function(){ r.remove(); }, reduced ? 0 : 420);
+  }
+  function start(){
+    if(running || !uid()) return; running = true;
+    build(); i = 0;
+    d.addEventListener('keydown', onKey, true); w.addEventListener('resize', loop); w.addEventListener('scroll', loop, true);
+    show(0, 1);
+    clearInterval(start.t); start.t = setInterval(function(){ if(running) place(); else clearInterval(start.t); }, 700);   // suit l'élément si la page bouge
+  }
+
+  // lancement automatique : connecté, pas encore vu, site prêt (aucun écran par-dessus)
+  function ready(){
+    var p = prof(); if(!uid() || !p) return false;
+    if(p.tour_done_at || doneLocal()) return false;
+    if(/^\/overlay/.test(location.pathname)) return false;
+    var block = ['#bootOverlay', '#rsiGateOverlay'].some(function(s){ var el = d.querySelector(s); return el && !el.hidden; });
+    if(block || d.hidden) return false;
+    if(d.querySelector('.cu-crew-ov, .cu-jmodal, .modal-overlay:not([hidden])')) return false;
+    return !!d.querySelector('#cuNav');
+  }
+  var okSince = 0;
+  setInterval(function(){
+    if(running) return;
+    if(ready()){ if(!okSince) okSince = Date.now(); else if(Date.now() - okSince > 1400) start(); }
+    else okSince = 0;
+  }, 400);
+
+  // « Revoir la visite guidée » dans le panneau réglages
+  function addReplay(){
+    var panel = d.getElementById('settingsPanel'); if(!panel || panel.querySelector('.cu-tour-replay')) return;
+    var b = d.createElement('button'); b.type = 'button'; b.className = 'btn-secondary cu-tour-replay';
+    b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.5"/></svg><span></span>';
+    b.addEventListener('click', function(e){ e.stopPropagation(); panel.hidden = true; start(); });
+    var lo = panel.querySelector('.btn-logout'); if(lo) panel.insertBefore(b, lo.previousElementSibling && lo.previousElementSibling.tagName === 'HR' ? lo.previousElementSibling : lo); else panel.appendChild(b);
+  }
+  function label(){ var b = d.querySelector('.cu-tour-replay span'); if(b) b.textContent = T().replay; }
+  if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ addReplay(); label(); }); else { addReplay(); label(); }
+  setInterval(label, 1500);
+
+  w.CUTour = { start:start, stop:function(){ finish(true); }, TX:TX };
+})();

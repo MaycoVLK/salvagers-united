@@ -249,6 +249,12 @@
     try{ if(demoPrev && demoPrev.focus) demoPrev.focus(); }catch(e){}
   }
 
+  // compteur de téléchargements (console de gestion) : un clic = un téléchargement, sans bloquer le fichier
+  d.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href*="CouriersUnitedOverlay"]'); if(!a) return;
+    var fp = ''; try{ fp = localStorage.getItem('cu-fp') || ''; if(!fp){ fp = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('cu-fp', fp); } }catch(err){}
+    try{ if(typeof sb !== 'undefined') sb.rpc('overlay_download_hit', { p_fp:fp }).then(function(){}, function(){}); }catch(err){}
+  }, true);
   function ready(fn){ if(window.CU && window.CU.register) fn(); else setTimeout(function(){ ready(fn); }, 60); }
   ready(function(){
     window.CU.addScene('ovHud', scene);

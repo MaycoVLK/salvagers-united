@@ -3360,3 +3360,70 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
   .cu-dk-ring .fg, .cu-dk-rg .fg{ animation:none; stroke-dashoffset:var(--o); } .cu-dk-ships i::after{ animation:none; transform:scaleX(var(--f)); } .cu-dk-spark path{ animation:none; stroke-dashoffset:0; }
   .cu-dk-tick-v{ overflow-x:auto; }
 }
+
+/* =====================================================================
+   CONSOLE DE GESTION · même grammaire que le dashboard (tuiles biseautées, en-têtes HUD)
+   ===================================================================== */
+#view-admin-dash .ax-hero{ grid-template-columns:repeat(3, minmax(0,1fr)) !important; gap:14px !important; }
+#view-admin-dash :is(.ax-kpi, .ax-card, .ax-ins, .ax-task){
+  position:relative; border:1px solid var(--line) !important; border-radius:0 !important;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, transparent), color-mix(in srgb, var(--bg2) 96%, transparent)) !important;
+  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  transition:border-color .3s var(--ease); }
+#view-admin-dash :is(.ax-kpi, .ax-card):hover{ border-color:var(--line-2) !important; }
+#view-admin-dash .ax-kpi{ padding:18px 20px 16px !important; gap:8px !important; animation:cuDkIn .7s cubic-bezier(.2,.9,.2,1) both; }
+#view-admin-dash .ax-kpi:nth-child(2){ animation-delay:.08s; } #view-admin-dash .ax-kpi:nth-child(3){ animation-delay:.16s; }
+#view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3{ display:flex; align-items:center; gap:10px; font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.72rem !important; line-height:1.2 !important;
+  letter-spacing:.2em !important; text-transform:uppercase; color:var(--text-2) !important; }
+#view-admin-dash .ax-kpi-l::before, #view-admin-dash .ax-ch h3::before{ content:""; width:7px; height:7px; flex:none; background:var(--accent); box-shadow:var(--glow); }
+#view-admin-dash .ax-kpi-v{ font-family:var(--f-mono) !important; font-weight:600; font-size:2.1rem !important; line-height:1 !important; color:var(--accent) !important; text-shadow:var(--glow); }
+#view-admin-dash .ax-kpi-f{ font-size:.8rem; color:var(--muted); } #view-admin-dash .ax-kpi-f b{ color:var(--text); font-family:var(--f-mono); font-weight:600; }
+#view-admin-dash .ax-kpi.ov::after{ /* l'overlay : petit écran en filigrane */
+  content:""; position:absolute; right:16px; top:16px; width:34px; height:24px; border:1px solid var(--line-2); opacity:.7;
+  background:linear-gradient(var(--accent), var(--accent)) 4px 4px / 10px 8px no-repeat, linear-gradient(var(--line-2), var(--line-2)) 17px 5px / 13px 2px no-repeat, linear-gradient(var(--line-2), var(--line-2)) 17px 10px / 9px 2px no-repeat; }
+#view-admin-dash .ax-card{ padding:18px 20px 20px !important; }
+#view-admin-dash .ax-ch{ margin-bottom:14px !important; align-items:center !important; }
+#view-admin-dash .ax-chs, #view-admin-dash .ax-count{ font-family:var(--f-mono); font-size:.68rem; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+
+/* membres : liste compacte, une ligne par joueur */
+#view-admin-dash .ax-tools{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+#view-admin-dash .ax-search{ flex:1 1 280px; }
+#view-admin-dash .ax-tabs{ display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; border-bottom:0 !important; margin:0 0 14px !important; padding-bottom:2px;
+  -webkit-mask:linear-gradient(90deg, #000 92%, transparent); mask:linear-gradient(90deg, #000 92%, transparent); }
+#view-admin-dash .ax-tab{ flex:none; height:32px !important; padding:0 12px !important; border:1px solid var(--line) !important; background:var(--bg2) !important; color:var(--text-2) !important;
+  font-family:var(--f-hud) !important; font-weight:600; font-size:.62rem !important; letter-spacing:.14em; text-transform:uppercase; display:inline-flex; align-items:center; gap:8px; transition:border-color .2s, color .2s, background .2s; }
+#view-admin-dash .ax-tab em{ font-style:normal; font-family:var(--f-mono); font-size:.66rem; color:var(--muted); }
+#view-admin-dash .ax-tab:hover{ border-color:var(--line-2) !important; color:var(--accent) !important; }
+#view-admin-dash .ax-tab.on{ background:var(--accent) !important; border-color:var(--accent) !important; color:var(--on-accent) !important; }
+#view-admin-dash .ax-tab.on em{ color:inherit; }
+#view-admin-dash .ax-tab.alert:not(.on){ border-color:color-mix(in srgb, var(--danger) 55%, transparent) !important; color:var(--danger) !important; }
+#view-admin-dash .ax-mlist{ border:1px solid var(--line); }
+#view-admin-dash .ax-m-head, #view-admin-dash .ax-m-row{ display:grid !important; grid-template-columns:30px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 92px 30px !important; gap:14px !important; align-items:center !important; }
+#view-admin-dash .ax-m-head{ padding:8px 14px; border-bottom:1px solid var(--line); background:var(--bg2); font-family:var(--f-hud); font-weight:700; font-size:.56rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+#view-admin-dash .ax-m{ border-bottom:1px solid var(--line) !important; }
+#view-admin-dash .ax-m:last-child{ border-bottom:0 !important; }
+#view-admin-dash .ax-m-row{ padding:7px 14px !important; min-height:46px; transition:background .15s; }
+#view-admin-dash .ax-m-row:hover{ background:var(--accent-soft); }
+#view-admin-dash .ax-m.open .ax-m-row{ background:var(--accent-soft) !important; box-shadow:inset 3px 0 0 var(--accent); }
+#view-admin-dash .ax-av{ position:relative; width:30px !important; height:30px !important; font-family:var(--f-hud) !important; font-size:.8rem !important; font-weight:700; color:var(--accent); border:1px solid var(--line-2) !important; }
+#view-admin-dash .ax-av i.on{ position:absolute; right:-3px; bottom:-3px; width:8px; height:8px; background:var(--ok); border:2px solid var(--bg2); box-shadow:0 0 6px var(--ok); }
+#view-admin-dash .ax-m-n{ font-family:var(--f-hud); font-weight:600; font-size:.9rem !important; }
+#view-admin-dash .ax-m-n small{ font-family:var(--f-mono); font-weight:400; font-size:.68rem; color:var(--muted); margin-left:6px; }
+#view-admin-dash .ax-badges{ margin:0 !important; gap:4px !important; flex-wrap:nowrap !important; overflow:hidden; }
+#view-admin-dash .ax-b{ font-family:var(--f-hud); font-weight:700; font-size:.54rem !important; letter-spacing:.14em !important; text-transform:uppercase; padding:2px 6px !important; }
+#view-admin-dash .ax-m-shop{ font-size:.74rem !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#view-admin-dash .ax-m-shop b{ display:inline !important; margin-right:6px; font-family:var(--f-hud); font-weight:600; }
+#view-admin-dash .ax-m-seen{ font-family:var(--f-mono); font-size:.7rem; color:var(--text-2); text-align:right; white-space:nowrap; }
+#view-admin-dash .ax-chev{ width:28px !important; height:28px !important; }
+#view-admin-dash .ax-m.open .ax-chev{ transform:rotate(180deg); }
+#view-admin-dash .ax-panel{ padding:12px 14px 14px 58px !important; background:var(--bg2); border-top:1px dashed var(--line); animation:cuDkRow .3s var(--ease) both; }
+#view-admin-dash .ax-more{ padding:12px; text-align:center; border-top:1px solid var(--line); }
+@media (max-width:980px){
+  #view-admin-dash .ax-hero{ grid-template-columns:minmax(0,1fr) !important; }
+  #view-admin-dash .ax-m-head{ display:none !important; }
+  #view-admin-dash .ax-m-row{ grid-template-columns:30px minmax(0,1fr) auto 28px !important; gap:10px !important; }
+  #view-admin-dash .ax-m-shop{ display:none !important; }
+  #view-admin-dash .ax-badges{ display:none !important; }
+  #view-admin-dash .ax-panel{ padding-left:14px !important; }
+}
+@media (prefers-reduced-motion:reduce){ #view-admin-dash .ax-kpi, #view-admin-dash .ax-panel{ animation:none; } }

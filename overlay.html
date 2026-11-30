@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=81">
+<link rel="stylesheet" href="/cu-ui.css?v=82">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -109,13 +109,62 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 .center{ grid-row:2; position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; }
 .main{ flex:1; min-height:0; overflow-y:auto; padding:22px 22px 40px; container-type:inline-size; }
 .main > * + *{ margin-top:26px; }
-.sitebar{ display:flex; align-items:center; gap:12px; height:44px; padding:0 16px; border-bottom:1px solid var(--line-2); background:var(--panel); flex:none; font-size:.82rem; color:var(--muted); }
+.sitebar{ display:flex; align-items:center; gap:12px; height:52px; padding:0 10px 0 8px; border-bottom:1px solid var(--line-2); flex:none;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent), var(--panel); }
+.sitebar #siteHint{ font-family:var(--f-hud); font-weight:700; font-size:.8rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sb-back, .sb-x{ all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 12px 0 8px; border:1px solid var(--line-2); color:var(--text-2);
+  font-family:var(--f-hud); font-weight:700; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; transition:color .15s, border-color .15s, background .15s; }
+.sb-x{ width:36px; padding:0; justify-content:center; }
+.sb-back .i, .sb-x .i{ width:16px; height:16px; }
+.sb-back:hover, .sb-x:hover{ color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.center.site.loading #engine{ opacity:0; }
+.center.site #engine{ transition:opacity .25s ease; }
+.center.site.loading::after{ content:""; position:absolute; left:0; right:0; top:52px; height:2px; background:linear-gradient(90deg, transparent, var(--accent), transparent); animation:ovLoad 1s linear infinite; }
+@keyframes ovLoad{ from{ transform:translateX(-100%); } to{ transform:translateX(100%); } }
 #engine{ flex:1; width:100%; border:0; display:block; background:var(--bg); }
 .center:not(.site) #engine, .center:not(.site) .sitebar{ display:none; }
 .center.site .main{ display:none; }
 
 /* colonne messagerie */
-.comms{ min-height:0; }
+.comms{ min-height:0; flex:1 1 54%; display:flex; flex-direction:column; overflow:hidden; border-bottom:1px solid var(--line-2); }
+/* suivi de carrière (moitié basse de la colonne de droite) */
+.career{ flex:1 1 46%; min-height:0; display:flex; flex-direction:column; overflow:hidden; background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 4%, transparent), transparent 140px); }
+.career:empty{ display:none; }
+.car-h{ display:flex; align-items:center; gap:10px; height:48px; padding:0 12px 0 18px; border-bottom:1px solid var(--line); flex:none; }
+.car-h b{ flex:1; display:flex; align-items:center; gap:10px; font-family:var(--f-hud); font-weight:700; font-size:.78rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); }
+.car-h b::before{ content:""; width:7px; height:7px; background:var(--accent); box-shadow:var(--glow); }
+.car-more{ all:unset; cursor:pointer; font-family:var(--f-hud); font-weight:600; font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:6px 8px; border:1px solid transparent; }
+.car-more:hover{ color:var(--accent); border-color:var(--line-2); }
+.car-body{ flex:1; min-height:0; overflow-y:auto; padding:12px 14px 16px; display:flex; flex-direction:column; gap:10px; scrollbar-width:thin; }
+.car-row{ display:grid; grid-template-columns:38px minmax(0,1fr); gap:12px; align-items:center; padding:10px 12px; border:1px solid var(--line); background:var(--bg2); position:relative; }
+.car-row.up{ animation:carUp 1.6s ease-out; }
+@keyframes carUp{ 0%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); border-color:var(--accent); } 100%{ box-shadow:0 0 0 14px transparent; } }
+.car-ic{ width:38px; height:38px; display:flex; align-items:center; justify-content:center; color:var(--accent); border:1px solid var(--line-2); background:color-mix(in srgb, var(--accent) 6%, transparent); }
+.car-ic svg{ width:26px; height:26px; }
+.car-t{ display:flex; align-items:baseline; gap:8px; min-width:0; }
+.car-t b{ font-family:var(--f-hud); font-weight:700; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); flex:none; }
+.car-t span{ font-family:var(--f-hud); font-weight:700; font-size:.92rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.car-t em{ margin-left:auto; font-style:normal; font-family:var(--f-mono); font-size:.8rem; color:var(--accent); flex:none; }
+.car-bar{ height:4px; margin:7px 0 5px; background:var(--line); position:relative; overflow:hidden; }
+.car-bar i{ position:absolute; left:0; top:0; bottom:0; background:var(--accent); box-shadow:var(--glow); transition:width .8s cubic-bezier(.22,.9,.24,1); }
+.car-bar i::after{ content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); transform:translateX(-100%); animation:carShine 2.8s ease-in-out infinite; }
+@keyframes carShine{ 60%, 100%{ transform:translateX(100%); } }
+.car-row small{ display:block; font-family:var(--f-mono); font-size:.66rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.car-sub{ display:flex; align-items:center; justify-content:space-between; margin-top:4px; font-family:var(--f-hud); font-weight:700; font-size:.62rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.car-sub em{ font-style:normal; font-family:var(--f-mono); letter-spacing:0; color:var(--accent); }
+.car-tiles{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; }
+.car-tile{ aspect-ratio:1; display:flex; align-items:center; justify-content:center; border:1px solid var(--line-2); background:var(--bg2); color:var(--accent); position:relative; }
+.car-tile svg{ width:60%; height:60%; image-rendering:pixelated; }
+.car-tile.off{ color:var(--faint); border-style:dashed; }
+.car-tile.new{ animation:carUp 1.6s ease-out 3; }
+.car-tile[data-c="courier"]{ color:var(--ok); } .car-tile[data-c="seller"]{ color:#5ec8ff; }
+.car-next{ padding:10px 12px; border:1px dashed var(--line-2); display:flex; flex-direction:column; gap:3px; }
+.car-next span{ font-family:var(--f-hud); font-weight:700; font-size:.6rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.car-next b{ font-family:var(--f-hud); font-weight:700; font-size:.84rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
+.car-next small{ font-size:.78rem; color:var(--text-2); line-height:1.45; }
+#ovToasts .cu-nt{ background:color-mix(in srgb, var(--accent) 6%, #0a0c0f) !important; }   /* lisible même en mode verre */
+.cu-nt.k-ach .cu-nt-ic{ color:#ffd166; }
+.cu-nt.k-ach{ border-color:color-mix(in srgb, #ffd166 60%, var(--line-2)) !important; }
 .comms-h{ display:flex; align-items:center; gap:10px; height:52px; padding:0 14px 0 18px; border-bottom:1px solid var(--line-2); flex:none; }
 .comms-h b{ flex:1; font-family:var(--f-hud); font-weight:700; font-size:.78rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); display:flex; align-items:center; gap:10px; }
 .comms-h b::before{ content:""; width:7px; height:7px; background:var(--accent); box-shadow:var(--glow); }
@@ -299,13 +348,13 @@ html.app .webnote, html.live .webnote{ display:none; }
     <nav class="rail" id="rail"></nav>
     <div class="center" id="center">
       <div class="main" id="main"></div>
-      <div class="sitebar"><button type="button" class="mk-link" data-a="closeSite" id="siteBack"></button><span class="grow"></span><span id="siteHint"></span></div>
+      <div class="sitebar"><button type="button" class="sb-back" data-a="closeSite" id="siteBack"></button><b id="siteHint"></b><span class="grow"></span><button type="button" class="sb-x" data-a="closeSite" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <iframe id="engine" title="Couriers United"></iframe>
     </div>
     <div class="card" id="setp" hidden></div>
     <div id="ovToasts" style="position:absolute;bottom:16px;left:100px;right:16px;z-index:40;display:flex;flex-direction:column;gap:8px;pointer-events:none"></div>
   </div>
-  <aside class="pr comms" id="comms"></aside>
+  <aside class="pr" id="ovR"><div class="comms" id="comms"></div><section class="career" id="career"></section></aside>
 </section>
 <p class="webnote" id="webnote"></p>
 
@@ -316,6 +365,8 @@ var SUPABASE_URL = "https://hdstkdubotlmlndmuwnl.supabase.co";
 var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhkc3RrZHVib3RsbWxuZG11d25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0OTQ5ODAsImV4cCI6MjEwNjA3MDk4MH0.mcu8_sH5UEmVXROhf12DN2JKjFUG_WgCOeIbZMsDrRI";
 // lock : la page de l'overlay ne prend pas le verrou de session du navigateur, pour ne jamais bloquer le site
 // chargé dans le terminal (même origine, même session).
+// cu-achv.js (noms et icônes des succès jobber) lit LANG comme sur le site
+try{ Object.defineProperty(window, 'LANG', { get:function(){ return CFG.lang === 'en' ? 'en' : 'fr'; }, configurable:true }); }catch(e){}
 var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ flowType:'implicit', persistSession:true, detectSessionInUrl:true, autoRefreshToken:true,
   lock:function(name, timeout, fn){ return fn(); } } });
 var API = window.cuOverlay || null;
@@ -366,7 +417,7 @@ var TX = {
     okFinish:'Job complété.', okFinishEv:'Event terminé. Bravo à l\'équipage !', okCancelJob:'Annulé.',
     presOn:'En ligne', presOff:'Hors ligne', rv:{ approve:'Approuver', validate:'Mission réussie', reject:'Refuser', sure:'Confirmer le refus', okA:'Participation approuvée.', okV:'Mission validée.', okR:'Participation refusée.', st:{ accepted:'En attente de ta réponse', submitted:'Preuve envoyée', approved:'Participation approuvée', validated:'Mission validée', rejected:'Participation refusée', abandoned:'A abandonné ce job' } }, comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
     jobRecv:'Job accepté', jobSent:'Tu as accepté ce job', jobRecvS:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', sent:'Message envoyé', reply:'Répondre',
-    siteBack:'‹ Retour au terminal', siteHint:'Vue complète du site',
+    car:{ t:'Carrière', more:'Mon entreprise ›', jobber:'Jobber', courier:'Coursier', seller:'Vendeur', unit:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, toNext:'{n} {u} avant {r}', max:'Rang maximum atteint', ach:'Succès', next:'Prochain objectif', none:'Termine ta première mission pour débloquer ton premier succès.', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } }, siteBack:'Retour', siteHint:'', flow:{ newJob:'Publier un job', newEvent:'Organiser un event', newOrder:'Nouvelle commande', newListing:'Nouvelle annonce', wanted:'Objet recherché', listing:'Annonce', siteJob:'Fiche du job', siteProfile:'Mon profil', siteGo:'Couriers United' },
     okAccept:'Job pris. L\'auteur est prévenu.', okAbandon:'Tu as quitté le job.', okRelease:'Commande rendue.', err:'Erreur',
     errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.' },
     newJob:'Nouveau job', msgFrom:'Message de {n}', newVersion:'Overlay mis à jour', started:'en cours', inT:'dans {t}', ago:'il y a {t}', now2:'à l\'instant', min:'min', h:'h', d:'j',
@@ -411,7 +462,7 @@ var TX = {
     okFinish:'Job completed.', okFinishEv:'Event finished. Well done, crew!', okCancelJob:'Cancelled.',
     presOn:'Online', presOff:'Offline', rv:{ approve:'Approve', validate:'Mission complete', reject:'Decline', sure:'Confirm decline', okA:'Participation approved.', okV:'Mission validated.', okR:'Participation declined.', st:{ accepted:'Waiting for your answer', submitted:'Proof sent', approved:'Participation approved', validated:'Mission validated', rejected:'Participation declined', abandoned:'Left this job' } }, comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
     jobRecv:'Job accepted', jobSent:'You accepted this job', jobRecvS:'accepted your job', upv:'sent you an upvote ▲', craft:'Craft request', sent:'Message sent', reply:'Reply',
-    siteBack:'‹ Back to the terminal', siteHint:'Full website view',
+    car:{ t:'Career', more:'My company ›', jobber:'Jobber', courier:'Courier', seller:'Seller', unit:{ jobber:'missions', courier:'deliveries', seller:'sales' }, toNext:'{n} {u} to {r}', max:'Top rank reached', ach:'Achievements', next:'Next goal', none:'Complete your first mission to unlock your first achievement.', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } }, siteBack:'Back', siteHint:'', flow:{ newJob:'Post a job', newEvent:'Host an event', newOrder:'New order', newListing:'New listing', wanted:'Wanted item', listing:'Listing', siteJob:'Job details', siteProfile:'My profile', siteGo:'Couriers United' },
     okAccept:'Job taken. The poster has been notified.', okAbandon:'You left the job.', okRelease:'Order given back.', err:'Error',
     errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.' },
     newJob:'New job', msgFrom:'Message from {n}', newVersion:'Overlay updated', started:'live', inT:'in {t}', ago:'{t} ago', now2:'just now', min:'min', h:'h', d:'d',
@@ -453,7 +504,7 @@ var IC = {
   company:'<path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-6h6v6"/><path d="M9 10h.01M15 10h.01"/>', profile:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>', jobs:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   del:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
   market:'<path d="M4 9.5 5.2 4h13.6L20 9.5"/><path d="M4 9.5h16"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>', events:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
-  msg:'<path d="M4 5h16v11H9l-5 4z"/>', site:'<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
+  msg:'<path d="M4 5h16v11H9l-5 4z"/>', trophy:'<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M9 17h6"/>', site:'<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
   comms:'<path d="M4 5h16v11H9l-5 4z"/>', ok:'<path d="M5 12l4 4 10-10"/>', alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
   order:'<path d="M3 7h13l5 5-5 5H3z"/>', trade:'<path d="M4 7h16M4 7l2 12h12l2-12M9 7V4h6v3"/>', courier:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/>',
   send:'<path d="M4 12l16-8-6 16-2-6z"/>', plus:'<path d="M12 5v14M5 12h14"/>', box:'<path d="M4 8h16v12H4z"/><path d="M4 8l2-4h12l2 4"/>'
@@ -468,7 +519,7 @@ if(API && API.rects){
   var lastRects = '';
   setInterval(function(){
     var out = [];
-    [].forEach.call(d.querySelectorAll(live ? '#ovL, #comms' : '#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
+    [].forEach.call(d.querySelectorAll(live ? '#ovL, #ovR' : '#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
     var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
   }, 150);
 }
@@ -490,7 +541,8 @@ var SOUNDS = {
   courier:function(){ note({ type:'sine', f:1046, to:784, dur:.38, g:.34 }); note({ type:'sine', f:1046, to:784, at:.42, dur:.38, g:.12 }); },
   job:function(){ [523, 784, 1046].forEach(function(f, i){ note({ type:'sawtooth', f:f, at:i * .075, dur:.1, g:.12, lp:2200 }); }); note({ type:'triangle', f:1568, at:.23, dur:.16, g:.12 }); },
   alert:function(){ note({ type:'square', f:196, dur:.12, g:.16, lp:900 }); note({ type:'square', f:196, at:.18, dur:.16, g:.16, lp:900 }); },
-  ok:function(){ note({ type:'sine', f:1568, dur:.05, g:.12 }); }
+  ok:function(){ note({ type:'sine', f:1568, dur:.05, g:.12 }); },
+  ach:function(){ [659, 784, 988, 1319].forEach(function(f, i){ note({ type:'triangle', f:f, dur:.16, g:.22, at:i * .09 }); }); note({ type:'sine', f:1568, dur:.5, g:.14, at:.38 }); }
 };
 function play(kind){ if(!CFG.snd) return; var a = audio(); if(!a) return; try{ if(a.state === 'suspended') a.resume(); (SOUNDS[kind] || SOUNDS.comms)(); }catch(e){} }
 var CATK = { direct_message:'comms', client_marketplace:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
@@ -720,8 +772,38 @@ function siteDialog(msg, onYes){
     (onYes ? '<button type="button" class="btn-secondary btn-sm" data-dlg="no">' + esc(x.no) + '</button><button type="button" class="btn-primary btn-sm" data-dlg="yes">' + esc(x.yes) + '</button>' : '<button type="button" class="btn-primary btn-sm" data-dlg="no">OK</button>') + '</div></div>';
   box.onclick = function(e){ var b = e.target.closest('[data-dlg]'); if(!b) return; e.stopPropagation(); box.innerHTML = ''; if(b.getAttribute('data-dlg') === 'yes' && onYes) onYes(); };
 }
-function openSite(fn){ siteOpen = true; $('center').classList.add('site'); var w = ew(); if(w) try{ w.cuOverlayMuted = false; }catch(e){} renderRail(); if(fn) withEngine(fn); }
-function closeSite(){ siteOpen = false; $('center').classList.remove('site'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); refreshView(); }
+// Formulaires et fiches : le moteur du site s'affiche dans la zone centrale, SANS son menu ni sa barre du haut
+// (classe cu-ovengine côté site). L'overlay garde son rail et sa messagerie, et revient tout seul au terminal
+// quand le formulaire est envoyé ou fermé.
+var siteFlow = '', focusT = 0;
+function openSite(fn, flow){
+  siteFlow = flow || ''; siteOpen = true; $('center').classList.add('site'); $('center').classList.add('loading');
+  var w = ew(); if(w) try{ w.cuOverlayMuted = false; }catch(e){}
+  renderRail(); renderTop();
+  if(fn) withEngine(function(w){ try{ w.document.documentElement.classList.add('cu-ovengine'); }catch(e){} fn(w); setTimeout(function(){ $('center').classList.remove('loading'); }, 350); if(siteFlow !== 'siteGo') watchFocus(); });   // pages complètes (marché, boutique) : retour manuel
+}
+function closeSite(){ clearInterval(focusT); siteOpen = false; siteFlow = ''; $('center').classList.remove('site', 'loading'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); refreshView(); }
+function watchFocus(){
+  clearInterval(focusT);
+  var t0 = Date.now(), seen = null, isModal = false, miss = 0;
+  function vis(doc, sel){ var l = doc.querySelectorAll(sel); for(var k = 0; k < l.length; k++){ var el = l[k]; if(el.hidden) continue; var r = el.getBoundingClientRect(); if(r.width > 2 && r.height > 2 && doc.defaultView.getComputedStyle(el).display !== 'none') return el; } return null; }
+  focusT = setInterval(function(){
+    if(!siteOpen){ clearInterval(focusT); return; }
+    var w = ew(); if(!w) return; var doc; try{ doc = w.document; }catch(e){ return; }
+    var modal = vis(doc, '#cuJobModal, .modal-overlay, .cu-crew-ov');
+    var view = vis(doc, '[id^="view-"]');
+    if(!seen){
+      if(Date.now() - t0 < 600) return;
+      if(modal){ seen = modal; isModal = true; } else if(view){ seen = view; isModal = false; }
+      else if(Date.now() - t0 > 6000){ closeSite(); }
+      return;
+    }
+    // fini : la fenêtre du formulaire a disparu, ou le site est passé à une autre page (envoi réussi)
+    var gone = isModal ? !modal : (!seen.isConnected || seen.hidden || (view && view !== seen && !modal));
+    if(gone){ if(++miss >= 2){ closeSite(); setTimeout(function(){ loadJobs().then(renderAll); loadOrders().then(renderAll); loadMarket().then(renderAll); }, 300); } }
+    else miss = 0;
+  }, 400);
+}
 
 async function acceptDelivery(id){ withEngine(function(w){ w.acceptOrder(id); }); setTimeout(function(){ S.delTab = 'mine'; S.jobTab = 'courier'; loadOrders().then(renderAll); }, 1800); }
 async function advanceDelivery(id, next){ withEngine(function(w){ w.advanceOrder(id, next); }); setTimeout(function(){ loadOrders().then(renderAll); }, next === 'delivered' ? 3200 : 1600); }
@@ -767,12 +849,99 @@ async function onNotif(n){
     return;
   }
   if(cat === 'crew_expired' && crewKit()){ var ct = crew.text(); play('job'); show({ kind:'job', k:'Crew', title:ct.expired, ms:600000, inLive:true, buttons:[{ label:ct.resume, primary:true, fn:function(){ crew.resume(); } }] }); return; }
+  setTimeout(loadCareer, 2500);   // mission validée, livraison, vente… : la carrière et les succès suivent
   var tx = x.notif[cat] || x.notif.other, title = tx[0], text = tx[1], go = null;
   if(cat === 'jobs'){ var jr = await safe(sb.from('jobs').select('title').eq('id', n.ref_id).maybeSingle()); if(jr.data) text = jr.data.title; go = function(){ openTerminal('jobs'); openDetail(n.ref_id); }; loadJobs().then(renderAll); }
   else if(cat === 'courier_pending' || cat === 'client_orders' || cat === 'client_order_removed'){ go = function(){ if(cat === 'courier_pending'){ S.delTab = 'open'; S.jobTab = 'courier'; openTerminal('jobs'); } else openTerminal('home'); }; loadOrders().then(renderAll); }
-  else if(/marketplace|resource_offer|blueprint_request/.test(cat)) go = function(){ openTerminal('market'); openSite(function(w){ w.openMessagesPanel(); }); };
+  else if(/marketplace|resource_offer|blueprint_request/.test(cat)) go = function(){ openTerminal('market'); S.thread = null; renderComms(); };   // les échanges sont dans la messagerie de l'overlay
   if(live){ play(kind); toast(title + ' · ' + text); return; }
   show({ kind:kind, k:title, title:text, action:go });
+}
+
+/* ------------------------------------------------------------------ suivi de carrière + succès (colonne de droite, sous la messagerie) */
+var ACH_LBL = { fr:{ courier:{jawas_food:"Jawa's food", first_delivery:"Première livraison", five_deliveries:"5 livraisons", veteran:"Coursier fiable", lightning:"Rapide comme l'éclair", this_is_the_way:"This is the way", trunk_contents:"What is that in your trunk, sir?", dangerous_deliveries:"Dangerous Deliveries", raising_army:"Are you raising an army?", paperwork:"Do you have the paperwork for that?", pyrolowda:"Pyrolowda", keegabelta:"Keegabelta", stantawalla:"Stantawalla", special_delivery:"Special Delivery"}, seller:{jawas_food:"Jawa's food", first_sale:"Première vente", first_courier_sale:"Première vente via coursier", five_sales:"5 ventes effectuées", pockets_full:"You had all that in your pockets?!", good_fences:"Good fences make good neighbors", crafter_confirmed:"Crafter confirmed", not_stolen:"It wasn't stolen, I swear !", couldnt_be_bothered:"I couldn't be bothered", your_wish:"Your wish is my command", crafterrrrr:"Crafterrrrr", made_with_love:"Made with love", better_than_wikelo:"Better than Wikelo", masta_thanks:"Masta Thanks"} }, en:{ courier:{jawas_food:"Jawa's food", first_delivery:"First delivery", five_deliveries:"5 deliveries", veteran:"Reliable courier", lightning:"Lightning fast", this_is_the_way:"This is the way", trunk_contents:"What is that in your trunk, sir?", dangerous_deliveries:"Dangerous Deliveries", raising_army:"Are you raising an army?", paperwork:"Do you have the paperwork for that?", pyrolowda:"Pyrolowda", keegabelta:"Keegabelta", stantawalla:"Stantawalla", special_delivery:"Special Delivery"}, seller:{jawas_food:"Jawa's food", first_sale:"First sale", first_courier_sale:"First sale via courier", five_sales:"5 sales made", pockets_full:"You had all that in your pockets?!", good_fences:"Good fences make good neighbors", crafter_confirmed:"Crafter confirmed", not_stolen:"It wasn't stolen, I swear !", couldnt_be_bothered:"I couldn't be bothered", your_wish:"Your wish is my command", crafterrrrr:"Crafterrrrr", made_with_love:"Made with love", better_than_wikelo:"Better than Wikelo", masta_thanks:"Masta Thanks"} } };
+var RK = { jobber:['freelancer','mercenary','veteran','legend'], courier:['rookie','junior','senior','master'], seller:['novice','trader','merchant','tycoon'] };
+var CAR = null, carBusy = false, carNew = {};
+function rankAt(n){ var m = [0, 5, 15, 25], i = n >= 25 ? 3 : n >= 15 ? 2 : n >= 5 ? 1 : 0; return { i:i, next:i < 3 ? m[i + 1] : null, pct:i < 3 ? Math.max(0, Math.min(100, Math.round((n - m[i]) / (m[i + 1] - m[i]) * 100))) : 100 }; }
+function rankIc(kind, tier){
+  var shape = kind === 'jobber' ? '<path d="M16 3 27 8v8c0 7-5 11-11 13C10 27 5 23 5 16V8z"/>' : kind === 'courier' ? '<path d="M16 3 28 10v12L16 29 4 22V10z"/>' : '<path d="M6 6h20v20H6z"/>';
+  var sym = kind === 'jobber' ? '<circle cx="16" cy="14" r="4"/><path d="M16 7v3M16 18v3M9 14h3M20 14h3"/>' : kind === 'courier' ? '<path d="M10 13h12l-3 6h-6z"/><path d="M16 8v5"/>' : '<path d="M11 12h10M11 16h10M11 20h6"/>';
+  var bars = ''; for(var k = 0; k < Math.min(tier, 3); k++) bars += '<path d="M11 ' + (31 + k * 2.4) + 'l5 1.8 5-1.8"/>';
+  return '<svg viewBox="0 0 32 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' + shape + sym + bars + (tier >= 4 ? '<path d="M4 9 1 7M4 14H0M28 9l3-2M28 14h4"/>' : '') + '</svg>';
+}
+var TROPHY = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="4" y="2" width="8" height="1"/><rect x="4" y="3" width="8" height="4"/><rect x="5" y="7" width="6" height="2"/><rect x="7" y="9" width="2" height="2"/><rect x="5" y="11" width="6" height="1"/><rect x="4" y="12" width="8" height="2"/><rect x="2" y="3" width="2" height="1"/><rect x="2" y="4" width="1" height="2"/><rect x="12" y="3" width="2" height="1"/><rect x="13" y="4" width="1" height="2"/></g></svg>';
+function achName(c, k){ if(c === 'jobber'){ try{ return window.CUAch.careers.jobber.name(k); }catch(e){ return k; } } var m = (ACH_LBL[CFG.lang === 'en' ? 'en' : 'fr'][c] || {}); return m[k] || k; }
+function achDesc(c, k){ if(c === 'jobber'){ try{ return window.CUAch.careers.jobber.desc(k); }catch(e){} } return ''; }
+function achIcon(c, k){ if(c === 'jobber'){ try{ var s = window.CUAch.careers.jobber.icon(k); if(s) return s; }catch(e){} } return TROPHY; }
+async function loadCareer(){
+  var id = me(); if(!id || carBusy) return; carBusy = true;
+  try{
+    var q = await Promise.all([
+      safe(sb.rpc('job_stats', { p_user:id })),
+      safe(sb.from('orders').select('id', { count:'exact', head:true }).eq('courier_id', id).eq('status', 'delivered')),
+      safe(sb.from('orders').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('order_type', 'marketplace').eq('status', 'delivered')),
+      safe(sb.from('marketplace_inquiries').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('status', 'completed').is('order_id', null)),
+      safe(sb.from('job_achievements').select('key,unlocked_at').eq('user_id', id)),
+      safe(sb.from('courier_achievements').select('key').eq('courier_id', id)),
+      safe(sb.from('seller_achievements').select('key').eq('seller_id', id)),
+      safe(sb.from('marketplace_shops').select('id').eq('id', id).maybeSingle())
+    ]);
+    var js = (q[0] && q[0].data) || {};
+    var nx = {
+      n:{ jobber:(js.validated || 0) + (js.completed || 0), courier:(q[1] && q[1].count) || 0, seller:((q[2] && q[2].count) || 0) + ((q[3] && q[3].count) || 0) },
+      ach:{ jobber:((q[4] && q[4].data) || []).sort(function(a, b){ return new Date(b.unlocked_at) - new Date(a.unlocked_at); }).map(function(r){ return r.key; }),
+            courier:((q[5] && q[5].data) || []).map(function(r){ return r.key; }), seller:((q[6] && q[6].data) || []).map(function(r){ return r.key; }) },
+      shop:!!(q[7] && q[7].data)
+    };
+    carAnnounce(id, nx);
+    CAR = nx; renderCareer();
+  }catch(e){ console.warn('career', e); }
+  carBusy = false;
+}
+// nouveaux succès / nouveaux rangs : une alerte dans l'overlay (même terminal fermé, en jeu)
+function carAnnounce(id, nx){
+  var x = t().car, key = 'cuo-car:' + id, prev = null; try{ prev = JSON.parse(lsGet(key, 'null')); }catch(e){}
+  var cur = { a:[], r:{} };
+  ['jobber','courier','seller'].forEach(function(c){ nx.ach[c].forEach(function(k){ cur.a.push(c + ':' + k); }); cur.r[c] = rankAt(nx.n[c]).i; });
+  lsSet(key, JSON.stringify(cur));
+  if(!prev) return;   // première fois sur cet appareil : on mémorise sans annoncer tout l'historique
+  carNew = {};
+  var fresh = cur.a.filter(function(k){ return prev.a.indexOf(k) === -1; });
+  fresh.slice(0, 4).forEach(function(ck, i){
+    var c = ck.split(':')[0], k = ck.split(':')[1]; carNew[ck] = 1;
+    setTimeout(function(){ show({ kind:'ach', icon:'trophy', k:x.newAch + ' · ' + x[c], title:achName(c, k), text:achDesc(c, k), ms:14000, inLive:true, sound:'ach', action:function(){ openTerminal(); } }); }, 400 + i * 1200);
+  });
+  ['jobber','courier','seller'].forEach(function(c, i){
+    if(prev.r && cur.r[c] > (prev.r[c] || 0) && nx.n[c] > 0){
+      carNew['rank:' + c] = 1;
+      setTimeout(function(){ show({ kind:'ach', icon:'trophy', k:x.newRank + ' · ' + x[c], title:x.rk[RK[c][cur.r[c]]], ms:14000, inLive:true, sound:'ach' }); }, 600 + (fresh.length + i) * 1200);
+    }
+  });
+}
+function renderCareer(){
+  var box = $('career'); if(!box) return;
+  if(!me() || !CAR){ box.innerHTML = ''; return; }
+  var x = t().car, list = ['jobber'].concat(isCourier() || CAR.n.courier ? ['courier'] : []).concat(CAR.shop || CAR.n.seller ? ['seller'] : []);
+  var rows = list.map(function(c){
+    var n = CAR.n[c], R = rankAt(n), nextLbl = R.next != null ? x.rk[RK[c][R.i + 1]] : '';
+    return '<div class="car-row' + (carNew['rank:' + c] ? ' up' : '') + '"><span class="car-ic">' + rankIc(c, R.i + 1) + '</span><div style="min-width:0">' +
+      '<div class="car-t"><b>' + esc(x[c]) + '</b><span>' + esc(x.rk[RK[c][R.i]]) + '</span><em>' + n + '</em></div>' +
+      '<div class="car-bar"><i style="width:' + R.pct + '%"></i></div>' +
+      '<small>' + esc(R.next != null ? x.toNext.replace('{n}', R.next - n).replace('{u}', x.unit[c]).replace('{r}', nextLbl) : x.max) + '</small></div></div>';
+  }).join('');
+  var all = [];
+  ['jobber','courier','seller'].forEach(function(c){ CAR.ach[c].forEach(function(k){ all.push([c, k]); }); });
+  var jobKeys = []; try{ jobKeys = window.CUAch.JOB_KEYS || []; }catch(e){}
+  var total = jobKeys.length + (isCourier() ? Object.keys(ACH_LBL.fr.courier).length : 0) + (CAR.shop ? Object.keys(ACH_LBL.fr.seller).length : 0);
+  var tiles = all.slice(0, 6).map(function(p){ return '<span class="car-tile' + (carNew[p[0] + ':' + p[1]] ? ' new' : '') + '" data-c="' + p[0] + '" title="' + esc(achName(p[0], p[1])) + '">' + achIcon(p[0], p[1]) + '</span>'; });
+  while(tiles.length < 6) tiles.push('<span class="car-tile off" aria-hidden="true">' + TROPHY + '</span>');
+  var goal = jobKeys.filter(function(k){ return CAR.ach.jobber.indexOf(k) === -1; })[0];
+  box.innerHTML = '<div class="car-h"><b>' + esc(x.t) + '</b><button type="button" class="car-more" data-a="view" data-v="company">' + esc(x.more) + '</button></div>' +
+    '<div class="car-body">' + rows +
+    '<div class="car-sub"><span>' + esc(x.ach) + '</span><em>' + all.length + (total ? ' / ' + total : '') + '</em></div>' +
+    '<div class="car-tiles">' + tiles.join('') + '</div>' +
+    (goal ? '<div class="car-next"><span>' + esc(x.next) + '</span><b>' + esc(achName('jobber', goal)) + '</b><small>' + esc(achDesc('jobber', goal)) + '</small></div>' : '') +
+    '</div>';
 }
 
 /* ------------------------------------------------------------------ rendu : cartes */
@@ -1072,7 +1241,7 @@ function renderRail(){
     var on = !siteOpen && S.view === k && !S.detail;
     var badge = k === 'msg' && u ? '<em>' + u + '</em>' : k === 'jobs' && isCourier() && S.pending.length ? '<em style="background:var(--ok);color:#03140c">' + S.pending.length + '</em>' : '';
     return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="view" data-v="' + k + '"><span class="ic">' + ic(k) + '</span>' + esc(x.nav[k]) + badge + '</button>';
-  }).join('') + '<span class="sp"></span><button type="button" class="rb' + (siteOpen ? ' on' : '') + '" data-a="siteGo" data-v="orders"><span class="ic">' + ic('site') + '</span>' + esc(x.nav.site) + '</button>';
+  }).join('');   // plus de bouton « Site » : tout se fait dans l'overlay
 }
 function renderTop(){
   var x = t();
@@ -1080,7 +1249,7 @@ function renderTop(){
   $('dutyTop').innerHTML = ''; $('ovL').classList.remove('has-duty');   // la dispo coursier est dans le bouton « Ma dispo » (Jobs)
   $('tstat').innerHTML = '<span title="' + esc(S.online ? x.sync : x.off) + '"><span class="dotok' + (S.online ? '' : ' off') + '"></span><b id="clock">' + hhmm(Date.now()) + '</b></span>' + (API ? '<span class="kbd" title="' + esc(x.back) + '">' + (CFG.lang === 'fr' ? 'ÉCHAP' : 'ESC') + '</span>' : '');
   $('langSeg').innerHTML = '<button type="button" class="' + (CFG.lang === 'fr' ? 'on' : '') + '" data-a="lang" data-v="fr">FR</button><button type="button" class="' + (CFG.lang === 'en' ? 'on' : '') + '" data-a="lang" data-v="en">EN</button>';
-  $('siteBack').textContent = x.siteBack; $('siteHint').textContent = x.siteHint;
+  $('siteBack').innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>' + esc(x.siteBack) + '</span>'; $('siteHint').textContent = (x.flow || {})[siteFlow] || '';
 }
 var renderSeq = 0;
 async function renderMain(){
@@ -1098,7 +1267,7 @@ async function renderMain(){
   var st = main.scrollTop; main.innerHTML = html; main.scrollTop = st;
   if(crewKit()) [].forEach.call(d.querySelectorAll('#ovCrew,[data-crewslot]'), function(el){ crew.mount(el); });
 }
-function renderAll(){ if(!live) { renderDock(); return; } renderTop(); renderRail(); renderMain(); var typing = d.activeElement && (d.activeElement.id === 'cin' || d.activeElement.id === 'cq'); if(commsVisible() && !typing) renderComms(); }
+function renderAll(){ if(!live) { renderDock(); return; } renderTop(); renderRail(); renderMain(); renderCareer(); var typing = d.activeElement && (d.activeElement.id === 'cin' || d.activeElement.id === 'cq'); if(commsVisible() && !typing) renderComms(); }
 function renderSet(){
   var x = t(), s = x.set;
   function line(l, ctl){ return '<div class="setl"><span>' + esc(l) + '</span>' + ctl + '</div>'; }
@@ -1147,7 +1316,7 @@ async function refreshView(){
 }
 
 d.addEventListener('click', async function(e){
-  if(API && live && !e.target.closest('#ovL, #comms')){ release(); return; }
+  if(API && live && !e.target.closest('#ovL, #ovR')){ release(); return; }
   var b = e.target.closest('[data-a]'); if(!b) return;
   var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
   if(a !== 'job') e.stopPropagation();
@@ -1171,8 +1340,8 @@ d.addEventListener('click', async function(e){
   if(a === 'coTab'){ S.coTab = v; lsSet('cuo-cotab', v); renderMain(); return; }
   if(a === 'goRuns'){ S.view = 'jobs'; S.jobTab = 'courier'; S.delTab = 'open'; S.detail = null; lsSet('cuo-view', 'jobs'); lsSet('cuo-jtab', 'courier'); if(siteOpen) closeSite(); renderRail(); renderMain(); $('main').scrollTop = 0; loadOrders().then(renderAll); return; }
   if(a === 'duty'){ toggleDuty(); return; }
-  if(a === 'siteProfile'){ openSite(function(w){ try{ w.openProfile(); }catch(err){ w.CU.go('company'); } }); return; }
-  if(a === 'newOrder'){ openSite(function(w){ try{ w.openCreateOrder(); }catch(err){} }); return; }
+  if(a === 'siteProfile'){ openSite(function(w){ try{ w.openProfile(); }catch(err){ w.CU.go('company'); } }, 'siteProfile'); return; }
+  if(a === 'newOrder'){ openSite(function(w){ try{ w.openCreateOrder(); }catch(err){} }, 'newOrder'); return; }
   if(a === 'acceptDel'){ b.disabled = true; acceptDelivery(id); return; }
   if(a === 'advance'){ b.disabled = true; advanceDelivery(id, v); return; }
   if(a === 'release'){ S.ask = 'release:' + id; renderMain(); return; }
@@ -1182,13 +1351,13 @@ d.addEventListener('click', async function(e){
   if(a === 'jrv'){ reviewFromMsg(b); return; }
   if(a === 'convs'){ S.thread = null; renderComms(); loadConvs().then(function(){ if(!S.thread) renderComms(); renderRail(); }); return; }
   if(a === 'quick'){ await sendMsg(S.thread, t().quick[+v]); return; }
-  if(a === 'listing'){ openSite(function(w){ w.openListingDetail(id); }); return; }
-  if(a === 'newListing'){ openSite(function(w){ w.openSellerCreateOption('listing'); }); return; }
-  if(a === 'wanted'){ openSite(function(w){ try{ w.CU.go('market'); setTimeout(function(){ try{ w.openSellerCreateOption('resource'); }catch(err){} }, 300); }catch(err){} }); return; }
-  if(a === 'newJob'){ openSite(function(w){ w.CU.go('jobs'); setTimeout(function(){ try{ w.CUJobs.form(); }catch(err){} }, 400); }); return; }
-  if(a === 'newEvent'){ openSite(function(w){ w.CU.go('jobs'); setTimeout(function(){ try{ w.CUJobs.form('event'); }catch(err){} }, 400); }); return; }
-  if(a === 'siteJob'){ openSite(function(w){ w.CUJobs.link(id); }); return; }
-  if(a === 'siteGo'){ openSite(function(w){ w.CU.go(v); }); return; }
+  if(a === 'listing'){ openSite(function(w){ w.openListingDetail(id); }, 'listing'); return; }
+  if(a === 'newListing'){ openSite(function(w){ w.openSellerCreateOption('listing'); }, 'newListing'); return; }
+  if(a === 'wanted'){ openSite(function(w){ try{ w.CU.go('market'); setTimeout(function(){ try{ w.openSellerCreateOption('resource'); }catch(err){} }, 300); }catch(err){} }, 'wanted'); return; }
+  if(a === 'newJob'){ openSite(function(w){ w.CU.go('jobs'); setTimeout(function(){ try{ w.CUJobs.form(); }catch(err){} }, 400); }, 'newJob'); return; }
+  if(a === 'newEvent'){ openSite(function(w){ w.CU.go('jobs'); setTimeout(function(){ try{ w.CUJobs.form('event'); }catch(err){} }, 400); }, 'newEvent'); return; }
+  if(a === 'siteJob'){ openSite(function(w){ w.CUJobs.link(id); }, 'siteJob'); return; }
+  if(a === 'siteGo'){ openSite(function(w){ w.CU.go(v); }, 'siteGo'); return; }
   if(a === 'closeSite'){ closeSite(); return; }
   if(a === 'size'){ CFG.size = v; lsSet('cuo-size', v); applyCfg(); renderSet(); setTimeout(renderAll, 50); return; }
   if(a === 'lang'){ CFG.lang = v; lsSet('su-lang', v); applyCfg(); if(!$('setp').hidden) renderSet(); renderAll(); renderDock(); var lw = ew(); if(lw && engineReady) try{ if(lw.setLang) lw.setLang(v); }catch(err){} return; }
@@ -1226,7 +1395,7 @@ var busy = false;
 async function refresh(){
   if(!me() || busy) return; busy = true;
   try{
-    await Promise.all([loadJobs(), loadConvs(), loadOrders()]);
+    await Promise.all([loadJobs(), loadConvs(), loadOrders(), loadCareer()]);
     if(live && !siteOpen){ var typing = d.activeElement && (d.activeElement.tagName === 'INPUT'); renderTop(); renderRail(); if(!typing) renderMain(); if(commsVisible() && !typing) renderComms(); }
     renderDock();
   }finally{ busy = false; }
@@ -1253,7 +1422,9 @@ setInterval(async function(){ var s = await sigNow(); if(s === null || sig0 === 
 if(lsGet('cuo-updated', '') === '1'){ lsSet('cuo-updated', ''); setTimeout(function(){ show({ kind:'ok', small:true, text:t().newVersion, ms:4000, silent:true }); }, 1500); }
 renderDock();
 if(API && API.ready) try{ API.ready(); }catch(e){}
+window.CUOverlay = { loadCareer:loadCareer };
 })();
 </script>
+<script src="/cu-achv.js?v=1"></script>
 </body>
 </html>

@@ -53,9 +53,13 @@
           ['C\'est quoi les succès jobber ?','14 succès (Premier contrat, Dead or Alive, Garde du corps, Tour du Verse, Mécène…). Ils se débloquent tout seuls, uniquement à partir des données du site (missions validées par l\'organisateur) : impossible de les déclarer à la main.'],
           ['À quoi servent les rangs et les succès ?','Ils s\'affichent dans « Mon entreprise » et sur ton profil, et débloquent des cadres animés (radar, réticule, convoi, pavillon noir, formation…) pour ta bannière et ton shop.']
         ]},
-        { id:'overlay', t:'Overlay', s:'Le site par-dessus le jeu.', q:[
-          ['C\'est quoi l\'overlay ?','Une petite fenêtre à part, posée au-dessus de Star Citizen, avec les mêmes menus que le site : Dashboard, Marché, Jobs et Mon entreprise, plus la messagerie et « Ma dispo ».'],
-          ['Il touche au jeu ?','Non. C\'est une fenêtre de navigateur indépendante : elle ne lit pas et ne modifie pas le jeu. Lance Star Citizen en fenêtré ou en plein écran fenêtré pour la voir par-dessus.'],
+        { id:'overlay', t:'Overlay', s:'Couriers United sans quitter le jeu.', q:[
+          ['C\'est quoi l\'overlay ?','Une petite app Windows (2,5 Mo) qui pose Couriers United par-dessus Star Citizen : Dashboard, Marché, Jobs et Mon entreprise, la messagerie, « Ma dispo » et ton suivi de carrière. Tout se fait dedans, sans Alt+Tab.'],
+          ['Comment l\'installer ?','Télécharge-la depuis la page Overlay du menu, lance le fichier et connecte-toi avec le même compte Discord que sur le site. Windows peut afficher « Windows a protégé votre ordinateur » (l\'app n\'est pas signée) : Informations complémentaires › Exécuter quand même.'],
+          ['Quels sont les raccourcis ?','Alt+F6 ouvre ou ferme le terminal, Alt+M la messagerie, Alt+J prend le dernier job alerté, Échap te ramène au jeu.'],
+          ['Qu\'est-ce que ça apporte en plus du site ?','Des alertes en jeu (nouveau job, message, commande, mission validée), l\'annonce de tes succès et nouveaux rangs au moment où ils tombent, et tous les formulaires (job, event, annonce, commande) directement dans l\'overlay.'],
+          ['Il touche au jeu ?','Non. C\'est une fenêtre Windows séparée, comme Discord ou un navigateur : elle n\'injecte rien et ne lit pas la mémoire du jeu. Tu restes responsable de son usage au regard des conditions de Cloud Imperium Games.'],
+          ['Je ne le vois pas en jeu.','Passe Star Citizen en Fenêtré ou Plein écran fenêtré (pas en plein écran exclusif), puis appuie sur Alt+F6.'],
           ['Les messages sont à jour ?','Oui : la messagerie, les notifications et la présence (pastille verte en ligne, grise hors ligne) se synchronisent en direct avec le site.']
         ]},
         { id:'buy', t:'Marché', s:'Acheter et vendre entre joueurs.', q:[
@@ -116,9 +120,13 @@
           ['What are jobber achievements?','14 achievements (First contract, Dead or Alive, Bodyguard, Verse tour, Patron…). They unlock on their own, only from the site\'s data (missions approved by the host): they can\'t be self-reported.'],
           ['What are ranks and achievements for?','They show in "My company" and on your profile, and unlock animated frames (radar, reticle, convoy, black flag, formation…) for your banner and shop.']
         ]},
-        { id:'overlay', t:'Overlay', s:'The site on top of the game.', q:[
-          ['What is the overlay?','A small separate window over Star Citizen, with the same menus as the site: Dashboard, Market, Jobs and My company, plus messages and "My availability".'],
-          ['Does it touch the game?','No. It\'s an independent browser window: it doesn\'t read or modify the game. Run Star Citizen windowed or borderless to see it on top.'],
+        { id:'overlay', t:'Overlay', s:'Couriers United without leaving the game.', q:[
+          ['What is the overlay?','A small Windows app (2.5 MB) that puts Couriers United on top of Star Citizen: Dashboard, Market, Jobs and My company, messages, "My availability" and your career tracker. Everything happens inside it, no Alt+Tab.'],
+          ['How do I install it?','Download it from the Overlay page in the menu, run the file and sign in with the same Discord account as on the website. Windows may show "Windows protected your PC" (the app isn\'t signed): More info › Run anyway.'],
+          ['What are the shortcuts?','Alt+F6 opens or closes the terminal, Alt+M opens messages, Alt+J takes the last alerted job, Esc brings you back to the game.'],
+          ['What does it add on top of the website?','In-game alerts (new job, message, order, approved mission), your achievements and new ranks announced the moment they drop, and every form (job, event, listing, order) right inside the overlay.'],
+          ['Does it touch the game?','No. It\'s a separate Windows window, like Discord or a browser: it injects nothing and doesn\'t read the game\'s memory. You remain responsible for using it within Cloud Imperium Games\' terms.'],
+          ['I can\'t see it in game.','Switch Star Citizen to Windowed or Borderless (not exclusive fullscreen), then press Alt+F6.'],
           ['Are messages up to date?','Yes: messages, notifications and presence (green dot online, grey offline) sync live with the site.']
         ]},
         { id:'buy', t:'Market', s:'Buy and sell between players.', q:[

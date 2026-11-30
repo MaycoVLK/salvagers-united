@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=82">
+<link rel="stylesheet" href="/cu-ui.css?v=83">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -978,7 +978,7 @@ function jobCard(j, extra){
   var meta = [j.system && j.system !== 'Any' ? j.system : x.anywhere, j.location || '', j.starts_at ? when(j.starts_at) : ago(j.created_at), x.by + ' ' + nameOf(j.poster_id)].filter(Boolean).join(' · ');
   var btn = canTake ? '<button type="button" class="' + (j.is_pirate ? 'btn-cancel' : 'btn-primary') + ' btn-sm" data-a="take" data-id="' + j.id + '">' + esc(ships.length ? x.join : x.take) + '</button>' : '';
   return '<div class="cu-job' + (j.is_pirate ? ' is-pirate' : '') + '" role="button" tabindex="0" data-a="job" data-id="' + j.id + '">' +
-    '<div class="cu-job-top"><span class="cu-job-cat">' + ic(j.category) + esc(x.cat[j.category] || j.category) + '</span>' + flag + '</div>' +
+    '<div class="cu-job-top"><span class="cu-job-cat">' + ic(j.category) + esc(x.cat[j.category] || j.category) + '</span>' + (j.voice_lang ? '<span class="cu-voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' + (j.voice_lang === 'both' ? 'FR·EN' : esc(j.voice_lang.toUpperCase())) + '</span>' : '') + flag + '</div>' +
     '<h3 class="cu-job-t">' + esc(j.title) + '</h3><div class="cu-job-meta">' + esc(meta) + '</div>' + (extra || '') +
     '<div class="cu-job-foot"><div class="cu-job-rw">' + (j.reward ? '<b>' + num(j.reward) + '</b><small>aUEC' + (j.slots > 1 ? ' ' + esc(x.perPlayer) : '') + '</small>' : '<b>—</b>') + '</div>' + slots + btn + '</div></div>';
 }

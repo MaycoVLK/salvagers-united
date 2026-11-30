@@ -205,7 +205,7 @@
   function ready(){
     var p = prof(); if(!uid() || !p) return false;
     if(p.tour_done_at || doneLocal()) return false;
-    if(/^\/overlay/.test(location.pathname)) return false;
+    if(/^\/overlay/.test(location.pathname) || d.documentElement.classList.contains('cu-ovengine')) return false;
     var block = ['#bootOverlay', '#rsiGateOverlay'].some(function(s){ var el = d.querySelector(s); return el && !el.hidden; });
     if(block || d.hidden) return false;
     if(d.querySelector('.cu-crew-ov, .cu-jmodal, .modal-overlay:not([hidden])')) return false;

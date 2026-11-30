@@ -2285,7 +2285,9 @@ body.cu-shell #messagesPanel .msg-pres-tag{ margin-left:auto; margin-right:14px;
 .cu-co-main[hidden]{ display:none !important; }
 .cu-co-main{ min-width:0; }
 .cu-co-side{ position:sticky; top:calc(var(--top-h) + 18px); min-width:0; }
-@media (max-width:1180px){ .cu-co{ grid-template-columns:minmax(0,1fr); } .cu-co-side{ position:static; } }
+/* la vitrine de succès démarre à hauteur des annonces, pas des onglets (onglets 49px + marge 18px) */
+.cu-co:not(.no-shop) .cu-co-side{ margin-top:67px; }
+@media (max-width:1180px){ .cu-co{ grid-template-columns:minmax(0,1fr); } .cu-co-side{ position:static; } .cu-co:not(.no-shop) .cu-co-side{ margin-top:0; } }
 
 /* barre d'onglets du shop */
 .cu-co-bar{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:0 0 18px; border-bottom:1px solid var(--line-2); }
@@ -2938,3 +2940,19 @@ body.cu-shell #clientTabMarketplace .cu-rk-strip{ order:-1; }
   .cu-rk-mine{ flex:1 1 140px; min-width:0; }
 }
 @media (prefers-reduced-motion:reduce){ .rk-bar rect, .rk-cup, .rk-spark path, .rk-scan rect, .cu-rk-pod, .cu-rk-row, .cu-rk-crown{ animation:none !important; } }
+
+/* Classement : companies de la semaine en version compacte (le marché passe après les pilotes) */
+.cu-rk-page .shop-leaderboard-card{ padding:16px 18px !important; }
+.cu-rk-page .shop-leaderboard-card .shops-dir-entry{ display:none !important; }   /* l'annuaire est juste en dessous */
+.cu-rk-page .shop-leaderboard-grid{ grid-auto-rows:150px !important; min-height:150px !important; margin-top:12px !important; }
+.cu-rk-page .lb-slot{ height:150px !important; padding:12px 14px 10px !important; }
+.cu-rk-page .lb-empty{ height:150px !important; }
+.cu-rk-page .lb-empty b{ font-size:18px !important; }
+.cu-rk-page .lb-top{ height:54px !important; gap:12px !important; }
+.cu-rk-page .lb-logo{ width:42px !important; height:42px !important; font-size:26px !important; }
+.cu-rk-page .lb-logo.s{ display:none !important; }
+.cu-rk-page .lb-rks{ flex-direction:row !important; gap:12px; border-top:1px dashed var(--line); padding-top:8px; height:30px; overflow:hidden; }
+/* annuaire : bouton « Visiter » des cartes (span stylé comme un bouton) */
+.sd-card .sd-foot .visit.mk-btn{ display:inline-flex !important; align-items:center; justify-content:center; height:32px; min-height:32px !important; padding:0 14px !important; line-height:1 !important;
+  font-size:.64rem !important; letter-spacing:.14em !important; background:transparent !important; color:var(--sc, var(--accent)) !important; border:1px solid var(--sc, var(--accent)) !important; clip-path:none !important; white-space:nowrap; }
+.sd-card:hover .sd-foot .visit.mk-btn{ background:var(--sc, var(--accent)) !important; color:#050606 !important; filter:none; }

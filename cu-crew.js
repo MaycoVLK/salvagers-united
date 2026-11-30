@@ -22,7 +22,9 @@
       roles:{ pilot:'Pilote', gunner:'Tourelle', engineer:'Ingénieur', medic:'Médecin', fighter:'Chasseur', fps:'FPS', cargo:'Cargo', mining:'Minage', salvage:'Salvage' },
       okOn:'Tu es dispo crew jusqu\'à {t}.', okOff:'Statut dispo crew coupé.', err:'Impossible pour le moment, réessaie.',
       soon:'Ton statut dispo crew se coupe dans 10 min.', soonBtn:'Prolonger', expired:'Ton statut dispo crew a expiré.', resume:'Je joue encore', resumed:'Re-dispo pour {h} h.',
-      setup:'Le statut « Dispo crew » arrive bientôt.' },
+      setup:'Le statut « Dispo crew » arrive bientôt.',
+      short0:'Crew : personne', short:'dispo crew', lbl0:'Personne dispo pour un crew', lbl1:'joueur dispo pour un crew', lblN:'joueurs dispo pour un crew', open:'Voir les joueurs dispo', close:'Replier',
+      testDm:'Tester le MP du bot', testOk:'MP envoyé : regarde tes messages privés Discord.', testNo:{ no_bot:'Aucun bot enregistré (cu_private.discord_bot).', no_discord:'Ton compte n\'est pas lié à Discord.', not_admin:'Réservé aux admins.', dm_channel:'Discord refuse d\'ouvrir le MP (bot absent du serveur ou MP fermés).', dm_send:'Discord refuse le message (MP fermés ?).', setup:'Lance d\'abord le SQL du test.' } },
     en:{ k:'Live', title:'Crew available', sub:'Players ready to board right now. Message them and build your crew.',
       me:'Available for crew', on:'Available', off:'Not available', until:'until {t}', edit:'Edit', stop:'Turn off',
       none:'Nobody right now. Turn on “Available for crew” to show up here and on Discord.', noneG:'Nobody right now.',
@@ -33,7 +35,9 @@
       roles:{ pilot:'Pilot', gunner:'Gunner', engineer:'Engineer', medic:'Medic', fighter:'Fighter', fps:'FPS', cargo:'Cargo', mining:'Mining', salvage:'Salvage' },
       okOn:'You are available for crew until {t}.', okOff:'Crew availability turned off.', err:'Not possible right now, try again.',
       soon:'Your crew availability turns off in 10 min.', soonBtn:'Extend', expired:'Your crew availability has expired.', resume:'Still playing', resumed:'Available again for {h} h.',
-      setup:'“Available for crew” is coming soon.' }
+      setup:'“Available for crew” is coming soon.',
+      short0:'Crew: nobody', short:'crew ready', lbl0:'Nobody available for crew', lbl1:'player available for crew', lblN:'players available for crew', open:'See available players', close:'Collapse',
+      testDm:'Test bot DM', testOk:'DM sent: check your Discord direct messages.', testNo:{ no_bot:'No bot saved (cu_private.discord_bot).', no_discord:'Your account is not linked to Discord.', not_admin:'Admins only.', dm_channel:'Discord refused to open the DM (bot not on the server or DMs closed).', dm_send:'Discord refused the message (DMs closed?).', setup:'Run the test SQL first.' } }
   };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   var LS = 'cu-crew-last';
@@ -95,23 +99,53 @@
         (x.note ? '<p class="cu-crew-note">« ' + esc(x.note) + ' »</p>' : '') +
         '</article>';
     }
-    function html(){
-      var t = L();
-      if(S.missing) return '<div class="cu-crew-h"><div><div class="cu-crew-k"><i></i>' + esc(t.k) + '</div><h2>' + esc(t.title) + '</h2><p>' + esc(t.setup) + '</p></div></div>';
-      var others = S.list, n = others.length;
-      var meBox = me()
-        ? '<div class="cu-crew-me">' + switchHtml() + (S.mine ? '<div class="cu-crew-mi"><span>' + esc(t.until.replace('{t}', hhmm(S.mine.expires_at))) + '</span><button type="button" class="mk-link" data-crew="edit">' + esc(t.edit) + '</button></div>' : '') + '</div>'
-        : '<div class="cu-crew-me"><button type="button" class="btn-secondary btn-sm" data-crew="login">' + esc(t.me) + '</button></div>';
-      return '<div class="cu-crew-h"><div><div class="cu-crew-k"><i class="' + (n ? 'on' : '') + '"></i>' + esc(t.k) + '</div><h2>' + esc(t.title) + ' <span class="cu-crew-n">' + n + '</span></h2>' +
-          (o.compact ? '' : '<p>' + esc(t.sub) + '</p>') + '</div>' + meBox + '</div>' +
-        (S.ready ? (n ? '<div class="cu-crew-list">' + others.map(cardHtml).join('') + '</div>'
-                      : '<div class="cu-crew-empty">' + esc(me() ? t.none : t.noneG) + '</div>')
-                 : '<div class="cu-crew-load"></div>');
+    var openK = 'cu-crew-open';
+    S.open = (function(){ try{ return localStorage.getItem(openK) === '1'; }catch(e){ return false; } })();
+    function stack(){
+      var ids = S.list.map(function(x){ return x.user_id; }), more = ids.length - 3;
+      return '<span class="cu-crew-stack" aria-hidden="true">' + ids.slice(0, 3).map(av).join('') + (more > 0 ? '<span class="cu-crew-av more">+' + more + '</span>' : '') + '</span>';
+    }
+    function barHtml(){
+      var t = L(), n = S.list.length;
+      var lbl = n === 0 ? '<span class="lg">' + esc(t.lbl0) + '</span><span class="sh">' + esc(t.short0) + '</span>'
+        : '<b>' + n + '</b><span class="lg">' + esc(n === 1 ? t.lbl1 : t.lblN) + '</span><span class="sh">' + esc(t.short) + '</span>';
+      var meBox = me() ? switchHtml() : '<button type="button" class="btn-secondary btn-sm" data-crew="login">' + esc(t.me) + '</button>';
+      return '<div class="cu-crew-bar"><button type="button" class="cu-crew-sum' + (n ? ' has' : '') + '" data-crew="expand" aria-expanded="' + S.open + '" title="' + esc(S.open ? t.close : t.open) + '">' +
+        '<i class="cu-crew-dot' + (n ? ' on' : '') + '"></i>' + (n ? stack() : '') + '<span class="cu-crew-lbl">' + lbl + '</span>' +
+        '<svg class="cu-crew-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>' + meBox + '</div>';
+    }
+    function dropHtml(){
+      var t = L(), n = S.list.length;
+      var mine = S.mine ? '<span class="cu-crew-mi">' + esc(t.until.replace('{t}', hhmm(S.mine.expires_at))) + ' · <button type="button" class="mk-link" data-crew="edit">' + esc(t.edit) + '</button></span>' : '';
+      var admin = o.isAdmin && o.isAdmin() ? '<button type="button" class="mk-link cu-crew-test" data-crew="testdm">' + esc(t.testDm) + '</button>' : '';
+      return '<div class="cu-crew-dh"><p>' + esc(t.sub) + '</p>' + mine + admin + '</div>' +
+        (S.ready ? (n ? '<div class="cu-crew-list">' + S.list.map(cardHtml).join('') + '</div>' : '<div class="cu-crew-empty">' + esc(me() ? t.none : t.noneG) + '</div>') : '<div class="cu-crew-load"></div>');
     }
     function render(){
-      var h = html();
-      hosts = hosts.filter(function(x){ return x.isConnected; });
-      hosts.forEach(function(el){ if(el.__h !== h){ el.innerHTML = h; el.__h = h; } el.classList.toggle('is-on', !!S.mine); });
+      hosts = hosts.filter(function(x){ return x.el.isConnected; });
+      var t = L();
+      if(S.missing){ var hm = '<div class="cu-crew-bar"><span class="cu-crew-sum"><i class="cu-crew-dot"></i><span class="cu-crew-lbl"><span>' + esc(t.setup) + '</span></span></span></div>';
+        hosts.forEach(function(h){ if(h.el.__h !== hm){ h.el.innerHTML = hm; h.el.__h = hm; } if(h.drop){ h.drop.hidden = true; } }); return; }
+      var bar = barHtml(), drop = dropHtml();
+      hosts.forEach(function(h){
+        if(h.drop){
+          if(h.el.__h !== bar){ h.el.innerHTML = bar; h.el.__h = bar; }
+          if(h.drop.__h !== drop){ h.drop.innerHTML = drop; h.drop.__h = drop; }
+          h.drop.hidden = !S.open;
+        } else {
+          var all = bar + '<div class="cu-crew-drop"' + (S.open ? '' : ' hidden') + '>' + drop + '</div>';
+          if(h.el.__h !== all){ h.el.innerHTML = all; h.el.__h = all; }
+        }
+        h.el.classList.toggle('is-on', !!S.mine); h.el.classList.toggle('is-open', S.open);
+      });
+    }
+    function toggleOpen(){ S.open = !S.open; try{ localStorage.setItem(openK, S.open ? '1' : '0'); }catch(e){} render(); }
+    async function testDm(){
+      var t = L(), r = null;
+      try{ r = await sb.rpc('crew_test_dm'); }catch(e){ r = { error:e }; }
+      if(!r || r.error){ toast(/crew_test_dm|function/i.test((r && r.error && r.error.message) || '') ? t.testNo.setup : t.err, true); return; }
+      var d0 = r.data || {};
+      if(d0.ok) toast(t.testOk); else toast((t.testNo[d0.step] || d0.step || t.err) + (d0.status ? ' (' + d0.status + ')' : ''), true);
     }
 
     /* ---------- actions */
@@ -135,7 +169,7 @@
     }
     function extend(){ var p = lastPrefs(); if(S.mine){ p.hours = S.mine.hours || p.hours; p.roles = S.mine.roles || p.roles; p.system = S.mine.system || p.system; p.note = S.mine.note || ''; } return setOn(p); }
     async function resume(){ if(!me()) return; var p = lastPrefs(); if(await setOn(p, true)) toast(L().resumed.replace('{h}', p.hours)); }
-    function fx(){ hosts.forEach(function(el){ var b = el.querySelector('.cu-duty'); if(!b) return; b.classList.remove('fx'); void b.offsetWidth; b.classList.add('fx'); setTimeout(function(){ b.classList.remove('fx'); }, 700); }); }
+    function fx(){ hosts.forEach(function(h){ var b = h.el.querySelector('.cu-duty'); if(!b) return; b.classList.remove('fx'); void b.offsetWidth; b.classList.add('fx'); setTimeout(function(){ b.classList.remove('fx'); }, 700); }); }
 
     /* ---------- formulaire */
     function openForm(){
@@ -165,21 +199,27 @@
 
     function onClick(e){
       var b = e.target.closest('[data-crew]'); if(!b) return;
+      e.stopPropagation();   // le bouton est redessiné : le clic ne doit pas être lu comme « en dehors » (overlay)
       var a = b.getAttribute('data-crew');
       if(a === 'toggle'){ if(S.mine) setOff(); else openForm(); }
+      else if(a === 'expand') toggleOpen();
+      else if(a === 'testdm') testDm();
       else if(a === 'edit') openForm();
       else if(a === 'msg'){ try{ o.openChat(b.getAttribute('data-id')); }catch(err){} }
       else if(a === 'login'){ if(o.login) o.login(); else toast(L().login); }
     }
-    function mount(el){
+    // mount(barre[, liste]) : sans 2e élément, la liste se déroule sous la barre, dans le même bloc
+    function mount(el, drop){
       if(!el) return;
-      if(hosts.indexOf(el) === -1){ hosts.push(el); el.addEventListener('click', onClick); }
-      el.classList.add('cu-crew'); el.__h = null; render();
+      var h = hosts.filter(function(x){ return x.el === el; })[0];
+      if(!h){ h = { el:el, drop:drop || null }; hosts.push(h); el.addEventListener('click', onClick); if(drop) drop.addEventListener('click', onClick); }
+      else if(drop && h.drop !== drop){ h.drop = drop; drop.addEventListener('click', onClick); }
+      el.classList.add('cu-crew'); el.__h = null; if(h.drop){ h.drop.__h = null; h.drop.classList.add('cu-crew-drop'); } render();
       if(!S.ready && !S.loading){ S.loading = true; load().then(function(){ S.loading = false; }); }
       subscribe();
       var uid = me(); if(uid !== chanFor){ chanFor = uid; if(S.ready) load(); }
     }
-    setInterval(function(){ if(hosts.some(function(x){ return x.isConnected; }) || S.mine) load(); }, 60000);
+    setInterval(function(){ if(hosts.some(function(x){ return x.el.isConnected; }) || S.mine) load(); }, 60000);
     return { mount:mount, load:load, resume:resume, extend:extend, openForm:openForm, state:function(){ return S; }, text:L };
   }
   window.CUCrewKit = { create:create, TX:TX };
@@ -195,10 +235,11 @@
         toast:function(m, bad){ try{ toastShow(m, bad); }catch(e){} },
         openChat:function(id){ try{ openMsgThreadWithUser(id); }catch(e){} },
         login:function(){ try{ needLogin('generic'); }catch(e){} },
+        isAdmin:function(){ try{ return !!(profile && profile.role === 'admin'); }catch(e){ return false; } },
         notify:function(n){ try{ window.CUNotify.show({ kind:'job', title:n.title, text:n.btn + ' ›', ms:120000, action:n.action }); }catch(e){} }
       });
       window.CUCrew = kit;
-      var el0 = d.getElementById('cuCrew'); if(el0) kit.mount(el0);   // Jobs déjà affiché avant ce script
+      var el0 = d.getElementById('cuCrew'); if(el0) kit.mount(el0, d.getElementById('cuCrewDrop'));   // Jobs déjà affiché avant ce script
       // liens Discord : /?crew (voir la liste) et /?crew=on (« je joue encore », depuis le MP d'expiration)
       try{
         var q = new URLSearchParams(location.search);

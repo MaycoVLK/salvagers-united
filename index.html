@@ -415,6 +415,10 @@
   .online-dot-sm{width:7px; height:7px; border-radius:50%; background:#39ff6a; box-shadow:0 0 5px rgba(57,255,106,.8); flex:none;}
   .online-member-name-link{cursor:pointer;}
   .online-member-name-link:hover{color:var(--accent); text-decoration:underline;}
+  .online-kind{display:inline-block; flex:none; font-family:var(--f-hud, inherit); font-weight:700; font-size:.58rem; text-transform:uppercase; letter-spacing:.1em; padding:1px 5px; border:1px solid var(--line-2, #333); color:var(--text-2, #bbb);}
+  .online-kinds{margin-left:auto; display:inline-flex; gap:4px; flex:none;}
+  .online-kind.k-crew{color:var(--ok, #6fdc8c); border-color:color-mix(in srgb, var(--ok, #6fdc8c) 45%, transparent);}
+  .online-kind.k-courier{color:var(--accent); border-color:var(--accent-dim);}
   .online-admin-badge{display:inline-block; flex:none; margin-left:2px; font-size:.62rem; text-transform:uppercase; letter-spacing:.5px; color:var(--accent); border:1px solid var(--accent-dim); border-radius:3px; padding:1px 5px;}
   .online-empty{color:var(--muted); font-size:.85rem; padding:4px 8px;}
 
@@ -2816,7 +2820,7 @@ body.sw-medit{padding-bottom:88px;}
     .shop-widget-grid:not(.editing):not(.mprev) .colx{flex:0 0 auto !important; width:100% !important; min-width:0;}
   }
 </style>
-<link rel="stylesheet" href="/cu-ui.css?v=78">
+<link rel="stylesheet" href="/cu-ui.css?v=79">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -2968,7 +2972,7 @@ body.sw-medit{padding-bottom:88px;}
           <div class="online-panel" id="onlinePanel" hidden>
             <div class="messages-panel-title" data-i18n="onlineMembersTitle">Membres en ligne</div>
             <div id="onlineCouriersSection" hidden>
-              <div class="online-section-label" data-i18n="onlineCouriersAvailTitle">🚀 Coursiers disponibles</div>
+              <div class="online-section-label" data-i18n="onlineCouriersAvailTitle">Dispo maintenant · crew / coursier</div>
               <div id="onlineCouriersList" class="online-list"></div>
             </div>
             <div class="online-section-label" data-i18n="onlineAllMembersTitle">Tous les membres en ligne</div>
@@ -3388,7 +3392,7 @@ body.sw-medit{padding-bottom:88px;}
       </div>
       <div id="courierDash" class="mk-col" style="padding-top:0; gap:30px;" hidden>
         <div id="courierCompanyCard"></div>
-        <div class="cu-dutybar" id="courierAvailCard"></div>
+        <div class="cu-crew" id="courierAvailCard"></div>
         <div class="tabs">
           <button class="tab-btn active" id="tab-pending" onclick="switchCourierTab('pending')"><span data-i18n="cTabAvail">COMMANDES DISPONIBLES</span><span class="notif-dot" id="dotTabPending"></span></button>
           <button class="tab-btn" id="tab-mine" onclick="switchCourierTab('mine')" data-i18n="cTabMine">MES LIVRAISONS</button>
@@ -3484,16 +3488,6 @@ body.sw-medit{padding-bottom:88px;}
             <div class="profile-hero-discord" id="profileHeroDiscord">—</div>
           </div>
         </div>
-        <div class="card profile-ship-card" id="profileShipHeroCard" hidden>
-          <div class="ship-photo-preview-wrap">
-            <img id="profileShipHeroImg" class="ship-photo-img">
-            <div class="ship-photo-tint" id="profileShipHeroTint"></div>
-            <div class="ship-photo-caption">
-              <div class="ship-cap-class" id="profileShipHeroClass"></div>
-              <div class="ship-cap-name" id="profileShipHeroName"></div>
-            </div>
-          </div>
-        </div>
       </div>
       <div class="tabs" id="profileTabs">
         <button class="tab-btn active" id="ptab-overview" onclick="switchProfileTab('overview')" data-i18n="pTabOverview">APERÇU</button>
@@ -3538,14 +3532,6 @@ body.sw-medit{padding-bottom:88px;}
           <span data-i18n="saveDefaultLoc2">ENREGISTRER</span>
         </button>
       </div>
-      <div class="card" id="shipPhotoCard" hidden>
-        <h3 data-i18n="shipPhotoTitle">Photo du vaisseau livreur</h3>
-        <p class="muted" data-i18n="shipPhotoHint" style="margin:-4px 0 8px;">Ajoute une photo de ton vaisseau pour l'immersion — visible sur ton profil public.</p>
-        <input type="file" id="shipPhotoInput" accept="image/*" hidden onchange="onShipPhotoSelected(this)">
-        <button class="btn-secondary" style="width:100%; margin-top:8px;" onclick="$('shipPhotoInput').click()" id="shipPhotoBtn">
-          <span data-i18n="uploadShipPhoto">CHOISIR UNE PHOTO</span>
-        </button>
-      </div>
       </div>
       <div id="ppane-account" class="prof-pane" hidden>
       <div class="card" id="accountInfoCard"></div>
@@ -3572,16 +3558,6 @@ body.sw-medit{padding-bottom:88px;}
             <div class="profile-hero-discord" id="pubHeroDiscord">—</div>
           </div>
           <button type="button" class="btn-primary" id="pubSendMsgBtn" onclick="event.stopPropagation(); openMsgThreadWithUser(viewingProfileId)" data-i18n="sendMessageBtn" hidden>ENVOYER UN MESSAGE</button>
-        </div>
-        <div class="card profile-ship-card" id="pubShipHeroCard" hidden>
-          <div class="ship-photo-preview-wrap">
-            <img id="pubShipHeroImg" class="ship-photo-img">
-            <div class="ship-photo-tint" id="pubShipHeroTint"></div>
-            <div class="ship-photo-caption">
-              <div class="ship-cap-class" id="pubShipHeroClass"></div>
-              <div class="ship-cap-name" id="pubShipHeroName"></div>
-            </div>
-          </div>
         </div>
       </div>
       <div class="prof-pane" id="pubCompanyBox"></div>
@@ -4362,13 +4338,11 @@ function onLieuBlur(inputEl){
     if(box) box.hidden = true;
   }, 150);
 }
-// Les appels UEX passent par /api/uex (la clé reste côté serveur)
 // UEX est derrière Cloudflare : les appels depuis un serveur (Vercel) sont bloqués par un défi anti-bot,
-// seuls ceux faits depuis le navigateur du visiteur passent. L'appel se fait donc côté navigateur.
-// Clé en lecture seule sur des données publiques : en cas d'abus, la régénérer sur uexcorp.space.
+// l'appel se fait donc depuis le navigateur. Aucune clé n'est envoyée : les endpoints utilisés
+// (commodities, items, prix, vehicles) sont publics. Ne jamais remettre de clé UEX ici (lisible par tous).
 const UEX_API = "https://uexcorp.space/api/2.0/";
-const UEX_SECRET_KEY = "d76d4cc1f06bb9764172dff43406640fb5b79b2c";
-function uexFetch(pathAndQuery){ return fetch(UEX_API + pathAndQuery, { headers: { "secret_key": UEX_SECRET_KEY } }); }
+function uexFetch(pathAndQuery){ return fetch(UEX_API + pathAndQuery); }
 let uexCommodities = [];
 let uexItems = [];
 const uexItemPriceCache = {};
@@ -4588,7 +4562,7 @@ const T = {
     rsiTitle:"Pseudo RSI (Handle)", rsiHint:"Permet aux autres membres de t'ajouter facilement en jeu.", phRsiHandle:"ex: Mayco_SC", savedRsi:"PSEUDO RSI ENREGISTRÉ !",
     rsiGateTitle:"IDENTIFICATION PILOTE", rsiGateHint:"Renseigne ton pseudo RSI pour accéder au site. Ça permet aux autres membres de t'ajouter facilement en jeu pour échanger et livrer.", rsiGateBtn:"VALIDER ET ACCÉDER AU SITE",
     soundNotifTitle:"Sons de notification", soundNotifHint:"Joue un petit son quand tu reçois un message ou une nouvelle course (coursiers).", soundOn:"🔊 ACTIVÉS", soundOff:"🔇 COUPÉS", soundPreviewBtn:"▶ TESTER LE SON",
-    presOn:"En ligne", presOff:"Hors ligne", onlineMembersTitle:"Membres en ligne", onlineCouriersAvailTitle:"🚀 Coursiers disponibles", onlineAllMembersTitle:"Tous les membres en ligne", onlineNoneYet:"Personne pour le moment",
+    presOn:"En ligne", presOff:"Hors ligne", onlineMembersTitle:"Membres en ligne", onlineCouriersAvailTitle:"Dispo maintenant · crew / coursier", onlineKCrew:"Crew", onlineKCourier:"Coursier", onlineAllMembersTitle:"Tous les membres en ligne", onlineNoneYet:"Personne pour le moment",
     availForDeliveryTitle:"Disponible pour livrer", availForDeliveryHint:"Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.", availForDeliveryOn:"DISPONIBLE", availForDeliveryOff:"DEVENIR DISPONIBLE", dutyK:"Livraisons", dutyOn:"Disponible", dutyOff:"Indisponible", dutyHintOn:"Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.",
     rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"livraisons",
     rankToNext:"Encore {n} livraison(s) avant {rank}", rankMaxed:"Rang maximum atteint !",
@@ -4764,7 +4738,7 @@ const T = {
     rsiTitle:"RSI Handle", rsiHint:"Lets other members add you easily in-game.", phRsiHandle:"e.g. Mayco_SC", savedRsi:"RSI HANDLE SAVED!",
     rsiGateTitle:"PILOT IDENTIFICATION", rsiGateHint:"Enter your RSI handle to access the site. It lets other members add you easily in-game for trading and deliveries.", rsiGateBtn:"CONFIRM AND ENTER THE SITE",
     soundNotifTitle:"Notification sounds", soundNotifHint:"Plays a short sound when you get a message or a new order (couriers).", soundOn:"🔊 ON", soundOff:"🔇 OFF", soundPreviewBtn:"▶ TEST SOUND",
-    presOn:"Online", presOff:"Offline", onlineMembersTitle:"Online members", onlineCouriersAvailTitle:"🚀 Couriers available", onlineAllMembersTitle:"All online members", onlineNoneYet:"No one right now",
+    presOn:"Online", presOff:"Offline", onlineMembersTitle:"Online members", onlineCouriersAvailTitle:"Available now · crew / courier", onlineKCrew:"Crew", onlineKCourier:"Courier", onlineAllMembersTitle:"All online members", onlineNoneYet:"No one right now",
     availForDeliveryTitle:"Available for delivery", availForDeliveryHint:"Show clients you're ready to take on deliveries right now.", availForDeliveryOn:"AVAILABLE", availForDeliveryOff:"BECOME AVAILABLE", dutyK:"Deliveries", dutyOn:"Available", dutyOff:"Unavailable", dutyHintOn:"Customers see you as available. Switch it off when you stop delivering.",
     rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"deliveries",
     rankToNext:"{n} more deliveries to reach {rank}", rankMaxed:"Maximum rank reached!",
@@ -13930,7 +13904,6 @@ function renderProfileView(){
   const showShip = profile.is_courier || profile.role === 'admin';
   const showSeller = profile.is_seller || profile.role === 'admin';
   $('shipInfoCard').hidden = !showShip;
-  $('shipPhotoCard').hidden = !showShip;
   $('careerStatsCard').hidden = !showShip;
   $('profileAchvCard').hidden = !showShip;
   $('shopStatsProfileCard').hidden = !showSeller;
@@ -13971,20 +13944,8 @@ async function saveShipInfo(){
   sweep();
   toastShow(T[LANG].savedShipInfo);
 }
-// Affiche l'encadré "photo du vaisseau" (prefix = 'profile' ou 'pub') : visible seulement s'il y a une photo.
-function setHeroPhoto(prefix, p){
-  const card = $(prefix+'ShipHeroCard'), img = $(prefix+'ShipHeroImg');
-  if(!card || !img) return;
-  const url = p ? p.ship_photo_url : null;
-  if(url){
-    img.src = url;
-    card.hidden = false;
-    $(prefix+'ShipHeroClass').textContent = (p.ship_class || '');
-    $(prefix+'ShipHeroName').textContent = p.ship_name ? '“'+p.ship_name+'”' : '';
-  } else {
-    card.hidden = true;
-  }
-}
+// La photo du vaisseau livreur a été retirée (fonction gardée vide : encore appelée par d'anciens écrans).
+function setHeroPhoto(){}
 // Réduit une image (côté navigateur) à maxSide px sur son plus grand côté et la ré-encode en JPEG.
 // En cas d'échec de décodage, renvoie le fichier d'origine (on ne bloque jamais l'envoi pour ça).
 function downscaleImageToJpeg(file, maxSide, quality){
@@ -14011,39 +13972,6 @@ function downscaleImageToJpeg(file, maxSide, quality){
     img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
     img.src = url;
   });
-}
-async function onShipPhotoSelected(inputEl){
-  if(!session || !inputEl.files || !inputEl.files[0]) return;
-  const file = inputEl.files[0];
-  const d = T[LANG];
-  const btn = $('shipPhotoBtn');
-  const origLabel = btn.innerHTML;
-  btn.innerHTML = `<span>${d.uploadingPhoto}</span>`;
-  btn.disabled = true;
-  try{
-    // Photo de vaisseau : réduite à 1600 px max (JPEG) avant envoi, au lieu du fichier brut (souvent 3 à 10 Mo).
-    // Les GIF sont envoyés tels quels pour ne pas casser l'animation.
-    const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name);
-    const upFile = isGif ? file : await downscaleImageToJpeg(file, 1600, 0.85);
-    const ext = isGif ? 'gif' : 'jpg';
-    const path = `${session.user.id}/ship.${ext}`;
-    const { error: upErr } = await sb.storage.from('ship-photos').upload(path, upFile, { upsert: true, cacheControl: '3600', contentType: upFile.type });
-    if(upErr) throw upErr;
-    const { data: urlData } = sb.storage.from('ship-photos').getPublicUrl(path);
-    const publicUrl = urlData.publicUrl + '?t=' + Date.now();
-    const { error: updErr } = await sb.from('profiles').update({ ship_photo_url: publicUrl }).eq('id', session.user.id);
-    if(updErr) throw updErr;
-    await loadProfile();
-    setHeroPhoto('profile', profile);
-    toastShow(d.shipPhotoSaved);
-  } catch(e){
-    console.error(e);
-    toastShow(d.shipPhotoError, true);
-  } finally {
-    btn.innerHTML = origLabel;
-    btn.disabled = false;
-    inputEl.value = '';
-  }
 }
 async function fetchCourierCareerStats(courierId){
   if(!courierId) return null;
@@ -14765,7 +14693,7 @@ document.addEventListener('click', (e) => {
   if(!panel || panel.hidden) return;
   if(!panel.contains(e.target) && !e.target.closest('.online-badge-btn')) panel.hidden = true;
 });
-function onlineMemberRowHtml(p, highlight){
+function onlineMemberRowHtml(p, highlight, kinds){
   const name = (p && (p.rsi_handle || p.discord_username)) || '—';
   const clickable = p && p.id;
   const nameHtml = clickable
@@ -14774,7 +14702,10 @@ function onlineMemberRowHtml(p, highlight){
   const adminBadge = p && p.role === 'admin'
     ? `<span class="online-admin-badge">ADMIN</span>`
     : '';
-  return `<div class="online-member-row${highlight ? ' is-courier-avail' : ''}"><span class="online-dot-sm"></span>${nameHtml}${adminBadge}</div>`;
+  const d = T[LANG];
+  const kb0 = kinds ? (kinds.crew ? `<span class="online-kind k-crew">${d.onlineKCrew}</span>` : '') + (kinds.courier ? `<span class="online-kind k-courier">${d.onlineKCourier}</span>` : '') : '';
+  const kb = kb0 ? `<span class="online-kinds">${kb0}</span>` : '';
+  return `<div class="online-member-row${highlight ? ' is-courier-avail' : ''}"><span class="online-dot-sm"></span>${nameHtml}${adminBadge}${kb}</div>`;
 }
 async function renderOnlinePanelContent(){
   const d = T[LANG];
@@ -14793,10 +14724,18 @@ async function renderOnlinePanelContent(){
   (data || []).forEach(p => { byId[p.id] = p; });
   const members = ids.map(id => byId[id] || { id });
   members.sort((a, b) => (a.rsi_handle || a.discord_username || '').localeCompare(b.rsi_handle || b.discord_username || ''));
-  const available = members.filter(p => p.is_courier && p.available_for_delivery);
+  // dispo crew / coursier (bouton « Ma dispo ») : une ligne active dans crew_lfg ; avant le SQL « dispo unifiée »,
+  // as_crew / as_courier n'existent pas encore → crew seulement, et la colonne coursier historique reste prise en compte
+  const kinds = {};
+  try{
+    const r = await sb.from('crew_lfg').select('*').in('user_id', ids).gt('expires_at', new Date().toISOString());
+    ((r && r.data) || []).forEach(x => { kinds[x.user_id] = { crew: x.as_crew !== false, courier: !!x.as_courier }; });
+  }catch(e){}
+  members.forEach(p => { if(p.is_courier && p.available_for_delivery){ kinds[p.id] = kinds[p.id] || { crew:false, courier:false }; kinds[p.id].courier = true; } });
+  const available = members.filter(p => kinds[p.id] && (kinds[p.id].crew || kinds[p.id].courier));
   courierSection.hidden = !available.length;
-  courierBox.innerHTML = available.map(p => onlineMemberRowHtml(p, true)).join('');
-  listBox.innerHTML = members.length ? members.map(p => onlineMemberRowHtml(p, false)).join('') : `<div class="online-empty">${d.onlineNoneYet}</div>`;
+  courierBox.innerHTML = available.map(p => onlineMemberRowHtml(p, true, kinds[p.id])).join('');
+  listBox.innerHTML = members.length ? members.map(p => onlineMemberRowHtml(p, false, kinds[p.id])).join('') : `<div class="online-empty">${d.onlineNoneYet}</div>`;
 }
 
 // --- DISPONIBILITÉ COURSIER (« disponible pour livrer ») ---
@@ -14811,21 +14750,13 @@ function dutyBtnHtml(on, withKicker){
     <span class="cu-duty-tx">${withKicker ? `<small>${d.dutyK}</small>` : ''}<b>${on ? d.dutyOn : d.dutyOff}</b></span>
     <span class="cu-duty-sw" aria-hidden="true"><i></i></span></button>`;
 }
-function renderDutyTop(){
-  const bar = document.querySelector('.app-topbar .topbar-actions'); if(!bar) return;
-  let slot = $('cuDutyTop');
-  if(!dutyCanUse()){ if(slot) slot.remove(); return; }
-  if(!slot){ slot = document.createElement('div'); slot.id = 'cuDutyTop'; slot.style.display = 'contents'; bar.insertBefore(slot, bar.firstChild); }
-  const html = dutyBtnHtml(!!profile.available_for_delivery, true);
-  if(slot.__h !== html){ slot.innerHTML = html; slot.__h = html; }
-}
+// Plus de bouton coursier à part : la dispo coursier se règle dans « Ma dispo » (cu-crew.js : crewman, coursier ou les deux).
+function renderDutyTop(){ const slot = $('cuDutyTop'); if(slot) slot.remove(); }
 function renderCourierAvailToggle(){
   renderDutyTop();
-  const box = $('courierAvailCard'); if(!box || !profile) return;
-  const d = T[LANG];
-  const on = !!profile.available_for_delivery;
-  box.className = 'cu-dutybar' + (on ? ' on' : '');
-  box.innerHTML = `<div class="cu-dutybar-t"><b>${d.availForDeliveryTitle}</b><span>${on ? d.dutyHintOn : d.availForDeliveryHint}</span></div>${dutyBtnHtml(on, false)}`;
+  const box = $('courierAvailCard'); if(!box) return;
+  box.className = 'cu-crew';
+  try{ if(window.CUCrew) window.CUCrew.mount(box); }catch(e){}
 }
 function dutyFx(){
   document.querySelectorAll('.cu-duty[data-duty]').forEach(el => { el.classList.remove('fx'); void el.offsetWidth; el.classList.add('fx'); setTimeout(() => el.classList.remove('fx'), 700); });
@@ -15650,13 +15581,13 @@ initNotifSounds();
 initAuth();
 </script>
 <script src="/cu-custom.js?v=3"></script>
-<script src="/cu-shell.js?v=58"></script>
-<script src="/cu-faq.js?v=51"></script>
-<script src="/cu-crew.js?v=2"></script>
+<script src="/cu-shell.js?v=59"></script>
+<script src="/cu-faq.js?v=52"></script>
+<script src="/cu-crew.js?v=3"></script>
 <script src="/cu-jobs.js?v=69"></script>
 <script src="/cu-achv.js?v=1"></script>
 <script src="/cu-company.js?v=6"></script>
 <script src="/cu-history.js?v=1"></script>
-<script src="/cu-notify.js?v=4"></script>
+<script src="/cu-notify.js?v=5"></script>
 </body>
 </html>

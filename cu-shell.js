@@ -30,31 +30,39 @@
       none:'Aucune commande en cours. Le marché t\'attend.', one:'<b>1 commande</b> en cours', many:'<b>{n} commandes</b> en cours',
       transit:' · {n} en route vers toi',
       L:{
-        kicker:'Réseau d\'échange entre joueurs · Stanton · Pyro · Nyx',
-        h1a:'Le marché des joueurs', h1b:'du \'verse',
-        lead:'Achète du matériel crafté, des composants et des blueprints à d\'autres joueurs de Star Citizen. Récupère-les en jeu, ou fais-les livrer par un coursier là où tu te trouves.',
-        explore:'Explorer le marché', openShop:'Ouvrir mon shop',
-        fine:'Gratuit · connexion Discord · paiements en aUEC, dans le jeu',
-        st:['annonces en ligne','shops actifs','systèmes desservis'],
+        kicker:'Communauté Star Citizen · Stanton · Pyro · Nyx',
+        h1a:'Trouve ton crew.', h1b:'Fais carrière.',
+        lead:'Des jobs entre joueurs (primes, escortes, taxi, events), des équipages qui se montent en direct et des coursiers qui livrent dans tout le \'verse. Chaque mission réussie te fait monter en rang.',
+        explore:'Voir les jobs', live:'Voir ce qui se passe', login:'Rejoindre avec Discord',
+        fine:'Gratuit · connexion Discord · récompenses en aUEC, réglées dans le jeu',
+        st:['jobs ouverts','joueurs dispo maintenant','systèmes couverts'],
         mapCap:'Réseau Couriers United',
-        waysK:'01', waysT:'Trois façons de jouer', waysS:'Choisis ton rôle, ou les trois.',
+        waysK:'01', waysT:'Quatre façons de jouer ensemble', waysS:'Un métier, un équipage, une carrière : choisis ton rôle, ou cumule-les.',
         roles:[
-          { k:'buy', t:'Acheter', h:'Trouve l\'objet qui te manque', s:['Parcours les annonces et les blueprints','Envoie ta demande ou ton offre au vendeur','Retrouve-le en jeu, ou fais-toi livrer'], c:'Voir le marché' },
-          { k:'sell', t:'Vendre', h:'Ouvre ton shop en 2 minutes', s:['Liste tes objets et tes blueprints','Partage le lien de ton shop','Grimpe au classement de la semaine'], c:'Ouvrir mon shop' },
-          { k:'deliver', t:'Livrer', h:'Deviens coursier', s:['Accepte des commandes près de toi','Achète et transporte la marchandise','Touche ta commission et monte en rang'], c:'Devenir coursier' }
+          { k:'jobs', t:'Jobs', h:'Publie ou décroche un contrat', s:['Primes, escortes, taxi, minage, salvage, events','Accepte, joue : l\'organisateur valide ta mission','Récompense en aUEC, réglée en jeu'], c:'Voir le tableau' },
+          { k:'crew', t:'Crew', h:'Monte ton équipage maintenant', s:['« Ma dispo » : crewman, coursier ou les deux','Tu apparais sur le site, l\'overlay et Discord','Ta dispo se coupe toute seule à la fin'], c:'Voir qui est dispo' },
+          { k:'deliver', t:'Livraisons', h:'Deviens coursier', s:['Accepte des commandes près de toi','Achète et transporte la marchandise','Touche ta commission et monte en rang'], c:'Devenir coursier' },
+          { k:'career', t:'Carrières', h:'Progresse et débloque', s:['Rangs jobber, coursier et vendeur','Succès vérifiés par le site, jamais déclarés à la main','Cadres animés à afficher sur ta bannière'], c:'Voir les carrières' }
         ],
-        freshK:'02', freshT:'Derniers arrivages', freshS:'Mis en vente par des joueurs, en ce moment.', freshAll:'Tout le marché',
-        rankK:'03', rankT:'Progresse, débloque, affiche-le', rankS:'Chaque vente, chaque livraison et chaque mission compte. Les rangs débloquent des cadres animés pour ta bannière.',
+        liveK:'02', liveT:'En ce moment dans le \'verse', liveS:'Les contrats ouverts et les joueurs prêts à embarquer, en direct.',
+        jobsT:'Derniers jobs ouverts', jobsAll:'Tout le tableau', jobsNone:'Aucun job ouvert pour le moment. Sois le premier à en publier un.', reward:'aUEC', anySys:'Tous systèmes', seats:'places',
+        crewT:'Joueurs dispo', crewN0:'Personne de dispo pour l\'instant', crewN1:'joueur prêt à embarquer', crewNN:'joueurs prêts à embarquer', crewCta:'Me mettre dispo',
+        crewTx:'Coche « Ma dispo » (crewman, coursier ou les deux) : tu apparais ici, dans l\'overlay en jeu et dans le salon Discord.',
+        cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' }, pirate:'Pirate',
+        roleN:{ pilot:'Pilote', gunner:'Tourelle', engineer:'Ingénieur', medic:'Médecin', fighter:'Chasseur', fps:'FPS', cargo:'Cargo', mining:'Minage', salvage:'Salvage' },
+        rankK:'03', rankT:'Trois carrières, un seul profil', rankS:'Chaque mission, chaque livraison et chaque vente compte. Les rangs et les succès débloquent des cadres animés pour ta bannière.',
         trackC:'Carrière coursier', trackS:'Carrière vendeur', trackJ:'Carrière jobber', unitC:'livraisons', unitS:'ventes', unitJ:'missions',
-        faqK:'04', faqT:'Questions fréquentes',
+        freshK:'04', freshT:'Et aussi : le marché', freshS:'Du matériel crafté et des blueprints vendus par des joueurs. Récupère-les en jeu, ou fais-les livrer par un coursier.', freshAll:'Voir le marché',
+        faqK:'05', faqT:'Questions fréquentes',
         faq:[
-          ['C\'est gratuit ?','Oui. Tu te connectes avec Discord, sans rien payer. Tous les échanges se règlent en aUEC, dans le jeu.'],
-          ['Comment se passe un échange ?','Tu envoies ta demande au vendeur et vous discutez par messagerie. Vous vous retrouvez en jeu pour l\'échange, ou un coursier s\'en charge. Le paiement se fait à la remise.'],
-          ['À quoi sert un coursier ?','Si tu ne veux pas traverser le \'verse, un coursier achète ou récupère l\'objet et te l\'apporte. Le prix, commission comprise, est affiché avant que tu confirmes.'],
+          ['C\'est gratuit ?','Oui. Tu te connectes avec Discord, sans rien payer. Les récompenses et les achats se règlent en aUEC, dans le jeu.'],
+          ['Comment marche un job ?','Un joueur publie un contrat (prime, escorte, taxi, event…). Tu l\'acceptes, vous jouez ensemble, puis l\'organisateur valide ta participation : la mission compte pour ta carrière jobber.'],
+          ['C\'est quoi « Ma dispo » ?','Un interrupteur pour dire « je suis prêt » : comme crewman (pour rejoindre un équipage), comme coursier (pour livrer), ou les deux. Il dure 1 à 4 h et se coupe tout seul.'],
+          ['À quoi sert un coursier ?','Un coursier achète ou récupère un objet et te l\'apporte là où tu es. Le prix, commission comprise, est affiché avant que tu confirmes.'],
           ['Qu\'est-ce que vous voyez de mon compte Discord ?','Seulement ton pseudo et ton avatar. Jamais ton mot de passe ni tes messages.'],
           ['C\'est un site officiel ?','Non. C\'est un projet communautaire, non affilié à Cloud Imperium Games.']
         ],
-        endT:'Prêt à décoller ?', endS:'Crée ton compte en un clic, ou jette d\'abord un œil au marché.', endBtn:'Se connecter avec Discord'
+        endT:'Prêt à embarquer ?', endS:'Connecte-toi en un clic et rejoins le prochain crew.', endBtn:'Se connecter avec Discord'
       }
     },
     en:{
@@ -71,31 +79,39 @@
       none:'No order in progress. The market is waiting.', one:'<b>1 order</b> in progress', many:'<b>{n} orders</b> in progress',
       transit:' · {n} on the way to you',
       L:{
-        kicker:'Player trade network · Stanton · Pyro · Nyx',
-        h1a:'The players\' market', h1b:'of the \'verse',
-        lead:'Buy crafted gear, components and blueprints from other Star Citizen players. Pick them up in game, or have a courier deliver them wherever you are.',
-        explore:'Explore the market', openShop:'Open my shop',
-        fine:'Free · Discord sign-in · paid in aUEC, in game',
-        st:['live listings','active shops','systems served'],
+        kicker:'Star Citizen community · Stanton · Pyro · Nyx',
+        h1a:'Find your crew.', h1b:'Build a career.',
+        lead:'Player-run jobs (bounties, escorts, taxi, events), crews that form live and couriers delivering across the \'verse. Every successful mission ranks you up.',
+        explore:'See the jobs', live:'See what\'s happening', login:'Join with Discord',
+        fine:'Free · Discord sign-in · rewards in aUEC, settled in game',
+        st:['open jobs','players available now','systems covered'],
         mapCap:'Couriers United network',
-        waysK:'01', waysT:'Three ways to play', waysS:'Pick your role, or all three.',
+        waysK:'01', waysT:'Four ways to play together', waysS:'A trade, a crew, a career: pick your role, or stack them.',
         roles:[
-          { k:'buy', t:'Buy', h:'Find the item you\'re missing', s:['Browse listings and blueprints','Send your request or offer to the seller','Meet in game, or get it delivered'], c:'Browse the market' },
-          { k:'sell', t:'Sell', h:'Open your shop in 2 minutes', s:['List your items and blueprints','Share your shop link','Climb the weekly leaderboard'], c:'Open my shop' },
-          { k:'deliver', t:'Deliver', h:'Become a courier', s:['Accept orders near you','Buy and haul the cargo','Earn your commission and rank up'], c:'Become a courier' }
+          { k:'jobs', t:'Jobs', h:'Post or take a contract', s:['Bounties, escorts, taxi, mining, salvage, events','Accept, play: the host approves your mission','Reward in aUEC, settled in game'], c:'Open the board' },
+          { k:'crew', t:'Crew', h:'Build your crew right now', s:['“My availability”: crewman, courier or both','You show up on the site, the overlay and Discord','It turns itself off at the end'], c:'See who\'s available' },
+          { k:'deliver', t:'Deliveries', h:'Become a courier', s:['Accept orders near you','Buy and haul the cargo','Earn your commission and rank up'], c:'Become a courier' },
+          { k:'career', t:'Careers', h:'Progress and unlock', s:['Jobber, courier and seller ranks','Achievements checked by the site, never self-reported','Animated frames for your banner'], c:'See the careers' }
         ],
-        freshK:'02', freshT:'Just landed', freshS:'Listed by players, right now.', freshAll:'Whole market',
-        rankK:'03', rankT:'Progress, unlock, show it off', rankS:'Every sale, delivery and mission counts. Ranks unlock animated frames for your banner.',
+        liveK:'02', liveT:'Right now in the \'verse', liveS:'Open contracts and players ready to board, live.',
+        jobsT:'Latest open jobs', jobsAll:'Whole board', jobsNone:'No open job right now. Be the first to post one.', reward:'aUEC', anySys:'Any system', seats:'seats',
+        crewT:'Players available', crewN0:'Nobody available right now', crewN1:'player ready to board', crewNN:'players ready to board', crewCta:'Set me available',
+        crewTx:'Hit “My availability” (crewman, courier or both): you show up here, in the in-game overlay and in the Discord channel.',
+        cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' }, pirate:'Pirate',
+        roleN:{ pilot:'Pilot', gunner:'Gunner', engineer:'Engineer', medic:'Medic', fighter:'Fighter', fps:'FPS', cargo:'Cargo', mining:'Mining', salvage:'Salvage' },
+        rankK:'03', rankT:'Three careers, one profile', rankS:'Every mission, delivery and sale counts. Ranks and achievements unlock animated frames for your banner.',
         trackC:'Courier career', trackS:'Seller career', trackJ:'Jobber career', unitC:'deliveries', unitS:'sales', unitJ:'missions',
-        faqK:'04', faqT:'FAQ',
+        freshK:'04', freshT:'Also: the market', freshS:'Crafted gear and blueprints sold by players. Pick them up in game, or have a courier deliver them.', freshAll:'Open the market',
+        faqK:'05', faqT:'FAQ',
         faq:[
-          ['Is it free?','Yes. You sign in with Discord and pay nothing. Every trade is settled in aUEC, in game.'],
-          ['How does a trade work?','Send your request to the seller and chat in the messenger. You meet in game for the trade, or a courier handles it. Payment happens on hand-over.'],
-          ['What is a courier for?','If you don\'t want to cross the \'verse, a courier buys or picks up the item and brings it to you. The price, commission included, is shown before you confirm.'],
+          ['Is it free?','Yes. You sign in with Discord and pay nothing. Rewards and purchases are settled in aUEC, in game.'],
+          ['How does a job work?','A player posts a contract (bounty, escort, taxi, event…). You accept it, you play together, then the host approves your participation: the mission counts for your jobber career.'],
+          ['What is “My availability”?','A switch that says “I\'m ready”: as a crewman (to join a crew), as a courier (to deliver), or both. It lasts 1 to 4 h and turns itself off.'],
+          ['What is a courier for?','A courier buys or picks up an item and brings it wherever you are. The price, commission included, is shown before you confirm.'],
           ['What do you see from my Discord account?','Only your username and avatar. Never your password or your messages.'],
           ['Is this an official site?','No. It\'s a community project, not affiliated with Cloud Imperium Games.']
         ],
-        endT:'Ready for launch?', endS:'Create your account in one click, or take a look at the market first.', endBtn:'Sign in with Discord'
+        endT:'Ready to board?', endS:'Sign in with one click and join the next crew.', endBtn:'Sign in with Discord'
       }
     }
   };
@@ -121,6 +137,8 @@
     buy:'<path d="M4 6h2l2 10h10l2-7H7"/><circle cx="9.5" cy="19.5" r="1"/><circle cx="17" cy="19.5" r="1"/>',
     sell:'<path d="M3.5 12.2V3.5h8.7l8.3 8.3-8.7 8.7z"/><path d="M8 8h.01"/>',
     deliver:'<path d="M12 3 19 20l-7-3.8L5 20z"/>',
+    crew:'<circle cx="8" cy="8.5" r="2.8"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3 19c.6-3.3 2.6-5 5-5s4.4 1.7 5 5"/><path d="M14 14.6c.8-.4 1.6-.6 2.5-.6 2 0 3.7 1.4 4.2 4.5"/>',
+    career:'<path d="M4 20h4v-5H4zM10 20h4v-9h-4zM16 20h4V5h-4z"/><path d="M4 9 9 5l3 2 5-4"/>',
     profile:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>'
   };
   var ITEMS = ['landing','orders','market','jobs','company','admin','faq','more'];
@@ -627,33 +645,53 @@
         '<div class="cu-kicker"><i></i>' + esc(L.kicker) + '</div>' +
         '<h1 class="cu-l-h1">' + esc(L.h1a) + '<br><span>' + esc(L.h1b) + '</span></h1>' +
         '<p class="cu-l-lead">' + esc(L.lead) + '</p>' +
-        '<div class="cu-l-cta"><button type="button" class="btn-primary" data-l="market">' + esc(L.explore) + ' ›</button>' +
-        '<button type="button" class="btn-secondary" data-l="sell">' + esc(L.openShop) + '</button></div>' +
+        '<div class="cu-l-cta"><button type="button" class="btn-primary" data-l="login">' + esc(L.login) + '</button>' +
+        '<button type="button" class="btn-secondary" data-l="live">' + esc(L.live) + ' ›</button></div>' +
         '<p class="cu-l-fine">' + esc(L.fine) + '</p>' +
-        '<dl class="cu-l-stats"><div><dt id="cuStL">—</dt><dd>' + esc(L.st[0]) + '</dd></div><div><dt id="cuStS">—</dt><dd>' + esc(L.st[1]) + '</dd></div><div><dt>3</dt><dd>' + esc(L.st[2]) + '</dd></div></dl>' +
+        '<dl class="cu-l-stats"><div><dt id="cuStJ">—</dt><dd>' + esc(L.st[0]) + '</dd></div><div><dt id="cuStC" class="ok">—</dt><dd>' + esc(L.st[1]) + '</dd></div><div><dt>3</dt><dd>' + esc(L.st[2]) + '</dd></div></dl>' +
       '</div>' +
       '<figure class="cu-l-map">' + mapSvg() + '<figcaption>' + esc(L.mapCap) + '</figcaption></figure>' +
     '</section>' +
 
     '<section class="cu-l-sec">' + secHead(L.waysK, L.waysT, L.waysS) +
-      '<div class="cu-roles">' + L.roles.map(function(r){
+      '<div class="cu-roles cu-roles-4">' + L.roles.map(function(r){
         return '<article class="cu-role" data-r="' + r.k + '"><div class="cu-role-top"><span class="cu-role-ic">' + svg(r.k) + '</span><span class="cu-role-t">' + esc(r.t) + '</span></div>' +
           '<h3>' + esc(r.h) + '</h3><ol>' + r.s.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
           '<button type="button" class="btn-secondary" data-l="' + r.k + '">' + esc(r.c) + ' ›</button></article>';
       }).join('') + '</div></section>' +
 
-    '<section class="cu-l-sec">' + secHead(L.freshK, L.freshT, L.freshS, '<button type="button" class="mk-link" data-l="market">' + esc(L.freshAll) + ' ›</button>') +
-      '<div class="marketplace-grid cu-l-fresh" id="cuLFresh"></div></section>' +
+    '<section class="cu-l-sec" id="cuLLive">' + secHead(L.liveK, L.liveT, L.liveS) +
+      '<div class="cu-l-live">' +
+        '<div class="cu-l-jobs"><div class="cu-l-ph"><span><i class="cu-l-led"></i>' + esc(L.jobsT) + '</span><button type="button" class="mk-link" data-l="jobs">' + esc(L.jobsAll) + ' ›</button></div>' +
+          '<div id="cuLJobs" class="cu-l-jlist"><div class="cu-l-jload"></div><div class="cu-l-jload"></div><div class="cu-l-jload"></div></div></div>' +
+        '<div class="cu-l-crew"><div class="cu-l-ph"><span><i class="cu-l-led ok"></i>' + esc(L.crewT) + '</span></div>' +
+          '<div class="cu-l-crewn"><b id="cuLCrewN">—</b><span id="cuLCrewL">' + esc(L.crewNN) + '</span></div>' +
+          '<div id="cuLCrewR" class="cu-l-crewr"></div>' +
+          '<p>' + esc(L.crewTx) + '</p>' +
+          '<button type="button" class="btn-primary" data-l="login">' + esc(L.crewCta) + '</button></div>' +
+      '</div></section>' +
 
-    '<section class="cu-l-sec">' + secHead(L.rankK, L.rankT, L.rankS) +
-      '<div class="cu-tracks">' + trackHtml(L.trackS, L.unitS, ['novice','trader','merchant','tycoon'], 'seller') + trackHtml(L.trackC, L.unitC, ['rookie','junior','senior','master'], 'courier') + trackHtml(L.trackJ, L.unitJ, ['freelancer','mercenary','veteran','legend'], 'jobber') + '</div></section>' +
+    '<section class="cu-l-sec" id="cuLCareers">' + secHead(L.rankK, L.rankT, L.rankS) +
+      '<div class="cu-tracks cu-tracks-3">' + trackHtml(L.trackJ, L.unitJ, ['freelancer','mercenary','veteran','legend'], 'jobber') + trackHtml(L.trackC, L.unitC, ['rookie','junior','senior','master'], 'courier') + trackHtml(L.trackS, L.unitS, ['novice','trader','merchant','tycoon'], 'seller') + '</div></section>' +
+
+    '<section class="cu-l-sec cu-l-minor">' + secHead(L.freshK, L.freshT, L.freshS, '<button type="button" class="mk-link" data-l="market">' + esc(L.freshAll) + ' ›</button>') +
+      '<div class="marketplace-grid cu-l-fresh" id="cuLFresh"></div></section>' +
 
     '<section class="cu-l-sec cu-l-faq">' + secHead(L.faqK, L.faqT, '') +
       '<div class="cu-faq">' + L.faq.map(function(q){ return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div></section>' +
 
     '<section class="cu-l-end"><div><h2>' + esc(L.endT) + '</h2><p>' + esc(L.endS) + '</p></div>' +
       '<div class="cu-l-cta"><button type="button" class="btn-primary" data-l="login">' + esc(L.endBtn) + '</button>' +
-      '<button type="button" class="btn-secondary" data-l="market">' + esc(L.explore) + '</button></div></section>';
+      '<button type="button" class="btn-secondary" data-l="jobs">' + esc(L.explore) + '</button></div></section>';
+  }
+  function landingJobHtml(j){
+    var L = T().L, code = { event:'EVT', bounty:'TGT', crew:'CRW', taxi:'NAV', escort:'ESC', cargo:'SUP', mining:'ORE', salvage:'SLV', other:'GEN' }[j.category] || 'GEN';
+    var rw = j.reward ? (function(){ try{ return fmtNum(j.reward); }catch(e){ return String(j.reward); } })() + ' ' + L.reward : '';
+    var seats = j.slots ? (Math.max(0, j.slots - (j.taken || 0))) + '/' + j.slots + ' ' + L.seats : '';
+    return '<button type="button" class="cu-l-job' + (j.is_pirate ? ' is-pirate' : '') + '" data-l="job" data-id="' + esc(j.id) + '">' +
+      '<span class="cu-l-jc">' + code + '</span>' +
+      '<span class="cu-l-jt"><b>' + esc(j.title || '—') + '</b><small>' + esc((L.cat[j.category] || j.category || '') + (j.is_pirate ? ' · ' + L.pirate : '') + ' · ' + (j.system && j.system !== 'Any' ? j.system : L.anySys) + (seats ? ' · ' + seats : '')) + '</small></span>' +
+      (rw ? '<span class="cu-l-jr">' + esc(rw) + '</span>' : '') + '</button>';
   }
   function secHead(k, title, sub, extra){
     return '<header class="cu-sec-h"><span class="cu-sec-k">' + esc(k) + '</span><div class="cu-sec-tt"><h2>' + esc(title) + '</h2>' +
@@ -671,6 +709,11 @@
         var b = e.target.closest('[data-l]'); if(!b) return;
         var a = b.getAttribute('data-l');
         if(a === 'market' || a === 'buy') go('market');
+        else if((a === 'jobs' || a === 'job' || a === 'crew') && isGuest()){ try{ needLogin('generic'); }catch(err){} }
+        else if(a === 'jobs' || a === 'job'){ go('jobs'); var id = b.getAttribute('data-id'); if(id) setTimeout(function(){ try{ window.CUJobs.open(id); }catch(err){} }, 350); }
+        else if(a === 'crew'){ go('jobs'); setTimeout(function(){ try{ if(window.CUJobs && window.CUJobs.setTab) window.CUJobs.setTab('board'); var el = $('cuCrew'); if(el) el.scrollIntoView({ block:'center', behavior:'smooth' }); }catch(err){} }, 350); }
+        else if(a === 'live'){ var lv = $('cuLLive'); if(lv) lv.scrollIntoView({ block:'start', behavior:'smooth' }); }
+        else if(a === 'career'){ var c = $('cuLCareers'); if(c) c.scrollIntoView({ block:'start', behavior:'smooth' }); }
         else if(a === 'sell'){ try{ needLogin('sell'); }catch(err){} }
         else if(a === 'deliver' || a === 'login'){ try{ loginDiscord(); }catch(err){} }
       });
@@ -680,17 +723,33 @@
     return el;
   }
   async function loadLandingData(){
+    var L = T().L, fmtN = function(n){ try{ return fmtNum(n); }catch(e){ return String(n); } };
+    if(typeof sb === 'undefined') return;
+    // 1. jobs ouverts + joueurs dispo (les deux tables sont lisibles sans compte)
     try{
-      if(typeof sb === 'undefined') return;
+      var now = new Date().toISOString();
       var r = await Promise.all([
-        sb.from('marketplace_listings').select('id', { count:'exact', head:true }).eq('is_deleted', false),
-        sb.from('marketplace_shops').select('id', { count:'exact', head:true }),
-        sb.from('marketplace_listings').select('*').eq('is_deleted', false).order('created_at', { ascending:false }).limit(6)
+        sb.from('jobs').select('id', { count:'exact', head:true }).eq('status', 'open'),
+        sb.from('jobs').select('id,category,title,reward,system,is_pirate,slots,taken,status').eq('status', 'open').order('created_at', { ascending:false }).limit(5),
+        sb.from('crew_lfg').select('*').gt('expires_at', now).limit(200)
       ]);
-      var fmtN = function(n){ try{ return fmtNum(n); }catch(e){ return String(n); } };
-      if(r[0] && typeof r[0].count === 'number' && $('cuStL')) $('cuStL').textContent = fmtN(r[0].count);
-      if(r[1] && typeof r[1].count === 'number' && $('cuStS')) $('cuStS').textContent = fmtN(r[1].count);
-      var listings = (r[2] && r[2].data) || [];
+      if(r[0] && typeof r[0].count === 'number' && $('cuStJ')) $('cuStJ').textContent = fmtN(r[0].count);
+      var jobs = (r[1] && r[1].data) || [], jb = $('cuLJobs');
+      if(jb) jb.innerHTML = jobs.length ? jobs.map(landingJobHtml).join('') : '<div class="cu-l-jnone">' + esc(L.jobsNone) + '</div>';
+      var crew = (r[2] && !r[2].error && r[2].data) || [], n = crew.length;
+      if($('cuStC')) $('cuStC').textContent = fmtN(n);
+      if($('cuLCrewN')) $('cuLCrewN').textContent = n;
+      if($('cuLCrewL')) $('cuLCrewL').textContent = n === 0 ? L.crewN0 : n === 1 ? L.crewN1 : L.crewNN;
+      var tally = {}; crew.forEach(function(x){ (x.roles || []).forEach(function(k){ tally[k] = (tally[k] || 0) + 1; }); if(x.as_courier) tally.__c = (tally.__c || 0) + 1; });
+      var keys = Object.keys(tally).filter(function(k){ return k !== '__c'; }).sort(function(a, b){ return tally[b] - tally[a]; }).slice(0, 6);
+      var cr = $('cuLCrewR');
+      if(cr) cr.innerHTML = keys.map(function(k){ return '<span>' + esc(L.roleN[k] || k) + ' <em>' + tally[k] + '</em></span>'; }).join('') +
+        (tally.__c ? '<span class="c">' + esc(lang() === 'en' ? 'Courier' : 'Coursier') + ' <em>' + tally.__c + '</em></span>' : '');
+    }catch(e){ console.warn('landing live', e); }
+    // 2. le marché (secondaire)
+    try{
+      var m = await sb.from('marketplace_listings').select('*').eq('is_deleted', false).order('created_at', { ascending:false }).limit(6);
+      var listings = (m && m.data) || [];
       var box = $('cuLFresh'); if(!box) return;
       if(!listings.length){ box.closest('.cu-l-sec').hidden = true; return; }
       var ids = listings.map(function(l){ return l.seller_id; }).filter(function(v, i, a){ return a.indexOf(v) === i; });

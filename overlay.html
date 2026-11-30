@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=78">
+<link rel="stylesheet" href="/cu-ui.css?v=79">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -278,7 +278,7 @@ html.live #dock, html.live #nts{ display:none; }
 html.app .webnote, html.live .webnote{ display:none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="/cu-crew.js?v=2"></script>
+<script src="/cu-crew.js?v=3"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -500,6 +500,7 @@ var crew = null;
 function crewKit(){
   if(crew || !window.CUCrewKit) return crew;
   crew = window.CUCrewKit.create({ sb:sb, me:function(){ return me(); }, lang:function(){ return CFG.lang; }, compact:true, root:$('ovL'),
+    canCourier:function(){ return isCourier(); }, onSet:function(m){ if(S.prof) S.prof.available_for_delivery = !!m && m !== 'crew'; },
     toast:function(m, bad){ toast(m, bad); }, openChat:function(id){ openThread(id, true); },
     notify:function(n){ show({ kind:'job', k:'Crew', title:n.title, ms:600000, inLive:true, buttons:[{ label:n.btn, primary:true, fn:n.action }] }); } });
   return crew;
@@ -864,7 +865,8 @@ function dutyBtn(kicker){
   return '<button type="button" class="cu-duty' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-a="duty" title="' + esc(x.t) + '" aria-label="' + esc(x.t) + '">' +
     '<span class="cu-duty-led" aria-hidden="true"></span><span class="cu-duty-tx">' + (kicker ? '<small>' + esc(x.k) + '</small>' : '') + '<b>' + esc(on ? x.on : x.off) + '</b></span><span class="cu-duty-sw" aria-hidden="true"><i></i></span></button>';
 }
-function dutyBar(){
+function dutyBar(){ return '<section class="cu-crew is-compact" data-crewslot></section>'; }   // même bouton « Ma dispo » que le tableau (crewman / coursier / les deux)
+function dutyBarOld(){
   var x = t().duty, on = !!(S.prof && S.prof.available_for_delivery);
   return '<div class="cu-dutybar' + (on ? ' on' : '') + '"><div class="cu-dutybar-t"><b>' + esc(x.t) + '</b><span>' + esc(on ? x.hOn : x.hOff) + '</span></div>' + dutyBtn(false) + '</div>';
 }
@@ -1075,7 +1077,7 @@ function renderRail(){
 function renderTop(){
   var x = t();
   $('tsub').textContent = x.sub;
-  var dt = $('dutyTop'), du = !!(me() && isCourier()); dt.innerHTML = du ? dutyBtn(false) : ''; $('ovL').classList.toggle('has-duty', du);
+  $('dutyTop').innerHTML = ''; $('ovL').classList.remove('has-duty');   // la dispo coursier est dans le bouton « Ma dispo » (Jobs)
   $('tstat').innerHTML = '<span title="' + esc(S.online ? x.sync : x.off) + '"><span class="dotok' + (S.online ? '' : ' off') + '"></span><b id="clock">' + hhmm(Date.now()) + '</b></span>' + (API ? '<span class="kbd" title="' + esc(x.back) + '">' + (CFG.lang === 'fr' ? 'ÉCHAP' : 'ESC') + '</span>' : '');
   $('langSeg').innerHTML = '<button type="button" class="' + (CFG.lang === 'fr' ? 'on' : '') + '" data-a="lang" data-v="fr">FR</button><button type="button" class="' + (CFG.lang === 'en' ? 'on' : '') + '" data-a="lang" data-v="en">EN</button>';
   $('siteBack').textContent = x.siteBack; $('siteHint').textContent = x.siteHint;
@@ -1094,7 +1096,7 @@ async function renderMain(){
   else html = homeHtml();
   if(seq !== renderSeq) return;
   var st = main.scrollTop; main.innerHTML = html; main.scrollTop = st;
-  var oc = $('ovCrew'); if(oc && crewKit()) crew.mount(oc);
+  if(crewKit()) [].forEach.call(d.querySelectorAll('#ovCrew,[data-crewslot]'), function(el){ crew.mount(el); });
 }
 function renderAll(){ if(!live) { renderDock(); return; } renderTop(); renderRail(); renderMain(); var typing = d.activeElement && (d.activeElement.id === 'cin' || d.activeElement.id === 'cq'); if(commsVisible() && !typing) renderComms(); }
 function renderSet(){

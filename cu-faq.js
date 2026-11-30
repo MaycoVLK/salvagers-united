@@ -11,51 +11,62 @@
   var TXT = {
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
-      l:'Tout ce qu\'il faut savoir pour acheter, vendre, livrer et décrocher des jobs entre joueurs.',
+      l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
       ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
-          ['C\'est quoi Couriers United ?','Une place de marché et un réseau de livraison entre joueurs de Star Citizen. Tu peux acheter et vendre des objets et des blueprints, te faire livrer par un coursier, ou publier et accepter des jobs.'],
-          ['C\'est gratuit ?','Oui, entièrement. Tu te connectes avec Discord et tu ne paies rien au site. Tous les échanges se règlent en aUEC, dans le jeu.'],
-          ['Dois-je avoir un compte pour regarder ?','Non. Le marché, les blueprints, les objets recherchés et le tableau des jobs se consultent sans compte. La connexion n\'est demandée que pour agir (acheter, vendre, livrer, accepter un job).'],
-          ['Qu\'est-ce que vous voyez de mon compte Discord ?','Seulement ton pseudo et ton avatar. Jamais ton mot de passe ni tes messages.'],
+          ['C\'est quoi Couriers United ?','Un réseau de joueurs de Star Citizen pour jouer ensemble : des jobs entre joueurs (primes, escortes, taxi, events…), des équipages qui se montent en direct, des coursiers qui livrent dans tout le \'verse, et des carrières qui récompensent tout ça. Il y a aussi un marché pour acheter et vendre du matériel crafté.'],
+          ['C\'est gratuit ?','Oui, entièrement. Tu te connectes avec Discord et tu ne paies rien au site. Les récompenses et les achats se règlent en aUEC, dans le jeu.'],
+          ['Dois-je avoir un compte pour regarder ?','L\'accueil, le marché, les blueprints et les objets recherchés se consultent sans compte. Les jobs, la dispo crew, les livraisons et la messagerie demandent une connexion Discord (un clic).'],
+          ['Qu\'est-ce que vous voyez de mon compte Discord ?','Seulement ton pseudo, ton avatar et ton identifiant Discord (pour le bot qui t\'envoie un rappel en message privé). Jamais ton mot de passe ni tes messages.'],
           ['C\'est un site officiel ?','Non. C\'est un projet communautaire, non affilié à Cloud Imperium Games. Star Citizen® est une marque de Cloud Imperium Rights LLC.']
         ]},
-        { id:'buy', t:'Acheter', s:'Annonces, blueprints et objets recherchés.', q:[
+        { id:'jobs', t:'Jobs', s:'Contrats entre joueurs : primes, events, taxi, escortes…', q:[
+          ['C\'est quoi un job ?','Une mission publiée par un joueur (l\'organisateur) que les autres joueurs connectés peuvent accepter : prime sur une cible, event ou recrutement d\'équipage, taxi, escorte, ravitaillement, minage, salvage…'],
+          ['Légal ou pirate ?','Chaque job est marqué Légal ou Pirate. Tu peux filtrer le tableau selon ton style de jeu, et par système.'],
+          ['Comment accepter un job ?','Ouvre le job et clique sur « Accepter ». S\'il a plusieurs places (un event avec des vaisseaux, par exemple), tu choisis ton poste et plusieurs joueurs peuvent rejoindre jusqu\'à ce qu\'il soit complet.'],
+          ['Comment ma participation est validée ?','L\'organisateur reçoit un message avec ta demande et peut, directement depuis la messagerie : « Approuver » ta participation, marquer « Mission réussie » à la fin, ou « Refuser ». Seules les missions réussies comptent pour ta carrière.'],
+          ['Et la preuve pour une prime ?','Quand le job demande une preuve, tu envoies une capture d\'écran une fois la mission faite. L\'organisateur la valide ou la refuse.'],
+          ['Quand suis-je payé ?','Quand l\'organisateur a validé ta mission, il te paie la récompense en aUEC, dans le jeu.'],
+          ['Je publie un job, je fais quoi ensuite ?','Suis-le dans « Mes jobs publiés » : qui l\'a accepté, les preuves à valider, ton co-organisateur éventuel, puis clôture-le quand c\'est fini.'],
+          ['Si j\'abandonne une mission ?','Tu peux te retirer tant qu\'elle n\'est pas validée, mais ça se voit dans ton historique et ça bloque le succès « Parole tenue ».']
+        ]},
+        { id:'crew', t:'Ma dispo', s:'Crewman, coursier ou les deux : dis que tu es prêt.', q:[
+          ['C\'est quoi « Ma dispo » ?','Un seul bouton, en haut de Jobs (et dans l\'overlay), pour dire « je suis prêt à jouer maintenant ». Tu choisis : crewman (pour rejoindre l\'équipage d\'autres joueurs), coursier (pour prendre des livraisons, si tu as le rôle coursier), ou les deux.'],
+          ['Où est-ce que j\'apparais ?','Dans la liste « Joueurs dispo » de Jobs, dans la liste des membres en ligne (avec un badge Crew / Coursier), dans l\'overlay en jeu et, si tu es crewman, dans le salon Discord « crew-available » dont le nom affiche le nombre de joueurs dispo.'],
+          ['Combien de temps ça dure ?','De 1 à 4 h, au choix. 10 min avant la fin, tu reçois un rappel pour prolonger. À la fin, ta dispo se coupe toute seule : pas de fausse dispo.'],
+          ['Ma dispo a expiré, je joue encore.','Tu reçois une notification sur le site et un message privé du bot Discord avec un lien : un clic sur « Je joue encore » te remet dispo avec les mêmes réglages.'],
+          ['Comment je trouve un équipage ?','Déroule la liste « Joueurs dispo » : rôles (pilote, tourelle, ingénieur…), système et note de chaque joueur. Clique sur « Message » pour lui écrire, ou publie un job event pour réunir tout le monde.']
+        ]},
+        { id:'courier', t:'Livraisons', s:'Se faire livrer, ou livrer soi-même.', q:[
+          ['Comment fonctionne une commande livrée ?','Tu choisis des objets vendus en boutique dans le jeu, un système et un lieu de livraison. Un coursier accepte, achète la marchandise, la transporte et te la remet sur place.'],
+          ['Combien coûte une livraison ?','Le prix des objets plus la commission du coursier (déplacement et risque). Le total est affiché avant que tu confirmes.'],
+          ['Comment suivre ma commande ?','Dans le Dashboard : en attente, acceptée, marchandise achetée, en transit, livrée. Tu peux écrire au coursier à tout moment, et l\'annuler tant qu\'il n\'a pas acheté la marchandise.'],
+          ['Comment devenir coursier ?','Fais ta demande depuis l\'onglet Livraisons coursier. Un administrateur valide ton accès.'],
+          ['Comment je montre que je livre en ce moment ?','Avec « Ma dispo » : choisis « Coursier » ou « Crew + coursier ». Les clients te voient disponible jusqu\'à la fin de ta dispo, puis ça se coupe tout seul.'],
+          ['Comment je gagne de l\'argent ?','Tu touches la commission de chaque livraison. Ta marge totale est affichée dans ton espace coursier.']
+        ]},
+        { id:'career', t:'Carrières', s:'Rangs, succès et cadres à débloquer.', q:[
+          ['Quelles carrières existent ?','Trois : jobber (missions réussies), coursier (livraisons) et vendeur (ventes). Chacune a 4 rangs, débloqués à 5, 15 et 25.'],
+          ['Les rangs jobber ?','Freelance, Mercenaire, Vétéran puis Légende, selon tes missions réussies sur des jobs organisés par d\'autres joueurs.'],
+          ['C\'est quoi les succès jobber ?','14 succès (Premier contrat, Dead or Alive, Garde du corps, Tour du Verse, Mécène…). Ils se débloquent tout seuls, uniquement à partir des données du site (missions validées par l\'organisateur) : impossible de les déclarer à la main.'],
+          ['À quoi servent les rangs et les succès ?','Ils s\'affichent dans « Mon entreprise » et sur ton profil, et débloquent des cadres animés (radar, réticule, convoi, pavillon noir, formation…) pour ta bannière et ton shop.']
+        ]},
+        { id:'overlay', t:'Overlay', s:'Le site par-dessus le jeu.', q:[
+          ['C\'est quoi l\'overlay ?','Une petite fenêtre à part, posée au-dessus de Star Citizen, avec les mêmes menus que le site : Dashboard, Marché, Jobs et Mon entreprise, plus la messagerie et « Ma dispo ».'],
+          ['Il touche au jeu ?','Non. C\'est une fenêtre de navigateur indépendante : elle ne lit pas et ne modifie pas le jeu. Lance Star Citizen en fenêtré ou en plein écran fenêtré pour la voir par-dessus.'],
+          ['Les messages sont à jour ?','Oui : la messagerie, les notifications et la présence (pastille verte en ligne, grise hors ligne) se synchronisent en direct avec le site.']
+        ]},
+        { id:'buy', t:'Marché', s:'Acheter et vendre entre joueurs.', q:[
           ['Comment acheter un objet ?','Ouvre l\'annonce, clique sur « Je suis intéressé » et envoie ta demande (quantité, et une offre si le prix est négociable). Le vendeur te répond dans la messagerie, puis vous vous retrouvez en jeu pour l\'échange.'],
           ['C\'est quoi un blueprint sur le marché ?','Un objet fabriqué à la demande par un joueur qui possède le plan. Selon l\'annonce, tu fournis les matériaux ou tu prends la version clé en main.'],
           ['Je ne trouve pas ce que je cherche.','Publie un « objet recherché » : les vendeurs qui l\'ont peuvent te faire une proposition directement.'],
+          ['Comment ouvrir mon shop ?','Dans « Mon entreprise » › Shop : nom, description, couleur, logo, et c\'est en ligne. Partage son lien et grimpe au classement de la semaine.'],
           ['Comment payer ?','En aUEC, dans le jeu, au moment de la remise. Le site ne touche jamais à ton argent.']
         ]},
-        { id:'deliv', t:'Livraison', s:'Se faire livrer par un coursier.', q:[
-          ['Comment fonctionne une commande livrée ?','Tu choisis des objets vendus en boutique dans le jeu, un système et un lieu de livraison. Un coursier accepte, achète la marchandise, la transporte et te la remet sur place.'],
-          ['Combien coûte une livraison ?','Le prix des objets plus la commission du coursier (déplacement et risque). Le total est affiché avant que tu confirmes.'],
-          ['Comment suivre ma commande ?','Dans l\'onglet Commandes : en attente, acceptée, marchandise achetée, en transit, livrée. Tu peux écrire au coursier à tout moment.'],
-          ['Puis-je annuler ?','Oui, tant que le coursier n\'a pas encore acheté la marchandise.']
-        ]},
-        { id:'sell', t:'Vendre', s:'Ton shop, tes annonces, ta vitrine.', q:[
-          ['Comment ouvrir mon shop ?','Va dans « Mon shop » : nom, description, couleur, logo, et c\'est en ligne. C\'est gratuit et ça prend deux minutes.'],
-          ['Que puis-je vendre ?','Des objets (avec prix, stock, négociable ou non) et des blueprints fabriqués à la demande. Tu peux aussi répondre aux objets recherchés.'],
-          ['Comment me faire remarquer ?','Partage le lien de ton shop, personnalise-le (couleur, texture, widgets, cadres débloqués) et grimpe au classement de la semaine. Un shop est mis en avant chaque jour.'],
-          ['C\'est quoi les rangs vendeur ?','Novice, Trader, Merchant puis Tycoon (à 5, 15 et 25 ventes). Chaque rang débloque des cadres animés pour ton shop.']
-        ]},
-        { id:'courier', t:'Coursier', s:'Livrer et progresser.', q:[
-          ['Comment devenir coursier ?','Fais ta demande depuis l\'onglet Coursier. Un administrateur valide ton accès.'],
-          ['Comment je gagne de l\'argent ?','Tu touches la commission de chaque livraison. Ta marge totale est affichée dans ton espace coursier.'],
-          ['C\'est quoi « disponible pour livrer » ?','Un interrupteur qui indique aux clients que tu prends des commandes en ce moment.'],
-          ['Les rangs coursier ?','Rookie, Junior, Senior puis Master (à 5, 15 et 25 livraisons). Les succès et les rangs débloquent des cadres pour ton shop.']
-        ]},
-        { id:'jobs', t:'Jobs', s:'Contrats entre joueurs : primes, équipages, taxis…', q:[
-          ['C\'est quoi un job ?','Une mission publiée par un joueur (le jobber) que n\'importe quel joueur connecté peut accepter : prime sur une cible, recrutement d\'équipage, taxi, escorte, ravitaillement, minage, salvage…'],
-          ['Légal ou pirate ?','Chaque job est marqué Légal ou Pirate. Tu peux filtrer le tableau selon ton style de jeu.'],
-          ['Comment accepter un job ?','Ouvre le job et clique sur « Accepter ». S\'il a plusieurs places (un équipage par exemple), plusieurs joueurs peuvent l\'accepter jusqu\'à ce qu\'il soit complet.'],
-          ['Et la preuve pour une prime ?','Quand le job demande une preuve, tu envoies une capture d\'écran une fois la mission faite. Le jobber la valide ou la refuse.'],
-          ['Quand suis-je payé ?','Quand le jobber a validé ta mission, il te paie la récompense en aUEC, dans le jeu.'],
-          ['Je publie un job, je fais quoi ensuite ?','Suis-le dans « Mes jobs » : qui l\'a accepté, les preuves à valider, et clôture-le quand c\'est fini.']
-        ]},
-        { id:'safe', t:'Sécurité', s:'Échanger en confiance.', q:[
-          ['Comment éviter les arnaques ?','Regarde le profil, les ventes et les upvotes de la personne. Pour les gros montants, fais l\'échange en plusieurs fois ou passe par un coursier de confiance.'],
+        { id:'safe', t:'Sécurité', s:'Jouer et échanger en confiance.', q:[
+          ['Comment éviter les arnaques ?','Regarde le profil, les ventes, les missions réussies et les upvotes de la personne. Pour les gros montants, fais l\'échange en plusieurs fois ou passe par un coursier de confiance.'],
           ['À quoi servent les upvotes ?','À montrer qu\'un échange s\'est bien passé. Ils font monter les shops et les coursiers fiables.'],
           ['Un problème avec un joueur ?','Écris-nous sur le Discord de Couriers United avec les captures d\'écran. L\'équipe peut suspendre un compte.']
         ]}
@@ -63,51 +74,62 @@
     },
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
-      l:'Everything you need to buy, sell, deliver and land jobs between players.',
+      l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
       ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
-          ['What is Couriers United?','A marketplace and delivery network between Star Citizen players. You can buy and sell items and blueprints, get things delivered by a courier, or post and accept jobs.'],
-          ['Is it free?','Yes, completely. You sign in with Discord and pay nothing to the site. Every trade is settled in aUEC, in game.'],
-          ['Do I need an account to browse?','No. The market, blueprints, wanted items and the job board are open to everyone. Signing in is only needed to act (buy, sell, deliver, accept a job).'],
-          ['What do you see from my Discord account?','Only your username and avatar. Never your password or your messages.'],
+          ['What is Couriers United?','A Star Citizen player network for playing together: player-run jobs (bounties, escorts, taxi, events…), crews that form live, couriers delivering across the \'verse, and careers that reward all of it. There is also a market to buy and sell crafted gear.'],
+          ['Is it free?','Yes, completely. You sign in with Discord and pay nothing to the site. Rewards and purchases are settled in aUEC, in game.'],
+          ['Do I need an account to browse?','The home page, market, blueprints and wanted items are open to everyone. Jobs, crew availability, deliveries and messages need a Discord sign-in (one click).'],
+          ['What do you see from my Discord account?','Only your username, avatar and Discord ID (so the bot can send you a reminder by DM). Never your password or your messages.'],
           ['Is this an official site?','No. It\'s a community project, not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.']
         ]},
-        { id:'buy', t:'Buying', s:'Listings, blueprints and wanted items.', q:[
+        { id:'jobs', t:'Jobs', s:'Player contracts: bounties, events, taxi, escorts…', q:[
+          ['What is a job?','A mission posted by a player (the host) that other signed-in players can accept: bounty on a target, event or crew recruitment, taxi, escort, supply, mining, salvage…'],
+          ['Lawful or pirate?','Every job is tagged Lawful or Pirate. You can filter the board to match your playstyle, and by system.'],
+          ['How do I accept a job?','Open the job and click "Accept". If it has several seats (an event with ships, for instance), you pick your position and several players can join until it\'s full.'],
+          ['How is my participation approved?','The host gets a message with your request and can, right from the messenger: "Approve" your participation, mark "Mission successful" at the end, or "Reject". Only successful missions count for your career.'],
+          ['What about proof for a bounty?','When the job requires proof, you upload a screenshot once the mission is done. The host approves or rejects it.'],
+          ['When do I get paid?','Once the host approves your mission, they pay the reward in aUEC, in game.'],
+          ['I posted a job, now what?','Follow it in "My posted jobs": who accepted, proofs to review, your co-host if any, then close it when it\'s done.'],
+          ['What if I drop a mission?','You can withdraw as long as it isn\'t approved, but it shows in your history and blocks the "Word kept" achievement.']
+        ]},
+        { id:'crew', t:'My availability', s:'Crewman, courier or both: say you\'re ready.', q:[
+          ['What is "My availability"?','A single button, at the top of Jobs (and in the overlay), to say "I\'m ready to play now". You choose: crewman (to join other players\' crews), courier (to take deliveries, if you have the courier role), or both.'],
+          ['Where do I show up?','In the "Players available" list in Jobs, in the online members list (with a Crew / Courier badge), in the in-game overlay and, as a crewman, in the Discord "crew-available" channel, whose name shows how many players are available.'],
+          ['How long does it last?','1 to 4 h, your choice. 10 min before the end you get a reminder to extend. At the end it turns itself off: no fake availability.'],
+          ['It expired but I\'m still playing.','You get a notification on the site and a DM from the Discord bot with a link: one click on "Still playing" turns it back on with the same settings.'],
+          ['How do I find a crew?','Expand the "Players available" list: each player\'s roles (pilot, gunner, engineer…), system and note. Click "Message" to write to them, or post an event job to gather everyone.']
+        ]},
+        { id:'courier', t:'Deliveries', s:'Get it delivered, or deliver yourself.', q:[
+          ['How does a delivered order work?','You pick items sold in in-game shops, a system and a delivery spot. A courier accepts, buys the cargo, hauls it and hands it over on site.'],
+          ['How much does delivery cost?','The item price plus the courier commission (travel and risk). The total is shown before you confirm.'],
+          ['How do I track my order?','In the Dashboard: pending, accepted, cargo bought, in transit, delivered. You can message the courier any time, and cancel as long as they haven\'t bought the cargo.'],
+          ['How do I become a courier?','Apply from the Courier runs tab. An administrator approves your access.'],
+          ['How do I show I\'m delivering right now?','With "My availability": pick "Courier" or "Crew + courier". Customers see you as available until it ends, then it turns itself off.'],
+          ['How do I earn money?','You keep the commission of every delivery. Your total margin is shown in your courier space.']
+        ]},
+        { id:'career', t:'Careers', s:'Ranks, achievements and frames to unlock.', q:[
+          ['Which careers are there?','Three: jobber (successful missions), courier (deliveries) and seller (sales). Each has 4 ranks, unlocked at 5, 15 and 25.'],
+          ['Jobber ranks?','Freelancer, Mercenary, Veteran then Legend, based on your successful missions on jobs hosted by other players.'],
+          ['What are jobber achievements?','14 achievements (First contract, Dead or Alive, Bodyguard, Verse tour, Patron…). They unlock on their own, only from the site\'s data (missions approved by the host): they can\'t be self-reported.'],
+          ['What are ranks and achievements for?','They show in "My company" and on your profile, and unlock animated frames (radar, reticle, convoy, black flag, formation…) for your banner and shop.']
+        ]},
+        { id:'overlay', t:'Overlay', s:'The site on top of the game.', q:[
+          ['What is the overlay?','A small separate window over Star Citizen, with the same menus as the site: Dashboard, Market, Jobs and My company, plus messages and "My availability".'],
+          ['Does it touch the game?','No. It\'s an independent browser window: it doesn\'t read or modify the game. Run Star Citizen windowed or borderless to see it on top.'],
+          ['Are messages up to date?','Yes: messages, notifications and presence (green dot online, grey offline) sync live with the site.']
+        ]},
+        { id:'buy', t:'Market', s:'Buy and sell between players.', q:[
           ['How do I buy an item?','Open the listing, click "I\'m interested" and send your request (quantity, and an offer if the price is negotiable). The seller replies in the messenger, then you meet in game for the trade.'],
           ['What is a blueprint on the market?','An item crafted to order by a player who owns the blueprint. Depending on the listing, you bring the materials or take the ready-made version.'],
           ['I can\'t find what I want.','Post a "wanted item": sellers who have it can make you an offer directly.'],
+          ['How do I open my shop?','In "My company" › Shop: name, description, color, logo, and you\'re live. Share its link and climb the weekly leaderboard.'],
           ['How do I pay?','In aUEC, in game, on hand-over. The site never touches your money.']
         ]},
-        { id:'deliv', t:'Delivery', s:'Get it delivered by a courier.', q:[
-          ['How does a delivered order work?','You pick items sold in in-game shops, a system and a delivery spot. A courier accepts, buys the cargo, hauls it and hands it over on site.'],
-          ['How much does delivery cost?','The item price plus the courier commission (travel and risk). The total is shown before you confirm.'],
-          ['How do I track my order?','In the Orders tab: pending, accepted, cargo bought, in transit, delivered. You can message the courier any time.'],
-          ['Can I cancel?','Yes, as long as the courier hasn\'t bought the cargo yet.']
-        ]},
-        { id:'sell', t:'Selling', s:'Your shop, your listings, your showcase.', q:[
-          ['How do I open my shop?','Go to "My shop": name, description, color, logo, and you\'re live. It\'s free and takes two minutes.'],
-          ['What can I sell?','Items (price, stock, negotiable or not) and blueprints crafted to order. You can also answer wanted items.'],
-          ['How do I get noticed?','Share your shop link, customize it (color, texture, widgets, unlocked frames) and climb the weekly leaderboard. One shop is featured every day.'],
-          ['What are seller ranks?','Novice, Trader, Merchant then Tycoon (at 5, 15 and 25 sales). Each rank unlocks animated frames for your shop.']
-        ]},
-        { id:'courier', t:'Courier', s:'Deliver and level up.', q:[
-          ['How do I become a courier?','Apply from the Courier tab. An administrator approves your access.'],
-          ['How do I earn money?','You keep the commission of every delivery. Your total margin is shown in your courier space.'],
-          ['What is "available for delivery"?','A switch that tells clients you\'re taking orders right now.'],
-          ['Courier ranks?','Rookie, Junior, Senior then Master (at 5, 15 and 25 deliveries). Achievements and ranks unlock frames for your shop.']
-        ]},
-        { id:'jobs', t:'Jobs', s:'Player contracts: bounties, crews, taxis…', q:[
-          ['What is a job?','A mission posted by a player (the jobber) that any signed-in player can accept: bounty on a target, crew recruitment, taxi, escort, supply, mining, salvage…'],
-          ['Lawful or pirate?','Every job is tagged Lawful or Pirate. You can filter the board to match your playstyle.'],
-          ['How do I accept a job?','Open the job and click "Accept". If it has several slots (a crew for instance), several players can accept until it\'s full.'],
-          ['What about proof for a bounty?','When the job requires proof, you upload a screenshot once the mission is done. The jobber approves or rejects it.'],
-          ['When do I get paid?','Once the jobber approves your mission, they pay the reward in aUEC, in game.'],
-          ['I posted a job, now what?','Follow it in "My jobs": who accepted, proofs to review, and close it when it\'s done.']
-        ]},
-        { id:'safe', t:'Safety', s:'Trade with confidence.', q:[
-          ['How do I avoid scams?','Check the person\'s profile, sales and upvotes. For big amounts, split the trade or use a trusted courier.'],
+        { id:'safe', t:'Safety', s:'Play and trade with confidence.', q:[
+          ['How do I avoid scams?','Check the person\'s profile, sales, successful missions and upvotes. For big amounts, split the trade or use a trusted courier.'],
           ['What are upvotes for?','They show a trade went well, and push reliable shops and couriers up.'],
           ['A problem with a player?','Message us on the Couriers United Discord with screenshots. The team can suspend an account.']
         ]}

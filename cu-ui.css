@@ -1423,6 +1423,10 @@ body.cu-on-custom #cuHero-market{ display:none !important; }
 .cu-flag.legal{ color:var(--ok); border-color:color-mix(in srgb, var(--ok) 45%, transparent); }
 .cu-flag.pirate{ color:#fff; background:var(--danger); border-color:var(--danger); box-shadow:0 0 10px color-mix(in srgb, var(--danger) 50%, transparent); }
 .cu-jd-top .cu-flag{ margin-left:0; }
+.cu-voice{ margin-left:auto; display:inline-flex; align-items:center; gap:4px; font-family:var(--f-mono); font-weight:600; font-size:.62rem; letter-spacing:.06em; color:var(--text-2); padding:2px 6px; border:1px solid var(--line-2); }
+.cu-voice svg{ width:11px; height:11px; fill:none; stroke:currentColor; stroke-width:2; }
+.cu-voice + .cu-flag{ margin-left:6px; }
+.cu-jvoice-f{ align-self:flex-start; }
 .cu-job-t{ margin:0 !important; font-family:var(--f-hud) !important; font-weight:600 !important; font-size:1.02rem !important; line-height:1.3 !important; text-transform:none !important; letter-spacing:.01em !important;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.6em; }
 .cu-job-meta{ font-family:var(--f-mono); font-size:.72rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1544,7 +1548,7 @@ body.cu-modal-open{ overflow:hidden; }
   .cu-jgrid2{ grid-template-columns:minmax(0,1fr); gap:0; }
 }
 /* l'ancienne règle du classement (.lb-seg{order:2}) ne doit pas déplacer les sélecteurs des Jobs */
-.cu-jform .cu-jmode-f, .cu-jtool .lb-seg{ order:0 !important; }
+.cu-jform .lb-seg, .cu-jtool .lb-seg, .cu-crew-f .lb-seg{ order:0 !important; }
 .cu-jform > label:not(.cu-check){ margin-top:16px; }
 .cu-jform > label:first-of-type{ margin-top:6px; }
 .cu-jfacts .cu-slots i{ height:14px; }

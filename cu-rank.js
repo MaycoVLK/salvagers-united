@@ -15,13 +15,13 @@
       l:'Les companies les plus actives, les meilleurs jobbers et les coursiers les plus fiables du \'verse. Le compteur repart à zéro chaque lundi.',
       cap:'Leaderboard · semaine en cours', you:'Ta place (général)', none:'Pas encore classé',
       s1:['02','Companies de la semaine','Ventes, upvotes et plus grosse vente : les shops qui ont fait bouger le marché.'],
-      s2:['01','Pilotes','Missions réussies et livraisons terminées. Seules les missions validées par l\'organisateur comptent.'],
+      s2:['01','Pilotes','Comme ta carrière : missions réussies chez les autres + jobs et events que tu as organisés et terminés, livraisons terminées. Il faut au moins 1 mission ou 1 livraison pour être classé.'],
       s3:['03','Toutes les companies','Cherche, trie et trouve ton prochain vendeur.'],
       kinds:{ jobber:'Jobbers', courier:'Coursiers' }, units:{ jobber:'missions', courier:'livraisons' }, unit1:{ jobber:'mission', courier:'livraison' },
       per:{ week:'Cette semaine', last:'Semaine passée', all:'Depuis toujours' },
       earned:{ jobber:'aUEC gagnés', courier:'aUEC de commission' },
       empty:{ jobber:'Aucune mission réussie sur cette période. Accepte un job et sois le premier du classement.', courier:'Aucune livraison terminée sur cette période. Les coursiers, c\'est votre moment.' },
-      setup:'Le classement des pilotes arrive bientôt.', meRow:'Toi', rankOf:'{r}e sur {t}', go:'Voir les jobs', goC:'Voir les livraisons',
+      setup:'Le classement des pilotes arrive bientôt.', meRow:'Toi', rankOf:'{r}e sur {t} classés', go:'Voir les jobs', goC:'Voir les livraisons',
       strip:'Top companies de la semaine', stripGo:'Voir le classement ›', stripNone:'Le classement de la semaine t\'attend', endsIn:'Fin dans {t}'
     },
     en:{
@@ -29,13 +29,13 @@
       l:'The most active companies, the best jobbers and the most reliable couriers in the \'verse. The counter resets every Monday.',
       cap:'Leaderboard · current week', you:'Your rank (all time)', none:'Not ranked yet',
       s1:['02','Companies of the week','Sales, upvotes and biggest sale: the shops that moved the market.'],
-      s2:['01','Pilots','Successful missions and completed deliveries. Only missions approved by the host count.'],
+      s2:['01','Pilots','Same as your career: missions completed for others + jobs and events you hosted and completed, finished deliveries. You need at least 1 mission or 1 delivery to be ranked.'],
       s3:['03','All companies','Search, sort and find your next seller.'],
       kinds:{ jobber:'Jobbers', courier:'Couriers' }, units:{ jobber:'missions', courier:'deliveries' }, unit1:{ jobber:'mission', courier:'delivery' },
       per:{ week:'This week', last:'Last week', all:'All time' },
       earned:{ jobber:'aUEC earned', courier:'aUEC commission' },
       empty:{ jobber:'No successful mission in this period. Take a job and top the board.', courier:'No completed delivery in this period. Couriers, this is your moment.' },
-      setup:'The pilot leaderboard is coming soon.', meRow:'You', rankOf:'#{r} of {t}', go:'See the jobs', goC:'See deliveries',
+      setup:'The pilot leaderboard is coming soon.', meRow:'You', rankOf:'#{r} of {t} ranked', go:'See the jobs', goC:'See deliveries',
       strip:'Top companies this week', stripGo:'See the leaderboard ›', stripNone:'This week\'s leaderboard is waiting for you', endsIn:'Ends in {t}'
     }
   };

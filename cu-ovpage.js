@@ -11,6 +11,16 @@
     fr:{
       k:'Overlay en jeu · Windows 10/11', a:'Le site,', b:'sans quitter le jeu.',
       l:'Une fenêtre légère posée par-dessus Star Citizen : jobs, dispo crew, livraisons, messagerie et carrière, à un raccourci de toi. Fini les Alt+Tab au milieu d\'un vol.',
+      demo:{ t:'Démo · l\'overlay en vol', play:'Lecture', pause:'Pause', replay:'Revoir', close:'Fermer', dl:'Télécharger', skip:'Étape',
+        steps:[
+          ['Tu joues', 'L\'overlay reste discret : une petite pastille dans un coin, la souris va au jeu.'],
+          ['Un job tombe', 'Une alerte apparaît par-dessus le jeu : escorte vers Pyro, 80 000 aUEC.'],
+          ['Alt+J', 'Tu prends le job sans quitter ton cockpit. L\'organisateur est prévenu.'],
+          ['Alt+F6', 'Le terminal s\'ouvre : messagerie en haut, suivi de carrière en dessous.'],
+          ['Succès débloqué', 'Il s\'affiche à l\'instant où tu l\'obtiens.'],
+          ['Échap', 'Tout se replie, retour au vol.']
+        ],
+        ui:{ job:'NOUVEAU JOB', jobT:'Escorte · Pyro', jobR:'80 000 aUEC', take:'Alt+J pour prendre', taken:'Job accepté', comms:'Messagerie', career:'Carrière jobber', next:'12 / 15 missions', m1:'Kaelith', t1:'On décolle de Ruin Station dans 5 min ?', m2:'Toi', t2:'Ok, je suis en route.', ach:'SUCCÈS DÉBLOQUÉ', achT:'Escorteur fiable', online:'3 en ligne' } },
       dl:'Télécharger pour Windows', how:'Voir comment ça marche', meta:'v{v} · 2,5 Mo · gratuit', cap:'Terminal · Alt+F6',
       s1:['01','Ce que ça change','Tout ce que tu fais sur le site, directement dans le cockpit.'],
       feats:[
@@ -50,6 +60,16 @@
     en:{
       k:'In-game overlay · Windows 10/11', a:'The site,', b:'without leaving the game.',
       l:'A lightweight window on top of Star Citizen: jobs, crew availability, deliveries, messages and career, one shortcut away. No more Alt+Tab mid-flight.',
+      demo:{ t:'Demo · the overlay in flight', play:'Play', pause:'Pause', replay:'Replay', close:'Close', dl:'Download', skip:'Step',
+        steps:[
+          ['You\'re playing', 'The overlay stays out of the way: a small pill in a corner, your mouse goes to the game.'],
+          ['A job drops', 'An alert shows up on top of the game: escort to Pyro, 80,000 aUEC.'],
+          ['Alt+J', 'You take the job without leaving your cockpit. The host is notified.'],
+          ['Alt+F6', 'The terminal opens: messages on top, career tracking below.'],
+          ['Achievement unlocked', 'It shows up the moment you earn it.'],
+          ['Esc', 'Everything folds away, back to flying.']
+        ],
+        ui:{ job:'NEW JOB', jobT:'Escort · Pyro', jobR:'80,000 aUEC', take:'Alt+J to take it', taken:'Job accepted', comms:'Messages', career:'Jobber career', next:'12 / 15 missions', m1:'Kaelith', t1:'Leaving Ruin Station in 5 min?', m2:'You', t2:'Ok, on my way.', ach:'ACHIEVEMENT UNLOCKED', achT:'Trusted escort', online:'3 online' } },
       dl:'Download for Windows', how:'See how it works', meta:'v{v} · 2.5 MB · free', cap:'Terminal · Alt+F6',
       s1:['01','What it changes','Everything you do on the site, right in the cockpit.'],
       feats:[
@@ -124,7 +144,7 @@
         '<h1 class="cu-hero-t">' + esc(t.a) + ' <span>' + esc(t.b) + '</span></h1>' +
         '<p class="cu-hero-l">' + esc(t.l) + '</p>' +
         '<div class="cu-ovp-cta"><a class="btn-primary cu-ovp-dl" href="' + DL + '" download>' + svg('dl') + '<span>' + esc(t.dl) + '</span></a>' +
-        '<button type="button" class="btn-secondary" data-ovp="how">' + esc(t.how) + ' ›</button></div>' +
+        '<button type="button" class="btn-secondary cu-ovp-how" data-ovp="how"><span class="pl">▶</span>' + esc(t.how) + '</button></div>' +
         '<p class="cu-ovp-meta">' + esc(t.meta.replace('{v}', VER)) + '</p>' +
       '</div>' + window.CU.sceneHtml('ovHud', t.cap) + '</header>' +
 
@@ -150,6 +170,85 @@
     el.__lang = L;
   }
 
+
+  /* ---------------------------------------------------------- démo animée (« Voir comment ça marche ») */
+  var DEMO_MS = 3600, demoT = null, demoPrev = null;
+  function demoHtml(t){
+    var D = t.demo, u = D.ui, esc = window.CU.esc;
+    var stars = ''; for(var i = 0; i < 46; i++) stars += '<i style="left:' + ((i * 37) % 100) + '%;top:' + ((i * 53) % 78) + '%;--d:' + (i % 7) + '"></i>';
+    var keys = function(k){ return k.split('+').map(function(x){ return '<kbd>' + esc(x) + '</kbd>'; }).join('<b>+</b>'); };
+    return '<div class="cu-ovd-box" role="dialog" aria-modal="true" aria-labelledby="cuOvdT">' +
+      '<header class="cu-ovd-h"><h2 id="cuOvdT"><i></i>' + esc(D.t) + '</h2><button type="button" class="cu-ovd-x" data-ovd="x" aria-label="' + esc(D.close) + '">✕</button></header>' +
+      '<div class="cu-ovd-view"><div class="cu-ovd-stage" data-s="0" aria-hidden="true">' +
+        '<div class="ovd-sky">' + stars + '</div><div class="ovd-planet"></div>' +
+        '<div class="ovd-ship"><svg viewBox="0 0 120 40"><path d="M6 20 L70 10 L114 20 L70 30 Z"/><path d="M40 14 L56 4 L64 12 M40 26 L56 36 L64 28"/></svg><span class="ovd-trail"></span></div>' +
+        '<div class="ovd-hud"><span>QT · PYRO GATE</span><span>SCM 212 m/s</span></div><div class="ovd-ret"></div>' +
+        '<div class="ovd-pill"><span class="d"></span><b>CU</b><span>' + esc(u.online) + '</span></div>' +
+        '<div class="ovd-alert"><div class="k">' + esc(u.job) + '</div><div class="t">' + esc(u.jobT) + '</div><div class="r">' + esc(u.jobR) + '</div><div class="a"><span class="off">' + keys('Alt+J') + ' <i class="tx">' + esc(u.take) + '</i></span><span class="on">✓ ' + esc(u.taken) + '</span></div><span class="bar"></span></div>' +
+        '<div class="ovd-term"><div class="ovd-th">TERMINAL // ALT+F6</div>' +
+          '<div class="ovd-col"><section class="ovd-comms"><h4>' + esc(u.comms) + '</h4><p class="m1"><b>' + esc(u.m1) + '</b>' + esc(u.t1) + '</p><p class="m2 me"><b>' + esc(u.m2) + '</b>' + esc(u.t2) + '</p></section>' +
+          '<section class="ovd-car"><h4>' + esc(u.career) + '</h4><div class="ovd-bar"><span></span></div><small>' + esc(u.next) + '</small><div class="ovd-rk"><i></i><i></i><i></i><i></i><i></i></div></section></div></div>' +
+        '<div class="ovd-ach"><span class="ic">★</span><div><small>' + esc(u.ach) + '</small><b>' + esc(u.achT) + '</b></div></div>' +
+        '<div class="ovd-keys">' + ['', '', 'Alt+J', 'Alt+F6', '', 'Esc'].map(function(k, i){ return k ? '<span class="k' + i + '">' + keys(k) + '</span>' : ''; }).join('') + '</div>' +
+      '</div>' +
+        '<div class="ovd-cap"><span class="n">01</span><div><b></b><p></p></div></div></div>' +
+      '<footer class="cu-ovd-f"><button type="button" class="cu-ovd-pp" data-ovd="pp" aria-label="' + esc(D.pause) + '"><span class="i-pause">❚❚</span><span class="i-play">▶</span></button>' +
+        '<ol class="cu-ovd-tl">' + D.steps.map(function(st, i){ return '<li><button type="button" data-ovd="go" data-v="' + i + '" aria-label="' + esc(D.skip + ' ' + (i + 1) + ' : ' + st[0]) + '"><span class="fill"></span><em>' + esc(st[0]) + '</em></button></li>'; }).join('') + '</ol>' +
+        '<a class="btn-primary cu-ovd-dl" href="' + DL + '" download>' + svg('dl') + '<span>' + esc(D.dl) + '</span></a></footer>' +
+      '<p class="cu-ovd-live" aria-live="polite"></p></div>';
+  }
+  function openDemo(){
+    var t = TXT[window.CU.lang()] || TXT.en, D = t.demo;
+    closeDemo();
+    demoPrev = d.activeElement;
+    var m = d.createElement('div'); m.className = 'cu-ovd'; m.id = 'cuOvd'; m.innerHTML = demoHtml(t);
+    d.body.appendChild(m); d.documentElement.classList.add('cu-ovd-open');
+    var stage = m.querySelector('.cu-ovd-stage'), cap = m.querySelector('.ovd-cap'), live = m.querySelector('.cu-ovd-live');
+    var lis = m.querySelectorAll('.cu-ovd-tl li'), step = 0, playing = true, reduce = false;
+    try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    function show(i){
+      step = (i + D.steps.length) % D.steps.length;
+      stage.setAttribute('data-s', step);
+      cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in');
+      cap.querySelector('.n').textContent = '0' + (step + 1);
+      cap.querySelector('b').textContent = D.steps[step][0]; cap.querySelector('p').textContent = D.steps[step][1];
+      live.textContent = D.steps[step][0] + '. ' + D.steps[step][1];
+      [].forEach.call(lis, function(li, k){ li.className = k < step ? 'done' : k === step ? 'cur' : ''; });
+      m.style.setProperty('--ovd-ms', DEMO_MS + 'ms');
+      m.classList.toggle('is-paused', !playing);
+      clearTimeout(demoT);
+      if(playing) demoT = setTimeout(function(){ show(step + 1); }, DEMO_MS);
+    }
+    function setPlay(on){ playing = on; var b = m.querySelector('.cu-ovd-pp'); b.setAttribute('aria-label', on ? D.pause : D.play); show(step); }
+    if(reduce) playing = false;
+    m.addEventListener('click', function(e){
+      if(e.target === m){ closeDemo(); return; }
+      var b = e.target.closest('[data-ovd]'); if(!b) return;
+      var a = b.getAttribute('data-ovd');
+      if(a === 'x') closeDemo();
+      else if(a === 'pp') setPlay(!playing);
+      else if(a === 'go') show(+b.getAttribute('data-v'));
+    });
+    m.__key = function(e){
+      if(e.key === 'Escape'){ e.preventDefault(); closeDemo(); }
+      else if(e.key === 'ArrowRight') show(step + 1);
+      else if(e.key === 'ArrowLeft') show(step - 1);
+      else if(e.key === ' ' && e.target === d.body){ e.preventDefault(); setPlay(!playing); }
+      else if(e.key === 'Tab'){ var f = m.querySelectorAll('button, a[href]'); if(!f.length) return; var first = f[0], last = f[f.length - 1];
+        if(e.shiftKey && d.activeElement === first){ e.preventDefault(); last.focus(); } else if(!e.shiftKey && d.activeElement === last){ e.preventDefault(); first.focus(); } }
+    };
+    d.addEventListener('keydown', m.__key);
+    requestAnimationFrame(function(){ m.classList.add('in'); show(0); var x = m.querySelector('.cu-ovd-x'); if(x) x.focus(); });
+  }
+  function closeDemo(){
+    var m = d.getElementById('cuOvd'); clearTimeout(demoT);
+    if(!m) return;
+    d.removeEventListener('keydown', m.__key);
+    m.classList.remove('in'); d.documentElement.classList.remove('cu-ovd-open');
+    setTimeout(function(){ if(m.parentNode) m.parentNode.removeChild(m); }, 260);
+    try{ if(demoPrev && demoPrev.focus) demoPrev.focus(); }catch(e){}
+  }
+
   function ready(fn){ if(window.CU && window.CU.register) fn(); else setTimeout(function(){ ready(fn); }, 60); }
   ready(function(){
     window.CU.addScene('ovHud', scene);
@@ -159,12 +258,13 @@
     el.addEventListener('click', function(e){
       var b = e.target.closest('[data-ovp]'); if(!b) return;
       var a = b.getAttribute('data-ovp');
-      if(a === 'how'){ var h = d.getElementById('cuOvpHow'); if(h) window.scrollTo({ top:h.getBoundingClientRect().top + window.scrollY - 96, behavior:'smooth' }); }
+      if(a === 'how') openDemo();
       else if(a === 'faq'){ window.CU.go('faq'); setTimeout(function(){ var s = d.getElementById('cuFaq-overlay'); if(s) window.scrollTo({ top:s.getBoundingClientRect().top + window.scrollY - 96, behavior:'smooth' }); }, 300); }
     });
     window.CU.register('ingame', {
       el:function(){ return el; },
-      onShow:function(){ if(el.__lang !== window.CU.lang() || !el.firstChild) build(el); }
+      onShow:function(){ if(el.__lang !== window.CU.lang() || !el.firstChild) build(el); },
+      onHide:function(){ closeDemo(); }
     });
     var orig = window.setLang;
     if(typeof orig === 'function') window.setLang = function(){ var r = orig.apply(this, arguments); if(!el.hidden) build(el); else el.__lang = null; return r; };

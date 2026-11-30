@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=86">
+<link rel="stylesheet" href="/cu-ui.css?v=87">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -351,7 +351,7 @@ html.live #dock, html.live #nts{ display:none; }
 html.app .webnote, html.live .webnote{ display:none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="/cu-crew.js?v=4"></script>
+<script src="/cu-crew.js?v=5"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -1463,10 +1463,10 @@ async function start(session){
 }
 var started;
 sb.auth.onAuthStateChange(function(ev, session){ var uid = session && session.user ? session.user.id : null; if(uid === started) return; started = uid; setTimeout(function(){ start(session); }, 0); });
-setInterval(function(){ if(live) syncMsgs(); }, 6000);
+setInterval(function(){ if(live) syncMsgs(); }, 20000);   // filet de sécurité : les messages arrivent déjà en temps réel
 setInterval(function(){ if(!live){ ensureLive(); syncMsgs(); } }, 60000);
 var lastBg = Date.now();
-setInterval(function(){ if(live || Date.now() - lastBg > 110000){ lastBg = Date.now(); refresh(); } }, 45000);   // terminal fermé : toutes les 2 minutes seulement
+setInterval(function(){ if((live && Date.now() - lastBg > 55000) || Date.now() - lastBg > 290000){ lastBg = Date.now(); refresh(); } }, 30000);   // terminal ouvert : 1 min ; fermé : 5 min (les alertes arrivent en temps réel)
 
 /* nouvelle version de cette page en ligne : rechargement (jamais terminal ouvert) */
 var sig0 = null;

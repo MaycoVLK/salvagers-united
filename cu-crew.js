@@ -236,7 +236,8 @@
       subscribe();
       var uid = me(); if(uid !== chanFor){ chanFor = uid; if(S.ready) load(); }
     }
-    setInterval(function(){ if(hosts.some(function(x){ return x.el.isConnected; }) || S.mine) load(); }, 60000);
+    setInterval(function(){ if(window.CU && window.CU.quiet && window.CU.quiet()) return; if(hosts.some(function(x){ return x.el.isConnected; }) || S.mine) load(); }, 90000);
+    if(window.CU && window.CU.onWake) window.CU.onWake(function(){ if(hosts.some(function(x){ return x.el.isConnected; }) || S.mine) load(); });
     return { mount:mount, load:load, resume:resume, extend:extend, openForm:openForm, state:function(){ return S; }, text:L };
   }
   window.CUCrewKit = { create:create, TX:TX };

@@ -21,7 +21,11 @@
       k:'Jobs · contrats entre joueurs', a:'Le tableau', b:'des jobs',
       l:'Primes, recrutement d\'équipage, taxis, escortes… Publie une mission ou accepte-en une : la récompense se règle en aUEC, dans le jeu.',
       post:'+ Publier un job', mine:'Mes missions', cap:'Verrouillage cible',
-      tabs:{ board:'Tableau', posted:'Mes jobs publiés', missions:'Mes missions', courier:'Livraisons coursier' },
+      tabs:{ board:'Tableau', mine:'Mes jobs', posted:'Mes jobs publiés', missions:'Mes missions', courier:'Livraisons coursier' },
+      mj:{ all:'Tout', host:'J\'organise', take:'Je participe', todo:'À traiter', todoS:'Ces jobs attendent une action de ta part.', live:'En cours', hist:'Historique',
+        rHost:'Organisateur', rCo:'Co-orga', rTake:'Participant', aProofs:'{n} preuve(s) à vérifier', aSend:'Envoie ta preuve', aResend:'Preuve refusée · renvoie-la',
+        sTodo:'À traiter', sLive:'En cours', sDone:'Réussis', sEarn:'aUEC gagnés', more:'Voir tout l\'historique ({n})', less:'Réduire',
+        emptyT:'Rien pour l\'instant', emptyS:'Publie un job ou rejoins-en un : tout ce que tu organises et tout ce à quoi tu participes s\'affichera ici.', browse:'Parcourir le tableau', noneF:'Rien dans ce filtre pour l\'instant.' },
       st:{ open:'Jobs ouverts', bounty:'Primes en jeu', seats:'Places d\'équipage', done:'Jobs terminés' },
       stP:{ posted:'Publiés', active:'En cours', completed:'Terminés', paid:'aUEC versés' },
       stM:{ active:'En cours', validated:'Validées', earned:'aUEC gagnés', abandoned:'Abandons' },
@@ -63,7 +67,11 @@
       k:'Jobs · player contracts', a:'The job', b:'board',
       l:'Bounties, crew recruitment, taxis, escorts… Post a mission or take one: the reward is paid in aUEC, in game.',
       post:'+ Post a job', mine:'My missions', cap:'Target lock',
-      tabs:{ board:'Board', posted:'My posted jobs', missions:'My missions', courier:'Courier runs' },
+      tabs:{ board:'Board', mine:'My jobs', posted:'My posted jobs', missions:'My missions', courier:'Courier runs' },
+      mj:{ all:'All', host:'Hosting', take:'Joined', todo:'Action needed', todoS:'These jobs are waiting for you.', live:'In progress', hist:'History',
+        rHost:'Host', rCo:'Co-host', rTake:'Crew', aProofs:'{n} proof(s) to review', aSend:'Send your proof', aResend:'Proof rejected · send it again',
+        sTodo:'Action needed', sLive:'In progress', sDone:'Completed', sEarn:'aUEC earned', more:'Show full history ({n})', less:'Show less',
+        emptyT:'Nothing here yet', emptyS:'Post a job or join one: everything you host and everything you take part in shows up here.', browse:'Browse the board', noneF:'Nothing in this filter yet.' },
       st:{ open:'Open jobs', bounty:'Bounties at stake', seats:'Crew seats', done:'Jobs done' },
       stP:{ posted:'Posted', active:'In progress', completed:'Completed', paid:'aUEC paid' },
       stM:{ active:'In progress', validated:'Approved', earned:'aUEC earned', abandoned:'Abandoned' },
@@ -148,7 +156,7 @@
   }
 
   /* ------------------------------------------------------------------ état */
-  var S = { jobs:[], people:{}, myTakes:{}, myTakeRows:[], tab:'board', cat:'', mode:'all', sys:'', q:'', ready:false, missing:false, loading:false, stats:null };
+  var S = { jobs:[], people:{}, myTakes:{}, myTakeRows:[], tab:'board', mf:'all', mjAll:false, cat:'', mode:'all', sys:'', q:'', ready:false, missing:false, loading:false, stats:null };
 
   function errMsg(e){
     var m = (e && (e.message || e.details || e.hint)) || String(e || '');
@@ -317,6 +325,70 @@
       return rowHtml(j, '<span class="cu-jstatus s-t-' + x.status + '">' + esc(t.tstatus[x.status]) + '</span>');
     }).join('') + '</div>';
   }
+  /* « Mes jobs » : ce que j'organise + ce à quoi je participe, triés par urgence */
+  function myItems(){
+    var out = [], seen = {}, uid = me();
+    S.jobs.forEach(function(j){
+      if(j.poster_id !== uid && j.cohost_id !== uid) return;
+      var p = S.pendingByJob && S.pendingByJob[j.id] || 0, live = j.status === 'open' || j.status === 'full';
+      seen[j.id] = 1;
+      out.push({ j:j, role:j.poster_id === uid ? 'host' : 'co', pend:p, state:p ? 'todo' : live ? 'live' : 'hist',
+        at:j.starts_at || j.updated_at || j.created_at });
+    });
+    S.myTakeRows.forEach(function(x){
+      if(x.status === 'abandoned' || seen[x.job_id]) return;
+      var j = S.jobs.find(function(y){ return y.id === x.job_id; }); if(!j) return;
+      var live = j.status === 'open' || j.status === 'full', act = null;
+      if(live && x.status === 'rejected') act = 'resend';
+      else if(live && x.status === 'accepted' && !isGroup(j)) act = 'send';
+      out.push({ j:j, role:'take', take:x, act:act, state:act ? 'todo' : (live && x.status !== 'validated') ? 'live' : 'hist',
+        at:j.starts_at || x.updated_at || j.created_at });
+    });
+    return out;
+  }
+  function mineRow(it){
+    var t = T(), m = t.mj, j = it.j, x = it.take;
+    var role = '<span class="cu-mj-role r-' + it.role + '">' + esc(it.role === 'host' ? m.rHost : it.role === 'co' ? m.rCo : m.rTake) + '</span>';
+    var st;
+    if(it.pend) st = '<span class="cu-jstatus s-pend">' + esc(m.aProofs.replace('{n}', it.pend)) + '</span>';
+    else if(it.act) st = '<span class="cu-jstatus s-proof">' + esc(it.act === 'send' ? m.aSend : m.aResend) + '</span>';
+    else if(x && j.status !== 'cancelled') st = '<span class="cu-jstatus s-t-' + x.status + '">' + esc(t.tstatus[x.status]) + '</span>';
+    else st = '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>';
+    var meta = esc(t.cat[j.category] || j.category) + ' · ' + esc(j.system && j.system !== 'Any' ? j.system : t.anywhere) + (j.starts_at ? ' · ' + esc(whenTxt(j.starts_at)) : '');
+    return '<button type="button" class="cu-mj-row c-' + j.category + ' s-' + it.state + '" data-id="' + j.id + '">' +
+      '<span class="cu-jrow-ic">' + icon(j.category) + '</span>' +
+      '<span class="cu-mj-main"><span class="cu-mj-top">' + role + (j.is_pirate ? '<span class="cu-mj-pir">' + esc(t.pirate) + '</span>' : '') + '</span><b>' + esc(j.title) + '</b><small>' + meta + '</small></span>' +
+      '<span class="cu-mj-side">' + st + (it.role !== 'take' && (j.status === 'open' || j.status === 'full') ? slotsHtml(j) : '') + '</span>' +
+      '<span class="cu-jrow-r">' + (j.reward ? fmtN(j.reward) + ' <small>aUEC</small>' : '<small>—</small>') + '</span><span class="cu-jrow-go">›</span></button>';
+  }
+  function mineHtml(){
+    var t = T(), m = t.mj, s = S.stats || {}, all = myItems();
+    var todoN = all.filter(function(i){ return i.state === 'todo'; }).length, liveN = all.filter(function(i){ return i.state === 'live'; }).length;
+    var head = statStrip([[m.sTodo, fmtN(todoN), todoN ? 'pirate' : ''], [m.sLive, fmtN(liveN)], [m.sDone, fmtN((s.validated || 0) + (s.completed || 0)), 'ok'], [m.sEarn, fmtN(s.earned || 0)]]);
+    if(!all.length) return head + '<div class="cu-mj-empty"><span class="cu-empty-ic"></span><div><b>' + esc(m.emptyT) + '</b><p>' + esc(m.emptyS) + '</p></div>' +
+      '<div class="cu-mj-empty-a"><button type="button" class="btn-primary" data-j="new">' + esc(t.post) + '</button><button type="button" class="btn-secondary" data-j="tab" data-v="board">' + esc(m.browse) + ' ›</button></div></div>';
+    var nH = all.filter(function(i){ return i.role !== 'take'; }).length, nT = all.length - nH;
+    var seg = '<div class="cu-mj-bar"><div class="lb-seg cu-mj-seg" role="tablist">' + [['all', all.length], ['host', nH], ['take', nT]].map(function(o){
+      return '<button type="button" role="tab" aria-selected="' + (S.mf === o[0]) + '" class="' + (S.mf === o[0] ? 'on' : '') + '" data-j="mf" data-v="' + o[0] + '">' + esc(m[o[0]]) + ' <em>' + o[1] + '</em></button>'; }).join('') + '</div></div>';
+    var list = all.filter(function(i){ return S.mf === 'all' || (S.mf === 'host' ? i.role !== 'take' : i.role === 'take'); });
+    if(!list.length) return head + seg + '<div class="cu-mj-none">' + esc(m.noneF) + '</div>';
+    function by(a, b, asc){ var x = new Date(a.at || 0) - new Date(b.at || 0); return asc ? x : -x; }
+    var todo = list.filter(function(i){ return i.state === 'todo'; }).sort(function(a, b){ return by(a, b, true); });
+    var live = list.filter(function(i){ return i.state === 'live'; }).sort(function(a, b){ return by(a, b, true); });
+    var hist = list.filter(function(i){ return i.state === 'hist'; }).sort(function(a, b){ return by(a, b, false); });
+    function sec(k, items, sub){
+      if(!items.length) return '';
+      var shown = k === 'hist' && !S.mjAll ? items.slice(0, 5) : items;
+      return '<section class="cu-mj-sec k-' + k + '"><header><h3><i></i>' + esc(m[k]) + ' <em>' + items.length + '</em></h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</header>' +
+        '<div class="cu-mj-list">' + shown.map(mineRow).join('') + '</div>' +
+        (k === 'hist' && items.length > 5 ? '<button type="button" class="mk-link cu-mj-more" data-j="mjAll">' + esc(S.mjAll ? m.less : m.more.replace('{n}', items.length)) + '</button>' : '') + '</section>';
+    }
+    return head + seg + '<div class="cu-mj">' + sec('todo', todo, m.todoS) + sec('live', live) + sec('hist', hist) + '</div>';
+  }
+  function mineBadge(){
+    var n = 0; try{ n = myItems().filter(function(i){ return i.state === 'todo'; }).length; }catch(e){}
+    return n;
+  }
   function render(){
     if(!el) return;
     var t = T(), guest = window.CU.isGuest();
@@ -324,16 +396,16 @@
     var body;
     if(!S.ready) body = '<div class="cu-jloading"><span class="cu-empty-ic"></span></div>';
     else if(S.missing) body = '<div class="cu-empty cu-setup"><span class="cu-empty-ic"></span><div><b>' + esc(t.setupT) + '</b><p>' + esc(t.setupS) + '</p></div></div>';
-    else body = S.tab === 'posted' ? postedHtml() : S.tab === 'missions' ? missionsHtml() : S.tab === 'courier' ? '<div class="cu-jcourier" id="cuJCourier"></div>' : boardHtml();
+    else body = S.tab === 'mine' ? mineHtml() : S.tab === 'courier' ? '<div class="cu-jcourier" id="cuJCourier"></div>' : boardHtml();
     // pas encore coursier : l'onglet présente le métier et la candidature (cu-courier.js)
     var noRole = !guest && !hasCourierRole();
     if(S.tab === 'courier' && noRole) body = '<div data-cp-slot="full"></div>';
     else if(S.tab === 'board' && S.ready && !S.missing && noRole) body += '<div data-cp-slot="mini"></div>';
-    var tabList = ['board','posted','missions'].concat(guest ? [] : ['courier']);
+    var tabList = ['board','courier','mine'];
     var tabs = guest ? '' : '<div class="tabs cu-jtabs">' + tabList.map(function(k){
       var extra = '';
       if(k === 'courier' && courierDot()) extra = ' <i class="cu-tdot"></i>';
-      if(k === 'posted' && S.pendingByJob){ var n = Object.keys(S.pendingByJob).reduce(function(a, x){ return a + S.pendingByJob[x]; }, 0); if(n) extra = ' <em>' + n + '</em>'; }
+      if(k === 'mine' && S.ready){ var n = mineBadge(); if(n) extra = ' <em>' + n + '</em>'; }
       return '<button type="button" class="tab-btn' + (S.tab === k ? ' active' : '') + '" data-j="tab" data-v="' + k + '">' + esc(t.tabs[k]) + extra + '</button>';
     }).join('') + '</div>';
     var focus = d.activeElement && d.activeElement.id === 'cuJobQ', pos = focus ? d.activeElement.selectionStart : 0;
@@ -661,7 +733,7 @@
       var co = (row.ships || cat === 'event') ? coGet() : null;
       if(co && r.data && r.data.id){ var cr = await sb.rpc('job_set_cohost', { p_job:r.data.id, p_user:co }); if(cr && cr.error) toast(t.errGeneric + errMsg(cr.error), true); }
       closeModal(); toast(noCol ? t.errPhoto : t.okPost, noCol);
-      S.tab = 'posted'; await loadAll();
+      S.tab = 'mine'; S.mf = 'host'; await loadAll();
     });
     setTimeout(function(){ var i = $('cuJfT'); if(i) i.focus(); }, 60);
   }
@@ -692,7 +764,7 @@
 
   /* ------------------------------------------------------------------ clics */
   async function onClick(e){
-    var card = e.target.closest('.cu-job[data-id], .cu-jrow[data-id]');
+    var card = e.target.closest('.cu-job[data-id], .cu-jrow[data-id], .cu-mj-row[data-id]');
     var b = e.target.closest('[data-j]');
     if(!b && card){ openJob(card.getAttribute('data-id')); return; }
     if(!b) return;
@@ -702,6 +774,8 @@
     if(a === 'edit'){ var ej = S.jobs.find(function(x){ return x.id === id; }); if(ej) openForm(ej.category, ej); return; }
     if(a === 'login'){ try{ loginDiscord(); }catch(err){} return; }
     if(a === 'tab'){ if(window.CU.isGuest() && v !== 'board'){ try{ needLogin('generic'); }catch(err){} return; } S.tab = v; render(); window.CU.top(); try{ d.dispatchEvent(new Event('cu:nav')); }catch(err){} return; }
+    if(a === 'mf'){ S.mf = v; S.mjAll = false; render(); return; }
+    if(a === 'mjAll'){ S.mjAll = !S.mjAll; render(); return; }
     if(a === 'cat'){ S.cat = v; render(); return; }
     if(a === 'mode'){ S.mode = v; render(); return; }
     if(a === 'profile'){ closeModal(); try{ openPublicProfile(u); }catch(err){} return; }
@@ -798,10 +872,11 @@
     var origL = window.setLang;
     if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); var s = $('cuD-jobs'); if(s) s.__h = null; var ev = $('cuD-events'); if(ev) ev.__h = null; dashBox(); eventsBox(); return r; };
     setTimeout(loadAll, 600);
-    setInterval(function(){ if(!el.hidden || ($('clientTabDeliveries') && !$('clientTabDeliveries').hidden)) loadAll(); else dot(); }, 60000);
+    setInterval(function(){ if(window.CU.quiet()) return; if(!el.hidden || ($('clientTabDeliveries') && !$('clientTabDeliveries').hidden)) loadAll(); else dot(); }, 90000);
+    window.CU.onWake(function(){ if(!el.hidden) loadAll(); else dot(); });
     window.CUJobs = { open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c); },
       tab:function(){ return S.tab; },
-      setTab:function(t){ if(['board','posted','missions','courier'].indexOf(t) === -1) t = 'board'; if(S.tab !== t){ S.tab = t; render(); } } };
+      setTab:function(t){ if(t === 'posted' || t === 'missions'){ S.mf = t === 'posted' ? 'host' : 'take'; t = 'mine'; } if(['board','mine','courier'].indexOf(t) === -1) t = 'board'; S.tab = t; render(); } };
     msgHooks();
     // l'ancien écran coursier mène désormais à l'onglet Jobs > Livraisons coursier
     var oSAV = window.setAdminView;
@@ -812,7 +887,7 @@
       try{ if(currentView === 'courier'){ currentView = 'client'; openCourier(); } }catch(e){}
       return r;
     };
-    setInterval(function(){ if(!el.hidden && S.tab === 'courier' && isCourier()){ courierAt = Date.now(); try{ loadCourierData(); }catch(e){} } }, 30000);
+    setInterval(function(){ if(!window.CU.quiet() && !el.hidden && S.tab === 'courier' && isCourier()){ courierAt = Date.now(); try{ loadCourierData(); }catch(e){} } }, 30000);
     // lien direct vers un job (?job=<id>, par exemple depuis l'alerte Discord) : réservé aux joueurs connectés
     try{
       var jid = new URLSearchParams(location.search).get('job') || sessionStorage.getItem('cu_pending_job');

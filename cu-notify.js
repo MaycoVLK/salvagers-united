@@ -309,7 +309,9 @@
     // abonnement temps réel dès qu'une session existe (et à chaque changement de compte)
     subscribe(); titleCount();
     setInterval(function(){ subscribe(); }, 4000);
-    setInterval(titleCount, 60000);
+    // compteur de l'onglet : les nouvelles notifications arrivent déjà en temps réel ; ce contrôle ne sert qu'à suivre
+    // celles lues ailleurs (autre onglet, overlay) : toutes les 3 min, et jamais en fond d'overlay
+    setInterval(function(){ if(window.cuOverlayMuted === true) return; titleCount(); }, 180000);
     setInterval(checkVersion, 5 * 60000);
     d.addEventListener('visibilitychange', function(){ if(!d.hidden) checkVersion(); });
     try{ settingsTests(); }catch(e){}

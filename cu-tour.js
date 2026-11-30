@@ -12,7 +12,7 @@
   var d = document, w = window;
   var TX = {
     fr:{
-      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'1 minute · 8 étapes',
+      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'1 minute · 9 étapes',
       hiT:'Bienvenue à bord', hiS:'Couriers United, c\'est des jobs entre joueurs, des équipages qui se montent en direct, des coursiers qui livrent et des carrières à faire grimper. On te fait le tour en une minute ?',
       byeT:'Paré au décollage', byeS:'Tu connais l\'essentiel. Mets-toi dispo, accepte ton premier job et commence ta carrière. Tu peux revoir cette visite à tout moment depuis tes réglages.',
       byeGo:'Voir les jobs', replay:'Revoir la visite guidée',
@@ -24,11 +24,12 @@
         company:['Mon entreprise','Ton profil de pilote : rangs jobber, coursier et vendeur, succès débloqués, cadres animés et ton shop.'],
         online:['Joueurs en ligne','Qui est connecté maintenant, qui est dispo en crew ou en coursier. Un clic sur la bulle pour leur écrire.'],
         msgs:['Messagerie','Tes conversations, les demandes de participation à tes jobs (à approuver d\'un clic) et les échanges avec les vendeurs.'],
-        settings:['Profil & réglages','Langue, sons, déconnexion… et le bouton pour revoir cette visite.']
+        settings:['Profil & réglages','Langue, sons, déconnexion… et le bouton pour revoir cette visite.'],
+        overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : alertes de jobs, messagerie, ta dispo et ta carrière, sans Alt+Tab. Retrouve-le dans la page Overlay du menu (Windows).']
       }
     },
     en:{
-      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'1 minute · 8 steps',
+      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'1 minute · 9 steps',
       hiT:'Welcome aboard', hiS:'Couriers United is player-run jobs, crews that form live, couriers who deliver and careers to climb. Want the one-minute tour?',
       byeT:'Ready for launch', byeS:'You know the essentials. Set yourself available, take your first job and start your career. You can replay this tour any time from your settings.',
       byeGo:'See the jobs', replay:'Replay the guided tour',
@@ -40,7 +41,8 @@
         company:['My company','Your pilot file: jobber, courier and seller ranks, unlocked achievements, animated frames and your shop.'],
         online:['Players online','Who\'s connected now, who\'s available as crew or courier. Click the bubble to message them.'],
         msgs:['Messages','Your conversations, join requests on your jobs (approve in one click) and chats with sellers.'],
-        settings:['Profile & settings','Language, sounds, sign-out… and the button to replay this tour.']
+        settings:['Profile & settings','Language, sounds, sign-out… and the button to replay this tour.'],
+        overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: job alerts, messages, your availability and your career, no Alt+Tab. Find it on the Overlay page in the menu (Windows).']
       }
     }
   };
@@ -55,6 +57,7 @@
     { k:'online',   sel:['#onlineBadgeBtn'] },
     { k:'msgs',     sel:['#messagesBtn'] },
     { k:'settings', sel:['.avatar-gear-btn'] },
+    { k:'overlay',  sel:['#cuNav .cu-nav-btn[data-k="ingame"]', '#cuNav .cu-nav-btn[data-k="more"]'] },
     { k:'bye' }
   ];
   var reduced = (function(){ try{ return w.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();

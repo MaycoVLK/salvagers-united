@@ -169,7 +169,7 @@
     nav.id = 'cuNav'; nav.className = 'cu-nav'; nav.setAttribute('aria-label', 'Navigation');
     var html =
       '<button type="button" class="cu-rail-brand" data-k="home" aria-label="Couriers United">' +
-        '<img src="/cu-logo.png" alt="" width="148" height="88">' +
+        '<span class="cu-logo"><img src="/cu-logo.png" alt="" width="148" height="88"><i class="cu-logo-sh" aria-hidden="true"></i></span>' +
         '<span class="cu-wm"><b>COURIERS</b><small>UNITED</small></span>' +
       '</button>' +
       '<div class="cu-rail-sec" data-t="navSec"></div>';

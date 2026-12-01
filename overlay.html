@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=105">
-<link rel="stylesheet" href="/cu-ds.css?v=4">
+<link rel="stylesheet" href="/cu-ds.css?v=5">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -407,7 +407,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=1"></script>
 <script src="/cu-crew.js?v=5"></script>
-<script src="/cu-career.js?v=4"></script>
+<script src="/cu-career.js?v=5"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -1132,7 +1132,7 @@ function ovEvent(k, j){
     '<div class="cu-dk-ev-b"><div class="cu-dk-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + R + '" class="bg"/><circle cx="60" cy="60" r="' + R + '" class="fg" style="--c:' + C.toFixed(1) + ';--o:' + (C * (1 - pct)).toFixed(1) + '"/></svg>' +
       '<div class="cu-dk-cd" data-cdr="' + esc(j.starts_at) + '">' + (window.CUKit ? window.CUKit.cd(j.starts_at, CFG.lang) : esc(until(j.starts_at))) + '</div></div>' +
     '<div class="cu-dk-ev-i"><b class="ttl">' + esc(j.title) + '</b>' + (wt ? '<span class="cu-dk-when">' + esc(wt) + '</span>' : '') + '</div></div>' +
-    (window.CUKit ? window.CUKit.manifest(ships.slice(0, 4), { slots:j.slots, taken:j.taken }, CFG.lang) : '') + (more ? '<p class="cu-man-more">+' + more + '</p>' : '') +
+    (window.CUKit ? window.CUKit.manifest(ships, { slots:j.slots, taken:j.taken }, CFG.lang, { max:4 }) : '') +
     '<div class="cu-dk-ev-f"><button type="button" class="btn-primary btn-sm" data-a="job" data-id="' + esc(j.id) + '">' + esc(k.open) + ' ›</button></div></section>';
 }
 function ovQuick(k){

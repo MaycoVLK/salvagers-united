@@ -81,8 +81,8 @@
      - manifest(ships, …)  : l'équipage d'un event, vaisseau par vaisseau + total
      - cd(iso, lang)       : compte à rebours sur deux lignes (jours / hh:mm:ss) pour les anneaux
      ------------------------------------------------------------------ */
-  var KT = { fr:{ aboard:'à bord', free:'{n} place(s) libre(s)', full:'Complet', crew:'Équipage', live:'En cours', d:'j' },
-             en:{ aboard:'aboard', free:'{n} seat(s) open', full:'Full', crew:'Crew', live:'Live now', d:'d' } };
+  var KT = { fr:{ aboard:'à bord', more:'+ {n} autre vaisseau', moreP:'+ {n} autres vaisseaux', free:'{n} place(s) libre(s)', full:'Complet', crew:'Équipage', live:'En cours', d:'j' },
+             en:{ aboard:'aboard', more:'+ {n} more ship', moreP:'+ {n} more ships', free:'{n} seat(s) open', full:'Full', crew:'Crew', live:'Live now', d:'d' } };
   // même composant que les cartes de jobs (.cu-slots) : un bloc par place, plein = pris, puis « 4/7 »
   function seats(taken, slots, max, noCount){
     slots = Math.max(1, slots || 1); taken = Math.max(0, Math.min(slots, taken || 0)); max = max || 12;
@@ -90,16 +90,18 @@
     for(var i = 0; i < shown; i++) out += '<i class="' + (i < on ? 'on' : '') + '" style="--k:' + i + '"></i>';
     return '<span class="cu-slots" title="' + taken + '/' + slots + '" role="img" aria-label="' + taken + '/' + slots + '">' + out + (slots > shown ? '<em>+' + (slots - shown) + '</em>' : '') + (noCount ? '' : '<b>' + taken + '/' + slots + '</b>') + '</span>';
   }
-  function manifest(ships, total, lang){
-    var t = KT[lang === 'en' ? 'en' : 'fr'];
+  // opts.max : nombre de vaisseaux affichés ; les totaux (à bord, places libres) comptent TOUS les vaisseaux
+  function manifest(ships, total, lang, opts){
+    var t = KT[lang === 'en' ? 'en' : 'fr'], max = opts && opts.max > 0 ? opts.max : Infinity;
     var list = Array.isArray(ships) && ships.length ? ships : [{ name:t.crew, slots:(total && total.slots) || 1, taken:(total && total.taken) || 0 }];
     var T = 0, N = 0;
     var rows = list.map(function(sh, i){
       var sl = Math.max(1, sh.slots || 1), tk = Math.min(sl, sh.taken || 0); T += tk; N += sl;
-      return '<li class="cu-man-r' + (tk >= sl ? ' is-full' : '') + '" style="--i:' + i + '"><b title="' + esc(sh.name) + '">' + esc(sh.name) + '</b>' + seats(tk, sl) + '</li>';
+      return i < max ? '<li class="cu-man-r' + (tk >= sl ? ' is-full' : '') + '" style="--i:' + i + '"><b title="' + esc(sh.name) + '">' + esc(sh.name) + '</b>' + seats(tk, sl) + '</li>' : '';
     }).join('');
-    var free = Math.max(0, N - T);
-    return '<div class="cu-man"><ul>' + rows + '</ul><div class="cu-man-t"><span><b>' + T + '/' + N + '</b> ' + esc(t.aboard) + '</span><span class="' + (free ? 'free' : 'full') + '">' + esc(free ? t.free.replace('{n}', free) : t.full) + '</span></div></div>';
+    var free = Math.max(0, N - T), hidden = Math.max(0, list.length - max);
+    return '<div class="cu-man"><ul>' + rows + '</ul>' + (hidden ? '<p class="cu-man-more">' + esc((hidden > 1 ? t.moreP : t.more).replace('{n}', hidden)) + '</p>' : '') +
+      '<div class="cu-man-t"><span><b>' + T + '/' + N + '</b> ' + esc(t.aboard) + '</span><span class="' + (free ? 'free' : 'full') + '">' + esc(free ? t.free.replace('{n}', free) : t.full) + '</span></div></div>';
   }
   function cd(iso, lang){
     var t = KT[lang === 'en' ? 'en' : 'fr'], ms = new Date(iso).getTime() - Date.now();

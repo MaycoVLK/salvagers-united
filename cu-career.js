@@ -122,5 +122,9 @@
       return j.starts_at && (j.status === 'open' || j.status === 'full') && new Date(j.starts_at).getTime() >= from && mine(j);
     }).sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); })[0] || null;
   }
-  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent };
+  /* bandeau de chiffres (tableau des jobs, onglet coursier…) : items = [[libellé, valeur, ton], …]
+     ton : '' (accent) · 'ok' (vert) · 'pirate' (rouge) ; à poser dans un <dl class="cu-strip nN"> ou via stripHtml */
+  function stripItems(items){ return items.map(function(it){ return '<div><dt class="' + esc(it[2] || '') + '">' + it[1] + '</dt><dd>' + esc(it[0]) + '</dd></div>'; }).join(''); }
+  function stripHtml(items){ return '<dl class="cu-strip n' + items.length + '">' + stripItems(items) + '</dl>'; }
+  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems };
 })();

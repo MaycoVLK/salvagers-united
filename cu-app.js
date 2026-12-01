@@ -8833,15 +8833,16 @@ async function renderCourierStats(pending, mine){
   // Si la requête ne renvoie rien (RLS), on retombe sur ce que renvoie my_courier_orders.
   if(!delivered){ (mine||[]).filter(o=>o.status==='delivered').forEach(o=>{ delivered++; margin += Number(o.commission)||0; }); }
   const prog = (mine||[]).filter(o=>o.status!=='delivered' && o.status!=='cancelled').length;
-  const st = (l,v,c) => `<div class="mk-stat"><span class="mk-stat-l"><span class="sl">//</span> ${l}</span><span class="mk-stat-v ${c||''}">${v}</span></div>`;
   let rankCount = delivered;
   try{ const cs = await fetchCourierStats(); if(cs && typeof cs.deliveredCount === 'number') rankCount = cs.deliveredCount; }catch(e){}
   const prev = window.__lastCourierStats;
   const rb = $('courierRankBar'); if(rb) rb.innerHTML = rankProgressHtml(rankCount, prev ? prev.rankCount : undefined);
-  box.innerHTML = st(d.cStDel, delivered, 'accent') + st(d.cStProg, prog) + st(d.cStMargin, fmtNum(margin), 'green') + st(d.cStOpen, (pending||[]).length);
+  // même bandeau que le Tableau des jobs (composant partagé CUKit.stripItems)
+  if(!window.CUKit) return;
+  box.innerHTML = window.CUKit.stripItems([[d.cStDel, delivered], [d.cStProg, prog], [d.cStMargin, fmtNum(margin), 'ok'], [d.cStOpen, (pending||[]).length]]);
   // Une livraison vient d'être validée : les compteurs montent en direct au lieu de sauter à la nouvelle valeur.
   if(prev && (delivered > prev.delivered || margin > prev.margin)){
-    const vals = box.querySelectorAll('.mk-stat-v');
+    const vals = box.querySelectorAll('dt');
     if(vals[0] && delivered > prev.delivered) countUpTo(vals[0], prev.delivered, delivered, v => String(v));
     if(vals[2] && margin > prev.margin) countUpTo(vals[2], prev.margin, margin, v => fmtNum(v));
   }

@@ -100,11 +100,10 @@
 .cu-man-t{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--text-2); }
 .cu-man-t b{ color:var(--text); }
 .cu-man-t .free{ color:var(--accent); } .cu-man-t .full{ color:var(--ok); }
-.cu-man-more{ margin:-4px 0 0; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); }
+.cu-man-more{ margin:-4px 0 0; padding-left:var(--s3); font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); }
 
 /* tuile « Prochain event » (site + overlay) : anneau, équipage et bouton bien espacés */
 .cu-dk-ev, .ov-dk-ev{ gap:var(--s4); }
-.cu-dk-ev .cu-man-more, .ov-dk-ev .cu-man-more{ margin-top:calc(-1 * var(--s3)); }
 
 /* bouton indisponible : même rendu partout */
 :is(.btn-primary, .btn-secondary, .btn-cancel):disabled{ opacity:.42 !important; cursor:not-allowed !important; filter:saturate(.3); box-shadow:none !important; transform:none !important; }

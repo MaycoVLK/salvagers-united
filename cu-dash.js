@@ -139,14 +139,14 @@
       '<div class="cu-dk-ev-empty"><div class="cu-dk-orbit" aria-hidden="true"><i></i></div><b>' + esc(t.noEv) + '</b><p>' + esc(t.noEvS) + '</p><button type="button" class="btn-secondary" data-dk="newEvent">' + esc(t.newEv) + '</button></div></section>';
     var total = 7 * 86400000, ms = Math.max(0, new Date(j.starts_at).getTime() - Date.now());
     var pct = Math.max(0, Math.min(1, 1 - ms / total)), R = 54, Cc = 2 * Math.PI * R;
-    var ships = Array.isArray(j.ships) ? j.ships : [], more = Math.max(0, ships.length - 4);
+    var ships = Array.isArray(j.ships) ? j.ships : [];
     var whenTxt = ''; try{ whenTxt = new Intl.DateTimeFormat(L() === 'fr' ? 'fr-FR' : 'en-GB', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }).format(new Date(j.starts_at)); }catch(e){}
-    var man = window.CUKit ? window.CUKit.manifest(ships.slice(0, 4), { slots:j.slots, taken:j.taken }, L()) : '';
+    var man = window.CUKit ? window.CUKit.manifest(ships, { slots:j.slots, taken:j.taken }, L(), { max:4 }) : '';
     return '<section class="cu-dk-t cu-dk-ev" style="--i:2"><header><h3>' + esc(t.next) + '</h3><small>' + esc(j.system && j.system !== 'Any' ? j.system : '') + '</small></header>' +
       '<div class="cu-dk-ev-b"><div class="cu-dk-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + R + '" class="bg"/><circle cx="60" cy="60" r="' + R + '" class="fg" style="--c:' + Cc.toFixed(1) + ';--o:' + (Cc * (1 - pct)).toFixed(1) + '"/></svg>' +
         '<div class="cu-dk-cd" data-cdr="' + esc(j.starts_at) + '"><!--cd-->' + (window.CUKit ? window.CUKit.cd(j.starts_at, L()) : '') + '<!--/cd--></div></div>' +
       '<div class="cu-dk-ev-i"><b class="ttl">' + esc(j.title) + '</b>' + (whenTxt ? '<span class="cu-dk-when">' + esc(whenTxt) + '</span>' : '') + '</div></div>' +
-      man + (more ? '<p class="cu-man-more">+' + more + '</p>' : '') +
+      man +
       '<div class="cu-dk-ev-f"><button type="button" class="btn-primary btn-sm" data-dk="job" data-id="' + esc(j.id) + '">' + esc(t.open) + ' ›</button></div></section>';
   }
 

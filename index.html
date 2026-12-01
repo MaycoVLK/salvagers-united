@@ -2830,7 +2830,7 @@ body.sw-medit{padding-bottom:88px;}
     .shop-widget-grid:not(.editing):not(.mprev) .colx{flex:0 0 auto !important; width:100% !important; min-width:0;}
   }
 </style>
-<link rel="stylesheet" href="/cu-ui.css?v=94">
+<link rel="stylesheet" href="/cu-ui.css?v=96">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -5308,7 +5308,7 @@ function toggleMessagesPanel(){
 document.addEventListener('click', (e) => {
   const panel = $('messagesPanel');
   if(!panel || panel.hidden) return;
-  if(!panel.contains(e.target) && !e.target.closest('.messages-btn')) closeMessagesPanel();
+  if(!panel.contains(e.target) && !e.target.closest('.messages-btn, .cu-dlg, .cu-sfm, .cu-notice')) closeMessagesPanel();
 });
 // Page dédiée plein écran (mobile) : remplace le popup, façon vraie app de messagerie. Masque la barre du
 // haut (via la classe msg-mobile-open sur <body>, voir CSS) tant qu'on est dedans ; hideAllViews() retire
@@ -15597,13 +15597,14 @@ initAuth();
 </script>
 <script src="/cu-custom.js?v=3"></script>
 <script src="/cu-dialog.js?v=1"></script>
+<script src="/cu-safety.js?v=1"></script>
 <script src="/cu-shell.js?v=63"></script>
 <script src="/cu-faq.js?v=56"></script>
 <script src="/cu-crew.js?v=5"></script>
 <script src="/cu-jobs.js?v=78"></script>
 <script src="/cu-achv.js?v=1"></script>
 <script src="/cu-career.js?v=3"></script>
-<script src="/cu-company.js?v=8"></script>
+<script src="/cu-company.js?v=9"></script>
 <script src="/cu-history.js?v=1"></script>
 <script src="/cu-notify.js?v=8"></script>
 <script src="/cu-rank.js?v=3"></script>

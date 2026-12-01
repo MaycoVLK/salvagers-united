@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=94">
+<link rel="stylesheet" href="/cu-ui.css?v=96">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -290,6 +290,8 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 .chat-bubble.cu-jmsg-b{ max-width:92% !important; }
 .quick{ display:flex; gap:6px; flex-wrap:wrap; padding:10px 14px 0; border-top:1px solid var(--line-2); flex:none; }
 .compose{ display:flex; gap:8px; padding:10px 14px 14px; flex:none; }
+.compose.is-blocked{ opacity:.4; pointer-events:none; }
+.th .cu-sf-btn{ min-width:30px; height:30px; margin-left:6px; }
 .compose input{ flex:1; min-width:0; height:44px !important; min-height:44px; margin:0 !important; box-sizing:border-box; }
 .compose .btn-primary{ width:44px; min-height:44px; padding:0 !important; }
 
@@ -402,6 +404,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/cu-dialog.js?v=1"></script>
+<script src="/cu-safety.js?v=1"></script>
 <script src="/cu-crew.js?v=5"></script>
 <script src="/cu-career.js?v=3"></script>
 </head>
@@ -595,7 +598,7 @@ if(API && API.rects){
   var lastRects = '';
   setInterval(function(){
     var out = [];
-    [].forEach.call(d.querySelectorAll(live ? '#ovL, #ovR, #ovTour .tcard' : '#dock, #nts > .cu-nt'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
+    [].forEach.call(d.querySelectorAll(live ? '#ovL, #ovR, #ovTour .tcard, .cu-dlg-box, .cu-sfm, .cu-notice' : '#dock, #nts > .cu-nt, .cu-notice'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
     var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
   }, 150);
 }
@@ -717,7 +720,7 @@ async function loadMarket(){
 }
 var UPV = '::upvote::', BPR = '§BPREQ§';
 function parseJob(c){ try{ return JSON.parse(String(c).slice(7)); }catch(e){ return null; } }
-function preview(c){ c = String(c || ''); if(c.indexOf('::capp::') === 0) return '◎ ' + (CFG.lang === 'en' ? 'Courier application' : 'Candidature coursier'); if(c.indexOf('::cdec::') === 0){ var dj = null; try{ dj = JSON.parse(c.slice(8)); }catch(e){} return '◎ ' + (CFG.lang === 'en' ? (dj && dj.ok ? 'Courier application accepted' : 'Courier application declined') : (dj && dj.ok ? 'Candidature coursier acceptée' : 'Candidature coursier refusée')); } if(c.indexOf('::job::') === 0){ var j = parseJob(c); if(j) return '◎ ' + t().jobRecv + ' · ' + (j.t || ''); } if(c.indexOf(UPV) === 0) return t().upv; if(c.indexOf(BPR) !== -1) return t().craft; return c; }
+function preview(c){ c = String(c || ''); var rp0 = window.CUSafety && window.CUSafety.preview(c); if(rp0) return rp0; if(c.indexOf('::capp::') === 0) return '◎ ' + (CFG.lang === 'en' ? 'Courier application' : 'Candidature coursier'); if(c.indexOf('::cdec::') === 0){ var dj = null; try{ dj = JSON.parse(c.slice(8)); }catch(e){} return '◎ ' + (CFG.lang === 'en' ? (dj && dj.ok ? 'Courier application accepted' : 'Courier application declined') : (dj && dj.ok ? 'Candidature coursier acceptée' : 'Candidature coursier refusée')); } if(c.indexOf('::job::') === 0){ var j = parseJob(c); if(j) return '◎ ' + t().jobRecv + ' · ' + (j.t || ''); } if(c.indexOf(UPV) === 0) return t().upv; if(c.indexOf(BPR) !== -1) return t().craft; return c; }
 async function loadConvs(){
   var uid = me();
   var r = await safe(sb.from('direct_messages').select('*').or('sender_id.eq.' + uid + ',recipient_id.eq.' + uid).order('created_at', { ascending:false }).limit(400));
@@ -776,7 +779,7 @@ async function markRead(pid){
 async function sendMsg(pid, text){
   text = String(text || '').trim(); if(!pid || !text) return false;
   var r = await safe(sb.from('direct_messages').insert({ sender_id:me(), recipient_id:pid, content:text.slice(0, 2000) }).select().single());
-  if(r.error || !r.data){ toast(t().err, true); return false; }
+  if(r.error || !r.data){ toast(r.error && /blocked/.test(r.error.message || '') && window.CUSafety ? window.CUSafety.blockedSend() : t().err, true); return false; }
   safe(sb.from('notifications').insert({ user_id:pid, category:'direct_message', ref_id:r.data.id }));
   addMsg(r.data);
   if(S.thread === pid) renderThreadItems(true);
@@ -1296,6 +1299,8 @@ function renderComms(focus){
 }
 function bubble(m){
   var mine = m.sender_id === me(), c = m.content || '', x = t(), time = when(m.created_at);
+  var rp = window.CUSafety && window.CUSafety.bubble(m, mine);   // signalement (vu par les admins)
+  if(rp) return '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + rp + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
   // candidature coursier : le message du joueur ; côté admin, Accepter / Refuser
   if(c.indexOf('::capp::') === 0){ var ca = null; try{ ca = JSON.parse(c.slice(8)); }catch(e){}
     if(ca) return '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b"><div class="cu-jmsg cu-capp"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + ic('del') + '</span><div><b>' + esc(preview(c).slice(2)) + '</b></div></div>' +
@@ -1312,10 +1317,12 @@ function bubble(m){
 }
 async function threadView(box, focus){
   var x = t(), pid = S.thread;
-  box.innerHTML = '<div class="th"><button type="button" class="mk-link" data-a="convs">‹</button>' + avHtml(pid, true) + '<span class="grow" style="min-width:0"><b>' + esc(nameOf(pid)) + '</b><span class="ptag' + (onlineIds[pid] ? ' on' : '') + '">' + esc(onlineIds[pid] ? x.presOn : x.presOff) + '</span></span><span class="kbd">ALT+M</span></div>' +
+  box.innerHTML = '<div class="th"><button type="button" class="mk-link" data-a="convs">‹</button>' + avHtml(pid, true) + '<span class="grow" style="min-width:0"><b>' + esc(nameOf(pid)) + '</b><span class="ptag' + (onlineIds[pid] ? ' on' : '') + '">' + esc(onlineIds[pid] ? x.presOn : x.presOff) + '</span></span><span class="kbd">ALT+M</span>' + (window.CUSafety ? '<button type="button" class="cu-sf-btn" data-a="safety" aria-haspopup="menu" aria-label="' + esc(window.CUSafety.t().more) + '" title="' + esc(window.CUSafety.t().more) + '">⋯</button>' : '') + '</div>' +
+    (window.CUSafety && window.CUSafety.isBlocked(pid) ? '<div class="cu-sf-banner"><span>' + esc(window.CUSafety.t().banner) + '</span><button type="button" class="mk-link" data-a="unblock">' + esc(window.CUSafety.t().unblock) + '</button></div>' : '') +
     '<div class="items" id="items"></div><div class="quick">' + x.quick.map(function(q, i){ return '<button type="button" class="btn-secondary btn-sm" data-a="quick" data-v="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
     '<form class="compose" id="compose" autocomplete="off"><input id="cin" maxlength="2000" placeholder="' + esc(x.write) + '" aria-label="' + esc(x.write) + '"><button type="submit" class="btn-primary" aria-label="Envoyer">' + ic('send') + '</button></form>';
   renderThreadItems(true);
+  if(window.CUSafety && window.CUSafety.isBlocked(pid)){ var ci = $('cin'); if(ci){ ci.disabled = true; ci.closest('form').classList.add('is-blocked'); } }
   if(focus) setTimeout(function(){ var i = $('cin'); if(i) i.focus(); }, 40);
   var r = await safe(sb.from('direct_messages').select('*').or('and(sender_id.eq.' + me() + ',recipient_id.eq.' + pid + '),and(sender_id.eq.' + pid + ',recipient_id.eq.' + me() + ')').order('created_at', { ascending:false }).limit(120));
   if(r.data && S.thread === pid){ var g = S.convs[pid] || (S.convs[pid] = { id:pid, items:[], lastAt:new Date().toISOString(), unread:0 }); g.items = r.data.reverse(); renderThreadItems(true); }
@@ -1449,7 +1456,7 @@ async function refreshView(){
 }
 
 d.addEventListener('click', async function(e){
-  if(API && live && !e.target.closest('#ovL, #ovR, #ovTour')){ release(); return; }
+  if(API && live && !e.target.closest('#ovL, #ovR, #ovTour, .cu-dlg, .cu-sfm, .cu-notice')){ release(); return; }
   var b = e.target.closest('[data-a]'); if(!b) return;
   var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
   if(a !== 'job') e.stopPropagation();
@@ -1473,6 +1480,8 @@ d.addEventListener('click', async function(e){
   if(a === 'coTab'){ S.coTab = v; lsSet('cuo-cotab', v); renderMain(); return; }
   if(a === 'goRuns'){ S.view = 'jobs'; S.jobTab = 'courier'; S.delTab = 'open'; S.detail = null; lsSet('cuo-view', 'jobs'); lsSet('cuo-jtab', 'courier'); if(siteOpen) closeSite(); renderRail(); renderMain(); $('main').scrollTop = 0; loadOrders().then(renderAll); return; }
   if(a === 'duty'){ toggleDuty(); return; }
+  if(a === 'safety' && window.CUSafety){ window.CUSafety.menu(b, S.thread, { name:nameOf(S.thread), context:'overlay', onChange:function(){ renderComms(); } }); return; }
+  if(a === 'unblock' && window.CUSafety){ window.CUSafety.toggle(S.thread, nameOf(S.thread), function(){ renderComms(); }); return; }
   if(a === 'siteProfile'){ openSite(function(w){ try{ w.openProfile(); }catch(err){ w.CU.go('company'); } }, 'siteProfile'); return; }
   if(a === 'newOrder'){ openSite(function(w){ try{ w.openCreateOrder(); }catch(err){} }, 'newOrder'); return; }
   if(a === 'acceptDel'){ b.disabled = true; acceptDelivery(id); return; }
@@ -1637,7 +1646,9 @@ async function start(session){
   var p = await safe(sb.from('profiles').select('*').eq('id', S.me.id).maybeSingle());
   S.prof = p.data || null; if(S.prof) S.people[S.prof.id] = S.prof;
   subscribe(); subscribePresence(); await refresh(); if(live) renderAll();
-  if(API) safe(sb.rpc('overlay_ping'));   // statistiques de la console : joueurs qui utilisent l'overlay
+  if(API) safe(sb.rpc('overlay_ping'));
+  if(window.CUSafety) window.CUSafety.init({ sb:sb, me:me, lang:function(){ return CFG.lang; }, toast:function(m, bad){ toast(m, bad); },
+    openProfile:function(id){ openSite(function(w){ try{ w.openPublicProfile(id); }catch(err){} }, 'profile'); } });   // statistiques de la console : joueurs qui utilisent l'overlay
 }
 var started;
 sb.auth.onAuthStateChange(function(ev, session){ var uid = session && session.user ? session.user.id : null; if(uid === started) return; started = uid; setTimeout(function(){ start(session); }, 0); });

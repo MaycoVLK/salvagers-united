@@ -3515,3 +3515,42 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-notice button:hover, .cu-notice button:focus-visible{ color:var(--accent); }
 @media (max-width:700px){ .cu-notice-stack{ bottom:84px; } }
 @media (prefers-reduced-motion:reduce){ .cu-dlg, .cu-dlg-box, .cu-notice{ transition:none; } }
+
+/* =====================================================================
+   SIGNALER / BLOQUER (cu-safety.js)
+   ===================================================================== */
+.cu-sf-btn{ display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px; padding:0 8px; background:transparent; border:1px solid var(--line-2); color:var(--text-2);
+  font-family:var(--f-mono); font-size:1.1rem; line-height:1; cursor:pointer; transition:color .15s, border-color .15s, background .15s; }
+.cu-sf-btn:hover, .cu-sf-btn:focus-visible, .cu-sf-btn[aria-expanded="true"]{ color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.cu-sfm{ position:fixed; z-index:9500; min-width:230px; padding:6px; background:var(--bg2); border:1px solid var(--line-2); border-top:2px solid var(--accent); box-shadow:0 20px 50px rgba(0,0,0,.55);
+  opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .2s var(--ease); }
+.cu-sfm.in{ opacity:1; transform:none; }
+.cu-sfm button{ all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:10px; padding:10px 12px; cursor:pointer; font-size:.9rem; color:var(--text); transition:background .12s, color .12s; }
+.cu-sfm button:hover, .cu-sfm button:focus-visible{ background:var(--accent-soft); color:var(--accent); }
+.cu-sfm button.is-danger:hover, .cu-sfm button.is-danger:focus-visible{ background:color-mix(in srgb, var(--danger) 14%, transparent); color:var(--danger); }
+.cu-sfm i{ width:16px; height:16px; flex:none; border:1.5px solid currentColor; opacity:.8; }
+.cu-sfm i.g-clear{ border-radius:0; border-width:0 0 1.5px 0; height:10px; }
+.cu-sfm i.g-flag{ border-width:0 0 0 1.5px; background:linear-gradient(currentColor, currentColor) 2px 1px / 10px 7px no-repeat; }
+.cu-sfm i.g-block{ border-radius:50%; background:linear-gradient(45deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%); }
+.cu-rep .cu-dlg-box{ width:min(480px, 100%); }
+.cu-rep-s{ color:var(--text-2); font-size:.88rem; }
+.cu-rep-r{ display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 14px; }
+.cu-rep-r label{ cursor:pointer; display:inline-flex; margin:0 !important; padding:0 !important; }
+.cu-rep-r input{ position:absolute; opacity:0; pointer-events:none; }
+.cu-rep-r span{ display:inline-flex; align-items:center; height:34px; padding:0 12px; border:1px solid var(--line-2); font-size:.84rem; color:var(--text-2); transition:all .15s; }
+.cu-rep-r label:hover span{ border-color:var(--danger); color:var(--text); }
+.cu-rep-r input:checked + span{ background:color-mix(in srgb, var(--danger) 16%, transparent); border-color:var(--danger); color:var(--text); }
+.cu-rep-r input:focus-visible + span{ outline:2px solid var(--danger); outline-offset:2px; }
+.cu-rep-l{ display:block; font-family:var(--f-hud); font-weight:700; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text-2); margin-bottom:6px; }
+.cu-rep textarea{ width:100%; box-sizing:border-box; min-height:84px; resize:vertical; }
+.cu-sf-banner{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 10px 0; padding:9px 12px; border:1px solid color-mix(in srgb, var(--danger) 50%, transparent);
+  background:color-mix(in srgb, var(--danger) 9%, transparent); font-size:.84rem; color:var(--text); }
+.msg-compose.is-blocked{ opacity:.45; pointer-events:none; }
+.cu-repc .cu-jmsg-ic{ color:var(--danger) !important; border-color:color-mix(in srgb, var(--danger) 50%, transparent) !important; }
+.cu-repc-t{ display:flex; align-items:baseline; gap:8px; margin:8px 0 4px; font-size:.84rem; color:var(--text-2); }
+.cu-repc-t b{ font-family:var(--f-hud); color:var(--text); }
+.cu-repc-a{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.cu-repc-done{ font-family:var(--f-hud); font-weight:700; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ok); }
+#axTodo .ax-task-rep{ border-left:3px solid var(--danger) !important; }
+#axTodo .ax-task-rep .ax-task-n{ color:var(--danger); }
+#axTodo .ax-rep .ax-app-n em{ display:block; font-style:normal; font-size:.78rem; color:var(--text-2); margin-top:2px; white-space:normal; }

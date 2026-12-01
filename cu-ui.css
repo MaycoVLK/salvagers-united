@@ -395,7 +395,7 @@ body.cu-shell.is-guest .app-topbar #pageTitle{ display:none !important; }
   .cu-rail-brand:hover .cu-logo img{ filter:hue-rotate(var(--logo-hue)) brightness(1.25) saturate(1.25)
       drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 24px color-mix(in srgb, var(--accent) 70%, transparent)); animation-play-state:paused; }
   .cu-logo-sh{ position:absolute; inset:0; pointer-events:none; opacity:.75; mix-blend-mode:screen;
-    -webkit-mask:url('/cu-logo.png') center / 100% 100% no-repeat; mask:url('/cu-logo.png') center / 100% 100% no-repeat;
+    -webkit-mask:url('/cu-logo.webp') center / 100% 100% no-repeat; mask:url('/cu-logo.webp') center / 100% 100% no-repeat;
     background:linear-gradient(105deg, transparent 38%, rgba(255,240,210,.95) 50%, transparent 62%) no-repeat; background-size:260% 100%; background-position:160% 0;
     animation:cuLogoSweep 7.5s cubic-bezier(.45,.05,.25,1) 1.2s infinite; }
   .cu-rail-brand:hover .cu-logo-sh{ animation-duration:1.6s; }

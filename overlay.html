@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=101">
+<link rel="stylesheet" href="/cu-ui.css?v=102">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -415,7 +415,7 @@ html.app .webnote, html.live .webnote{ display:none; }
   <div class="pl" id="ovL">
     <i class="corner tl"></i><i class="corner br"></i>
     <header class="top">
-      <div class="brand"><img src="/cu-logo.png" alt="Couriers United"></div>
+      <div class="brand"><img src="/cu-logo.webp" alt="Couriers United"></div>
       <div class="top-t"><b>Couriers United</b><span id="tsub"></span></div>
       <span class="grow"></span>
       <span id="dutyTop" style="display:contents"></span>
@@ -1400,7 +1400,7 @@ function renderSet(){
 }
 var dockPrev = {};
 function renderDock(){
-  var x = t(), html = '<span class="dk-logo"><img src="/cu-logo.png" alt=""><i class="' + (me() ? 'on' : '') + '"></i></span>', tip = '';
+  var x = t(), html = '<span class="dk-logo"><img src="/cu-logo.webp" alt=""><i class="' + (me() ? 'on' : '') + '"></i></span>', tip = '';
   var now = { ev:'', act:0, u:0 };
   if(!me()) html += '<span class="dk"><small>' + esc(x.signIn) + '</small></span>';
   else{

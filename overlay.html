@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=105">
-<link rel="stylesheet" href="/cu-ds.css?v=3">
+<link rel="stylesheet" href="/cu-ds.css?v=4">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -492,14 +492,14 @@ var TX = {
     yourShip:'Ton vaisseau', openSeat:'Place libre', host:'Organisateur', inIt:'Inscrit', slots:'Places', reward:'Récompense', start:'Départ',
     noJobs:['Aucun job ouvert', 'Reviens plus tard ou poste le tien.'], noMine:['Aucune mission', 'Prends un job dans la liste.'], noDel:['Aucune livraison', 'Rien en attente pour l\'instant.'], noList:['Aucune annonce', 'Poste ta première annonce.'], noEvents:['Aucun event', 'Rien de prévu pour le moment.'],
     postJob:'Poster un job',
-    finish:'Job complété', finishEv:'Event terminé', cancelJob:'Annuler le job', cancelEv:'Annuler l\'event',
+    finish:'Job complété', finishEv:'Event terminé', noCrew:'Personne n\'a encore rejoint. Tu pourras le marquer terminé dès qu\'un joueur sera inscrit ; en attendant, tu peux l\'annuler.', cancelJob:'Annuler le job', cancelEv:'Annuler l\'event',
     sureFinish:'Marquer ce job comme complété ?', sureFinishEv:'Marquer l\'event comme terminé ? Les joueurs approuvés obtiennent leur mission réussie.', sureCancel:'Annuler ? Les joueurs inscrits seront prévenus.',
     okFinish:'Job complété.', okFinishEv:'Event terminé. Bravo à l\'équipage !', okCancelJob:'Annulé.',
     presOn:'En ligne', presOff:'Hors ligne', rv:{ approve:'Approuver', validate:'Mission réussie', reject:'Refuser', sure:'Confirmer le refus', okA:'Participation approuvée.', okV:'Mission validée.', okR:'Participation refusée.', st:{ accepted:'En attente de ta réponse', submitted:'Preuve envoyée', approved:'Participation approuvée', validated:'Mission validée', rejected:'Participation refusée', abandoned:'A abandonné ce job' } }, comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
     jobRecv:'Job accepté', jobSent:'Tu as accepté ce job', jobRecvS:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', sent:'Message envoyé', reply:'Répondre',
     car:{ t:'Carrière', more:'Mon entreprise ›', jobber:'Jobber', courier:'Coursier', seller:'Vendeur', unit:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, toNext:'{n} {u} avant {r}', max:'Rang maximum atteint', ach:'Succès', next:'Prochain objectif', none:'Termine ta première mission pour débloquer ton premier succès.', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } }, siteBack:'Retour', siteHint:'', flow:{ newJob:'Publier un job', newEvent:'Organiser un event', newOrder:'Nouvelle commande', newListing:'Nouvelle annonce', wanted:'Objet recherché', listing:'Annonce', siteJob:'Fiche du job', siteProfile:'Mon profil', siteGo:'Couriers United' },
     okAccept:'Job pris. L\'auteur est prévenu.', okAbandon:'Tu as quitté le job.', okRelease:'Commande rendue.', err:'Erreur',
-    errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.' },
+    errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.', no_participant:'Personne n\'a rejoint : tu peux seulement l\'annuler.' },
     newJob:'Nouveau job', msgFrom:'Message de {n}', newVersion:'Overlay mis à jour', started:'en cours', inT:'dans {t}', ago:'il y a {t}', now2:'à l\'instant', min:'min', h:'h', d:'j',
     signIn:'Se connecter', missions:'mission(s)', nothing:'Rien en cours',
     loginT:'Connexion', loginS:'Terminal en jeu', loginX:'Connecte-toi avec le même compte Discord que sur le site. Une fenêtre s\'ouvre, tu valides, puis l\'overlay récupère ta session.', loginB:'Se connecter avec Discord',
@@ -537,14 +537,14 @@ var TX = {
     yourShip:'Your ship', openSeat:'Open seat', host:'Host', inIt:'Joined', slots:'Slots', reward:'Reward', start:'Start',
     noJobs:['No open job', 'Come back later or post yours.'], noMine:['No mission', 'Take a job from the list.'], noDel:['No delivery', 'Nothing waiting right now.'], noList:['No listing', 'Post your first listing.'], noEvents:['No event', 'Nothing planned yet.'],
     postJob:'Post a job',
-    finish:'Job completed', finishEv:'Event finished', cancelJob:'Cancel job', cancelEv:'Cancel the event',
+    finish:'Job completed', finishEv:'Event finished', noCrew:'Nobody has joined yet. You can mark it finished once a player signs up; meanwhile, you can cancel it.', cancelJob:'Cancel job', cancelEv:'Cancel the event',
     sureFinish:'Mark this job as completed?', sureFinishEv:'Mark the event as finished? Approved players get a successful mission.', sureCancel:'Cancel? Players who joined will be notified.',
     okFinish:'Job completed.', okFinishEv:'Event finished. Well done, crew!', okCancelJob:'Cancelled.',
     presOn:'Online', presOff:'Offline', rv:{ approve:'Approve', validate:'Mission complete', reject:'Decline', sure:'Confirm decline', okA:'Participation approved.', okV:'Mission validated.', okR:'Participation declined.', st:{ accepted:'Waiting for your answer', submitted:'Proof sent', approved:'Participation approved', validated:'Mission validated', rejected:'Participation declined', abandoned:'Left this job' } }, comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
     jobRecv:'Job accepted', jobSent:'You accepted this job', jobRecvS:'accepted your job', upv:'sent you an upvote ▲', craft:'Craft request', sent:'Message sent', reply:'Reply',
     car:{ t:'Career', more:'My company ›', jobber:'Jobber', courier:'Courier', seller:'Seller', unit:{ jobber:'missions', courier:'deliveries', seller:'sales' }, toNext:'{n} {u} to {r}', max:'Top rank reached', ach:'Achievements', next:'Next goal', none:'Complete your first mission to unlock your first achievement.', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } }, siteBack:'Back', siteHint:'', flow:{ newJob:'Post a job', newEvent:'Host an event', newOrder:'New order', newListing:'New listing', wanted:'Wanted item', listing:'Listing', siteJob:'Job details', siteProfile:'My profile', siteGo:'Couriers United' },
     okAccept:'Job taken. The poster has been notified.', okAbandon:'You left the job.', okRelease:'Order given back.', err:'Error',
-    errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.' },
+    errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.', no_participant:'Nobody joined: you can only cancel it.' },
     newJob:'New job', msgFrom:'Message from {n}', newVersion:'Overlay updated', started:'live', inT:'in {t}', ago:'{t} ago', now2:'just now', min:'min', h:'h', d:'d',
     signIn:'Sign in', missions:'mission(s)', nothing:'Nothing in progress',
     loginT:'Sign in', loginS:'In-game terminal', loginX:'Sign in with the same Discord account as on the website. A window opens, you confirm, then the overlay picks up your session.', loginB:'Sign in with Discord',
@@ -1240,12 +1240,14 @@ async function detailHtml(id){
   if(!mine && !taken && j.status === 'open' && !ships.length) out += '<button type="button" class="btn-primary btn-lg" data-a="take" data-id="' + j.id + '">' + esc(x.take) + '</button>';
   if(!mine) out += '<button type="button" class="btn-secondary btn-lg" data-a="dm" data-v="' + j.poster_id + '">' + esc(x.contact) + '</button>';
   if(taken && !mine) out += '<button type="button" class="btn-cancel btn-lg" data-a="abandon" data-id="' + j.id + '">' + esc(ships.length ? x.leave : x.abandon) + '</button>';
-  if(mine && ['open','full'].indexOf(j.status) !== -1){
+  var open = mine && ['open','full'].indexOf(j.status) !== -1, crewN = 0;
+  if(open){   // terminer : seulement si au moins un joueur a rejoint (hors auteur et co-organisateur)
+    crewN = ((await safe(sb.from('job_takers').select('taker_id,status').eq('job_id', j.id))).data || []).filter(function(r){ return r.taker_id !== j.poster_id && r.taker_id !== j.cohost_id && ['accepted','submitted','approved','validated'].indexOf(r.status) !== -1; }).length;
     var ev = j.category === 'event';
-    out += '<button type="button" class="btn-primary btn-lg" data-a="finish" data-id="' + j.id + '">' + esc(ev ? x.finishEv : x.finish) + '</button>' +
+    out += '<button type="button" class="btn-primary btn-lg" data-a="finish" data-id="' + j.id + '"' + (crewN ? '' : ' disabled aria-disabled="true" aria-describedby="ovNoCrew" title="' + esc(x.noCrew) + '"') + '>' + esc(ev ? x.finishEv : x.finish) + '</button>' +
       '<button type="button" class="btn-cancel btn-lg" data-a="cancelJob" data-id="' + j.id + '">' + esc(ev ? x.cancelEv : x.cancelJob) + '</button>';
   }
-  out += '<button type="button" class="btn-secondary btn-lg" data-a="siteJob" data-id="' + j.id + '">' + esc(mine ? x.manage : x.openSite) + '</button></div></div></section>';
+  out += '<button type="button" class="btn-secondary btn-lg" data-a="siteJob" data-id="' + j.id + '">' + esc(mine ? x.manage : x.openSite) + '</button></div></div>' + (open && !crewN ? '<p class="ds-note tone-warn" id="ovNoCrew">' + esc(x.noCrew) + '</p>' : '') + '</section>';
   if(S.ask === 'finish:' + j.id) out += '<div class="ask" style="border-color:var(--line-2);background:var(--accent-soft)"><span class="grow">' + esc(j.category === 'event' ? x.sureFinishEv : x.sureFinish) + '</span><button type="button" class="btn-primary btn-sm" data-a="finishYes" data-id="' + j.id + '">' + esc(x.yes) + '</button><button type="button" class="btn-secondary btn-sm" data-a="askNo">' + esc(x.no) + '</button></div>';
   if(S.ask === 'cancel:' + j.id) out += '<div class="ask"><span class="grow">' + esc(x.sureCancel) + '</span><button type="button" class="btn-cancel btn-sm" data-a="cancelYes" data-id="' + j.id + '">' + esc(x.yes) + '</button><button type="button" class="btn-secondary btn-sm" data-a="askNo">' + esc(x.no) + '</button></div>';
   if(S.ask === 'abandon:' + j.id) out += '<div class="ask"><span class="grow">' + esc(x.sure) + '</span><button type="button" class="btn-cancel btn-sm" data-a="abandonYes" data-id="' + j.id + '">' + esc(x.yes) + '</button><button type="button" class="btn-secondary btn-sm" data-a="askNo">' + esc(x.no) + '</button></div>';

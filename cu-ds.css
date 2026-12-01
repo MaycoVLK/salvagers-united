@@ -106,6 +106,12 @@
 .cu-dk-ev, .ov-dk-ev{ gap:var(--s4); }
 .cu-dk-ev .cu-man-more, .ov-dk-ev .cu-man-more{ margin-top:calc(-1 * var(--s3)); }
 
+/* bouton indisponible : même rendu partout */
+:is(.btn-primary, .btn-secondary, .btn-cancel):disabled{ opacity:.42 !important; cursor:not-allowed !important; filter:saturate(.3); box-shadow:none !important; transform:none !important; }
+
+/* note d'état sous une rangée d'actions (ex. « personne n'a rejoint ») : texte lisible, liseré de la couleur du ton */
+.ds-note{ margin:var(--s3) 0 0; padding:var(--s2) var(--s3); border-left:2px solid var(--tone); background:color-mix(in srgb, var(--tone) 8%, transparent); font-size:var(--fs-sm); line-height:1.45; color:var(--text-2); }
+
 /* ---------- 8. Carte vaisseau (fiche d'event) : grille fixe, tout aligné d'une carte à l'autre ---------- */
 .cu-jships{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; align-items:stretch; }
 .cu-jship{ position:relative; display:grid; grid-template-rows:auto 16px 1fr auto; row-gap:12px; padding:14px 14px 14px 16px; min-width:0;

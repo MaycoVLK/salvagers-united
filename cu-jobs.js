@@ -36,7 +36,7 @@
       tstatus:{ approved:'Participation confirmée', accepted:'Acceptée', submitted:'Preuve envoyée', validated:'Validée', rejected:'Preuve refusée', abandoned:'Abandonnée' },
       reward:'Récompense', perSlot:'par joueur', slots:'Places', target:'Cible', by:'Publié par', proofReq:'Preuve demandée',
       view:'Voir', accept:'Accepter le job', abandon:'Abandonner', sendProof:'Envoyer la preuve', contact:'Contacter',
-      cancel:'Annuler le job', close:'Job complété', closeEv:'Event terminé', approve:'Approuver', okApprove:'Participation confirmée.', confirmCloseEv:'Marquer l\'event comme terminé ? Les joueurs approuvés obtiennent leur mission réussie (carrière Jobber).', okCloseEv:'Event terminé. Bravo à l\'équipage !', cancelEv:'Annuler l\'event', validate:'Valider', reject:'Refuser', takers:'Joueurs sur ce job',
+      cancel:'Annuler le job', close:'Job complété', closeEv:'Event terminé', noCrew:'Personne n\'a encore rejoint. Tu pourras le marquer terminé dès qu\'un joueur sera inscrit ; en attendant, tu peux l\'annuler.', approve:'Approuver', okApprove:'Participation confirmée.', confirmCloseEv:'Marquer l\'event comme terminé ? Les joueurs approuvés obtiennent leur mission réussie (carrière Jobber).', okCloseEv:'Event terminé. Bravo à l\'équipage !', cancelEv:'Annuler l\'event', validate:'Valider', reject:'Refuser', takers:'Joueurs sur ce job',
       noTakers:'Personne n\'a encore accepté ce job.', proof:'Preuve', note:'Note', noProof:'Pas encore de preuve.',
       yourMission:'Ta mission', proofHint:'Ajoute une capture d\'écran qui prouve que la mission est faite, et une note si besoin.',
       file:'Capture d\'écran', notePh:'ex : Cible abattue à Ruin Station, 21:40', send:'Envoyer',
@@ -61,7 +61,7 @@
       confirmClose:'Marquer ce job comme complété ?', pending:'{n} preuve(s) à vérifier',
       dashT:'Jobs', dashS:'Tes missions et les jobs que tu as publiés.', dashGo:'Tableau des jobs', dashNewT:'Nouveau : le tableau des jobs',
       dashNewS:'Primes, équipages, taxis : publie ou accepte des missions entre joueurs.', you:'toi', guestAccept:'Se connecter pour accepter',
-      err:{ self_review:'tu ne peux pas t\'approuver toi-même.', cohost_self:'tu es déjà l\'organisateur.', cohost_not_found:'joueur introuvable.', cohost_group_only:'réservé aux events et opérations avec vaisseaux.', bad_title:'le titre doit faire au moins 3 caractères.', event_needs_date:'un event a besoin d\'une date.', event_needs_ship:'un event a besoin d\'au moins un vaisseau.', ship_has_crew:'un vaisseau avec de l\'équipage à bord ne peut pas être retiré.', ship_required:'choisis un vaisseau.', ship_full:'ce vaisseau est complet.', ship_not_found:'ce vaisseau n\'existe plus.', own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', nothing_to_review:'rien à valider pour ce joueur.' }
+      err:{ self_review:'tu ne peux pas t\'approuver toi-même.', cohost_self:'tu es déjà l\'organisateur.', cohost_not_found:'joueur introuvable.', cohost_group_only:'réservé aux events et opérations avec vaisseaux.', bad_title:'le titre doit faire au moins 3 caractères.', event_needs_date:'un event a besoin d\'une date.', event_needs_ship:'un event a besoin d\'au moins un vaisseau.', ship_has_crew:'un vaisseau avec de l\'équipage à bord ne peut pas être retiré.', ship_required:'choisis un vaisseau.', ship_full:'ce vaisseau est complet.', ship_not_found:'ce vaisseau n\'existe plus.', own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', no_participant:'personne n\'a rejoint : tu peux seulement l\'annuler.', nothing_to_review:'rien à valider pour ce joueur.' }
     },
     en:{
       k:'Jobs · player contracts', a:'The job', b:'board',
@@ -82,7 +82,7 @@
       tstatus:{ approved:'Participation confirmed', accepted:'Accepted', submitted:'Proof sent', validated:'Approved', rejected:'Proof rejected', abandoned:'Abandoned' },
       reward:'Reward', perSlot:'per player', slots:'Slots', target:'Target', by:'Posted by', proofReq:'Proof required',
       view:'View', accept:'Accept job', abandon:'Abandon', sendProof:'Send proof', contact:'Contact',
-      cancel:'Cancel job', close:'Job completed', closeEv:'Event finished', approve:'Approve', okApprove:'Participation confirmed.', confirmCloseEv:'Mark the event as finished? Approved players get a successful mission (Jobber career).', okCloseEv:'Event finished. Well done, crew!', cancelEv:'Cancel the event', validate:'Approve', reject:'Reject', takers:'Players on this job',
+      cancel:'Cancel job', close:'Job completed', closeEv:'Event finished', noCrew:'Nobody has joined yet. You can mark it finished once a player signs up; meanwhile, you can cancel it.', approve:'Approve', okApprove:'Participation confirmed.', confirmCloseEv:'Mark the event as finished? Approved players get a successful mission (Jobber career).', okCloseEv:'Event finished. Well done, crew!', cancelEv:'Cancel the event', validate:'Approve', reject:'Reject', takers:'Players on this job',
       noTakers:'Nobody has accepted this job yet.', proof:'Proof', note:'Note', noProof:'No proof yet.',
       yourMission:'Your mission', proofHint:'Add a screenshot proving the mission is done, and a note if needed.',
       file:'Screenshot', notePh:'e.g. Target down at Ruin Station, 21:40', send:'Send',
@@ -107,7 +107,7 @@
       confirmClose:'Mark this job as completed?', pending:'{n} proof(s) to review',
       dashT:'Jobs', dashS:'Your missions and the jobs you posted.', dashGo:'Job board', dashNewT:'New: the job board',
       dashNewS:'Bounties, crews, taxis: post or take missions between players.', you:'you', guestAccept:'Sign in to accept',
-      err:{ self_review:'you can\'t approve yourself.', cohost_self:'you are already the host.', cohost_not_found:'player not found.', cohost_group_only:'only for events and ship operations.', bad_title:'the title needs at least 3 characters.', event_needs_date:'an event needs a date.', event_needs_ship:'an event needs at least one ship.', ship_has_crew:'a ship with crew on board can\'t be removed.', ship_required:'pick a ship.', ship_full:'this ship is full.', ship_not_found:'this ship no longer exists.', own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', nothing_to_review:'nothing to review for this player.' }
+      err:{ self_review:'you can\'t approve yourself.', cohost_self:'you are already the host.', cohost_not_found:'player not found.', cohost_group_only:'only for events and ship operations.', bad_title:'the title needs at least 3 characters.', event_needs_date:'an event needs a date.', event_needs_ship:'an event needs at least one ship.', ship_has_crew:'a ship with crew on board can\'t be removed.', ship_required:'pick a ship.', ship_full:'this ship is full.', ship_not_found:'this ship no longer exists.', own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', no_participant:'nobody joined: you can only cancel it.', nothing_to_review:'nothing to review for this player.' }
     }
   };
   function T(){ return TXT[window.CU.lang()]; }
@@ -457,7 +457,9 @@
     var actions = '';
     if(guest){ actions = '<button type="button" class="btn-primary" data-j="login">' + esc(t.guestAccept) + '</button>'; }
     else if(mgr){
-      if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-primary" data-j="edit" data-id="' + id + '">' + esc(t.edit) + '</button><button type="button" class="btn-secondary" data-j="close" data-id="' + id + '">' + esc(j.category === 'event' ? t.closeEv : t.close) + '</button>' +
+      // terminer : seulement si au moins un joueur a rejoint (hors auteur et co-organisateur), sinon on ne peut qu'annuler
+      var crewN = takers.filter(function(x){ return x.taker_id !== j.poster_id && x.taker_id !== j.cohost_id && ['accepted','submitted','approved','validated'].indexOf(x.status) !== -1; }).length;
+      if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-primary" data-j="edit" data-id="' + id + '">' + esc(t.edit) + '</button><button type="button" class="btn-secondary" data-j="close" data-id="' + id + '"' + (crewN ? '' : ' disabled aria-disabled="true" aria-describedby="cuNoCrew" title="' + esc(t.noCrew) + '"') + '>' + esc(j.category === 'event' ? t.closeEv : t.close) + '</button>' +
         (mine ? '<button type="button" class="btn-cancel" data-j="cancelJob" data-id="' + id + '">' + esc(j.category === 'event' ? t.cancelEv : t.cancel) + '</button>' : '<button type="button" class="btn-secondary" data-j="msg" data-u="' + j.poster_id + '">' + esc(t.contact) + '</button>');
     } else {
       if(j.status === 'open' && (!take || take.status === 'abandoned') && !shipsOf(j).length) actions = '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '">' + esc(t.accept) + '</button>';
@@ -511,7 +513,7 @@
         (j.cohost_id ? ' &amp; <button type="button" data-j="profile" data-u="' + j.cohost_id + '">' + esc(nameOf(j.cohost_id)) + '</button> <span class="cu-cohost-tag">' + esc(t.cohost) + '</span>' : '') + '</div>' +
       (!mine && mgr ? '<p class="cu-jhint cu-cohost-you">' + esc(t.cohostYou) + '</p>' : '') +
       facts + (j.description ? '<p class="cu-jd-desc">' + esc(j.description) + '</p>' : '') +
-      (actions ? '<div class="cu-jact main">' + actions + '</div>' : '') + shipsHtml + mission +
+      (actions ? '<div class="cu-jact main">' + actions + '</div>' + (mgr && !crewN && (j.status === 'open' || j.status === 'full') ? '<p class="ds-note tone-warn" id="cuNoCrew">' + esc(t.noCrew) + '</p>' : '') : '') + shipsHtml + mission +
       (mine && isGroup(j) && (j.status === 'open' || j.status === 'full') ? '<section class="cu-jsec"><h4>' + esc(t.cohost) + '</h4><p class="cu-jhint">' + esc(t.cohostHint) + '</p><div class="cu-cohost" id="cuCohostBox"></div></section>' : '') + takersHtml,
       'cu-jd ' + (j.is_pirate ? 'is-pirate' : ''));
     var chb = $('cuCohostBox');

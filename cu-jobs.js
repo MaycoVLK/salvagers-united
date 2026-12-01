@@ -474,7 +474,7 @@
         var seats = crew.map(function(r){ return '<li class="on">' + esc(r.handle) + '</li>'; }).join('') +
           (free ? (free <= 4 ? new Array(free + 1).join('<li>' + esc(t.openSeat) + '</li>') : '<li>' + free + ' × ' + esc(t.openSeat) + '</li>') : '');
         return '<div class="cu-jship' + (free ? '' : ' is-full') + (mineHere ? ' is-mine' : '') + '"><div class="cu-jship-h"><b>' + esc(sh.name) + '</b><span>' + (sh.taken || 0) + '/' + sh.slots + '</span></div>' +
-          (window.CUKit ? window.CUKit.seats(sh.taken || 0, sh.slots, 24) : '<div class="cu-jship-bar"><i style="width:' + Math.round((sh.taken || 0) / sh.slots * 100) + '%"></i></div>') + '<ul>' + seats + '</ul>' +
+          (window.CUKit ? window.CUKit.seats(sh.taken || 0, sh.slots, 24, true) : '<div class="cu-jship-bar"><i style="width:' + Math.round((sh.taken || 0) / sh.slots * 100) + '%"></i></div>') + '<ul>' + seats + '</ul>' +
           (mineHere ? '<div class="cu-jship-me">' + esc(t.yourShip) + '</div>' + (mine ? '<button type="button" class="mk-link cu-jship-leave" data-j="abandon" data-id="' + id + '">' + esc(t.leave) + '</button>' : '') : canJoin ? (free ? '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '" data-ship="' + esc(sh.k) + '">' + esc(t.join) + '</button>' : '<div class="cu-jship-me off">' + esc(t.full) + '</div>') : '') +
           '</div>';
       }).join('') + '</div></section>';

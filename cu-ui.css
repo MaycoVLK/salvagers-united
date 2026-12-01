@@ -3432,28 +3432,22 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 /* =====================================================================
    PLACES & ÉQUIPAGE · composants partagés (CUKit dans cu-career.js)
    ===================================================================== */
-.cu-seats{ display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; }
-.cu-seats i{ width:11px; height:11px; border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line-2)); background:transparent; transform:rotate(45deg) scale(.82);
-  animation:cuSeatIn .45s cubic-bezier(.2,.9,.2,1) both; animation-delay:calc(var(--k) * 35ms); }
-.cu-seats i.on{ background:var(--accent); border-color:var(--accent); box-shadow:0 0 8px color-mix(in srgb, var(--accent) 70%, transparent); }
-.cu-seats i.nx{ border-color:var(--accent); animation:cuSeatIn .45s cubic-bezier(.2,.9,.2,1) both, cuSeatNx 1.8s ease-in-out .6s infinite; animation-delay:calc(var(--k) * 35ms), calc(.6s + var(--k) * 35ms); }
-.cu-seats em{ font-style:normal; font-family:var(--f-mono); font-size:.66rem; color:var(--muted); margin-left:2px; }
-@keyframes cuSeatIn{ from{ opacity:0; transform:rotate(45deg) scale(.2); } }
-@keyframes cuSeatNx{ 50%{ background:color-mix(in srgb, var(--accent) 30%, transparent); box-shadow:0 0 10px color-mix(in srgb, var(--accent) 50%, transparent); } }
+.cu-slots em{ font-style:normal; font-family:var(--f-mono); font-size:.7rem; color:var(--muted); margin-left:2px; }
+.cu-slots i{ animation:cuSlotIn .4s cubic-bezier(.2,.9,.2,1) both; animation-delay:calc(var(--k, 0) * 30ms); }
+@keyframes cuSlotIn{ from{ opacity:0; transform:scaleY(.2); } }
 
 .cu-man{ display:flex; flex-direction:column; gap:10px; }
-.cu-man ul{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; }
-.cu-man-r{ position:relative; display:flex; flex-direction:column; gap:8px; padding:10px 12px 11px; border:1px solid var(--line); background:var(--bg2); animation:cuDkRow .45s var(--ease) both; animation-delay:calc(.2s + var(--i) * 60ms); }
-.cu-man-r::before{ content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:2px; background:var(--accent); opacity:.7; }
-.cu-man-r.is-full::before{ background:var(--ok); } .cu-man-r.is-full .cu-man-h span{ color:var(--ok); } .cu-man-r.is-full .cu-seats i.on{ background:var(--ok); border-color:var(--ok); box-shadow:0 0 8px color-mix(in srgb, var(--ok) 60%, transparent); }
-.cu-man-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; min-width:0; }
-.cu-man-h b{ min-width:0; font-family:var(--f-hud); font-weight:700; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.cu-man-h span{ flex:none; font-family:var(--f-mono); font-weight:600; font-size:.9rem; color:var(--accent); }
-.cu-man-h span small{ color:var(--muted); font-size:.75em; }
-.cu-man-t{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-family:var(--f-mono); font-size:.72rem; color:var(--text-2); }
+.cu-man ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; border:1px solid var(--line); }
+.cu-man-r{ position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px; padding:9px 12px; border-top:1px solid var(--line); background:var(--bg2); animation:cuDkRow .45s var(--ease) both; animation-delay:calc(.2s + var(--i) * 60ms); }
+.cu-man-r:first-child{ border-top:0; }
+.cu-man-r > b{ min-width:0; font-family:var(--f-hud); font-weight:700; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cu-man-r .cu-slots i{ height:14px; width:8px; }
+.cu-man-r .cu-slots b{ min-width:34px; text-align:right; color:var(--text-2); }
+.cu-man-r.is-full .cu-slots b{ color:var(--ok); }
+.cu-man-t{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-family:var(--f-mono); font-size:.74rem; color:var(--text-2); }
 .cu-man-t b{ color:var(--text); }
 .cu-man-t .free{ color:var(--accent); } .cu-man-t .full{ color:var(--ok); }
-.cu-man-more{ margin:-4px 0 0; font-family:var(--f-mono); font-size:.7rem; color:var(--muted); }
+.cu-man-more{ margin:-4px 0 0; font-family:var(--f-mono); font-size:.72rem; color:var(--muted); }
 
 /* tuile « Prochain event » (dashboard + overlay) */
 .cu-dk-ev{ gap:14px; }
@@ -3472,7 +3466,7 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .ov-deck .cu-dk-cd .cd-d{ font-size:1.35rem; } .ov-deck .cu-dk-cd .cd-hms{ font-size:.68rem; } .ov-deck .cu-dk-cd .cd-h{ font-size:.95rem; }
 
 /* fiche du job : les places en cases */
-.cu-jship .cu-seats i{ width:12px; height:12px; }
+.cu-jship .cu-slots i{ height:14px; width:8px; }
 
 /* créateur d'event : vaisseaux */
 .cu-jshipl{ display:flex; flex-direction:column; gap:8px; }
@@ -3486,6 +3480,5 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-jship-sum{ margin-top:8px; font-family:var(--f-mono); font-size:.74rem; color:var(--text-2); }
 .cu-jship-sum b{ color:var(--accent); }
 .cu-jship-sum:empty{ display:none; }
-@media (prefers-reduced-motion:reduce){ .cu-seats i, .cu-man-r, .cu-jshipr{ animation:none !important; } }
-@media (max-width:860px){ .cu-dk-ev .cu-dk-ev-b{ grid-template-columns:110px minmax(0,1fr) !important; } .cu-man ul{ grid-template-columns:minmax(0,1fr) 1fr; } }
-@media (max-width:420px){ .cu-man ul{ grid-template-columns:minmax(0,1fr); } }
+@media (prefers-reduced-motion:reduce){ .cu-slots i, .cu-man-r, .cu-jshipr{ animation:none !important; } }
+@media (max-width:860px){ .cu-dk-ev .cu-dk-ev-b{ grid-template-columns:110px minmax(0,1fr) !important; } }

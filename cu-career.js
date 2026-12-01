@@ -83,11 +83,12 @@
      ------------------------------------------------------------------ */
   var KT = { fr:{ aboard:'à bord', free:'{n} place(s) libre(s)', full:'Complet', crew:'Équipage', live:'En cours', d:'j' },
              en:{ aboard:'aboard', free:'{n} seat(s) open', full:'Full', crew:'Crew', live:'Live now', d:'d' } };
-  function seats(taken, slots, max){
-    slots = Math.max(1, slots || 1); taken = Math.max(0, Math.min(slots, taken || 0)); max = max || 14;
+  // même composant que les cartes de jobs (.cu-slots) : un bloc par place, plein = pris, puis « 4/7 »
+  function seats(taken, slots, max, noCount){
+    slots = Math.max(1, slots || 1); taken = Math.max(0, Math.min(slots, taken || 0)); max = max || 12;
     var shown = Math.min(slots, max), on = Math.min(taken, shown), out = '';
-    for(var i = 0; i < shown; i++) out += '<i class="' + (i < on ? 'on' : i === on ? 'nx' : '') + '" style="--k:' + i + '"></i>';
-    return '<span class="cu-seats" role="img" aria-label="' + taken + '/' + slots + '">' + out + (slots > shown ? '<em>+' + (slots - shown) + '</em>' : '') + '</span>';
+    for(var i = 0; i < shown; i++) out += '<i class="' + (i < on ? 'on' : '') + '" style="--k:' + i + '"></i>';
+    return '<span class="cu-slots" title="' + taken + '/' + slots + '" role="img" aria-label="' + taken + '/' + slots + '">' + out + (slots > shown ? '<em>+' + (slots - shown) + '</em>' : '') + (noCount ? '' : '<b>' + taken + '/' + slots + '</b>') + '</span>';
   }
   function manifest(ships, total, lang){
     var t = KT[lang === 'en' ? 'en' : 'fr'];
@@ -95,7 +96,7 @@
     var T = 0, N = 0;
     var rows = list.map(function(sh, i){
       var sl = Math.max(1, sh.slots || 1), tk = Math.min(sl, sh.taken || 0); T += tk; N += sl;
-      return '<li class="cu-man-r' + (tk >= sl ? ' is-full' : '') + '" style="--i:' + i + '"><div class="cu-man-h"><b title="' + esc(sh.name) + '">' + esc(sh.name) + '</b><span>' + tk + '<small>/' + sl + '</small></span></div>' + seats(tk, sl) + '</li>';
+      return '<li class="cu-man-r' + (tk >= sl ? ' is-full' : '') + '" style="--i:' + i + '"><b title="' + esc(sh.name) + '">' + esc(sh.name) + '</b>' + seats(tk, sl) + '</li>';
     }).join('');
     var free = Math.max(0, N - T);
     return '<div class="cu-man"><ul>' + rows + '</ul><div class="cu-man-t"><span><b>' + T + '/' + N + '</b> ' + esc(t.aboard) + '</span><span class="' + (free ? 'free' : 'full') + '">' + esc(free ? t.free.replace('{n}', free) : t.full) + '</span></div></div>';

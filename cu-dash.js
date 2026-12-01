@@ -172,9 +172,12 @@
   function marketHtml(){
     var t = T(), list = (C.market || []).slice(0, 6), cards = '';
     try{ cards = list.map(function(l){ return mktCardHtml(l, C.shops); }).join(''); }catch(e){ cards = ''; }
-    return '<section class="cu-dk-t cu-dk-mk" style="--i:5"><header><h3>' + esc(t.market) + '</h3><button type="button" class="mk-link" data-dk="market">' + esc(t.marketGo) + '</button></header>' +
+    return '<section class="cu-dk-t cu-dk-mk" style="--i:6"><header><h3>' + esc(t.market) + '</h3><button type="button" class="mk-link" data-dk="market">' + esc(t.marketGo) + '</button></header>' +
       (cards ? '<div class="cu-dk-rail">' + cards + '</div>' : '<p class="cu-dk-sub">' + esc(C.market ? t.mEmpty : '…') + '</p>') + '</section>';
   }
+
+  // activité de la semaine : même composant que l'accueil visiteur (cu-activity.js remplit l'emplacement)
+  function actHtml(){ return '<div class="cu-dk-act" style="--i:5"><div class="cu-act-slot" data-act="deck"></div></div>'; }
 
   function render(animate){
     var host = $('clientTabDeliveries'); if(!host || !me()) return;
@@ -187,7 +190,7 @@
     var anchor = head ? head.nextSibling : host.firstChild;
     if(deck.parentNode !== host || (head && deck.previousSibling !== head)) host.insertBefore(deck, anchor);
     // tuile par tuile : seule une tuile qui a changé est redessinée (pas d'animation rejouée ailleurs)
-    var parts = [prioHtml(), eventHtml(), careerHtml(), quickHtml(), marketHtml()];
+    var parts = [prioHtml(), eventHtml(), careerHtml(), quickHtml(), actHtml(), marketHtml()];
     var sigs = parts.map(function(h){ return h.replace(/<!--cd-->[\s\S]*?<!--\/cd-->/g, '').replace(/<b class="cu-dk-n" data-to="(\d+)">[^<]*</g, 'N$1'); });
     var first = !shownSig;
     if(first){ deck.innerHTML = parts.join(''); }

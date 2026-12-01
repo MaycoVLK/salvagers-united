@@ -47,6 +47,7 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Places d'un vaisseau | `CUKit.seats(pris, places)` → `.cu-slots` | tableau, fiche, dashboard, overlay, formulaire |
 | Équipage par vaisseau | `CUKit.manifest(vaisseaux)` → `.cu-man` | dashboard, overlay, aperçu du formulaire |
 | Carte vaisseau | `.cu-jship` (grille fixe : en-tête / places / équipage / pied) | fiche d'event |
+| Activité de la semaine | emplacement `.cu-act-slot` rempli par `cu-activity.js` → `.cu-act` | accueil visiteur, tableau vide, dashboard |
 | Compte à rebours | `CUKit.cd(date)` dans `.cu-dk-cd` | prochain event |
 | Cartes carrière | `CUCareer.html(data, opts)` → `.cu-car` | Mon entreprise, dashboard, overlay |
 | Confirmation | `await cuConfirm(msg, { danger })` | toute action destructive |

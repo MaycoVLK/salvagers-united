@@ -3176,6 +3176,7 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 /* carrière : exactement les cartes de « Mon entreprise » */
 .cu-dk-car .cu-ph-careers{ border:1px solid var(--line); background:var(--bg2); }
 .cu-dk-mk{ grid-column:span 12; }
+.cu-dk-act{ grid-column:span 12; min-width:0; }
 
 /* pouls */
 

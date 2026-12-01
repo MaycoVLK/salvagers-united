@@ -13,11 +13,11 @@
   function fmt(n){ try{ return fmtNum(n || 0); }catch(e){ return String(n || 0); } }
   var TX = {
     fr:{ k:'Activité', t:'Cette semaine dans le \'verse', s:'Ce que la communauté a fait ces 7 derniers jours.', live:'en direct',
-      w:{ missions:'missions réussies', deliveries:'livraisons terminées', members:'nouveaux pilotes', events:'events à venir' },
+      w:{ done:'jobs terminés', deliveries:'livraisons terminées', members:'nouveaux pilotes', events:'events à venir' },
       f:{ job_new:'{n} a publié « {t} »', job_done:'« {t} » est terminé', delivery:'Une livraison vient d\'être remise', member:'{n} a rejoint Couriers United' },
       quiet:'La semaine démarre : sois le premier à lancer quelque chose.', ago:{ now:'à l\'instant', m:'il y a {n} min', h:'il y a {n} h', d:'il y a {n} j' } },
     en:{ k:'Activity', t:'This week in the \'verse', s:'What the community did over the last 7 days.', live:'live',
-      w:{ missions:'missions completed', deliveries:'deliveries done', members:'new pilots', events:'upcoming events' },
+      w:{ done:'jobs done', deliveries:'deliveries done', members:'new pilots', events:'upcoming events' },
       f:{ job_new:'{n} posted “{t}”', job_done:'“{t}” is complete', delivery:'A delivery was just handed over', member:'{n} joined Couriers United' },
       quiet:'The week is just starting: be the first to launch something.', ago:{ now:'just now', m:'{n} min ago', h:'{n} h ago', d:'{n} d ago' } }
   };
@@ -29,7 +29,7 @@
   };
   function html(){
     var t = TX[L()], w = (data && data.week) || {}, feed = ((data && data.feed) || []).slice(0, 7);
-    var cells = ['missions','deliveries','members','events'].map(function(k, i){ return '<div style="--i:' + i + '"><b>' + fmt(w[k]) + '</b><span>' + esc(t.w[k]) + '</span></div>'; }).join('');
+    var cells = ['done','deliveries','members','events'].map(function(k, i){ return '<div style="--i:' + i + '"><b>' + fmt(w[k]) + '</b><span>' + esc(t.w[k]) + '</span></div>'; }).join('');
     var list = feed.length ? '<ol class="cu-act-feed">' + feed.map(function(x, i){
       var line = (t.f[x.k] || '').replace('{n}', x.n || '?').replace('{t}', x.t || '');
       return '<li style="--i:' + i + '" class="k-' + x.k + '"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (IC[x.k] || '') + '</svg></span><span class="tx">' + esc(line) + '</span><time>' + esc(ago(x.at)) + '</time></li>'; }).join('') + '</ol>'

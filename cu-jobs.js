@@ -26,7 +26,7 @@
         rHost:'Organisateur', rCo:'Co-orga', rTake:'Participant', aProofs:'{n} preuve(s) à vérifier', aSend:'Envoie ta preuve', aResend:'Preuve refusée · renvoie-la',
         sTodo:'À traiter', sLive:'En cours', sDone:'Réussis', sEarn:'aUEC gagnés', more:'Voir tout l\'historique ({n})', less:'Réduire',
         emptyT:'Rien pour l\'instant', emptyS:'Publie un job ou rejoins-en un : tout ce que tu organises et tout ce à quoi tu participes s\'affichera ici.', browse:'Parcourir le tableau', noneF:'Rien dans ce filtre pour l\'instant.' },
-      st:{ open:'Jobs ouverts', bounty:'Primes en jeu', seats:'Places d\'équipage', done:'Jobs terminés' },
+      st:{ open:'Jobs ouverts', events:'Events ouverts', bounty:'Primes ouvertes' },
       stP:{ posted:'Publiés', active:'En cours', completed:'Terminés', paid:'aUEC versés' },
       stM:{ active:'En cours', validated:'Validées', earned:'aUEC gagnés', abandoned:'Abandons' },
       all:'Tous', legal:'Légal', pirate:'Pirate', anySys:'Tous les systèmes', anywhere:'Partout',
@@ -72,7 +72,7 @@
         rHost:'Host', rCo:'Co-host', rTake:'Crew', aProofs:'{n} proof(s) to review', aSend:'Send your proof', aResend:'Proof rejected · send it again',
         sTodo:'Action needed', sLive:'In progress', sDone:'Completed', sEarn:'aUEC earned', more:'Show full history ({n})', less:'Show less',
         emptyT:'Nothing here yet', emptyS:'Post a job or join one: everything you host and everything you take part in shows up here.', browse:'Browse the board', noneF:'Nothing in this filter yet.' },
-      st:{ open:'Open jobs', bounty:'Bounties at stake', seats:'Crew seats', done:'Jobs done' },
+      st:{ open:'Open jobs', events:'Open events', bounty:'Open bounties' },
       stP:{ posted:'Posted', active:'In progress', completed:'Completed', paid:'aUEC paid' },
       stM:{ active:'In progress', validated:'Approved', earned:'aUEC earned', abandoned:'Abandoned' },
       all:'All', legal:'Lawful', pirate:'Pirate', anySys:'All systems', anywhere:'Anywhere',
@@ -235,14 +235,13 @@
       window.CU.sceneHtml('jobsLock', t.cap) + '</header>';
   }
   function statStrip(items){
-    return '<dl class="cu-strip">' + items.map(function(it){ return '<div><dt class="' + (it[2] || '') + '">' + it[1] + '</dt><dd>' + esc(it[0]) + '</dd></div>'; }).join('') + '</dl>';
+    return '<dl class="cu-strip n' + items.length + '">' + items.map(function(it){ return '<div><dt class="' + (it[2] || '') + '">' + it[1] + '</dt><dd>' + esc(it[0]) + '</dd></div>'; }).join('') + '</dl>';
   }
-  function boardStats(){
+  function boardStats(){   // tableau : jobs ouverts (hors events, primes comprises), events ouverts, primes ouvertes
     var t = T(), open = S.jobs.filter(function(j){ return j.status === 'open'; });
-    var bounty = open.filter(function(j){ return j.category === 'bounty'; }).reduce(function(a, j){ return a + Number(j.reward || 0) * (j.slots || 1); }, 0);
-    var seats = open.filter(function(j){ return j.category === 'crew'; }).reduce(function(a, j){ return a + Math.max(0, (j.slots || 1) - (j.taken || 0)); }, 0);
-    var done = S.jobs.filter(function(j){ return j.status === 'completed'; }).length;
-    return statStrip([[t.st.open, fmtN(open.length)], [t.st.bounty, fmtN(bounty), 'pirate'], [t.st.seats, fmtN(seats)], [t.st.done, fmtN(done), 'ok']]);
+    var ev = open.filter(function(j){ return j.category === 'event'; }).length;
+    var bounty = open.filter(function(j){ return j.category === 'bounty'; }).length;
+    return statStrip([[t.st.open, fmtN(open.length - ev)], [t.st.events, fmtN(ev)], [t.st.bounty, fmtN(bounty), 'pirate']]);
   }
   function filtered(){
     var q = S.q.trim().toLowerCase();

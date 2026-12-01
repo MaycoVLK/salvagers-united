@@ -14,6 +14,7 @@ begin
       'missions',   (select count(*) from public.job_takers t join public.jobs j on j.id = t.job_id
                       where t.status = 'validated' and t.taker_id <> j.poster_id and coalesce(t.updated_at, t.created_at) >= since)
                   + (select count(*) from public.jobs where status = 'completed' and coalesce(updated_at, created_at) >= since),
+      'done',       (select count(*) from public.jobs where status = 'completed' and coalesce(updated_at, created_at) >= since),
       'deliveries', (select count(*) from public.orders where status = 'delivered' and coalesce(updated_at, created_at) >= since),
       'members',    (select count(*) from auth.users where created_at >= since),
       'jobs',       (select count(*) from public.jobs where created_at >= since),

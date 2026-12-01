@@ -754,7 +754,7 @@
   }
 
   async function rpc(name, args, okMsg, confirmMsg){
-    if(confirmMsg && !confirm(confirmMsg)) return false;
+    if(confirmMsg && !(await (window.cuConfirm ? window.cuConfirm(confirmMsg) : Promise.resolve(window.confirm(confirmMsg))))) return false;
     var r = await sb.rpc(name, args);
     if(r.error){ toast(T().errGeneric + errMsg(r.error), true); return false; }
     if(okMsg) toast(okMsg);

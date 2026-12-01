@@ -2830,7 +2830,7 @@ body.sw-medit{padding-bottom:88px;}
     .shop-widget-grid:not(.editing):not(.mprev) .colx{flex:0 0 auto !important; width:100% !important; min-width:0;}
   }
 </style>
-<link rel="stylesheet" href="/cu-ui.css?v=93">
+<link rel="stylesheet" href="/cu-ui.css?v=94">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -5840,7 +5840,7 @@ function offerThreadItemHtml(r, iAmSeller, req, order, courierMap){
 }
 async function cancelAcceptedOffer(id, hasOrder){
   const d = T[LANG];
-  if(!confirm(hasOrder ? d.offerCancelConfirmCourier : d.offerCancelConfirm)) return;
+  if(!await cuConfirm(hasOrder ? d.offerCancelConfirmCourier : d.offerCancelConfirm)) return;
   const { data: o } = await sb.from('resource_offers').select('seller_id,client_id').eq('id', id).maybeSingle();
   const { error } = await sb.rpc('cancel_resource_offer', { p_offer_id: id });
   if(error){ alert('Erreur : '+fullErrText(error)); return; }
@@ -5948,7 +5948,7 @@ async function completeBlueprintRequest(id){
   });
 }
 async function cancelBlueprintRequest(id){
-  if(!confirm(T[LANG].confirmCancel)) return;
+  if(!await cuConfirm(T[LANG].confirmCancel)) return;
   const { error } = await sb.from('blueprint_requests').delete().eq('id', id).eq('status','pending');
   if(error){ alert('Erreur : '+error.message); return; }
   msgRefreshAfterAction();
@@ -6882,7 +6882,7 @@ async function cancelOrder(id, currentStatus){
     alert(T[LANG].cancelLockedNote);
     return;
   }
-  if(!confirm(T[LANG].confirmCancel)) return;
+  if(!await cuConfirm(T[LANG].confirmCancel)) return;
   let error;
   if(currentStatus === 'pending'){
     ({ error } = await sb.from('orders').delete().eq('id', id).eq('status','pending'));
@@ -6895,7 +6895,7 @@ async function cancelOrder(id, currentStatus){
 }
 async function clearHistory(){
   if(!session) return;
-  if(!confirm(T[LANG].confirmClearHistory)) return;
+  if(!await cuConfirm(T[LANG].confirmClearHistory)) return;
   const { error } = await sb.from('orders').delete().eq('client_id', session.user.id).in('status',['delivered','cancelled']);
   if(error){ alert('Erreur : '+error.message); return; }
   sweep();
@@ -7802,7 +7802,7 @@ async function submitResourceOfferModal(){
   openMsgThreadForNewRequest(resourceOfferModalSellerId);
 }
 async function cancelResourceOffer(id){
-  if(!confirm(T[LANG].confirmCancel)) return;
+  if(!await cuConfirm(T[LANG].confirmCancel)) return;
   const { error } = await sb.from('resource_offers').delete().eq('id', id).eq('status','pending');
   if(error){ alert('Erreur : '+error.message); return; }
   msgRefreshAfterAction();
@@ -7838,7 +7838,7 @@ async function buyerRequestDelivery(id){
   sweep(); msgRefreshAfterAction();
 }
 async function cancelInquiry(id){
-  if(!confirm(T[LANG].confirmCancelInquiry)) return;
+  if(!await cuConfirm(T[LANG].confirmCancelInquiry)) return;
   const { data: inquiry, error: iErr } = await sb.from('marketplace_inquiries').select('order_id').eq('id', id).maybeSingle();
   if(iErr){ alert('Erreur : '+iErr.message); return; }
   const { data, error } = await sb.from('marketplace_inquiries').update({ status:'cancelled', updated_at: new Date().toISOString() }).eq('id', id).select('seller_id').single();
@@ -10328,7 +10328,7 @@ async function createListing(){
   routeApp();
 }
 async function deleteListing(id){
-  if(!confirm(T[LANG].confirmDeleteListing)) return;
+  if(!await cuConfirm(T[LANG].confirmDeleteListing)) return;
   // Suppression "douce" : on marque l'annonce comme supprimée au lieu de la delete() en base, pour ne jamais
   // casser la contrainte de clé étrangère orders_listing_id_fkey quand une commande (même passée/terminée)
   // référence encore cette annonce. L'annonce disparaît de la marketplace mais reste consultable en historique.
@@ -10766,7 +10766,7 @@ async function createBlueprint(){
   routeApp();
 }
 async function deleteBlueprint(id){
-  if(!confirm(T[LANG].confirmDeleteBlueprint)) return;
+  if(!await cuConfirm(T[LANG].confirmDeleteBlueprint)) return;
   const { error } = await sb.from('blueprints').update({ is_deleted: true }).eq('id', id);
   if(error){ alert('Erreur : '+error.message); return; }
   // Même logique que deleteListing : on recharge la page boutique courante (déjà sur la sienne puisque seul
@@ -10910,7 +10910,7 @@ function myListingCardHtml(l){
     </div>`;
 }
 async function sellerCancelDelivery(orderId, currentStatus){
-  if(!confirm(T[LANG].confirmCancel)) return;
+  if(!await cuConfirm(T[LANG].confirmCancel)) return;
   let error;
   if(currentStatus === 'pending'){
     ({ error } = await sb.from('orders').delete().eq('id', orderId).eq('status','pending'));
@@ -12327,9 +12327,9 @@ function swCancel(){ swEndEdit(); swRender(); renderShopGrids(); renderShopStrip
 // PC : remet la disposition par défaut
 function swReset(){ if(!swES) return; swCloseInspector(); swES.pc = swLayout = swDefault(); swRender(); renderShopGrids(); }
 // Mobile : revient à la disposition automatique (déduite du PC)
-function swResetAuto(){
+async function swResetAuto(){
   const es = swES; if(!es || es.target!=='m') return;
-  if(!confirm(T[LANG].resetAutoAsk)) return;
+  if(!await cuConfirm(T[LANG].resetAutoAsk)) return;
   swCloseInspector();
   es.mCustom = false; es.m = swAutoFrom(es.pc); es.mBase = JSON.stringify(es.m); swLayout = es.m;
   swRender(); renderShopGrids(); renderShopStrip();
@@ -12800,7 +12800,7 @@ async function rejectSellerApp(id){
 // --- RESET PROGRESSION (admin, par membre) ---
 async function resetMemberProgression(id, name){
   const d = T[LANG];
-  if(!confirm(d.confirmResetMember.replace('{name}', name))) return;
+  if(!await cuConfirm(d.confirmResetMember.replace('{name}', name))) return;
   const { error } = await sb.rpc('admin_reset_member_progression', { target_id: id });
   if(error){ alert('Erreur : '+fullErrText(error)); return; }
   toastShow(d.progressionReset);
@@ -12887,7 +12887,7 @@ function refreshShopAllResourcesFullIfOpen(){
   }
 }
 async function deleteResourceRequest(id){
-  if(!confirm(T[LANG].confirmDeleteListing)) return;
+  if(!await cuConfirm(T[LANG].confirmDeleteListing)) return;
   const { error } = await sb.from('resource_requests').delete().eq('id', id);
   if(error){ alert('Erreur : '+error.message); return; }
   await loadMyResourceRequests();
@@ -13381,7 +13381,7 @@ async function advanceOrder(id, next){
   sweep(); loadCourierData();
 }
 async function releaseOrder(id){
-  if(!confirm(T[LANG].confirmReleaseOrder)) return;
+  if(!await cuConfirm(T[LANG].confirmReleaseOrder)) return;
   const { data, error } = await sb.rpc('release_order', { order_id: id });
   if(error){ alert('Erreur : '+fullErrText(error)); return; }
   const row = data && data[0];
@@ -15241,19 +15241,19 @@ async function admUpdateMember(id, patch){
 }
 async function admSetCourier(id, on, name){
   const d = T[LANG];
-  if(!on && !confirm(d.admConfirmCourierOff.replace('{n}', name))) return;
+  if(!on && !await cuConfirm(d.admConfirmCourierOff.replace('{n}', name))) return;
   const ok = await admUpdateMember(id, on ? { is_courier:true, courier_request:'accepted' } : { is_courier:false });
   if(ok){ toastShow(on ? d.admToastCourierOn.replace('{n}', name) : d.admToastCourierOff.replace('{n}', name)); loadCourierApplications(); }
 }
 async function admSetSeller(id, on, name){
   const d = T[LANG];
-  if(!on && !confirm(d.admConfirmSellerOff.replace('{n}', name))) return;
+  if(!on && !await cuConfirm(d.admConfirmSellerOff.replace('{n}', name))) return;
   const ok = await admUpdateMember(id, on ? { is_seller:true, seller_request:null } : { is_seller:false, seller_request:'revoked' });
   if(ok) toastShow(on ? d.admToastSellerOn.replace('{n}', name) : d.admToastSellerOff.replace('{n}', name), !on);
 }
 async function admSetAdmin(id, on, name){
   const d = T[LANG];
-  if(!confirm((on ? d.admConfirmAdminOn : d.admConfirmAdminOff).replace('{n}', name))) return;
+  if(!await cuConfirm((on ? d.admConfirmAdminOn : d.admConfirmAdminOff).replace('{n}', name), { danger:!on })) return;
   const ok = await admUpdateMember(id, { role: on ? 'admin' : 'client' });
   if(ok) toastShow((on ? d.admToastAdminOn : d.admToastAdminOff).replace('{n}', name));
 }
@@ -15391,7 +15391,7 @@ function closePublicProfile(){
 }
 async function adminResetAchievements(){
   if(!viewingProfileId || !profile || profile.role !== 'admin') return;
-  if(!confirm(T[LANG].confirmResetAchv)) return;
+  if(!await cuConfirm(T[LANG].confirmResetAchv)) return;
   const { error: e1 } = await sb.from('courier_achievements').delete().eq('courier_id', viewingProfileId);
   const { error: e2 } = await sb.from('seller_achievements').delete().eq('seller_id', viewingProfileId);
   if(e1 && e2){ alert('Erreur : '+e1.message); return; }
@@ -15401,7 +15401,7 @@ async function adminResetAchievements(){
 }
 async function adminResetRole(){
   if(!viewingProfileId || !profile || profile.role !== 'admin') return;
-  if(!confirm(T[LANG].confirmResetRole)) return;
+  if(!await cuConfirm(T[LANG].confirmResetRole)) return;
   const { error } = await sb.from('profiles').update({ role:'client', is_courier:false, is_seller:false, courier_request:null, seller_request:null }).eq('id', viewingProfileId);
   if(error){ alert('Erreur : '+error.message); return; }
   sweep();
@@ -15596,10 +15596,11 @@ initNotifSounds();
 initAuth();
 </script>
 <script src="/cu-custom.js?v=3"></script>
+<script src="/cu-dialog.js?v=1"></script>
 <script src="/cu-shell.js?v=63"></script>
 <script src="/cu-faq.js?v=56"></script>
 <script src="/cu-crew.js?v=5"></script>
-<script src="/cu-jobs.js?v=77"></script>
+<script src="/cu-jobs.js?v=78"></script>
 <script src="/cu-achv.js?v=1"></script>
 <script src="/cu-career.js?v=3"></script>
 <script src="/cu-company.js?v=8"></script>

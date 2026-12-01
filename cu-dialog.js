@@ -63,6 +63,28 @@
     setTimeout(kill, bad ? 7000 : 4500);
   }
 
+  /* accessibilité : les éléments cliquables qui ne sont pas des boutons (div, li, span avec onclick)
+     deviennent atteignables au clavier (Tab) et s'activent avec Entrée / Espace */
+  var NATIVE = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|OPTION|DETAILS|FORM|BODY|HTML)$/;
+  function upgrade(root){
+    var list = (root || d).querySelectorAll ? (root || d).querySelectorAll('[onclick]:not([data-a11y])') : [];
+    for(var i = 0; i < list.length; i++){
+      var el = list[i]; el.setAttribute('data-a11y', '1');
+      if(NATIVE.test(el.tagName) || el.classList.contains('msg-overlay') || /overlay|backdrop/i.test(el.id || '')) continue;
+      if(!el.hasAttribute('role')) el.setAttribute('role', 'button');
+      if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    }
+  }
+  d.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target; if(!el || !el.getAttribute || el.getAttribute('data-a11y') !== '1' || el.getAttribute('role') !== 'button') return;
+    e.preventDefault(); el.click();
+  });
+  var pend = false;
+  function later(){ if(pend) return; pend = true; (window.requestIdleCallback || function(f){ return setTimeout(f, 120); })(function(){ pend = false; upgrade(d); }); }
+  if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ upgrade(d); }); else upgrade(d);
+  try{ new MutationObserver(later).observe(d.documentElement, { childList:true, subtree:true }); }catch(e){}
+
   window.cuConfirm = cuConfirm;
   window.cuAlert = cuAlert;
   window.alert = cuAlert;   // les anciens alert() du site passent dans la DA

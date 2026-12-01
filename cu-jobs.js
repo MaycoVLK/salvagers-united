@@ -234,9 +234,7 @@
       '</div></div>' +
       window.CU.sceneHtml('jobsLock', t.cap) + '</header>';
   }
-  function statStrip(items){
-    return '<dl class="cu-strip n' + items.length + '">' + items.map(function(it){ return '<div><dt class="' + (it[2] || '') + '">' + it[1] + '</dt><dd>' + esc(it[0]) + '</dd></div>'; }).join('') + '</dl>';
-  }
+  function statStrip(items){ return window.CUKit.strip(items); }   // composant partagé (design system)
   function boardStats(){   // tableau : jobs ouverts (hors events, primes comprises), events ouverts, primes ouvertes
     var t = T(), open = S.jobs.filter(function(j){ return j.status === 'open'; });
     var ev = open.filter(function(j){ return j.category === 'event'; }).length;

@@ -113,6 +113,10 @@
 .cu-strip.n3 > div{ border-bottom:0 !important; border-right:1px solid var(--line) !important; }
 .cu-strip.n3 > div:last-child{ border-right:0 !important; }
 @media (max-width:640px){ .cu-strip.n3 > div{ padding:12px 12px; } }
+/* onglet Coursier : mêmes dimensions que le bandeau du Tableau des jobs */
+#courierStats{ margin:0 0 16px; }
+#courierStats > div{ padding:12px 18px; }
+#courierStats dt{ font-size:1.25rem; }
 
 /* note d'état sous une rangée d'actions (ex. « personne n'a rejoint ») : texte lisible, liseré de la couleur du ton */
 .ds-note{ margin:var(--s3) 0 0; padding:var(--s2) var(--s3); border-left:2px solid var(--tone); background:color-mix(in srgb, var(--tone) 8%, transparent); font-size:var(--fs-sm); line-height:1.45; color:var(--text-2); }

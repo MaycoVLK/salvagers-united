@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=105">
-<link rel="stylesheet" href="/cu-ds.css?v=7">
+<link rel="stylesheet" href="/cu-ds.css?v=8">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -1035,7 +1035,7 @@ function jobCard(j, extra){
   var slots = '';
   if(j.slots > 1){ var n = Math.min(j.slots, 10), on = Math.min(j.taken || 0, n), cells = ''; for(var i = 0; i < n; i++) cells += '<i' + (i < on ? ' class="on"' : '') + '></i>'; slots = '<span class="cu-slots">' + cells + '<b>' + (j.taken || 0) + '/' + j.slots + '</b></span>'; }
   var flag = mine ? '<span class="cu-flag mine">' + esc(x.yours) + '</span>' : taken ? '<span class="cu-flag mine">' + esc(x.taken) + '</span>' : '<span class="cu-flag ' + (j.is_pirate ? 'pirate' : 'legal') + '">' + esc(j.is_pirate ? x.pirate : x.legal) + '</span>';
-  var meta = [j.system && j.system !== 'Any' ? j.system : x.anywhere, j.location || '', j.starts_at ? when(j.starts_at) : ago(j.created_at), x.by + ' ' + nameOf(j.poster_id)].filter(Boolean).join(' · ');
+  var meta = [j.system && j.system !== 'Any' ? j.system : x.anywhere, j.location || '', j.starts_at ? when(j.starts_at) : ago(j.created_at)].filter(Boolean).join(' · ');   // l'auteur n'est affiché que dans la fiche
   var btn = canTake ? '<button type="button" class="' + (j.is_pirate ? 'btn-cancel' : 'btn-primary') + ' btn-sm" data-a="take" data-id="' + j.id + '">' + esc(ships.length ? x.join : x.take) + '</button>' : '';
   return '<div class="cu-job' + (j.is_pirate ? ' is-pirate' : '') + '" role="button" tabindex="0" data-a="job" data-id="' + j.id + '">' +
     '<div class="cu-job-top"><span class="cu-job-cat">' + ic(j.category) + esc(x.cat[j.category] || j.category) + '</span>' + (j.voice_lang ? '<span class="cu-voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' + (j.voice_lang === 'both' ? 'FR·EN' : esc(j.voice_lang.toUpperCase())) + '</span>' : '') + flag + '</div>' +

@@ -129,11 +129,9 @@
     return '<section class="cu-dk-t cu-dk-prio" style="--i:1"><header><h3>' + esc(t.prio) + (items.length ? ' <em>' + items.length + '</em>' : '') + '</h3></header><p class="cu-dk-sub">' + esc(t.prioS) + '</p>' + body + '</section>';
   }
 
-  function nextEvent(){
-    var js = jobsS(); if(!js) return null;
-    var from = Date.now() - 3 * 3600000;
-    return (js.jobs || []).filter(function(j){ return j.category === 'event' && (j.status === 'open' || j.status === 'full') && j.starts_at && new Date(j.starts_at).getTime() >= from; })
-      .sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); })[0] || null;
+  function nextEvent(){   // même règle que l'overlay (CUKit.nextEvent) : le plus proche où je suis inscrit ou organisateur
+    var js = jobsS(); if(!js || !window.CUKit || !window.CUKit.nextEvent) return null;
+    return window.CUKit.nextEvent(js.jobs, js.myTakes, me());
   }
   function eventHtml(){
     var t = T(), j = nextEvent();

@@ -118,6 +118,9 @@
 #courierStats > div{ padding:12px 18px; }
 #courierStats dt{ font-size:1.25rem; }
 
+/* carte job : seul le statut reste en pied de carte, calé à droite */
+.cu-job-by{ justify-content:flex-end; }
+
 /* note d'état sous une rangée d'actions (ex. « personne n'a rejoint ») : texte lisible, liseré de la couleur du ton */
 .ds-note{ margin:var(--s3) 0 0; padding:var(--s2) var(--s3); border-left:2px solid var(--tone); background:color-mix(in srgb, var(--tone) 8%, transparent); font-size:var(--fs-sm); line-height:1.45; color:var(--text-2); }
 

@@ -285,7 +285,7 @@
       (j.starts_at ? '<div class="cu-job-when">' + icon('event') + esc(whenTxt(j.starts_at)) + '</div>' : '') +
       (shipsOf(j).length ? '<div class="cu-job-ships">' + shipsOf(j).slice(0, 4).map(function(sh){ return '<span class="' + ((sh.taken || 0) >= sh.slots ? 'full' : '') + '">' + esc(sh.name) + ' <b>' + (sh.taken || 0) + '/' + sh.slots + '</b></span>'; }).join('') + (shipsOf(j).length > 4 ? '<span>+' + (shipsOf(j).length - 4) + '</span>' : '') + '</div>' : '') +
       '<div class="cu-job-foot"><div class="cu-job-rw">' + (j.reward ? '<b>' + fmtN(j.reward) + '</b><small>aUEC' + ((j.slots || 1) > 1 ? ' · ' + esc(t.perSlot) : '') + '</small>' : '<small class="nr">' + esc(t.noReward) + '</small>') + '</div>' + slotsHtml(j) + '</div>' +
-      '<div class="cu-job-by"><span>' + esc(t.by) + ' <b>' + esc(nameOf(j.poster_id)) + '</b>' + (j.cohost_id ? ' &amp; <b>' + esc(nameOf(j.cohost_id)) + '</b>' : '') + '</span>' + badge + '</div>' +
+      (badge ? '<div class="cu-job-by">' + badge + '</div>' : '') +   // l'auteur n'est affiché que dans la fiche (carte plus légère)
       '</article>';
   }
   function boardHtml(){

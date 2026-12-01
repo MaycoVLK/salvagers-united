@@ -592,6 +592,8 @@ var IC = {
 function ic(k){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (IC[k] || IC.other) + '</svg>'; }
 var FLEET = ['event','mining','crew','salvage','taxi'];
 function shipsOf(j){ return j && Array.isArray(j.ships) ? j.ships : []; }
+// le joueur occupe-t-il une place ? (refusé sur un event = place libérée, il peut rejoindre un autre vaisseau)
+function holds(j, tk){ return !!tk && tk.status !== 'abandoned' && !(tk.status === 'rejected' && !!j && (j.category === 'event' || shipsOf(j).length > 0)); }
 
 /* ------------------------------------------------------------------ zones cliquables en jeu */
 var live = false;
@@ -1028,7 +1030,7 @@ function renderCareer(){
 
 /* ------------------------------------------------------------------ rendu : cartes */
 function jobCard(j, extra){
-  var x = t(), mine = j.poster_id === me() || j.cohost_id === me(), tk = S.takes[j.id], taken = tk && tk.status !== 'abandoned';
+  var x = t(), mine = j.poster_id === me() || j.cohost_id === me(), tk = S.takes[j.id], taken = holds(j, tk);
   var ships = shipsOf(j), canTake = !mine && !taken && j.status === 'open';
   var slots = '';
   if(j.slots > 1){ var n = Math.min(j.slots, 10), on = Math.min(j.taken || 0, n), cells = ''; for(var i = 0; i < n; i++) cells += '<i' + (i < on ? ' class="on"' : '') + '></i>'; slots = '<span class="cu-slots">' + cells + '<b>' + (j.taken || 0) + '/' + j.slots + '</b></span>'; }
@@ -1066,12 +1068,12 @@ function listingCard(l, mine){
     '<span class="lrow-b"><b>' + esc(l.item_name) + '</b><small>' + esc((mine ? '' : nameOf(l.seller_id) + ' · ') + (l.quantity > 1 ? '×' + l.quantity + ' · ' : '') + ago(l.created_at)) + '</small></span>' +
     '<span class="lrow-p">' + num(l.price) + '<small>aUEC</small></span><span class="lrow-go">›</span></button>';
 }
-function stLabel(s){ var x = t(), cls = s === 'validated' || s === 'approved' ? ' ok' : s === 'rejected' ? ' ko' : ''; return '<span class="state' + cls + '">' + esc(x.st[s] || s) + '</span>'; }
+function stLabel(s, j){ var x = t(), cls = s === 'validated' || s === 'approved' ? ' ok' : s === 'rejected' ? ' ko' : ''; return '<span class="state' + cls + '">' + esc(s === 'rejected' && j && (j.category === 'event' || shipsOf(j).length) ? x.rv.st.rejected : (x.st[s] || s)) + '</span>'; }
 function isMine(j){ return j.poster_id === me() || j.cohost_id === me(); }
 function isTaken(j){ var tk = S.takes[j.id]; return !!(tk && tk.status !== 'abandoned'); }
 function myEvent(j){ var tk = S.takes[j.id]; return (tk && tk.status !== 'abandoned') || j.poster_id === me() || j.cohost_id === me(); }
 function eventsList(){ var now = Date.now(), seen = {}; return S.jobs.concat(S.extra).filter(function(j){ if(seen[j.id]) return false; seen[j.id] = 1; return j.starts_at && ['open','full'].indexOf(j.status) !== -1 && new Date(j.starts_at).getTime() > now - 4 * 3600000; }).sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); }); }
-function activeTakes(){ return Object.keys(S.takes).map(function(id){ return { tk:S.takes[id], j:findJob(id) }; }).filter(function(o){ return o.j && ['accepted','submitted','rejected','approved'].indexOf(o.tk.status) !== -1 && ['open','full'].indexOf(o.j.status) !== -1; }); }
+function activeTakes(){ return Object.keys(S.takes).map(function(id){ return { tk:S.takes[id], j:findJob(id) }; }).filter(function(o){ return o.j && holds(o.j, o.tk) && ['accepted','submitted','rejected','approved'].indexOf(o.tk.status) !== -1 && ['open','full'].indexOf(o.j.status) !== -1; }); }
 
 /* ------------------------------------------------------------------ rendu : vues */
 function homeHtml(){
@@ -1175,7 +1177,7 @@ function jobsHtml(){
   if(S.jobTab === 'posted'){
     out += mine.length ? '<div class="grid">' + mine.map(function(j){ var p = S.proofs[j.id]; return jobCard(j, p ? '<div class="row"><span class="state">' + esc(x.proofs.replace('{n}', p)) + '</span></div>' : ''); }).join('') + '</div>' : empty(x.noMine);
   } else if(S.jobTab === 'missions'){
-    out += takes.length ? '<div class="grid">' + takes.map(function(o){ return jobCard(o.j, '<div class="row">' + stLabel(o.tk.status) + '</div>'); }).join('') + '</div>' : empty(x.noMine);
+    out += takes.length ? '<div class="grid">' + takes.map(function(o){ return jobCard(o.j, '<div class="row">' + stLabel(o.tk.status, o.j) + '</div>'); }).join('') + '</div>' : empty(x.noMine);
   } else if(S.jobTab === 'courier'){
     out += runsHtml();
   } else {
@@ -1231,7 +1233,7 @@ async function detailHtml(id){
   var x = t(), j = findJob(id);
   if(!j){ var r = await safe(sb.from('jobs').select('*').eq('id', id).maybeSingle()); j = r.data; if(j){ S.extra = S.extra.concat([j]); await people([j.poster_id, j.cohost_id]); } }
   if(!j) return '<button type="button" class="mk-link" data-a="back">' + esc(x.back2) + '</button>' + empty(['—', '']);
-  var mine = j.poster_id === me() || j.cohost_id === me(), tk = S.takes[j.id], taken = tk && tk.status !== 'abandoned', ships = shipsOf(j), roster = [];
+  var mine = j.poster_id === me() || j.cohost_id === me(), tk = S.takes[j.id], taken = holds(j, tk), ships = shipsOf(j), roster = [];
   if(ships.length){ roster = (await safe(sb.rpc('job_roster', { p_job:id }))).data || []; }
   var host = nameOf(j.poster_id) + (j.cohost_id ? ' & ' + nameOf(j.cohost_id) : '');
   var out = '<button type="button" class="mk-link" data-a="back">' + esc(x.back2) + '</button>' +

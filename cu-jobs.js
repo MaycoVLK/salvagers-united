@@ -33,7 +33,7 @@
       ph:'Rechercher un job, une cible, un lieu…',
       cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' },
       status:{ open:'Ouvert', full:'Complet', completed:'Terminé', cancelled:'Annulé' },
-      tstatus:{ approved:'Participation confirmée', accepted:'Acceptée', submitted:'Preuve envoyée', validated:'Validée', rejected:'Preuve refusée', abandoned:'Abandonnée' },
+      tstatusRej:'Participation refusée', rejHint:'L\'organisateur a refusé ta place. Tu peux rejoindre un autre vaisseau ci-dessus.', tstatus:{ approved:'Participation confirmée', accepted:'Acceptée', submitted:'Preuve envoyée', validated:'Validée', rejected:'Preuve refusée', abandoned:'Abandonnée' },
       reward:'Récompense', perSlot:'par joueur', slots:'Places', target:'Cible', by:'Publié par', proofReq:'Preuve demandée',
       view:'Voir', accept:'Accepter le job', abandon:'Abandonner', sendProof:'Envoyer la preuve', contact:'Contacter',
       cancel:'Annuler le job', close:'Job complété', closeEv:'Event terminé', noCrew:'Personne n\'a encore rejoint. Tu pourras le marquer terminé dès qu\'un joueur sera inscrit ; en attendant, tu peux l\'annuler.', approve:'Approuver', okApprove:'Participation confirmée.', confirmCloseEv:'Marquer l\'event comme terminé ? Les joueurs approuvés obtiennent leur mission réussie (carrière Jobber).', okCloseEv:'Event terminé. Bravo à l\'équipage !', cancelEv:'Annuler l\'event', validate:'Valider', reject:'Refuser', takers:'Joueurs sur ce job',
@@ -79,7 +79,7 @@
       ph:'Search a job, a target, a place…',
       cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' },
       status:{ open:'Open', full:'Full', completed:'Done', cancelled:'Cancelled' },
-      tstatus:{ approved:'Participation confirmed', accepted:'Accepted', submitted:'Proof sent', validated:'Approved', rejected:'Proof rejected', abandoned:'Abandoned' },
+      tstatusRej:'Participation declined', rejHint:'The host declined your seat. You can join another ship above.', tstatus:{ approved:'Participation confirmed', accepted:'Accepted', submitted:'Proof sent', validated:'Approved', rejected:'Proof rejected', abandoned:'Abandoned' },
       reward:'Reward', perSlot:'per player', slots:'Slots', target:'Target', by:'Posted by', proofReq:'Proof required',
       view:'View', accept:'Accept job', abandon:'Abandon', sendProof:'Send proof', contact:'Contact',
       cancel:'Cancel job', close:'Job completed', closeEv:'Event finished', noCrew:'Nobody has joined yet. You can mark it finished once a player signs up; meanwhile, you can cancel it.', approve:'Approve', okApprove:'Participation confirmed.', confirmCloseEv:'Mark the event as finished? Approved players get a successful mission (Jobber career).', okCloseEv:'Event finished. Well done, crew!', cancelEv:'Cancel the event', validate:'Approve', reject:'Reject', takers:'Players on this job',
@@ -265,6 +265,9 @@
   }
   function shipsOf(j){ return Array.isArray(j.ships) ? j.ships : []; }
   function isGroup(j){ return !!j && (j.category === 'event' || shipsOf(j).length > 0); }   // event ou opération avec vaisseaux
+  // le joueur occupe-t-il une place ? (refusé sur un event = place libérée, il peut rejoindre un autre vaisseau)
+  function stName(j, st){ var t = T(); return st === 'rejected' && isGroup(j) ? t.tstatusRej : (t.tstatus[st] || st); }
+  function holds(j, tk){ return !!tk && tk.status !== 'abandoned' && !(tk.status === 'rejected' && isGroup(j)); }
   function slotsHtml(j){
     var n = Math.min(j.slots || 1, 12), s = '';
     for(var i = 0; i < n; i++) s += '<i class="' + (i < (j.taken || 0) ? 'on' : '') + '"></i>';
@@ -276,7 +279,7 @@
     var t = T(), mine = j.poster_id === me(), take = S.myTakes[j.id];
     var flag = j.is_pirate ? '<span class="cu-flag pirate">' + esc(t.pirate) + '</span>' : '<span class="cu-flag legal">' + esc(t.legal) + '</span>';
     var badge = j.status !== 'open' ? '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>' :
-      (take && take.status !== 'abandoned' ? '<span class="cu-jstatus s-mine">' + esc(t.tstatus[take.status]) + '</span>' : (mine && S.pendingByJob && S.pendingByJob[j.id] ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', S.pendingByJob[j.id])) + '</span>' : ''));
+      (take && take.status !== 'abandoned' ? '<span class="cu-jstatus s-mine">' + esc(stName(j, take.status)) + '</span>' : (mine && S.pendingByJob && S.pendingByJob[j.id] ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', S.pendingByJob[j.id])) + '</span>' : ''));
     return '<article class="cu-job c-' + j.category + (j.is_pirate ? ' is-pirate' : '') + ' st-' + j.status + '" data-id="' + j.id + '" tabindex="0">' + coverHtml(j) +
       '<div class="cu-job-top"><span class="cu-job-cat">' + icon(j.category) + esc(t.cat[j.category] || j.category) + '</span>' + voiceHtml(j) + flag + '</div>' +
       '<h3 class="cu-job-t">' + esc(j.title) + '</h3>' +
@@ -324,7 +327,7 @@
     if(!rows.length) return head + '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(t.emptyMissions) + '</b></div><button type="button" class="btn-secondary" data-j="tab" data-v="board">' + esc(t.tabs.board) + ' ›</button></div>';
     return head + '<div class="cu-jlist">' + rows.map(function(x){
       var j = S.jobs.find(function(y){ return y.id === x.job_id; }); if(!j) return '';
-      return rowHtml(j, '<span class="cu-jstatus s-t-' + x.status + '">' + esc(t.tstatus[x.status]) + '</span>');
+      return rowHtml(j, '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span>');
     }).join('') + '</div>';
   }
   /* « Mes jobs » : ce que j'organise + ce à quoi je participe, triés par urgence */
@@ -341,9 +344,9 @@
       if(x.status === 'abandoned' || seen[x.job_id]) return;
       var j = S.jobs.find(function(y){ return y.id === x.job_id; }); if(!j) return;
       var live = j.status === 'open' || j.status === 'full', act = null;
-      if(live && x.status === 'rejected') act = 'resend';
+      if(live && x.status === 'rejected' && !isGroup(j)) act = 'resend';
       else if(live && x.status === 'accepted' && !isGroup(j)) act = 'send';
-      out.push({ j:j, role:'take', take:x, act:act, state:act ? 'todo' : (live && x.status !== 'validated') ? 'live' : 'hist',
+      out.push({ j:j, role:'take', take:x, act:act, state:act ? 'todo' : (live && x.status !== 'validated' && holds(j, x)) ? 'live' : 'hist',
         at:j.starts_at || x.updated_at || j.created_at });
     });
     return out;
@@ -354,7 +357,7 @@
     var st;
     if(it.pend) st = '<span class="cu-jstatus s-pend">' + esc(m.aProofs.replace('{n}', it.pend)) + '</span>';
     else if(it.act) st = '<span class="cu-jstatus s-proof">' + esc(it.act === 'send' ? m.aSend : m.aResend) + '</span>';
-    else if(x && j.status !== 'cancelled') st = '<span class="cu-jstatus s-t-' + x.status + '">' + esc(t.tstatus[x.status]) + '</span>';
+    else if(x && j.status !== 'cancelled') st = '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span>';
     else st = '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>';
     var meta = esc(t.cat[j.category] || j.category) + ' · ' + esc(j.system && j.system !== 'Any' ? j.system : t.anywhere) + (j.starts_at ? ' · ' + esc(whenTxt(j.starts_at)) : '');
     return '<button type="button" class="cu-mj-row c-' + j.category + ' s-' + it.state + '" data-id="' + j.id + '">' +
@@ -462,7 +465,7 @@
       if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-primary" data-j="edit" data-id="' + id + '">' + esc(t.edit) + '</button><button type="button" class="btn-secondary" data-j="close" data-id="' + id + '"' + (crewN ? '' : ' disabled aria-disabled="true" aria-describedby="cuNoCrew" title="' + esc(t.noCrew) + '"') + '>' + esc(j.category === 'event' ? t.closeEv : t.close) + '</button>' +
         (mine ? '<button type="button" class="btn-cancel" data-j="cancelJob" data-id="' + id + '">' + esc(j.category === 'event' ? t.cancelEv : t.cancel) + '</button>' : '<button type="button" class="btn-secondary" data-j="msg" data-u="' + j.poster_id + '">' + esc(t.contact) + '</button>');
     } else {
-      if(j.status === 'open' && (!take || take.status === 'abandoned') && !shipsOf(j).length) actions = '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '">' + esc(t.accept) + '</button>';
+      if(j.status === 'open' && !holds(j, take) && !shipsOf(j).length) actions = '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '">' + esc(t.accept) + '</button>';
       actions += '<button type="button" class="btn-secondary" data-j="msg" data-u="' + j.poster_id + '">' + esc(t.contact) + '</button>';
     }
     // vaisseaux : équipage de chacun, places libres, bouton « Rejoindre »
@@ -470,10 +473,10 @@
     if(shipsOf(j).length){
       var roster = [];
       try{ var rr = await sb.rpc('job_roster', { p_job:id }); roster = (rr && rr.data) || []; }catch(e){}
-      var canJoin = !guest && j.status === 'open' && (!take || take.status === 'abandoned');
+      var canJoin = !guest && j.status === 'open' && !holds(j, take);
       shipsHtml = '<section class="cu-jsec"><h4>' + esc(t.ships) + '</h4><div class="cu-jships">' + shipsOf(j).map(function(sh){
         var crew = roster.filter(function(r){ return r.ship_key === sh.k; });
-        var free = Math.max(0, sh.slots - (sh.taken || 0)), mineHere = take && take.ship_key === sh.k && take.status !== 'abandoned';
+        var free = Math.max(0, sh.slots - (sh.taken || 0)), mineHere = holds(j, take) && take.ship_key === sh.k;
         var seats = crew.map(function(r){ return '<li class="on">' + esc(r.handle) + '</li>'; }).join('') +
           (free ? (free <= 4 ? new Array(free + 1).join('<li>' + esc(t.openSeat) + '</li>') : '<li>' + free + ' × ' + esc(t.openSeat) + '</li>') : '');
         return '<div class="cu-jship' + (free ? '' : ' is-full') + (mineHere ? ' is-mine' : '') + '"><div class="cu-jship-h"><b title="' + esc(sh.name) + '">' + esc(sh.name) + '</b><span>' + (sh.taken || 0) + '/' + sh.slots + '</span></div>' +
@@ -484,7 +487,7 @@
     }
     var mission = '';
     if(!mine && take && ['accepted','submitted','rejected','approved','validated'].indexOf(take.status) !== -1){   // (l'organisateur à bord n'a pas de preuve à envoyer)
-      mission = '<section class="cu-jsec"><h4>' + esc(t.yourMission) + ' <span class="cu-jstatus s-t-' + take.status + '">' + esc(t.tstatus[take.status]) + '</span></h4>' +
+      mission = '<section class="cu-jsec"><h4>' + esc(t.yourMission) + ' <span class="cu-jstatus s-t-' + take.status + '">' + esc(stName(j, take.status)) + '</span></h4>' + (isGroup(j) && take.status === 'rejected' && j.status === 'open' ? '<p class="ds-note tone-warn">' + esc(t.rejHint) + '</p>' : '') +
         (take.proof_url ? '<a class="cu-proof" href="' + esc(take.proof_url) + '" target="_blank" rel="noopener"><img src="' + esc(take.proof_url) + '" alt=""></a>' : '') +
         (isGroup(j) ? (['accepted','approved'].indexOf(take.status) !== -1 && (j.status === 'open' || j.status === 'full') ? '<div class="cu-jact"><button type="button" class="btn-cancel" data-j="abandon" data-id="' + id + '">' + esc(t.leave) + '</button></div>' : '') :
         take.status === 'accepted' || take.status === 'rejected' ? '<p class="cu-jhint">' + esc(t.proofHint) + '</p>' +
@@ -498,7 +501,7 @@
       takers = takers.filter(function(x){ return x.taker_id !== me(); });
       takersHtml = '<section class="cu-jsec"><h4>' + esc(t.takers) + '</h4>' + (takers.length ? takers.map(function(x){
         return '<div class="cu-taker"><div class="cu-taker-h"><button type="button" class="cu-taker-n" data-j="profile" data-u="' + x.taker_id + '">' + esc(nameOf(x.taker_id)) + '</button>' +
-          '<span class="cu-jstatus s-t-' + x.status + '">' + esc(t.tstatus[x.status]) + '</span></div>' +
+          '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span></div>' +
           (x.proof_url ? '<a class="cu-proof" href="' + esc(x.proof_url) + '" target="_blank" rel="noopener"><img src="' + esc(x.proof_url) + '" alt=""></a>' : (j.proof_required ? '<p class="cu-jhint">' + esc(t.noProof) + '</p>' : '')) +
           (x.proof_note ? '<p class="cu-jnote">' + esc(x.proof_note) + '</p>' : '') +
           '<div class="cu-jact">' + (x.status === 'submitted' || x.status === 'accepted' ? '<button type="button" class="btn-primary" data-j="ok" data-id="' + id + '" data-u="' + x.taker_id + '">' + esc(isGroup(j) ? t.approve : t.validate) + '</button>' : '') +
@@ -922,7 +925,7 @@
     sec.hidden = false;
     var s = S.stats || {};
     var mine = S.jobs.filter(function(j){ return j.poster_id === me() && (j.status === 'open' || j.status === 'full'); });
-    var active = S.myTakeRows.filter(function(x){ return ['accepted','submitted','rejected','approved'].indexOf(x.status) !== -1; });
+    var active = S.myTakeRows.filter(function(x){ var jj = S.jobs.find(function(y){ return y.id === x.job_id; }); return ['accepted','submitted','rejected','approved'].indexOf(x.status) !== -1 && (!jj || holds(jj, x)); });
     var head = '<header class="cu-sec-h"><span class="cu-sec-k"></span><div class="cu-sec-tt"><h2>' + esc(t.dashT) + '</h2><p>' + esc(t.dashS) + '</p></div><button type="button" class="mk-link" data-dj="1">' + esc(t.dashGo) + ' ›</button></header>';
     var body;
     if(!mine.length && !active.length){
@@ -930,7 +933,7 @@
     } else {
       var pend = Object.keys(S.pendingByJob || {}).reduce(function(a, k){ return a + S.pendingByJob[k]; }, 0);
       body = statStrip([[t.stM.active, fmtN(active.length)], [t.stP.active, fmtN(mine.length)], [t.pending.replace('{n}', '').trim(), fmtN(pend), pend ? 'pirate' : ''], [t.stM.earned, fmtN(s.earned || 0)]]) +
-        '<div class="cu-jlist">' + active.slice(0, 3).map(function(x){ var j = S.jobs.find(function(y){ return y.id === x.job_id; }); return j ? rowHtml(j, '<span class="cu-jstatus s-t-' + x.status + '">' + esc(t.tstatus[x.status]) + '</span>') : ''; }).join('') +
+        '<div class="cu-jlist">' + active.slice(0, 3).map(function(x){ var j = S.jobs.find(function(y){ return y.id === x.job_id; }); return j ? rowHtml(j, '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span>') : ''; }).join('') +
         mine.slice(0, 3).map(function(j){ var p = S.pendingByJob && S.pendingByJob[j.id]; return rowHtml(j, p ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', p)) + '</span>' : slotsHtml(j)); }).join('') + '</div>';
     }
     var html = head + body;

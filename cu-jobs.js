@@ -43,7 +43,7 @@
       emptyBoard:'Aucun job ne correspond à ces filtres.', emptyBoardAll:'Le tableau est vide pour l\'instant. Sois le premier à publier un job !',
       emptyPosted:'Tu n\'as encore publié aucun job.', emptyMissions:'Tu n\'as encore accepté aucun job.',
       setupT:'Le module Jobs attend sa base de données', setupS:'L\'administrateur doit lancer le fichier SQL « 2026-11-29-jobs.sql » dans Supabase. Ensuite, recharge la page.',
-      fT:'Publier un job', fCat:'Type de job', fMode:'Nature', fVoice:'Langue en vocal', voice:{ fr:'Français', en:'English', both:'FR + EN' }, voiceT:'Vocal', fTitle:'Titre', fTitlePh:'ex : Prime sur un pirate de Ruin Station',
+      fs1:'Type de mission', fs1s:'Ce que tu proposes, et en quelle langue on parle en vocal.', fs2:'L\'essentiel', fs2s:'Ce que les joueurs voient en premier sur le tableau.', fs3:'Équipage & horaire', fs4:'Détails', fs4s:'Description, image, preuve demandée · facultatif', fPv:'Aperçu', fPvS:'C\'est ainsi que ton annonce apparaîtra sur le tableau.', draftR:'Brouillon restauré', draftX:'Repartir de zéro', fT:'Publier un job', fCat:'Type de job', fMode:'Nature', fVoice:'Langue en vocal', voice:{ fr:'Français', en:'English', both:'FR + EN' }, voiceT:'Vocal', fTitle:'Titre', fTitlePh:'ex : Prime sur un pirate de Ruin Station',
       fDesc:'Détails', fDescPh:'Ce qu\'il faut faire, les conditions, le rendez-vous…', fReward:'Récompense (aUEC, par joueur)',
       noReward:'Sans récompense', cohost:'Co-organisateur', cohostHint:'Il pourra modifier l\'event, approuver les joueurs et le marquer comme terminé.', cohostPh:'Pseudo du joueur…', cohostNone:'Aucun co-organisateur', cohostSet:'Nommer', cohostDel:'Retirer', cohostYou:'Tu es co-organisateur de cet event.', okCohost:'Co-organisateur mis à jour.', errV7:'le co-organisateur n\'est pas encore activé : lance le SQL « Jobs v7 ».', noMatch:'Aucun joueur trouvé', edit:'Modifier', fEdit:'Modifier le job', fEditEv:'Modifier l\'event', fSave:'Enregistrer', okEdit:'Modifications enregistrées. L\'annonce Discord est à jour.', errV5:'la modification n\'est pas encore activée : lance le SQL « Jobs v5 ».', crewOn:'équipage à bord', fEditHint:'La catégorie ne change pas. Un vaisseau avec de l\'équipage à bord ne peut pas être retiré ni avoir moins de places que de joueurs.', mySeat:'Ma place à bord', mySeatNone:'Je ne monte pas à bord', leave:'Quitter ma place', evT:'Events à venir', evS:'Les prochains events organisés par des joueurs : clique pour voir le détail et prendre ta place.', evAll:'Tous les events', okSeat:'Place réservée.', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
       fShips:'Vaisseaux et places', fShipsHint:'Ajoute les vaisseaux de l\'opération et le nombre de places à bord : chaque joueur choisit son vaisseau. Sans vaisseau, le job garde un simple nombre de places.',
@@ -89,7 +89,7 @@
       emptyBoard:'No job matches these filters.', emptyBoardAll:'The board is empty for now. Be the first to post a job!',
       emptyPosted:'You haven\'t posted any job yet.', emptyMissions:'You haven\'t accepted any job yet.',
       setupT:'The Jobs module is waiting for its database', setupS:'The administrator needs to run the SQL file "2026-11-29-jobs.sql" in Supabase. Then reload the page.',
-      fT:'Post a job', fCat:'Job type', fMode:'Nature', fVoice:'Voice language', voice:{ fr:'Français', en:'English', both:'FR + EN' }, voiceT:'Voice', fTitle:'Title', fTitlePh:'e.g. Bounty on a Ruin Station pirate',
+      fs1:'Mission type', fs1s:'What you offer, and which language is spoken on voice.', fs2:'The essentials', fs2s:'What players see first on the board.', fs3:'Crew & schedule', fs4:'Details', fs4s:'Description, image, proof required · optional', fPv:'Preview', fPvS:'This is how your listing will look on the board.', draftR:'Draft restored', draftX:'Start over', fT:'Post a job', fCat:'Job type', fMode:'Nature', fVoice:'Voice language', voice:{ fr:'Français', en:'English', both:'FR + EN' }, voiceT:'Voice', fTitle:'Title', fTitlePh:'e.g. Bounty on a Ruin Station pirate',
       fDesc:'Details', fDescPh:'What to do, conditions, meeting point…', fReward:'Reward (aUEC, per player)',
       noReward:'No reward', cohost:'Co-host', cohostHint:'They can edit the event, approve players and mark it as finished.', cohostPh:'Player name…', cohostNone:'No co-host', cohostSet:'Appoint', cohostDel:'Remove', cohostYou:'You are a co-host of this event.', okCohost:'Co-host updated.', errV7:'co-hosts aren\'t enabled yet: run the "Jobs v7" SQL.', noMatch:'No player found', edit:'Edit', fEdit:'Edit the job', fEditEv:'Edit the event', fSave:'Save', okEdit:'Changes saved. The Discord post is up to date.', errV5:'editing isn\'t enabled yet: run the "Jobs v5" SQL.', crewOn:'crew on board', fEditHint:'The category can\'t change. A ship with crew on board can\'t be removed or get fewer seats than players.', mySeat:'My seat on board', mySeatNone:'I\'m not boarding', leave:'Leave my seat', evT:'Upcoming events', evS:'The next events hosted by players: click to see the details and grab your seat.', evAll:'All events', okSeat:'Seat booked.', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
       fShips:'Ships and seats', fShipsHint:'Add the ships of the operation and how many seats each one has: every player picks a ship. Without ships, the job keeps a simple slot count.',
@@ -566,28 +566,42 @@
     if(window.CU.isGuest()){ try{ needLogin('generic'); }catch(e){} return; }
     var m = modal(
       '<h2 class="cu-jd-t">' + esc(edit ? (edit.category === 'event' ? t.fEditEv : t.fEdit) : t.fT) + '</h2>' + (edit ? '<p class="cu-jhint">' + esc(t.fEditHint) + '</p>' : '') +
-      '<form class="cu-jform' + (edit ? ' is-edit' : '') + '" id="cuJobForm">' +
-        '<label>' + esc(t.fCat) + '</label><div class="cu-catpick">' + CATS.map(function(c, i){ return '<label class="cu-catopt"><input type="radio" name="cat" value="' + c + '"' + (i === 0 ? ' checked' : '') + '><span>' + icon(c) + esc(t.cat[c]) + '</span></label>'; }).join('') + '</div>' +
-        '<label>' + esc(t.fMode) + '</label><div class="lb-seg cu-jmode-f"><button type="button" class="on" data-m="0">' + esc(t.legal) + '</button><button type="button" data-m="1">' + esc(t.pirate) + '</button></div>' +
-        '<label>' + esc(t.fVoice) + '</label><div class="lb-seg cu-jvoice-f">' + ['fr','en','both'].map(function(v){ return '<button type="button" data-v="' + v + '">' + esc(t.voice[v]) + '</button>'; }).join('') + '</div>' +
-        '<label for="cuJfT">' + esc(t.fTitle) + '</label><input id="cuJfT" name="title" maxlength="80" required placeholder="' + esc(t.fTitlePh) + '">' +
-        '<label>' + esc(t.fPhoto) + '</label><div class="cu-jphoto" id="cuJfPh"><div class="cu-jphoto-prev">' + artHtml('bounty') + '</div>' +
-          '<div class="cu-jphoto-c"><p class="cu-jhint">' + esc(t.fPhotoHint) + '</p><div class="cu-jact"><label class="btn-secondary cu-jphoto-pick">' + esc(t.fPhotoPick) + '<input type="file" accept="image/*" name="photo" hidden></label>' +
-          '<button type="button" class="mk-link cu-jphoto-del" hidden>' + esc(t.fPhotoDel) + '</button></div></div></div>' +
-        '<div class="cu-jtarget"><label for="cuJfG">' + esc(t.fTarget) + '</label><input id="cuJfG" name="target" maxlength="40" placeholder="' + esc(t.fTargetPh) + '"></div>' +
-        '<label for="cuJfD">' + esc(t.fDesc) + '</label><textarea id="cuJfD" name="desc" maxlength="1200" placeholder="' + esc(t.fDescPh) + '"></textarea>' +
-        '<div class="cu-jfleet"><label for="cuJfW" class="cu-jw-l"></label><input id="cuJfW" name="when" type="datetime-local">' +
-          '<label>' + esc(t.fShips) + '</label><p class="cu-jhint">' + esc(t.fShipsHint) + '</p><div class="cu-jshipl" id="cuJfShips"></div><div class="cu-jship-sum" id="cuJfShipSum" aria-live="polite"></div>' +
+      '<div class="cu-jf-wrap"><form class="cu-jform' + (edit ? ' is-edit' : '') + '" id="cuJobForm" novalidate>' +
+        '<div class="cu-jf-draft" hidden></div>' +
+        // 01 · type de mission
+        '<section class="cu-jf-sec"><header><span class="cu-jf-n">01</span><div><b>' + esc(t.fs1) + '</b><small>' + esc(t.fs1s) + '</small></div></header>' +
+          '<div class="cu-catpick" role="radiogroup" aria-label="' + esc(t.fCat) + '">' + CATS.map(function(c, i){ return '<label class="cu-catopt"><input type="radio" name="cat" value="' + c + '"' + (i === 0 ? ' checked' : '') + '><span>' + icon(c) + esc(t.cat[c]) + '</span></label>'; }).join('') + '</div>' +
+          '<div class="cu-jf-row"><div><label>' + esc(t.fMode) + '</label><div class="lb-seg cu-jmode-f"><button type="button" class="on" data-m="0">' + esc(t.legal) + '</button><button type="button" data-m="1">' + esc(t.pirate) + '</button></div></div>' +
+          '<div><label>' + esc(t.fVoice) + '</label><div class="lb-seg cu-jvoice-f">' + ['fr','en','both'].map(function(v){ return '<button type="button" data-v="' + v + '">' + esc(t.voice[v]) + '</button>'; }).join('') + '</div></div></div>' +
+        '</section>' +
+        // 02 · l'essentiel
+        '<section class="cu-jf-sec"><header><span class="cu-jf-n">02</span><div><b>' + esc(t.fs2) + '</b><small>' + esc(t.fs2s) + '</small></div></header>' +
+          '<div class="cu-jf-f"><label for="cuJfT">' + esc(t.fTitle) + ' <i class="req">*</i></label><input id="cuJfT" name="title" maxlength="80" required placeholder="' + esc(t.fTitlePh) + '" aria-describedby="cuJfTe"><span class="cu-jf-cnt" data-for="cuJfT">0/80</span><p class="cu-jf-err" id="cuJfTe" hidden>' + esc(t.errTitle) + '</p></div>' +
+          '<div class="cu-jtarget"><label for="cuJfG">' + esc(t.fTarget) + '</label><input id="cuJfG" name="target" maxlength="40" placeholder="' + esc(t.fTargetPh) + '"></div>' +
+          '<div class="cu-jgrid2"><div><label for="cuJfR">' + esc(t.fReward) + '</label><div class="cu-jf-unit"><input id="cuJfR" name="reward" inputmode="numeric" placeholder="50 000"><span>aUEC</span></div></div>' +
+          '<div class="cu-jslots"><label for="cuJfN">' + esc(t.fSlots) + '</label><div class="cu-jstep cu-jstep-l"><button type="button" data-fs="ndec" aria-label="−">−</button><input id="cuJfN" class="ss" name="slots" type="number" min="1" max="20" value="1"><button type="button" data-fs="ninc" aria-label="+">+</button></div></div></div>' +
+          '<div class="cu-jgrid2"><div><label for="cuJfS">' + esc(t.fSys) + '</label><select id="cuJfS" name="sys"><option value="Any">' + esc(t.anywhere) + '</option><option>Stanton</option><option>Pyro</option><option>Nyx</option></select></div>' +
+          '<div><label for="cuJfL">' + esc(t.fLoc) + '</label><input id="cuJfL" name="loc" maxlength="80" placeholder="' + esc(t.fLocPh) + '"></div></div>' +
+        '</section>' +
+        // 03 · équipage & horaire (jobs de groupe et events) : bien visible, jamais replié
+        '<section class="cu-jf-sec cu-jfleet"><header><span class="cu-jf-n">03</span><div><b>' + esc(t.fs3) + '</b><small>' + esc(t.fShipsHint) + '</small></div></header>' +
+          '<label for="cuJfW" class="cu-jw-l"></label><input id="cuJfW" name="when" type="datetime-local">' +
+          '<label>' + esc(t.fShips) + '</label><div class="cu-jshipl" id="cuJfShips"></div><div class="cu-jship-sum" id="cuJfShipSum" aria-live="polite"></div>' +
           '<button type="button" class="btn-secondary cu-jship-add" data-fs="add">' + esc(t.fShipAdd) + '</button>' +
           '<div class="cu-jseat"><label for="cuJfMe">' + esc(t.mySeat) + '</label><select id="cuJfMe" name="myseat"></select></div>' +
-          (edit && edit.poster_id !== me() ? '' : '<div class="cu-jcohost"><label>' + esc(t.cohost) + '</label><p class="cu-jhint">' + esc(t.cohostHint) + '</p><div class="cu-cohost" id="cuJfCo"></div></div>') + '</div>' +
-        '<div class="cu-jgrid2"><div><label for="cuJfR">' + esc(t.fReward) + '</label><input id="cuJfR" name="reward" inputmode="numeric" placeholder="50 000"></div>' +
-        '<div class="cu-jslots"><label for="cuJfN">' + esc(t.fSlots) + '</label><input id="cuJfN" name="slots" type="number" min="1" max="20" value="1"></div></div>' +
-        '<div class="cu-jgrid2"><div><label for="cuJfS">' + esc(t.fSys) + '</label><select id="cuJfS" name="sys"><option value="Any">' + esc(t.anywhere) + '</option><option>Stanton</option><option>Pyro</option><option>Nyx</option></select></div>' +
-        '<div><label for="cuJfL">' + esc(t.fLoc) + '</label><input id="cuJfL" name="loc" maxlength="80" placeholder="' + esc(t.fLocPh) + '"></div></div>' +
-        '<label class="cu-check"><input type="checkbox" name="proof" checked> ' + esc(t.fProof) + '</label>' +
-        '<p class="cu-jhint">' + esc(t.fRules) + '</p>' +
-        '<div class="cu-jact"><button type="submit" class="btn-primary">' + esc(edit ? t.fSave : t.fSubmit) + '</button><button type="button" class="btn-secondary" data-j="x">' + esc(t.fCancel) + '</button></div>' +
+          (edit && edit.poster_id !== me() ? '' : '<div class="cu-jcohost"><label>' + esc(t.cohost) + '</label><p class="cu-jhint">' + esc(t.cohostHint) + '</p><div class="cu-cohost" id="cuJfCo"></div></div>') +
+        '</section>' +
+        // 04 · détails facultatifs
+        '<details class="cu-jf-sec cu-jf-more"' + (edit ? ' open' : '') + '><summary><span class="cu-jf-n">04</span><div><b>' + esc(t.fs4) + '</b><small>' + esc(t.fs4s) + '</small></div><i class="chev" aria-hidden="true">▾</i></summary>' +
+          '<label for="cuJfD">' + esc(t.fDesc) + '</label><textarea id="cuJfD" name="desc" maxlength="1200" placeholder="' + esc(t.fDescPh) + '"></textarea>' +
+          '<label>' + esc(t.fPhoto) + '</label><div class="cu-jphoto" id="cuJfPh"><div class="cu-jphoto-prev">' + artHtml('bounty') + '</div>' +
+            '<div class="cu-jphoto-c"><p class="cu-jhint">' + esc(t.fPhotoHint) + '</p><div class="cu-jact"><label class="btn-secondary cu-jphoto-pick">' + esc(t.fPhotoPick) + '<input type="file" accept="image/*" name="photo" hidden></label>' +
+            '<button type="button" class="mk-link cu-jphoto-del" hidden>' + esc(t.fPhotoDel) + '</button></div></div></div>' +
+          '<label class="cu-check"><input type="checkbox" name="proof" checked> ' + esc(t.fProof) + '</label>' +
+        '</details>' +
+        '<div class="cu-jf-foot"><p class="cu-jhint">' + esc(t.fRules) + '</p><div class="cu-jact"><button type="submit" class="btn-primary">' + esc(edit ? t.fSave : t.fSubmit) + '</button><button type="button" class="btn-secondary" data-j="x">' + esc(t.fCancel) + '</button></div></div>' +
+      '</form>' +
+      '<aside class="cu-jf-pv" aria-label="' + esc(t.fPv) + '"><div class="cu-jf-pvh"><i></i>' + esc(t.fPv) + '</div><div class="cu-jf-pvc" id="cuJfPv" aria-hidden="true"></div><p class="cu-jhint">' + esc(t.fPvS) + '</p></aside></div>' +
       '</form><datalist id="cuShipList">' + ['Carrack','Cutlass Black','Constellation Andromeda','Freelancer MAX','Hammerhead','Polaris','Reclaimer','Vulture','Prospector','MOLE','Arrastra','Starfarer','C2 Hercules','Caterpillar','Corsair','Redeemer','Valkyrie','Avenger Titan','Gladius','Arrow','Hornet Mk II','F7A','Pisces','Zeus Mk II ES','Perseus','Idris-P'].map(function(n){ return '<option value="' + n + '">'; }).join('') + '</datalist>', 'cu-jf');
     var f = m.querySelector('#cuJobForm'), pirate = false;
     if(preset && CATS.indexOf(preset) !== -1){ var pr = f.querySelector('input[name=cat][value="' + preset + '"]'); if(pr) pr.checked = true; }
@@ -638,7 +652,7 @@
       var fs = b.getAttribute('data-fs');
       if(fs === 'add'){ var r = shipRow(); r.querySelector('.sn').focus(); }
       else if(fs === 'inc' || fs === 'dec'){ var ss = b.parentNode.querySelector('.ss'), mn = +ss.min || 1; ss.value = Math.min(50, Math.max(mn, (parseInt(ss.value, 10) || 1) + (fs === 'inc' ? 1 : -1))); syncShips(); }
-      else { b.closest('.cu-jshipr').remove(); syncShips(); }
+      else if(fs === 'del'){ b.closest('.cu-jshipr').remove(); syncShips(); }
     });
     var syncCat = function(){ var c = f.querySelector('input[name=cat]:checked').value; f.classList.toggle('is-bounty', c === 'bounty');
       var fleet = FLEET.indexOf(c) !== -1; f.classList.toggle('is-fleet', fleet); f.classList.toggle('is-event', c === 'event');
@@ -680,11 +694,64 @@
       f.querySelectorAll('.cu-jmode-f button').forEach(function(x){ x.classList.toggle('on', x === b); });
       f.classList.toggle('is-pirate', pirate);
     });
+    /* ---- aperçu en direct, validation dans le champ, brouillon ---- */
+    var pvBox = m.querySelector('#cuJfPv'), tIn = f.querySelector('#cuJfT'), tErr = f.querySelector('#cuJfTe'), rIn = f.querySelector('#cuJfR');
+    var pvT = null;
+    function curShips(){ return [].map.call(shipBox.querySelectorAll('.cu-jshipr'), function(r){ return { name:r.querySelector('.sn').value.trim(), slots:Math.min(50, Math.max(1, parseInt(r.querySelector('.ss').value, 10) || 1)), taken:+(r.getAttribute('data-taken') || 0) }; }).filter(function(x){ return x.name; }); }
+    function renderPv(){
+      clearTimeout(pvT); pvT = setTimeout(function(){
+        if(!pvBox) return;
+        var fd0 = new FormData(f), c = fd0.get('cat'), fleet = FLEET.indexOf(c) !== -1, sh = fleet ? curShips() : [];
+        var wv = String(fd0.get('when') || '');
+        var j = { id:'preview', poster_id:me(), category:c, is_pirate:pirate, title:String(fd0.get('title') || '').trim() || t.fTitlePh, reward:parseInt(String(fd0.get('reward') || '0').replace(/[^\d]/g, ''), 10) || 0,
+          system:fd0.get('sys') || 'Any', location:String(fd0.get('loc') || '').trim() || null, target_handle:c === 'bounty' ? (String(fd0.get('target') || '').trim() || null) : null,
+          slots:sh.length ? sh.reduce(function(a, x){ return a + x.slots; }, 0) : Math.min(20, Math.max(1, parseInt(fd0.get('slots'), 10) || 1)), taken:sh.reduce(function(a, x){ return a + (x.taken || 0); }, 0),
+          ships:sh.map(function(x, i){ return { k:'s' + (i + 1), name:x.name, slots:x.slots, taken:x.taken || 0 }; }), starts_at:fleet && wv ? new Date(wv).toISOString() : null, status:'open', created_at:new Date().toISOString(),
+          voice_lang:voice, photo_url:photo ? URL.createObjectURL(photo) : (keepPhoto || null), proof_required:!!fd0.get('proof') };
+        var h = ''; try{ h = cardHtml(j); }catch(err){ h = ''; }
+        pvBox.innerHTML = h + (sh.length && window.CUKit ? '<div class="cu-jf-pvman">' + window.CUKit.manifest(j.ships, null, window.CU.lang()) + '</div>' : '');
+      }, 60);
+    }
+    function cnt(){ var c0 = f.querySelector('.cu-jf-cnt[data-for="cuJfT"]'); if(c0) c0.textContent = tIn.value.length + '/80'; }
+    function checkTitle(show){ var ok = tIn.value.trim().length >= 3; if(show || ok){ tErr.hidden = ok; tIn.classList.toggle('is-err', !ok); tIn.setAttribute('aria-invalid', ok ? 'false' : 'true'); } return ok; }
+    tIn.addEventListener('blur', function(){ if(tIn.value) checkTitle(true); });
+    tIn.addEventListener('input', function(){ cnt(); if(!tErr.hidden) checkTitle(true); });
+    rIn.addEventListener('input', function(){ var v = rIn.value.replace(/[^\d]/g, '').slice(0, 10), pos = rIn.value.length - rIn.selectionStart; rIn.value = v ? Number(v).toLocaleString('fr-FR').replace(/ | /g, ' ') : ''; try{ var np = Math.max(0, rIn.value.length - pos); rIn.setSelectionRange(np, np); }catch(err){} });
+    f.addEventListener('click', function(e){ var b = e.target.closest('[data-fs="ninc"], [data-fs="ndec"]'); if(!b) return; var n = f.querySelector('#cuJfN'); n.value = Math.min(20, Math.max(1, (parseInt(n.value, 10) || 1) + (b.getAttribute('data-fs') === 'ninc' ? 1 : -1))); renderPv(); saveDraft(); });
+    // brouillon (nouvelle annonce seulement) : rien n'est perdu si on ferme la fenêtre par erreur
+    var DK = 'cu-jdraft-' + (me() || 'x'), drT = null;
+    function saveDraft(){
+      if(edit) return; clearTimeout(drT); drT = setTimeout(function(){
+        var fd1 = new FormData(f), o = { cat:fd1.get('cat'), pirate:pirate, voice:voice, title:fd1.get('title'), desc:fd1.get('desc'), reward:fd1.get('reward'), slots:fd1.get('slots'), sys:fd1.get('sys'), loc:fd1.get('loc'), target:fd1.get('target'), when:fd1.get('when'), ships:curShips().map(function(x){ return { name:x.name, slots:x.slots }; }), at:Date.now() };
+        try{ if((o.title || '').trim() || (o.desc || '').trim()) localStorage.setItem(DK, JSON.stringify(o)); }catch(err){}
+      }, 300);
+    }
+    function dropDraft(){ try{ localStorage.removeItem(DK); }catch(err){} }
+    if(!edit){
+      var dr = null; try{ dr = JSON.parse(localStorage.getItem(DK) || 'null'); }catch(err){}
+      if(dr && dr.at && Date.now() - dr.at < 7 * 86400000 && (!preset || preset === dr.cat)){
+        var cb = f.querySelector('input[name=cat][value="' + dr.cat + '"]'); if(cb){ cb.checked = true; }
+        var put2 = function(n, v){ var x = f.querySelector('[name="' + n + '"]'); if(x && v != null && v !== '') x.value = v; };
+        put2('title', dr.title); put2('desc', dr.desc); put2('reward', dr.reward); put2('slots', dr.slots); put2('sys', dr.sys); put2('loc', dr.loc); put2('target', dr.target); put2('when', dr.when);
+        if(dr.pirate){ pirate = true; f.classList.add('is-pirate'); f.querySelectorAll('.cu-jmode-f button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-m') === '1'); }); }
+        if(dr.voice){ voice = dr.voice; paintVoice(); }
+        syncCat();
+        if(Array.isArray(dr.ships) && dr.ships.length){ shipBox.innerHTML = ''; dr.ships.forEach(function(x){ var r = shipRow(); r.querySelector('.sn').value = x.name; r.querySelector('.ss').value = x.slots; }); syncShips(); }
+        if(dr.desc){ var mo = f.querySelector('.cu-jf-more'); if(mo) mo.open = true; }
+        var bar = f.querySelector('.cu-jf-draft'); bar.hidden = false;
+        bar.innerHTML = '<span><i></i>' + esc(t.draftR) + '</span><button type="button" class="mk-link">' + esc(t.draftX) + '</button>';
+        bar.querySelector('button').onclick = function(){ dropDraft(); openForm(preset); };
+      }
+    }
+    f.addEventListener('input', function(){ renderPv(); saveDraft(); });
+    f.addEventListener('change', function(){ renderPv(); saveDraft(); });
+    f.addEventListener('click', function(e){ if(e.target.closest('[data-fs], .cu-jmode-f button, .cu-jvoice-f button')) setTimeout(function(){ renderPv(); saveDraft(); }, 0); });
+    cnt(); renderPv();
     f.addEventListener('submit', async function(e){
       e.preventDefault();
       var fd = new FormData(f);
       var title = String(fd.get('title') || '').trim();
-      if(title.length < 3){ toast(t.errTitle, true); return; }
+      if(!checkTitle(true)){ tIn.focus(); tIn.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
       var cat = fd.get('cat');
       var row = {
         poster_id: me(), category: cat, is_pirate: pirate, title: title,
@@ -747,7 +814,7 @@
       if(seat && r.data && r.data.id){ var sr = await sb.rpc('job_accept', { p_job:r.data.id, p_ship:seat }); if(sr && sr.error) toast(t.errGeneric + errMsg(sr.error), true); }
       var co = (row.ships || cat === 'event') ? coGet() : null;
       if(co && r.data && r.data.id){ var cr = await sb.rpc('job_set_cohost', { p_job:r.data.id, p_user:co }); if(cr && cr.error) toast(t.errGeneric + errMsg(cr.error), true); }
-      closeModal(); toast(noCol ? t.errPhoto : t.okPost, noCol);
+      dropDraft(); closeModal(); toast(noCol ? t.errPhoto : t.okPost, noCol);
       S.tab = 'mine'; S.mf = 'host'; await loadAll();
     });
     setTimeout(function(){ var i = $('cuJfT'); if(i) i.focus(); }, 60);

@@ -2202,8 +2202,9 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-jship-me{ margin-top:auto; font-family:var(--f-hud); font-weight:700; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); text-align:center; padding:8px; border:1px dashed var(--accent); }
 .cu-jship-me.off{ color:var(--muted); border-color:var(--line-2); }
 @media (max-width:640px){
-  .cu-jshipr{ grid-template-columns:24px minmax(0,1fr) 104px 34px; }
-  .cu-jshipr-pv{ grid-column:2 / -1; }
+  .cu-jshipr{ grid-template-columns:24px 116px minmax(0,1fr) 34px; grid-template-areas:"n name name del" "n step pv pv"; row-gap:8px; }
+  .cu-jshipr-n{ grid-area:n; align-self:start; padding-top:12px; } .cu-jshipr .sn{ grid-area:name; } .cu-jshipr .cu-jstep{ grid-area:step; }
+  .cu-jshipr-pv{ grid-area:pv; align-self:center; } .cu-jshipr .gear-btn{ grid-area:del; }
 }
 .cu-job-rw small.nr{ font-family:var(--f-hud); font-weight:600; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
 .cu-jfacts{ grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)) !important; }
@@ -3560,3 +3561,57 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-legal a{ color:var(--muted); text-decoration:none; border-bottom:1px solid transparent; transition:color .15s, border-color .15s; }
 .cu-legal a:hover, .cu-legal a:focus-visible{ color:var(--accent); border-bottom-color:currentColor; }
 .cu-legal span{ color:var(--faint); }
+
+/* =====================================================================
+   FORMULAIRE JOB / EVENT · sections numérotées + aperçu en direct
+   ===================================================================== */
+.cu-jmodal-card.cu-jf{ max-width:1120px; }
+.cu-jf-wrap{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:26px; align-items:start; margin-top:14px; }
+.cu-jform .cu-jf-sec{ position:relative; display:flex; flex-direction:column; margin:0 0 14px; padding:16px 18px 18px; border:1px solid var(--line); background:color-mix(in srgb, var(--panel) 70%, transparent); }
+.cu-jform .cu-jf-sec > header, .cu-jf-more > summary{ display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
+.cu-jf-n{ flex:none; font-family:var(--f-mono); font-weight:600; font-size:.78rem; color:var(--on-accent); background:var(--accent); padding:3px 6px; line-height:1; }
+.cu-jf-sec header b, .cu-jf-more summary b{ display:block; font-family:var(--f-hud); font-weight:700; font-size:.82rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); }
+.cu-jf-sec header small, .cu-jf-more summary small{ display:block; margin-top:3px; font-size:.82rem; color:var(--muted); line-height:1.4; }
+.cu-jform .cu-jf-sec label:not(.cu-catopt):not(.cu-check):not(.cu-jphoto-pick){ display:block; margin:14px 0 6px !important; }
+.cu-jform .cu-jf-sec > header + label, .cu-jform .cu-jf-sec .cu-jf-row label, .cu-jform .cu-jf-f > label:first-child, .cu-jform .cu-jgrid2 label{ margin-top:0 !important; }
+.cu-jform .cu-jgrid2{ margin-top:14px; }
+.cu-jf-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+.cu-jf-row .lb-seg{ width:100%; } .cu-jf-row .lb-seg button{ flex:1; }
+.cu-jf-f{ position:relative; }
+.cu-jf-f .req{ font-style:normal; color:var(--accent); }
+.cu-jf-cnt{ position:absolute; right:10px; top:32px; font-family:var(--f-mono); font-size:.7rem; color:var(--muted); pointer-events:none; }
+.cu-jform input.is-err{ border-color:var(--danger) !important; box-shadow:0 0 0 1px var(--danger); }
+.cu-jf-err{ margin:6px 0 0; font-size:.82rem; color:var(--danger); }
+.cu-jf-unit{ position:relative; } .cu-jf-unit input{ padding-right:56px !important; font-family:var(--f-mono); font-weight:600; }
+.cu-jf-unit span{ position:absolute; right:12px; top:50%; transform:translateY(-50%); font-family:var(--f-mono); font-size:.74rem; color:var(--accent); pointer-events:none; }
+.cu-jstep-l{ height:44px; } .cu-jstep-l .ss{ height:42px !important; }
+.cu-jform .cu-jfleet{ margin-top:0; border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); background:color-mix(in srgb, var(--accent) 5%, var(--panel)); }
+.cu-jform .cu-jfleet::before{ content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:3px; background:var(--accent); box-shadow:var(--glow); }
+.cu-jfleet .cu-jship-add{ margin-top:10px; }
+.cu-jf-more{ padding:0 !important; }
+.cu-jf-more > summary{ list-style:none; cursor:pointer; margin:0; padding:16px 18px; }
+.cu-jf-more > summary::-webkit-details-marker{ display:none; }
+.cu-jf-more > summary > div{ flex:1; }
+.cu-jf-more .chev{ font-style:normal; color:var(--accent); transition:transform .2s; }
+.cu-jf-more[open] .chev{ transform:rotate(180deg); }
+.cu-jf-more[open]{ padding:0 18px 18px !important; } .cu-jf-more[open] > summary{ padding:16px 0 4px; }
+.cu-jf-more > summary:hover b, .cu-jf-more > summary:focus-visible b{ color:var(--accent); }
+.cu-jf-foot{ position:sticky; bottom:-26px; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:4px -2px 0; padding:14px 2px;
+  background:linear-gradient(180deg, transparent, var(--bg2) 22%); }
+.cu-jf-foot .cu-jhint{ flex:1 1 260px; margin:0; font-size:.78rem; }
+.cu-jf-foot .cu-jact{ margin:0; }
+.cu-jf-draft{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; padding:9px 12px; border:1px dashed var(--line-2); font-size:.84rem; color:var(--text-2); }
+.cu-jf-draft span{ display:flex; align-items:center; gap:8px; } .cu-jf-draft i{ width:7px; height:7px; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+.cu-jf-pv{ position:sticky; top:0; display:flex; flex-direction:column; gap:10px; }
+.cu-jf-pvh{ display:flex; align-items:center; gap:10px; font-family:var(--f-hud); font-weight:700; font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--text-2); }
+.cu-jf-pvh i{ width:8px; height:8px; background:var(--ok); border-radius:50%; box-shadow:0 0 8px var(--ok); animation:csBlip 2s ease-in-out infinite; }
+.cu-jf-pvc{ pointer-events:none; user-select:none; }
+.cu-jf-pvc > .cu-job{ width:100% !important; max-width:none !important; margin:0 !important; animation:none !important; }
+.cu-jf-pvman{ margin-top:10px; }
+.cu-jf-pv .cu-jhint{ margin:0; font-size:.78rem; }
+@media (max-width:1000px){
+  .cu-jf-wrap{ grid-template-columns:minmax(0,1fr); }
+  .cu-jf-pv{ position:static; }
+  .cu-jf-pvc > .cu-job{ max-height:260px; overflow:hidden; }
+}
+@media (max-width:560px){ .cu-jf-row{ grid-template-columns:minmax(0,1fr); } .cu-jform .cu-jf-sec{ padding:14px 12px 16px; } .cu-jf-foot{ bottom:-24px; } }

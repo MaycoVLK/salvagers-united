@@ -102,6 +102,10 @@
 .cu-man-t .free{ color:var(--accent); } .cu-man-t .full{ color:var(--ok); }
 .cu-man-more{ margin:-4px 0 0; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); }
 
+/* tuile « Prochain event » (site + overlay) : anneau, équipage et bouton bien espacés */
+.cu-dk-ev, .ov-dk-ev{ gap:var(--s4); }
+.cu-dk-ev .cu-man-more, .ov-dk-ev .cu-man-more{ margin-top:calc(-1 * var(--s3)); }
+
 /* ---------- 8. Carte vaisseau (fiche d'event) : grille fixe, tout aligné d'une carte à l'autre ---------- */
 .cu-jships{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; align-items:stretch; }
 .cu-jship{ position:relative; display:grid; grid-template-rows:auto 16px 1fr auto; row-gap:12px; padding:14px 14px 14px 16px; min-width:0;

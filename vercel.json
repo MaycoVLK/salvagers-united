@@ -9,6 +9,10 @@
       "destination": "/terms.html"
     },
     {
+      "source": "/ds",
+      "destination": "/ds.html"
+    },
+    {
       "source": "/s/:id",
       "destination": "/api/shop?id=:id"
     },

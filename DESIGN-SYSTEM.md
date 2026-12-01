@@ -1,0 +1,70 @@
+# Couriers United · Design System
+
+Direction artistique « Terminal » : interface HUD de vaisseau, sombre, une couleur d'accent lumineuse, coins biseautés, typo HUD + mono.
+**Règle d'or : un nouvel écran assemble les briques ci-dessous. Il n'invente pas un style voisin.**
+Le site et l'overlay en jeu utilisent les mêmes fichiers.
+
+Vitrine vivante (toutes les briques rendues) : `/ds.html`
+
+## Fichiers et ordre de chargement
+
+| Fichier | Rôle |
+|---|---|
+| `cu-app.css` | Ancien socle du site (sorti de `index.html`). À vider progressivement vers les briques ci-dessous. |
+| `cu-ui.css` | Thème (couleurs, polices, `:root`) + styles d'écrans. |
+| `cu-ds.css` | **Design system** : chargé en dernier, c'est la référence des composants communs. |
+| `cu-career.js` | Composants JS partagés : `CUCareer` (cartes carrière), `CUKit` (places, équipage, compte à rebours). |
+| `cu-dialog.js` | `cuConfirm()` (confirmation) et `cuAlert()` (bandeau d'info). Jamais `confirm()` / `alert()` natifs. |
+| `cu-safety.js` | Menu ⋯ Signaler / Bloquer. |
+
+## 1. Jetons
+
+**Couleurs** (thème choisi par le joueur : orange, vert, bleu, violet, blanc, jaune) :
+`--accent` · `--on-accent` · `--bg` · `--bg2` · `--panel` · `--line` · `--line-2` · `--text` · `--text-2` · `--muted` · `--faint` · `--glow`
+**États** : `--ok` (vert : plein, terminé, validé, en ligne) · `--warn` (en attente) · `--danger` (urgent, pirate, refus, suppression).
+
+**Ton d'un composant** : `--tone` (défaut `--accent`). Classes : `.is-full` / `.tone-ok` → vert, `.tone-warn`, `.tone-danger` / `.is-pirate`.
+Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de changer la classe d'état.
+
+**Espacements** : `--s1` 4 · `--s2` 8 · `--s3` 12 · `--s4` 16 · `--s5` 20 · `--s6` 24 · `--s8` 32 px.
+
+**Typographie** (jamais sous 11 px) :
+- `--f-hud` : titres, étiquettes, boutons (majuscules espacées `--ls-hud`)
+- `--f-mono` : chiffres, compteurs, méta, horodatage
+- `--f-body` : texte courant
+- tailles : `--fs-xs` .72rem · `--fs-sm` .84rem · `--fs-md` .95rem · `--fs-lg` 1.2rem · `--fs-num` 2rem
+
+**Formes** : pas d'arrondi. Coins biseautés `--clip` (16 px) / `--clip-sm` (12 px).
+**Mouvement** : `--ease-out`, entrée `cuDkIn`, lignes `cuDkRow`, places `cuSlotIn`. Tout est coupé si « animations réduites ».
+
+## 2. Composants
+
+| Brique | Classe / API | Où |
+|---|---|---|
+| Tuile biseautée | `.ds-tile` (alias `.cu-dk-t`, `.cu-act`, tuiles Gestion) | dashboard, overlay, Gestion, activité |
+| Titre de section HUD | `.ds-h` (alias `.cu-dk-t h3`, `.ax-ch h3`…) | partout |
+| Voyant « en direct » | `.ds-live` | activité, aperçu, pouls |
+| Places d'un vaisseau | `CUKit.seats(pris, places)` → `.cu-slots` | tableau, fiche, dashboard, overlay, formulaire |
+| Équipage par vaisseau | `CUKit.manifest(vaisseaux)` → `.cu-man` | dashboard, overlay, aperçu du formulaire |
+| Carte vaisseau | `.cu-jship` (grille fixe : en-tête / places / équipage / pied) | fiche d'event |
+| Compte à rebours | `CUKit.cd(date)` dans `.cu-dk-cd` | prochain event |
+| Cartes carrière | `CUCareer.html(data, opts)` → `.cu-car` | Mon entreprise, dashboard, overlay |
+| Confirmation | `await cuConfirm(msg, { danger })` | toute action destructive |
+| Bandeau d'info | `cuAlert(msg)` (alert redirigé) | erreurs, confirmations courtes |
+| Signaler / Bloquer | `CUSafety.menu(bouton, id, opts)` | messagerie, profils |
+| Boutons | `.btn-primary` · `.btn-secondary` · `.mk-link` · `.gear-btn` · `.btn-sm` | partout |
+
+## 3. Règles d'usage
+
+1. **Plein / terminé = vert**, partout (places, vaisseaux, statut). En attente = jaune. Urgent = rouge.
+2. Un compteur s'écrit toujours `pris/total` en mono (ex. `4/7`), à droite de l'élément.
+3. Les noms longs tiennent sur une ligne : `white-space:nowrap; text-overflow:ellipsis` + `title` complet.
+4. Les cartes d'une même grille ont la même structure de lignes (alignement d'une carte à l'autre).
+5. FR + EN pour chaque texte ; pas de texte informatif sous 11 px.
+6. Pas de `confirm()` / `alert()` / fenêtres natives.
+7. Toute animation a son équivalent « mouvement réduit ».
+
+## 4. Chantier en cours
+
+`cu-app.css` (ancien socle) et une partie de `cu-ui.css` contiennent encore des règles d'écran écrites avant le design system,
+et des `!important` qui les écrasent. À chaque écran retouché : on le passe sur les briques du design system et on supprime l'ancien style.

@@ -407,7 +407,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=1"></script>
 <script src="/cu-crew.js?v=5"></script>
-<script src="/cu-career.js?v=3"></script>
+<script src="/cu-career.js?v=4"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -1071,14 +1071,14 @@ function listingCard(l, mine){
 function stLabel(s, j){ var x = t(), cls = s === 'validated' || s === 'approved' ? ' ok' : s === 'rejected' ? ' ko' : ''; return '<span class="state' + cls + '">' + esc(s === 'rejected' && j && (j.category === 'event' || shipsOf(j).length) ? x.rv.st.rejected : (x.st[s] || s)) + '</span>'; }
 function isMine(j){ return j.poster_id === me() || j.cohost_id === me(); }
 function isTaken(j){ var tk = S.takes[j.id]; return !!(tk && tk.status !== 'abandoned'); }
-function myEvent(j){ var tk = S.takes[j.id]; return (tk && tk.status !== 'abandoned') || j.poster_id === me() || j.cohost_id === me(); }
+function myEvent(j){ var tk = S.takes[j.id]; return holds(j, tk) || j.poster_id === me() || j.cohost_id === me(); }
 function eventsList(){ var now = Date.now(), seen = {}; return S.jobs.concat(S.extra).filter(function(j){ if(seen[j.id]) return false; seen[j.id] = 1; return j.starts_at && ['open','full'].indexOf(j.status) !== -1 && new Date(j.starts_at).getTime() > now - 4 * 3600000; }).sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); }); }
 function activeTakes(){ return Object.keys(S.takes).map(function(id){ return { tk:S.takes[id], j:findJob(id) }; }).filter(function(o){ return o.j && holds(o.j, o.tk) && ['accepted','submitted','rejected','approved'].indexOf(o.tk.status) !== -1 && ['open','full'].indexOf(o.j.status) !== -1; }); }
 
 /* ------------------------------------------------------------------ rendu : vues */
 function homeHtml(){
   var x = t(), name = S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : '', hr = new Date().getHours();
-  var takes = activeTakes(), evs = eventsList().filter(myEvent), ev = evs[0], run = S.myRuns[0];
+  var takes = activeTakes(), ev = window.CUKit && window.CUKit.nextEvent ? window.CUKit.nextEvent(S.jobs.concat(S.extra), S.takes, me()) : null, run = S.myRuns[0];
   var openJobs = S.jobs.filter(function(j){ return j.status === 'open' && !isMine(j) && !isTaken(j); });
   var nowTakes = takes.filter(function(o){ return !o.j.starts_at && !isMine(o.j); });
   var out = '<div class="hello"><div><div class="kick"><span class="dotok' + (S.online ? '' : ' off') + '"></span>' + esc(x.sub) + '</div><h1>' + esc(x.hi[hr >= 18 || hr < 5 ? 1 : 0]) + ', <span>' + esc(name) + '</span></h1><p>' + esc(x.helloS) + '</p></div>' +

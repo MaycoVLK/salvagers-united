@@ -108,5 +108,17 @@
     function p(x){ return (x < 10 ? '0' : '') + x; }
     return '<small>T-</small>' + (dd ? '<b class="cd-d">' + dd + '<u>' + t.d + '</u></b><span class="cd-hms">' + p(h) + ':' + p(m) + ':' + p(ss) + '</span>' : '<b class="cd-h">' + p(h) + ':' + p(m) + ':' + p(ss) + '</b>');
   }
-  window.CUKit = { seats:seats, manifest:manifest, cd:cd };
+  /* prochain event du joueur : même règle sur le site et dans l'overlay
+     = l'event / l'opération à vaisseaux ouvert(e) le plus proche (démarré il y a moins de 4 h) où il organise ou a une place.
+     takes : { job_id: inscription } ; une inscription abandonnée, ou refusée sur un event, ne compte pas. */
+  function nextEvent(jobs, takes, uid){
+    var from = Date.now() - 4 * 3600000, seen = {};
+    function grp(j){ return j.category === 'event' || (Array.isArray(j.ships) && j.ships.length > 0); }
+    function mine(j){ var tk = takes && takes[j.id]; return j.poster_id === uid || j.cohost_id === uid || (!!tk && tk.status !== 'abandoned' && !(tk.status === 'rejected' && grp(j))); }
+    return (jobs || []).filter(function(j){
+      if(!j || seen[j.id]) return false; seen[j.id] = 1;
+      return j.starts_at && (j.status === 'open' || j.status === 'full') && new Date(j.starts_at).getTime() >= from && mine(j);
+    }).sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); })[0] || null;
+  }
+  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent };
 })();

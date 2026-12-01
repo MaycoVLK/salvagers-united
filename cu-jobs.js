@@ -296,7 +296,8 @@
       '<div class="lb-seg cu-jmode">' + ['all','legal','pirate'].map(function(m){ return '<button type="button" class="' + (S.mode === m ? 'on' : '') + '" data-j="mode" data-v="' + m + '">' + esc(t[m]) + '</button>'; }).join('') + '</div>' +
       '<select id="cuJobSys"><option value="">' + esc(t.anySys) + '</option>' + ['Stanton','Pyro','Nyx'].map(function(s){ return '<option' + (S.sys === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>';
     var grid = list.length ? '<div class="cu-jgrid">' + list.map(cardHtml).join('') + '</div>' :
-      '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(S.jobs.length ? t.emptyBoard : t.emptyBoardAll) + '</b></div>' + (S.jobs.length ? '' : '<button type="button" class="btn-secondary" data-j="new">' + esc(t.post) + '</button>') + '</div>';
+      '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(S.jobs.length ? t.emptyBoard : t.emptyBoardAll) + '</b></div>' + (S.jobs.length ? '' : '<button type="button" class="btn-secondary" data-j="new">' + esc(t.post) + '</button>') + '</div>' +
+      (S.cat || S.q || S.sys ? '' : '<div class="cu-act-slot" data-act="board"></div>');   // tableau vide : l'activité de la semaine montre que ça vit
     return boardStats() + tool + chips + grid;
   }
   function rowHtml(j, sub){

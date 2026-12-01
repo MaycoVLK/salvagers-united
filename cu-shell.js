@@ -654,6 +654,7 @@
       '</div>' +
       '<figure class="cu-l-map">' + mapSvg() + '<figcaption>' + esc(L.mapCap) + '</figcaption></figure>' +
     '</section>' +
+    '<section class="cu-l-sec cu-l-act"><div class="cu-act-slot" data-act="landing"></div></section>' +
 
     '<section class="cu-l-sec">' + secHead(L.waysK, L.waysT, L.waysS) +
       '<div class="cu-roles cu-roles-4">' + L.roles.map(function(r){

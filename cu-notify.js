@@ -83,6 +83,8 @@
   }
   function play(kind, force){
     if(window.cuOverlayMuted && !force) return;   // site affiché dans l'overlay en jeu, fenêtre fermée : l'overlay gère les alertes
+    if(d.documentElement.classList.contains('cu-ovengine') && !force) return;   // copie du site dans l'overlay : jamais de son
+    if(window.cuOverlayActive && !force) return;   // l'overlay tourne sur le PC de ce joueur : c'est lui qui sonne, pas le site
     var on = true; try{ on = notifSoundEnabled; }catch(e){}
     if(!on && !force) return;
     if(!force){

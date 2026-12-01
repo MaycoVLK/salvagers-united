@@ -1276,7 +1276,7 @@ function subscribePresence(){
   onlineIds = {}; if(!me()) return;
   pres = sb.channel('site-presence', { config:{ presence:{ key:me() } } });
   pres.on('presence', { event:'sync' }, function(){ var st = pres.presenceState(); onlineIds = {}; Object.keys(st).forEach(function(k){ onlineIds[k] = 1; }); renderPres(); })
-    .subscribe(function(st){ if(st === 'SUBSCRIBED') pres.track({ online_at:new Date().toISOString(), via:'overlay' }); });
+    .subscribe(function(st){ if(st === 'SUBSCRIBED') pres.track({ online_at:new Date().toISOString(), via:'overlay', app:!!API }); });
 }
 function renderPres(){
   [].forEach.call(d.querySelectorAll('#ov .avw[data-pid]'), function(w){ var i = w.querySelector('.pres'); if(i) i.classList.toggle('on', !!onlineIds[w.getAttribute('data-pid')]); });

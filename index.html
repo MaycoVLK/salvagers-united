@@ -14633,6 +14633,8 @@ function subscribePresenceChannel(){
     .on('presence', { event: 'sync' }, () => {
       const state = presenceChannel.presenceState();
       onlineUserIds = new Set(Object.keys(state));
+      // l'app overlay du même joueur est lancée sur son PC → le site se tait (l'overlay joue déjà les sons)
+      try{ window.cuOverlayActive = ((state[session.user.id] || []).some(m => m && m.via === 'overlay' && m.app)); }catch(e){}
       renderOnlineBadge();
       renderMsgPresence();
       const panel = $('onlinePanel');
@@ -15606,7 +15608,7 @@ initAuth();
 <script src="/cu-career.js?v=3"></script>
 <script src="/cu-company.js?v=9"></script>
 <script src="/cu-history.js?v=1"></script>
-<script src="/cu-notify.js?v=8"></script>
+<script src="/cu-notify.js?v=9"></script>
 <script src="/cu-rank.js?v=3"></script>
 <script src="/cu-courier.js?v=2"></script>
 <script src="/cu-ovpage.js?v=3"></script>

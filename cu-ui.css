@@ -3554,3 +3554,9 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 #axTodo .ax-task-rep{ border-left:3px solid var(--danger) !important; }
 #axTodo .ax-task-rep .ax-task-n{ color:var(--danger); }
 #axTodo .ax-rep .ax-app-n em{ display:block; font-style:normal; font-size:.78rem; color:var(--text-2); margin-top:2px; white-space:normal; }
+
+/* liens légaux du pied de page */
+.cu-legal{ display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px 10px; margin:6px auto 4px; font-family:var(--f-mono); font-size:.72rem; letter-spacing:.06em; }
+.cu-legal a{ color:var(--muted); text-decoration:none; border-bottom:1px solid transparent; transition:color .15s, border-color .15s; }
+.cu-legal a:hover, .cu-legal a:focus-visible{ color:var(--accent); border-bottom-color:currentColor; }
+.cu-legal span{ color:var(--faint); }

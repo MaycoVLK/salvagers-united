@@ -5,6 +5,10 @@
       "destination": "/privacy.html"
     },
     {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
       "source": "/s/:id",
       "destination": "/api/shop?id=:id"
     },
@@ -27,7 +31,7 @@
   ],
   "headers": [
     {
-      "source": "/(cu-logo|apple-touch-icon).png",
+      "source": "/(cu-logo.png|cu-logo.webp|apple-touch-icon.png)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -41,6 +45,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(cu-[a-z-]+\\.js|cu-[a-z-]+\\.css)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }

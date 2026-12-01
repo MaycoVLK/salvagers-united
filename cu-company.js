@@ -148,7 +148,8 @@
       ? (canSell ? '<button type="button" class="btn-primary" data-ph="new">+ ' + esc(t.newL) + '</button><button type="button" class="btn-secondary" data-ph="edit">' + esc(t.edit) + '</button>' : '') +
         '<button type="button" class="gear-btn" data-ph="settings" title="' + esc(t.settings) + '" aria-label="' + esc(t.settings) + '">' + GEAR + '</button>' + share
       : (me() ? '<button type="button" class="btn-primary" data-ph="msg">' + esc(t.contact) + '</button>' : '') + '<span class="cu-ph-upv"></span>' + share +
-        (isAdmin() && mode === 'page' ? '<button type="button" class="btn-secondary" data-ph="admin">' + esc(t.admin) + '</button>' : '');
+        (isAdmin() && mode === 'page' ? '<button type="button" class="btn-secondary" data-ph="admin">' + esc(t.admin) + '</button>' : '') +
+        (me() && window.CUSafety ? '<button type="button" class="gear-btn cu-sf-btn" data-safety="' + esc(id) + '" data-name="' + esc(pname || (shop && shop.shop_name) || '') + '" aria-haspopup="menu" title="' + esc(window.CUSafety.t().more) + '" aria-label="' + esc(window.CUSafety.t().more) + '"><span aria-hidden="true">⋯</span></button>' : '');
     var corner = mode === 'settings' ? '<button type="button" class="cu-ph-back" data-ph="home">‹ ' + esc(t.backCo) + '</button>'
       : own ? '<span class="cu-ph-own"><i></i>' + esc(t.yours) + '</span>' : '<button type="button" class="cu-ph-back" data-ph="back">‹ ' + esc(t.back) + '</button>';
     var car = mode === 'settings' ? '' : careers(id, c);

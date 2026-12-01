@@ -74,4 +74,38 @@
     }).join('');
   }
   window.CUCareer = { html:html, svg:svg, of:of, label:label, TXT:TXT };
+
+  /* ------------------------------------------------------------------
+     CUKit · petits composants partagés site + overlay
+     - seats(taken, slots) : les places d'un vaisseau, une case par place (pleine = prise)
+     - manifest(ships, …)  : l'équipage d'un event, vaisseau par vaisseau + total
+     - cd(iso, lang)       : compte à rebours sur deux lignes (jours / hh:mm:ss) pour les anneaux
+     ------------------------------------------------------------------ */
+  var KT = { fr:{ aboard:'à bord', free:'{n} place(s) libre(s)', full:'Complet', crew:'Équipage', live:'En cours', d:'j' },
+             en:{ aboard:'aboard', free:'{n} seat(s) open', full:'Full', crew:'Crew', live:'Live now', d:'d' } };
+  function seats(taken, slots, max){
+    slots = Math.max(1, slots || 1); taken = Math.max(0, Math.min(slots, taken || 0)); max = max || 14;
+    var shown = Math.min(slots, max), on = Math.min(taken, shown), out = '';
+    for(var i = 0; i < shown; i++) out += '<i class="' + (i < on ? 'on' : i === on ? 'nx' : '') + '" style="--k:' + i + '"></i>';
+    return '<span class="cu-seats" role="img" aria-label="' + taken + '/' + slots + '">' + out + (slots > shown ? '<em>+' + (slots - shown) + '</em>' : '') + '</span>';
+  }
+  function manifest(ships, total, lang){
+    var t = KT[lang === 'en' ? 'en' : 'fr'];
+    var list = Array.isArray(ships) && ships.length ? ships : [{ name:t.crew, slots:(total && total.slots) || 1, taken:(total && total.taken) || 0 }];
+    var T = 0, N = 0;
+    var rows = list.map(function(sh, i){
+      var sl = Math.max(1, sh.slots || 1), tk = Math.min(sl, sh.taken || 0); T += tk; N += sl;
+      return '<li class="cu-man-r' + (tk >= sl ? ' is-full' : '') + '" style="--i:' + i + '"><div class="cu-man-h"><b title="' + esc(sh.name) + '">' + esc(sh.name) + '</b><span>' + tk + '<small>/' + sl + '</small></span></div>' + seats(tk, sl) + '</li>';
+    }).join('');
+    var free = Math.max(0, N - T);
+    return '<div class="cu-man"><ul>' + rows + '</ul><div class="cu-man-t"><span><b>' + T + '/' + N + '</b> ' + esc(t.aboard) + '</span><span class="' + (free ? 'free' : 'full') + '">' + esc(free ? t.free.replace('{n}', free) : t.full) + '</span></div></div>';
+  }
+  function cd(iso, lang){
+    var t = KT[lang === 'en' ? 'en' : 'fr'], ms = new Date(iso).getTime() - Date.now();
+    if(!(ms > 0)) return '<b class="cd-live">' + esc(t.live) + '</b>';
+    var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+    function p(x){ return (x < 10 ? '0' : '') + x; }
+    return '<small>T-</small>' + (dd ? '<b class="cd-d">' + dd + '<u>' + t.d + '</u></b><span class="cd-hms">' + p(h) + ':' + p(m) + ':' + p(ss) + '</span>' : '<b class="cd-h">' + p(h) + ':' + p(m) + ':' + p(ss) + '</b>');
+  }
+  window.CUKit = { seats:seats, manifest:manifest, cd:cd };
 })();

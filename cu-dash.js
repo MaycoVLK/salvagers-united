@@ -139,16 +139,17 @@
     var t = T(), j = nextEvent();
     if(!j) return '<section class="cu-dk-t cu-dk-ev is-empty" style="--i:2"><header><h3>' + esc(t.next) + '</h3></header>' +
       '<div class="cu-dk-ev-empty"><div class="cu-dk-orbit" aria-hidden="true"><i></i></div><b>' + esc(t.noEv) + '</b><p>' + esc(t.noEvS) + '</p><button type="button" class="btn-secondary" data-dk="newEvent">' + esc(t.newEv) + '</button></div></section>';
-    var left = until(j.starts_at), total = 7 * 86400000, ms = Math.max(0, new Date(j.starts_at).getTime() - Date.now());
+    var total = 7 * 86400000, ms = Math.max(0, new Date(j.starts_at).getTime() - Date.now());
     var pct = Math.max(0, Math.min(1, 1 - ms / total)), R = 54, Cc = 2 * Math.PI * R;
-    var ships = Array.isArray(j.ships) ? j.ships : [];
+    var ships = Array.isArray(j.ships) ? j.ships : [], more = Math.max(0, ships.length - 4);
+    var whenTxt = ''; try{ whenTxt = new Intl.DateTimeFormat(L() === 'fr' ? 'fr-FR' : 'en-GB', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }).format(new Date(j.starts_at)); }catch(e){}
+    var man = window.CUKit ? window.CUKit.manifest(ships.slice(0, 4), { slots:j.slots, taken:j.taken }, L()) : '';
     return '<section class="cu-dk-t cu-dk-ev" style="--i:2"><header><h3>' + esc(t.next) + '</h3><small>' + esc(j.system && j.system !== 'Any' ? j.system : '') + '</small></header>' +
       '<div class="cu-dk-ev-b"><div class="cu-dk-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + R + '" class="bg"/><circle cx="60" cy="60" r="' + R + '" class="fg" style="--c:' + Cc.toFixed(1) + ';--o:' + (Cc * (1 - pct)).toFixed(1) + '"/></svg>' +
-        '<div class="cu-dk-cd"><small>T-</small><b data-cd="' + esc(j.starts_at) + '">' + esc(left || t.started) + '</b></div></div>' +
-      '<div class="cu-dk-ev-i"><b class="ttl">' + esc(j.title) + '</b>' +
-        (ships.length ? '<div class="cu-dk-ships">' + ships.slice(0, 3).map(function(s){ var f = Math.min(1, (s.taken || 0) / (s.slots || 1)); return '<div><span>' + esc(s.name) + '</span><i style="--f:' + f.toFixed(2) + '"></i><em>' + (s.taken || 0) + '/' + s.slots + '</em></div>'; }).join('') + '</div>' :
-          '<div class="cu-dk-ships"><div><span>' + esc(t.crewOn) + '</span><i style="--f:' + Math.min(1, (j.taken || 0) / (j.slots || 1)).toFixed(2) + '"></i><em>' + (j.taken || 0) + '/' + (j.slots || 1) + '</em></div></div>') +
-        '<button type="button" class="btn-primary btn-sm" data-dk="job" data-id="' + esc(j.id) + '">' + esc(t.open) + ' ›</button></div></div></section>';
+        '<div class="cu-dk-cd" data-cdr="' + esc(j.starts_at) + '"><!--cd-->' + (window.CUKit ? window.CUKit.cd(j.starts_at, L()) : '') + '<!--/cd--></div></div>' +
+      '<div class="cu-dk-ev-i"><b class="ttl">' + esc(j.title) + '</b>' + (whenTxt ? '<span class="cu-dk-when">' + esc(whenTxt) + '</span>' : '') + '</div></div>' +
+      man + (more ? '<p class="cu-man-more">+' + more + '</p>' : '') +
+      '<div class="cu-dk-ev-f"><button type="button" class="btn-primary btn-sm" data-dk="job" data-id="' + esc(j.id) + '">' + esc(t.open) + ' ›</button></div></section>';
   }
 
   function careerHtml(){
@@ -187,7 +188,7 @@
     if(deck.parentNode !== host || (head && deck.previousSibling !== head)) host.insertBefore(deck, anchor);
     // tuile par tuile : seule une tuile qui a changé est redessinée (pas d'animation rejouée ailleurs)
     var parts = [prioHtml(), eventHtml(), careerHtml(), quickHtml(), marketHtml()];
-    var sigs = parts.map(function(h){ return h.replace(/data-cd="[^"]*">[^<]*</g, '').replace(/<b class="cu-dk-n" data-to="(\d+)">[^<]*</g, 'N$1'); });
+    var sigs = parts.map(function(h){ return h.replace(/<!--cd-->[\s\S]*?<!--\/cd-->/g, '').replace(/<b class="cu-dk-n" data-to="(\d+)">[^<]*</g, 'N$1'); });
     var first = !shownSig;
     if(first){ deck.innerHTML = parts.join(''); }
     else {
@@ -236,7 +237,7 @@
     if(!visible()) return;
     render(false);
     refreshData(false);
-    if(deck) [].forEach.call(deck.querySelectorAll('[data-cd]'), function(el){ var v = until(el.getAttribute('data-cd')); el.textContent = v || T().started; });
+    if(deck && window.CUKit) [].forEach.call(deck.querySelectorAll('[data-cdr]'), function(el){ el.innerHTML = '<!--cd-->' + window.CUKit.cd(el.getAttribute('data-cdr'), L()) + '<!--/cd-->'; });
   }
   function ready(fn){ if(window.CU && window.CU.register && typeof sb !== 'undefined' && $('clientTabDeliveries')) fn(); else setTimeout(function(){ ready(fn); }, 80); }
   ready(function(){

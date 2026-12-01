@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=90">
+<link rel="stylesheet" href="/cu-ui.css?v=91">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -402,7 +402,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/cu-crew.js?v=5"></script>
-<script src="/cu-career.js?v=1"></script>
+<script src="/cu-career.js?v=2"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -1119,14 +1119,14 @@ function ovPrio(k, takes, ev){
 }
 function ovEvent(k, j){
   if(!j) return '<section class="cu-dk-t ov-dk-ev is-empty" style="--i:1"><header><h3>' + esc(k.next) + '</h3></header><div class="cu-dk-ev-empty"><div class="cu-dk-orbit" aria-hidden="true"><i></i></div><b>' + esc(k.noEv) + '</b><button type="button" class="btn-secondary btn-sm" data-a="newEvent">' + esc(k.newEv) + '</button></div></section>';
-  var ms = Math.max(0, new Date(j.starts_at).getTime() - Date.now()), pct = Math.max(0, Math.min(1, 1 - ms / (7 * 86400000))), R = 54, C = 2 * Math.PI * R, ships = shipsOf(j);
+  var ms = Math.max(0, new Date(j.starts_at).getTime() - Date.now()), pct = Math.max(0, Math.min(1, 1 - ms / (7 * 86400000))), R = 54, C = 2 * Math.PI * R, ships = shipsOf(j), more = Math.max(0, ships.length - 4);
+  var wt = ''; try{ wt = new Intl.DateTimeFormat(CFG.lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }).format(new Date(j.starts_at)); }catch(e){}
   return '<section class="cu-dk-t ov-dk-ev" style="--i:1"><header><h3>' + esc(k.next) + '</h3><small>' + esc(j.system && j.system !== 'Any' ? j.system : '') + '</small></header>' +
     '<div class="cu-dk-ev-b"><div class="cu-dk-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="' + R + '" class="bg"/><circle cx="60" cy="60" r="' + R + '" class="fg" style="--c:' + C.toFixed(1) + ';--o:' + (C * (1 - pct)).toFixed(1) + '"/></svg>' +
-      '<div class="cu-dk-cd"><b data-cd="' + esc(j.starts_at) + '">' + esc(until(j.starts_at)) + '</b></div></div>' +
-    '<div class="cu-dk-ev-i"><b class="ttl">' + esc(j.title) + '</b><div class="cu-dk-ships">' +
-      (ships.length ? ships.slice(0, 3).map(function(sh){ return '<div><span>' + esc(sh.name) + '</span><i style="--f:' + Math.min(1, (sh.taken || 0) / (sh.slots || 1)).toFixed(2) + '"></i><em>' + (sh.taken || 0) + '/' + sh.slots + '</em></div>'; }).join('')
-        : '<div><span>' + esc(k.aboard) + '</span><i style="--f:' + Math.min(1, (j.taken || 0) / (j.slots || 1)).toFixed(2) + '"></i><em>' + (j.taken || 0) + '/' + (j.slots || 1) + '</em></div>') +
-    '</div><button type="button" class="btn-primary btn-sm" data-a="job" data-id="' + esc(j.id) + '">' + esc(k.open) + ' ›</button></div></div></section>';
+      '<div class="cu-dk-cd" data-cdr="' + esc(j.starts_at) + '">' + (window.CUKit ? window.CUKit.cd(j.starts_at, CFG.lang) : esc(until(j.starts_at))) + '</div></div>' +
+    '<div class="cu-dk-ev-i"><b class="ttl">' + esc(j.title) + '</b>' + (wt ? '<span class="cu-dk-when">' + esc(wt) + '</span>' : '') + '</div></div>' +
+    (window.CUKit ? window.CUKit.manifest(ships.slice(0, 4), { slots:j.slots, taken:j.taken }, CFG.lang) : '') + (more ? '<p class="cu-man-more">+' + more + '</p>' : '') +
+    '<div class="cu-dk-ev-f"><button type="button" class="btn-primary btn-sm" data-a="job" data-id="' + esc(j.id) + '">' + esc(k.open) + ' ›</button></div></section>';
 }
 function ovQuick(k){
   return '<section class="cu-dk-t cu-dk-qa ov-dk-wide" style="--i:2"><header><h3>' + esc(k.quick) + '</h3></header><div class="cu-dk-qg">' +
@@ -1529,6 +1529,7 @@ if(API){
 
 setInterval(function(){
   [].forEach.call(d.querySelectorAll('[data-cd]'), function(el){ el.textContent = until(el.getAttribute('data-cd')); });
+  if(window.CUKit) [].forEach.call(d.querySelectorAll('[data-cdr]'), function(el){ el.innerHTML = window.CUKit.cd(el.getAttribute('data-cdr'), CFG.lang); });
   var c = $('clock'); if(c) c.textContent = hhmm(Date.now());
 }, 1000);
 

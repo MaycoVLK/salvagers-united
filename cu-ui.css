@@ -2165,7 +2165,7 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-jfleet input[type=datetime-local]{ max-width:280px; color-scheme:dark; }
 .cu-jshipl{ display:flex; flex-direction:column; gap:8px; margin:10px 0; }
 .cu-jshipl:empty{ margin:4px 0; }
-.cu-jshipr{ display:grid; grid-template-columns:minmax(0,1fr) 78px auto 38px; gap:8px; align-items:center; }
+.cu-jshipr{ display:grid; grid-template-columns:28px minmax(0,1fr) 116px minmax(0,150px) 38px; gap:10px; align-items:center; padding:8px 10px; border:1px solid var(--line); background:var(--bg2); animation:cuDkRow .35s var(--ease) both; }
 .cu-jshipr input{ margin:0 !important; height:40px; }
 .cu-jshipr span{ font-family:var(--f-hud); font-weight:600; font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
 .cu-jshipr .gear-btn{ width:38px !important; height:38px !important; min-height:38px !important; }
@@ -2202,8 +2202,8 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-jship-me{ margin-top:auto; font-family:var(--f-hud); font-weight:700; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); text-align:center; padding:8px; border:1px dashed var(--accent); }
 .cu-jship-me.off{ color:var(--muted); border-color:var(--line-2); }
 @media (max-width:640px){
-  .cu-jshipr{ grid-template-columns:minmax(0,1fr) 64px 38px; }
-  .cu-jshipr span{ display:none; }
+  .cu-jshipr{ grid-template-columns:24px minmax(0,1fr) 104px 34px; }
+  .cu-jshipr-pv{ grid-column:2 / -1; }
 }
 .cu-job-rw small.nr{ font-family:var(--f-hud); font-weight:600; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
 .cu-jfacts{ grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)) !important; }
@@ -3427,3 +3427,65 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
   #view-admin-dash .ax-panel{ padding-left:14px !important; }
 }
 @media (prefers-reduced-motion:reduce){ #view-admin-dash .ax-kpi, #view-admin-dash .ax-panel{ animation:none; } }
+
+
+/* =====================================================================
+   PLACES & ÉQUIPAGE · composants partagés (CUKit dans cu-career.js)
+   ===================================================================== */
+.cu-seats{ display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.cu-seats i{ width:11px; height:11px; border:1px solid color-mix(in srgb, var(--accent) 45%, var(--line-2)); background:transparent; transform:rotate(45deg) scale(.82);
+  animation:cuSeatIn .45s cubic-bezier(.2,.9,.2,1) both; animation-delay:calc(var(--k) * 35ms); }
+.cu-seats i.on{ background:var(--accent); border-color:var(--accent); box-shadow:0 0 8px color-mix(in srgb, var(--accent) 70%, transparent); }
+.cu-seats i.nx{ border-color:var(--accent); animation:cuSeatIn .45s cubic-bezier(.2,.9,.2,1) both, cuSeatNx 1.8s ease-in-out .6s infinite; animation-delay:calc(var(--k) * 35ms), calc(.6s + var(--k) * 35ms); }
+.cu-seats em{ font-style:normal; font-family:var(--f-mono); font-size:.66rem; color:var(--muted); margin-left:2px; }
+@keyframes cuSeatIn{ from{ opacity:0; transform:rotate(45deg) scale(.2); } }
+@keyframes cuSeatNx{ 50%{ background:color-mix(in srgb, var(--accent) 30%, transparent); box-shadow:0 0 10px color-mix(in srgb, var(--accent) 50%, transparent); } }
+
+.cu-man{ display:flex; flex-direction:column; gap:10px; }
+.cu-man ul{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; }
+.cu-man-r{ position:relative; display:flex; flex-direction:column; gap:8px; padding:10px 12px 11px; border:1px solid var(--line); background:var(--bg2); animation:cuDkRow .45s var(--ease) both; animation-delay:calc(.2s + var(--i) * 60ms); }
+.cu-man-r::before{ content:""; position:absolute; left:-1px; top:-1px; bottom:-1px; width:2px; background:var(--accent); opacity:.7; }
+.cu-man-r.is-full::before{ background:var(--ok); } .cu-man-r.is-full .cu-man-h span{ color:var(--ok); } .cu-man-r.is-full .cu-seats i.on{ background:var(--ok); border-color:var(--ok); box-shadow:0 0 8px color-mix(in srgb, var(--ok) 60%, transparent); }
+.cu-man-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; min-width:0; }
+.cu-man-h b{ min-width:0; font-family:var(--f-hud); font-weight:700; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cu-man-h span{ flex:none; font-family:var(--f-mono); font-weight:600; font-size:.9rem; color:var(--accent); }
+.cu-man-h span small{ color:var(--muted); font-size:.75em; }
+.cu-man-t{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-family:var(--f-mono); font-size:.72rem; color:var(--text-2); }
+.cu-man-t b{ color:var(--text); }
+.cu-man-t .free{ color:var(--accent); } .cu-man-t .full{ color:var(--ok); }
+.cu-man-more{ margin:-4px 0 0; font-family:var(--f-mono); font-size:.7rem; color:var(--muted); }
+
+/* tuile « Prochain event » (dashboard + overlay) */
+.cu-dk-ev{ gap:14px; }
+.cu-dk-ev .cu-dk-ev-b{ flex:none; grid-template-columns:132px minmax(0,1fr) !important; }
+.cu-dk-ev-i .ttl{ font-size:1.2rem !important; letter-spacing:.02em; }
+.cu-dk-when{ font-family:var(--f-mono); font-size:.74rem; color:var(--text-2); }
+.cu-dk-when::first-letter{ text-transform:uppercase; }
+.cu-dk-ev-f{ margin-top:auto; display:flex; justify-content:flex-end; }
+.cu-dk-cd{ gap:1px; text-align:center; }
+.cu-dk-cd .cd-d{ font-family:var(--f-mono); font-weight:600; font-size:1.7rem; line-height:1; color:var(--accent); text-shadow:var(--glow); }
+.cu-dk-cd .cd-d u{ text-decoration:none; font-size:.55em; margin-left:2px; color:color-mix(in srgb, var(--accent) 70%, var(--text-2)); }
+.cu-dk-cd .cd-hms{ font-family:var(--f-mono); font-size:.78rem; color:var(--text-2); font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+.cu-dk-cd .cd-h{ font-family:var(--f-mono); font-weight:600; font-size:1.15rem; color:var(--accent); text-shadow:var(--glow); font-variant-numeric:tabular-nums; }
+.cu-dk-cd .cd-live{ font-family:var(--f-hud); font-weight:700; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ok); text-shadow:0 0 10px var(--ok); }
+.ov-deck .cu-dk-ev .cu-dk-ev-b{ grid-template-columns:104px minmax(0,1fr) !important; }
+.ov-deck .cu-dk-cd .cd-d{ font-size:1.35rem; } .ov-deck .cu-dk-cd .cd-hms{ font-size:.68rem; } .ov-deck .cu-dk-cd .cd-h{ font-size:.95rem; }
+
+/* fiche du job : les places en cases */
+.cu-jship .cu-seats i{ width:12px; height:12px; }
+
+/* créateur d'event : vaisseaux */
+.cu-jshipl{ display:flex; flex-direction:column; gap:8px; }
+.cu-jshipr-n{ font-family:var(--f-mono); font-weight:600; font-size:.74rem; color:var(--accent); text-align:center; }
+.cu-jstep{ display:grid; grid-template-columns:32px minmax(0,1fr) 32px; height:40px; border:1px solid var(--line-2); background:var(--bg); }
+.cu-jstep button{ all:unset; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--accent); font-family:var(--f-mono); font-size:1rem; transition:background .15s; }
+.cu-jstep button:hover, .cu-jstep button:focus-visible{ background:var(--accent-soft); }
+.cu-jstep .ss{ height:38px !important; border:0 !important; border-left:1px solid var(--line) !important; border-right:1px solid var(--line) !important; background:transparent !important; text-align:center; font-family:var(--f-mono); font-weight:600; padding:0 !important; -moz-appearance:textfield; }
+.cu-jstep .ss::-webkit-inner-spin-button, .cu-jstep .ss::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
+.cu-jshipr-pv{ min-width:0; overflow:hidden; }
+.cu-jship-sum{ margin-top:8px; font-family:var(--f-mono); font-size:.74rem; color:var(--text-2); }
+.cu-jship-sum b{ color:var(--accent); }
+.cu-jship-sum:empty{ display:none; }
+@media (prefers-reduced-motion:reduce){ .cu-seats i, .cu-man-r, .cu-jshipr{ animation:none !important; } }
+@media (max-width:860px){ .cu-dk-ev .cu-dk-ev-b{ grid-template-columns:110px minmax(0,1fr) !important; } .cu-man ul{ grid-template-columns:minmax(0,1fr) 1fr; } }
+@media (max-width:420px){ .cu-man ul{ grid-template-columns:minmax(0,1fr); } }

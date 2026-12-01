@@ -47,7 +47,7 @@
       fDesc:'Détails', fDescPh:'Ce qu\'il faut faire, les conditions, le rendez-vous…', fReward:'Récompense (aUEC, par joueur)',
       noReward:'Sans récompense', cohost:'Co-organisateur', cohostHint:'Il pourra modifier l\'event, approuver les joueurs et le marquer comme terminé.', cohostPh:'Pseudo du joueur…', cohostNone:'Aucun co-organisateur', cohostSet:'Nommer', cohostDel:'Retirer', cohostYou:'Tu es co-organisateur de cet event.', okCohost:'Co-organisateur mis à jour.', errV7:'le co-organisateur n\'est pas encore activé : lance le SQL « Jobs v7 ».', noMatch:'Aucun joueur trouvé', edit:'Modifier', fEdit:'Modifier le job', fEditEv:'Modifier l\'event', fSave:'Enregistrer', okEdit:'Modifications enregistrées. L\'annonce Discord est à jour.', errV5:'la modification n\'est pas encore activée : lance le SQL « Jobs v5 ».', crewOn:'équipage à bord', fEditHint:'La catégorie ne change pas. Un vaisseau avec de l\'équipage à bord ne peut pas être retiré ni avoir moins de places que de joueurs.', mySeat:'Ma place à bord', mySeatNone:'Je ne monte pas à bord', leave:'Quitter ma place', evT:'Events à venir', evS:'Les prochains events organisés par des joueurs : clique pour voir le détail et prendre ta place.', evAll:'Tous les events', okSeat:'Place réservée.', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
       fShips:'Vaisseaux et places', fShipsHint:'Ajoute les vaisseaux de l\'opération et le nombre de places à bord : chaque joueur choisit son vaisseau. Sans vaisseau, le job garde un simple nombre de places.',
-      fShipPh:'Vaisseau (ex : Carrack)', fShipAdd:'+ Ajouter un vaisseau', fShipDel:'Retirer ce vaisseau', fShipErr:'Donne au moins un vaisseau à ton event.',
+      fShip1:'vaisseau', fShipPh:'Vaisseau (ex : Carrack)', fShipAdd:'+ Ajouter un vaisseau', fShipDel:'Retirer ce vaisseau', fShipErr:'Donne au moins un vaisseau à ton event.',
       errV3:'Les events et les vaisseaux ne sont pas encore activés : l\'administrateur doit lancer le SQL « Jobs v3 ».',
       ships:'Vaisseaux', join:'Rejoindre', when:'Quand', seats:'places', openSeat:'Place libre', yourShip:'Ton vaisseau', crewList:'Équipage', full:'Complet',
       fSlots:'Nombre de places', fSys:'Système', fLoc:'Lieu (facultatif)', fLocPh:'ex : Ruin Station, Lorville…',
@@ -93,7 +93,7 @@
       fDesc:'Details', fDescPh:'What to do, conditions, meeting point…', fReward:'Reward (aUEC, per player)',
       noReward:'No reward', cohost:'Co-host', cohostHint:'They can edit the event, approve players and mark it as finished.', cohostPh:'Player name…', cohostNone:'No co-host', cohostSet:'Appoint', cohostDel:'Remove', cohostYou:'You are a co-host of this event.', okCohost:'Co-host updated.', errV7:'co-hosts aren\'t enabled yet: run the "Jobs v7" SQL.', noMatch:'No player found', edit:'Edit', fEdit:'Edit the job', fEditEv:'Edit the event', fSave:'Save', okEdit:'Changes saved. The Discord post is up to date.', errV5:'editing isn\'t enabled yet: run the "Jobs v5" SQL.', crewOn:'crew on board', fEditHint:'The category can\'t change. A ship with crew on board can\'t be removed or get fewer seats than players.', mySeat:'My seat on board', mySeatNone:'I\'m not boarding', leave:'Leave my seat', evT:'Upcoming events', evS:'The next events hosted by players: click to see the details and grab your seat.', evAll:'All events', okSeat:'Seat booked.', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
       fShips:'Ships and seats', fShipsHint:'Add the ships of the operation and how many seats each one has: every player picks a ship. Without ships, the job keeps a simple slot count.',
-      fShipPh:'Ship (e.g. Carrack)', fShipAdd:'+ Add a ship', fShipDel:'Remove this ship', fShipErr:'Add at least one ship to your event.',
+      fShip1:'ship', fShipPh:'Ship (e.g. Carrack)', fShipAdd:'+ Add a ship', fShipDel:'Remove this ship', fShipErr:'Add at least one ship to your event.',
       errV3:'Events and ships are not enabled yet: the administrator needs to run the "Jobs v3" SQL.',
       ships:'Ships', join:'Join', when:'When', seats:'seats', openSeat:'Open seat', yourShip:'Your ship', crewList:'Crew', full:'Full',
       fSlots:'Number of slots', fSys:'System', fLoc:'Location (optional)', fLocPh:'e.g. Ruin Station, Lorville…',
@@ -474,7 +474,7 @@
         var seats = crew.map(function(r){ return '<li class="on">' + esc(r.handle) + '</li>'; }).join('') +
           (free ? (free <= 4 ? new Array(free + 1).join('<li>' + esc(t.openSeat) + '</li>') : '<li>' + free + ' × ' + esc(t.openSeat) + '</li>') : '');
         return '<div class="cu-jship' + (free ? '' : ' is-full') + (mineHere ? ' is-mine' : '') + '"><div class="cu-jship-h"><b>' + esc(sh.name) + '</b><span>' + (sh.taken || 0) + '/' + sh.slots + '</span></div>' +
-          '<div class="cu-jship-bar"><i style="width:' + Math.round((sh.taken || 0) / sh.slots * 100) + '%"></i></div><ul>' + seats + '</ul>' +
+          (window.CUKit ? window.CUKit.seats(sh.taken || 0, sh.slots, 24) : '<div class="cu-jship-bar"><i style="width:' + Math.round((sh.taken || 0) / sh.slots * 100) + '%"></i></div>') + '<ul>' + seats + '</ul>' +
           (mineHere ? '<div class="cu-jship-me">' + esc(t.yourShip) + '</div>' + (mine ? '<button type="button" class="mk-link cu-jship-leave" data-j="abandon" data-id="' + id + '">' + esc(t.leave) + '</button>' : '') : canJoin ? (free ? '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '" data-ship="' + esc(sh.k) + '">' + esc(t.join) + '</button>' : '<div class="cu-jship-me off">' + esc(t.full) + '</div>') : '') +
           '</div>';
       }).join('') + '</div></section>';
@@ -577,7 +577,7 @@
         '<div class="cu-jtarget"><label for="cuJfG">' + esc(t.fTarget) + '</label><input id="cuJfG" name="target" maxlength="40" placeholder="' + esc(t.fTargetPh) + '"></div>' +
         '<label for="cuJfD">' + esc(t.fDesc) + '</label><textarea id="cuJfD" name="desc" maxlength="1200" placeholder="' + esc(t.fDescPh) + '"></textarea>' +
         '<div class="cu-jfleet"><label for="cuJfW" class="cu-jw-l"></label><input id="cuJfW" name="when" type="datetime-local">' +
-          '<label>' + esc(t.fShips) + '</label><p class="cu-jhint">' + esc(t.fShipsHint) + '</p><div class="cu-jshipl" id="cuJfShips"></div>' +
+          '<label>' + esc(t.fShips) + '</label><p class="cu-jhint">' + esc(t.fShipsHint) + '</p><div class="cu-jshipl" id="cuJfShips"></div><div class="cu-jship-sum" id="cuJfShipSum" aria-live="polite"></div>' +
           '<button type="button" class="btn-secondary cu-jship-add" data-fs="add">' + esc(t.fShipAdd) + '</button>' +
           '<div class="cu-jseat"><label for="cuJfMe">' + esc(t.mySeat) + '</label><select id="cuJfMe" name="myseat"></select></div>' +
           (edit && edit.poster_id !== me() ? '' : '<div class="cu-jcohost"><label>' + esc(t.cohost) + '</label><p class="cu-jhint">' + esc(t.cohostHint) + '</p><div class="cu-cohost" id="cuJfCo"></div></div>') + '</div>' +
@@ -603,7 +603,10 @@
       var r = d.createElement('div'); r.className = 'cu-jshipr';
       var tk = sh ? (sh.taken || 0) : 0;
       if(sh){ r.setAttribute('data-k', sh.k); r.setAttribute('data-taken', tk); }
-      r.innerHTML = '<input class="sn" maxlength="40" placeholder="' + esc(t.fShipPh) + '" list="cuShipList" value="' + esc(sh ? sh.name : '') + '"><input class="ss" type="number" min="' + Math.max(1, tk) + '" max="50" value="' + (sh ? sh.slots : 2) + '" aria-label="' + esc(t.seats) + '"><span>' + (tk ? tk + ' · ' + esc(t.crewOn) : esc(t.seats)) + '</span>' +
+      // vaisseau : nom · nombre de places (− / +) · aperçu des places (cases pleines = déjà à bord)
+      r.innerHTML = '<span class="cu-jshipr-n"></span><input class="sn" maxlength="40" placeholder="' + esc(t.fShipPh) + '" list="cuShipList" value="' + esc(sh ? sh.name : '') + '">' +
+        '<div class="cu-jstep"><button type="button" data-fs="dec" aria-label="−">−</button><input class="ss" type="number" min="' + Math.max(1, tk) + '" max="50" value="' + (sh ? sh.slots : 2) + '" aria-label="' + esc(t.seats) + '"><button type="button" data-fs="inc" aria-label="+">+</button></div>' +
+        '<div class="cu-jshipr-pv"></div>' +
         '<button type="button" class="gear-btn" data-fs="del" title="' + esc(t.fShipDel) + '" aria-label="' + esc(t.fShipDel) + '"' + (tk ? ' disabled' : '') + '>✕</button>';
       shipBox.appendChild(r); syncShips(); return r;
     };
@@ -612,6 +615,15 @@
     var coGet = f.querySelector('#cuJfCo') ? cohostPicker(f.querySelector('#cuJfCo'), coInit, null) : function(){ return undefined; };
     var syncShips = function(){
       f.classList.toggle('has-ships', !!shipBox.children.length);
+      var totS = 0, totT = 0, idx = 0;
+      shipBox.querySelectorAll('.cu-jshipr').forEach(function(r){
+        var ss = r.querySelector('.ss'), tk = +(r.getAttribute('data-taken') || 0), sl = Math.min(50, Math.max(Math.max(1, tk), parseInt(ss.value, 10) || 1));
+        totS += sl; totT += tk; idx++;
+        r.querySelector('.cu-jshipr-n').textContent = (idx < 10 ? '0' : '') + idx;
+        var pv = r.querySelector('.cu-jshipr-pv'); if(pv && window.CUKit) pv.innerHTML = window.CUKit.seats(tk, sl, 16);
+      });
+      var sum = f.querySelector('#cuJfShipSum');
+      if(sum) sum.innerHTML = idx ? '<b>' + idx + '</b> ' + esc(idx > 1 ? t.ships.toLowerCase() : t.fShip1) + ' · <b>' + totS + '</b> ' + esc(t.seats) + (totT ? ' · <b>' + totT + '</b> ' + esc(t.crewOn) : '') : '';
       var cur = seatSel.value, n = 0, opts = '<option value="">' + esc(t.mySeatNone) + '</option>';
       shipBox.querySelectorAll('.cu-jshipr').forEach(function(r){
         var nm = r.querySelector('.sn').value.trim(); if(!nm || n >= 12) return; n++;
@@ -620,10 +632,12 @@
       seatSel.innerHTML = opts;
       if([].some.call(seatSel.options, function(o){ return o.value === cur; })) seatSel.value = cur;
     };
-    shipBox.addEventListener('input', function(e){ if(e.target.classList.contains('sn')) syncShips(); });
+    shipBox.addEventListener('input', function(e){ if(e.target.classList.contains('sn') || e.target.classList.contains('ss')) syncShips(); });
     f.addEventListener('click', function(e){
       var b = e.target.closest('[data-fs]'); if(!b) return;
-      if(b.getAttribute('data-fs') === 'add'){ var r = shipRow(); r.querySelector('.sn').focus(); }
+      var fs = b.getAttribute('data-fs');
+      if(fs === 'add'){ var r = shipRow(); r.querySelector('.sn').focus(); }
+      else if(fs === 'inc' || fs === 'dec'){ var ss = b.parentNode.querySelector('.ss'), mn = +ss.min || 1; ss.value = Math.min(50, Math.max(mn, (parseInt(ss.value, 10) || 1) + (fs === 'inc' ? 1 : -1))); syncShips(); }
       else { b.closest('.cu-jshipr').remove(); syncShips(); }
     });
     var syncCat = function(){ var c = f.querySelector('input[name=cat]:checked').value; f.classList.toggle('is-bounty', c === 'bounty');

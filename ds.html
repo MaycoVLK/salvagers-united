@@ -7,7 +7,7 @@
 <title>Design system · Couriers United</title>
 <link rel="icon" href="/cu-logo.png">
 <link rel="stylesheet" href="/cu-ui.css?v=105">
-<link rel="stylesheet" href="/cu-ds.css?v=8">
+<link rel="stylesheet" href="/cu-ds.css?v=9">
 <style>
   body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--f-body); }
   .w{ max-width:1180px; margin:0 auto; padding:32px 16px 80px; display:flex; flex-direction:column; gap:28px; }
@@ -18,6 +18,7 @@
   .sw{ display:flex; flex-direction:column; gap:6px; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--text-2); }
   .sw i{ height:44px; border:1px solid var(--line); }
   .g > .cu-dk-ev{ grid-column:auto; }
+  .g4{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(210px,100%),1fr)); gap:16px; align-items:stretch; }
   .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .lbl{ font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); }
   .ty > *{ margin:0 0 8px; }
@@ -71,9 +72,11 @@
       <div class="cu-dk-ev-i"><b class="ttl">Opération Scraplands</b><span class="cu-dk-when">Ven. 4 déc., 21:00</span></div></div></section>
     <section class="ds-tile"><header><h3 class="ds-h">10 · Carrière</h3><small>CUCareer.html</small></header><div class="cu-ph-careers" id="car" style="grid-template-columns:minmax(0,1fr)"></div></section>
   </div>
+  <section class="ds-tile"><header><h3 class="ds-h">11 · Étiquettes</h3><small>CUKit.tag</small></header><div class="row" id="tags"></div></section>
+  <section class="ds-tile"><header><h3 class="ds-h">12 · Cartes</h3><small>CUKit.card · annonce / blueprint / recherché / gestion</small></header><div class="g4" id="cards"></div></section>
 </div>
 <script src="/cu-dialog.js?v=2"></script>
-<script src="/cu-career.js?v=6"></script>
+<script src="/cu-career.js?v=7"></script>
 <script>
 (function(){
   var toks = ['--accent','--on-accent','--bg','--bg2','--panel','--line','--line-2','--text','--text-2','--muted','--faint','--ok','--warn','--danger'];
@@ -91,6 +94,15 @@
   }).join('');
   var at = new Date(Date.now() + 3 * 86400000 + 3.7 * 3600000).toISOString();
   setInterval(function(){ document.getElementById('cd').innerHTML = K.cd(at, 'fr'); }, 1000); document.getElementById('cd').innerHTML = K.cd(at, 'fr');
+  document.getElementById('tags').innerHTML = [['Stanton','sys-stanton'],['Pyro','sys-pyro'],['Nyx','sys-nyx'],['Crafté','accent'],['700+','#8fd3ff'],['800+','#b9a3ff'],['900+','#ffd166'],['Négociable','ok'],['En transit','warn'],['Livré','ok']].map(function(t){ return K.tag(t[0], t[1]); }).join('');
+  var ph = '<svg viewBox="0 0 16 16" width="56" height="56" fill="currentColor" style="opacity:.5"><rect x="3" y="3" width="10" height="10"/></svg>';
+  var price = function(v, sub, em){ return '<div class="ds-price"><b>' + v + '</b><small>aUEC' + (sub ? ' ' + sub : '') + '</small>' + (em ? '<em>' + em + '</em>' : '') + '</div>'; };
+  var by = function(n, c){ return '<button type="button" class="ds-card-by" style="--c:' + c + '"><i></i><span>' + n + '</span></button>'; };
+  document.getElementById('cards').innerHTML =
+    K.card({ kind:'Armures', cls:'is-link', side:K.tag('Nyx','sys-nyx'), media:ph, tags:K.tag('Crafté','accent') + K.tag('900+','#ffd166'), title:'Pembroke Armor Set', body:price('85 000'), by:by("Wesley's RMC Shop", '#52b6ff') }) +
+    K.card({ kind:'Craft sur commande', cls:'is-link', media:ph, title:'P4-AR', body:price('150 000', '', 'clé en main') + price('90 000', '', 'avec tes ressources'), by:by('Hull Breaker Salvage', '#ff9a1f') }) +
+    K.card({ kind:'Recherché', cls:'is-wanted', title:'Ingrid Doomsday helmet (subflair oct)', body:'<div class="ds-qty"><b>×1</b><span>demandé(s)</span></div><div class="ds-price tbd"><b>Prix à négocier</b></div><p class="ds-card-note">Juste le casque, crâne blanc.</p>', by:by('Ashfords Salvage', '#b08cff'), acts:'<button class="btn-primary">J\'ai cet objet</button>' }) +
+    K.card({ kind:'Divers', side:K.tag('En transit','warn'), media:ph, title:'Quantanium', body:price('420 000', '/ unité', 'Stock : 24'), acts:'<button class="btn-cancel">Annuler</button>' });
   document.getElementById('car').innerHTML = window.CUCareer.html({ seller:{ on:true, n:12, earned:2500000 }, courier:{ on:true, n:4, earned:180000 }, jobber:{ on:true, n:27, earned:640000 } }, { lang:'fr' });
   document.querySelector('.thm').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; var c = b.getAttribute('data-c'); if(c) document.documentElement.setAttribute('data-color', c); else document.documentElement.removeAttribute('data-color'); });
 })();

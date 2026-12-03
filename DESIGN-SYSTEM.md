@@ -49,6 +49,9 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Carte vaisseau | `.cu-jship` (grille fixe : en-tête / places / équipage / pied) | fiche d'event |
 | Activité de la semaine | emplacement `.cu-act-slot` rempli par `cu-activity.js` → `.cu-act` | accueil visiteur, tableau vide, dashboard |
 | Prochain event du joueur | `CUKit.nextEvent(jobs, inscriptions, uid)` (même règle site + overlay) | dashboard, overlay |
+| Carte (annonce, blueprint, objet recherché, gestion du shop) | `CUKit.card({ kind, side, media, tags, title, body, by, acts })` → `.ds-card` (en-tête / visuel / corps / pied) | marketplace, blueprints, objets recherchés, Mon entreprise, aperçu du formulaire |
+| Étiquette | `CUKit.tag(texte, ton)` → `.ds-tag` (système d'un shop, qualité, craft, négociable, statut) | cartes marketplace, fiche d'annonce |
+| Prix / quantité | `.ds-price` (`.tbd` = à négocier) · `.ds-qty` | cartes |
 | Compte à rebours | `CUKit.cd(date)` dans `.cu-dk-cd` | prochain event |
 | Cartes carrière | `CUCareer.html(data, opts)` → `.cu-car` | Mon entreprise, dashboard, overlay |
 | Confirmation | `await cuConfirm(msg, { danger })` | toute action destructive |
@@ -65,6 +68,8 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 5. FR + EN pour chaque texte ; pas de texte informatif sous 11 px.
 6. Pas de `confirm()` / `alert()` / fenêtres natives.
 7. Toute animation a son équivalent « mouvement réduit ».
+8. Rien ne se superpose au titre d'une carte : étiquettes et pastilles vont dans l'en-tête ou sur le visuel.
+9. Étiquette de système (Stanton / Pyro / Nyx) : seulement sur les annonces marketplace et la fiche d'annonce.
 
 ## 4. Chantier en cours
 

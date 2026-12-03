@@ -258,8 +258,8 @@ select{ appearance:none; -webkit-appearance:none; padding-right:34px;
 .mkt-search-input{ font-family:var(--f-mono) !important; font-size:.88rem !important; }
 
 /* ---------- Chiffres : police mono ---------- */
-.tt-price b, .mk-stat-v, .lb-val, .tt-facts b, .career-stat .val, .mk-again-row .pr, .tt-row .p, .line.total, .line.margin-line,
-.mkt-price, .sotd-st, .tt-want-q b, .sx-v, .cu-num, .lb-rk b, .tt-price em, .tt-price small, .mkt-qty, .online-badge-btn{
+.mk-stat-v, .lb-val, .tt-facts b, .career-stat .val, .mk-again-row .pr, .tt-row .p, .line.total, .line.margin-line,
+.sotd-st, .sx-v, .cu-num, .lb-rk b, .online-badge-btn{
   font-family:var(--f-mono) !important; font-variant-numeric:tabular-nums; letter-spacing:-.01em !important;
 }
 
@@ -473,10 +473,6 @@ body.cu-shell.is-guest .app-topbar #pageTitle{ display:none !important; }
 .cu-kicker{ font-family:var(--f-mono); font-size:.72rem; letter-spacing:.06em; color:var(--muted); display:flex; align-items:center; gap:8px; text-transform:uppercase; }
 .cu-kicker i{ width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); display:inline-block; }
 
-
-
-
-
 #clientTabDeliveries{ gap:22px !important; padding-top:4px !important; }
 body.cu-shell #clientTabDeliveries .mk-cta-top,
 body.cu-shell #courierAdCard, body.cu-shell #sellerAdCard, body.cu-shell #clientHomeChips{ display:none !important; }
@@ -591,49 +587,8 @@ body.cu-shell:not(.is-guest) #clientTabMarketplace .shop-leaderboard-card{ order
 
 /* cartes d'objets */
 .marketplace-grid{ gap:14px !important; }
-.mkt-card.tt-card{
-  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%) !important; border-radius:0 !important; overflow:hidden !important;
-  background:var(--panel) !important; border:1px solid var(--line) !important;
-  transition:border-color var(--t) var(--ease), background var(--t) var(--ease);
-}
-.mkt-card.tt-card::after{ /* filet du coin biseauté */
-  content:""; position:absolute; top:0; right:0; width:20px; height:20px; pointer-events:none; z-index:3;
-  background:linear-gradient(45deg, transparent calc(50% - .5px), var(--line-2) calc(50% - .5px), var(--line-2) calc(50% + .5px), transparent calc(50% + .5px));
-}
-.mkt-card.tt-card:hover{ border-color:var(--accent) !important; background:var(--panel-2) !important; transform:none !important; }
-.mkt-card.tt-card:hover::after{ background:linear-gradient(45deg, transparent calc(50% - .5px), var(--accent) calc(50% - .5px), var(--accent) calc(50% + .5px), transparent calc(50% + .5px)); }
-.mkt-card.tt-card.tt-want{ border-style:dashed !important; }
-.tt-strip{ position:absolute !important; z-index:2; top:0; left:0; right:0; height:auto !important; padding:8px 22px 8px 8px !important; border:0 !important;
-  background:linear-gradient(to bottom, rgba(0,0,0,.75), transparent) !important; pointer-events:none; }
-.tt-strip .tt-cat{ font-family:var(--f-hud); font-weight:600; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:#e8e6df; }
-.tt-strip .tt-cat svg{ display:none; }
-.tt-card .tt-sys{ border:1px solid var(--s, var(--line-2)) !important; border-radius:0 !important; padding:1px 6px !important; font-family:var(--f-hud); font-weight:600;
-  font-size:.7rem !important; letter-spacing:.14em !important; text-transform:uppercase; color:#fff !important; background:color-mix(in srgb, var(--s, #888) 35%, rgba(0,0,0,.55)) !important; }
-.tt-card .mkt-photo-wrap{ border:0 !important; border-radius:0 !important; background:linear-gradient(160deg, var(--panel-2), var(--bg2)) !important; }
-.tt-card .mkt-photo-wrap::after{ /* lignes d'écran légères sur la photo */
-  content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
-  background:repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);
-}
-.tt-card .mkt-photo-wrap img{ transition:transform 500ms var(--ease), filter 300ms var(--ease); filter:saturate(.9) contrast(1.03); }
-.mkt-card.tt-card:hover .mkt-photo-wrap img{ transform:scale(1.04); filter:saturate(1) contrast(1.05); }
-.tt-body{ padding:12px !important; gap:6px !important; }
-.tt-name{ font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.95rem !important; line-height:1.25 !important; letter-spacing:.02em !important;
-  min-height:2.5em !important; color:var(--text) !important; }
-.tt-price{ gap:6px !important; }
-.tt-price b{ font-weight:600 !important; font-size:1.12rem !important; line-height:1.1 !important; color:var(--accent) !important; text-shadow:var(--glow); }
-.tt-price small{ font-size:.7rem !important; color:var(--muted) !important; }
-.tt-price em{ font-size:.7rem !important; color:var(--faint) !important; }
-.tt-prices .tt-price b{ font-size:1rem !important; }
-.tt-card .tt-seller{ font-family:var(--f-hud) !important; font-weight:500; font-size:.7rem !important; letter-spacing:.08em; text-transform:uppercase; color:var(--muted) !important;
-  border-top:1px solid var(--line) !important; padding-top:9px !important; margin-top:6px !important; min-height:0 !important; }
-.tt-card .tt-seller span::after{ content:" ›" !important; color:var(--accent) !important; }
-.tt-card .tt-seller:hover{ color:var(--accent) !important; background:none !important; }
-.tt-card .mkt-interest-btn, .tt-card .tt-guest-btn{ display:none !important; }
-.tt-card .mkt-tags-overlay{ top:auto !important; bottom:8px !important; z-index:2; }
+
 .mkt-tag{ padding:2px 6px !important; background:rgba(0,0,0,.72) !important; }
-.tt-mats{ font-size:.74rem !important; color:var(--muted) !important; }
-.tt-want-q b{ font-size:1.5rem !important; color:var(--accent) !important; }
-.tt-note{ font-style:normal !important; color:var(--text-2) !important; border-left:2px solid var(--line-2) !important; }
 
 /* classement + shop du jour */
 .shop-leaderboard-card h3{ font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.85rem !important; letter-spacing:.16em !important; text-transform:uppercase; color:var(--accent) !important; }
@@ -906,9 +861,7 @@ body.cu-shell.cu-on-landing #view-client-dash{ display:none !important; }
 /* toutes les grilles de cartes : mêmes colonnes et mêmes gouttières */
 .marketplace-grid, .resource-request-grid, .mk-fresh-grid{ gap:16px !important; align-items:stretch; }
 @media (min-width:1200px){ #marketplaceFeed, #blueprintsFeed, #resourceRequestsFeed{ grid-template-columns:repeat(auto-fill, minmax(208px, 1fr)) !important; } }
-.mkt-card.tt-card{ height:100%; display:flex !important; flex-direction:column; }
-.tt-body{ flex:1 1 auto; display:flex !important; flex-direction:column; }
-.tt-card .tt-seller{ margin-top:auto !important; }
+
 /* sections : un seul rythme vertical */
 .mk-col{ gap:24px !important; }
 .mk-col.tight{ gap:20px !important; padding-top:0 !important; }
@@ -920,8 +873,8 @@ body.cu-shell.cu-on-landing #view-client-dash{ display:none !important; }
 .cu-sec-k{ align-self:flex-start !important; margin-top:3px; }
 .cu-sec-h .mk-link{ align-self:flex-end; padding-bottom:2px !important; }
 /* prix : montant + unité sur la 1re ligne, stock / quantité toujours sur la 2e → toutes les cartes alignées */
-.tt-price{ flex-wrap:wrap !important; row-gap:2px !important; }
-.tt-price em{ flex:1 1 100% !important; margin-left:0 !important; }
+
+
 /* visiteur sur PC : le bouton de connexion vit dans le rail */
 @media (min-width:900px){ body.cu-shell.is-guest .app-topbar .guest-login-btn{ display:none !important; } }
 body.cu-shell.is-guest .app-topbar{ min-height:var(--top-h); }
@@ -1174,22 +1127,7 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
 .line.total{ color:var(--accent) !important; font-size:1.2rem !important; text-shadow:var(--glow); border-top-color:var(--line-2) !important; }
 
 /* ---- cartes « gestion » (mes annonces, shop, objets recherchés) alignées sur les cartes du marché ---- */
-.mkt-card:not(.tt-card){
-  border-radius:0 !important; border:1px solid var(--line) !important; background:#0a0d10 !important; overflow:hidden !important;
-  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); height:100%;
-}
-.mkt-card:not(.tt-card).mkt-card-clickable:hover{ border-color:var(--accent) !important; transform:none !important; }
-.mkt-card:not(.tt-card) .mkt-photo-wrap{ border:0 !important; border-radius:0 !important; position:relative; }
-.mkt-card:not(.tt-card) .mkt-photo-wrap::after{ content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
-.mkt-info{ padding:12px !important; gap:8px !important; }
-.mkt-item-name{ font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.95rem !important; line-height:1.25 !important; letter-spacing:.02em; min-height:2.5em !important; }
-.mkt-price-row{ flex-wrap:wrap !important; justify-content:flex-start !important; align-items:baseline !important; gap:2px 6px !important; }
-.mkt-price{ font-size:1.1rem !important; font-weight:600; color:var(--accent) !important; text-shadow:var(--glow); }
-.mkt-price-unit{ font-family:var(--f-mono); font-size:.7rem !important; color:var(--muted) !important; }
-.mkt-qty{ flex:1 1 100%; font-size:.7rem !important; color:var(--faint) !important; letter-spacing:.04em !important; }
-.my-listing-actions{ display:grid !important; grid-template-columns:1fr 1fr; gap:8px !important; margin-top:auto; }
-.my-listing-actions button, .my-listing-card .btn-cancel{ height:34px !important; min-height:34px !important; padding:0 8px !important; font-size:.7rem !important; justify-content:center; }
-.mkt-info .courier-box{ border-radius:0 !important; }
+
 /* chiffres du shop (widget statistiques) */
 .sx-t{ border-left-color:var(--line) !important; }
 .sx-l{ min-height:0 !important; }
@@ -1832,16 +1770,7 @@ body.cu-sec-company #shopBackBtn{ display:none !important; }
 #shopWidgetGrid .colx[style*="flex: 12"] :is(.marketplace-grid, .resource-request-grid){ grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)) !important; }
 #shopWidgetGrid .colx[style*="flex: 12"] :is(.marketplace-grid, .resource-request-grid) > :only-child{ max-width:340px; }
 /* objets recherchés : même carte que le marché, prix « à négocier » discret */
-.resource-request-card{ min-height:132px; display:flex !important; flex-direction:column; position:relative;
-  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 90px), #0a0d10 !important; }
-.resource-request-card::before{ content:"WANTED"; position:absolute; top:12px; right:16px; font-family:var(--f-mono); font-size:.7rem; letter-spacing:.16em; color:var(--accent); opacity:.75; }
-html[lang="fr"] .resource-request-card::before{ content:"RECHERCHÉ"; }
-.resource-request-card .mkt-info{ padding:16px !important; flex:1; display:flex !important; flex-direction:column; }
-.resource-request-card .mkt-item-name{ padding-right:70px; min-height:0 !important; }
-.resource-request-card .mkt-price-row{ margin-top:auto; padding-top:12px; border-top:1px solid var(--line); }
-.mkt-price.mkt-price-tbd{ font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.72rem !important; letter-spacing:.14em !important; text-transform:uppercase;
-  color:var(--accent) !important; text-shadow:none !important; line-height:1.3 !important; }
-.resource-request-card .mkt-qty{ flex:0 0 auto !important; margin-left:auto; font-family:var(--f-mono) !important; font-size:.8rem !important; color:var(--text-2) !important; }
+
 /* succès du vendeur : tuiles HUD */
 .achv-grid{ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)) !important; gap:10px !important; }
 .achv-grid .achv-badge{ position:relative; display:flex !important; flex-direction:column; align-items:center; justify-content:flex-start; gap:10px; text-align:center;
@@ -1877,9 +1806,7 @@ html[lang="fr"] .resource-request-card::before{ content:"RECHERCHÉ"; }
   #shopStatsStrip .sx-t:nth-child(n+3){ border-top:1px solid var(--line) !important; }
   #shopStatsStrip .sx-v{ font-size:1.5rem !important; }
 }
-.resource-request-card .mkt-info > *{ order:1; }
-.resource-request-card .mkt-info > .mkt-price-row{ order:3; }
-.resource-request-card .mkt-info > :not(.mkt-item-name):not(.mkt-price-row){ font-size:.82rem; color:var(--text-2); margin-top:4px; }
+
 body.cu-sec-company #profileBackBtn{ display:none !important; }
 @media (min-width:721px){
   body.cu-shell #messagesPanel .msg-thread-back{ border:0 !important; background:none !important; box-shadow:none !important; justify-content:flex-start !important; width:auto !important; height:auto !important; min-height:0 !important; padding:0 !important; gap:12px !important; clip-path:none !important; }
@@ -1944,26 +1871,7 @@ body.cu-sec-company #profileBackBtn{ display:none !important; }
 .cu-ph-upv .shop-upvote-btn.upvoted{ background:var(--accent) !important; color:var(--on-accent) !important; }
 /* bande rangs + chiffres */
 
-
-
-
-
-
-
-
-
-
-
-
-
 /* onglets */
-
-
-
-
-
-
-
 
 /* ce qui faisait doublon avec l'en-tête */
 body.cu-prof #cuCoBar{ display:none !important; }
@@ -1989,14 +1897,7 @@ body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
   .cu-ph-name{ font-size:1.5rem !important; }
   .cu-ph-act{ grid-column:1 / -1; justify-content:flex-start; padding-top:6px; }
   .cu-ph-act .btn-primary, .cu-ph-act .btn-secondary{ flex:1 1 auto; }
-  
-  
-  
-  
-  
-  
-  
-  
+
 }
 
 /* messagerie : carte « job accepté » */
@@ -2053,23 +1954,6 @@ body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
 #shopWidgetGrid .shop-preview-head h3[data-n]::after{ content:attr(data-n); margin-left:4px; font-family:var(--f-mono); font-weight:500; font-size:.8rem; letter-spacing:0; color:var(--muted); }
 #view-seller-shop.cu-noshop :is(#shopMainContent){ display:none !important; }
 /* succès (vendeur + coursier) */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 @media (max-width:899.98px){
   .cu-ph-careers{ grid-template-columns:minmax(0,1fr); }
@@ -2361,10 +2245,8 @@ body.cu-shell #messagesPanel .msg-pres-tag{ margin-left:auto; margin-right:14px;
 #cuCo .cu-co-main .sw::before, #cuCo .cu-co-main .sw::after{ display:none !important; }
 #cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid){ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(196px, 1fr)) !important; gap:14px !important; }
 #cuCo .cu-co-main #shopResourceRequestsGrid{ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)) !important; gap:12px !important; }
-#cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid) .mkt-card{ width:auto !important; min-width:0 !important; max-width:none !important; height:auto !important; }
-#cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid) .mkt-photo-wrap{ aspect-ratio:4/3; height:auto !important; min-height:0 !important; max-height:none !important; }
-#cuCo .cu-co-main .my-listing-actions{ display:flex !important; gap:6px !important; margin-top:12px !important; }
-#cuCo .cu-co-main .my-listing-actions > *{ flex:1 1 0; min-width:0; }
+
+
 #cuCo .cu-co-main #sellerNudgeCard{ margin:0 0 18px !important; }
 
 /* état vide */
@@ -2471,7 +2353,7 @@ body.cu-tc-open{ overflow:hidden; }
    Les :not(#…) donnent à cette couche la priorité sur les anciens réglages au cas par cas.
    ===================================================================== */
 :root{ --b-h:40px; --b-px:18px; --b-fs:.74rem; --b-ls:.12em; }
-:is(.btn-sm, .my-listing-actions, .resource-request-card, .shop-section-head-actions, .cu-co-acts, .cu-co-empty, .shop-achv-head, .cu-car, .cu-jact, .cu-jshipr){ --b-h:32px; --b-px:12px; --b-fs:.64rem; --b-ls:.1em; }
+:is(.btn-sm, .ds-card-acts, .shop-section-head-actions, .cu-co-acts, .cu-co-empty, .shop-achv-head, .cu-car, .cu-jact, .cu-jshipr){ --b-h:32px; --b-px:12px; --b-fs:.64rem; --b-ls:.1em; }
 :is(.btn-lg, .cu-l-cta, .cu-l-end){ --b-h:48px; --b-px:26px; --b-fs:.82rem; --b-ls:.14em; }
 
 :is(.btn-primary, .mk-btn, .tt-btn, .ls-go, .sotd-btn, .guest-login-btn, .cu-btn-primary, .shop-ad-cta,
@@ -2508,8 +2390,7 @@ button:disabled, button[aria-disabled="true"]{ opacity:.4 !important; cursor:not
 .cu-tc-p > header .modal-close{ position:static !important; inset:auto !important; flex:none; }
 @media (max-width:640px){
   #cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid){ grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:10px !important; }
-  #cuCo .cu-co-main :is(#shopListingsGrid, #shopBlueprintsGrid) .mkt-info, #cuCo .cu-co-main .tt-body{ padding:10px !important; }
-  #cuCo .cu-co-main .my-listing-actions{ flex-direction:column; }
+  
   .cu-co-tabs button{ padding:0 10px; letter-spacing:.1em; font-size:.72rem; }
   .cu-co-bar{ gap:8px; }
   .cu-co-acts{ width:100%; justify-content:space-between; }
@@ -3180,23 +3061,9 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 
 /* pouls */
 
-
-
-
 .cu-dk-pk b, .cu-dk-n{ font-family:var(--f-mono); font-weight:600; }
 
-
-
-
- 
 @keyframes cuDkDraw{ to{ stroke-dashoffset:0; } }
-
-
-
-
-
-
-
 
 @keyframes cuDkMarq{ to{ transform:translateX(-50%); } }
 
@@ -3231,9 +3098,9 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-dk-ring{ position:relative; width:132px; aspect-ratio:1; align-self:center; line-height:0; }
 .cu-dk-ring > svg{ display:block; }   /* svg en bloc : sinon 6 px de ligne en plus décentrent le cercle pointillé */
 .cu-dk-ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
-.cu-dk-ring circle, .cu-dk-rg circle{ fill:none; stroke-width:5; }
-.cu-dk-ring .bg, .cu-dk-rg .bg{ stroke:var(--line); }
-.cu-dk-ring .fg, .cu-dk-rg .fg{ stroke:var(--accent); stroke-linecap:butt; stroke-dasharray:var(--c); stroke-dashoffset:var(--c); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 70%, transparent));
+.cu-dk-ring circle{ fill:none; stroke-width:5; }
+.cu-dk-ring .bg{ stroke:var(--line); }
+.cu-dk-ring .fg{ stroke:var(--accent); stroke-linecap:butt; stroke-dasharray:var(--c); stroke-dashoffset:var(--c); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 70%, transparent));
   animation:cuDkRing 1.6s cubic-bezier(.2,.9,.2,1) .3s forwards; }
 @keyframes cuDkRing{ to{ stroke-dashoffset:var(--o); } }
 .cu-dk-ring::after{ content:""; position:absolute; inset:16px; border:1px dashed var(--line); border-radius:50%; animation:cuDkSweep 30s linear infinite; }
@@ -3256,20 +3123,6 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 
 /* carrière */
 .cu-dk-car header .mk-link{ font-size:.7rem !important; }
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
 
 /* actions rapides */
 .cu-dk-qg{ flex:1; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -3296,18 +3149,16 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 @media (max-width:860px){
   .cu-deck{ grid-template-columns:minmax(0,1fr); gap:12px; }
   .cu-deck > .cu-dk-t{ grid-column:1 / -1 !important; grid-row:auto !important; }
-  
-   
-   
+
   .cu-dk-rail{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; }
   .cu-dk-rail > *{ flex:0 0 62%; scroll-snap-align:start; }
   .cu-dk-ev-b{ grid-template-columns:110px minmax(0,1fr); } .cu-dk-ring{ width:110px; }
   .cu-dk-qa .cu-dk-qg{ grid-template-columns:1fr 1fr; }
 }
 @media (prefers-reduced-motion:reduce){
-  .cu-deck::before, .cu-dk-live::after, .cu-dk-tick-r, .cu-dk-radar span, .cu-dk-ring::after, .cu-dk-orbit, .cu-dk-pi.hot::before{ animation:none !important; }
-  .cu-deck.enter .cu-dk-t, .cu-dk-pl li, .cu-dk-rg, .cu-dk-rail > *{ animation:none !important; }
-  .cu-dk-ring .fg, .cu-dk-rg .fg{ animation:none; stroke-dashoffset:var(--o); } .cu-dk-ships i::after{ animation:none; transform:scaleX(var(--f)); } 
+  .cu-deck::before, .cu-dk-radar span, .cu-dk-ring::after, .cu-dk-orbit, .cu-dk-pi.hot::before{ animation:none !important; }
+  .cu-deck.enter .cu-dk-t, .cu-dk-pl li, .cu-dk-rail > *{ animation:none !important; }
+  .cu-dk-ring .fg{ animation:none; stroke-dashoffset:var(--o); } .cu-dk-ships i::after{ animation:none; transform:scaleX(var(--f)); } 
   
 }
 

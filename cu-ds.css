@@ -124,6 +124,68 @@
 /* note d'état sous une rangée d'actions (ex. « personne n'a rejoint ») : texte lisible, liseré de la couleur du ton */
 .ds-note{ margin:var(--s3) 0 0; padding:var(--s2) var(--s3); border-left:2px solid var(--tone); background:color-mix(in srgb, var(--tone) 8%, transparent); font-size:var(--fs-sm); line-height:1.45; color:var(--text-2); }
 
+/* ---------- ÉTIQUETTE · .ds-tag (CUKit.tag) ----------
+   badge bordé, couleur = --tone : système d'un shop, qualité, « craft », « négociable »… */
+.ds-tag{ display:inline-flex; align-items:center; height:20px; padding:0 6px; border:1px solid var(--tone, var(--line-2)); color:var(--tone, var(--text-2));
+  background:color-mix(in srgb, var(--tone, var(--line-2)) 14%, rgba(6,6,6,.78)); font-family:var(--f-hud); font-weight:600; font-size:.7rem; line-height:1;
+  letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; flex:0 0 auto; }
+
+/* ---------- CARTE · .ds-card (CUKit.card) ----------
+   annonces marketplace, blueprints, objets recherchés, annonces du shop.
+   lignes fixes : en-tête / visuel (option) / corps / pied → les cartes d'une grille restent alignées */
+.ds-card{ position:relative; display:flex; flex-direction:column; min-width:0; height:100%; border:1px solid var(--line); background:var(--tile-bg);
+  clip-path:var(--clip-sm); transition:border-color .25s var(--ease), background .25s var(--ease); }
+.ds-card::after{ content:""; position:absolute; top:0; right:0; width:17px; height:1px; background:var(--line-2); transform-origin:right; transform:translate(1px, 5px) rotate(45deg); transition:background .25s; }
+.ds-card.is-link{ cursor:pointer; }
+.ds-card.is-link:hover, .ds-card.is-link:focus-visible{ border-color:var(--accent); background:var(--panel-2); outline:0; }
+.ds-card.is-link:hover::after, .ds-card.is-link:focus-visible::after{ background:var(--accent); }
+.ds-card.is-wanted{ border-style:dashed; }
+/* en-tête : nature à gauche, étiquette / pastille / statut à droite (dans le flux, jamais par-dessus le titre) */
+.ds-card-k{ display:flex; align-items:center; justify-content:space-between; gap:var(--s2); min-height:38px; padding:8px 22px 8px 14px; border-bottom:1px solid var(--line); }
+.ds-card-kind{ display:flex; align-items:center; gap:7px; min-width:0; font-family:var(--f-hud); font-weight:600; font-size:var(--fs-xs); letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--tone, var(--accent)); }
+.ds-card-kind span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ds-card-kind svg{ width:14px; height:14px; flex:0 0 auto; }
+.ds-card-k > :not(.ds-card-kind){ margin-left:auto; }
+.ds-card-k .new-order-dot{ position:static; flex:0 0 auto; width:8px; height:8px; }
+/* visuel */
+.ds-card-media{ position:relative; aspect-ratio:4/3; overflow:hidden; display:grid; place-items:center; border-bottom:1px solid var(--line);
+  background:linear-gradient(160deg, var(--panel-2), var(--bg2)); color:var(--muted); }
+.ds-card-media > img{ width:100%; height:100%; object-fit:cover; filter:saturate(.9) contrast(1.03); transition:transform .5s var(--ease), filter .3s var(--ease); }
+.ds-card-media::after{ content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
+.ds-card.is-link:hover .ds-card-media > img{ transform:scale(1.04); filter:none; }
+.ds-card-tags, .ld-img .ds-card-tags{ position:absolute; z-index:1; left:8px; right:8px; bottom:8px; display:flex; flex-wrap:wrap; gap:4px; }
+.ld-img{ position:relative; }
+/* corps */
+.ds-card-b{ flex:1 1 auto; display:flex; flex-direction:column; gap:var(--s2); padding:var(--s3) 14px var(--s4); min-width:0; }
+.ds-card-t{ margin:0; font-family:var(--f-hud); font-weight:600; font-size:var(--fs-md); line-height:1.25; letter-spacing:.02em; color:var(--text);
+  min-height:2.5em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.ds-card.is-link:hover .ds-card-t{ color:#fff; }
+.ds-card-note{ margin:0; padding-left:var(--s2); border-left:2px solid var(--line-2); font-size:var(--fs-sm); line-height:1.45; color:var(--text-2);
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.ds-card-meta{ margin:0; font-size:var(--fs-xs); line-height:1.4; color:var(--muted); overflow-wrap:anywhere; }
+/* pied : vendeur + actions, toujours en bas */
+.ds-card-f{ display:flex; flex-direction:column; gap:var(--s2); margin-top:auto; padding:10px 14px 12px; border-top:1px solid var(--line); }
+.ds-card-by{ all:unset; box-sizing:border-box; display:flex; align-items:center; gap:7px; max-width:100%; cursor:pointer; font-family:var(--f-hud); font-weight:500;
+  font-size:var(--fs-xs); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.ds-card-by i{ width:6px; height:6px; flex:0 0 auto; background:var(--c, var(--accent)); }
+.ds-card-by span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ds-card-by span::after{ content:" ›"; color:var(--accent); }
+.ds-card-by:hover, .ds-card-by:focus-visible{ color:var(--accent); }
+.ds-card-acts{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:var(--s2); }
+.ds-card-acts > *{ width:100%; min-width:0; justify-content:center; }
+.ds-card-acts .is-danger:not(:hover){ color:var(--danger) !important; border-color:color-mix(in srgb, var(--danger) 45%, transparent) !important; }
+
+/* ---------- PRIX · .ds-price / QUANTITÉ · .ds-qty ---------- */
+.ds-price{ display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 6px; }
+.ds-price b{ font-family:var(--f-mono); font-weight:600; font-size:1.15rem; line-height:1.1; color:var(--accent); text-shadow:var(--glow); }
+.ds-price small{ font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); }
+.ds-price em{ flex:1 1 100%; font-style:normal; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--faint); }
+.ds-price.tbd b{ font-family:var(--f-hud); font-size:var(--fs-xs); letter-spacing:var(--ls-hud); text-transform:uppercase; text-shadow:none; }
+.ds-price + .ds-price{ padding-top:6px; border-top:1px dashed var(--line); }
+.ds-qty{ display:flex; align-items:baseline; gap:6px; }
+.ds-qty b{ font-family:var(--f-mono); font-weight:600; font-size:1.15rem; line-height:1.1; color:var(--text); }
+.ds-qty span{ font-family:var(--f-hud); font-size:var(--fs-xs); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+
 /* ---------- 8. Carte vaisseau (fiche d'event) : grille fixe, tout aligné d'une carte à l'autre ---------- */
 .cu-jships{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; align-items:stretch; }
 .cu-jship{ position:relative; display:grid; grid-template-rows:auto 16px 1fr auto; row-gap:12px; padding:14px 14px 14px 16px; min-width:0;

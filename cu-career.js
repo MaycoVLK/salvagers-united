@@ -126,5 +126,23 @@
      ton : '' (accent) · 'ok' (vert) · 'pirate' (rouge) ; à poser dans un <dl class="cu-strip nN"> ou via stripHtml */
   function stripItems(items){ return items.map(function(it){ return '<div><dt class="' + esc(it[2] || '') + '">' + it[1] + '</dt><dd>' + esc(it[0]) + '</dd></div>'; }).join(''); }
   function stripHtml(items){ return '<dl class="cu-strip n' + items.length + '">' + stripItems(items) + '</dl>'; }
-  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems };
+  /* ÉTIQUETTE (design system) : petit badge bordé, couleur = ton.
+     tone : nom de variable CSS ('accent', 'ok', 'warn', 'danger', 'sys-nyx'…) ou couleur directe. Le texte doit être déjà échappé. */
+  function tag(label, tone){
+    var c = !tone ? '' : /^[a-z-]+$/.test(tone) ? 'var(--' + tone + ')' : tone;
+    return '<span class="ds-tag"' + (c ? ' style="--tone:' + c + '"' : '') + '>' + label + '</span>';
+  }
+  /* CARTE (design system) : annonces, blueprints, objets recherchés… toujours la même structure de lignes
+       en-tête (nature + à droite) / visuel (option, avec étiquettes) / corps (titre + lignes) / pied (vendeur + actions)
+     o = { el, cls, attrs, kind, kindIcon, side, media, tags, title, body, by, acts }  (HTML déjà échappé sauf title) */
+  function card(o){
+    var el = o.el || 'article';
+    return '<' + el + ' class="ds-card' + (o.cls ? ' ' + o.cls : '') + '"' + (o.attrs || '') + '>' +
+      '<div class="ds-card-k"><span class="ds-card-kind">' + (o.kindIcon || '') + '<span>' + (o.kind || '') + '</span></span>' + (o.side || '') + '</div>' +
+      (o.media != null ? '<div class="ds-card-media">' + o.media + (o.tags ? '<div class="ds-card-tags">' + o.tags + '</div>' : '') + '</div>' : '') +
+      '<div class="ds-card-b"><h3 class="ds-card-t" title="' + esc(o.title) + '">' + esc(o.title) + '</h3>' + (o.body || '') + '</div>' +
+      (o.by || o.acts ? '<div class="ds-card-f">' + (o.by || '') + (o.acts ? '<div class="ds-card-acts">' + o.acts + '</div>' : '') + '</div>' : '') +
+      '</' + el + '>';
+  }
+  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card };
 })();

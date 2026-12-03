@@ -2988,24 +2988,6 @@ function mktPlaceholderHtml(catId){
   if(!c) return MKT_PHOTO_PLACEHOLDER;
   return `<div class="mkt-ph">${mktPhSvg(c.group.key)}<span class="mkt-ph-cat">${escapeHtml(categoryGroupLabel(c.group))}</span></div>`;
 }
-function mktPriceRowHtml(listing){
-  const d = T[LANG];
-  if(listing.is_stock){
-    return `<div class="mkt-price-row"><span class="mkt-price">${fmt(listing.price)}<span class="mkt-price-unit">${d.perUnitSuffix}</span></span><span class="mkt-qty">${d.stockLbl} ${listing.quantity}</span></div>`;
-  }
-  return `<div class="mkt-price-row"><span class="mkt-price">${fmt(listing.price)}</span><span class="mkt-qty">x${listing.quantity}</span></div>`;
-}
-// Même logique que mktPriceRowHtml, pour les cartes "objet recherché" (resource_requests) : prix à gauche
-// (ou "Prix à négocier" si le vendeur n'en a pas précisé un) et quantité souhaitée à droite.
-function resourceRequestPriceRowHtml(r){
-  const d = T[LANG];
-  const priceHtml = r.price ? `<span class="mkt-price">${fmt(r.price)}</span>` : `<span class="mkt-price mkt-price-tbd">${d.resourcePriceNone}</span>`;
-  return `<div class="mkt-price-row">${priceHtml}<span class="mkt-qty">x${r.quantity}</span></div>`;
-}
-const RESOURCE_PROPOSE_ICON = `<svg class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor">
-  <rect x="1" y="2" width="14" height="2"/><rect x="1" y="9" width="14" height="2"/><rect x="1" y="2" width="2" height="9"/><rect x="13" y="2" width="2" height="9"/>
-  <rect x="4" y="5" width="2" height="2"/><rect x="7" y="5" width="2" height="2"/><rect x="10" y="5" width="2" height="2"/>
-</g></svg>`;
 // Bouton "JE SUIS INTÉRESSÉ(E)" d'une annonce marketplace — extrait dans sa propre fonction pour être
 // réutilisé à l'identique sur la carte ET sur la page détail (evite d'avoir deux fois la même logique).
 function mktInterestBtnHtml(listing, stopProp){
@@ -3025,45 +3007,42 @@ function mktInterestBtnHtml(listing, stopProp){
 // que la page détail (openListingDetail) puisse retrouver l'annonce cliquée quel que soit l'écran d'où
 // elle vient (feed client, boutique d'un vendeur, catalogue de blueprints...) sans refaire de requête.
 const listingDetailIndex = {};
-// --- CARTES « ÉTIQUETTE DE CARGO » (annonces, blueprints, objets recherchés) ---
-const TT_SYS = { Stanton:'var(--sys-stanton)', Pyro:'var(--sys-pyro)', Nyx:'var(--sys-nyx)' };
-function ttStrip(catId, sys, label){
+// --- CARTES (annonces, blueprints, objets recherchés) : composant du design system CUKit.card / CUKit.tag ---
+const TT_SYS = { Stanton:'sys-stanton', Pyro:'sys-pyro', Nyx:'sys-nyx' };
+// nature de la carte (en-tête) : icône de la catégorie + libellé
+function cardKind(catId, label){
   const c = ITEM_CATEGORY_BY_ID[catId];
-  const icon = c ? mktPhSvg(c.group.key).replace('class="mkt-photo-placeholder"', 'aria-hidden="true"') : '';
-  const name = label || (c ? categoryGroupLabel(c.group) : T[LANG].ttItem);
-  return `<div class="tt-strip"><span class="tt-cat">${icon}${escHtml(name)}</span>${sys && TT_SYS[sys] ? `<span class="tt-sys" style="--s:${TT_SYS[sys]}">${escHtml(sys)}</span>` : ''}</div>`;
+  return { kind: escHtml(label || (c ? categoryGroupLabel(c.group) : T[LANG].ttItem)),
+           kindIcon: c ? mktPhSvg(c.group.key).replace('class="mkt-photo-placeholder"', 'aria-hidden="true"') : '' };
 }
-function ttSellerBtn(sellerId, seller, prefix){
+// étiquette du système d'un shop (Stanton / Pyro / Nyx)
+function sysTagHtml(sys){ return sys && TT_SYS[sys] ? CUKit.tag(escHtml(sys), TT_SYS[sys]) : ''; }
+// lien vers le shop du vendeur (pied de carte)
+function cardByHtml(sellerId, seller, prefix){
   const name = (seller && seller.shop_name) || (seller ? displayName(seller) : '—');
   const color = seller && /^#[0-9a-f]{6}$/i.test(seller.theme_color || '') ? seller.theme_color : '';
-  return `<button type="button" class="tt-seller"${color ? ` style="--c:${color}"` : ''} onclick="event.stopPropagation(); openSellerShop('${sellerId}')" title="${T[LANG].viewShopBtn}"><i></i><span>${prefix || ''}${escHtml(name)}</span></button>`;
+  return `<button type="button" class="ds-card-by"${color ? ` style="--c:${color}"` : ''} onclick="event.stopPropagation(); openSellerShop('${sellerId}')" title="${T[LANG].viewShopBtn}"><i></i><span>${prefix || ''}${escHtml(name)}</span></button>`;
 }
-function ttPriceHtml(amount, sub, right){
-  return `<div class="tt-price"><b>${fmtNum(amount)}</b><small>aUEC${sub ? ' ' + sub : ''}</small>${right ? `<em>${right}</em>` : ''}</div>`;
+// prix : montant + unité + précision à droite (stock, « proposé »…)
+function cardPriceHtml(amount, sub, right){
+  return `<div class="ds-price"><b>${fmtNum(amount)}</b><small>aUEC${sub ? ' ' + sub : ''}</small>${right ? `<em>${right}</em>` : ''}</div>`;
 }
+function cardNegoHtml(){ return `<div class="ds-price tbd"><b>${T[LANG].resourcePriceNone}</b></div>`; }
+function cardPhoto(url, catId){ return url ? `<img src="${url}" alt="" loading="lazy" decoding="async">` : mktPlaceholderHtml(catId); }
+function cardNewDot(isNew){ return isNew ? `<span class="new-order-dot" aria-hidden="true"></span>` : ''; }
 function mktCardHtml(listing, sellerMap, unreadSet){
   const d = T[LANG];
   const seller = sellerMap[listing.seller_id];
   if(listing.id !== 'preview') listingDetailIndex[listing.id] = { type:'listing', data:listing, seller };
-  const photo = listing.photo_url ? `<img src="${listing.photo_url}" alt="" loading="lazy" decoding="async">` : mktPlaceholderHtml(listing.category_id);
   const isNew = !!(unreadSet && unreadSet.has(listing.id));
-  const newDot = isNew ? `<span class="new-order-dot"></span>` : '';
-  const hoverAttr = isNew ? ` onmouseenter="markListingSeen('${listing.id}', this)"` : '';
   const price = listing.is_stock
-    ? ttPriceHtml(listing.price, d.ttPerUnit, `${d.stockLbl} ${listing.quantity}`)
-    : ttPriceHtml(listing.price, '', listing.quantity > 1 ? '×' + listing.quantity : '');
-  return `
-    <article class="mkt-card mkt-card-clickable tt-card" onclick="openListingDetail('${listing.id}')"${hoverAttr}>
-      ${newDot}
-      ${ttStrip(listing.category_id, seller && seller.location_system)}
-      <div class="mkt-photo-wrap">${photo}${listingTagsHtml(listing.tags)}</div>
-      <div class="tt-body">
-        <h3 class="tt-name">${escHtml(listing.item_name)}</h3>
-        ${price}
-        ${ttSellerBtn(listing.seller_id, seller)}
-        ${mktInterestBtnHtml(listing, true)}
-      </div>
-    </article>`;
+    ? cardPriceHtml(listing.price, d.ttPerUnit, `${d.stockLbl} ${listing.quantity}`)
+    : cardPriceHtml(listing.price, '', listing.quantity > 1 ? '×' + listing.quantity : '');
+  return CUKit.card({ ...cardKind(listing.category_id), cls:'is-link',
+    attrs:` tabindex="0" onclick="openListingDetail('${listing.id}')"${isNew ? ` onmouseenter="markListingSeen('${listing.id}', this)"` : ''}`,
+    side: cardNewDot(isNew) + sysTagHtml(seller && seller.location_system),
+    media: cardPhoto(listing.photo_url, listing.category_id), tags: listingTagList(listing.tags),
+    title: listing.item_name, body: price, by: cardByHtml(listing.seller_id, seller) });
 }
 let offerModalListingId = null;
 let offerModalListingPrice = 0;
@@ -3571,30 +3550,28 @@ let resourceRequestsFeedCache = [];
 let resourceRequestsSellerMapCache = {};
 let resourceRequestsShopMapCache = {};
 let resourceRequestsUnreadSetCache = new Set();
+// carte « objet recherché » : même composant, sans visuel ni étiquette de système
+function wantedCardHtml(r, o){
+  const d = T[LANG];
+  o = o || {};
+  const body = `<div class="ds-qty"><b>×${r.quantity || 1}</b><span>${d.ttWantedQty}</span></div>` +
+    (r.price ? cardPriceHtml(r.price, '', d.ttOffered) : cardNegoHtml()) +
+    (r.note ? `<p class="ds-card-note">${escHtml(r.note)}</p>` : '');
+  return CUKit.card({ ...cardKind(r.category_id, d.ttWanted), cls:'is-wanted', attrs:o.attrs || '', side:o.side || '',
+    title: r.item_name, body, by:o.by || '', acts:o.acts || '' });
+}
+function wantedProposeBtn(r){
+  const d = T[LANG];
+  if(!session) return `<button type="button" class="btn-secondary" onclick="needLogin('offer')">${d.ttHaveIt}</button>`;
+  if(session.user.id === r.seller_id) return '';
+  return `<button type="button" class="btn-primary" onclick="openResourceOfferModal(this)" data-request-id="${r.id}" data-item-name="${escHtml(r.item_name)}" data-qty="${r.quantity}" data-seller-id="${r.seller_id}">${d.ttHaveIt}</button>`;
+}
 function resourceRequestCardHtml(r){
   const d = T[LANG];
-  const seller = resourceRequestsSellerMapCache[r.seller_id];
-  const shop = resourceRequestsShopMapCache[r.seller_id];
-  const who = { ...(seller || {}), ...(shop || {}) };
+  const who = { ...(resourceRequestsSellerMapCache[r.seller_id] || {}), ...(resourceRequestsShopMapCache[r.seller_id] || {}) };
   const isNew = resourceRequestsUnreadSetCache.has(r.id);
-  const newDot = isNew ? `<span class="new-order-dot"></span>` : '';
-  const hoverAttr = isNew ? ` onmouseenter="markResourceRequestSeen('${r.id}', this)"` : '';
-  const proposeBtn = !session
-    ? `<button type="button" class="tt-guest-btn" onclick="needLogin('offer')">${d.ttHaveIt}</button>`
-    : (session.user.id !== r.seller_id ? `<button type="button" class="mkt-interest-btn" onclick="openResourceOfferModal(this)" data-request-id="${r.id}" data-item-name="${r.item_name}" data-qty="${r.quantity}" data-seller-id="${r.seller_id}">${RESOURCE_PROPOSE_ICON} ${d.ttHaveIt}</button>` : '');
-  return `
-    <article class="mkt-card resource-request-card tt-card tt-want"${hoverAttr}>
-      ${newDot}
-      ${ttStrip(r.category_id, who.location_system, d.ttWanted)}
-      <div class="tt-body">
-        <h3 class="tt-name">${escHtml(r.item_name)}</h3>
-        <div class="tt-want-q"><b>×${r.quantity || 1}</b><span>${d.ttWantedQty}</span></div>
-        ${r.price ? ttPriceHtml(r.price, '', d.ttOffered) : `<div class="tt-price tbd"><b>${d.resourcePriceNone}</b></div>`}
-        ${r.note ? `<div class="tt-note">${escHtml(r.note)}</div>` : ''}
-        ${ttSellerBtn(r.seller_id, who, d.ttBy)}
-        ${proposeBtn}
-      </div>
-    </article>`;
+  return wantedCardHtml(r, { attrs: isNew ? ` onmouseenter="markResourceRequestSeen('${r.id}', this)"` : '', side: cardNewDot(isNew),
+    by: cardByHtml(r.seller_id, who, d.ttBy), acts: wantedProposeBtn(r) });
 }
 async function loadResourceRequestsFeed(){
   const box = $('resourceRequestsFeed'); if(!box) return;
@@ -5943,13 +5920,15 @@ function setListingTagsFromArray(tags){
   listingTagsState = { crafted: t.includes('crafted'), q700: t.includes('700'), q800: t.includes('800'), q900: t.includes('900'), negotiable: t.includes('negotiable') };
   renderListingTagButtons();
 }
-function listingTagsHtml(tags){
+// étiquettes d'une annonce (craft, qualité, négociable) : étiquettes du design system
+const LISTING_TAG_TONE = { crafted:'accent', '700':'#8fd3ff', '800':'#b9a3ff', '900':'#ffd166', negotiable:'ok' };
+function listingTagList(tags){
   if(!tags || !tags.length) return '';
   const d = T[LANG];
   const labelMap = { crafted:d.tagCrafted, '700':d.tagQ700, '800':d.tagQ800, '900':d.tagQ900, negotiable:d.tagNegotiable };
-  const classMap = { crafted:'tag-crafted', '700':'tag-q700', '800':'tag-q800', '900':'tag-q900', negotiable:'tag-negotiable' };
-  return `<div class="mkt-tags-overlay">${tags.map(t => `<span class="mkt-tag ${classMap[t]||''}">${labelMap[t]||t}</span>`).join('')}</div>`;
+  return tags.map(t => CUKit.tag(escHtml(labelMap[t] || t), LISTING_TAG_TONE[t] || '')).join('');
 }
+function listingTagsHtml(tags){ const h = listingTagList(tags); return h ? `<div class="ds-card-tags">${h}</div>` : ''; }
 function onListingStockModeChange(){
   const d = T[LANG];
   const isStock = $('listingStockMode').checked;
@@ -6313,14 +6292,6 @@ function updateListingLivePreview(){
   if(hadCard) previewTick(box); else previewFx(box, true);
 }
 // --- BLUEPRINTS (catalogue de craft des vendeurs) ----------------------------------------------------------
-function blueprintPriceRowsHtml(bp){
-  const d = T[LANG];
-  let html = '<div class="bp-price-rows">';
-  if(bp.price_turnkey) html += `<div class="mkt-price-row"><span class="mkt-price">${fmt(bp.price_turnkey)}</span><span class="mkt-qty">${d.bpTurnkeyLbl}</span></div>`;
-  if(bp.price_client_mats) html += `<div class="mkt-price-row"><span class="mkt-price">${fmt(bp.price_client_mats)}</span><span class="mkt-qty">${d.bpClientMatsLbl}</span></div>`;
-  html += '</div>';
-  return html;
-}
 // Bouton "JE SUIS INTÉRESSÉ(E)" d'un blueprint — extrait pour être réutilisé à l'identique sur la carte ET
 // sur la page détail.
 function blueprintContactBtnHtml(bp, canOrder, stopProp){
@@ -6339,30 +6310,13 @@ function blueprintCardHtml(bp, sellerMap, isOwner){
   const d = T[LANG];
   const seller = sellerMap ? sellerMap[bp.seller_id] : null;
   if(bp.id !== 'preview') listingDetailIndex[bp.id] = { type:'blueprint', data:bp, seller, isOwner };
-  const photo = bp.photo_url ? `<img src="${bp.photo_url}" alt="" loading="lazy" decoding="async">` : mktPlaceholderHtml(bp.category_id);
-  const canOrder = !isOwner && session && session.user.id !== bp.seller_id;
-  const ownerActions = isOwner ? `
-    <div class="my-listing-actions">
-      <button type="button" class="btn-secondary" onclick="event.stopPropagation(); openEditBlueprint('${bp.id}')" data-i18n="editListingBtn">${d.editListingBtn}</button>
-      <button type="button" class="btn-secondary" onclick="event.stopPropagation(); deleteBlueprint('${bp.id}')" data-i18n="deleteListingBtn">${d.deleteListingBtn}</button>
-    </div>` : '';
-  const prices = [];
-  if(bp.price_turnkey) prices.push(ttPriceHtml(bp.price_turnkey, '', d.ttReady));
-  if(bp.price_client_mats) prices.push(ttPriceHtml(bp.price_client_mats, '', d.ttYourMats));
-  return `
-    <article class="mkt-card mkt-card-clickable blueprint-card tt-card tt-bp" onclick="openListingDetail('${bp.id}')">
-      ${ttStrip(bp.category_id, seller && seller.location_system, d.ttCrafted)}
-      <div class="mkt-photo-wrap">${photo}</div>
-      <div class="tt-body">
-        <h3 class="tt-name">${escHtml(bp.item_name)}</h3>
-        ${bp.description ? `<div class="bp-description">${escHtml(bp.description)}</div>` : ''}
-        <div class="tt-prices">${prices.join('')}</div>
-        ${bp.materials ? `<div class="tt-mats">${d.ttMats} ${escHtml(bp.materials)}</div>` : ''}
-        ${seller ? ttSellerBtn(bp.seller_id, seller) : ''}
-        ${blueprintContactBtnHtml(bp, canOrder, true)}
-        ${ownerActions}
-      </div>
-    </article>`;
+  const acts = isOwner ? `<button type="button" class="btn-secondary" onclick="event.stopPropagation(); openEditBlueprint('${bp.id}')">${d.editListingBtn}</button>` +
+    `<button type="button" class="btn-secondary is-danger" onclick="event.stopPropagation(); deleteBlueprint('${bp.id}')">${d.deleteListingBtn}</button>` : '';
+  const prices = (bp.price_turnkey ? cardPriceHtml(bp.price_turnkey, '', d.ttReady) : '') + (bp.price_client_mats ? cardPriceHtml(bp.price_client_mats, '', d.ttYourMats) : '');
+  return CUKit.card({ ...cardKind(bp.category_id, d.ttCrafted), cls:'is-link', attrs:` tabindex="0" onclick="openListingDetail('${bp.id}')"`,
+    media: cardPhoto(bp.photo_url, bp.category_id), title: bp.item_name,
+    body: prices + (bp.materials ? `<p class="ds-card-meta">${d.ttMats} ${escHtml(bp.materials)}</p>` : ''),
+    by: seller && !isOwner ? cardByHtml(bp.seller_id, seller) : '', acts });
 }
 
 // --- PAGE DÉTAIL D'ANNONCE (marketplace / blueprint) --------------------------------------------------------
@@ -6483,7 +6437,7 @@ function renderListingDetailView(entry){
   ldShell(entry, 'listing');
   const c = ITEM_CATEGORY_BY_ID[l.category_id];
   const color = seller && /^#[0-9a-f]{6}$/i.test(seller.theme_color || '') ? seller.theme_color : '';
-  const sys = seller && seller.location_system && TT_SYS[seller.location_system] ? `<span class="tt-sys" style="--s:${TT_SYS[seller.location_system]}">${escHtml(seller.location_system)}</span>` : '';
+  const sys = sysTagHtml(seller && seller.location_system);
   const photo = l.photo_url ? `<img src="${l.photo_url}" alt="${escHtml(l.item_name)}">` : mktPlaceholderHtml(l.category_id);
   const own = session && session.user.id === l.seller_id;
   const qtyLine = l.is_stock ? d.ldStock.replace('{n}', l.quantity) : (l.quantity > 1 ? d.ldLot.replace('{n}', l.quantity) : d.ldSingle);
@@ -6492,7 +6446,7 @@ function renderListingDetailView(entry){
   $('ldRoot').innerHTML = `
     <nav class="ld-crumbs"><button type="button" class="back" onclick="ldBack('listing')">‹ ${ldBackLabel('listing')}</button>${c ? `<span>${escHtml(categoryGroupLabel(c.group))}</span><span>›</span><span>${escHtml(c.name)}</span>` : ''}</nav>
     <div class="ld-main">
-      <div class="ld-photo">${ttStrip(l.category_id, seller && seller.location_system)}<div class="ld-img">${photo}${listingTagsHtml(l.tags)}</div></div>
+      <div class="ld-photo"><div class="ld-img">${photo}${listingTagsHtml(l.tags)}</div></div>
       <div class="ld-side">
         <div class="ld-kicker"><span>${d.ldOnSale}</span>${sys}</div>
         <h1 class="ld-title">${escHtml(l.item_name)}</h1>
@@ -6518,7 +6472,7 @@ function renderBlueprintDetailView(entry){
   ldShell(entry, 'bp');
   const c = ITEM_CATEGORY_BY_ID[bp.category_id];
   const color = seller && /^#[0-9a-f]{6}$/i.test(seller.theme_color || '') ? seller.theme_color : '';
-  const sys = seller && seller.location_system && TT_SYS[seller.location_system] ? `<span class="tt-sys" style="--s:${TT_SYS[seller.location_system]}">${escHtml(seller.location_system)}</span>` : '';
+  const sys = sysTagHtml(seller && seller.location_system);
   const photo = bp.photo_url ? `<img src="${bp.photo_url}" alt="${escHtml(bp.item_name)}">` : mktPlaceholderHtml(bp.category_id);
   const own = session && session.user.id === bp.seller_id;
   const canOrder = !!(session && session.user.id !== bp.seller_id);
@@ -6530,7 +6484,7 @@ function renderBlueprintDetailView(entry){
   $('ldRoot').innerHTML = `
     <nav class="ld-crumbs"><button type="button" class="back" onclick="ldBack('bp')">‹ ${ldBackLabel('bp')}</button>${c ? `<span>${escHtml(categoryGroupLabel(c.group))}</span><span>›</span><span>${escHtml(c.name)}</span>` : ''}</nav>
     <div class="ld-main">
-      <div class="ld-photo bp">${ttStrip(bp.category_id, seller && seller.location_system, d.ttCrafted)}<div class="ld-img">${photo}</div></div>
+      <div class="ld-photo bp"><div class="ld-img">${photo}</div></div>
       <div class="ld-side">
         <div class="ld-kicker"><span>${d.ldCrafted}</span>${sys}</div>
         <h1 class="ld-title">${escHtml(bp.item_name)}</h1>
@@ -6784,26 +6738,14 @@ function refreshShopAllListingsFullIfOpen(){
 // mais avec les actions de gestion : demander une livraison, supprimer, ou annuler la livraison en cours.
 function myListingCardHtml(l){
   const d = T[LANG];
-  const photo = l.photo_url ? `<img src="${l.photo_url}" alt="" loading="lazy" decoding="async">` : mktPlaceholderHtml(l.category_id);
-  const activeOrder = myListingsOrderMap[l.id];
-  const actionsBlock = activeOrder ? `
-        <div class="my-listing-delivery-status">
-          ${(d.statusLabels && d.statusLabels[activeOrder.status]) ? `<span class="inquiry-status ${activeOrder.status}">${d.statusLabels[activeOrder.status]}</span>` : ''}
-        </div>
-        <button class="btn-cancel" style="width:100%; margin-top:8px;" onclick="sellerCancelDelivery('${activeOrder.id}','${activeOrder.status}')">${ICON_CLOSE}<span>${d.cancelBtn}</span></button>` : `
-        <div class="my-listing-actions">
-          <button class="btn-secondary" onclick="openEditListing('${l.id}')">${d.editListingBtn}</button>
-          <button class="btn-logout" onclick="deleteListing('${l.id}')">${d.deleteListingBtn}</button>
-        </div>`;
-  return `
-    <div class="mkt-card my-listing-card" data-listing="${l.id}">
-      <div class="mkt-photo-wrap">${photo}${listingTagsHtml(l.tags)}</div>
-      <div class="mkt-info">
-        <div class="mkt-item-name">${l.item_name}</div>
-        ${mktPriceRowHtml(l)}
-        ${actionsBlock}
-      </div>
-    </div>`;
+  const o = myListingsOrderMap[l.id];
+  const st = o && d.statusLabels && d.statusLabels[o.status] ? CUKit.tag(escHtml(d.statusLabels[o.status]), o.status === 'delivered' ? 'ok' : 'warn') : '';
+  const acts = o
+    ? `<button type="button" class="btn-cancel" onclick="sellerCancelDelivery('${o.id}','${o.status}')">${ICON_CLOSE}<span>${d.cancelBtn}</span></button>`
+    : `<button type="button" class="btn-secondary" onclick="openEditListing('${l.id}')">${d.editListingBtn}</button><button type="button" class="btn-secondary is-danger" onclick="deleteListing('${l.id}')">${d.deleteListingBtn}</button>`;
+  const price = l.is_stock ? cardPriceHtml(l.price, d.ttPerUnit, `${d.stockLbl} ${l.quantity}`) : cardPriceHtml(l.price, '', l.quantity > 1 ? '×' + l.quantity : '');
+  return CUKit.card({ ...cardKind(l.category_id), el:'div', attrs:` data-listing="${l.id}"`, side: st,
+    media: cardPhoto(l.photo_url, l.category_id), tags: listingTagList(l.tags), title: l.item_name, body: price, acts });
 }
 async function sellerCancelDelivery(orderId, currentStatus){
   if(!await cuConfirm(T[LANG].confirmCancel)) return;
@@ -6932,20 +6874,7 @@ async function requestInquiryDelivery(id){
 }
 
 // --- BOUTIQUE PUBLIQUE D'UN VENDEUR ---
-function visitorResourceRequestCardHtml(r){
-  const d = T[LANG];
-  const canPropose = session && session.user.id !== r.seller_id;
-  const proposeBtn = canPropose ? `<button type="button" class="mkt-interest-btn" onclick="openResourceOfferModal(this)" data-request-id="${r.id}" data-item-name="${r.item_name}" data-qty="${r.quantity}" data-seller-id="${r.seller_id}">${RESOURCE_PROPOSE_ICON}${d.proposeResourceBtn}</button>` : '';
-  return `
-    <div class="mkt-card resource-request-card">
-      <div class="mkt-info">
-        <div class="mkt-item-name">${r.item_name}</div>
-        ${resourceRequestPriceRowHtml(r)}
-        ${r.note ? `<div class="resource-request-note">${r.note}</div>` : ''}
-        ${proposeBtn}
-      </div>
-    </div>`;
-}
+function visitorResourceRequestCardHtml(r){ return wantedCardHtml(r, { acts: wantedProposeBtn(r) }); }
 let shopListingsCache = [];
 let shopBlueprintsCache = [];
 // Nombre de cards affichées dans les encadrés "aperçu" de la boutique (objets en vente / blueprints), pour
@@ -8748,16 +8677,7 @@ async function loadMyDesiredItems(){
   box.innerHTML = myResourceRequestsCache.length ? myResourceRequestsCache.map(r => ownResourceRequestCardHtml(r)).join('') : `<p class="muted">${d.noMyDesired}</p>`;
 }
 function ownResourceRequestCardHtml(r){
-  const d = T[LANG];
-  return `
-    <div class="mkt-card resource-request-card" data-request="${r.id}">
-      <div class="mkt-info">
-        <div class="mkt-item-name">${r.item_name}</div>
-        ${resourceRequestPriceRowHtml(r)}
-        ${r.note ? `<div class="resource-request-note">${r.note}</div>` : ''}
-        <button class="btn-logout" onclick="deleteResourceRequest('${r.id}')">${d.deleteListingBtn}</button>
-      </div>
-    </div>`;
+  return wantedCardHtml(r, { attrs:` data-request="${r.id}"`, acts:`<button type="button" class="btn-secondary is-danger" onclick="deleteResourceRequest('${r.id}')">${T[LANG].deleteListingBtn}</button>` });
 }
 // Comme loadMyListings() : rafraîchit les données, et la grille "Objets recherchés" de la page boutique
 // seulement quand c'est la sienne (page boutique = dashboard de gestion pour le propriétaire).

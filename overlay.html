@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=105">
-<link rel="stylesheet" href="/cu-ds.css?v=9">
+<link rel="stylesheet" href="/cu-ds.css?v=10">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -166,6 +166,16 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 #ovToasts .cu-nt{ background:color-mix(in srgb, var(--accent) 6%, #0a0c0f) !important; }   /* lisible même en mode verre */
 .cu-nt.k-ach .cu-nt-ic{ color:#ffd166; }
 .cu-nt.k-ach{ border-color:color-mix(in srgb, #ffd166 60%, var(--line-2)) !important; }
+.cm-tabs{ display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--line-2); flex:none; }
+.cm-tabs button{ all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; height:38px; font-family:var(--f-hud); font-weight:600; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); border-bottom:2px solid transparent; transition:color .15s, background .15s; }
+.cm-tabs button:hover, .cm-tabs button:focus-visible{ color:var(--text); background:var(--accent-soft); outline:0; }
+.cm-tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+.cm-tabs em{ font-style:normal; font-family:var(--f-mono); letter-spacing:0; opacity:.8; }
+.cm-tabs em.n{ background:var(--danger); color:#fff; padding:0 5px; opacity:1; }
+.cm-tabs .dot{ width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 5px var(--ok); }
+.olw{ flex:1; min-height:0; overflow:auto; padding:4px 12px 14px; }
+.olw .online-member-name-link{ all:unset; cursor:pointer; font-weight:600; font-size:.92rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.olw .online-member-name-link:hover, .olw .online-member-name-link:focus-visible{ color:var(--accent); text-decoration:underline; }
 .comms-h{ display:flex; align-items:center; gap:10px; height:52px; padding:0 14px 0 18px; border-bottom:1px solid var(--line-2); flex:none; }
 .comms-h b{ flex:1; font-family:var(--f-hud); font-weight:700; font-size:.78rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); text-shadow:var(--glow); display:flex; align-items:center; gap:10px; }
 .comms-h b::before{ content:""; width:7px; height:7px; background:var(--accent); box-shadow:var(--glow); }
@@ -239,18 +249,9 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 .lst-b strong{ font-family:var(--f-mono); font-weight:600; font-size:1.02rem; color:var(--accent); text-shadow:var(--glow); }
 
 /* annonces en lignes compactes */
-.llist{ display:flex; flex-direction:column; border:1px solid var(--line); background:var(--panel); }
-.lrow{ all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:44px minmax(0,1fr) auto 14px; align-items:center; gap:14px; padding:10px 14px; border-top:1px solid var(--line); }
-.lrow:first-child{ border-top:0; }
-.lrow:hover{ background:var(--accent-soft); }
-.lrow-img{ width:44px; height:44px; border:1px solid var(--line-2); background:var(--bg2); display:flex; align-items:center; justify-content:center; color:var(--faint); overflow:hidden; }
-.lrow-img img{ width:100%; height:100%; object-fit:cover; display:block; }
-.lrow-b{ min-width:0; display:flex; flex-direction:column; gap:3px; }
-.lrow-b b{ font-family:var(--f-hud); font-weight:600; font-size:.92rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.lrow-b small{ font-family:var(--f-mono); font-size:.7rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.lrow-p{ font-family:var(--f-mono); font-weight:600; font-size:.95rem; color:var(--accent); text-shadow:var(--glow); white-space:nowrap; text-align:right; }
-.lrow-p small{ display:block; font-size:.7rem; font-weight:500; color:var(--muted); text-shadow:none; }
-.lrow-go{ color:var(--accent); font-family:var(--f-mono); }
+.ov-cards{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:14px; align-items:stretch; }
+.ov-cards .ds-card-media{ aspect-ratio:16/9; }
+.ov-ph{ display:flex; color:var(--faint); } .ov-ph svg{ width:40px; height:40px; }
 
 /* vaisseaux d'un event */
 .main .cu-jships{ grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
@@ -273,7 +274,16 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 .mn em{ font-style:normal; font-family:var(--f-mono); background:var(--danger); color:#fff; padding:0 5px; font-size:.7rem; }
 .mp{ display:block; font-size:.8rem; margin-top:2px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .mrow.unread .mp{ color:var(--text-2); }
-.th{ display:flex; align-items:center; gap:10px; height:56px; padding:0 14px; border-bottom:1px solid var(--line); flex:none; }
+.th{ display:flex; align-items:center; gap:10px; height:56px; padding:0 14px 0 0; border-bottom:1px solid var(--line); flex:none; }
+/* retour à la liste : grande zone cliquable sur toute la hauteur de l'en-tête */
+.th-back{ all:unset; box-sizing:border-box; flex:none; align-self:stretch; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; width:54px; cursor:pointer;
+  border-right:1px solid var(--line); color:var(--accent); font-family:var(--f-hud); font-size:.69rem; letter-spacing:.08em; text-transform:uppercase; transition:background .15s, color .15s; }
+.th-back svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:square; }
+.th-back:hover, .th-back:focus-visible{ background:var(--accent); color:var(--on-accent); outline:0; }
+.ov-req{ width:min(100%, 290px); height:auto; }
+.ov-req .ds-card-t{ min-height:0; }
+.ov-req .ds-card-b{ padding:10px 12px 12px; }
+.ov-req .ds-card-f{ padding:8px 12px 10px; }
 .th b{ display:block; font-family:var(--f-hud); font-weight:700; font-size:1rem; letter-spacing:.05em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .avw{ position:relative; flex:none; display:flex; }
 .avw .pres{ position:absolute; right:-3px; bottom:-3px; width:11px; height:11px; border-radius:50%; box-sizing:border-box; background:var(--bg); border:2px solid var(--faint); }
@@ -481,6 +491,12 @@ var TX = {
     notCourier:'Tu n\'es pas encore coursier. Tu peux candidater depuis le site.', becomeCourier:'Devenir coursier',
     mktT:['Marché', 'Ta boutique et les nouveautés'], myListings:['Mes annonces', 'Ce que tu vends en ce moment'], latest:['Nouveautés', 'Arrivées sur le marché'],
     newListing:'Nouvelle annonce', wanted:'Objet recherché', myShop:'Ma boutique', fullMarket:'Marché complet',
+    mk:{ t:['Marché', 'Annonces, blueprints et objets recherchés'], tabs:{ list:'Marketplace', bp:'Blueprints', want:'Recherchés' },
+      all:{ list:'Tout le marketplace', bp:'Tous les blueprints', want:'Tous les objets recherchés' }, none:{ list:'Aucune annonce pour l\'instant.', bp:'Aucun blueprint pour l\'instant.', want:'Personne ne cherche d\'objet pour l\'instant.' },
+      mine:{ list:'Tu n\'as pas d\'annonce en ligne.', bp:'Tu ne proposes pas de craft.', want:'Tu ne cherches aucun objet.' },
+      kList:'Annonce', kBp:'Craft sur commande', kWant:'Recherché', newBp:'Nouveau blueprint', perUnit:'/ unité', stock:'Stock :', ready:'clé en main', yourMats:'avec tes ressources',
+      wantedQty:'demandé(s)', offered:'proposé', nego:'Prix à négocier', haveIt:'J\'ai cet objet', manage:'Gérer',
+      tag:{ crafted:'Crafté', '700':'700+', '800':'800+', '900':'900+', negotiable:'Négociable' } },
     evT:['Events', 'Opérations à venir'], myEv:['Mes events', 'Ceux où tu as une place'], upEv:['À venir', 'Rejoins une opération'], ships:['Vaisseaux', 'Choisis ta place'],
     cat:{ all:'Tout', event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre', fleet:'Opérations' },
     legal:'Légal', pirate:'Pirate', yours:'Ton job', taken:'Pris', perPlayer:'/ joueur', take:'Prendre', join:'Rejoindre', see:'Voir', back2:'‹ Retour', anywhere:'Partout', by:'par',
@@ -495,7 +511,7 @@ var TX = {
     finish:'Job complété', finishEv:'Event terminé', noCrew:'Personne n\'a encore rejoint. Tu pourras le marquer terminé dès qu\'un joueur sera inscrit ; en attendant, tu peux l\'annuler.', cancelJob:'Annuler le job', cancelEv:'Annuler l\'event',
     sureFinish:'Marquer ce job comme complété ?', sureFinishEv:'Marquer l\'event comme terminé ? Les joueurs approuvés obtiennent leur mission réussie.', sureCancel:'Annuler ? Les joueurs inscrits seront prévenus.',
     okFinish:'Job complété.', okFinishEv:'Event terminé. Bravo à l\'équipage !', okCancelJob:'Annulé.',
-    presOn:'En ligne', presOff:'Hors ligne', rv:{ approve:'Approuver', validate:'Mission réussie', reject:'Refuser', sure:'Confirmer le refus', okA:'Participation approuvée.', okV:'Mission validée.', okR:'Participation refusée.', st:{ accepted:'En attente de ta réponse', submitted:'Preuve envoyée', approved:'Participation approuvée', validated:'Mission validée', rejected:'Participation refusée', abandoned:'A abandonné ce job' } }, comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
+    presOn:'En ligne', presOff:'Hors ligne', backConvs:'Retour aux conversations', backShort:'Retour', ol:{ msgs:'Messages', on:'En ligne', crew:'Crew available', cour:'Courier available', all:'En ligne', alone:'Tu es le seul pilote connecté pour l\'instant.', none:'Personne en ligne pour l\'instant.', msg:'Envoyer un message', you:'toi' }, rv:{ approve:'Approuver', validate:'Mission réussie', reject:'Refuser', sure:'Confirmer le refus', okA:'Participation approuvée.', okV:'Mission validée.', okR:'Participation refusée.', st:{ accepted:'En attente de ta réponse', submitted:'Preuve envoyée', approved:'Participation approuvée', validated:'Mission validée', rejected:'Participation refusée', abandoned:'A abandonné ce job' } }, comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
     jobRecv:'Job accepté', jobSent:'Tu as accepté ce job', jobRecvS:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', sent:'Message envoyé', reply:'Répondre',
     car:{ t:'Carrière', more:'Mon entreprise ›', jobber:'Jobber', courier:'Coursier', seller:'Vendeur', unit:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, toNext:'{n} {u} avant {r}', max:'Rang maximum atteint', ach:'Succès', next:'Prochain objectif', none:'Termine ta première mission pour débloquer ton premier succès.', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } }, siteBack:'Retour', siteHint:'', flow:{ newJob:'Publier un job', newEvent:'Organiser un event', newOrder:'Nouvelle commande', newListing:'Nouvelle annonce', wanted:'Objet recherché', listing:'Annonce', siteJob:'Fiche du job', siteProfile:'Mon profil', siteGo:'Couriers United' },
     okAccept:'Job pris. L\'auteur est prévenu.', okAbandon:'Tu as quitté le job.', okRelease:'Commande rendue.', err:'Erreur',
@@ -526,6 +542,12 @@ var TX = {
     notCourier:'You are not a courier yet. You can apply on the website.', becomeCourier:'Become a courier',
     mktT:['Market', 'Your shop and what is new'], myListings:['My listings', 'What you are selling right now'], latest:['New arrivals', 'Fresh on the market'],
     newListing:'New listing', wanted:'Wanted item', myShop:'My shop', fullMarket:'Full market',
+    mk:{ t:['Market', 'Listings, blueprints and wanted items'], tabs:{ list:'Marketplace', bp:'Blueprints', want:'Wanted' },
+      all:{ list:'Whole marketplace', bp:'All blueprints', want:'All wanted items' }, none:{ list:'No listing yet.', bp:'No blueprint yet.', want:'Nobody is looking for an item right now.' },
+      mine:{ list:'You have no listing online.', bp:'You offer no craft.', want:'You are not looking for any item.' },
+      kList:'Listing', kBp:'Craft on order', kWant:'Wanted', newBp:'New blueprint', perUnit:'/ unit', stock:'Stock:', ready:'turnkey', yourMats:'with your materials',
+      wantedQty:'wanted', offered:'offered', nego:'Price to negotiate', haveIt:'I have this item', manage:'Manage',
+      tag:{ crafted:'Crafted', '700':'700+', '800':'800+', '900':'900+', negotiable:'Negotiable' } },
     evT:['Events', 'Upcoming operations'], myEv:['My events', 'Where you have a seat'], upEv:['Upcoming', 'Join an operation'], ships:['Ships', 'Pick your seat'],
     cat:{ all:'All', event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other', fleet:'Fleet ops' },
     legal:'Lawful', pirate:'Pirate', yours:'Your job', taken:'Taken', perPlayer:'/ player', take:'Take', join:'Join', see:'View', back2:'‹ Back', anywhere:'Anywhere', by:'by',
@@ -540,7 +562,7 @@ var TX = {
     finish:'Job completed', finishEv:'Event finished', noCrew:'Nobody has joined yet. You can mark it finished once a player signs up; meanwhile, you can cancel it.', cancelJob:'Cancel job', cancelEv:'Cancel the event',
     sureFinish:'Mark this job as completed?', sureFinishEv:'Mark the event as finished? Approved players get a successful mission.', sureCancel:'Cancel? Players who joined will be notified.',
     okFinish:'Job completed.', okFinishEv:'Event finished. Well done, crew!', okCancelJob:'Cancelled.',
-    presOn:'Online', presOff:'Offline', rv:{ approve:'Approve', validate:'Mission complete', reject:'Decline', sure:'Confirm decline', okA:'Participation approved.', okV:'Mission validated.', okR:'Participation declined.', st:{ accepted:'Waiting for your answer', submitted:'Proof sent', approved:'Participation approved', validated:'Mission validated', rejected:'Participation declined', abandoned:'Left this job' } }, comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
+    presOn:'Online', presOff:'Offline', backConvs:'Back to conversations', backShort:'Back', ol:{ msgs:'Messages', on:'Online', crew:'Crew available', cour:'Courier available', all:'Online', alone:'You are the only pilot online right now.', none:'Nobody online right now.', msg:'Send a message', you:'you' }, rv:{ approve:'Approve', validate:'Mission complete', reject:'Decline', sure:'Confirm decline', okA:'Participation approved.', okV:'Mission validated.', okR:'Participation declined.', st:{ accepted:'Waiting for your answer', submitted:'Proof sent', approved:'Participation approved', validated:'Mission validated', rejected:'Participation declined', abandoned:'Left this job' } }, comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
     jobRecv:'Job accepted', jobSent:'You accepted this job', jobRecvS:'accepted your job', upv:'sent you an upvote ▲', craft:'Craft request', sent:'Message sent', reply:'Reply',
     car:{ t:'Career', more:'My company ›', jobber:'Jobber', courier:'Courier', seller:'Seller', unit:{ jobber:'missions', courier:'deliveries', seller:'sales' }, toNext:'{n} {u} to {r}', max:'Top rank reached', ach:'Achievements', next:'Next goal', none:'Complete your first mission to unlock your first achievement.', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } }, siteBack:'Back', siteHint:'', flow:{ newJob:'Post a job', newEvent:'Host an event', newOrder:'New order', newListing:'New listing', wanted:'Wanted item', listing:'Listing', siteJob:'Job details', siteProfile:'My profile', siteGo:'Couriers United' },
     okAccept:'Job taken. The poster has been notified.', okAbandon:'You left the job.', okRelease:'Order given back.', err:'Error',
@@ -674,7 +696,7 @@ function toast(text, bad){ show({ kind:bad ? 'alert' : 'ok', small:true, text:te
 var VIEWS = ['home','market','jobs','company','msg'];
 var S = { me:null, prof:null, view:(function(v){ if(v === 'del') return 'jobs'; return VIEWS.indexOf(v) !== -1 ? v : 'home'; })(lsGet('cuo-view', 'home')), cat:'all', delTab:'open',
   jobTab:(function(v){ return ['board','posted','missions','courier'].indexOf(v) !== -1 ? v : 'board'; })(lsGet('cuo-view', '') === 'del' ? 'courier' : lsGet('cuo-jtab', 'board')), coTab:lsGet('cuo-cotab', 'shop'), runsDone:null, jobs:[], extra:[], takes:{}, mine:[], proofs:{},
-  pending:[], myRuns:[], myOrders:[], listings:[], myListings:[], people:{}, convs:{}, thread:null, q:'', seen:null, lastJob:null, ask:null, detail:null, online:false };
+  pending:[], myRuns:[], myOrders:[], listings:[], myListings:[], bps:[], myBps:[], wants:[], myWants:[], shops:{}, mkTab:lsGet('cuo-mktab', 'list'), cTab:lsGet('cuo-ctab', 'msg'), myTab:lsGet('cuo-mytab', 'list'), people:{}, convs:{}, thread:null, q:'', seen:null, lastJob:null, ask:null, detail:null, online:false };
 function me(){ return S.me && S.me.id; }
 function isCourier(){ return !!(S.prof && (S.prof.is_courier || S.prof.role === 'admin')); }
 
@@ -714,12 +736,21 @@ async function loadOrders(){
   await people(S.pending.concat(S.myRuns).map(function(o){ return o.client_id; }));
 }
 async function loadMarket(){
+  var uid = me(), L = 'id,item_name,price,quantity,photo_url,seller_id,created_at,is_stock,tags';
   var r = await Promise.all([
-    safe(sb.from('marketplace_listings').select('id,item_name,price,quantity,photo_url,seller_id,created_at,is_stock').eq('is_deleted', false).order('created_at', { ascending:false }).limit(16)),
-    safe(sb.from('marketplace_listings').select('id,item_name,price,quantity,photo_url,seller_id,created_at,is_stock').eq('is_deleted', false).eq('seller_id', me()).order('created_at', { ascending:false }).limit(24))
+    safe(sb.from('marketplace_listings').select(L).eq('is_deleted', false).order('created_at', { ascending:false }).limit(24)),
+    safe(sb.from('marketplace_listings').select(L).eq('is_deleted', false).eq('seller_id', uid).order('created_at', { ascending:false }).limit(40)),
+    safe(sb.from('blueprints').select('*').eq('is_deleted', false).order('created_at', { ascending:false }).limit(24)),
+    safe(sb.from('blueprints').select('*').eq('is_deleted', false).eq('seller_id', uid).order('created_at', { ascending:false }).limit(40)),
+    safe(sb.from('resource_requests').select('*').eq('status', 'open').order('created_at', { ascending:false }).limit(24)),
+    safe(sb.from('resource_requests').select('*').eq('status', 'open').eq('seller_id', uid).order('created_at', { ascending:false }).limit(40))
   ]);
-  S.listings = r[0].data || []; S.myListings = r[1].data || [];
-  await people(S.listings.map(function(l){ return l.seller_id; }));
+  var rows = function(k){ return Array.isArray(r[k].data) ? r[k].data : []; }, own = function(k){ return rows(k).filter(function(l){ return l.seller_id === uid; }); };
+  S.listings = rows(0); S.myListings = own(1); S.bps = rows(2); S.myBps = own(3); S.wants = rows(4); S.myWants = own(5);
+  var ids = S.listings.concat(S.bps, S.wants).map(function(l){ return l.seller_id; }).filter(function(v, k, a){ return v && a.indexOf(v) === k; });
+  await people(ids);
+  var sh = ids.length ? await safe(sb.from('marketplace_shops').select('id,shop_name,theme_color,location_system').in('id', ids)) : {};
+  (Array.isArray(sh && sh.data) ? sh.data : []).forEach(function(x){ S.shops[x.id] = x; });
 }
 var UPV = '::upvote::', BPR = '§BPREQ§';
 function parseJob(c){ try{ return JSON.parse(String(c).slice(7)); }catch(e){ return null; } }
@@ -735,9 +766,68 @@ async function loadConvs(){
     if(!g[other]) g[other] = { id:other, items:[], lastAt:m.created_at, unread:0 };
     g[other].items.push(m); if(m.sender_id !== uid && unread[m.id]) g[other].unread++;
   });
-  Object.keys(g).forEach(function(k){ g[k].items.reverse(); });
+  Object.keys(g).forEach(function(k){ g[k].items.reverse(); g[k].reqs = []; });
+  await loadReqs(g, uid);   // demandes d'achat, offres, demandes de craft : même fil que sur le site
   if(S.thread && !g[S.thread]) g[S.thread] = S.convs[S.thread] || { id:S.thread, items:[], lastAt:new Date().toISOString(), unread:0 };
   S.convs = g; (r.data || []).forEach(function(m){ if(!lastMsgAt || m.created_at > lastMsgAt) lastMsgAt = m.created_at; }); await people(Object.keys(g));
+}
+/* ------------------------------------------------------------------ DEMANDES dans la messagerie (comme sur le site)
+   propositions d'achat (marketplace), offres sur un objet recherché, demandes de craft :
+   rangées dans la conversation avec l'autre joueur, avec leur statut ; on y répond dans la messagerie du site. */
+var REQ_CATS = ['client_marketplace','seller_marketplace','client_resource_offer','seller_resource_offer','client_blueprint_request','seller_blueprint_request'];
+var REQ_TX = {
+  fr:{ inq:'Demande d\'achat', off:'Offre · objet recherché', bp:'Demande de craft', sent:'envoyée', recv:'reçue', reply:'Répondre', open:'Voir le détail', where:'Accepter, refuser ou faire une contre-offre s\'ouvre dans la messagerie du site.',
+       st:{ pending:'En attente', countered:'Contre-offre', accepted:'Acceptée', rejected:'Refusée', cancelled:'Annulée', completed:'Terminée', delivered:'Livrée', in_progress:'En cours' } },
+  en:{ inq:'Purchase request', off:'Offer · wanted item', bp:'Craft request', sent:'sent', recv:'received', reply:'Reply', open:'View details', where:'Accept, decline or counter-offer opens in the site messenger.',
+       st:{ pending:'Pending', countered:'Counter-offer', accepted:'Accepted', rejected:'Declined', cancelled:'Cancelled', completed:'Completed', delivered:'Delivered', in_progress:'In progress' } } };
+function reqT(){ return REQ_TX[CFG.lang === 'en' ? 'en' : 'fr']; }
+function reqTone(st){ return st === 'pending' || st === 'countered' ? 'warn' : st === 'rejected' || st === 'cancelled' ? 'danger' : 'ok'; }
+async function loadReqs(g, uid){
+  var q = function(tb, a, b){ return safe(sb.from(tb).select('*').or(a + '.eq.' + uid + ',' + b + '.eq.' + uid).order('created_at', { ascending:false }).limit(150)); };
+  var res = await Promise.all([q('marketplace_inquiries', 'buyer_id', 'seller_id'), q('resource_offers', 'client_id', 'seller_id'), q('blueprint_requests', 'buyer_id', 'seller_id'),
+    safe(sb.from('notifications').select('ref_id').eq('user_id', uid).eq('read', false).in('category', REQ_CATS).not('ref_id', 'is', null))]);
+  var arr = function(r){ return r && Array.isArray(r.data) ? r.data : []; };
+  var inq = arr(res[0]), off = arr(res[1]), bp = arr(res[2]), unread = {};
+  arr(res[3]).forEach(function(n){ unread[n.ref_id] = 1; });
+  var ids = function(rows, k){ return rows.map(function(r){ return r[k]; }).filter(Boolean).filter(function(v, i, a){ return a.indexOf(v) === i; }); };
+  var li = ids(inq, 'listing_id'), ri = ids(off, 'request_id'), bi = ids(bp, 'blueprint_id');
+  var names = await Promise.all([li.length ? safe(sb.from('marketplace_listings').select('id,item_name').in('id', li)) : {}, ri.length ? safe(sb.from('resource_requests').select('id,item_name').in('id', ri)) : {}, bi.length ? safe(sb.from('blueprints').select('id,item_name').in('id', bi)) : {}]);
+  var nm = {}; names.forEach(function(r){ arr(r).forEach(function(x){ nm[x.id] = x.item_name; }); });
+  function add(r, k, sellerKey, buyerKey, refKey){
+    var iAmSeller = r[sellerKey] === uid, pid = iAmSeller ? r[buyerKey] : r[sellerKey]; if(!pid) return;
+    var c = g[pid] || (g[pid] = { id:pid, items:[], reqs:[], lastAt:r.created_at, unread:0 });
+    c.reqs = c.reqs || [];
+    var at = r.updated_at && r.updated_at > r.created_at ? r.updated_at : r.created_at;
+    c.reqs.push({ k:k, id:r.id, mine:!iAmSeller, status:r.status || 'pending', created_at:r.created_at, at:at,
+      title:nm[r[refKey]] || r.snap_item_name || r.item_name || '—', price:[r.counter_price, r.offer_price, r.price, r.snap_price].filter(function(v){ return v != null && v !== ''; })[0] });
+    if(at > c.lastAt) c.lastAt = at;
+    if(unread[r.id]) c.unread++;
+  }
+  inq.forEach(function(r){ add(r, 'inq', 'seller_id', 'buyer_id', 'listing_id'); });
+  off.forEach(function(r){ add(r, 'off', 'seller_id', 'client_id', 'request_id'); });
+  bp.forEach(function(r){ add(r, 'bp', 'seller_id', 'buyer_id', 'blueprint_id'); });
+}
+// carte d'une demande dans le fil (composant carte du design system)
+function reqHtml(q){
+  var R = reqT(), x = t(), open = !q.mine && (q.status === 'pending' || q.status === 'countered');
+  var card = window.CUKit ? window.CUKit.card({ el:'div', cls:'ov-req' + (q.mine ? ' is-mine' : ''), kind:esc(R[q.k]),
+    side:window.CUKit.tag(esc(R.st[q.status] || q.status), reqTone(q.status)), title:q.title,
+    body:q.price != null ? '<div class="ds-price"><b>' + num(q.price) + '</b><small>aUEC</small></div>' : '',
+    acts:'<button type="button" class="' + (open ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-a="reqOpen" title="' + esc(R.where) + '">' + esc(open ? R.reply : R.open) + '</button>' }) : '';
+  return '<div class="chat-bubble-row ' + (q.mine ? 'mine' : 'theirs') + '">' + card + '</div>';
+}
+function lastOf(g){
+  var m = g.items[g.items.length - 1], q = (g.reqs || []).slice().sort(function(a, b){ return a.at < b.at ? -1 : 1; }).pop();
+  if(q && (!m || q.at > m.created_at)){ var R = reqT(); return { at:q.at, text:'◎ ' + R[q.k] + ' · ' + q.title + ' · ' + (R.st[q.status] || q.status) }; }
+  return m ? { at:m.created_at, text:preview(m.content) } : null;
+}
+// notification d'une demande : on recharge la conversation concernée et on prévient
+async function onReqNotif(n){
+  await loadConvs();
+  var pid = null; Object.keys(S.convs).forEach(function(k){ if((S.convs[k].reqs || []).some(function(q){ return q.id === n.ref_id; })) pid = k; });
+  if(!pid) return null;
+  if(threadShown(pid)){ renderThreadItems(true); markRead(pid); } else { renderRail(); renderDock(); if(live && !S.thread) renderComms(); }
+  return pid;
 }
 /* synchro incrémentale : seulement les messages plus récents que le dernier connu (dans les deux sens,
    donc aussi ceux envoyés depuis le site ou un autre appareil). Filet de sécurité du temps réel. */
@@ -778,6 +868,8 @@ async function markRead(pid){
   var ids = g.items.filter(function(m){ return m.sender_id === pid; }).map(function(m){ return m.id; }).slice(-80);
   g.unread = 0; renderRail(); renderDock();
   if(ids.length) await safe(sb.from('notifications').update({ read:true }).eq('user_id', me()).eq('category', 'direct_message').eq('read', false).in('ref_id', ids));
+  var rq = (g.reqs || []).map(function(q){ return q.id; });
+  if(rq.length) await safe(sb.from('notifications').update({ read:true }).eq('user_id', me()).in('category', REQ_CATS).eq('read', false).in('ref_id', rq));
 }
 async function sendMsg(pid, text){
   text = String(text || '').trim(); if(!pid || !text) return false;
@@ -935,7 +1027,10 @@ async function onNotif(n){
   var tx = x.notif[cat] || x.notif.other, title = tx[0], text = tx[1], go = null;
   if(cat === 'jobs'){ var jr = await safe(sb.from('jobs').select('title').eq('id', n.ref_id).maybeSingle()); if(jr.data) text = jr.data.title; go = function(){ openTerminal('jobs'); openDetail(n.ref_id); }; loadJobs().then(renderAll); }
   else if(cat === 'courier_pending' || cat === 'client_orders' || cat === 'client_order_removed'){ go = function(){ if(cat === 'courier_pending'){ S.delTab = 'open'; S.jobTab = 'courier'; openTerminal('jobs'); } else openTerminal('home'); }; loadOrders().then(renderAll); }
-  else if(/marketplace|resource_offer|blueprint_request/.test(cat)) go = function(){ openTerminal('market'); S.thread = null; renderComms(); };   // les échanges sont dans la messagerie de l'overlay
+  else if(REQ_CATS.indexOf(cat) !== -1){   // demande d'achat / offre / craft : rangée dans la conversation, comme sur le site
+    var rpid = await onReqNotif(n);
+    if(rpid){ text = nameOf(rpid) + ' · ' + text; go = function(){ openThread(rpid, true); }; }
+  }
   if(live){ play(kind); toast(title + ' · ' + text); return; }
   show({ kind:kind, k:title, title:text, action:go });
 }
@@ -1062,12 +1157,30 @@ function orderCard(o, mode){
     '<div class="cu-job-foot"><div class="cu-job-rw">' + money + '</div><div class="ofoot-acts">' +
     (mode !== 'client' ? '<button type="button" class="btn-secondary btn-sm" data-a="dm" data-v="' + o.client_id + '">' + esc(x.contact) + '</button>' : '') + acts + '</div></div></div>';
 }
-function listingCard(l, mine){
-  var x = t();
-  return '<button type="button" class="lrow" data-a="listing" data-id="' + l.id + '"><span class="lrow-img">' + (l.photo_url ? '<img src="' + esc(l.photo_url) + '" alt="" loading="lazy">' : ic('box')) + '</span>' +
-    '<span class="lrow-b"><b>' + esc(l.item_name) + '</b><small>' + esc((mine ? '' : nameOf(l.seller_id) + ' · ') + (l.quantity > 1 ? '×' + l.quantity + ' · ' : '') + ago(l.created_at)) + '</small></span>' +
-    '<span class="lrow-p">' + num(l.price) + '<small>aUEC</small></span><span class="lrow-go">›</span></button>';
+/* cartes du marché : même composant que le site (CUKit.card / CUKit.tag, cu-ds.css) */
+var SYS_TONE = { Stanton:'sys-stanton', Pyro:'sys-pyro', Nyx:'sys-nyx' };
+var TAG_TONE = { crafted:'accent', '700':'#8fd3ff', '800':'#b9a3ff', '900':'#ffd166', negotiable:'ok' };
+function mkPrice(v, sub, em){ return '<div class="ds-price"><b>' + num(v) + '</b><small>aUEC' + (sub ? ' ' + esc(sub) : '') + '</small>' + (em ? '<em>' + esc(em) + '</em>' : '') + '</div>'; }
+function mkBy(id){ var sh = S.shops[id] || {}, c = /^#[0-9a-f]{6}$/i.test(sh.theme_color || '') ? sh.theme_color : '';
+  return '<button type="button" class="ds-card-by" data-a="shop" data-id="' + esc(id) + '"' + (c ? ' style="--c:' + c + '"' : '') + '><i></i><span>' + esc(sh.shop_name || nameOf(id)) + '</span></button>'; }
+function mkMedia(url){ return url ? '<img src="' + esc(url) + '" alt="" loading="lazy">' : '<span class="ov-ph">' + ic('box') + '</span>'; }
+function mkCard(kind, l, mine){
+  var x = t(), m = x.mk, K = window.CUKit; if(!K) return '';
+  if(kind === 'list'){
+    var sys = !mine && S.shops[l.seller_id] && SYS_TONE[S.shops[l.seller_id].location_system] ? K.tag(esc(S.shops[l.seller_id].location_system), SYS_TONE[S.shops[l.seller_id].location_system]) : '';
+    var tags = (l.tags || []).map(function(g){ return K.tag(esc((m.tag || {})[g] || g), TAG_TONE[g] || ''); }).join('');
+    return K.card({ el:'div', cls:'is-link', attrs:' data-a="listing" data-id="' + esc(l.id) + '" tabindex="0" role="button"', kind:esc(m.kList), side:sys, media:mkMedia(l.photo_url), tags:tags, title:l.item_name,
+      body:l.is_stock ? mkPrice(l.price, m.perUnit, m.stock + ' ' + l.quantity) : mkPrice(l.price, '', l.quantity > 1 ? '×' + l.quantity : ''), by:mine ? '' : mkBy(l.seller_id) });
+  }
+  if(kind === 'bp'){
+    return K.card({ el:'div', cls:'is-link', attrs:' data-a="listing" data-t="blueprint" data-id="' + esc(l.id) + '" tabindex="0" role="button"', kind:esc(m.kBp), media:mkMedia(l.photo_url), title:l.item_name,
+      body:(l.price_turnkey ? mkPrice(l.price_turnkey, '', m.ready) : '') + (l.price_client_mats ? mkPrice(l.price_client_mats, '', m.yourMats) : ''), by:mine ? '' : mkBy(l.seller_id) });
+  }
+  return K.card({ el:'div', cls:'is-wanted', kind:esc(m.kWant), title:l.item_name,
+    body:'<div class="ds-qty"><b>×' + (l.quantity || 1) + '</b><span>' + esc(m.wantedQty) + '</span></div>' + (l.price ? mkPrice(l.price, '', m.offered) : '<div class="ds-price tbd"><b>' + esc(m.nego) + '</b></div>') + (l.note ? '<p class="ds-card-note">' + esc(l.note) + '</p>' : ''),
+    by:mine ? '' : mkBy(l.seller_id), acts:mine ? '<button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(m.manage) + '</button>' : '<button type="button" class="btn-primary btn-sm" data-a="mkSite" data-v="resources">' + esc(m.haveIt) + '</button>' });
 }
+function mkGrid(kind, list, mine, emptyTx){ return list.length ? '<div class="ov-cards">' + list.map(function(l){ return mkCard(kind, l, mine); }).join('') + '</div>' : empty(emptyTx); }
 function stLabel(s, j){ var x = t(), cls = s === 'validated' || s === 'approved' ? ' ok' : s === 'rejected' ? ' ko' : ''; return '<span class="state' + cls + '">' + esc(s === 'rejected' && j && (j.category === 'event' || shipsOf(j).length) ? x.rv.st.rejected : (x.st[s] || s)) + '</span>'; }
 function isMine(j){ return j.poster_id === me() || j.cohost_id === me(); }
 function isTaken(j){ var tk = S.takes[j.id]; return !!(tk && tk.status !== 'abandoned'); }
@@ -1196,10 +1309,15 @@ function runsHtml(){
   return dutyBar() + '<div style="height:16px"></div>' + seg('delTab', S.delTab, [['open', x.runTabs.open + ' · ' + S.pending.length], ['mine', x.runTabs.mine + ' · ' + S.myRuns.length]]) + '<div style="height:14px"></div>' +
     (list.length ? '<div class="grid">' + list.map(function(o){ return orderCard(o, S.delTab); }).join('') + '</div>' : empty(x.noDel));
 }
+var MK_SITE = { list:'marketplace', bp:'blueprints', want:'resources' };
 function marketHtml(){
-  var x = t(), list = S.listings.filter(function(l){ return l.seller_id !== me(); });
-  return '<section>' + secHead('01', x.latest[0], x.latest[1], '<button type="button" class="btn-primary btn-sm" data-a="newListing">' + ic('plus') + esc(x.newListing) + '</button><button type="button" class="btn-secondary btn-sm" data-a="wanted">' + esc(x.wanted) + '</button><button type="button" class="mk-link" data-a="siteGo" data-v="market">' + esc(x.fullMarket) + ' ›</button>') +
-    (list.length ? '<div class="llist">' + list.map(function(l){ return listingCard(l); }).join('') + '</div>' : empty(x.noList)) + '</section>';
+  var x = t(), m = x.mk, uid = me();
+  if(['list','bp','want'].indexOf(S.mkTab) === -1) S.mkTab = 'list';
+  var data = { list:S.listings.filter(function(l){ return l.seller_id !== uid; }), bp:S.bps.filter(function(l){ return l.seller_id !== uid; }), want:S.wants.filter(function(l){ return l.seller_id !== uid; }) };
+  var add = { list:['newListing', x.newListing], bp:['newBp', m.newBp], want:['wanted', x.wanted] }[S.mkTab];
+  return '<section>' + secHead('01', m.t[0], m.t[1], '<button type="button" class="btn-primary btn-sm" data-a="' + add[0] + '">' + ic('plus') + esc(add[1]) + '</button><button type="button" class="mk-link" data-a="mkSite" data-v="' + MK_SITE[S.mkTab] + '">' + esc(m.all[S.mkTab]) + ' ›</button>') +
+    tabsHtml('mkTab', S.mkTab, ['list','bp','want'], m.tabs, { list:data.list.length, bp:data.bp.length, want:data.want.length }) +
+    mkGrid(S.mkTab, data[S.mkTab], false, m.none[S.mkTab]) + '</section>';
 }
 /* Mon entreprise : shop + livraisons + profil (onglets du site) */
 function companyHtml(){
@@ -1217,8 +1335,11 @@ function companyHtml(){
       '<div><button type="button" class="sv" data-a="goRuns"><dt>›</dt><dd>' + esc(x.jobTabs.courier) + '</dd></button></div></dl>' +
       '<div style="height:18px"></div>' + secHead('02', x.runTabs.mine, '') + (S.myRuns.length ? '<div class="grid">' + S.myRuns.map(function(o){ return orderCard(o, 'mine'); }).join('') + '</div>' : empty(x.noDel));
   } else {
-    out += secHead('01', x.shopT[0], x.shopT[1], '<button type="button" class="btn-primary btn-sm" data-a="newListing">' + ic('plus') + esc(x.newListing) + '</button><button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(x.myShop) + '</button>') +
-      (S.myListings.length ? '<div class="llist">' + S.myListings.map(function(l){ return listingCard(l, true); }).join('') + '</div>' : empty(x.noList));
+    var m = x.mk; if(['list','bp','want'].indexOf(S.myTab) === -1) S.myTab = 'list';
+    var mine = { list:S.myListings, bp:S.myBps, want:S.myWants }, add = { list:['newListing', x.newListing], bp:['newBp', m.newBp], want:['wanted', x.wanted] }[S.myTab];
+    out += secHead('01', x.shopT[0], x.shopT[1], '<button type="button" class="btn-primary btn-sm" data-a="' + add[0] + '">' + ic('plus') + esc(add[1]) + '</button><button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(x.myShop) + '</button>') +
+      tabsHtml('myTab', S.myTab, ['list','bp','want'], m.tabs, { list:mine.list.length, bp:mine.bp.length, want:mine.want.length }) +
+      mkGrid(S.myTab, mine[S.myTab], true, m.mine[S.myTab]);
   }
   return out + '</section>';
 }
@@ -1283,9 +1404,50 @@ function subscribePresence(){
   pres.on('presence', { event:'sync' }, function(){ var st = pres.presenceState(); onlineIds = {}; Object.keys(st).forEach(function(k){ onlineIds[k] = 1; }); renderPres(); })
     .subscribe(function(st){ if(st === 'SUBSCRIBED') pres.track({ online_at:new Date().toISOString(), via:'overlay', app:!!API }); });
 }
+var olT = null;
 function renderPres(){
+  if(S.cTab === 'online' && !S.thread){ clearTimeout(olT); olT = setTimeout(function(){ OL.at = 0; renderComms(); }, 600); }
+  else { var ct = d.querySelector('#ov .cm-tabs [data-v="online"] em'); if(ct) ct.textContent = Object.keys(onlineIds).length; }
   [].forEach.call(d.querySelectorAll('#ov .avw[data-pid]'), function(w){ var i = w.querySelector('.pres'); if(i) i.classList.toggle('on', !!onlineIds[w.getAttribute('data-pid')]); });
   var tg = d.querySelector('#ov .th .ptag'); if(tg && S.thread){ var on = !!onlineIds[S.thread]; tg.classList.toggle('on', on); tg.textContent = on ? t().presOn : t().presOff; }
+}
+/* JOUEURS EN LIGNE : même liste que le panneau du site (composant .ol-sec / .ol-row de cu-ds.css) */
+var OL = { at:0, key:'', data:null, busy:false };
+async function loadOnline(){
+  var ids = Object.keys(onlineIds), key = ids.sort().join(',');
+  if(OL.busy || (OL.data && OL.key === key && Date.now() - OL.at < 30000)) return false;
+  OL.busy = true;
+  try{
+    var r = ids.length ? await Promise.all([safe(sb.from('profiles').select('id,discord_username,rsi_handle,is_courier,available_for_delivery,role,avatar_url').in('id', ids)),
+      safe(sb.from('crew_lfg').select('user_id,as_courier,expires_at').in('user_id', ids).gt('expires_at', new Date().toISOString()))]) : [{}, {}];
+    var by = {}; (Array.isArray(r[0].data) ? r[0].data : []).forEach(function(p){ by[p.id] = p; S.people[p.id] = S.people[p.id] || p; });
+    var mode = {}; (Array.isArray(r[1].data) ? r[1].data : []).forEach(function(x){ mode[x.user_id] = x.as_courier ? 'courier' : 'crew'; });
+    var list = ids.map(function(id){ return by[id] || { id:id }; });
+    list.forEach(function(p){ if(!mode[p.id] && p.is_courier && p.available_for_delivery) mode[p.id] = 'courier'; });
+    list.sort(function(a, b){ return (a.id === me() ? -1 : b.id === me() ? 1 : 0) || (a.rsi_handle || a.discord_username || '').localeCompare(b.rsi_handle || b.discord_username || ''); });
+    OL.data = { crew:list.filter(function(p){ return mode[p.id] === 'crew'; }), cour:list.filter(function(p){ return mode[p.id] === 'courier'; }), rest:list.filter(function(p){ return !mode[p.id]; }), n:list.length };
+    OL.key = key; OL.at = Date.now();
+  }finally{ OL.busy = false; }
+  return true;
+}
+function onlineHtml(){
+  var o = t().ol, D = OL.data;
+  if(!D) return '<div style="padding:12px">' + empty('…') + '</div>';
+  if(!D.n) return '<div class="online-empty">' + esc(o.none) + '</div>';
+  var row = function(p){
+    var name = p.rsi_handle || p.discord_username || '—', isMe = p.id === me();
+    return '<div class="online-member-row ol-row' + (isMe ? ' is-me' : '') + '"><i class="ol-dot"></i><div class="ol-n"><button type="button" class="online-member-name-link" data-a="pubProfile" data-id="' + esc(p.id) + '">' + esc(name) + '</button>' +
+      (isMe ? '<em class="ol-adm">' + esc(o.you) + '</em>' : p.role === 'admin' ? '<em class="ol-adm">admin</em>' : '') + '</div>' +
+      (isMe ? '' : '<button type="button" class="ol-msg" data-a="thread" data-v="' + esc(p.id) + '" title="' + esc(o.msg) + '" aria-label="' + esc(o.msg + ' · ' + name) + '">' + ic('comms') + '</button>') + '</div>';
+  };
+  var sec = function(cls, title, list, extra){ return list.length || extra ? '<div class="ol-sec ' + cls + '"><div class="ol-sec-h"><i></i><span>' + esc(title) + '</span><em>' + list.length + '</em></div><div class="online-list">' + list.map(row).join('') + (extra || '') + '</div></div>' : ''; };
+  var alone = D.n === 1 && D.rest.length === 1 && D.rest[0].id === me() ? '<div class="online-empty">' + esc(o.alone) + '</div>' : '';
+  return sec('ol-sec-crew', o.crew, D.crew) + sec('ol-sec-cour', o.cour, D.cour) + sec('ol-sec-on', o.all, D.rest, alone);
+}
+function commsTabs(u){
+  var o = t().ol, n = Object.keys(onlineIds).length;
+  return '<div class="cm-tabs" role="tablist"><button type="button" role="tab" aria-selected="' + (S.cTab !== 'online') + '" class="' + (S.cTab !== 'online' ? 'on' : '') + '" data-a="cTab" data-v="msg">' + esc(o.msgs) + (u ? ' <em class="n">' + u + '</em>' : '') + '</button>' +
+    '<button type="button" role="tab" aria-selected="' + (S.cTab === 'online') + '" class="' + (S.cTab === 'online' ? 'on' : '') + '" data-a="cTab" data-v="online"><i class="dot"></i>' + esc(o.on) + ' <em>' + n + '</em></button></div>';
 }
 function renderComms(focus){
   var box = commsBox(); if(!box) return;
@@ -1294,12 +1456,17 @@ function renderComms(focus){
   var list = Object.keys(S.convs).map(function(k){ return S.convs[k]; }).sort(function(a, b){ return new Date(b.lastAt) - new Date(a.lastAt); });
   var q = (S.q || '').toLowerCase(); if(q) list = list.filter(function(g){ return nameOf(g.id).toLowerCase().indexOf(q) !== -1; });
   var u = unreadTotal();
-  box.innerHTML = '<div class="comms-h"><b>' + esc(x.comms) + (u ? ' <span class="mono" style="font-size:.7rem;background:var(--danger);color:#fff;padding:0 6px;text-shadow:none">' + u + '</span>' : '') + '</b><span class="kbd">ALT+M</span></div>' +
+  if(S.cTab === 'online'){
+    box.innerHTML = '<div class="comms-h"><b>' + esc(x.comms) + '</b><span class="kbd">ALT+M</span></div>' + commsTabs(u) + '<div class="olw">' + onlineHtml() + '</div>';
+    loadOnline().then(function(ch){ if(ch && S.cTab === 'online' && !S.thread) renderComms(); });
+    return;
+  }
+  box.innerHTML = '<div class="comms-h"><b>' + esc(x.comms) + '</b><span class="kbd">ALT+M</span></div>' + commsTabs(u) +
     '<div class="msgw"><div class="msearch"><label for="cq" class="ov-sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0">' + esc(x.search) + '</label><input id="cq" autocomplete="off" placeholder="' + esc(x.search) + '" value="' + esc(S.q || '') + '"></div>' +
     '<div class="mlist">' + (list.length ? list.map(function(g){
-      var last = g.items[g.items.length - 1];
+      var last = lastOf(g);
       return '<button type="button" class="mrow' + (g.unread ? ' unread' : '') + '" data-a="thread" data-v="' + g.id + '">' + avHtml(g.id, true) +
-        '<span class="grow"><span class="mn">' + esc(nameOf(g.id)) + (g.unread ? '<em>' + g.unread + '</em>' : '') + '<time>' + esc(last ? ago(last.created_at) : '') + '</time></span><span class="mp">' + esc(last ? preview(last.content) : '') + '</span></span></button>';
+        '<span class="grow"><span class="mn">' + esc(nameOf(g.id)) + (g.unread ? '<em>' + g.unread + '</em>' : '') + '<time>' + esc(last ? ago(last.at) : '') + '</time></span><span class="mp">' + esc(last ? last.text : '') + '</span></span></button>';
     }).join('') : '<div style="padding:8px">' + empty(x.noConv) + '</div>') + '</div></div>';
 }
 function bubble(m){
@@ -1322,7 +1489,7 @@ function bubble(m){
 }
 async function threadView(box, focus){
   var x = t(), pid = S.thread;
-  box.innerHTML = '<div class="th"><button type="button" class="mk-link" data-a="convs">‹</button>' + avHtml(pid, true) + '<span class="grow" style="min-width:0"><b>' + esc(nameOf(pid)) + '</b><span class="ptag' + (onlineIds[pid] ? ' on' : '') + '">' + esc(onlineIds[pid] ? x.presOn : x.presOff) + '</span></span><span class="kbd">ALT+M</span>' + (window.CUSafety ? '<button type="button" class="cu-sf-btn" data-a="safety" aria-haspopup="menu" aria-label="' + esc(window.CUSafety.t().more) + '" title="' + esc(window.CUSafety.t().more) + '">⋯</button>' : '') + '</div>' +
+  box.innerHTML = '<div class="th"><button type="button" class="th-back" data-a="convs" aria-label="' + esc(x.backConvs) + '" title="' + esc(x.backConvs) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>' + esc(x.backShort) + '</span></button>' + avHtml(pid, true) + '<span class="grow" style="min-width:0"><b>' + esc(nameOf(pid)) + '</b><span class="ptag' + (onlineIds[pid] ? ' on' : '') + '">' + esc(onlineIds[pid] ? x.presOn : x.presOff) + '</span></span><span class="kbd">ALT+M</span>' + (window.CUSafety ? '<button type="button" class="cu-sf-btn" data-a="safety" aria-haspopup="menu" aria-label="' + esc(window.CUSafety.t().more) + '" title="' + esc(window.CUSafety.t().more) + '">⋯</button>' : '') + '</div>' +
     (window.CUSafety && window.CUSafety.isBlocked(pid) ? '<div class="cu-sf-banner"><span>' + esc(window.CUSafety.t().banner) + '</span><button type="button" class="mk-link" data-a="unblock">' + esc(window.CUSafety.t().unblock) + '</button></div>' : '') +
     '<div class="items" id="items"></div><div class="quick">' + x.quick.map(function(q, i){ return '<button type="button" class="btn-secondary btn-sm" data-a="quick" data-v="' + i + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
     '<form class="compose" id="compose" autocomplete="off"><input id="cin" maxlength="2000" placeholder="' + esc(x.write) + '" aria-label="' + esc(x.write) + '"><button type="submit" class="btn-primary" aria-label="Envoyer">' + ic('send') + '</button></form>';
@@ -1333,7 +1500,13 @@ async function threadView(box, focus){
   if(r.data && S.thread === pid){ var g = S.convs[pid] || (S.convs[pid] = { id:pid, items:[], lastAt:new Date().toISOString(), unread:0 }); g.items = r.data.reverse(); renderThreadItems(true); }
   markRead(pid);
 }
-function renderThreadItems(scroll){ var box = $('items'); if(!box) return; var g = S.convs[S.thread], items = g ? g.items.slice(-120) : []; box.innerHTML = items.map(bubble).join(''); if(scroll) box.scrollTop = box.scrollHeight; fillReviews(); }
+function renderThreadItems(scroll){
+  var box = $('items'); if(!box) return; var g = S.convs[S.thread];
+  var items = g ? g.items.slice(-120).map(function(m){ return { at:m.created_at, h:function(){ return bubble(m); } }; })
+    .concat((g.reqs || []).map(function(q){ return { at:q.created_at, h:function(){ return reqHtml(q); } }; })) : [];
+  items.sort(function(a, b){ return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+  box.innerHTML = items.map(function(i){ return i.h(); }).join(''); if(scroll) box.scrollTop = box.scrollHeight; fillReviews();
+}
 /* message « job accepté » : l'organisateur approuve / refuse le joueur directement ici */
 function rvHtml(b, st){
   var r = t().rv, grp = b.getAttribute('data-grp') === '1'; if(!st) return '';
@@ -1483,6 +1656,11 @@ d.addEventListener('click', async function(e){
   if(a === 'delTab'){ S.delTab = v; renderMain(); return; }
   if(a === 'jobTab'){ S.jobTab = v; lsSet('cuo-jtab', v); renderMain(); return; }
   if(a === 'coTab'){ S.coTab = v; lsSet('cuo-cotab', v); renderMain(); return; }
+  if(a === 'mkTab'){ S.mkTab = v; lsSet('cuo-mktab', v); renderMain(); return; }
+  if(a === 'myTab'){ S.myTab = v; lsSet('cuo-mytab', v); renderMain(); return; }
+  if(a === 'mkSite'){ openSite(function(w){ w.CU.go('market'); setTimeout(function(){ try{ w.setClientTab(v); }catch(err){} }, 250); }, 'siteGo'); return; }
+  if(a === 'shop'){ openSite(function(w){ try{ w.openSellerShop(id); }catch(err){} }, 'siteGo'); return; }
+  if(a === 'newBp'){ openSite(function(w){ try{ w.openSellerCreateOption('blueprint'); }catch(err){} }, 'newListing'); return; }
   if(a === 'goRuns'){ S.view = 'jobs'; S.jobTab = 'courier'; S.delTab = 'open'; S.detail = null; lsSet('cuo-view', 'jobs'); lsSet('cuo-jtab', 'courier'); if(siteOpen) closeSite(); renderRail(); renderMain(); $('main').scrollTop = 0; loadOrders().then(renderAll); return; }
   if(a === 'duty'){ toggleDuty(); return; }
   if(a === 'safety' && window.CUSafety){ window.CUSafety.menu(b, S.thread, { name:nameOf(S.thread), context:'overlay', onChange:function(){ renderComms(); } }); return; }
@@ -1495,6 +1673,9 @@ d.addEventListener('click', async function(e){
   if(a === 'releaseYes'){ S.ask = null; releaseDelivery(id); return; }
   if(a === 'dm'){ await people([v]); openThread(v, true); return; }
   if(a === 'thread'){ openThread(v, true); return; }
+  if(a === 'cTab'){ S.cTab = v; lsSet('cuo-ctab', v); renderComms(); return; }
+  if(a === 'pubProfile'){ openSite(function(w){ try{ w.openPublicProfile(id); }catch(err){} }, 'profile'); return; }
+  if(a === 'reqOpen'){ var rp = S.thread; openSite(function(w){ try{ w.openMsgThreadForNewRequest(rp); }catch(err){ try{ w.openMsgThreadWithUser(rp); }catch(e2){} } }, 'msg'); return; }
   if(a === 'jrv'){ reviewFromMsg(b); return; }
   if(a === 'crv'){
     if(v === '0' && !b.classList.contains('is-sure')){ b.classList.add('is-sure'); b.textContent = CFG.lang === 'en' ? 'Confirm decline' : 'Confirmer le refus'; return; }
@@ -1506,7 +1687,7 @@ d.addEventListener('click', async function(e){
   }
   if(a === 'convs'){ S.thread = null; renderComms(); loadConvs().then(function(){ if(!S.thread) renderComms(); renderRail(); }); return; }
   if(a === 'quick'){ await sendMsg(S.thread, t().quick[+v]); return; }
-  if(a === 'listing'){ openSite(function(w){ w.openListingDetail(id); }, 'listing'); return; }
+  if(a === 'listing'){ var lt = b.getAttribute('data-t'); openSite(function(w){ if(w.openListingById) w.openListingById(id, lt); else w.openListingDetail(id); }, 'listing'); return; }
   if(a === 'newListing'){ openSite(function(w){ w.openSellerCreateOption('listing'); }, 'newListing'); return; }
   if(a === 'wanted'){ openSite(function(w){ try{ w.CU.go('market'); setTimeout(function(){ try{ w.openSellerCreateOption('resource'); }catch(err){} }, 300); }catch(err){} }, 'wanted'); return; }
   if(a === 'newJob'){ openSite(function(w){ w.CU.go('jobs'); setTimeout(function(){ try{ w.CUJobs.form(); }catch(err){} }, 400); }, 'newJob'); return; }

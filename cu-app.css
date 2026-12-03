@@ -378,27 +378,6 @@
   .online-panel.msg-panel-anim{animation:msgPanelIn .22s steps(6) both;}
   .ol-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 12px; margin-bottom:4px; border-bottom:1px solid var(--line, #2a2a2a); font-family:var(--f-hud, inherit); font-weight:700; font-size:.74rem; letter-spacing:.2em; text-transform:uppercase; color:var(--text-2, #ccc);}
   .ol-head b{font-family:var(--f-mono, monospace); font-weight:600; font-size:.8rem; letter-spacing:0; color:var(--ok, #39ff6a); border:1px solid color-mix(in srgb, var(--ok, #39ff6a) 40%, transparent); padding:1px 8px;}
-  .ol-sec{margin-top:14px;}
-  .ol-sec-h{display:flex; align-items:center; gap:8px; margin:0 2px 6px; font-family:var(--f-hud, inherit); font-weight:700; font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted, #888);}
-  .ol-sec-h i{width:6px; height:6px; border-radius:50%; background:currentColor;}
-  .ol-sec-h em{font-style:normal; font-family:var(--f-mono, monospace); letter-spacing:0; margin-left:auto;}
-  .ol-sec-crew .ol-sec-h{color:var(--ok, #39ff6a);}
-  .ol-sec-cour .ol-sec-h{color:var(--accent);}
-  .online-list{display:flex; flex-direction:column; gap:2px;}
-  .ol-row{display:flex; align-items:center; gap:10px; min-height:40px; padding:4px 4px 4px 10px; border:1px solid transparent; transition:background .15s, border-color .15s;}
-  .ol-row:hover{background:var(--accent-soft, rgba(255,160,40,.06)); border-color:var(--line, #2a2a2a);}
-  .ol-sec-crew .ol-row{border-left:2px solid var(--ok, #39ff6a);}
-  .ol-sec-cour .ol-row{border-left:2px solid var(--accent);}
-  .ol-dot{flex:none; width:7px; height:7px; border-radius:50%; background:#39ff6a; box-shadow:0 0 5px rgba(57,255,106,.8);}
-  .ol-n{flex:1; min-width:0; display:flex; align-items:baseline; gap:8px;}
-  .ol-n .online-member-name-link, .ol-n > span{font-weight:600; font-size:.95rem; color:var(--text, #eee); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
-  .online-member-name-link{cursor:pointer;}
-  .online-member-name-link:hover{color:var(--accent) !important; text-decoration:underline;}
-  .ol-adm{flex:none; font-style:normal; font-family:var(--f-mono, monospace); font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; color:var(--accent); opacity:.85;}
-  .ol-msg{all:unset; box-sizing:border-box; cursor:pointer; flex:none; width:32px; height:32px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--line-2, #333); color:var(--text-2, #ccc); transition:color .15s, border-color .15s, background .15s;}
-  .ol-msg svg{width:16px; height:16px;}
-  .ol-msg:hover, .ol-msg:focus-visible{color:var(--accent); border-color:var(--accent); background:var(--accent-soft, rgba(255,160,40,.08));}
-  .online-empty{color:var(--muted); font-size:.85rem; padding:4px 8px;}
 
   .msg-conv-row{display:flex; align-items:center; gap:10px; padding:8px; border-radius:4px; cursor:pointer; border:1px solid transparent; text-align:left;}
   .msg-conv-row:hover{background:var(--bg2); border-color:var(--border);}

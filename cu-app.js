@@ -6333,6 +6333,22 @@ function openListingDetail(id){
   else renderListingDetailView(entry);
 }
 function closeListingDetail(){ routeApp(); }
+// ouvre la fiche d'une annonce / d'un blueprint même s'il n'est pas affiché sur la page (liens de l'overlay, notifications)
+async function openListingById(id, type){
+  if(!id) return;
+  if(!listingDetailIndex[id]){
+    const bp = type === 'blueprint';
+    const { data } = await sb.from(bp ? 'blueprints' : 'marketplace_listings').select('*').eq('id', id).maybeSingle();
+    if(!data) return;
+    const [{ data: prof }, { data: shop }] = await Promise.all([
+      sb.from('profiles').select('id,discord_username,rsi_handle').eq('id', data.seller_id).maybeSingle(),
+      sb.from('marketplace_shops').select('id,shop_name,theme_color,location_system').eq('id', data.seller_id).maybeSingle()
+    ]);
+    const seller = { id:data.seller_id, ...(prof || {}), ...(shop || {}) };
+    listingDetailIndex[id] = { type: bp ? 'blueprint' : 'listing', data, seller, isOwner: !!(session && session.user.id === data.seller_id) };
+  }
+  openListingDetail(id);
+}
 // Pub "livraison par coursier" sur la page détail d'une annonce marketplace : même style graphique
 // (discret) que les encarts "devenir coursier/vendeur" du dashboard client (icône + titre + sous-titre),
 // mais le contenu est propre à CETTE annonce — prix de commission calculé dynamiquement à partir du prix

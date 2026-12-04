@@ -172,7 +172,7 @@
   var WHERE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M8.5 17H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/></svg>';
   var sellUi = null, sellLang = null, sellPeek = false;   // sellPeek : ouvert par la visite guidée, sans toucher au choix du joueur
   function sellPanelHtml(){ return '<section class="cu-dk-sellp" id="cuSellP" style="--i:5"><div class="cu-sell-now cu-dk-sell-now" hidden></div><div class="cu-dk-sell-b"><div class="cu-dk-sell-in" id="cuSellHost"></div></div></section>'; }
-  function sellOpen(){ if(sellPeek) return true; try{ return localStorage.getItem('cu-sell-open') === '1'; }catch(e){ return false; } }
+  function sellOpen(){ if(sellPeek === 'shut') return false; if(sellPeek) return true; try{ return localStorage.getItem('cu-sell-open') === '1'; }catch(e){ return false; } }
   function syncSell(){
     var p = $('cuSellP'); if(!p) return;
     var open = sellOpen(), q = deck && deck.querySelector('.cu-dk-q.is-where');
@@ -273,6 +273,7 @@
     if(typeof oSL === 'function') window.setLang = function(){ var r = oSL.apply(this, arguments); shownSig = ''; if(visible()) render(true); return r; };
     window.CUDeck = { refresh:function(){ shownSig = ''; refreshData(true); },
       // visite guidée : déplie « Où vendre ? » avec un exemple, puis remet tout comme avant
-      sellPeek:function(on){ sellPeek = !!on; syncSell(); if(window.CUSell) window.CUSell.demo(sellPeek); } };
+      // on = true : déplié avec l'exemple · 'shut' : replié (même si le joueur l'a laissé ouvert) · false : comme le joueur l'a laissé
+      sellPeek:function(on){ sellPeek = on === 'shut' ? 'shut' : !!on; syncSell(); if(window.CUSell) window.CUSell.demo(sellPeek === true); } };
   });
 })();

@@ -188,11 +188,13 @@
     if(busy) return; busy = true;
     i = n; var s = STEPS[i];
     card.classList.add('out');
-    if(s.k !== 'sell') peek(false);
+    // actions rapides / où vendre : l'outil du joueur est replié pour montrer le clic qui le déroule, même s'il l'avait laissé ouvert
+    if(s.k === 'quick' || (s.k === 'sell' && peeked !== true)) peek('shut'); else if(s.k !== 'sell') peek(false);
     if(s.prep){ try{ s.prep(); }catch(e){} }
     target = null;
     if(s.tap){
-      var tp = null, open = d.querySelector('#cuSellP.is-open');
+      var tp = null, open = d.querySelector('#cuSellP.is-open');   // (replié juste avant par peek('shut'))
+      if(open){ await wait(60); open = d.querySelector('#cuSellP.is-open'); }
       for(var k0 = 0; k0 < 20 && !tp; k0++){ tp = find(s.tap); if(!tp) await wait(100); }
       if(tp && !open && w.CUKit && w.CUKit.tap){
         // 1) projecteur + explication sur le bouton, 2) le curseur clique, 3) l'outil se déplie et le projecteur le suit

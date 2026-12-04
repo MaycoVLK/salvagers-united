@@ -51,7 +51,7 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Prochain event du joueur | `CUKit.nextEvent(jobs, inscriptions, uid)` (même règle site + overlay) | dashboard, overlay |
 | Carte (annonce, blueprint, objet recherché, gestion du shop) | `CUKit.card({ kind, side, media, tags, title, body, by, acts })` → `.ds-card` (en-tête / visuel / corps / pied) | marketplace, blueprints, objets recherchés, Mon entreprise, aperçu du formulaire |
 | Joueurs en ligne | `.ol-sec` / `.ol-row` (groupes Crew / Courier / En ligne) | panneau « en ligne » du site, onglet « En ligne » de l'overlay |
-| Où vendre ? | `CUSell.mount(el, { lang, onEscort })` (cu-sell.js, données `/api/uex`) | Marché › Où vendre (site), Marché › Où vendre + action rapide (overlay) |
+| Où vendre ? | `CUSell.mount(el, { lang, onEscort })` (cu-sell.js, données `/api/uex`) → formulaire + 3 routes `.cu-route` ; route choisie `.cu-sell-now` (`CUSell.now()`) | dashboard › actions rapides (site + overlay), overlay réduit |
 | Étiquette | `CUKit.tag(texte, ton)` → `.ds-tag` (système d'un shop, qualité, craft, négociable, statut) | cartes marketplace, fiche d'annonce |
 | Prix / quantité | `.ds-price` (`.tbd` = à négocier) · `.ds-qty` | cartes |
 | Compte à rebours | `CUKit.cd(date)` dans `.cu-dk-cd` | prochain event |

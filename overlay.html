@@ -7,8 +7,8 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=105">
-<link rel="stylesheet" href="/cu-ds.css?v=11">
+<link rel="stylesheet" href="/cu-ui.css?v=106">
+<link rel="stylesheet" href="/cu-ds.css?v=12">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -358,7 +358,16 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 #dock .dk-tip{ position:absolute; top:calc(100% + 6px); right:0; max-width:300px; padding:7px 10px; font-size:.76rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   background:rgb(8 10 13 / .92); border:1px solid var(--line-2); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; pointer-events:none; }
 #dock:hover .dk-tip{ opacity:1; transform:none; }
-html.live #dock, html.live #nts{ display:none; }
+html.live #dock, html.live #nts, html.live #ovRoute{ display:none; }
+/* route de vente choisie (« Où vendre ? ») : reste visible sous la pastille quand le terminal est réduit */
+#ovRoute{ position:fixed; top:66px; right:16px; z-index:9; width:min(360px, calc(100vw - 32px)); box-sizing:border-box; background:color-mix(in srgb, var(--ok) 10%, rgb(8 10 13 / .92)); backdrop-filter:blur(6px); }
+#ovRoute .cu-sell-now-to{ flex:1 1 100%; font-size:1.05rem; }
+#ovRoute .cu-sell-now-g{ margin-left:0; font-size:1.05rem; }
+#ovRoute .mk-link{ margin-left:auto; }
+/* panneau « Où vendre ? » déroulé sous les actions rapides */
+.ov-sellp{ position:relative; padding:16px; border:1px solid var(--line); background:var(--tile-bg); }
+.ov-sellp::before{ content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg, var(--ok), transparent 70%); }
+.ov-sellp.is-new{ animation:cuSellOpen .45s var(--ease-out) both; }
 #ovToasts > *{ pointer-events:auto; }
 /* performances en jeu : aucune animation en boucle, aucun flou */
 .cu-nt-k::before{ animation:none !important; }
@@ -421,11 +430,12 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-safety.js?v=1"></script>
 <script src="/cu-crew.js?v=5"></script>
 <script src="/cu-career.js?v=7"></script>
-<script src="/cu-sell.js?v=1"></script>
+<script src="/cu-sell.js?v=2"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
 <button id="dock" type="button"></button>
+<div id="ovRoute" class="cu-sell-now ov-route" hidden aria-live="polite"></div>
 <section id="ov" hidden aria-label="Couriers United">
   <div class="pl" id="ovL">
     <i class="corner tl"></i><i class="corner br"></i>
@@ -495,8 +505,8 @@ var TX = {
     notCourier:'Tu n\'es pas encore coursier. Tu peux candidater depuis le site.', becomeCourier:'Devenir coursier',
     mktT:['Marché', 'Ta boutique et les nouveautés'], myListings:['Mes annonces', 'Ce que tu vends en ce moment'], latest:['Nouveautés', 'Arrivées sur le marché'],
     newListing:'Nouvelle annonce', wanted:'Objet recherché', myShop:'Ma boutique', fullMarket:'Marché complet',
-    mk:{ t:['Marché', 'Annonces, blueprints et objets recherchés'], tabs:{ list:'Marketplace', bp:'Blueprints', want:'Recherchés', sell:'Où vendre' },
-      all:{ list:'Tout le marketplace', bp:'Tous les blueprints', want:'Tous les objets recherchés', sell:'Ouvrir sur le site' }, none:{ list:'Aucune annonce pour l\'instant.', bp:'Aucun blueprint pour l\'instant.', want:'Personne ne cherche d\'objet pour l\'instant.' },
+    mk:{ t:['Marché', 'Annonces, blueprints et objets recherchés'], tabs:{ list:'Marketplace', bp:'Blueprints', want:'Recherchés' },
+      all:{ list:'Tout le marketplace', bp:'Tous les blueprints', want:'Tous les objets recherchés' }, none:{ list:'Aucune annonce pour l\'instant.', bp:'Aucun blueprint pour l\'instant.', want:'Personne ne cherche d\'objet pour l\'instant.' },
       mine:{ list:'Tu n\'as pas d\'annonce en ligne.', bp:'Tu ne proposes pas de craft.', want:'Tu ne cherches aucun objet.' },
       kList:'Annonce', kBp:'Craft sur commande', kWant:'Recherché', newBp:'Nouveau blueprint', perUnit:'/ unité', stock:'Stock :', ready:'clé en main', yourMats:'avec tes ressources',
       wantedQty:'demandé(s)', offered:'proposé', nego:'Prix à négocier', haveIt:'J\'ai cet objet', manage:'Gérer',
@@ -546,8 +556,8 @@ var TX = {
     notCourier:'You are not a courier yet. You can apply on the website.', becomeCourier:'Become a courier',
     mktT:['Market', 'Your shop and what is new'], myListings:['My listings', 'What you are selling right now'], latest:['New arrivals', 'Fresh on the market'],
     newListing:'New listing', wanted:'Wanted item', myShop:'My shop', fullMarket:'Full market',
-    mk:{ t:['Market', 'Listings, blueprints and wanted items'], tabs:{ list:'Marketplace', bp:'Blueprints', want:'Wanted', sell:'Where to sell' },
-      all:{ list:'Whole marketplace', bp:'All blueprints', want:'All wanted items', sell:'Open on the website' }, none:{ list:'No listing yet.', bp:'No blueprint yet.', want:'Nobody is looking for an item right now.' },
+    mk:{ t:['Market', 'Listings, blueprints and wanted items'], tabs:{ list:'Marketplace', bp:'Blueprints', want:'Wanted' },
+      all:{ list:'Whole marketplace', bp:'All blueprints', want:'All wanted items' }, none:{ list:'No listing yet.', bp:'No blueprint yet.', want:'Nobody is looking for an item right now.' },
       mine:{ list:'You have no listing online.', bp:'You offer no craft.', want:'You are not looking for any item.' },
       kList:'Listing', kBp:'Craft on order', kWant:'Wanted', newBp:'New blueprint', perUnit:'/ unit', stock:'Stock:', ready:'turnkey', yourMats:'with your materials',
       wantedQty:'wanted', offered:'offered', nego:'Price to negotiate', haveIt:'I have this item', manage:'Manage',
@@ -627,7 +637,7 @@ if(API && API.rects){
   var lastRects = '';
   setInterval(function(){
     var out = [];
-    [].forEach.call(d.querySelectorAll(live ? '#ovL, #ovR, #ovTour .tcard, .cu-dlg-box, .cu-sfm, .cu-notice' : '#dock, #nts > .cu-nt, .cu-notice'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
+    [].forEach.call(d.querySelectorAll(live ? '#ovL, #ovR, #ovTour .tcard, .cu-dlg-box, .cu-sfm, .cu-notice' : '#dock, #ovRoute:not([hidden]), #nts > .cu-nt, .cu-notice'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
     var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
   }, 150);
 }
@@ -700,7 +710,7 @@ function toast(text, bad){ show({ kind:bad ? 'alert' : 'ok', small:true, text:te
 var VIEWS = ['home','market','jobs','company','msg'];
 var S = { me:null, prof:null, view:(function(v){ if(v === 'del') return 'jobs'; return VIEWS.indexOf(v) !== -1 ? v : 'home'; })(lsGet('cuo-view', 'home')), cat:'all', delTab:'open',
   jobTab:(function(v){ return ['board','posted','missions','courier'].indexOf(v) !== -1 ? v : 'board'; })(lsGet('cuo-view', '') === 'del' ? 'courier' : lsGet('cuo-jtab', 'board')), coTab:lsGet('cuo-cotab', 'shop'), runsDone:null, jobs:[], extra:[], takes:{}, mine:[], proofs:{},
-  pending:[], myRuns:[], myOrders:[], listings:[], myListings:[], bps:[], myBps:[], wants:[], myWants:[], shops:{}, mkTab:lsGet('cuo-mktab', 'list'), cTab:lsGet('cuo-ctab', 'msg'), myTab:lsGet('cuo-mytab', 'list'), people:{}, convs:{}, thread:null, q:'', seen:null, lastJob:null, ask:null, detail:null, online:false };
+  pending:[], myRuns:[], myOrders:[], listings:[], myListings:[], bps:[], myBps:[], wants:[], myWants:[], shops:{}, mkTab:lsGet('cuo-mktab', 'list'), sellOpen:lsGet('cuo-sell', '') === '1', cTab:lsGet('cuo-ctab', 'msg'), myTab:lsGet('cuo-mytab', 'list'), people:{}, convs:{}, thread:null, q:'', seen:null, lastJob:null, ask:null, detail:null, online:false };
 function me(){ return S.me && S.me.id; }
 function isCourier(){ return !!(S.prof && (S.prof.is_courier || S.prof.role === 'admin')); }
 
@@ -1203,6 +1213,7 @@ function homeHtml(){
   // même grammaire que le dashboard du site (cu-dash.js) : tuiles « Command Deck »
   var k = DK[CFG.lang === 'en' ? 'en' : 'fr'];
   out += '<div class="cu-deck ov-deck' + (S.deckIn ? '' : ' enter') + '">' + ovPrio(k, takes, ev) + ovEvent(k, ev) + ovQuick(k) +
+    (S.sellOpen ? '<section class="ov-dk-wide ov-sellp' + (Date.now() - (S.sellAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovSell"></div></section>' : '') +
     '<section class="cu-dk-t ov-dk-wide" style="--i:3"><header><h3>' + esc(x.freshJobs[0]) + '</h3><button type="button" class="mk-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button></header>' +
       (openJobs.length ? '<div class="grid">' + openJobs.slice(0, 4).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>' +
     '<section class="cu-dk-t ov-dk-wide" style="--i:4"><header><h3>' + esc(x.myOrdersT[0]) + (S.myOrders.length ? ' <em class="n">' + S.myOrders.length + '</em>' : '') + '</h3><button type="button" class="mk-link" data-a="newOrder">+ ' + esc(x.newOrder) + '</button></header>' +
@@ -1254,7 +1265,7 @@ function ovEvent(k, j){
 }
 function ovQuick(k){
   return '<section class="cu-dk-t cu-dk-qa ov-dk-wide" style="--i:2"><header><h3>' + esc(k.quick) + '</h3></header><div class="cu-dk-qg">' +
-    k.qa.map(function(q, i){ return '<button type="button" class="cu-dk-q" data-a="' + q[0] + '" style="--i:' + i + '"><span class="ic">' + ic(q[3]) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') + '</div></section>';
+    k.qa.map(function(q, i){ var w = q[0] === 'sellWhere'; return '<button type="button" class="cu-dk-q' + (w ? ' is-where' + (S.sellOpen ? ' on' : '') : '') + '" data-a="' + q[0] + '" style="--i:' + i + '"' + (w ? ' aria-expanded="' + !!S.sellOpen + '"' : '') + '><span class="ic">' + ic(q[3]) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') + '</div></section>';
 }
 function tabsHtml(act, cur, keys, labels, counts){
   return '<nav class="tabs" style="margin-bottom:18px !important">' + keys.map(function(k){ var c = counts && counts[k] != null ? ' <span class="mono" style="opacity:.7">' + counts[k] + '</span>' : '';
@@ -1313,19 +1324,14 @@ function runsHtml(){
   return dutyBar() + '<div style="height:16px"></div>' + seg('delTab', S.delTab, [['open', x.runTabs.open + ' · ' + S.pending.length], ['mine', x.runTabs.mine + ' · ' + S.myRuns.length]]) + '<div style="height:14px"></div>' +
     (list.length ? '<div class="grid">' + list.map(function(o){ return orderCard(o, S.delTab); }).join('') + '</div>' : empty(x.noDel));
 }
-var MK_SITE = { list:'marketplace', bp:'blueprints', want:'resources', sell:'sell' };
+var MK_SITE = { list:'marketplace', bp:'blueprints', want:'resources' };
 function marketHtml(){
   var x = t(), m = x.mk, uid = me();
-  if(['list','bp','want','sell'].indexOf(S.mkTab) === -1) S.mkTab = 'list';
-  if(S.mkTab === 'sell'){   // « Où vendre ? » : même outil que sur le site (cu-sell.js), monté après le rendu
-    return '<section>' + secHead('01', m.t[0], m.t[1], '<button type="button" class="mk-link" data-a="mkSite" data-v="sell">' + esc(m.all.sell) + ' ›</button>') +
-      tabsHtml('mkTab', S.mkTab, ['list','bp','want','sell'], m.tabs, { list:S.listings.filter(function(l){ return l.seller_id !== uid; }).length, bp:S.bps.filter(function(l){ return l.seller_id !== uid; }).length, want:S.wants.filter(function(l){ return l.seller_id !== uid; }).length }) +
-      '<div id="ovSell"></div></section>';
-  }
+  if(['list','bp','want'].indexOf(S.mkTab) === -1) S.mkTab = 'list';
   var data = { list:S.listings.filter(function(l){ return l.seller_id !== uid; }), bp:S.bps.filter(function(l){ return l.seller_id !== uid; }), want:S.wants.filter(function(l){ return l.seller_id !== uid; }) };
   var add = { list:['newListing', x.newListing], bp:['newBp', m.newBp], want:['wanted', x.wanted] }[S.mkTab];
   return '<section>' + secHead('01', m.t[0], m.t[1], '<button type="button" class="btn-primary btn-sm" data-a="' + add[0] + '">' + ic('plus') + esc(add[1]) + '</button><button type="button" class="mk-link" data-a="mkSite" data-v="' + MK_SITE[S.mkTab] + '">' + esc(m.all[S.mkTab]) + ' ›</button>') +
-    tabsHtml('mkTab', S.mkTab, ['list','bp','want','sell'], m.tabs, { list:data.list.length, bp:data.bp.length, want:data.want.length }) +
+    tabsHtml('mkTab', S.mkTab, ['list','bp','want'], m.tabs, { list:data.list.length, bp:data.bp.length, want:data.want.length }) +
     mkGrid(S.mkTab, data[S.mkTab], false, m.none[S.mkTab]) + '</section>';
 }
 /* Mon entreprise : shop + livraisons + profil (onglets du site) */
@@ -1597,6 +1603,13 @@ function renderSet(){
     '<div style="display:flex;gap:8px;justify-content:space-between"><button type="button" class="btn-secondary btn-sm" data-a="test">' + esc(s.test) + '</button>' + (me() ? '<button type="button" class="btn-cancel btn-sm" data-a="logout">' + esc(s.logout) + '</button>' : '') + '</div>';
 }
 var dockPrev = {};
+function renderRoute(){
+  var el = $('ovRoute'); if(!el) return;
+  var html = me() && window.CUSell ? window.CUSell.now(CFG.lang, true) : '';
+  if(el.getAttribute('data-h') !== html){ el.setAttribute('data-h', html); el.innerHTML = html; }
+  el.hidden = !html;
+}
+window.addEventListener('cu-sell-route', function(){ renderRoute(); });
 function renderDock(){
   var x = t(), html = '<span class="dk-logo"><img src="/cu-logo.webp" alt=""><i class="' + (me() ? 'on' : '') + '"></i></span>', tip = '';
   var now = { ev:'', act:0, u:0 };
@@ -1618,7 +1631,7 @@ function renderDock(){
   }
   if(API) html += '<span class="dk dk-key"><span>ALT+F6</span></span>';
   if(tip) html += '<span class="dk-tip">' + esc(tip) + '</span>';
-  var dk = $('dock'); dk.innerHTML = html;
+  var dk = $('dock'); dk.innerHTML = html; renderRoute();
   dk.title = tip;
   // un chiffre qui change clignote une fois : on le remarque sans être dérangé
   if(dockPrev.act != null && now.act > dockPrev.act){ var e1 = dk.querySelector('[data-k="act"]'); if(e1) e1.classList.add('bump'); }
@@ -1656,6 +1669,8 @@ async function refreshView(){
 d.addEventListener('click', async function(e){
   // un élément retiré de la page pendant le clic (liste redessinée) n'est pas un clic « à côté » : on ne ferme pas
   if(API && live && d.documentElement.contains(e.target) && !e.target.closest('#ovL, #ovR, #ovTour, .cu-dlg, .cu-sfm, .cu-notice')){ release(); return; }
+  var dn = e.target.closest('#ovRoute [data-sell="done"]'); if(dn){ if(window.CUSell) window.CUSell.clear(); return; }
+  if(e.target.closest('#ovRoute')){ S.sellOpen = true; lsSet('cuo-sell', '1'); S.view = 'home'; S.detail = null; lsSet('cuo-view', 'home'); openTerminal(); return; }
   var b = e.target.closest('[data-a]'); if(!b) return;
   var a = b.getAttribute('data-a'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v');
   if(a !== 'job') e.stopPropagation();
@@ -1678,7 +1693,7 @@ d.addEventListener('click', async function(e){
   if(a === 'jobTab'){ S.jobTab = v; lsSet('cuo-jtab', v); renderMain(); return; }
   if(a === 'coTab'){ S.coTab = v; lsSet('cuo-cotab', v); renderMain(); return; }
   if(a === 'mkTab'){ S.mkTab = v; lsSet('cuo-mktab', v); renderMain(); return; }
-  if(a === 'sellWhere'){ S.mkTab = 'sell'; lsSet('cuo-mktab', 'sell'); S.view = 'market'; S.detail = null; S.ask = null; lsSet('cuo-view', 'market'); if(siteOpen) closeSite(); renderRail(); renderMain(); $('main').scrollTop = 0; refreshView(); return; }
+  if(a === 'sellWhere'){ S.sellOpen = !S.sellOpen; S.sellAt = Date.now(); lsSet('cuo-sell', S.sellOpen ? '1' : ''); if(S.view !== 'home' || S.detail){ S.view = 'home'; S.detail = null; S.ask = null; lsSet('cuo-view', 'home'); renderRail(); } renderMain(); if(S.sellOpen) setTimeout(function(){ var p = $('ovSell'); if(p) p.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 120); return; }
   if(a === 'myTab'){ S.myTab = v; lsSet('cuo-mytab', v); renderMain(); return; }
   if(a === 'mkSite'){ openSite(function(w){ w.CU.go('market'); setTimeout(function(){ try{ w.setClientTab(v); }catch(err){} }, 250); }, 'siteGo'); return; }
   if(a === 'shop'){ openSite(function(w){ try{ w.openSellerShop(id); }catch(err){} }, 'siteGo'); return; }

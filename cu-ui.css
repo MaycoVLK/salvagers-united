@@ -3053,11 +3053,10 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-dk-ev{ grid-column:span 5; }
 .cu-dk-car{ grid-column:span 12; }
 .cu-dk-qa{ grid-column:span 12; }
-.cu-dk-qa .cu-dk-qg{ grid-template-columns:repeat(4, minmax(0,1fr)); }
 /* carrière : exactement les cartes de « Mon entreprise » */
 .cu-dk-car .cu-ph-careers{ border:1px solid var(--line); background:var(--bg2); }
-.cu-dk-mk{ grid-column:span 12; }
-.cu-dk-act{ grid-column:span 12; min-width:0; }
+.cu-dk-mk{ grid-column:1 / -1; }
+.cu-dk-act{ grid-column:1 / -1; min-width:0; }   /* 1 / -1 et non span 12 : sur téléphone (1 colonne), span 12 créait 11 colonnes vides */
 
 /* pouls */
 
@@ -3153,7 +3152,6 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
   .cu-dk-rail{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:6px; }
   .cu-dk-rail > *{ flex:0 0 62%; scroll-snap-align:start; }
   .cu-dk-ev-b{ grid-template-columns:110px minmax(0,1fr); } .cu-dk-ring{ width:110px; }
-  .cu-dk-qa .cu-dk-qg{ grid-template-columns:1fr 1fr; }
 }
 @media (prefers-reduced-motion:reduce){
   .cu-deck::before, .cu-dk-radar span, .cu-dk-ring::after, .cu-dk-orbit, .cu-dk-pi.hot::before{ animation:none !important; }

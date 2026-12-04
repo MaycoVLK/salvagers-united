@@ -30,7 +30,7 @@
       ost:{ pending:'en attente d\'un coursier', accepted:'coursier en route vers l\'achat', purchased:'achetée, livraison à venir', in_transit:'en transit vers toi', ready:'prête à être remise' },
       next:'Prochain event', noEv:'Aucun event prévu', noEvS:'Rassemble un équipage : publie le premier.', newEv:'+ Créer un event', open:'Voir l\'event', crewOn:'à bord', started:'En cours',
       career:'Carrière', careerGo:'Mon entreprise ›', kinds:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur' }, units:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, unit1:{ jobber:'mission', courier:'livraison', seller:'vente' }, toNext:'{n} pour {r}', max:'Rang maximum',
-      quick:'Actions rapides', qa:[['buy','Commander','Un coursier achète et livre'],['jobs','Publier un job','Prime, équipage, escorte…'],['sell','Vendre','Mets un objet en vente'],['crew','Me rendre dispo','Rejoins un équipage']],
+      quick:'Actions rapides', qa:[['buy','Commander','Un coursier achète et livre'],['jobs','Publier un job','Prime, équipage, escorte…'],['sell','Vendre','Mets un objet en vente'],['crew','Me rendre dispo','Rejoins un équipage'],['where','Où vendre ?','3 routes depuis ta position']],
       market:'Nouveautés du marché', marketGo:'Tout le marché ›', mEmpty:'Pas encore d\'annonce aujourd\'hui.'
     },
     en:{
@@ -42,7 +42,7 @@
       ost:{ pending:'waiting for a courier', accepted:'courier heading to buy', purchased:'bought, delivery coming', in_transit:'in transit to you', ready:'ready for handover' },
       next:'Next event', noEv:'No event planned', noEvS:'Gather a crew: post the first one.', newEv:'+ Create an event', open:'View event', crewOn:'aboard', started:'Live now',
       career:'Career', careerGo:'My company ›', kinds:{ jobber:'Jobber', courier:'Courier', seller:'Seller' }, units:{ jobber:'missions', courier:'deliveries', seller:'sales' }, unit1:{ jobber:'mission', courier:'delivery', seller:'sale' }, toNext:'{n} to {r}', max:'Top rank',
-      quick:'Quick actions', qa:[['buy','Order','A courier buys and delivers'],['jobs','Post a job','Bounty, crew, escort…'],['sell','Sell','List an item'],['crew','Go available','Join a crew']],
+      quick:'Quick actions', qa:[['buy','Order','A courier buys and delivers'],['jobs','Post a job','Bounty, crew, escort…'],['sell','Sell','List an item'],['crew','Go available','Join a crew'],['where','Where to sell?','3 routes from your location']],
       market:'New on the market', marketGo:'Whole market ›', mEmpty:'No listing yet today.'
     }
   };
@@ -163,9 +163,30 @@
   function quickHtml(){
     var t = T();
     return '<section class="cu-dk-t cu-dk-qa" style="--i:4"><header><h3>' + esc(t.quick) + '</h3></header><div class="cu-dk-qg">' +
-      t.qa.map(function(q, i){ return '<button type="button" class="cu-dk-q" data-dk="q-' + q[0] + '" style="--i:' + i + '"><span class="ic">' + svg(q[0]) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') +
+      t.qa.map(function(q, i){ return '<button type="button" class="cu-dk-q' + (q[0] === 'where' ? ' is-where' : '') + '" data-dk="q-' + q[0] + '" style="--i:' + i + '"' + (q[0] === 'where' ? ' aria-controls="cuSellP" aria-expanded="false"' : '') + '><span class="ic">' + (q[0] === 'where' ? WHERE_IC : svg(q[0])) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') +
       '</div></section>';
   }
+
+  /* « Où vendre ? » (cu-sell.js) : panneau déroulé sous les actions rapides. Son HTML ne change jamais (pas redessiné par le
+     rendu tuile par tuile) ; on l'ouvre / le ferme en JS et l'outil n'est monté qu'à la première ouverture. */
+  var WHERE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M8.5 17H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/></svg>';
+  var sellUi = null, sellLang = null;
+  function sellPanelHtml(){ return '<section class="cu-dk-sellp" id="cuSellP" style="--i:5"><div class="cu-sell-now cu-dk-sell-now" hidden></div><div class="cu-dk-sell-b"><div class="cu-dk-sell-in" id="cuSellHost"></div></div></section>'; }
+  function sellOpen(){ try{ return localStorage.getItem('cu-sell-open') === '1'; }catch(e){ return false; } }
+  function syncSell(){
+    var p = $('cuSellP'); if(!p) return;
+    var open = sellOpen(), q = deck && deck.querySelector('.cu-dk-q.is-where');
+    p.classList.toggle('is-open', open); if(q){ q.setAttribute('aria-expanded', String(open)); q.classList.toggle('on', open); }
+    if(open && window.CUSell){
+      var host = $('cuSellHost');
+      if(host && (!host.firstChild || sellLang !== LANG)){ if(sellUi) sellUi.destroy(); sellLang = LANG; sellUi = window.CUSell.mount(host, { lang:function(){ return LANG; }, onEscort:function(x){ try{ requestEscort(x); }catch(e){} } }); }
+    }
+    var nb = p.querySelector('.cu-dk-sell-now'), html = !open && window.CUSell ? window.CUSell.now(LANG, true) : '';
+    if(nb.getAttribute('data-h') !== html){ nb.setAttribute('data-h', html); nb.innerHTML = html; }   // pas de ré-animation à chaque passage
+    nb.hidden = !html; p.classList.toggle('has-now', !!html);
+  }
+  function toggleSell(){ try{ localStorage.setItem('cu-sell-open', sellOpen() ? '0' : '1'); }catch(e){} syncSell(); if(sellOpen()){ var p = $('cuSellP'); if(p) setTimeout(function(){ p.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 120); } }
+  window.addEventListener('cu-sell-route', function(){ syncSell(); });
 
   function marketHtml(){
     var t = T(), list = (C.market || []).slice(0, 6), cards = '';
@@ -188,7 +209,7 @@
     var anchor = head ? head.nextSibling : host.firstChild;
     if(deck.parentNode !== host || (head && deck.previousSibling !== head)) host.insertBefore(deck, anchor);
     // tuile par tuile : seule une tuile qui a changé est redessinée (pas d'animation rejouée ailleurs)
-    var parts = [prioHtml(), eventHtml(), careerHtml(), quickHtml(), actHtml(), marketHtml()];
+    var parts = [prioHtml(), eventHtml(), careerHtml(), quickHtml(), sellPanelHtml(), actHtml(), marketHtml()];
     var sigs = parts.map(function(h){ return h.replace(/<!--cd-->[\s\S]*?<!--\/cd-->/g, '').replace(/<b class="cu-dk-n" data-to="(\d+)">[^<]*</g, 'N$1'); });
     var first = !shownSig;
     if(first){ deck.innerHTML = parts.join(''); }
@@ -200,6 +221,7 @@
     shownSig = joined;
     if(first && !reduce){ deck.classList.add('enter'); setTimeout(function(){ deck.classList.remove('enter'); }, 1600); }
     countAll(first || animate);
+    syncSell();
     d.body.classList.add('cu-deck-on');
     d.body.classList.toggle('cu-deck-noact', !activeOrders().length);
   }
@@ -216,6 +238,7 @@
     var r = tile.getBoundingClientRect(); tile.style.setProperty('--mx', (e.clientX - r.left) + 'px'); tile.style.setProperty('--my', (e.clientY - r.top) + 'px');
   }
   function onClick(e){
+    var dn = e.target.closest('.cu-dk-sell-now [data-sell="done"]'); if(dn){ if(window.CUSell) window.CUSell.clear(); return; }
     var b = e.target.closest('[data-dk]'); if(!b) return;
     var a = b.getAttribute('data-dk'), id = b.getAttribute('data-id');
     try{
@@ -228,6 +251,7 @@
       else if(a === 'q-buy') openCreateOrder();
       else if(a === 'q-jobs'){ if(window.CUJobs) window.CUJobs.form(); }
       else if(a === 'q-sell') openSellerCreateOption('listing');
+      else if(a === 'q-where') toggleSell();
       else if(a === 'q-crew'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('board'); var c = $('cuCrew'); if(c){ c.scrollIntoView({ behavior:'smooth', block:'center' }); var btn = c.querySelector('button'); if(btn) btn.click(); } }catch(err){} }, 350); }
     }catch(err){ console.error(err); }
   }
@@ -237,6 +261,7 @@
   function loop(){
     if(!visible()) return;
     render(false);
+    syncSell();
     refreshData(false);
     if(deck && window.CUKit) [].forEach.call(deck.querySelectorAll('[data-cdr]'), function(el){ el.innerHTML = '<!--cd-->' + window.CUKit.cd(el.getAttribute('data-cdr'), L()) + '<!--/cd-->'; });
   }

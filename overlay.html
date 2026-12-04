@@ -1218,7 +1218,7 @@ function homeHtml(){
   // même grammaire que le dashboard du site (cu-dash.js) : tuiles « Command Deck »
   var k = DK[CFG.lang === 'en' ? 'en' : 'fr'];
   out += '<div class="cu-deck ov-deck' + (S.deckIn ? '' : ' enter') + '">' + ovPrio(k, takes, ev) + ovEvent(k, ev) + ovQuick(k) +
-    (S.sellOpen || S.sellPeek ? '<section class="ov-dk-wide ov-sellp' + (Date.now() - (S.sellAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovSell"></div></section>' : '') +
+    ((S.sellOpen && !S.sellShut) || S.sellPeek ? '<section class="ov-dk-wide ov-sellp' + (Date.now() - (S.sellAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovSell"></div></section>' : '') +
     '<section class="cu-dk-t ov-dk-wide" style="--i:3"><header><h3>' + esc(x.freshJobs[0]) + '</h3><button type="button" class="mk-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button></header>' +
       (openJobs.length ? '<div class="grid">' + openJobs.slice(0, 4).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>' +
     '<section class="cu-dk-t ov-dk-wide" style="--i:4"><header><h3>' + esc(x.myOrdersT[0]) + (S.myOrders.length ? ' <em class="n">' + S.myOrders.length + '</em>' : '') + '</h3><button type="button" class="mk-link" data-a="newOrder">+ ' + esc(x.newOrder) + '</button></header>' +
@@ -1270,7 +1270,7 @@ function ovEvent(k, j){
 }
 function ovQuick(k){
   return '<section class="cu-dk-t cu-dk-qa ov-dk-wide" style="--i:2"><header><h3>' + esc(k.quick) + '</h3></header><div class="cu-dk-qg">' +
-    k.qa.map(function(q, i){ var w = q[0] === 'sellWhere'; return '<button type="button" class="cu-dk-q' + (w ? ' is-where' + (S.sellOpen ? ' on' : '') : '') + '" data-a="' + q[0] + '" style="--i:' + i + '"' + (w ? ' aria-expanded="' + !!S.sellOpen + '"' : '') + '><span class="ic">' + ic(q[3]) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') + '</div></section>';
+    k.qa.map(function(q, i){ var w = q[0] === 'sellWhere'; return '<button type="button" class="cu-dk-q' + (w ? ' is-where' + ((S.sellOpen && !S.sellShut) || S.sellPeek ? ' on' : '') : '') + '" data-a="' + q[0] + '" style="--i:' + i + '"' + (w ? ' aria-expanded="' + !!S.sellOpen + '"' : '') + '><span class="ic">' + ic(q[3]) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') + '</div></section>';
 }
 function tabsHtml(act, cur, keys, labels, counts){
   return '<nav class="tabs" style="margin-bottom:18px !important">' + keys.map(function(k){ var c = counts && counts[k] != null ? ' <span class="mono" style="opacity:.7">' + counts[k] + '</span>' : '';
@@ -1851,11 +1851,14 @@ function tourGo(i){
 }
 var TOUR_TAP = '#main .cu-dk-q[data-a="sellWhere"]', tourTapSel = null, tourSeq = 0;
 /* le bouton à « cliquer » avant l'étape Où vendre (seulement si l'outil n'est pas déjà ouvert) */
-function tourTapEl(i){ if((tourSteps()[i] || [])[4] !== 'sell' || S.sellOpen || S.sellPeek) return null; tourPrep(i, true); return d.querySelector(TOUR_TAP); }
+function tourTapEl(i){ if((tourSteps()[i] || [])[4] !== 'sell' || S.sellPeek) return null; tourPrep(i, true); return d.querySelector(TOUR_TAP); }
 function tourAvail(i){ if(tourTapEl(i)) return true; tourPrep(i); return !!tourTarget(i); }
 /* étapes « Actions rapides » / « Où vendre ? » : accueil affiché, outil déplié avec un exemple (CUSell.demo), puis tout redevient comme avant */
 function tourPrep(i, noPeek){
   var k = (tourSteps()[i] || [])[4] || '', peek = k === 'sell' && !noPeek;
+  // pendant ces étapes, l'outil du joueur est replié (même s'il l'avait laissé ouvert) : on montre le clic qui le déroule
+  var shut = k === 'quick' || k === 'sell';
+  if(!!S.sellShut !== shut){ S.sellShut = shut; if(S.view === 'home' && !(k && (S.view !== 'home' || S.detail || siteOpen))) renderMain(); }
   if(k && (S.view !== 'home' || S.detail || siteOpen)){ if(siteOpen) closeSite(); S.view = 'home'; S.detail = null; S.ask = null; renderRail(); renderMain(); }
   if(!!S.sellPeek !== peek){ S.sellPeek = peek; if(window.CUSell) window.CUSell.demo(peek); if(S.view === 'home') renderMain(); }
   if(k){ var el = d.querySelector(tourSteps()[i][0]); if(el) try{ el.scrollIntoView({ block:'nearest' }); }catch(e){} }

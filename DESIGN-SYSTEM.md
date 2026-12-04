@@ -78,7 +78,9 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 ## 4. Mettre en ligne une nouvelle fonctionnalité (pas un correctif)
 
 1. Ajouter ses étapes à la visite guidée complète : `cu-tour.js` (site) et `TOUR` dans `overlay.html` (5e colonne = clé).
-   Si la fonctionnalité s'ouvre par un bouton, montrer le clic (`CUKit.tap`, option `tap` / `afterTap` d'une étape) avant de l'afficher.
+   **Règle : dès qu'une étape (visite guidée ou nouveauté, site ou overlay) suppose de cliquer sur un onglet ou un bouton,
+   on montre le clic avec `CUKit.tap` (options `tap` / `afterTap` d'une étape de `cu-tour.js`, même séquence dans l'overlay)
+   avant d'afficher la suite. Jamais de saut direct, jamais une autre animation de clic.**
 2. Ajouter une entrée **en tête** de `cu-news.js` (`id` unique, `at`, `fr`/`en` : nom + une phrase, clés `site` / `overlay`).
 3. Au prochain chargement, chaque joueur qui a déjà fait la visite voit « Hey <joueur>, nouvelle fonctionnalité » → Voir / Passer.
    Site : mémorisé sur `profiles.news_seen` (tous appareils) ; overlay : mémoire propre au terminal. Plus proposée après 30 jours.

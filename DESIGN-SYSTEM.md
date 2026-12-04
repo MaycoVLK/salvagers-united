@@ -74,7 +74,15 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 8. Rien ne se superpose au titre d'une carte : étiquettes et pastilles vont dans l'en-tête ou sur le visuel.
 9. Étiquette de système (Stanton / Pyro / Nyx) : seulement sur les annonces marketplace et la fiche d'annonce.
 
-## 4. Chantier en cours
+## 4. Mettre en ligne une nouvelle fonctionnalité (pas un correctif)
+
+1. Ajouter ses étapes à la visite guidée complète : `cu-tour.js` (site) et `TOUR` dans `overlay.html` (5e colonne = clé).
+2. Ajouter une entrée **en tête** de `cu-news.js` (`id` unique, `at`, `fr`/`en` : nom + une phrase, clés `site` / `overlay`).
+3. Au prochain chargement, chaque joueur qui a déjà fait la visite voit « Hey <joueur>, nouvelle fonctionnalité » → Voir / Passer.
+   Site : mémorisé sur `profiles.news_seen` (tous appareils) ; overlay : mémoire propre au terminal. Plus proposée après 30 jours.
+4. Mettre à jour la FAQ (`cu-faq.js`, FR + EN).
+
+## 5. Chantier en cours
 
 `cu-app.css` (ancien socle) et une partie de `cu-ui.css` contiennent encore des règles d'écran écrites avant le design system,
 et des `!important` qui les écrasent. À chaque écran retouché : on le passe sur les briques du design system et on supprime l'ancien style.

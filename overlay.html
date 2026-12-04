@@ -7,7 +7,7 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=107">
+<link rel="stylesheet" href="/cu-ui.css?v=108">
 <link rel="stylesheet" href="/cu-ds.css?v=14">
 <style>
 /* =====================================================================
@@ -423,6 +423,10 @@ html.app .webnote, html.live .webnote{ display:none; }
 #ovTour .tprev{ all:unset; cursor:pointer; width:34px; height:34px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line-2); color:var(--text-2); }
 #ovTour .tprev:hover{ color:var(--accent); border-color:var(--accent); } #ovTour .tprev[disabled]{ opacity:.35; cursor:default; }
 #ovTour .tnext{ height:34px; padding:0 16px !important; }
+#ovTour .tnw-who{ color:var(--accent); }
+#ovTour .tnw{ margin-top:10px; padding:10px 12px; border:1px solid var(--line-2); border-left:2px solid var(--ok); background:color-mix(in srgb, var(--ok) 6%, transparent); }
+#ovTour .tnw b{ display:block; font-family:var(--f-hud); font-weight:700; font-size:.86rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ok); }
+#ovTour .tnw span{ display:block; margin-top:4px; font-size:.86rem; line-height:1.5; color:var(--text-2); }
 @media (prefers-reduced-motion:reduce){ #ovTour .spot, #ovTour .tcard{ transition:none; } #ovTour .tcard.pop{ animation:none; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -431,6 +435,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-crew.js?v=5"></script>
 <script src="/cu-career.js?v=8"></script>
 <script src="/cu-sell.js?v=4"></script>
+<script src="/cu-news.js?v=1"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -1770,6 +1775,7 @@ setInterval(function(){
 /* ------------------------------------------------------------------ visite guidée du terminal (1re ouverture, ou Réglages › Revoir la visite) */
 var TOUR = {
   fr:{ skip:'Passer la visite', next:'Suivant', go:'C\'est parti', done:'Terminer', prev:'Précédent', replay:'Revoir la visite guidée',
+    nw:{ k:'Nouveauté', hey:'Hey', one:'Nouvelle fonctionnalité dans le terminal', many:'{n} nouvelles fonctionnalités dans le terminal', see:'Voir', skip:'Passer' },
     steps:[
       [null, 'Bienvenue dans le terminal', 'L\'overlay garde Couriers United à portée de main, sans quitter Star Citizen. Petit tour en une minute.'],
       ['#rail', 'Les rubriques', 'Jobs, livraisons, marché, ton entreprise : tout le site, rangé ici. Un clic et la rubrique s\'ouvre au centre.'],
@@ -1784,6 +1790,7 @@ var TOUR = {
     ],
     keys:[['Alt+F6','ouvrir / fermer le terminal'],['Alt+M','la messagerie'],['Alt+J','prendre le dernier job alerté'],['Échap','retour au jeu']] },
   en:{ skip:'Skip the tour', next:'Next', go:'Let\'s go', done:'Finish', prev:'Back', replay:'Replay the guided tour',
+    nw:{ k:'What\'s new', hey:'Hey', one:'New feature in the terminal', many:'{n} new features in the terminal', see:'Show me', skip:'Skip' },
     steps:[
       [null, 'Welcome to the terminal', 'The overlay keeps Couriers United at hand without leaving Star Citizen. Quick one-minute tour.'],
       ['#rail', 'Sections', 'Jobs, deliveries, market, your company: the whole site, right here. One click opens the section in the center.'],
@@ -1798,11 +1805,22 @@ var TOUR = {
     ],
     keys:[['Alt+F6','open / close the terminal'],['Alt+M','messages'],['Alt+J','take the last alerted job'],['Esc','back to the game']] }
 };
-var tourOn = false, tourI = 0, tourT = null;
+var tourOn = false, tourI = 0, tourT = null, tourNews = null;
 function tx(){ return TOUR[CFG.lang] || TOUR.en; }
-function tourTarget(i){ var st = tx().steps[i], sel = st && st[0]; if(!sel) return null; var el = d.querySelector(sel); if(!el) return null; var r = el.getBoundingClientRect(); return (r.width > 4 && r.height > 4) ? r : null; }
-function tourStart(){
+/* étapes en cours : la visite complète, ou seulement celles des nouveautés (cu-news.js, colonne « overlay » = clés en 5e colonne) */
+function tourSteps(){
+  var all = tx().steps; if(!tourNews) return all;
+  var keys = []; tourNews.slice().reverse().forEach(function(x){ (x.overlay || []).forEach(function(k){ if(keys.indexOf(k) < 0) keys.push(k); }); });
+  return [[null, '', '', 'news']].concat(keys.map(function(k){ return all.filter(function(st){ return st[4] === k; })[0]; }).filter(Boolean));
+}
+/* nouveautés pas encore vues DANS LE TERMINAL (mémoire propre à l'overlay : le site présente les siennes de son côté) */
+function newsKey(){ return 'cuo-news-seen:' + (S.me ? S.me.id : '-'); }
+function newsPending(){ return window.CU_NEWS_PENDING ? window.CU_NEWS_PENDING(lsGet(newsKey(), '') || null) : []; }
+function newsSeen(){ var top = (window.CU_NEWS || [])[0]; if(top && S.me) lsSet(newsKey(), top.id); }
+function tourTarget(i){ var st = tourSteps()[i], sel = st && st[0]; if(!sel) return null; var el = d.querySelector(sel); if(!el) return null; var r = el.getBoundingClientRect(); return (r.width > 4 && r.height > 4) ? r : null; }
+function tourStart(news){
   if(!live) return;
+  tourNews = news && news.length ? news : null;
   $('setp').hidden = true;
   var box = $('ovTour'); if(!box){ box = d.createElement('div'); box.id = 'ovTour'; box.innerHTML = '<div class="spot none"></div><div class="tcard" role="dialog" aria-modal="true" aria-live="polite"></div>'; d.body.appendChild(box);
     box.addEventListener('click', function(e){ e.stopPropagation(); var b = e.target.closest('[data-t]'); if(!b) return; var a = b.getAttribute('data-t');
@@ -1811,34 +1829,46 @@ function tourStart(){
   clearInterval(tourT); tourT = setInterval(function(){ if(tourOn) tourPlace(); }, 350);   // suit les panneaux s'ils bougent
 }
 function tourGo(i){
-  var n = tx().steps.length;
+  var n = tourSteps().length;
   if(i >= n){ tourEnd(); return; }
   if(i < 0) i = 0;
   // étape dont la zone n'est pas affichée : on passe
   var dir = i >= tourI ? 1 : -1;
-  while(i > 0 && i < n && tx().steps[i][0] && (tourPrep(i), !tourTarget(i))) i += dir;
+  while(i > 0 && i < n && tourSteps()[i][0] && (tourPrep(i), !tourTarget(i))) i += dir;
   if(i >= n){ tourEnd(); return; } if(i < 0) i = 0;
   tourPrep(i);
   tourI = i; tourRender(); tourPlace();
 }
 /* étapes « Actions rapides » / « Où vendre ? » : accueil affiché, outil déplié avec un exemple (CUSell.demo), puis tout redevient comme avant */
 function tourPrep(i){
-  var k = (tx().steps[i] || [])[4] || '', peek = k === 'sell';
+  var k = (tourSteps()[i] || [])[4] || '', peek = k === 'sell';
   if(k && (S.view !== 'home' || S.detail || siteOpen)){ if(siteOpen) closeSite(); S.view = 'home'; S.detail = null; S.ask = null; renderRail(); renderMain(); }
   if(!!S.sellPeek !== peek){ S.sellPeek = peek; if(window.CUSell) window.CUSell.demo(peek); if(S.view === 'home') renderMain(); }
-  if(k){ var el = d.querySelector(tx().steps[i][0]); if(el) try{ el.scrollIntoView({ block:'nearest' }); }catch(e){} }
+  if(k){ var el = d.querySelector(tourSteps()[i][0]); if(el) try{ el.scrollIntoView({ block:'nearest' }); }catch(e){} }
 }
 function tourRender(){
-  var x = tx(), st = x.steps[tourI], n = x.steps.length, c = d.querySelector('#ovTour .tcard'); if(!c) return;
-  var last = tourI === n - 1;
-  c.innerHTML = '<div class="th"><span class="tn">' + String(tourI + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0') + '</span><button type="button" class="tskip" data-t="skip">' + esc(x.skip) + ' ✕</button></div>' +
+  var x = tx(), steps = tourSteps(), st = steps[tourI], n = steps.length, c = d.querySelector('#ovTour .tcard'); if(!c) return;
+  if(st[3] === 'news'){ tourNewsCard(c, x, n); return; }
+  var last = tourI === n - 1, off = tourNews ? 1 : 0;   // nouveautés : la fenêtre d'accueil ne compte pas dans la numérotation
+  c.innerHTML = '<div class="th"><span class="tn">' + String(tourI + 1 - off).padStart(2, '0') + ' / ' + String(n - off).padStart(2, '0') + '</span><button type="button" class="tskip" data-t="skip">' + esc(x.skip) + ' ✕</button></div>' +
     '<h3>' + esc(st[1]) + '</h3><p>' + esc(st[2]) + '</p>' +
     (st[3] === 'keys' ? '<div class="tk">' + x.keys.map(function(k){ return '<span>' + k[0].split('+').map(function(p){ return '<kbd>' + esc(p) + '</kbd>'; }).join('+') + '</span><em style="font-style:normal">' + esc(k[1]) + '</em>'; }).join('') + '</div>' : '') +
-    '<div class="tf"><div class="tdots">' + x.steps.map(function(_, k){ return '<i class="' + (k <= tourI ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
-    '<button type="button" class="tprev" data-t="prev" aria-label="' + esc(x.prev) + '"' + (tourI ? '' : ' disabled') + '>‹</button>' +
+    '<div class="tf"><div class="tdots">' + steps.slice(off).map(function(_, k){ return '<i class="' + (k + off <= tourI ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+    '<button type="button" class="tprev" data-t="prev" aria-label="' + esc(x.prev) + '"' + (tourI > off ? '' : ' disabled') + '>‹</button>' +
     '<button type="button" class="btn-primary btn-sm tnext" data-t="next">' + esc(tourI === 0 ? x.go : last ? x.done : x.next) + (last ? '' : ' ›') + '</button></div>';
   c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
   var nb = c.querySelector('.tnext'); if(nb) try{ nb.focus({ preventScroll:true }); }catch(e){}
+}
+/* fenêtre « Hey <joueur>, nouvelle fonctionnalité » : Voir rejoue les étapes de la nouveauté, Passer la marque comme vue */
+function tourNewsCard(c, x, n){
+  var w = x.nw, L = CFG.lang === 'en' ? 'en' : 'fr', who = S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : '';
+  c.innerHTML = '<div class="th"><span class="tn">' + esc(w.k) + '</span><button type="button" class="tskip" data-t="skip">' + esc(w.skip) + ' ✕</button></div>' +
+    '<h3>' + esc(w.hey) + (who ? ' <span class="tnw-who">' + esc(who) + '</span>' : '') + ',</h3><p>' + esc(tourNews.length > 1 ? w.many.replace('{n}', tourNews.length) : w.one) + '</p>' +
+    tourNews.map(function(x){ var t = x[L] || x.fr; return '<div class="tnw"><b>' + esc(t.t) + '</b><span>' + esc(t.s) + '</span></div>'; }).join('') +
+    '<div class="tf"><button type="button" class="btn-secondary btn-sm tnext" data-t="skip" style="flex:1">' + esc(w.skip) + '</button>' +
+    '<button type="button" class="btn-primary btn-sm tnext" data-t="next" style="flex:1">' + esc(w.see) + ' ›</button></div>';
+  c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+  var nb = c.querySelector('.btn-primary'); if(nb) try{ nb.focus({ preventScroll:true }); }catch(e){}
 }
 function tourPlace(){
   var box = $('ovTour'); if(!box) return;
@@ -1860,10 +1890,18 @@ function tourPlace(){
   c.style.left = Math.round(x) + 'px'; c.style.top = Math.round(y) + 'px';
 }
 function tourEnd(){
-  tourOn = false; clearInterval(tourT); lsSet('cuo-tour', 'done'); tourPrep(-1);
+  tourOn = false; clearInterval(tourT); if(!tourNews) lsSet('cuo-tour', 'done'); newsSeen(); tourPrep(-1); tourNews = null;
   var box = $('ovTour'); if(box){ box.style.transition = 'opacity .25s'; box.style.opacity = '0'; setTimeout(function(){ if(box.parentNode) box.remove(); }, 260); }
 }
-function tourMaybe(){ if(live && me() && !siteOpen && !tourOn && lsGet('cuo-tour', '') !== 'done') setTimeout(function(){ if(live && !tourOn && lsGet('cuo-tour', '') !== 'done') tourStart(); }, 700); }
+function tourMaybe(){
+  if(!live || !me() || siteOpen || tourOn) return;
+  // 1re ouverture : la visite complète ; ensuite, les nouveautés pas encore vues (cu-news.js)
+  setTimeout(function(){
+    if(!live || tourOn || siteOpen) return;
+    if(lsGet('cuo-tour', '') !== 'done') tourStart();
+    else { var nw = newsPending(); if(nw.length) tourStart(nw); }
+  }, 700);
+}
 
 /* ------------------------------------------------------------------ cycle de vie */
 var busy = false;

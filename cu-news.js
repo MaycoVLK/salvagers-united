@@ -1,0 +1,30 @@
+/* =====================================================================
+   COURIERS UNITED · Nouveautés (« Hey <joueur>, nouvelle fonctionnalité sur le site »)
+   Une seule liste, lue par le site (cu-tour.js) et par l'overlay (overlay.html).
+   À chaque fonctionnalité mise en ligne (pas pour un correctif) :
+     1. ajouter ses étapes à la visite guidée complète (cu-tour.js et la visite de l'overlay) ;
+     2. ajouter une entrée EN TÊTE de la liste ci-dessous, en citant ces étapes par leur clé.
+   Au prochain chargement, chaque joueur connecté qui a déjà fait la visite voit une fenêtre « Voir / Passer » ;
+   « Voir » rejoue seulement ces étapes. Le site retient la dernière vue sur le profil (profiles.news_seen, tous appareils) ;
+   l'overlay a sa propre mémoire (il présente ses propres étapes, une fois par installation).
+   Une nouveauté de plus de 30 jours n'est plus proposée.
+     id      : unique, jamais réutilisé (date + nom)
+     at      : date de mise en ligne (AAAA-MM-JJ)
+     fr / en : t = nom de la fonctionnalité, s = une phrase qui donne envie
+     site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
+   ===================================================================== */
+window.CU_NEWS = [
+  { id:'2026-12-04-where-to-sell', at:'2026-12-04',
+    fr:{ t:'Où vendre ?', s:'Indique ta ressource, ta quantité et où tu es : 3 routes de vente sortent, la plus proche, la plus rentable et celle qui reprend le plus.' },
+    en:{ t:'Where to sell?', s:'Enter your commodity, quantity and location: you get 3 selling routes, the closest, the most profitable and the one that takes the most.' },
+    site:['quick', 'sell'], overlay:['quick', 'sell'] }
+];
+/* nouveautés pas encore vues par ce joueur (la plus récente d'abord). seen = id de la dernière vue (profil ou appareil) */
+window.CU_NEWS_PENDING = function(seen){
+  var list = window.CU_NEWS || [], out = [], limit = Date.now() - 30 * 864e5;
+  for(var i = 0; i < list.length; i++){
+    if(list[i].id === seen) break;
+    if(new Date(list[i].at + 'T00:00:00Z').getTime() >= limit) out.push(list[i]);
+  }
+  return out;
+};

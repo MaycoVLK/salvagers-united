@@ -6,6 +6,8 @@
    - un projecteur glisse d'un élément à l'autre, une carte explique, « Passer le tutoriel » partout ;
    - clavier : → / Entrée = suivant, ← = précédent, Échap = passer. Respecte prefers-reduced-motion.
    Relancer à la main : window.CUTour.start()
+   NOUVEAUTÉS (cu-news.js) : le même moteur rejoue seulement les étapes d'une fonctionnalité qui vient de sortir,
+   après une fenêtre « Hey <joueur>, nouvelle fonctionnalité sur le site · Voir / Passer » (window.CUTour.news())
    ===================================================================== */
 (function(){
   'use strict';
@@ -16,6 +18,7 @@
       hiT:'Bienvenue à bord', hiS:'Couriers United, c\'est des jobs entre joueurs, des équipages qui se montent en direct, des coursiers qui livrent et des carrières à faire grimper. On te fait le tour en une minute ?',
       byeT:'Paré au décollage', byeS:'Tu connais l\'essentiel. Mets-toi dispo, accepte ton premier job et commence ta carrière. Tu peux revoir cette visite à tout moment depuis tes réglages.',
       byeGo:'Voir les jobs', replay:'Revoir la visite guidée',
+      nwK:'Nouveauté', nwHey:'Hey', nwOne:'Nouvelle fonctionnalité sur le site', nwMany:'{n} nouvelles fonctionnalités sur le site', nwSee:'Voir', nwSkip:'Passer', nwEnd:'Terminer',
       steps:{
         nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
         quick:['Actions rapides','Tes raccourcis depuis le dashboard : commander à un coursier, publier un job, vendre un objet, te mettre dispo… et « Où vendre ? » pour écouler ta cargaison.'],
@@ -35,6 +38,7 @@
       hiT:'Welcome aboard', hiS:'Couriers United is player-run jobs, crews that form live, couriers who deliver and careers to climb. Want the one-minute tour?',
       byeT:'Ready for launch', byeS:'You know the essentials. Set yourself available, take your first job and start your career. You can replay this tour any time from your settings.',
       byeGo:'See the jobs', replay:'Replay the guided tour',
+      nwK:'What\'s new', nwHey:'Hey', nwOne:'New feature on the site', nwMany:'{n} new features on the site', nwSee:'Show me', nwSkip:'Skip', nwEnd:'Finish',
       steps:{
         nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
         quick:['Quick actions','Your shortcuts from the dashboard: order from a courier, post a job, list an item, go available… and "Where to sell?" to offload your cargo.'],
@@ -51,7 +55,7 @@
     }
   };
   // étapes : cible = premier sélecteur visible ; prep = navigation avant de viser
-  var STEPS = [
+  var TOUR_STEPS = [
     { k:'hi' },
     { k:'nav',      sel:['#cuNav'], prep:function(){ go('orders'); } },
     { k:'quick',    sel:['#cuDeck .cu-dk-qa', '.cu-dk-qa'], prep:function(){ go('orders'); } },
@@ -66,6 +70,7 @@
     { k:'overlay',  sel:['#cuNav .cu-nav-btn[data-k="ingame"]', '#cuNav .cu-nav-btn[data-k="more"]'] },
     { k:'bye' }
   ];
+  var STEPS = TOUR_STEPS, NEWS = null;   // NEWS = nouveautés en cours de présentation (sinon : visite complète)
   var reduced = (function(){ try{ return w.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } })();
   function lang(){ try{ return LANG === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
   function T(){ return TX[lang()]; }
@@ -96,8 +101,9 @@
     d.body.appendChild(root);
     requestAnimationFrame(function(){ root.classList.add('on'); });
   }
+  function count(){ return STEPS.filter(function(s){ return s.k !== 'hi' && s.k !== 'bye'; }).length; }
   function bar(){
-    var n = STEPS.length - 2, cur = Math.min(Math.max(i, 0), n);
+    var n = count(), cur = Math.min(Math.max(i, 0), n);
     var h = '<div class="cu-tour-bar" aria-hidden="true">';
     for(var k = 1; k <= n; k++) h += '<i class="' + (k < cur ? 'done' : k === cur ? 'cur' : '') + '"></i>';
     return h + '</div>';
@@ -109,9 +115,18 @@
   function name(){ var p = prof(); return p ? (p.rsi_handle || p.discord_username || '') : ''; }
 
   function renderCard(s){
-    var t = T(), n = STEPS.length - 2;
+    var t = T(), n = count(), last = i === STEPS.length - 1;
     var html;
-    if(s.k === 'hi'){
+    if(s.k === 'hi' && NEWS){
+      // fenêtre « nouveauté » : on salue le joueur, on nomme la (les) fonctionnalité(s), Voir / Passer
+      var L = lang();
+      html = '<div class="cu-tour-in cu-tour-hi is-news">' + hudSvg() +
+        '<div class="cu-tour-k"><i></i>' + esc(t.nwK) + ' · ' + esc(NEWS.length > 1 ? t.nwMany.replace('{n}', NEWS.length) : t.nwOne) + '</div>' +
+        '<h2>' + esc(t.nwHey) + (name() ? ' <span>' + esc(name()) + '</span>' : '') + ',</h2>' +
+        NEWS.map(function(x){ var c = x[L] || x.fr; return '<div class="cu-tour-nw"><b>' + esc(c.t) + '</b><p>' + esc(c.s) + '</p></div>'; }).join('') +
+        '<div class="cu-tour-big"><button type="button" class="btn-primary" data-t="next">' + esc(t.nwSee) + ' ›</button>' +
+        '<button type="button" class="btn-secondary" data-t="skip">' + esc(t.nwSkip) + '</button></div></div>';
+    } else if(s.k === 'hi'){
       html = '<div class="cu-tour-in cu-tour-hi">' + hudSvg() +
         '<div class="cu-tour-k"><i></i>' + esc(t.k) + ' · ' + esc(t.dur) + '</div>' +
         '<h2>' + esc(t.hiT) + (name() ? ',<br><span>' + esc(name()) + '</span>' : '') + '</h2><p>' + esc(t.hiS) + '</p>' +
@@ -126,10 +141,10 @@
     } else {
       var st = t.steps[s.k];
       html = '<div class="cu-tour-in">' +
-        '<div class="cu-tour-k"><i></i>' + esc(t.k) + '<em>' + (i < 10 ? '0' : '') + i + ' / ' + (n < 10 ? '0' : '') + n + '</em></div>' +
+        '<div class="cu-tour-k"><i></i>' + esc(NEWS ? t.nwK : t.k) + '<em>' + (i < 10 ? '0' : '') + i + ' / ' + (n < 10 ? '0' : '') + n + '</em></div>' +
         '<h3>' + esc(st[0]) + '</h3><p>' + esc(st[1]) + '</p>' + bar() +
         '<div class="cu-tour-nav"><button type="button" class="btn-secondary btn-sm" data-t="prev"' + (i <= 1 ? ' disabled' : '') + '>‹ ' + esc(t.prev) + '</button>' +
-        '<button type="button" class="btn-primary btn-sm" data-t="next">' + esc(t.next) + ' ›</button></div>' +
+        '<button type="button" class="btn-primary btn-sm" data-t="next">' + (last ? esc(t.nwEnd) : esc(t.next) + ' ›') + '</button></div>' +
         '<button type="button" class="cu-tour-skipm" data-t="skip">' + esc(t.skip) + ' ✕</button></div>';
     }
     card.classList.toggle('is-modal', s.k === 'hi' || s.k === 'bye');
@@ -177,7 +192,7 @@
     target = null;
     if(s.sel){
       for(var k = 0; k < 20 && !target; k++){ target = find(s.sel); if(!target) await wait(100); }
-      if(!target){ busy = false; return show(Math.max(1, Math.min(STEPS.length - 1, i + (dir || 1))), dir); }   // élément absent (mobile, droits…) : on saute l'étape
+      if(!target){ busy = false; if(i + (dir || 1) > STEPS.length - 1){ finish(false); return; } return show(Math.max(1, i + (dir || 1)), dir); }   // élément absent (mobile, droits…) : on saute l'étape
       try{ var r0 = target.getBoundingClientRect(); if(r0.top < 0 || r0.bottom > w.innerHeight) target.scrollIntoView({ block:'center', behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
     }
     await wait(reduced ? 0 : 160);
@@ -194,7 +209,26 @@
     else if(e.key === 'ArrowRight' || (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button')))){ e.preventDefault(); next(); }
     else if(e.key === 'ArrowLeft'){ e.preventDefault(); prev(); }
   }
+  // nouveautés : la plus récente vue (ou passée) est retenue sur le profil, donc sur tous les appareils et dans l'overlay
+  function NSK(){ return 'cu-news-seen:' + (uid() || '-'); }
+  function pendingNews(){
+    // vue sur le profil OU sur cet appareil (si la colonne news_seen manque encore) = vue
+    if(!w.CU_NEWS_PENDING) return [];
+    var p = prof(), a = w.CU_NEWS_PENDING(p && p.news_seen || null), b = null;
+    try{ b = localStorage.getItem(NSK()); }catch(e){}
+    var lb = w.CU_NEWS_PENDING(b);
+    return a.filter(function(x){ return lb.indexOf(x) >= 0; });
+  }
+  function markNews(){
+    var top = (w.CU_NEWS || [])[0]; if(!top) return;
+    try{ localStorage.setItem(NSK(), top.id); }catch(e){}
+    var id = uid(), p = prof(); if(!id) return;
+    if(p) p.news_seen = top.id;
+    try{ sb.from('profiles').update({ news_seen:top.id }).eq('id', id).then(function(){}, function(){}); }catch(e){}
+  }
   function markDone(){
+    markNews();   // la visite complète montre déjà tout : rien de « nouveau » à présenter ensuite
+    if(NEWS) return;
     try{ localStorage.setItem(LSK(), '1'); }catch(e){}
     var id = uid(), p = prof(); if(!id) return;
     if(p) p.tour_done_at = new Date().toISOString();
@@ -206,19 +240,31 @@
     var r = root; root = null; r.classList.remove('on'); r.classList.add('bye');
     setTimeout(function(){ r.remove(); }, reduced ? 0 : 420);
   }
-  function start(){
+  function start(news){
     if(running || !uid()) return; running = true;
+    NEWS = news && news.length ? news : null;
+    STEPS = NEWS ? newsSteps(NEWS) : TOUR_STEPS;
     build(); i = 0;
     d.addEventListener('keydown', onKey, true); w.addEventListener('resize', loop); w.addEventListener('scroll', loop, true);
     show(0, 1);
     clearInterval(start.t); start.t = setInterval(function(){ if(running) place(); else clearInterval(start.t); }, 700);   // suit l'élément si la page bouge
   }
 
-  // lancement automatique : connecté, pas encore vu, site prêt (aucun écran par-dessus)
+  // étapes d'une (ou plusieurs) nouveauté(s) : celles de la visite complète, citées par leur clé dans cu-news.js
+  function newsSteps(news){
+    var keys = [];
+    news.slice().reverse().forEach(function(x){ (x.site || []).forEach(function(k){ if(keys.indexOf(k) < 0) keys.push(k); }); });
+    return [{ k:'hi' }].concat(keys.map(function(k){ return TOUR_STEPS.filter(function(s){ return s.k === k; })[0]; }).filter(Boolean));
+  }
+  // lancement automatique : connecté, site prêt (aucun écran par-dessus) ; visite complète si jamais faite, sinon les nouveautés pas encore vues
+  function due(){
+    var p = prof(); if(!uid() || !p) return null;
+    if(!(p.tour_done_at || doneLocal())) return 'tour';
+    return pendingNews().length ? 'news' : null;
+  }
   function ready(){
-    var p = prof(); if(!uid() || !p) return false;
-    if(p.tour_done_at || doneLocal()) return false;
-    if(/^\/overlay/.test(location.pathname) || d.documentElement.classList.contains('cu-ovengine')) return false;
+    if(!due()) return false;
+    if(/^\/overlay/.test(location.pathname) || /[?&]overlay=1\b/.test(location.search) || d.documentElement.classList.contains('cu-ovengine')) return false;
     var block = ['#bootOverlay', '#rsiGateOverlay'].some(function(s){ var el = d.querySelector(s); return el && !el.hidden; });
     if(block || d.hidden) return false;
     if(d.querySelector('.cu-crew-ov, .cu-jmodal, .modal-overlay:not([hidden])')) return false;
@@ -227,7 +273,7 @@
   var okSince = 0;
   setInterval(function(){
     if(running) return;
-    if(ready()){ if(!okSince) okSince = Date.now(); else if(Date.now() - okSince > 1400) start(); }
+    if(ready()){ if(!okSince) okSince = Date.now(); else if(Date.now() - okSince > 1400){ if(due() === 'news') start(pendingNews()); else start(); } }
     else okSince = 0;
   }, 400);
 
@@ -243,5 +289,5 @@
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ addReplay(); label(); }); else { addReplay(); label(); }
   setInterval(label, 1500);
 
-  w.CUTour = { start:start, stop:function(){ finish(true); }, TX:TX };
+  w.CUTour = { start:function(){ start(); }, news:function(all){ start(all ? (w.CU_NEWS || []).slice(0, 1) : pendingNews()); }, stop:function(){ finish(true); }, TX:TX };
 })();

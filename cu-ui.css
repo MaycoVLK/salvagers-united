@@ -3407,6 +3407,8 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-act-feed li:last-child{ border-bottom:0; }
 .cu-act-feed .ic{ width:30px; height:30px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line-2); color:var(--accent); }
 .cu-act-feed .k-job_done .ic, .cu-act-feed .k-delivery .ic{ color:var(--ok); border-color:color-mix(in srgb, var(--ok) 45%, transparent); }
+.cu-act-feed .k-news .ic{ color:var(--on-accent); background:var(--accent); border-color:var(--accent); box-shadow:0 0 12px color-mix(in srgb, var(--accent) 45%, transparent); }   /* nouveauté du site (cu-news.js) */
+.cu-act-feed .k-news .tx{ color:var(--accent); font-weight:600; white-space:normal; line-height:1.4; }   /* le nom de la fonctionnalité doit rester lisible : retour à la ligne */
 .cu-act-feed .ic svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.7; }
 .cu-act-feed .tx{ min-width:0; font-size:.88rem; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cu-act-feed time{ font-family:var(--f-mono); font-size:.72rem; color:var(--muted); white-space:nowrap; }

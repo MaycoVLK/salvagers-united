@@ -7,8 +7,8 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=106">
-<link rel="stylesheet" href="/cu-ds.css?v=13">
+<link rel="stylesheet" href="/cu-ui.css?v=107">
+<link rel="stylesheet" href="/cu-ds.css?v=14">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -429,8 +429,8 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=1"></script>
 <script src="/cu-crew.js?v=5"></script>
-<script src="/cu-career.js?v=7"></script>
-<script src="/cu-sell.js?v=3"></script>
+<script src="/cu-career.js?v=8"></script>
+<script src="/cu-sell.js?v=4"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -1213,7 +1213,7 @@ function homeHtml(){
   // même grammaire que le dashboard du site (cu-dash.js) : tuiles « Command Deck »
   var k = DK[CFG.lang === 'en' ? 'en' : 'fr'];
   out += '<div class="cu-deck ov-deck' + (S.deckIn ? '' : ' enter') + '">' + ovPrio(k, takes, ev) + ovEvent(k, ev) + ovQuick(k) +
-    (S.sellOpen ? '<section class="ov-dk-wide ov-sellp' + (Date.now() - (S.sellAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovSell"></div></section>' : '') +
+    (S.sellOpen || S.sellPeek ? '<section class="ov-dk-wide ov-sellp' + (Date.now() - (S.sellAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovSell"></div></section>' : '') +
     '<section class="cu-dk-t ov-dk-wide" style="--i:3"><header><h3>' + esc(x.freshJobs[0]) + '</h3><button type="button" class="mk-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button></header>' +
       (openJobs.length ? '<div class="grid">' + openJobs.slice(0, 4).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>' +
     '<section class="cu-dk-t ov-dk-wide" style="--i:4"><header><h3>' + esc(x.myOrdersT[0]) + (S.myOrders.length ? ' <em class="n">' + S.myOrders.length + '</em>' : '') + '</h3><button type="button" class="mk-link" data-a="newOrder">+ ' + esc(x.newOrder) + '</button></header>' +
@@ -1647,7 +1647,7 @@ function showTerminal(v){
   $('ov').hidden = !v; if(!v) $('setp').hidden = true;
   clearTimeout(engineIdle);
   if(!v) engineIdle = setTimeout(unloadEngine, 90000);   // performances : le site complet ne tourne pas en fond pendant le jeu
-  if(!v && tourOn){ tourOn = false; clearInterval(tourT); var tb = $('ovTour'); if(tb) tb.remove(); }   // terminal replié en pleine visite : elle reprendra à la prochaine ouverture
+  if(!v && tourOn){ tourOn = false; clearInterval(tourT); var tb = $('ovTour'); if(tb) tb.remove(); if(S.sellPeek){ S.sellPeek = false; if(window.CUSell) window.CUSell.demo(false); } }   // terminal replié en pleine visite : elle reprendra à la prochaine ouverture
   if(v){ tourMaybe(); [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); renderAll(); refreshView(); ensureLive(); syncMsgs(); loadConvs().then(function(){ msgsChanged([]); if(S.thread && threadShown(S.thread)) renderThreadItems(true); }); }
   else{ var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderDock(); }
 }
@@ -1774,6 +1774,8 @@ var TOUR = {
       [null, 'Bienvenue dans le terminal', 'L\'overlay garde Couriers United à portée de main, sans quitter Star Citizen. Petit tour en une minute.'],
       ['#rail', 'Les rubriques', 'Jobs, livraisons, marché, ton entreprise : tout le site, rangé ici. Un clic et la rubrique s\'ouvre au centre.'],
       ['#main', 'Le centre', 'Les annonces et leurs fiches s\'affichent ici. Accepter un job, publier un event, répondre à une commande : tout se fait sans ouvrir le navigateur.'],
+      ['#main .cu-dk-qa', 'Actions rapides', 'Depuis l\'accueil : publier un job, vendre, commander à un coursier… et « Où vendre ? » pour écouler ta cargaison sans quitter le jeu.', null, 'quick'],
+      ['#main .ov-sellp', 'Où vendre ?', 'Exemple : 96 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu, choisis dans les suggestions : 3 routes sortent. Prends-en une, elle reste affichée même terminal replié, avec le lieu et le gain.', null, 'sell'],
       ['#comms', 'La messagerie', 'Tes conversations avec les autres joueurs. Les nouveaux messages arrivent en direct, même terminal fermé, avec une alerte discrète.'],
       ['#career', 'Ta carrière', 'Ta progression de jobber, coursier ou vendeur, et tes succès. Un nouveau succès s\'affiche à l\'instant où tu l\'obtiens.'],
       [null, 'Les raccourcis', 'Garde les mains sur le HOTAS :', 'keys'],
@@ -1786,6 +1788,8 @@ var TOUR = {
       [null, 'Welcome to the terminal', 'The overlay keeps Couriers United at hand without leaving Star Citizen. Quick one-minute tour.'],
       ['#rail', 'Sections', 'Jobs, deliveries, market, your company: the whole site, right here. One click opens the section in the center.'],
       ['#main', 'The center', 'Listings and their details show up here. Take a job, post an event, answer an order: all without opening your browser.'],
+      ['#main .cu-dk-qa', 'Quick actions', 'From home: post a job, sell, order from a courier… and "Where to sell?" to offload your cargo without leaving the game.', null, 'quick'],
+      ['#main .ov-sellp', 'Where to sell?', 'Example: 96 SCU of RMC at Port Tressler. Type your commodity and location, pick from the suggestions: you get 3 routes. Take one and it stays on screen even with the terminal folded, with the place and the earnings.', null, 'sell'],
       ['#comms', 'Messages', 'Your conversations with other players. New messages arrive live, even with the terminal closed, with a discreet alert.'],
       ['#career', 'Your career', 'Your jobber, courier or seller progress, and your achievements. A new achievement shows up the moment you earn it.'],
       [null, 'Shortcuts', 'Keep your hands on the HOTAS:', 'keys'],
@@ -1812,9 +1816,17 @@ function tourGo(i){
   if(i < 0) i = 0;
   // étape dont la zone n'est pas affichée : on passe
   var dir = i >= tourI ? 1 : -1;
-  while(i > 0 && i < n && tx().steps[i][0] && !tourTarget(i)) i += dir;
+  while(i > 0 && i < n && tx().steps[i][0] && (tourPrep(i), !tourTarget(i))) i += dir;
   if(i >= n){ tourEnd(); return; } if(i < 0) i = 0;
+  tourPrep(i);
   tourI = i; tourRender(); tourPlace();
+}
+/* étapes « Actions rapides » / « Où vendre ? » : accueil affiché, outil déplié avec un exemple (CUSell.demo), puis tout redevient comme avant */
+function tourPrep(i){
+  var k = (tx().steps[i] || [])[4] || '', peek = k === 'sell';
+  if(k && (S.view !== 'home' || S.detail || siteOpen)){ if(siteOpen) closeSite(); S.view = 'home'; S.detail = null; S.ask = null; renderRail(); renderMain(); }
+  if(!!S.sellPeek !== peek){ S.sellPeek = peek; if(window.CUSell) window.CUSell.demo(peek); if(S.view === 'home') renderMain(); }
+  if(k){ var el = d.querySelector(tx().steps[i][0]); if(el) try{ el.scrollIntoView({ block:'nearest' }); }catch(e){} }
 }
 function tourRender(){
   var x = tx(), st = x.steps[tourI], n = x.steps.length, c = d.querySelector('#ovTour .tcard'); if(!c) return;
@@ -1848,7 +1860,7 @@ function tourPlace(){
   c.style.left = Math.round(x) + 'px'; c.style.top = Math.round(y) + 'px';
 }
 function tourEnd(){
-  tourOn = false; clearInterval(tourT); lsSet('cuo-tour', 'done');
+  tourOn = false; clearInterval(tourT); lsSet('cuo-tour', 'done'); tourPrep(-1);
   var box = $('ovTour'); if(box){ box.style.transition = 'opacity .25s'; box.style.opacity = '0'; setTimeout(function(){ if(box.parentNode) box.remove(); }, 260); }
 }
 function tourMaybe(){ if(live && me() && !siteOpen && !tourOn && lsGet('cuo-tour', '') !== 'done') setTimeout(function(){ if(live && !tourOn && lsGet('cuo-tour', '') !== 'done') tourStart(); }, 700); }

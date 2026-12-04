@@ -8,6 +8,9 @@
    ===================================================================== */
 (function(){
   'use strict';
+  // vaisseaux suggérés dans le formulaire (CUKit.combo, design system : <input data-combo="ship">)
+  var SHIPS = ['Carrack','Cutlass Black','Constellation Andromeda','Freelancer MAX','Hammerhead','Polaris','Reclaimer','Vulture','Prospector','MOLE','Arrastra','Starfarer','C2 Hercules','Caterpillar','Corsair','Redeemer','Valkyrie','Avenger Titan','Gladius','Arrow','Hornet Mk II','F7A','Pisces','Zeus Mk II ES','Perseus','Idris-P'];
+  (window.CU_COMBOS = window.CU_COMBOS || {}).ship = { items:function(q){ return window.CUKit ? window.CUKit.combo.filter(SHIPS, q, function(n){ return n; }, 8).map(function(n){ return { v:n }; }) : []; } };
   var d = document;
   function ready(fn){ if(window.CU && typeof sb !== 'undefined') fn(); else setTimeout(function(){ ready(fn); }, 60); }
   function $(id){ return d.getElementById(id); }
@@ -584,7 +587,7 @@
           '<div class="cu-jgrid2"><div><label for="cuJfR">' + esc(t.fReward) + '</label><div class="cu-jf-unit"><input id="cuJfR" name="reward" inputmode="numeric" placeholder="50 000"><span>aUEC</span></div></div>' +
           '<div class="cu-jslots"><label for="cuJfN">' + esc(t.fSlots) + '</label><div class="cu-jstep cu-jstep-l"><button type="button" data-fs="ndec" aria-label="−">−</button><input id="cuJfN" class="ss" name="slots" type="number" min="1" max="20" value="1"><button type="button" data-fs="ninc" aria-label="+">+</button></div></div></div>' +
           '<div class="cu-jgrid2"><div><label for="cuJfS">' + esc(t.fSys) + '</label><select id="cuJfS" name="sys"><option value="Any">' + esc(t.anywhere) + '</option><option>Stanton</option><option>Pyro</option><option>Nyx</option></select></div>' +
-          '<div><label for="cuJfL">' + esc(t.fLoc) + '</label><input id="cuJfL" name="loc" maxlength="80" placeholder="' + esc(t.fLocPh) + '"></div></div>' +
+          '<div><label for="cuJfL">' + esc(t.fLoc) + '</label><input id="cuJfL" name="loc" maxlength="80" data-combo="lieu" autocomplete="off" placeholder="' + esc(t.fLocPh) + '"></div></div>' +
         '</section>' +
         // 03 · équipage & horaire (jobs de groupe et events) : bien visible, jamais replié
         '<section class="cu-jf-sec cu-jfleet"><header><span class="cu-jf-n">03</span><div><b>' + esc(t.fs3) + '</b><small>' + esc(t.fShipsHint) + '</small></div></header>' +
@@ -605,7 +608,7 @@
         '<div class="cu-jf-foot"><p class="cu-jhint">' + esc(t.fRules) + '</p><div class="cu-jact"><button type="submit" class="btn-primary">' + esc(edit ? t.fSave : t.fSubmit) + '</button><button type="button" class="btn-secondary" data-j="x">' + esc(t.fCancel) + '</button></div></div>' +
       '</form>' +
       '<aside class="cu-jf-pv" aria-label="' + esc(t.fPv) + '"><div class="cu-jf-pvh"><i></i>' + esc(t.fPv) + '</div><div class="cu-jf-pvc" id="cuJfPv" aria-hidden="true"></div><p class="cu-jhint">' + esc(t.fPvS) + '</p></aside></div>' +
-      '</form><datalist id="cuShipList">' + ['Carrack','Cutlass Black','Constellation Andromeda','Freelancer MAX','Hammerhead','Polaris','Reclaimer','Vulture','Prospector','MOLE','Arrastra','Starfarer','C2 Hercules','Caterpillar','Corsair','Redeemer','Valkyrie','Avenger Titan','Gladius','Arrow','Hornet Mk II','F7A','Pisces','Zeus Mk II ES','Perseus','Idris-P'].map(function(n){ return '<option value="' + n + '">'; }).join('') + '</datalist>', 'cu-jf');
+      '</form>', 'cu-jf');
     var f = m.querySelector('#cuJobForm'), pirate = false;
     if(preset && CATS.indexOf(preset) !== -1){ var pr = f.querySelector('input[name=cat][value="' + preset + '"]'); if(pr) pr.checked = true; }
     var photo = null, prev = f.querySelector('.cu-jphoto-prev'), delB = f.querySelector('.cu-jphoto-del'), pIn = f.querySelector('input[name=photo]');
@@ -621,7 +624,7 @@
       var tk = sh ? (sh.taken || 0) : 0;
       if(sh){ r.setAttribute('data-k', sh.k); r.setAttribute('data-taken', tk); }
       // vaisseau : nom · nombre de places (− / +) · aperçu des places (cases pleines = déjà à bord)
-      r.innerHTML = '<span class="cu-jshipr-n"></span><input class="sn" maxlength="40" placeholder="' + esc(t.fShipPh) + '" list="cuShipList" value="' + esc(sh ? sh.name : '') + '">' +
+      r.innerHTML = '<span class="cu-jshipr-n"></span><input class="sn" maxlength="40" placeholder="' + esc(t.fShipPh) + '" data-combo="ship" autocomplete="off" value="' + esc(sh ? sh.name : '') + '">' +
         '<div class="cu-jstep"><button type="button" data-fs="dec" aria-label="−">−</button><input class="ss" type="number" min="' + Math.max(1, tk) + '" max="50" value="' + (sh ? sh.slots : 2) + '" aria-label="' + esc(t.seats) + '"><button type="button" data-fs="inc" aria-label="+">+</button></div>' +
         '<div class="cu-jshipr-pv"></div>' +
         '<button type="button" class="gear-btn" data-fs="del" title="' + esc(t.fShipDel) + '" aria-label="' + esc(t.fShipDel) + '"' + (tk ? ' disabled' : '') + '>✕</button>';

@@ -6,13 +6,15 @@
    Données : UEX Corp (prix relevés par la communauté, distances entre terminaux), via /api/uex (cache serveur).
      CUSell.mount(el, { lang:function(){ return 'fr'|'en'; }, onEscort:function(info){} })
      CUSell.active()  → route choisie (ou null) · CUSell.clear() · évènement window « cu-sell-route »
+     CUSell.demo(true|false) → affiche un exemple (visites guidées), sans réseau ni enregistrement
+     Saisie : CUKit.combo (suggestions dans la DA, récents + les plus vendues au focus)
    Styles : cu-ds.css (section « OÙ VENDRE »).
    ===================================================================== */
 (function(){
   'use strict';
   var TX = {
     fr:{ res:'Ressource', resPh:'RMC, Quantainium, Laranite…', qty:'Quantité', where:'Où es-tu ?', wherePh:'Station, ville ou avant-poste…',
-      recent:'Récents', fam:{ salvage:'Salvage', mining:'Minage' },
+      recent:'Récents', popular:'Les plus vendues', noMatch:'Aucun résultat',
       pick:'Indique ta ressource, ta quantité et où tu te trouves : on te propose 3 routes de vente.', loading:'Calcul des routes…',
       none:'Aucun terminal n\'achète cette ressource en ce moment (relevés de moins de 14 jours).', err:'Les données UEX ne répondent pas pour le moment.', retry:'Réessayer',
       badPlace:'Choisis ton lieu dans la liste.', kinds:{ near:'La plus proche', ratio:'La plus rentable', bulk:'Reprend le plus' }, both:'La plus proche et la plus rentable', bothWhy:'Personne ne paie mieux plus près',
@@ -20,9 +22,9 @@
       here:'Sur place', min:'min', perScu:'aUEC / SCU', perMin:'aUEC / min', total:'Gain estimé', stock:'Stock', stockHint:'Stock du terminal : plus il est bas, plus le terminal peut racheter.',
       lv:['', 'vide', 'très bas', 'bas', 'moyen', 'élevé', 'très élevé', 'plein'], ago:{ now:'relevé à l\'instant', m:'relevé il y a {n} min', h:'relevé il y a {n} h', d:'relevé il y a {n} j' },
       take:'Prendre cette route', taken:'Route active', escort:'Escorte', escortT:'Demander une escorte', uex:'UEX', eta:'Trajet estimé, à titre indicatif',
-      now:'Route en cours', done:'Terminer', src:'Données UEX Corp · prix relevés par la communauté et trajets estimés, à titre indicatif.' },
+      demo:'Exemple : 96 SCU de RMC depuis Port Tressler. Tes vraies routes s\'afficheront ici.', now:'Route en cours', done:'Terminer', src:'Données UEX Corp · prix relevés par la communauté et trajets estimés, à titre indicatif.' },
     en:{ res:'Commodity', resPh:'RMC, Quantainium, Laranite…', qty:'Quantity', where:'Where are you?', wherePh:'Station, city or outpost…',
-      recent:'Recent', fam:{ salvage:'Salvage', mining:'Mining' },
+      recent:'Recent', popular:'Most sold', noMatch:'No match',
       pick:'Enter your commodity, quantity and where you are: we suggest 3 selling routes.', loading:'Planning routes…',
       none:'No terminal buys this commodity right now (reports under 14 days old).', err:'UEX data is not responding right now.', retry:'Retry',
       badPlace:'Pick your location from the list.', kinds:{ near:'Closest', ratio:'Most profitable', bulk:'Takes the most' }, both:'Closest and most profitable', bothWhy:'Nobody pays more nearby',
@@ -30,9 +32,9 @@
       here:'Right here', min:'min', perScu:'aUEC / SCU', perMin:'aUEC / min', total:'Estimated earnings', stock:'Stock', stockHint:'Terminal stock: the lower it is, the more the terminal can buy.',
       lv:['', 'empty', 'very low', 'low', 'medium', 'high', 'very high', 'full'], ago:{ now:'reported just now', m:'reported {n} min ago', h:'reported {n} h ago', d:'reported {n} d ago' },
       take:'Take this route', taken:'Active route', escort:'Escort', escortT:'Request an escort', uex:'UEX', eta:'Estimated trip, for guidance only',
-      now:'Current route', done:'Done', src:'UEX Corp data · community-reported prices and estimated trips, for guidance only.' }
+      demo:'Example: 96 SCU of RMC from Port Tressler. Your real routes will show here.', now:'Current route', done:'Done', src:'UEX Corp data · community-reported prices and estimated trips, for guidance only.' }
   };
-  var QUICK = { salvage:['RMC', 'CMAT'], mining:['QUAN', 'TARA', 'BEXA', 'LARA', 'AGRI', 'GOLD', 'HEPH', 'BORA'] };
+  var POPULAR = ['RMC', 'CMAT', 'QUAN', 'LARA', 'TARA', 'BEXA', 'AGRI', 'GOLD'];   // suggérées au focus, sous les récentes
   var SYS_TONE = { Stanton:'sys-stanton', Pyro:'sys-pyro', Nyx:'sys-nyx' };
   var KIND_TONE = { near:'var(--accent)', ratio:'var(--ok)', bulk:'#8fd3ff' };
   var IC = {
@@ -42,6 +44,19 @@
   };
   var ROUTE_KEY = 'cu-sell-route', ROUTE_TTL = 4 * 3600e3;
   var list = null, listP = null, places = null, placesP = null, plans = {};
+  // EXEMPLE (visites guidées du site et de l'overlay) : un trajet type, sans appel réseau ni rien d'enregistré
+  var demoOn = false, insts = [];
+  function demoPlan(){
+    var now = Date.now() / 1000;
+    var r = function(o){ o.at = now - o.ago * 60; o.rate = o.p / Math.max(o.min, 2); return o; };
+    return { demo:1, commodity:{ id:-1, n:'Recycled Material Composite', c:'RMC', s:'recycled-material-composite' }, from:{ id:-1, n:'Port Tressler', sys:'Stanton' },
+      routes:{
+        near:r({ tid:0, t:'Admin - Port Tressler', place:'Port Tressler', pk:'station', sys:'Stanton', loc:'microTech', p:10450, st:4, min:2, gm:0, ago:35 }),
+        ratio:r({ tid:0, t:'Admin - Baijini Point', place:'Baijini Point', pk:'station', sys:'Stanton', loc:'ArcCorp', p:11900, st:2, min:11, gm:62, ago:80 }),
+        bulk:r({ tid:0, t:'TDD - Area 18', place:'Area18', pk:'city', sys:'Stanton', loc:'ArcCorp', p:11300, st:1, min:16, gm:62, ago:120 })
+      } };
+  }
+  function demo(on){ demoOn = !!on; insts.forEach(function(f){ f(demoOn); }); }
 
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function num(n){ try{ return Math.round(n).toLocaleString('fr-FR').replace(/ /g, ' '); }catch(e){ return String(Math.round(n)); } }
@@ -58,6 +73,7 @@
   function byCode(code){ return (list || []).filter(function(c){ return c.c === code && !c.raw; })[0]; }
   function byId(id){ return (list || []).filter(function(c){ return c.id === +id; })[0]; }
   function placeLabel(p){ return p.n + ' · ' + p.sys; }
+  function plById(id){ return (places || []).filter(function(p){ return p.id === +id; })[0]; }
 
   // route choisie : partagée par tous les écrans (site, overlay, overlay réduit)
   function active(){ var r = ls(ROUTE_KEY); if(r && r.at && Date.now() - r.at < ROUTE_TTL) return r; if(r) ls(ROUTE_KEY, null); return null; }
@@ -69,33 +85,40 @@
     el.classList.add('cu-sell-wrap');   // les règles « étroit » suivent la largeur du conteneur (site, téléphone, overlay)
     var L = function(){ var l = opts.lang ? opts.lang() : 'fr'; return TX[l === 'en' ? 'en' : 'fr']; };
     var st = ls('cu-sell') || {};
-    var S = { id:st.id || 0, qty:st.qty > 0 ? st.qty : 32, from:st.from || 0, recent:Array.isArray(st.recent) ? st.recent.slice(0, 4) : [], plan:null, err:false, warn:'' };
-    function save(){ ls('cu-sell', { id:S.id, qty:S.qty, from:S.from, recent:S.recent }); }
+    var S = { id:st.id || 0, qty:st.qty > 0 ? st.qty : 32, from:st.from || 0, recent:Array.isArray(st.recent) ? st.recent.slice(0, 4) : [], recentPl:Array.isArray(st.recentPl) ? st.recentPl.slice(0, 3) : [], plan:null, err:false, warn:'' };
+    function save(){ if(S.demo) return; ls('cu-sell', { id:S.id, qty:S.qty, from:S.from, recent:S.recent, recentPl:S.recentPl }); }
     function ready(){ return S.id && S.from && S.qty > 0; }
 
-    function chips(){
-      var t = L();
-      var ch = function(c){ return c ? '<button type="button" class="cu-sell-chip' + (c.id === S.id ? ' on' : '') + '" data-sell="pick" data-id="' + c.id + '" title="' + esc(c.n) + '">' + esc(c.c || c.n) + '</button>' : ''; };
-      var rec = S.recent.map(byId).filter(Boolean);
-      return (rec.length ? '<span class="cu-sell-cl">' + esc(t.recent) + '</span>' + rec.map(ch).join('') + '<i class="cu-sell-sep"></i>' : '') +
-        '<span class="cu-sell-cl">' + esc(t.fam.salvage) + '</span>' + QUICK.salvage.map(function(k){ return ch(byCode(k)); }).join('') + '<i class="cu-sell-sep"></i>' +
-        '<span class="cu-sell-cl">' + esc(t.fam.mining) + '</span>' + QUICK.mining.map(function(k){ return ch(byCode(k)); }).join('');
+    // suggestions des deux champs (CUKit.combo : liste dans la DA, pas la liste native du navigateur)
+    function resItems(q){
+      var t = L(), opt = function(c){ return { v:c.n, label:c.n, sub:(c.c ? c.c + ' · ' : '') + c.k, id:c.id }; };
+      if(q.trim()) return window.CUKit.combo.filter(list, q, function(c){ return c.n + ' ' + (c.c || ''); }, 8).map(opt);
+      var rec = S.recent.map(byId).filter(Boolean), pop = POPULAR.map(byCode).filter(function(c){ return c && rec.indexOf(c) < 0; });
+      return (rec.length ? [{ head:t.recent }].concat(rec.map(opt)) : []).concat(pop.length ? [{ head:t.popular }].concat(pop.map(opt)) : []);
+    }
+    function plItems(q){
+      var t = L(), opt = function(p){ return { v:placeLabel(p), label:p.n, sub:p.ctx || '', side:tag(esc(p.sys), SYS_TONE[p.sys]), id:p.id }; };
+      if(q.trim()) return window.CUKit.combo.filter(places, q, function(p){ return p.n + ' ' + p.sys + ' ' + p.ctx; }, 8).map(opt);
+      var rec = S.recentPl.map(plById).filter(Boolean);
+      return rec.length ? [{ head:t.recent }].concat(rec.map(opt)) : [];
     }
     function shell(){
-      var t = L(), cur = byId(S.id), pl = (places || []).filter(function(p){ return p.id === S.from; })[0];
-      el.innerHTML = '<div class="cu-sell">' +
+      var t = L(), cur = S.demo ? S.plan.commodity : byId(S.id), pl = S.demo ? S.plan.from : (places || []).filter(function(p){ return p.id === S.from; })[0];
+      el.innerHTML = '<div class="cu-sell' + (S.demo ? ' is-demo' : '') + '">' +
         '<div class="cu-sell-now" hidden></div>' +
         '<div class="cu-sell-form">' +
-          '<label class="cu-sell-f"><span><i>1</i>' + esc(t.res) + '</span><input type="search" list="cuSellRes" class="cu-sell-in" placeholder="' + esc(t.resPh) + '" value="' + esc(cur ? cur.n : '') + '" autocomplete="off" spellcheck="false"></label>' +
+          '<label class="cu-sell-f"><span><i>1</i>' + esc(t.res) + '</span><input type="text" class="cu-sell-in" placeholder="' + esc(t.resPh) + '" value="' + esc(cur ? cur.n : '') + '" autocomplete="off" spellcheck="false"></label>' +
           '<label class="cu-sell-f cu-sell-q"><span><i>2</i>' + esc(t.qty) + '</span><span class="cu-sell-unit"><input type="number" min="1" max="100000" step="1" inputmode="numeric" class="cu-sell-qty" value="' + S.qty + '"><em>SCU</em></span></label>' +
-          '<label class="cu-sell-f"><span><i>3</i>' + esc(t.where) + '</span><input type="search" list="cuSellPl" class="cu-sell-pl" placeholder="' + esc(t.wherePh) + '" value="' + esc(pl ? placeLabel(pl) : '') + '" autocomplete="off" spellcheck="false"></label>' +
-          '<datalist id="cuSellRes">' + (list || []).map(function(c){ return '<option value="' + esc(c.n) + '">' + esc(c.c + ' · ' + c.k) + '</option>'; }).join('') + '</datalist>' +
-          '<datalist id="cuSellPl">' + (places || []).map(function(p){ return '<option value="' + esc(placeLabel(p)) + '">' + esc(p.ctx) + '</option>'; }).join('') + '</datalist>' +
+          '<label class="cu-sell-f"><span><i>3</i>' + esc(t.where) + '</span><input type="text" class="cu-sell-pl" placeholder="' + esc(t.wherePh) + '" value="' + esc(pl ? placeLabel(pl) : '') + '" autocomplete="off" spellcheck="false"></label>' +
         '</div>' +
-        '<div class="cu-sell-chips">' + chips() + '</div>' +
         '<div class="cu-sell-out" aria-live="polite"></div>' +
         '<p class="cu-sell-src">' + esc(t.src) + ' <a href="https://uexcorp.space" target="_blank" rel="noopener">uexcorp.space ↗</a></p>' +
       '</div>';
+      if(S.demo) el.querySelectorAll('input').forEach(function(i){ i.readOnly = true; i.tabIndex = -1; });
+      else if(window.CUKit && window.CUKit.combo){
+        window.CUKit.combo(el.querySelector('.cu-sell-in'), { items:resItems, empty:L().noMatch, onPick:function(r){ choose(r.id); } });
+        window.CUKit.combo(el.querySelector('.cu-sell-pl'), { items:plItems, empty:L().noMatch, onPick:function(r){ setPlace(plById(r.id)); } });
+      }
       paintNow(); paint();
     }
     function ago(s){ var t = L().ago, x = Date.now() / 1000 - s; if(x < 90) return t.now; if(x < 3600) return t.m.replace('{n}', Math.round(x / 60)); if(x < 86400) return t.h.replace('{n}', Math.round(x / 3600)); return t.d.replace('{n}', Math.round(x / 86400)); }
@@ -123,6 +146,7 @@
     function paint(){
       var t = L(), out = el.querySelector('.cu-sell-out'); if(!out) return;
       if(S.warn){ out.innerHTML = '<p class="cu-sell-msg is-err">' + esc(S.warn) + '</p>'; return; }
+      if(S.demo){ out.innerHTML = '<p class="ds-note cu-sell-demo" style="--tone:var(--accent)">' + esc(t.demo) + '</p><div class="cu-routes">' + ['near', 'ratio', 'bulk'].map(function(k, i){ return routeCard(k, S.plan.routes[k], i); }).join('') + '</div>'; return; }
       if(!ready()){ out.innerHTML = '<p class="cu-sell-msg">' + esc(t.pick) + '</p>'; return; }
       if(S.err){ out.innerHTML = '<p class="cu-sell-msg is-err">' + esc(t.err) + ' <button type="button" class="mk-link" data-sell="retry">' + esc(t.retry) + '</button></p>'; return; }
       if(!S.plan || S.plan.commodity.id !== S.id || S.plan.from.id !== S.from){ out.innerHTML = '<div class="cu-sell-wait"><i class="cu-sell-spin" aria-hidden="true"></i>' + esc(t.loading) + '</div>'; return; }
@@ -143,10 +167,9 @@
         .catch(function(){ if(S.id !== id || S.from !== from) return; S.err = true; paint(); });
     }
     function choose(id){
-      var c = byId(id); if(!c) return;
+      var c = byId(id); if(!c || c.id === S.id) return;
       S.id = c.id; S.recent = [c.id].concat(S.recent.filter(function(x){ return x !== c.id; })).slice(0, 4); save();
       var inp = el.querySelector('.cu-sell-in'); if(inp && inp.value !== c.n) inp.value = c.n;
-      var ch = el.querySelector('.cu-sell-chips'); if(ch) ch.innerHTML = chips();
       plan();
     }
     function routeInfo(k){
@@ -155,31 +178,40 @@
         commodity:S.plan.commodity.n, code:S.plan.commodity.c, from:S.plan.from.n, at:Date.now() };
     }
     el.addEventListener('click', function(e){
-      var b = e.target.closest('[data-sell]'); if(!b || !el.contains(b)) return;
+      var b = e.target.closest('[data-sell]'); if(!b || !el.contains(b) || S.demo) return;
       var a = b.getAttribute('data-sell');
-      if(a === 'pick') choose(+b.getAttribute('data-id'));
-      else if(a === 'retry') plan();
+      if(a === 'retry') plan();
       else if(a === 'take'){ var info = routeInfo(b.getAttribute('data-k')); if(!info) return; var cur = active(); setActive(cur && cur.tid === info.tid && cur.code === info.code ? null : info); }
       else if(a === 'done') setActive(null);
       else if(a === 'escort'){ var x = routeInfo(b.getAttribute('data-k')); if(x && opts.onEscort) opts.onEscort(x); }
     });
     function onRes(v, strict){
       v = v.trim().toLowerCase(); if(!v) return;
-      var c = (list || []).filter(function(x){ return x.n.toLowerCase() === v || (x.c || '').toLowerCase() === v; })[0] || (!strict && (list || []).filter(function(x){ return x.n.toLowerCase().indexOf(v) === 0; })[0]);
+      var c = (list || []).filter(function(x){ return x.n.toLowerCase() === v || (!strict && (x.c || '').toLowerCase() === v); })[0] || (!strict && (list || []).filter(function(x){ return x.n.toLowerCase().indexOf(v) === 0; })[0]);
       if(c && c.id !== S.id) choose(c.id);
     }
     function onPlace(v, strict){
       v = v.trim().toLowerCase(); if(!v) return;
       var p = (places || []).filter(function(x){ return placeLabel(x).toLowerCase() === v || x.n.toLowerCase() === v; })[0] || (!strict && (places || []).filter(function(x){ return x.n.toLowerCase().indexOf(v) === 0; })[0]);
       // (ne rien redessiner si rien ne change : ce « change » arrive au moment où l'on clique ailleurs, un bouton redessiné perdrait le clic)
-      if(p){ var had = !!S.warn; S.warn = ''; if(p.id !== S.from){ S.from = p.id; save(); var i = el.querySelector('.cu-sell-pl'); if(i) i.value = placeLabel(p); plan(); } else if(had) paint(); }
+      if(p) setPlace(p);
       else if(!strict && S.warn !== L().badPlace){ S.warn = L().badPlace; paint(); }
+    }
+    function setPlace(p){
+      if(!p) return;
+      var had = !!S.warn; S.warn = '';
+      if(p.id !== S.from){
+        S.from = p.id; S.recentPl = [p.id].concat(S.recentPl.filter(function(x){ return x !== p.id; })).slice(0, 3); save();
+        var i = el.querySelector('.cu-sell-pl'); if(i && i.value !== placeLabel(p)) i.value = placeLabel(p);
+        plan();
+      } else if(had) paint();
     }
     el.addEventListener('change', function(e){
       if(e.target.classList.contains('cu-sell-in')) onRes(e.target.value, false);
       else if(e.target.classList.contains('cu-sell-pl')) onPlace(e.target.value, false);
     });
     el.addEventListener('input', function(e){
+      if(S.demo) return;
       if(e.target.classList.contains('cu-sell-qty')){
         var n = Math.max(0, Math.min(100000, parseInt(e.target.value, 10) || 0));
         if(n){ S.qty = n; save(); if(S.plan) paint(); else plan(); }
@@ -193,9 +225,16 @@
     Promise.all([loadList(), loadPlaces()]).then(function(){
       if(S.id && !byId(S.id)) S.id = 0;
       if(S.from && !(places || []).some(function(p){ return p.id === S.from; })) S.from = 0;
-      shell(); if(ready()) plan();
-    }).catch(function(){ el.innerHTML = '<p class="cu-sell-msg is-err">' + esc(L().err) + '</p>'; });
-    return { destroy:function(){ window.removeEventListener('cu-sell-route', onRoute); } };
+      loaded = true;
+      if(demoOn) setDemo(true); else { shell(); if(ready()) plan(); }
+    }).catch(function(){ if(demoOn) setDemo(true); else el.innerHTML = '<p class="cu-sell-msg is-err">' + esc(L().err) + '</p>'; });
+    var loaded = false, real = null;
+    function setDemo(on){
+      if(on && !real){ real = S; S = { demo:1, id:-1, qty:96, from:-1, recent:[], recentPl:[], plan:demoPlan(), err:false, warn:'' }; shell(); }
+      else if(!on && real){ S = real; real = null; if(loaded){ shell(); if(ready()) plan(); } else el.innerHTML = '<div class="cu-sell-wait"><i class="cu-sell-spin" aria-hidden="true"></i>' + esc(L().loading) + '</div>'; }
+    }
+    insts.push(setDemo);
+    return { destroy:function(){ window.removeEventListener('cu-sell-route', onRoute); insts = insts.filter(function(f){ return f !== setDemo; }); } };
   }
 
   /* bandeau « route en cours » : même élément dans l'outil, sur le dashboard et dans l'overlay réduit
@@ -218,5 +257,5 @@
     return en ? 'over 100M aUEC' : 'plus de 100 M aUEC';
   }
 
-  window.CUSell = { mount:mount, range:range, active:active, clear:function(){ setActive(null); }, now:now };
+  window.CUSell = { mount:mount, range:range, active:active, clear:function(){ setActive(null); }, now:now, demo:demo };
 })();

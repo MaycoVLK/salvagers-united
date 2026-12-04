@@ -112,7 +112,7 @@ label{ margin:16px 0 6px; display:block; }
 
 /* ---------- Panneaux : fond teinté, filet, repères d'angle ---------- */
 .card, .mk-box, .lb-slot, .tt-board, .ld-buy, .modal-card, .ls-sheet, .settings-panel, .messages-panel, .online-panel,
-.create-menu, .suggest-box, .career-stat, .note-box, .discord-cta, .cu-panel,
+.create-menu, .career-stat, .note-box, .discord-cta, .cu-panel,
 #clientHomeStats, #clientOrderAgain, #clientHistoryWrap, .mk-cta-slim{
   background:
     linear-gradient(var(--accent),var(--accent)) top left / 12px 1px no-repeat,

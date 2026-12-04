@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Design system · Couriers United</title>
 <link rel="icon" href="/cu-logo.png">
-<link rel="stylesheet" href="/cu-ui.css?v=106">
-<link rel="stylesheet" href="/cu-ds.css?v=13">
+<link rel="stylesheet" href="/cu-ui.css?v=107">
+<link rel="stylesheet" href="/cu-ds.css?v=14">
 <style>
   body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--f-body); }
   .w{ max-width:1180px; margin:0 auto; padding:32px 16px 80px; display:flex; flex-direction:column; gap:28px; }
@@ -73,10 +73,11 @@
     <section class="ds-tile"><header><h3 class="ds-h">10 · Carrière</h3><small>CUCareer.html</small></header><div class="cu-ph-careers" id="car" style="grid-template-columns:minmax(0,1fr)"></div></section>
   </div>
   <section class="ds-tile"><header><h3 class="ds-h">11 · Étiquettes</h3><small>CUKit.tag</small></header><div class="row" id="tags"></div></section>
+  <section class="ds-tile"><header><h3 class="ds-h">13 · Suggestions</h3><small>CUKit.combo · remplace les listes natives</small></header><div style="position:relative;max-width:420px"><input id="combo" type="text" placeholder="Tape « port », « area », « lor »…"></div></section>
   <section class="ds-tile"><header><h3 class="ds-h">12 · Cartes</h3><small>CUKit.card · annonce / blueprint / recherché / gestion</small></header><div class="g4" id="cards"></div></section>
 </div>
 <script src="/cu-dialog.js?v=2"></script>
-<script src="/cu-career.js?v=7"></script>
+<script src="/cu-career.js?v=8"></script>
 <script>
 (function(){
   var toks = ['--accent','--on-accent','--bg','--bg2','--panel','--line','--line-2','--text','--text-2','--muted','--faint','--ok','--warn','--danger'];
@@ -105,6 +106,10 @@
     K.card({ kind:'Divers', side:K.tag('En transit','warn'), media:ph, title:'Quantanium', body:price('420 000', '/ unité', 'Stock : 24'), acts:'<button class="btn-cancel">Annuler</button>' });
   document.getElementById('car').innerHTML = window.CUCareer.html({ seller:{ on:true, n:12, earned:2500000 }, courier:{ on:true, n:4, earned:180000 }, jobber:{ on:true, n:27, earned:640000 } }, { lang:'fr' });
   document.querySelector('.thm').addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; var c = b.getAttribute('data-c'); if(c) document.documentElement.setAttribute('data-color', c); else document.documentElement.removeAttribute('data-color'); });
+  var PL = [['Port Tressler','Stanton','microTech'],['Baijini Point','Stanton','ArcCorp'],['Area18','Stanton','ArcCorp'],['Lorville','Stanton','Hurston'],['Ruin Station','Pyro','Pyro VI'],['Levski','Nyx','Delamar']];
+  K.combo(document.getElementById('combo'), { empty:'Aucun résultat', items:function(q){
+    var o = function(p){ return { v:p[0] + ' · ' + p[1], label:p[0], sub:p[2], side:K.tag(p[1], 'sys-' + p[1].toLowerCase()) }; };
+    return q.trim() ? K.combo.filter(PL, q, function(p){ return p.join(' '); }, 8).map(o) : [{ head:'Récents' }].concat(PL.slice(0, 2).map(o)); } });
 })();
 </script>
 </body>

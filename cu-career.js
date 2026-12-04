@@ -144,5 +144,88 @@
       (o.by || o.acts ? '<div class="ds-card-f">' + (o.by || '') + (o.acts ? '<div class="ds-card-acts">' + o.acts + '</div>' : '') + '</div>' : '') +
       '</' + el + '>';
   }
-  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card };
+  /* COMBO (design system) : suggestions dans la DA du site, à la place des listes natives du navigateur (<datalist>)
+       CUKit.combo(input, { items:function(q){ return [ { v, label, sub, side } | { head } ] }, onPick:function(it, input){}, empty:'Aucun résultat' })
+         v = valeur mise dans le champ · label / sub / side = HTML (label et sub échappés ici, side déjà prêt : une étiquette CUKit.tag…)
+         { head:'Récents' } = intertitre non sélectionnable · la liste s'ouvre au focus (items('') : récents, suggestions…)
+       Déclaratif (champs créés en HTML) : <input data-combo="nom"> + window.CU_COMBOS.nom = { items, onPick, empty }
+         branché au premier focus ; un choix remplit le champ et déclenche « input » puis « change » (les handlers existants suivent).
+       Clavier : ↑ ↓ pour parcourir, Entrée pour choisir, Échap pour fermer. Styles : cu-ds.css (.ds-combo). */
+  var comboN = 0;
+  function norm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  /* filtre + classement : commence par > mot qui commence par > contient ; key(x) = texte(s) cherché(s) */
+  function comboFilter(list, q, key, max){
+    q = norm(q).trim(); if(!q) return (list || []).slice(0, max || 8);
+    var out = [];
+    (list || []).forEach(function(x){
+      var k = norm(key(x)), i = k.indexOf(q); if(i < 0) return;
+      out.push({ x:x, s:i === 0 ? 0 : /[\s·(\-']/.test(k.charAt(i - 1)) ? 1 : 2, i:i });
+    });
+    return out.sort(function(a, b){ return a.s - b.s || a.i - b.i; }).slice(0, max || 8).map(function(o){ return o.x; });
+  }
+  function hilite(text, q){
+    var t = String(text == null ? '' : text); q = norm(q).trim(); if(!q) return esc(t);
+    var i = norm(t).indexOf(q); if(i < 0) return esc(t);
+    return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+  }
+  function combo(input, o){
+    if(!input || input._cuCombo) return input && input._cuCombo;
+    o = o || {};
+    var id = 'dsCombo' + (++comboN), ul = document.createElement('ul'), rows = [], act = -1, open = false, mute = false;
+    ul.className = 'ds-combo-list'; ul.id = id; ul.setAttribute('role', 'listbox'); ul.hidden = true;
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-expanded', 'false'); input.setAttribute('aria-controls', id);
+    input.setAttribute('autocomplete', 'off'); input.removeAttribute('list');
+    input.insertAdjacentElement('afterend', ul);
+    var host = input.parentElement; if(getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    host.classList.add('ds-combo');
+    function place(){ ul.style.top = (input.offsetTop + input.offsetHeight) + 'px'; ul.style.left = input.offsetLeft + 'px'; ul.style.width = input.offsetWidth + 'px'; }
+    function setAct(n){
+      var opts = ul.querySelectorAll('[role=option]'); if(!opts.length){ act = -1; input.removeAttribute('aria-activedescendant'); return; }
+      act = (n + opts.length) % opts.length;
+      opts.forEach(function(el, k){ el.classList.toggle('on', k === act); el.setAttribute('aria-selected', k === act ? 'true' : 'false'); });
+      input.setAttribute('aria-activedescendant', opts[act].id); opts[act].scrollIntoView({ block:'nearest' });
+    }
+    function render(){
+      var q = input.value; rows = (o.items ? o.items(q) : []) || [];
+      var k = 0, opts = rows.filter(function(r){ return !r.head; });
+      if(!opts.length && !(q.trim() && o.empty)){ close(); return; }
+      ul.innerHTML = opts.length ? rows.map(function(r){
+        if(r.head) return '<li class="ds-combo-h" role="presentation">' + esc(r.head) + '</li>';
+        var n = k++;
+        return '<li class="ds-combo-o" role="option" id="' + id + '-' + n + '" data-i="' + n + '" aria-selected="false">' +
+          '<span class="ds-combo-l"><b>' + hilite(r.label != null ? r.label : r.v, q) + '</b>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</span>' + (r.side || '') + '</li>';
+      }).join('') : '<li class="ds-combo-e" role="presentation">' + esc(o.empty) + '</li>';
+      rows = opts; place();
+      if(!open){ open = true; ul.hidden = false; input.setAttribute('aria-expanded', 'true'); }
+      setAct(q.trim() && opts.length ? 0 : -1);   // en tapant, Entrée prend la première suggestion
+    }
+    function close(){ open = false; act = -1; ul.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+    function pick(n){
+      var r = rows[n]; if(!r) return;
+      input.value = r.v; close();
+      mute = true;
+      try{ input.dispatchEvent(new Event('input', { bubbles:true })); input.dispatchEvent(new Event('change', { bubbles:true })); }catch(e){}
+      mute = false;
+      if(o.onPick) o.onPick(r, input);
+    }
+    input.addEventListener('focus', render);
+    input.addEventListener('input', function(){ if(!mute) render(); });
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(!open) render(); else setAct(act + (e.key === 'ArrowDown' ? 1 : -1)); }
+      else if(e.key === 'Enter' && open && act >= 0){ e.preventDefault(); pick(act); }
+      else if(e.key === 'Escape' && open){ e.preventDefault(); e.stopPropagation(); close(); }
+    });
+    ul.addEventListener('mousedown', function(e){ e.preventDefault(); });   // le champ garde le focus
+    ul.addEventListener('click', function(e){ var li = e.target.closest('[role=option]'); if(li) pick(+li.getAttribute('data-i')); });
+    input._cuCombo = { close:close, refresh:function(){ if(open) render(); } };
+    return input._cuCombo;
+  }
+  combo.filter = comboFilter;
+  window.CU_COMBOS = window.CU_COMBOS || {};
+  document.addEventListener('focusin', function(e){
+    var t = e.target, k = t && t.getAttribute && t.getAttribute('data-combo');
+    if(k && !t._cuCombo && window.CU_COMBOS[k]){ combo(t, window.CU_COMBOS[k]); t._cuCombo && t.dispatchEvent(new Event('focus')); }
+  });
+  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo };
 })();

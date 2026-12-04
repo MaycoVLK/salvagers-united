@@ -242,5 +242,11 @@
       setTimeout(function(){ c.remove(); }, T[4]);
     });
   }
+  // suggestions déclaratives : <input data-combo="nom"> + window.CU_COMBOS.nom (lieux, objets d'une commande, vaisseaux…), branchées au premier focus
+  window.CU_COMBOS = window.CU_COMBOS || {};
+  document.addEventListener('focusin', function(e){
+    var t = e.target, k = t && t.getAttribute && t.getAttribute('data-combo');
+    if(k && !t._cuCombo && window.CU_COMBOS[k]){ combo(t, window.CU_COMBOS[k]); t._cuCombo && t.dispatchEvent(new Event('focus')); }
+  });
   window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo, tap:tap };
 })();

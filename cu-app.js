@@ -388,6 +388,17 @@ function setClientTab(tab){
   else if(tab === 'blueprints'){ loadBlueprintsFeed(); }
   else { loadMyDesiredItems(); loadResourceRequestsFeed(); }
 }
+// « Où vendre ? » (cu-sell.js, dashboard › actions rapides) : « Escorte » ouvre un job Escorte pré-rempli (aussi appelé par l'overlay)
+function requestEscort(x){
+  if(!session){ try{ needLogin('generic'); }catch(e){} return; }
+  const en = LANG === 'en', range = window.CUSell.range(x.total, LANG);
+  const title = `${en ? 'Escort:' : 'Escorte :'} ${x.qty} SCU ${x.code || x.commodity} → ${x.place || x.terminal}`.slice(0, 80);
+  const desc = en
+    ? `Cargo: ${x.qty} SCU of ${x.commodity}\nValue on board: ${range}\nFrom: ${x.from || '(where)'}\nSelling at: ${x.terminal}${x.loc ? ' (' + x.loc + ')' : ''}${x.sys ? ' · ' + x.sys : ''}\nEstimated trip: ~${x.min} min\nDeparture: (when)`
+    : `Cargaison : ${x.qty} SCU de ${x.commodity}\nValeur à bord : ${range}\nDépart : ${x.from || '(où)'}\nVente prévue : ${x.terminal}${x.loc ? ' (' + x.loc + ')' : ''}${x.sys ? ' · ' + x.sys : ''}\nTrajet estimé : ~${x.min} min\nHeure de départ : (quand)`;
+  const reward = Math.max(5000, Math.round(x.total * 0.05 / 1000) * 1000);
+  if(window.CUJobs && window.CUJobs.form) window.CUJobs.form('escort', { title, desc, sys:x.sys || 'Any', loc:x.terminal, reward });
+}
 let hasBooted = false;
 let trackedShipPct = {}; // orderId -> pourcentage précédemment affiché (pour l'animation)
 

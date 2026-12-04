@@ -564,7 +564,7 @@
     });
     return function(){ return box.__sel ? box.__sel.id : null; };
   }
-  function openForm(preset, edit){
+  function openForm(preset, edit, prefill){
     var t = T();
     if(window.CU.isGuest()){ try{ needLogin('generic'); }catch(e){} return; }
     var m = modal(
@@ -730,7 +730,14 @@
       }, 300);
     }
     function dropDraft(){ try{ localStorage.removeItem(DK); }catch(err){} }
-    if(!edit){
+    // pré-remplissage (ex. « Demander une escorte » depuis Où vendre ?) : prioritaire sur le brouillon
+    if(!edit && prefill){
+      var put3 = function(n, v){ var x = f.querySelector('[name="' + n + '"]'); if(x && v != null && v !== ''){ x.value = v; x.dispatchEvent(new Event('input', { bubbles:true })); } };
+      put3('title', prefill.title); put3('desc', prefill.desc); put3('reward', prefill.reward ? String(prefill.reward) : ''); put3('sys', prefill.sys); put3('loc', prefill.loc);
+      if(prefill.desc){ var mo3 = f.querySelector('.cu-jf-more'); if(mo3) mo3.open = true; }
+      syncCat();
+    }
+    if(!edit && !prefill){
       var dr = null; try{ dr = JSON.parse(localStorage.getItem(DK) || 'null'); }catch(err){}
       if(dr && dr.at && Date.now() - dr.at < 7 * 86400000 && (!preset || preset === dr.cat)){
         var cb = f.querySelector('input[name=cat][value="' + dr.cat + '"]'); if(cb){ cb.checked = true; }
@@ -959,7 +966,7 @@
     setTimeout(loadAll, 600);
     setInterval(function(){ if(window.CU.quiet()) return; if(!el.hidden || ($('clientTabDeliveries') && !$('clientTabDeliveries').hidden)) loadAll(); else dot(); }, 90000);
     window.CU.onWake(function(){ if(!el.hidden) loadAll(); else dot(); });
-    window.CUJobs = { state:function(){ return S; }, mine:function(){ return S.ready ? myItems() : []; }, open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c); },
+    window.CUJobs = { state:function(){ return S; }, mine:function(){ return S.ready ? myItems() : []; }, open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c, prefill){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c, null, prefill); },
       tab:function(){ return S.tab; },
       setTab:function(t){ if(t === 'posted' || t === 'missions'){ S.mf = t === 'posted' ? 'host' : 'take'; t = 'mine'; } if(['board','mine','courier'].indexOf(t) === -1) t = 'board'; S.tab = t; render(); } };
     msgHooks();

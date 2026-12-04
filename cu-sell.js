@@ -15,7 +15,7 @@
       recent:'Récents', fam:{ salvage:'Salvage', mining:'Minage' },
       pick:'Indique ta ressource, ta quantité et où tu te trouves : on te propose 3 routes de vente.', loading:'Calcul des routes…',
       none:'Aucun terminal n\'achète cette ressource en ce moment (relevés de moins de 14 jours).', err:'Les données UEX ne répondent pas pour le moment.', retry:'Réessayer',
-      badPlace:'Choisis ton lieu dans la liste.', kinds:{ near:'La plus proche', ratio:'La plus rentable', bulk:'Reprend le plus' },
+      badPlace:'Choisis ton lieu dans la liste.', kinds:{ near:'La plus proche', ratio:'La plus rentable', bulk:'Reprend le plus' }, both:'La plus proche et la plus rentable', bothWhy:'Personne ne paie mieux plus près',
       why:{ near:'Le moins de trajet', ratio:'Meilleur gain par minute de trajet', bulk:'Stock du terminal le plus bas, au meilleur prix' },
       here:'Sur place', min:'min', perScu:'aUEC / SCU', perMin:'aUEC / min', total:'Gain estimé', stock:'Stock', stockHint:'Stock du terminal : plus il est bas, plus le terminal peut racheter.',
       lv:['', 'vide', 'très bas', 'bas', 'moyen', 'élevé', 'très élevé', 'plein'], ago:{ now:'relevé à l\'instant', m:'relevé il y a {n} min', h:'relevé il y a {n} h', d:'relevé il y a {n} j' },
@@ -25,7 +25,7 @@
       recent:'Recent', fam:{ salvage:'Salvage', mining:'Mining' },
       pick:'Enter your commodity, quantity and where you are: we suggest 3 selling routes.', loading:'Planning routes…',
       none:'No terminal buys this commodity right now (reports under 14 days old).', err:'UEX data is not responding right now.', retry:'Retry',
-      badPlace:'Pick your location from the list.', kinds:{ near:'Closest', ratio:'Most profitable', bulk:'Takes the most' },
+      badPlace:'Pick your location from the list.', kinds:{ near:'Closest', ratio:'Most profitable', bulk:'Takes the most' }, both:'Closest and most profitable', bothWhy:'Nobody pays more nearby',
       why:{ near:'Shortest trip', ratio:'Best earnings per minute of travel', bulk:'Lowest terminal stock, at the best price' },
       here:'Right here', min:'min', perScu:'aUEC / SCU', perMin:'aUEC / min', total:'Estimated earnings', stock:'Stock', stockHint:'Terminal stock: the lower it is, the more the terminal can buy.',
       lv:['', 'empty', 'very low', 'low', 'medium', 'high', 'very high', 'full'], ago:{ now:'reported just now', m:'reported {n} min ago', h:'reported {n} h ago', d:'reported {n} d ago' },
@@ -110,7 +110,7 @@
       var link = 'https://uexcorp.space/commodities/info/name/' + encodeURIComponent(c.s) + '/tab/locations_buying/id_terminal/' + r.tid + '/highlight/price_last/';
       var here = r.min <= 2 && !r.gm;
       return '<article class="cu-route k-' + kind + (on ? ' is-on' : '') + '" style="--i:' + i + ';--tone:' + KIND_TONE[kind] + '">' +
-        '<header class="cu-route-k"><span class="cu-route-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[kind] + '</svg></span><span><b>' + esc(t.kinds[kind]) + '</b><small>' + esc(t.why[kind]) + '</small></span></header>' +
+        '<header class="cu-route-k"><span class="cu-route-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[kind] + '</svg></span><span><b>' + esc(r.both ? t.both : t.kinds[kind]) + '</b><small>' + esc(r.both ? t.bothWhy : t.why[kind]) + '</small></span></header>' +
         '<div class="cu-route-map" title="' + esc(t.eta) + '"><i class="a"></i><span class="cu-route-line"><em>' + (here ? esc(t.here) : '≈ ' + r.min + ' ' + esc(t.min) + (r.gm ? ' · ' + r.gm + ' Gm' : '')) + '</em></span><i class="b"></i></div>' +
         '<div class="cu-route-to"><b title="' + esc(r.t) + '">' + esc(r.place) + '</b><span>' + (SYS_TONE[r.sys] ? tag(esc(r.sys), SYS_TONE[r.sys]) : '') + '<span>' + esc(r.loc || r.t) + '</span></span></div>' +
         '<div class="cu-route-gain"><span>' + esc(t.total) + '</span><b>' + num(r.p * S.qty) + '<small>aUEC</small></b></div>' +

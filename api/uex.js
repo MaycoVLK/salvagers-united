@@ -127,14 +127,17 @@ module.exports = async (req, res) => {
       const used = new Set();
       const best = (list) => { const x = list.find(r => !used.has(r.tid)) || list[0]; used.add(x.tid); return x; };
       const near = best(rows.slice().sort((a, b) => a.min - b.min || b.p - a.p));
-      const ratio = best(rows.slice().sort((a, b) => b.rate - a.rate));
+      // « la plus rentable » doit rapporter plus que la plus proche ; sinon c'est la plus proche qui est aussi la plus rentable
+      const richer = rows.filter(r => r.tid !== near.tid && r.p > near.p).sort((a, b) => b.rate - a.rate);
+      const ratio = richer.length ? best(richer) : null;
+      if (!ratio) near.both = 1;
       // « reprend le plus » : le stock du terminal le plus bas (il peut racheter davantage), puis le meilleur prix
       const bulk = best(rows.slice().sort((a, b) => (a.st || 4) - (b.st || 4) || b.p - a.p));
       return send(res, 200, {
         ok: true,
         commodity: { id, n: c.commodity_name || '', c: c.commodity_code || '', s: c.commodity_slug || '' },
         from: { id: from, n: op.n, sys: osys },
-        routes: { near, ratio, bulk },
+        routes: ratio ? { near, ratio, bulk } : { near, bulk },
         fetched: Math.floor(Date.now() / 1000)
       }, 'public, s-maxage=300, stale-while-revalidate=900');
     }

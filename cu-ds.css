@@ -242,7 +242,7 @@
 .cu-sell-src a{ color:var(--muted); }
 
 /* trois routes */
-.cu-routes{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:var(--s3); }
+.cu-routes{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:var(--s3); }   /* 3 routes, ou 2 si la plus proche est aussi la plus rentable */
 .cu-route{ position:relative; display:flex; flex-direction:column; gap:12px; min-width:0; padding:14px 16px 16px; border:1px solid var(--line); background:var(--tile-bg); clip-path:var(--clip-sm);
   animation:cuRouteIn .5s var(--ease-out) both; animation-delay:calc(var(--i, 0) * 90ms); transition:border-color .25s, transform .25s var(--ease-out); }
 .cu-route::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background:var(--tone); box-shadow:0 0 12px var(--tone); }
@@ -299,7 +299,7 @@
 @container (max-width:720px){
   .cu-sell-form{ grid-template-columns:minmax(0,1fr) 112px; }
   .cu-sell-form > .cu-sell-f:nth-child(3){ grid-column:1 / -1; }
-  .cu-routes{ grid-template-columns:minmax(0,1fr); }
+  .cu-routes{ grid-auto-flow:row; grid-template-columns:minmax(0,1fr); }
 }
 /* dashboard du site : action rapide « Où vendre ? » et son panneau déroulant */
 .cu-deck:not(.ov-deck) .cu-dk-qa .cu-dk-qg{ grid-template-columns:repeat(5, minmax(0,1fr)); }

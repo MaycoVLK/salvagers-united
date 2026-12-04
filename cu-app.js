@@ -379,6 +379,8 @@ function setClientTab(tab){
   $('tabBtnMarketplace').classList.toggle('active', tab === 'marketplace');
   $('tabBtnResources').classList.toggle('active', tab === 'resources');
   $('tabBtnBlueprints').classList.toggle('active', tab === 'blueprints');
+  $('tabBtnSell').classList.toggle('active', tab === 'sell');
+  $('clientTabSell').hidden = tab !== 'sell';
   $('clientTabDeliveries').hidden = tab !== 'deliveries';
   $('clientTabMarketplace').hidden = tab !== 'marketplace';
   $('clientTabResources').hidden = tab !== 'resources';
@@ -386,7 +388,27 @@ function setClientTab(tab){
   if(tab === 'deliveries'){ loadClientDashboard(); markCategoryRead('client_orders'); }
   else if(tab === 'marketplace'){ loadMarketplaceFeed(); }
   else if(tab === 'blueprints'){ loadBlueprintsFeed(); }
+  else if(tab === 'sell'){ mountSellTool(); }
   else { loadMyDesiredItems(); loadResourceRequestsFeed(); }
+}
+// « Où vendre ? » : composant partagé avec l'overlay (cu-sell.js) ; « Demander une escorte » ouvre un job Escorte pré-rempli
+let sellToolUi = null, sellToolLang = null;
+function mountSellTool(){
+  const el = $('sellTool'); if(!el) return;
+  if(!window.CUSell){ setTimeout(mountSellTool, 200); return; }
+  if(sellToolUi && sellToolLang === LANG) return;
+  sellToolLang = LANG;
+  sellToolUi = window.CUSell.mount(el, { lang:() => LANG, onEscort:requestEscort });
+}
+function requestEscort(x){
+  if(!session){ try{ needLogin('generic'); }catch(e){} return; }
+  const en = LANG === 'en', range = window.CUSell.range(x.total, LANG);
+  const title = `${en ? 'Escort:' : 'Escorte :'} ${x.qty} SCU ${x.code || x.commodity} → ${x.terminal}`.slice(0, 80);
+  const desc = en
+    ? `Cargo: ${x.qty} SCU of ${x.commodity}\nValue on board: ${range}\nSelling at: ${x.terminal}${x.loc ? ' (' + x.loc + ')' : ''}${x.sys ? ' · ' + x.sys : ''}\nDeparture: (where and when)`
+    : `Cargaison : ${x.qty} SCU de ${x.commodity}\nValeur à bord : ${range}\nVente prévue : ${x.terminal}${x.loc ? ' (' + x.loc + ')' : ''}${x.sys ? ' · ' + x.sys : ''}\nDépart : (où et quand)`;
+  const reward = Math.max(5000, Math.round(x.total * 0.05 / 1000) * 1000);
+  if(window.CUJobs && window.CUJobs.form) window.CUJobs.form('escort', { title, desc, sys:x.sys || 'Any', loc:x.terminal, reward });
 }
 let hasBooted = false;
 let trackedShipPct = {}; // orderId -> pourcentage précédemment affiché (pour l'animation)
@@ -524,7 +546,7 @@ const T = {
     detailDescriptionLbl:"Description", detailNoDescription:"Aucune description fournie pour cette annonce.", detailEyebrowMarketplace:"ANNONCE MARKETPLACE", detailEyebrowBlueprint:"BLUEPRINT",
     deliveryAdTitle:"Besoin d'un coursier ?", deliveryAdText:"Cet objet peut t'être livré où tu veux dans l'univers via Couriers United, pour {price} de commission.",
     livePreviewTitle:"Aperçu pour les clients", livePreviewBadge:"Aperçu", livePreviewEmptyHint:"Remplis le formulaire pour voir l'aperçu…",
-    tabBlueprints:"Blueprints", blueprintsCatalogTitle:"Catalogue de blueprints", blueprintsCatalogSub:"Des objets craftés sur commande par les vendeurs qui possèdent le blueprint correspondant.", blueprintsEmpty:"Aucun blueprint publié pour le moment.",
+    tabBlueprints:"Blueprints", tabSell:"Où vendre", sellTitle:"Où vendre ?", sellSub:"Le meilleur prix de vente pour ta cargaison, terminal par terminal.", blueprintsCatalogTitle:"Catalogue de blueprints", blueprintsCatalogSub:"Des objets craftés sur commande par les vendeurs qui possèdent le blueprint correspondant.", blueprintsEmpty:"Aucun blueprint publié pour le moment.",
     newBlueprintTitle:"Ajouter un blueprint", editBlueprintTitle:"Modifier le blueprint", bpItemLbl:"Objet craftable", phBpItem:"ex: Casque d'armure lourde", bpDescriptionLbl:"Description (optionnel)", phBpDescription:"ex: Finition mate, craft sur mesure selon tes specs...", bpMaterialsLbl:"Ressources nécessaires", phBpMaterials:"ex: 50 Laranite, 20 Titanium, 1h de craft", bpPriceTurnkeyLbl:"Prix clé en main (aUEC)", bpPriceClientMatsLbl:"Prix si tu fournis les ressources (aUEC)", bpPriceHint:"Renseigne au moins un des deux prix. Laisse l'autre vide si tu ne proposes pas cette option.", bpPhotoLbl:"Photo (optionnel)", addBlueprintBtn:"AJOUTER AU CATALOGUE", saveBlueprintBtn:"ENREGISTRER LES MODIFICATIONS", blueprintSaved:"BLUEPRINT AJOUTÉ !", blueprintUpdated:"BLUEPRINT MIS À JOUR !", confirmDeleteBlueprint:"Supprimer ce blueprint du catalogue ?",
     shopBlueprintsTitle:"Blueprints disponibles au craft", noBlueprintsOwn:"Tu n'as encore ajouté aucun blueprint.",
     bpTurnkeyLbl:"clé en main", bpClientMatsLbl:"avec tes ressources", bpContactTurnkeyBtn:"COMMANDER CLÉ EN MAIN", bpContactMatsBtn:"COMMANDER (MES RESSOURCES)", bpContactBtn:"CONTACTER LE CRAFTER",
@@ -700,7 +722,7 @@ const T = {
     detailDescriptionLbl:"Description", detailNoDescription:"No description provided for this listing.", detailEyebrowMarketplace:"MARKETPLACE LISTING", detailEyebrowBlueprint:"BLUEPRINT",
     deliveryAdTitle:"Need a courier?", deliveryAdText:"This item can be delivered anywhere in the verse via Couriers United, for {price} commission.",
     livePreviewTitle:"Preview for clients", livePreviewBadge:"Preview", livePreviewEmptyHint:"Fill in the form to see the preview…",
-    tabBlueprints:"Blueprints", blueprintsCatalogTitle:"Blueprints catalog", blueprintsCatalogSub:"Items crafted to order by sellers who own the matching blueprint.", blueprintsEmpty:"No blueprints published yet.",
+    tabBlueprints:"Blueprints", tabSell:"Where to sell", sellTitle:"Where to sell?", sellSub:"The best selling price for your cargo, terminal by terminal.", blueprintsCatalogTitle:"Blueprints catalog", blueprintsCatalogSub:"Items crafted to order by sellers who own the matching blueprint.", blueprintsEmpty:"No blueprints published yet.",
     newBlueprintTitle:"Add a blueprint", editBlueprintTitle:"Edit blueprint", bpItemLbl:"Craftable item", phBpItem:"e.g. Heavy armor helmet", bpDescriptionLbl:"Description (optional)", phBpDescription:"e.g. Matte finish, custom craft to your specs...", bpMaterialsLbl:"Required materials", phBpMaterials:"e.g. 50 Laranite, 20 Titanium, 1h craft time", bpPriceTurnkeyLbl:"Ready-made price (aUEC)", bpPriceClientMatsLbl:"Price if you supply the materials (aUEC)", bpPriceHint:"Fill in at least one of the two prices. Leave the other blank if you don't offer that option.", bpPhotoLbl:"Photo (optional)", addBlueprintBtn:"ADD TO CATALOG", saveBlueprintBtn:"SAVE CHANGES", blueprintSaved:"BLUEPRINT ADDED!", blueprintUpdated:"BLUEPRINT UPDATED!", confirmDeleteBlueprint:"Remove this blueprint from the catalog?",
     shopBlueprintsTitle:"Blueprints available to craft", noBlueprintsOwn:"You haven't added any blueprint yet.",
     bpTurnkeyLbl:"ready-made", bpClientMatsLbl:"with your materials", bpContactTurnkeyBtn:"ORDER READY-MADE", bpContactMatsBtn:"ORDER (MY MATERIALS)", bpContactBtn:"CONTACT CRAFTER",
@@ -1101,7 +1123,7 @@ function updatePageTitle(){
   const v = effectiveView();
   const d = T[LANG];
   const pt = $('pageTitle');
-  const ct = ({deliveries:d.titleOrders, marketplace:d.titleMkt, resources:d.titleDesired, blueprints:d.titleBp})[clientTab] || d.titleOrders;
+  const ct = ({deliveries:d.titleOrders, marketplace:d.titleMkt, resources:d.titleDesired, blueprints:d.titleBp, sell:d.sellTitle})[clientTab] || d.titleOrders;
   pt.textContent = v==='client' ? ct : v==='courier' ? d.titleCourier : v==='seller' ? d.titleSeller : d.dashAdmin;
   pt.hidden = false;
 }

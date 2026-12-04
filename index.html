@@ -25,7 +25,7 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="stylesheet" href="/cu-app.css?v=3">
 <link rel="stylesheet" href="/cu-ui.css?v=105">
-<link rel="stylesheet" href="/cu-ds.css?v=10">
+<link rel="stylesheet" href="/cu-ds.css?v=11">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -289,6 +289,10 @@
           <svg class="icon tab-icon" viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="3" y="2" width="10" height="1"/><rect x="3" y="13" width="10" height="1"/><rect x="3" y="2" width="1" height="12"/><rect x="12" y="2" width="1" height="12"/><rect x="5" y="5" width="6" height="1"/><rect x="5" y="7" width="6" height="1"/><rect x="5" y="9" width="4" height="1"/></g></svg>
           <span data-i18n="tabBlueprints">BLUEPRINTS</span><span class="notif-dot" id="dotTabBlueprints"></span>
         </button>
+        <button class="tab-btn" id="tabBtnSell" onclick="setClientTab('sell')">
+          <svg class="icon tab-icon" viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="2" y="12" width="12" height="2"/><rect x="3" y="8" width="2" height="4"/><rect x="7" y="5" width="2" height="7"/><rect x="11" y="2" width="2" height="10"/></g></svg>
+          <span data-i18n="tabSell">OÙ VENDRE</span>
+        </button>
       </div>
       <div id="clientTabDeliveries" class="mk-col">
         <button type="button" class="mk-btn mk-cta-top" onclick="openCreateOrder()" data-i18n="homeNewOrder">+ NOUVELLE COMMANDE</button>
@@ -396,6 +400,11 @@
           </div>
         </div>
         <div id="blueprintsFeed" class="marketplace-grid"></div>
+      </div>
+      <div id="clientTabSell" class="mk-col tight" hidden>
+        <h3 data-i18n="sellTitle" style="margin-top:0;">Où vendre ?</h3>
+        <p class="muted" style="margin-top:-8px;" data-i18n="sellSub">Le meilleur prix de vente pour ta cargaison, terminal par terminal.</p>
+        <div id="sellTool"></div>
       </div>
       <div id="clientTabResources" class="mk-col tight" hidden>
         <div class="note-box" data-i18n="desiredIntroNote">DESIRED ITEM</div>
@@ -1299,16 +1308,17 @@
   </div>
 </div>
 
-<script src="/cu-app.js?v=5"></script>
+<script src="/cu-app.js?v=6"></script>
 <script src="/cu-custom.js?v=3"></script>
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=1"></script>
 <script src="/cu-shell.js?v=65"></script>
 <script src="/cu-faq.js?v=56"></script>
 <script src="/cu-crew.js?v=5"></script>
-<script src="/cu-jobs.js?v=86"></script>
+<script src="/cu-jobs.js?v=87"></script>
 <script src="/cu-achv.js?v=1"></script>
 <script src="/cu-career.js?v=7"></script>
+<script src="/cu-sell.js?v=1" defer></script>
 <script src="/cu-company.js?v=9"></script>
 <script src="/cu-history.js?v=1"></script>
 <script src="/cu-notify.js?v=9"></script>

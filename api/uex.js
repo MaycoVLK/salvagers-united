@@ -6,13 +6,22 @@
 // Pourquoi passer par ici : les réponses brutes de UEX sont lourdes (~190 Ko par ressource) et le calcul des routes
 // demande une distance par terminal ; on ne renvoie que l'essentiel et Vercel garde le résultat en cache pour tous les joueurs.
 // Aucune clé : ces données de UEX sont publiques.
-const UEX = 'https://uexcorp.space/api/2.0/';
+const HOSTS = ['https://api.uexcorp.uk/2.0/', 'https://uexcorp.space/api/2.0/'];   // adresse officielle de l'API, puis l'ancienne
+let hostOk = 0;
 
 async function uex(path, ms) {
+  let last;
+  for (let k = 0; k < HOSTS.length; k++) {
+    const h = (hostOk + k) % HOSTS.length;
+    try { const d = await uex1(HOSTS[h], path, ms); hostOk = h; return d; } catch (e) { last = e; }
+  }
+  throw last;
+}
+async function uex1(base, path, ms) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms || 9000);
   try {
-    const r = await fetch(UEX + path, { signal: ctrl.signal, headers: { 'User-Agent': 'CouriersUnited/1.0 (+https://www.couriers-united.space)' } });
+    const r = await fetch(base + path, { signal: ctrl.signal, headers: { 'Accept': 'application/json', 'User-Agent': 'CouriersUnited/1.0 (+https://www.couriers-united.space)' } });
     if (!r.ok) throw new Error('uex http ' + r.status);
     const j = await r.json();
     if (!j || j.status !== 'ok' || j.data == null) throw new Error('uex payload');

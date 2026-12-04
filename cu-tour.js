@@ -22,7 +22,7 @@
       steps:{
         nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
         quick:['Actions rapides','Tes raccourcis depuis le dashboard : commander à un coursier, publier un job, vendre un objet, te mettre dispo… et « Où vendre ? » pour écouler ta cargaison.'],
-        sell:['Où vendre ?','Exemple : 96 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu, des suggestions s\'affichent : 3 routes sortent, la plus proche, la plus rentable et celle qui reprend le plus. « Prendre cette route » la garde affichée, même dans l\'overlay réduit ; « Escorte » publie un job pour te faire couvrir.'],
+        sell:['Où vendre ?','Un clic sur « Où vendre ? » déroule le formulaire. Exemple : 96 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu, des suggestions s\'affichent : 3 routes sortent, la plus proche, la plus rentable et celle qui reprend le plus. « Prendre cette route » la garde affichée, même dans l\'overlay réduit ; « Escorte » publie un job pour te faire couvrir.'],
         jobs:['Le tableau des jobs','Primes, escortes, taxi, events… Les contrats publiés par les joueurs. Accepte-en un, joue, l\'organisateur valide ta mission.'],
         crew:['Ma dispo','Un clic pour dire « je suis prêt » : crewman ou coursier, de 1 à 4 h. Tu apparais sur le site, dans l\'overlay et sur Discord, puis ça se coupe tout seul.'],
         create:['Créer','Publie un job, organise un event, recrute un équipage ou mets un objet en vente. Le menu s\'adapte à la page où tu es.'],
@@ -42,7 +42,7 @@
       steps:{
         nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
         quick:['Quick actions','Your shortcuts from the dashboard: order from a courier, post a job, list an item, go available… and "Where to sell?" to offload your cargo.'],
-        sell:['Where to sell?','Example: 96 SCU of RMC at Port Tressler. Type your commodity and location, suggestions pop up: you get 3 routes, the closest, the most profitable and the one that takes the most. "Take this route" keeps it on screen, even in the reduced overlay; "Escort" posts a job to get you covered.'],
+        sell:['Where to sell?','Click "Where to sell?" to open the form. Example: 96 SCU of RMC at Port Tressler. Type your commodity and location, suggestions pop up: you get 3 routes, the closest, the most profitable and the one that takes the most. "Take this route" keeps it on screen, even in the reduced overlay; "Escort" posts a job to get you covered.'],
         jobs:['The job board','Bounties, escorts, taxi, events… Contracts posted by players. Accept one, play, the host approves your mission.'],
         crew:['My availability','One click to say "I\'m ready": crewman or courier, for 1 to 4 h. You show up on the site, in the overlay and on Discord, then it turns itself off.'],
         create:['Create','Post a job, host an event, recruit a crew or sell an item. The menu adapts to the page you\'re on.'],
@@ -59,7 +59,8 @@
     { k:'hi' },
     { k:'nav',      sel:['#cuNav'], prep:function(){ go('orders'); } },
     { k:'quick',    sel:['#cuDeck .cu-dk-qa', '.cu-dk-qa'], prep:function(){ go('orders'); } },
-    { k:'sell',     sel:['#cuSellP.is-open', '#cuSellP'], prep:function(){ go('orders'); peek(true); } },
+    // tap : un curseur clique d'abord le bouton (on comprend comment ouvrir l'outil), puis afterTap le déplie
+    { k:'sell',     sel:['#cuSellP.is-open', '#cuSellP'], prep:function(){ go('orders'); }, tap:['#cuDeck .cu-dk-q.is-where'], afterTap:function(){ peek(true); } },
     { k:'jobs',     sel:['#cuNav .cu-nav-btn[data-k="jobs"]'] },
     { k:'crew',     sel:['#cuCrew'], prep:function(){ go('jobs'); try{ w.CUJobs && w.CUJobs.setTab && w.CUJobs.setTab('board'); }catch(e){} } },
     { k:'create',   sel:['.create-wrap:not([hidden]) > .btn-primary:not([hidden])', '#cuCreate', '.cu-create'] },
@@ -190,6 +191,21 @@
     if(s.k !== 'sell') peek(false);
     if(s.prep){ try{ s.prep(); }catch(e){} }
     target = null;
+    if(s.tap){
+      var tp = null, open = d.querySelector('#cuSellP.is-open');
+      for(var k0 = 0; k0 < 20 && !tp; k0++){ tp = find(s.tap); if(!tp) await wait(100); }
+      if(tp && !open && w.CUKit && w.CUKit.tap){
+        // 1) projecteur + explication sur le bouton, 2) le curseur clique, 3) l'outil se déplie et le projecteur le suit
+        try{ var rt = tp.getBoundingClientRect(); if(rt.top < 0 || rt.bottom > w.innerHeight) tp.scrollIntoView({ block:'center', behavior:'auto' }); }catch(e){}
+        target = tp; renderCard(s); place(); card.classList.remove('out');
+        var mine = i; await wait(reduced ? 0 : 450);
+        if(!running || i !== mine){ busy = false; return; }
+        tapping = true; await w.CUKit.tap(tp); tapping = false;
+        if(!running || i !== mine){ busy = false; return; }
+        if(queued){ var q = queued; queued = 0; if(s.afterTap){ try{ s.afterTap(); }catch(e){} } busy = false; return q > 0 ? next() : prev(); }   // Suivant / Précédent cliqué pendant l'animation
+      }
+    }
+    if(s.afterTap){ try{ s.afterTap(); }catch(e){} }
     if(s.sel){
       for(var k = 0; k < 20 && !target; k++){ target = find(s.sel); if(!target) await wait(100); }
       if(!target){ busy = false; if(i + (dir || 1) > STEPS.length - 1){ finish(false); return; } return show(Math.max(1, i + (dir || 1)), dir); }   // élément absent (mobile, droits…) : on saute l'étape
@@ -201,8 +217,9 @@
     setTimeout(place, 350); setTimeout(place, 900);
     busy = false;
   }
-  function next(){ if(i < STEPS.length - 1) show(i + 1, 1); else finish(false); }
-  function prev(){ if(i > 1) show(i - 1, -1); }
+  var tapping = false, queued = 0;
+  function next(){ if(tapping){ queued = 1; return; } if(i < STEPS.length - 1) show(i + 1, 1); else finish(false); }
+  function prev(){ if(tapping){ queued = -1; return; } if(i > 1) show(i - 1, -1); }
   function onKey(e){
     if(!running) return;
     if(e.key === 'Escape'){ e.preventDefault(); finish(true); }

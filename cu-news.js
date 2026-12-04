@@ -11,6 +11,7 @@
      id      : unique, jamais réutilisé (date + nom)
      at      : date de mise en ligne (AAAA-MM-JJ)
      fr / en : t = nom de la fonctionnalité, s = une phrase qui donne envie
+     (la nouveauté est aussi épinglée 7 jours en tête de « Cette semaine dans le 'verse », cu-activity.js)
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [

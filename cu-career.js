@@ -222,10 +222,25 @@
     return input._cuCombo;
   }
   combo.filter = comboFilter;
-  window.CU_COMBOS = window.CU_COMBOS || {};
-  document.addEventListener('focusin', function(e){
-    var t = e.target, k = t && t.getAttribute && t.getAttribute('data-combo');
-    if(k && !t._cuCombo && window.CU_COMBOS[k]){ combo(t, window.CU_COMBOS[k]); t._cuCombo && t.dispatchEvent(new Event('focus')); }
-  });
-  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo };
+  /* TAP (design system) : un curseur vient cliquer un élément (visites guidées, nouveautés) pour montrer QUOI cliquer.
+       CUKit.tap(el) → Promise résolue juste après le « clic » (~1,1 s ; quasi immédiat en mouvement réduit).
+       N'appuie pas vraiment : c'est à l'appelant de faire ce que le clic ferait. Styles : cu-ds.css (.ds-tap). */
+  function tap(el){
+    return new Promise(function(res){
+      if(!el || !el.getBoundingClientRect || !document.body) return res();
+      var red = false; try{ red = matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+      var r = el.getBoundingClientRect(), c = document.createElement('div');
+      c.className = 'ds-tap' + (red ? ' is-reduced' : ''); c.setAttribute('aria-hidden', 'true');
+      c.innerHTML = '<i></i><svg viewBox="0 0 24 24"><path d="M4 2.5 19.5 11l-6.6 1.9-3.4 6.6z"/></svg>';
+      c.style.left = Math.round(r.left + r.width * .62) + 'px'; c.style.top = Math.round(r.top + r.height * .58) + 'px';
+      document.body.appendChild(c);
+      var T = red ? [20, 60, 320, 380, 600] : [40, 680, 1020, 1120, 1450];
+      setTimeout(function(){ c.classList.add('go'); }, T[0]);
+      setTimeout(function(){ c.classList.add('press'); el.classList.add('ds-tapped'); }, T[1]);
+      setTimeout(function(){ el.classList.remove('ds-tapped'); }, T[2]);
+      setTimeout(function(){ c.classList.add('out'); res(); }, T[3]);
+      setTimeout(function(){ c.remove(); }, T[4]);
+    });
+  }
+  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo, tap:tap };
 })();

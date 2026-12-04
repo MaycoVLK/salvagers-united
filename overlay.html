@@ -7,8 +7,8 @@
 <title>Couriers United Overlay</title>
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
-<link rel="stylesheet" href="/cu-ui.css?v=108">
-<link rel="stylesheet" href="/cu-ds.css?v=14">
+<link rel="stylesheet" href="/cu-ui.css?v=109">
+<link rel="stylesheet" href="/cu-ds.css?v=15">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -433,9 +433,9 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=1"></script>
 <script src="/cu-crew.js?v=5"></script>
-<script src="/cu-career.js?v=8"></script>
+<script src="/cu-career.js?v=9"></script>
 <script src="/cu-sell.js?v=4"></script>
-<script src="/cu-news.js?v=1"></script>
+<script src="/cu-news.js?v=2"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -1781,7 +1781,7 @@ var TOUR = {
       ['#rail', 'Les rubriques', 'Jobs, livraisons, marché, ton entreprise : tout le site, rangé ici. Un clic et la rubrique s\'ouvre au centre.'],
       ['#main', 'Le centre', 'Les annonces et leurs fiches s\'affichent ici. Accepter un job, publier un event, répondre à une commande : tout se fait sans ouvrir le navigateur.'],
       ['#main .cu-dk-qa', 'Actions rapides', 'Depuis l\'accueil : publier un job, vendre, commander à un coursier… et « Où vendre ? » pour écouler ta cargaison sans quitter le jeu.', null, 'quick'],
-      ['#main .ov-sellp', 'Où vendre ?', 'Exemple : 96 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu, choisis dans les suggestions : 3 routes sortent. Prends-en une, elle reste affichée même terminal replié, avec le lieu et le gain.', null, 'sell'],
+      ['#main .ov-sellp', 'Où vendre ?', 'Un clic sur « Où vendre ? » déroule le formulaire. Exemple : 96 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu, choisis dans les suggestions : 3 routes sortent. Prends-en une, elle reste affichée même terminal replié, avec le lieu et le gain.', null, 'sell'],
       ['#comms', 'La messagerie', 'Tes conversations avec les autres joueurs. Les nouveaux messages arrivent en direct, même terminal fermé, avec une alerte discrète.'],
       ['#career', 'Ta carrière', 'Ta progression de jobber, coursier ou vendeur, et tes succès. Un nouveau succès s\'affiche à l\'instant où tu l\'obtiens.'],
       [null, 'Les raccourcis', 'Garde les mains sur le HOTAS :', 'keys'],
@@ -1796,7 +1796,7 @@ var TOUR = {
       ['#rail', 'Sections', 'Jobs, deliveries, market, your company: the whole site, right here. One click opens the section in the center.'],
       ['#main', 'The center', 'Listings and their details show up here. Take a job, post an event, answer an order: all without opening your browser.'],
       ['#main .cu-dk-qa', 'Quick actions', 'From home: post a job, sell, order from a courier… and "Where to sell?" to offload your cargo without leaving the game.', null, 'quick'],
-      ['#main .ov-sellp', 'Where to sell?', 'Example: 96 SCU of RMC at Port Tressler. Type your commodity and location, pick from the suggestions: you get 3 routes. Take one and it stays on screen even with the terminal folded, with the place and the earnings.', null, 'sell'],
+      ['#main .ov-sellp', 'Where to sell?', 'Click "Where to sell?" to open the form. Example: 96 SCU of RMC at Port Tressler. Type your commodity and location, pick from the suggestions: you get 3 routes. Take one and it stays on screen even with the terminal folded, with the place and the earnings.', null, 'sell'],
       ['#comms', 'Messages', 'Your conversations with other players. New messages arrive live, even with the terminal closed, with a discreet alert.'],
       ['#career', 'Your career', 'Your jobber, courier or seller progress, and your achievements. A new achievement shows up the moment you earn it.'],
       [null, 'Shortcuts', 'Keep your hands on the HOTAS:', 'keys'],
@@ -1817,7 +1817,7 @@ function tourSteps(){
 function newsKey(){ return 'cuo-news-seen:' + (S.me ? S.me.id : '-'); }
 function newsPending(){ return window.CU_NEWS_PENDING ? window.CU_NEWS_PENDING(lsGet(newsKey(), '') || null) : []; }
 function newsSeen(){ var top = (window.CU_NEWS || [])[0]; if(top && S.me) lsSet(newsKey(), top.id); }
-function tourTarget(i){ var st = tourSteps()[i], sel = st && st[0]; if(!sel) return null; var el = d.querySelector(sel); if(!el) return null; var r = el.getBoundingClientRect(); return (r.width > 4 && r.height > 4) ? r : null; }
+function tourTarget(i){ var st = tourSteps()[i], sel = tourTapSel && i === tourI ? tourTapSel : st && st[0]; if(!sel) return null; var el = d.querySelector(sel); if(!el) return null; var r = el.getBoundingClientRect(); return (r.width > 4 && r.height > 4) ? r : null; }
 function tourStart(news){
   if(!live) return;
   tourNews = news && news.length ? news : null;
@@ -1834,14 +1834,28 @@ function tourGo(i){
   if(i < 0) i = 0;
   // étape dont la zone n'est pas affichée : on passe
   var dir = i >= tourI ? 1 : -1;
-  while(i > 0 && i < n && tourSteps()[i][0] && (tourPrep(i), !tourTarget(i))) i += dir;
+  while(i > 0 && i < n && tourSteps()[i][0] && !tourAvail(i)) i += dir;
   if(i >= n){ tourEnd(); return; } if(i < 0) i = 0;
-  tourPrep(i);
+  var seq = ++tourSeq, tapEl = tourTapEl(i);
+  if(tapEl && window.CUKit && window.CUKit.tap){
+    // « Où vendre ? » : projecteur sur le bouton, un curseur le clique, puis l'outil se déplie avec l'exemple
+    tourPrep(i, true); tourTapSel = TOUR_TAP; tourI = i; tourRender(); tourPlace();
+    setTimeout(function(){
+      if(seq !== tourSeq || !tourOn) return;
+      window.CUKit.tap(tapEl).then(function(){ if(seq !== tourSeq || !tourOn) return; tourTapSel = null; tourPrep(i); tourPlace(); });
+    }, 450);
+    return;
+  }
+  tourTapSel = null; tourPrep(i);
   tourI = i; tourRender(); tourPlace();
 }
+var TOUR_TAP = '#main .cu-dk-q[data-a="sellWhere"]', tourTapSel = null, tourSeq = 0;
+/* le bouton à « cliquer » avant l'étape Où vendre (seulement si l'outil n'est pas déjà ouvert) */
+function tourTapEl(i){ if((tourSteps()[i] || [])[4] !== 'sell' || S.sellOpen || S.sellPeek) return null; tourPrep(i, true); return d.querySelector(TOUR_TAP); }
+function tourAvail(i){ if(tourTapEl(i)) return true; tourPrep(i); return !!tourTarget(i); }
 /* étapes « Actions rapides » / « Où vendre ? » : accueil affiché, outil déplié avec un exemple (CUSell.demo), puis tout redevient comme avant */
-function tourPrep(i){
-  var k = (tourSteps()[i] || [])[4] || '', peek = k === 'sell';
+function tourPrep(i, noPeek){
+  var k = (tourSteps()[i] || [])[4] || '', peek = k === 'sell' && !noPeek;
   if(k && (S.view !== 'home' || S.detail || siteOpen)){ if(siteOpen) closeSite(); S.view = 'home'; S.detail = null; S.ask = null; renderRail(); renderMain(); }
   if(!!S.sellPeek !== peek){ S.sellPeek = peek; if(window.CUSell) window.CUSell.demo(peek); if(S.view === 'home') renderMain(); }
   if(k){ var el = d.querySelector(tourSteps()[i][0]); if(el) try{ el.scrollIntoView({ block:'nearest' }); }catch(e){} }
@@ -1890,7 +1904,7 @@ function tourPlace(){
   c.style.left = Math.round(x) + 'px'; c.style.top = Math.round(y) + 'px';
 }
 function tourEnd(){
-  tourOn = false; clearInterval(tourT); if(!tourNews) lsSet('cuo-tour', 'done'); newsSeen(); tourPrep(-1); tourNews = null;
+  tourOn = false; clearInterval(tourT); tourSeq++; tourTapSel = null; if(!tourNews) lsSet('cuo-tour', 'done'); newsSeen(); tourPrep(-1); tourNews = null;
   var box = $('ovTour'); if(box){ box.style.transition = 'opacity .25s'; box.style.opacity = '0'; setTimeout(function(){ if(box.parentNode) box.remove(); }, 260); }
 }
 function tourMaybe(){

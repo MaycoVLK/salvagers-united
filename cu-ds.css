@@ -14,6 +14,7 @@
    7. Équipage par vaisseau             → .cu-man     (CUKit.manifest)
    8. Carte vaisseau (fiche d'event)    → .cu-jship
    9. Accessibilité / mouvement réduit
+   + briques nommées : étiquette .ds-tag · carte .ds-card · prix .ds-price · suggestions .ds-combo · en ligne .ol-row · où vendre .cu-sell
    ===================================================================== */
 
 /* ---------- 1. Jetons ----------
@@ -35,6 +36,7 @@
   --clip:polygon(0 0, calc(100% - var(--bevel)) 0, 100% var(--bevel), 100% 100%, var(--bevel) 100%, 0 calc(100% - var(--bevel)));
   --clip-sm:polygon(0 0, calc(100% - var(--bevel-sm)) 0, 100% var(--bevel-sm), 100% 100%, 0 100%);
   /* surfaces */
+  --pop-bg:color-mix(in srgb, var(--accent) 5%, #0a0d10);   /* fond opaque des éléments flottants (suggestions…), même dans l'overlay translucide */
   --tile-bg:linear-gradient(180deg, color-mix(in srgb, var(--panel) 92%, transparent), color-mix(in srgb, var(--bg2) 96%, transparent));
   /* mouvement */
   --ease-out:cubic-bezier(.2,.9,.2,1);
@@ -211,6 +213,27 @@
 .ol-msg:hover, .ol-msg:focus-visible{color:var(--accent); border-color:var(--accent); background:var(--accent-soft, rgba(255,160,40,.08));}
 .online-empty{color:var(--muted); font-size:.85rem; padding:4px 8px;}
 
+/* ---------- SUGGESTIONS · .ds-combo (CUKit.combo) ----------
+   remplace les listes natives du navigateur : même panneau sur le site et dans l'overlay, clavier ↑ ↓ Entrée Échap */
+.ds-combo-list{ position:absolute; z-index:40; text-transform:none; letter-spacing:normal; font-weight:400; margin:2px 0 0; padding:4px 0; list-style:none; box-sizing:border-box; max-height:264px; overflow-y:auto; overscroll-behavior:contain;
+  background:linear-gradient(var(--accent),var(--accent)) top left / 12px 1px no-repeat, var(--pop-bg); border:1px solid var(--line-2); border-top-color:var(--accent);
+  box-shadow:0 14px 32px rgba(0,0,0,.55); clip-path:var(--clip-sm); scrollbar-width:thin; animation:dsComboIn .14s var(--ease-out); }
+.ds-combo-list[hidden]{ display:none; }
+@keyframes dsComboIn{ from{ opacity:0; transform:translateY(-4px); } }
+.ds-combo-h{ padding:8px 12px 4px; font-family:var(--f-hud); font-size:.69rem; letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--muted); }
+.ds-combo-h:not(:first-child){ border-top:1px solid var(--line); margin-top:4px; }
+.ds-combo-o{ position:relative; display:flex; text-align:left; font-family:var(--f-body); align-items:center; gap:var(--s2); min-height:38px; padding:6px 12px; cursor:pointer; color:var(--text); font-size:var(--fs-sm); }
+.ds-combo-o::before{ content:''; position:absolute; left:0; top:6px; bottom:6px; width:2px; background:var(--accent); opacity:0; transition:opacity .12s; }
+.ds-combo-o:hover, .ds-combo-o.on{ background:var(--accent-soft); }
+.ds-combo-o.on::before{ opacity:1; }
+.ds-combo-list .ds-combo-o.on .ds-combo-l{ color:var(--accent); }
+.ds-combo-list .ds-combo-l{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; overflow:hidden; font-family:var(--f-body); font-weight:500; font-size:var(--fs-sm); letter-spacing:normal; text-transform:none; color:var(--text); }   /* (insensible aux styles du conteneur : rangée vaisseau…) */
+.ds-combo-l > b, .ds-combo-l small{ display:block; font-weight:inherit; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.ds-combo-l small{ font-family:var(--f-mono); font-size:.72rem; color:var(--muted); }
+.ds-combo-l mark{ background:none; color:var(--accent); font-weight:700; }
+.ds-combo-o .ds-tag{ flex:none; }
+.ds-combo-e{ padding:10px 12px; color:var(--muted); font-size:var(--fs-sm); }
+
 /* ---------- OÙ VENDRE · .cu-sell / .cu-route / .cu-sell-now (CUSell, cu-sell.js) ----------
    même outil sur le site (dashboard › actions rapides) et dans l'overlay (dashboard + bandeau en mode réduit) */
 .cu-sell-wrap{ container-type:inline-size; }
@@ -224,13 +247,9 @@
 .cu-sell-unit input{ padding-right:48px; font-family:var(--f-mono); -moz-appearance:textfield; appearance:textfield; }
 .cu-sell-unit input::-webkit-inner-spin-button, .cu-sell-unit input::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
 .cu-sell-unit em{ position:absolute; right:12px; top:50%; transform:translateY(-50%); font-style:normal; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); pointer-events:none; }
-.cu-sell-chips{ display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
-.cu-sell-chips::-webkit-scrollbar{ display:none; }
-.cu-sell-cl{ flex:none; font-family:var(--f-hud); font-size:.69rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-right:2px; }
-.cu-sell-sep{ flex:none; width:1px; height:18px; background:var(--line-2); margin:0 6px; }
-.cu-sell-chip{ all:unset; box-sizing:border-box; flex:none; cursor:pointer; height:28px; padding:0 10px; display:inline-flex; align-items:center; border:1px solid var(--line-2); font-family:var(--f-mono); font-weight:600; font-size:.78rem; color:var(--text-2); transition:border-color .15s, color .15s, background .15s; }
-.cu-sell-chip:hover, .cu-sell-chip:focus-visible{ border-color:var(--accent); color:var(--accent); outline:0; }
-.cu-sell-chip.on{ border-color:var(--accent); background:var(--accent); color:var(--on-accent); }
+.cu-sell.is-demo .cu-route-acts, .cu-sell.is-demo .cu-route-meta a{ pointer-events:none; }   /* exemple des visites guidées */
+.cu-sell.is-demo .cu-sell-f input{ cursor:default; }
+.cu-sell-demo{ margin:0 0 var(--s3); }
 .cu-sell-msg{ margin:0; padding:var(--s5) var(--s4); border:1px dashed var(--line-2); color:var(--muted); font-size:var(--fs-sm); display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .cu-sell-msg.is-err{ border-color:color-mix(in srgb, var(--danger) 50%, transparent); color:var(--text-2); }
 .cu-sell-wait{ display:flex; align-items:center; gap:10px; padding:var(--s5) var(--s4); border:1px solid var(--line); color:var(--muted); font-family:var(--f-mono); font-size:var(--fs-xs); letter-spacing:.08em;
@@ -315,7 +334,7 @@
 @keyframes cuSellOpen{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
 @media (max-width:900px){ .cu-deck:not(.ov-deck) .cu-dk-qa .cu-dk-qg{ grid-template-columns:1fr 1fr; } .cu-deck:not(.ov-deck) .cu-dk-q.is-where{ grid-column:1 / -1; } .cu-dk-sell-in{ padding:var(--s3); } }
 @media (prefers-reduced-motion:reduce){ .cu-dk-sell-in{ animation:none; } }
-@media (prefers-reduced-motion:reduce){ .cu-route, .cu-sell-now, .cu-sell-spin, .cu-sell-wait, .cu-route-line{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .cu-route, .cu-sell-now, .cu-sell-spin, .cu-sell-wait, .cu-route-line, .ds-combo-list{ animation:none; } }
 
 /* ---------- 8. Carte vaisseau (fiche d'event) : grille fixe, tout aligné d'une carte à l'autre ---------- */
 .cu-jships{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; align-items:stretch; }

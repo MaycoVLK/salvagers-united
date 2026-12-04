@@ -170,9 +170,9 @@
   /* « Où vendre ? » (cu-sell.js) : panneau déroulé sous les actions rapides. Son HTML ne change jamais (pas redessiné par le
      rendu tuile par tuile) ; on l'ouvre / le ferme en JS et l'outil n'est monté qu'à la première ouverture. */
   var WHERE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M8.5 17H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/></svg>';
-  var sellUi = null, sellLang = null;
+  var sellUi = null, sellLang = null, sellPeek = false;   // sellPeek : ouvert par la visite guidée, sans toucher au choix du joueur
   function sellPanelHtml(){ return '<section class="cu-dk-sellp" id="cuSellP" style="--i:5"><div class="cu-sell-now cu-dk-sell-now" hidden></div><div class="cu-dk-sell-b"><div class="cu-dk-sell-in" id="cuSellHost"></div></div></section>'; }
-  function sellOpen(){ try{ return localStorage.getItem('cu-sell-open') === '1'; }catch(e){ return false; } }
+  function sellOpen(){ if(sellPeek) return true; try{ return localStorage.getItem('cu-sell-open') === '1'; }catch(e){ return false; } }
   function syncSell(){
     var p = $('cuSellP'); if(!p) return;
     var open = sellOpen(), q = deck && deck.querySelector('.cu-dk-q.is-where');
@@ -185,7 +185,7 @@
     if(nb.getAttribute('data-h') !== html){ nb.setAttribute('data-h', html); nb.innerHTML = html; }   // pas de ré-animation à chaque passage
     nb.hidden = !html; p.classList.toggle('has-now', !!html);
   }
-  function toggleSell(){ try{ localStorage.setItem('cu-sell-open', sellOpen() ? '0' : '1'); }catch(e){} syncSell(); if(sellOpen()){ var p = $('cuSellP'); if(p) setTimeout(function(){ p.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 120); } }
+  function toggleSell(){ sellPeek = false; try{ localStorage.setItem('cu-sell-open', sellOpen() ? '0' : '1'); }catch(e){} syncSell(); if(sellOpen()){ var p = $('cuSellP'); if(p) setTimeout(function(){ p.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 120); } }
   window.addEventListener('cu-sell-route', function(){ syncSell(); });
 
   function marketHtml(){
@@ -271,6 +271,8 @@
     d.addEventListener('cu:jobs', function(){ if(visible()) render(true); });
     var oSL = window.setLang;
     if(typeof oSL === 'function') window.setLang = function(){ var r = oSL.apply(this, arguments); shownSig = ''; if(visible()) render(true); return r; };
-    window.CUDeck = { refresh:function(){ shownSig = ''; refreshData(true); } };
+    window.CUDeck = { refresh:function(){ shownSig = ''; refreshData(true); },
+      // visite guidée : déplie « Où vendre ? » avec un exemple, puis remet tout comme avant
+      sellPeek:function(on){ sellPeek = !!on; syncSell(); if(window.CUSell) window.CUSell.demo(sellPeek); } };
   });
 })();

@@ -51,7 +51,8 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Prochain event du joueur | `CUKit.nextEvent(jobs, inscriptions, uid)` (même règle site + overlay) | dashboard, overlay |
 | Carte (annonce, blueprint, objet recherché, gestion du shop) | `CUKit.card({ kind, side, media, tags, title, body, by, acts })` → `.ds-card` (en-tête / visuel / corps / pied) | marketplace, blueprints, objets recherchés, Mon entreprise, aperçu du formulaire |
 | Joueurs en ligne | `.ol-sec` / `.ol-row` (groupes Crew / Courier / En ligne) | panneau « en ligne » du site, onglet « En ligne » de l'overlay |
-| Où vendre ? | `CUSell.mount(el, { lang, onEscort })` (cu-sell.js, données `/api/uex`) → formulaire + 3 routes `.cu-route` ; route choisie `.cu-sell-now` (`CUSell.now()`) | dashboard › actions rapides (site + overlay), overlay réduit |
+| Où vendre ? | `CUSell.mount(el, { lang, onEscort })` (cu-sell.js, données `/api/uex`) → formulaire (saisie `CUKit.combo`) + 3 routes `.cu-route` ; route choisie `.cu-sell-now` (`CUSell.now()`) ; exemple des visites guidées `CUSell.demo(true)` | dashboard › actions rapides (site + overlay), overlay réduit |
+| Suggestions (saisie) | `CUKit.combo(input, { items(q), onPick, empty })` → `.ds-combo-list` ; ou déclaratif `<input data-combo="nom">` + `window.CU_COMBOS.nom` ; tri : `CUKit.combo.filter(liste, q, clé, max)` | Où vendre ? (ressource, lieu), lieux de livraison, objets d'une commande, vaisseau du transporteur, vaisseaux d'un job |
 | Étiquette | `CUKit.tag(texte, ton)` → `.ds-tag` (système d'un shop, qualité, craft, négociable, statut) | cartes marketplace, fiche d'annonce |
 | Prix / quantité | `.ds-price` (`.tbd` = à négocier) · `.ds-qty` | cartes |
 | Compte à rebours | `CUKit.cd(date)` dans `.cu-dk-cd` | prochain event |
@@ -68,7 +69,7 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 3. Les noms longs tiennent sur une ligne : `white-space:nowrap; text-overflow:ellipsis` + `title` complet.
 4. Les cartes d'une même grille ont la même structure de lignes (alignement d'une carte à l'autre).
 5. FR + EN pour chaque texte ; pas de texte informatif sous 11 px.
-6. Pas de `confirm()` / `alert()` / fenêtres natives.
+6. Pas de `confirm()` / `alert()` / fenêtres natives, ni de `<datalist>` : les suggestions passent par `CUKit.combo`.
 7. Toute animation a son équivalent « mouvement réduit ».
 8. Rien ne se superpose au titre d'une carte : étiquettes et pastilles vont dans l'en-tête ou sur le visuel.
 9. Étiquette de système (Stanton / Pyro / Nyx) : seulement sur les annonces marketplace et la fiche d'annonce.

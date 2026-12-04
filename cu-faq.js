@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      tour:'Relancer la visite guidée', tourS:'1 min · 9 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'2 min · 11 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -47,6 +47,14 @@
           ['Comment je montre que je livre en ce moment ?','Avec « Ma dispo » : choisis « Coursier » ou « Crew + coursier ». Les clients te voient disponible jusqu\'à la fin de ta dispo, puis ça se coupe tout seul.'],
           ['Comment je gagne de l\'argent ?','Tu touches la commission de chaque livraison. Ta marge totale est affichée dans ton espace coursier.']
         ]},
+        { id:'sell', t:'Où vendre ?', s:'Écouler ta cargaison au bon terminal.', q:[
+          ['C\'est quoi « Où vendre ? » ?','Un outil des actions rapides du Dashboard (et de l\'accueil de l\'overlay). Tu indiques ta ressource, ta quantité en SCU et où tu te trouves : il te propose 3 routes de vente.'],
+          ['Comment je remplis les champs ?','Commence à taper : des suggestions s\'affichent sous le champ (ressource ou station, ville, avant-poste). Choisis à la souris ou au clavier (↑ ↓ puis Entrée). Au clic dans un champ vide, tu retrouves tes dernières ressources et lieux, et les ressources les plus vendues.'],
+          ['Quelles sont les 3 routes ?','La plus proche (le moins de trajet), la plus rentable (le meilleur gain par minute de trajet, et toujours mieux payée que la plus proche) et celle qui reprend le plus (le terminal au stock le plus bas, au meilleur prix). Si personne ne paie mieux plus près, la plus proche est aussi la plus rentable.'],
+          ['D\'où viennent les prix ?','De UEX Corp : des prix relevés par la communauté, rafraîchis toutes les 5 minutes. On ne garde que les relevés de moins de 14 jours et les terminaux qui ne sont pas pleins. Les trajets sont estimés (saut quantique, décollage, atterrissage) : prends-les comme une indication.'],
+          ['Et une fois ma route choisie ?','« Prendre cette route » la garde affichée sur le Dashboard et dans l\'overlay, même replié : un petit bandeau rappelle la destination et le gain estimé. « Terminer » l\'enlève ; sinon elle disparaît seule au bout de 4 h.'],
+          ['Je transporte une grosse cargaison, je peux me faire escorter ?','Oui : « Escorte » ouvre un job d\'escorte pré-rempli (départ, destination, durée du trajet, récompense proposée). L\'annonce publique n\'affiche qu\'une fourchette de valeur, jamais le montant exact de ta cargaison.']
+        ]},
         { id:'career', t:'Carrières', s:'Rangs, succès et cadres à débloquer.', q:[
           ['Quelles carrières existent ?','Trois : jobber (missions réussies), coursier (livraisons) et vendeur (ventes). Chacune a 4 rangs, débloqués à 5, 15 et 25.'],
           ['Les rangs jobber ?','Freelance, Mercenaire, Vétéran puis Légende, selon tes missions réussies sur des jobs organisés par d\'autres joueurs.'],
@@ -79,7 +87,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      tour:'Replay the guided tour', tourS:'1 min · 9 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'2 min · 11 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
@@ -113,6 +121,14 @@
           ['How do I become a courier?','In Jobs › Courier runs, click "Apply": write why you want to become a courier and accept the charter. Admins get your application in their messages and answer you there. A courier is a pillar of trust: any abuse (stealing goods or aUEC, scams) leads to a ban.'],
           ['How do I show I\'m delivering right now?','With "My availability": pick "Courier" or "Crew + courier". Customers see you as available until it ends, then it turns itself off.'],
           ['How do I earn money?','You keep the commission of every delivery. Your total margin is shown in your courier space.']
+        ]},
+        { id:'sell', t:'Where to sell?', s:'Offload your cargo at the right terminal.', q:[
+          ['What is "Where to sell?"?','A tool in the Dashboard quick actions (and on the overlay home). Enter your commodity, your quantity in SCU and where you are: it suggests 3 selling routes.'],
+          ['How do I fill in the fields?','Start typing: suggestions appear under the field (commodity, or station, city, outpost). Pick with the mouse or the keyboard (↑ ↓ then Enter). Click an empty field to see your latest commodities and locations, plus the most sold commodities.'],
+          ['What are the 3 routes?','The closest (shortest trip), the most profitable (best earnings per minute of travel, always paying more than the closest) and the one that takes the most (the terminal with the lowest stock, at the best price). If nobody pays more nearby, the closest is also the most profitable.'],
+          ['Where do the prices come from?','From UEX Corp: community-reported prices, refreshed every 5 minutes. Only reports under 14 days old and terminals that aren\'t full are kept. Trips are estimated (quantum jump, takeoff, landing): treat them as guidance.'],
+          ['What happens once I pick a route?','"Take this route" keeps it on the Dashboard and in the overlay, even folded: a small banner shows the destination and the estimated earnings. "Done" removes it; otherwise it clears itself after 4 h.'],
+          ['I\'m hauling a big load, can I get an escort?','Yes: "Escort" opens a pre-filled escort job (departure, destination, trip time, suggested reward). The public listing only shows a value range, never the exact value of your cargo.']
         ]},
         { id:'career', t:'Careers', s:'Ranks, achievements and frames to unlock.', q:[
           ['Which careers are there?','Three: jobber (successful missions), courier (deliveries) and seller (sales). Each has 4 ranks, unlocked at 5, 15 and 25.'],

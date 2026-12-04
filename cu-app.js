@@ -209,37 +209,14 @@ const UEX_LOCATIONS_LOWER = new Set(UEX_LOCATIONS.map(n => n.toLowerCase()));
 function isValidUexLocation(name){
   return UEX_LOCATIONS_LOWER.has((name||'').trim().toLowerCase());
 }
-function buildLocationSuggestions(query){
-  const q = query.trim().toLowerCase();
-  if(q.length < 1) return [];
-  const results = [];
-  for(const n of UEX_LOCATIONS){
-    if(n.toLowerCase().includes(q)){ results.push(n); if(results.length >= 8) break; }
-  }
-  return results;
-}
-function renderLocationSuggestions(inputEl, list){
-  const box = inputEl.parentElement.querySelector('.suggest-box');
-  if(!box) return;
-  if(!list.length){ box.hidden = true; box.innerHTML=''; return; }
-  box.innerHTML = list.map(n => `<div class="suggest-item" onmousedown="selectLocationSuggestion(this,'${n.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">${n.replace(/</g,'&lt;')}</div>`).join('');
-  box.hidden = false;
-}
-function selectLocationSuggestion(el, name){
-  const box = el.closest('.suggest-box');
-  const inputEl = box.parentElement.querySelector('input');
-  inputEl.value = name;
-  box.hidden = true; box.innerHTML = '';
-}
-function onLieuInput(inputEl){
-  renderLocationSuggestions(inputEl, buildLocationSuggestions(inputEl.value));
-}
-function onLieuBlur(inputEl){
-  setTimeout(() => {
-    const box = inputEl.parentElement.querySelector('.suggest-box');
-    if(box) box.hidden = true;
-  }, 150);
-}
+// Suggestions dans la DA (CUKit.combo, design system) : <input data-combo="lieu|vehicle|item">, branchées au premier focus
+(function(C){
+  const F = (list, q, max) => (q.trim() && window.CUKit) ? CUKit.combo.filter(list, q, n => n, max || 8).map(n => ({ v:n })) : [];
+  const t = () => (T[LANG] || {}).comboNone || '';
+  C.lieu = { items:q => F(UEX_LOCATIONS, q), get empty(){ return t(); } };
+  C.vehicle = { items:q => F(uexVehicles, q) };
+  C.item = { items:q => q.trim().length < 2 ? [] : F([...new Set([...uexCommodities.map(c => c.name), ...uexItems.map(i => i.name)])], q) };
+})(window.CU_COMBOS = window.CU_COMBOS || {});
 // UEX est derrière Cloudflare : les appels depuis un serveur (Vercel) sont bloqués par un défi anti-bot,
 // l'appel se fait donc depuis le navigateur. Aucune clé n'est envoyée : les endpoints utilisés
 // (commodities, items, prix, vehicles) sont publics. Ne jamais remettre de clé UEX ici (lisible par tous).
@@ -419,7 +396,7 @@ const T = {
     languageLabel:"Langue", themeLabel:"Thème", adminViewLabel:"Vue", navAdmin:"GESTION", navClient:"CLIENT", navCourier:"COURSIER", navSeller:"VENDEUR",
     dashClient:"Mes commandes", dashCourier:"Espace Coursier", dashAdmin:"Gestion", dashSeller:"Espace Vendeur",
     createOrder:"CRÉER", back:"< RETOUR", newOrder:"Nouvelle commande",
-    lblSystem:"Système de livraison souhaité", lblLieu:"Lieu exact de livraison", phLieu:"ex: People's Service Station Theta, Orison...", invalidLocationAlert:"Merci de choisir un lieu de livraison valide dans la liste (station, avant-poste ou ville).", noItemsAlert:"Ajoute au moins un objet à la commande avant de l'envoyer.",
+    lblSystem:"Système de livraison souhaité", lblLieu:"Lieu exact de livraison", comboNone:"Aucun lieu connu ne correspond", phLieu:"ex: People's Service Station Theta, Orison...", invalidLocationAlert:"Merci de choisir un lieu de livraison valide dans la liste (station, avant-poste ou ville).", noItemsAlert:"Ajoute au moins un objet à la commande avant de l'envoyer.",
     saveDefaultLoc:"📍 ENREGISTRER COMME LIEU PAR DÉFAUT", savedDefaultLoc:"LIEU PAR DÉFAUT ENREGISTRÉ !",
     rsiRequiredNote:"Merci de renseigner ton pseudo RSI ci-dessous avant d'accéder au reste du site.",
     lblItems:"Objets souhaités", uexHint:"Astuce : tape le nom d'une marchandise, arme, armure ou pièce/composant de vaisseau pour voir le prix UEX (le plus bas trouvé) se remplir automatiquement (modifiable ensuite).",
@@ -595,7 +572,7 @@ const T = {
     languageLabel:"Language", themeLabel:"Theme", adminViewLabel:"View", navAdmin:"MANAGE", navClient:"CLIENT", navCourier:"COURIER", navSeller:"SELLER",
     dashClient:"My orders", dashCourier:"Courier Area", dashAdmin:"Manage", dashSeller:"Seller Area",
     createOrder:"CREATE", back:"< BACK", newOrder:"New order",
-    lblSystem:"Delivery system", lblLieu:"Exact delivery location", phLieu:"e.g. People's Service Station Theta, Orison...", invalidLocationAlert:"Please choose a valid delivery location from the list (station, outpost or city).", noItemsAlert:"Add at least one item to the order before sending it.",
+    lblSystem:"Delivery system", lblLieu:"Exact delivery location", comboNone:"No known location matches", phLieu:"e.g. People's Service Station Theta, Orison...", invalidLocationAlert:"Please choose a valid delivery location from the list (station, outpost or city).", noItemsAlert:"Add at least one item to the order before sending it.",
     saveDefaultLoc:"📍 SAVE AS DEFAULT LOCATION", savedDefaultLoc:"DEFAULT LOCATION SAVED!",
     rsiRequiredNote:"Please fill in your RSI handle below before accessing the rest of the site.",
     lblItems:"Requested items", uexHint:"Tip: type a commodity, weapon, armor or ship component name to auto-fill its lowest UEX price (still editable).",
@@ -1653,7 +1630,7 @@ function inquiryThreadItemHtml(r, iAmSeller, listing, order, courierMap){
           <select id="idsys-${r.id}">
             <option value="Stanton">Stanton</option><option value="Nyx">Nyx</option><option value="Pyro">Pyro</option>
           </select>
-          <input type="text" id="idloc-${r.id}" data-i18n-ph="phLieu" placeholder="${d.phLieu}">
+          <input type="text" id="idloc-${r.id}" data-i18n-ph="phLieu" placeholder="${d.phLieu}" data-combo="lieu">
           <input type="text" id="idbuyer-${r.id}" placeholder="${d.phBuyerHandle}">
           <button class="btn-primary" onclick="requestInquiryDelivery('${r.id}')">${d.confirmDeliveryBtn}</button>
         </div>`;
@@ -1724,8 +1701,7 @@ function offerThreadItemHtml(r, iAmSeller, req, order, courierMap){
       </div>
       ${iAmSupplier ? `<div class="delivery-request-form" id="odform-${r.id}" hidden>
         <select id="odsys-${r.id}"><option value="Stanton">Stanton</option><option value="Nyx">Nyx</option><option value="Pyro">Pyro</option></select>
-        <div style="position:relative;"><input type="text" id="odloc-${r.id}" placeholder="${d.phLieu}" autocomplete="off" style="width:100%;" oninput="onLieuInput(this)" onblur="onLieuBlur(this)">
-        <div class="suggest-box" hidden></div></div>
+        <div style="position:relative;"><input type="text" id="odloc-${r.id}" placeholder="${d.phLieu}" autocomplete="off" style="width:100%;" data-combo="lieu"></div>
         <input type="text" id="odbuyer-${r.id}" placeholder="${d.phBuyerHandle}">
         <div class="inquiry-meta">${d.offerDeliveryFeeNote}</div>
         <button class="btn-primary" onclick="requestOfferDelivery('${r.id}')">${d.confirmDeliveryBtn}</button>
@@ -2091,9 +2067,6 @@ async function loadUexCatalog(){
       const seen = new Set();
       itemResults.flat().forEach(it => { if(!seen.has(it.id)){ seen.add(it.id); uexItems.push({ id: it.id, name: it.name, cat: it._cat }); } });
     }catch(e){}
-    const list = $('uexList');
-    const allNames = [...uexCommodities.map(c=>c.name), ...uexItems.map(i=>i.name)];
-    list.innerHTML = allNames.map(n => `<option value="${n.replace(/"/g,'&quot;')}">`).join('');
     uexCatalogReady = true;
   })();
   return uexLoading;
@@ -2354,37 +2327,6 @@ async function loadUexVehicles(){
   })();
   return uexVehiclesLoading;
 }
-function buildVehicleSuggestions(query){
-  const q = query.trim().toLowerCase();
-  if(q.length < 1) return [];
-  const results = [];
-  for(const n of uexVehicles){
-    if(n.toLowerCase().includes(q)){ results.push(n); if(results.length >= 8) break; }
-  }
-  return results;
-}
-function renderVehicleSuggestions(inputEl, list){
-  const box = inputEl.parentElement.querySelector('.suggest-box');
-  if(!box) return;
-  if(!list.length){ box.hidden = true; box.innerHTML=''; return; }
-  box.innerHTML = list.map(n => `<div class="suggest-item" onmousedown="selectVehicleSuggestion(this,'${n.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">${n.replace(/</g,'&lt;')}</div>`).join('');
-  box.hidden = false;
-}
-function selectVehicleSuggestion(el, name){
-  const box = el.closest('.suggest-box');
-  const inputEl = box.parentElement.querySelector('input');
-  inputEl.value = name;
-  box.hidden = true; box.innerHTML = '';
-}
-function onShipClassInput(inputEl){
-  renderVehicleSuggestions(inputEl, buildVehicleSuggestions(inputEl.value));
-}
-function onShipClassBlur(inputEl){
-  setTimeout(() => {
-    const box = inputEl.parentElement.querySelector('.suggest-box');
-    if(box) box.hidden = true;
-  }, 150);
-}
 
 // --- ITEMS (formulaire de commande) ---
 function addItem(){
@@ -2395,8 +2337,7 @@ function addItem(){
   const d = T[LANG];
   div.innerHTML = `
     <div class="name" style="position:relative;">
-      <input type="text" autocomplete="off" placeholder="${d.itemNamePh}" oninput="onItemNameInput(this)" onblur="onItemNameBlur(this)">
-      <div class="suggest-box" hidden></div>
+      <input type="text" autocomplete="off" placeholder="${d.itemNamePh}" data-combo="item" oninput="onItemNameInput(this)" onblur="onItemNameBlur(this)">
       <div class="craft-note" hidden>${d.craftOnlyNote}</div>
     </div>
     <div class="prix"><input type="number" min="0" step="1" placeholder="${d.itemPricePh}" oninput="calc()"></div>
@@ -2410,45 +2351,14 @@ function flashPriceField(priceInput){
   setTimeout(() => { priceInput.style.borderColor = ''; }, 700);
 }
 
-// Cherche des correspondances partielles (à partir de 2 lettres), max 8 résultats
-function buildSuggestions(query){
-  const q = query.trim().toLowerCase();
-  if(q.length < 2) return [];
-  const names = [...uexCommodities.map(c=>c.name), ...uexItems.map(i=>i.name)];
-  const seen = new Set(); const results = [];
-  for(const n of names){
-    if(seen.has(n)) continue;
-    if(n.toLowerCase().includes(q)){ seen.add(n); results.push(n); if(results.length >= 8) break; }
-  }
-  return results;
-}
-function renderSuggestions(nameInput, list){
-  const box = nameInput.parentElement.querySelector('.suggest-box');
-  if(!list.length){ box.hidden = true; box.innerHTML=''; return; }
-  box.innerHTML = list.map(n => `<div class="suggest-item" onmousedown="selectSuggestion(this,'${n.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">${n.replace(/</g,'&lt;')}</div>`).join('');
-  box.hidden = false;
-}
-function selectSuggestion(el, name){
-  const box = el.closest('.suggest-box');
-  const nameInput = box.parentElement.querySelector('input');
-  nameInput.value = name;
-  box.hidden = true; box.innerHTML = '';
-  lookupAndFillPrice(nameInput);
-}
 function onItemNameBlur(nameInput){
-  // léger délai pour laisser le clic sur une suggestion (onmousedown) s'exécuter avant fermeture
-  setTimeout(() => {
-    const box = nameInput.parentElement.querySelector('.suggest-box');
-    if(box) box.hidden = true;
-    checkCraftOnly(nameInput);
-  }, 150);
+  checkCraftOnly(nameInput);
 }
 async function onItemNameInput(nameInput){
   const row = nameInput.closest('.item-row');
   const note = row.querySelector('.craft-note');
   if(note) note.hidden = true;
   row.classList.remove('craft-item');
-  renderSuggestions(nameInput, buildSuggestions(nameInput.value));
   await lookupAndFillPrice(nameInput);
 }
 async function lookupAndFillPrice(nameInput){

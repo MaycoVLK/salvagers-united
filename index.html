@@ -23,9 +23,9 @@
 <link rel="preload" href="/fonts/oxanium-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
-<link rel="stylesheet" href="/cu-app.css?v=3">
-<link rel="stylesheet" href="/cu-ui.css?v=106">
-<link rel="stylesheet" href="/cu-ds.css?v=13">
+<link rel="stylesheet" href="/cu-app.css?v=4">
+<link rel="stylesheet" href="/cu-ui.css?v=107">
+<link rel="stylesheet" href="/cu-ds.css?v=14">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -530,8 +530,7 @@
         <select id="arrivee"><option value="Stanton">Stanton</option><option value="Nyx">Nyx</option><option value="Pyro">Pyro</option></select>
         <label for="lieu" data-i18n="lblLieu">Lieu exact de livraison</label>
         <div class="default-loc-row">
-          <input id="lieu" type="text" autocomplete="off" data-i18n-ph="phLieu" placeholder="ex: People's Service Station Theta, Orison..." style="flex:1;" oninput="onLieuInput(this)" onblur="onLieuBlur(this)">
-          <div class="suggest-box" hidden></div>
+          <input id="lieu" type="text" autocomplete="off" data-i18n-ph="phLieu" placeholder="ex: People's Service Station Theta, Orison..." style="flex:1;" data-combo="lieu">
         </div>
         <button class="btn-secondary" style="width:100%; margin-top:8px; font-size:.82rem;" onclick="saveDefaultLocation()">
           <span data-i18n="saveDefaultLoc">📍 ENREGISTRER COMME LIEU PAR DÉFAUT</span>
@@ -570,7 +569,6 @@
         <p class="muted" data-i18n="uexHint" style="margin:-6px 0 8px;">Astuce : tape le nom d'une marchandise, arme ou armure pour voir le prix UEX (le plus bas trouvé) se remplir automatiquement (modifiable ensuite).</p>
         <div id="items"></div>
         <div class="note-box" id="commodityQualityBox" hidden><span data-i18n="commodityQualityNote">Commodities : qualité 500 uniquement.</span><button type="button" onclick="openSellerCreateOption('resource')" data-i18n="classicOrderLink">POSTER UN DESIRED ITEM ▸</button></div>
-        <datalist id="uexList"></datalist>
         <button class="btn-secondary" style="width:100%" onclick="addItem()">
           <svg class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="7" y="2" width="2" height="12"/><rect x="2" y="7" width="12" height="2"/></g></svg>
           <span data-i18n="addItem">AJOUTER UN OBJET</span>
@@ -724,8 +722,7 @@
         <h3 data-i18n="shipInfoTitle">Vaisseau livreur par défaut</h3>
         <label for="profileShipClass" data-i18n="lblShipClass">Classe de transporteur (modèle)</label>
         <div style="position:relative;">
-          <input id="profileShipClass" type="text" autocomplete="off" data-i18n-ph="phShipClass" placeholder="ex: Freelancer MAX, Caterpillar, Constellation Taurus" oninput="onShipClassInput(this)" onblur="onShipClassBlur(this)">
-          <div class="suggest-box" hidden></div>
+          <input id="profileShipClass" type="text" autocomplete="off" data-i18n-ph="phShipClass" placeholder="ex: Freelancer MAX, Caterpillar, Constellation Taurus" data-combo="vehicle">
         </div>
         <label for="profileShipName" data-i18n="lblShipName">Nom du vaisseau</label>
         <input id="profileShipName" type="text" data-i18n-ph="phShipName" placeholder="ex: L'Étoile Vagabonde">
@@ -968,8 +965,7 @@
             </select>
             <label for="shopLocName" data-i18n="shopLocNameLbl">Lieu (optionnel)</label>
             <div class="default-loc-row">
-              <input id="shopLocName" type="text" autocomplete="off" data-i18n-ph="phShopLoc" placeholder="ex: Lorville, Area18, Theta Station..." style="flex:1;" oninput="onLieuInput(this); updateShopLivePreview()" onblur="onLieuBlur(this)">
-              <div class="suggest-box" hidden></div>
+              <input id="shopLocName" type="text" autocomplete="off" data-i18n-ph="phShopLoc" placeholder="ex: Lorville, Area18, Theta Station..." style="flex:1;" data-combo="lieu" oninput="updateShopLivePreview()">
             </div>
           </div>
 
@@ -1299,25 +1295,25 @@
   </div>
 </div>
 
-<script src="/cu-app.js?v=7"></script>
+<script src="/cu-app.js?v=8"></script>
 <script src="/cu-custom.js?v=3"></script>
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=1"></script>
 <script src="/cu-shell.js?v=65"></script>
-<script src="/cu-faq.js?v=56"></script>
+<script src="/cu-faq.js?v=57"></script>
 <script src="/cu-crew.js?v=5"></script>
-<script src="/cu-jobs.js?v=87"></script>
+<script src="/cu-jobs.js?v=88"></script>
 <script src="/cu-achv.js?v=1"></script>
-<script src="/cu-career.js?v=7"></script>
-<script src="/cu-sell.js?v=3" defer></script>
+<script src="/cu-career.js?v=8"></script>
+<script src="/cu-sell.js?v=4" defer></script>
 <script src="/cu-company.js?v=9"></script>
 <script src="/cu-history.js?v=1"></script>
 <script src="/cu-notify.js?v=9"></script>
 <script src="/cu-rank.js?v=3"></script>
 <script src="/cu-courier.js?v=2"></script>
 <script src="/cu-ovpage.js?v=3"></script>
-<script src="/cu-dash.js?v=8"></script>
+<script src="/cu-dash.js?v=9"></script>
 <script src="/cu-activity.js?v=2"></script>
-<script src="/cu-tour.js?v=2"></script>
+<script src="/cu-tour.js?v=3"></script>
 </body>
 </html>

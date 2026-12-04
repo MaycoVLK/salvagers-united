@@ -13,7 +13,7 @@ async function uex(path, ms) {
   const timer = setTimeout(() => ctrl.abort(), ms || 9000);
   try {
     const r = await fetch(UEX + path, { signal: ctrl.signal, headers: { 'User-Agent': 'CouriersUnited/1.0 (+https://www.couriers-united.space)' } });
-    if (!r.ok) throw new Error('uex ' + r.status);
+    if (!r.ok) throw new Error('uex http ' + r.status);
     const j = await r.json();
     if (!j || j.status !== 'ok' || j.data == null) throw new Error('uex payload');
     return j.data;
@@ -131,6 +131,6 @@ module.exports = async (req, res) => {
     }
     return send(res, 400, { ok: false, error: 'bad_query' });
   } catch (e) {
-    return send(res, 502, { ok: false, error: 'uex_unavailable' }, 'public, s-maxage=30');
+    return send(res, 502, { ok: false, error: 'uex_unavailable', detail: String(e && (e.cause && e.cause.code || e.message) || e).slice(0, 120) }, 'public, s-maxage=30');
   }
 };

@@ -16,8 +16,8 @@
    ===================================================================== */
 window.CU_NEWS = [
   { id:'2026-12-04-where-to-sell', at:'2026-12-04',
-    fr:{ t:'Où vendre ?', s:'Indique ta ressource, ta quantité et où tu es : 3 routes de vente sortent, la plus proche, la plus rentable et celle qui reprend le plus.' },
-    en:{ t:'Where to sell?', s:'Enter your commodity, quantity and location: you get 3 selling routes, the closest, the most profitable and the one that takes the most.' },
+    fr:{ t:'Où vendre ?', s:'Indique ta ressource, où tu es et tes caisses : 3 routes de vente sortent, la plus proche, la plus rentable et celle qui reprend le plus.' },
+    en:{ t:'Where to sell?', s:'Enter your commodity, location and crates: you get 3 selling routes, the closest, the most profitable and the one that takes the most.' },
     site:['quick', 'sell'], overlay:['quick', 'sell'] }
 ];
 /* nouveautés pas encore vues par ce joueur (la plus récente d'abord). seen = id de la dernière vue (profil ou appareil) */

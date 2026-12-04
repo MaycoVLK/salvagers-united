@@ -48,7 +48,7 @@
           ['Comment je gagne de l\'argent ?','Tu touches la commission de chaque livraison. Ta marge totale est affichée dans ton espace coursier.']
         ]},
         { id:'sell', t:'Où vendre ?', s:'Écouler ta cargaison au bon terminal.', q:[
-          ['C\'est quoi « Où vendre ? » ?','Un outil des actions rapides du Dashboard (et de l\'accueil de l\'overlay). Tu indiques ta ressource, ta quantité en SCU et où tu te trouves : il te propose 3 routes de vente.'],
+          ['C\'est quoi « Où vendre ? » ?','Un outil des actions rapides du Dashboard (et de l\'accueil de l\'overlay). Tu indiques ta ressource, où tu te trouves et ta cargaison (nombre de caisses × taille, ou directement le total en SCU) : il te propose 3 routes de vente.'],
           ['Comment je remplis les champs ?','Commence à taper : des suggestions s\'affichent sous le champ (ressource ou station, ville, avant-poste). Choisis à la souris ou au clavier (↑ ↓ puis Entrée). Au clic dans un champ vide, tu retrouves tes dernières ressources et lieux, et les ressources les plus vendues.'],
           ['Quelles sont les 3 routes ?','La plus proche (le moins de trajet), la plus rentable (le meilleur gain par minute de trajet, et toujours mieux payée que la plus proche) et celle qui reprend le plus (le terminal au stock le plus bas, au meilleur prix). Si personne ne paie mieux plus près, la plus proche est aussi la plus rentable.'],
           ['D\'où viennent les prix ?','De UEX Corp : des prix relevés par la communauté, rafraîchis toutes les 5 minutes. On ne garde que les relevés de moins de 14 jours et les terminaux qui ne sont pas pleins. Les trajets sont estimés (saut quantique, décollage, atterrissage) : prends-les comme une indication.'],
@@ -123,7 +123,7 @@
           ['How do I earn money?','You keep the commission of every delivery. Your total margin is shown in your courier space.']
         ]},
         { id:'sell', t:'Where to sell?', s:'Offload your cargo at the right terminal.', q:[
-          ['What is "Where to sell?"?','A tool in the Dashboard quick actions (and on the overlay home). Enter your commodity, your quantity in SCU and where you are: it suggests 3 selling routes.'],
+          ['What is "Where to sell?"?','A tool in the Dashboard quick actions (and on the overlay home). Enter your commodity, where you are and your cargo (number of crates × crate size, or the total SCU directly): it suggests 3 selling routes.'],
           ['How do I fill in the fields?','Start typing: suggestions appear under the field (commodity, or station, city, outpost). Pick with the mouse or the keyboard (↑ ↓ then Enter). Click an empty field to see your latest commodities and locations, plus the most sold commodities.'],
           ['What are the 3 routes?','The closest (shortest trip), the most profitable (best earnings per minute of travel, always paying more than the closest) and the one that takes the most (the terminal with the lowest stock, at the best price). If nobody pays more nearby, the closest is also the most profitable.'],
           ['Where do the prices come from?','From UEX Corp: community-reported prices, refreshed every 5 minutes. Only reports under 14 days old and terminals that aren\'t full are kept. Trips are estimated (quantum jump, takeoff, landing): treat them as guidance.'],

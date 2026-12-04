@@ -7,7 +7,7 @@
 <title>Design system · Couriers United</title>
 <link rel="icon" href="/cu-logo.png">
 <link rel="stylesheet" href="/cu-ui.css?v=108">
-<link rel="stylesheet" href="/cu-ds.css?v=14">
+<link rel="stylesheet" href="/cu-ds.css?v=15">
 <style>
   body{ margin:0; background:var(--bg); color:var(--text); font-family:var(--f-body); }
   .w{ max-width:1180px; margin:0 auto; padding:32px 16px 80px; display:flex; flex-direction:column; gap:28px; }
@@ -74,10 +74,11 @@
   </div>
   <section class="ds-tile"><header><h3 class="ds-h">11 · Étiquettes</h3><small>CUKit.tag</small></header><div class="row" id="tags"></div></section>
   <section class="ds-tile"><header><h3 class="ds-h">13 · Suggestions</h3><small>CUKit.combo · remplace les listes natives</small></header><div style="position:relative;max-width:420px"><input id="combo" type="text" placeholder="Tape « port », « area », « lor »…"></div></section>
+  <section class="ds-tile"><header><h3 class="ds-h">14 · Clic guidé</h3><small>CUKit.tap · visites guidées, nouveautés</small></header><div class="row"><button type="button" class="btn-secondary" id="tapT">Bouton cible</button><button type="button" class="btn-primary" onclick="CUKit.tap(document.getElementById('tapT'))">Rejouer ›</button></div></section>
   <section class="ds-tile"><header><h3 class="ds-h">12 · Cartes</h3><small>CUKit.card · annonce / blueprint / recherché / gestion</small></header><div class="g4" id="cards"></div></section>
 </div>
 <script src="/cu-dialog.js?v=2"></script>
-<script src="/cu-career.js?v=8"></script>
+<script src="/cu-career.js?v=9"></script>
 <script>
 (function(){
   var toks = ['--accent','--on-accent','--bg','--bg2','--panel','--line','--line-2','--text','--text-2','--muted','--faint','--ok','--warn','--danger'];

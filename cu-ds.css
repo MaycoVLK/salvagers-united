@@ -234,6 +234,19 @@
 .ds-combo-o .ds-tag{ flex:none; }
 .ds-combo-e{ padding:10px 12px; color:var(--muted); font-size:var(--fs-sm); }
 
+/* ---------- CLIC GUIDÉ · .ds-tap (CUKit.tap) ----------
+   curseur qui arrive sur un bouton et le « clique » (onde + bouton qui s'allume) : visites guidées et nouveautés, site et overlay */
+.ds-tap{ position:fixed; z-index:2147483000; width:0; height:0; pointer-events:none; opacity:0; transform:translate(64px, 72px); transition:transform .62s var(--ease-out), opacity .22s ease; }
+.ds-tap.go{ opacity:1; transform:none; }
+.ds-tap.out{ opacity:0; transition:opacity .3s ease; }
+.ds-tap svg{ position:absolute; left:-3px; top:-2px; width:30px; height:30px; fill:var(--text); stroke:#05070a; stroke-width:1.4; stroke-linejoin:round; filter:drop-shadow(0 3px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent)); transform-origin:3px 2px; transition:transform .12s ease; }
+.ds-tap.press svg{ transform:scale(.84); }
+.ds-tap i{ position:absolute; left:-22px; top:-22px; width:44px; height:44px; border:2px solid var(--accent); border-radius:50%; opacity:0; transform:scale(.2); }
+.ds-tap.press i{ animation:dsTapRing .55s var(--ease-out) both; }
+@keyframes dsTapRing{ 0%{ opacity:.95; transform:scale(.2); } 100%{ opacity:0; transform:scale(1.5); } }
+.ds-tap.is-reduced{ transform:none; transition:opacity .1s; }
+.ds-tapped{ outline:2px solid var(--accent) !important; outline-offset:2px; box-shadow:0 0 26px color-mix(in srgb, var(--accent) 45%, transparent) !important; }
+
 /* ---------- OÙ VENDRE · .cu-sell / .cu-route / .cu-sell-now (CUSell, cu-sell.js) ----------
    même outil sur le site (dashboard › actions rapides) et dans l'overlay (dashboard + bandeau en mode réduit) */
 .cu-sell-wrap{ container-type:inline-size; }

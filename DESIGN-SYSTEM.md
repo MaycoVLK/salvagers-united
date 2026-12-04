@@ -53,6 +53,7 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Joueurs en ligne | `.ol-sec` / `.ol-row` (groupes Crew / Courier / En ligne) | panneau « en ligne » du site, onglet « En ligne » de l'overlay |
 | Où vendre ? | `CUSell.mount(el, { lang, onEscort })` (cu-sell.js, données `/api/uex`) → formulaire (saisie `CUKit.combo`) + 3 routes `.cu-route` ; route choisie `.cu-sell-now` (`CUSell.now()`) ; exemple des visites guidées `CUSell.demo(true)` | dashboard › actions rapides (site + overlay), overlay réduit |
 | Suggestions (saisie) | `CUKit.combo(input, { items(q), onPick, empty })` → `.ds-combo-list` ; ou déclaratif `<input data-combo="nom">` + `window.CU_COMBOS.nom` ; tri : `CUKit.combo.filter(liste, q, clé, max)` | Où vendre ? (ressource, lieu), lieux de livraison, objets d'une commande, vaisseau du transporteur, vaisseaux d'un job |
+| Clic guidé | `CUKit.tap(el)` → `.ds-tap` (curseur qui vient « cliquer » un bouton, Promise) ; ne clique pas vraiment : l'appelant fait la suite | visites guidées et nouveautés (site + overlay) |
 | Étiquette | `CUKit.tag(texte, ton)` → `.ds-tag` (système d'un shop, qualité, craft, négociable, statut) | cartes marketplace, fiche d'annonce |
 | Prix / quantité | `.ds-price` (`.tbd` = à négocier) · `.ds-qty` | cartes |
 | Compte à rebours | `CUKit.cd(date)` dans `.cu-dk-cd` | prochain event |
@@ -77,6 +78,7 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 ## 4. Mettre en ligne une nouvelle fonctionnalité (pas un correctif)
 
 1. Ajouter ses étapes à la visite guidée complète : `cu-tour.js` (site) et `TOUR` dans `overlay.html` (5e colonne = clé).
+   Si la fonctionnalité s'ouvre par un bouton, montrer le clic (`CUKit.tap`, option `tap` / `afterTap` d'une étape) avant de l'afficher.
 2. Ajouter une entrée **en tête** de `cu-news.js` (`id` unique, `at`, `fr`/`en` : nom + une phrase, clés `site` / `overlay`).
 3. Au prochain chargement, chaque joueur qui a déjà fait la visite voit « Hey <joueur>, nouvelle fonctionnalité » → Voir / Passer.
    Site : mémorisé sur `profiles.news_seen` (tous appareils) ; overlay : mémoire propre au terminal. Plus proposée après 30 jours.

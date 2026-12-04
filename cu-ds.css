@@ -251,12 +251,34 @@
    même outil sur le site (dashboard › actions rapides) et dans l'overlay (dashboard + bandeau en mode réduit) */
 .cu-sell-wrap{ container-type:inline-size; }
 .cu-sell{ display:flex; flex-direction:column; gap:var(--s4); min-width:0; }
-.cu-sell-form{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(110px,.5fr) minmax(0,1.3fr); gap:var(--s3); align-items:end; }
+.cu-sell-form{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--s4) var(--s3); align-items:end; }   /* ressource | lieu, puis la cargaison sur toute la largeur */
 .cu-sell-f{ display:flex; flex-direction:column; gap:6px; min-width:0; }
 .cu-sell-f > span:first-child{ display:flex; align-items:center; gap:8px; font-family:var(--f-hud); font-weight:600; font-size:var(--fs-xs); letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--muted); }
 .cu-sell-f > span:first-child i{ font-style:normal; display:inline-grid; place-items:center; width:18px; height:18px; border:1px solid var(--accent); color:var(--accent); font-family:var(--f-mono); font-size:.7rem; letter-spacing:0; }
 .cu-sell-f input{ width:100%; min-width:0; height:44px; box-sizing:border-box; }
 .cu-sell-unit{ position:relative; display:block; }
+/* cargaison : « [nombre] × [taille de caisse] » par ligne (+ autre taille) et total, ou SCU total */
+.cu-sell-cargo{ grid-column:1 / -1; }
+.cu-sell-mode{ margin-left:auto; text-transform:none; }
+.cu-sell-cb{ display:flex; flex-direction:column; gap:var(--s2); }
+.cu-sell-cb > .cu-sell-unit{ max-width:220px; }
+.cu-sell-lines{ display:flex; flex-direction:column; gap:var(--s2); }
+.cu-sell-line{ display:flex; align-items:center; gap:var(--s2) var(--s3); flex-wrap:wrap; animation:cuSellLine .3s var(--ease-out) both; }
+@keyframes cuSellLine{ from{ opacity:0; transform:translateY(-4px); } }
+.cu-sell-n{ flex:none; width:96px; }
+.cu-sell-n input.cu-sell-cn{ padding:0 6px; text-align:center; font-size:1.05rem; }
+.cu-sell-x{ font-family:var(--f-mono); color:var(--muted); }
+.cu-sell-sizes{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.cu-sell-sizes em{ font-style:normal; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); margin-left:4px; }
+.cu-sell-sz{ all:unset; box-sizing:border-box; cursor:pointer; min-width:44px; height:44px; padding:0 8px; display:inline-grid; place-items:center; border:1px solid var(--line-2); font-family:var(--f-mono); font-weight:600; font-size:.86rem; color:var(--text-2); transition:border-color .15s, color .15s, background .15s; }
+.cu-sell-sz:hover, .cu-sell-sz:focus-visible{ border-color:var(--accent); color:var(--accent); outline:0; }
+.cu-sell-sz.on{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); box-shadow:0 0 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+.cu-sell-rm{ all:unset; box-sizing:border-box; cursor:pointer; width:32px; height:32px; display:inline-grid; place-items:center; color:var(--muted); border:1px solid transparent; }
+.cu-sell-rm:hover, .cu-sell-rm:focus-visible{ color:var(--danger); border-color:var(--danger); outline:0; }
+.cu-sell-tot{ display:flex; align-items:center; justify-content:space-between; gap:var(--s3); padding-top:var(--s2); border-top:1px dashed var(--line); }
+.cu-sell-sum{ font-family:var(--f-mono); font-size:var(--fs-sm); color:var(--muted); }
+.cu-sell-sum b{ font-size:1.15rem; color:var(--accent); }
+.cu-route-warn{ margin:0; padding:6px 10px; border-left:2px solid var(--warn); background:color-mix(in srgb, var(--warn) 8%, transparent); color:var(--warn); font-size:var(--fs-xs); font-family:var(--f-mono); }
 .cu-sell-unit input{ padding-right:48px; font-family:var(--f-mono); -moz-appearance:textfield; appearance:textfield; }
 .cu-sell-unit input::-webkit-inner-spin-button, .cu-sell-unit input::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
 .cu-sell-unit em{ position:absolute; right:12px; top:50%; transform:translateY(-50%); font-style:normal; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); pointer-events:none; }
@@ -329,8 +351,11 @@
 
 /* étroit (téléphone, overlay) */
 @container (max-width:720px){
-  .cu-sell-form{ grid-template-columns:minmax(0,1fr) 112px; }
-  .cu-sell-form > .cu-sell-f:nth-child(3){ grid-column:1 / -1; }
+  .cu-sell-form{ grid-template-columns:minmax(0,1fr); }
+  .cu-sell-line{ gap:6px; }
+  .cu-sell-n{ width:68px; }
+  .cu-sell-sizes{ gap:3px; }
+  .cu-sell-sz{ min-width:34px; padding:0 4px; font-size:.8rem; }
   .cu-routes{ grid-auto-flow:row; grid-template-columns:minmax(0,1fr); }
 }
 /* dashboard du site : action rapide « Où vendre ? » et son panneau déroulant */
@@ -347,7 +372,7 @@
 @keyframes cuSellOpen{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
 @media (max-width:900px){ .cu-deck:not(.ov-deck) .cu-dk-qa .cu-dk-qg{ grid-template-columns:1fr 1fr; } .cu-deck:not(.ov-deck) .cu-dk-q.is-where{ grid-column:1 / -1; } .cu-dk-sell-in{ padding:var(--s3); } }
 @media (prefers-reduced-motion:reduce){ .cu-dk-sell-in{ animation:none; } }
-@media (prefers-reduced-motion:reduce){ .cu-route, .cu-sell-now, .cu-sell-spin, .cu-sell-wait, .cu-route-line, .ds-combo-list{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .cu-route, .cu-sell-now, .cu-sell-spin, .cu-sell-wait, .cu-route-line, .ds-combo-list, .cu-sell-line{ animation:none; } }
 
 /* ---------- 8. Carte vaisseau (fiche d'event) : grille fixe, tout aligné d'une carte à l'autre ---------- */
 .cu-jships{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; align-items:stretch; }

@@ -13,27 +13,28 @@
 (function(){
   'use strict';
   var TX = {
-    fr:{ res:'Ressource', resPh:'RMC, Quantainium, Laranite…', qty:'Quantité', where:'Où es-tu ?', wherePh:'Station, ville ou avant-poste…',
+    fr:{ res:'Ressource', resPh:'RMC, Quantainium, Laranite…', qty:'Cargaison', crates:'Caisses', flat:'SCU total', nCrates:'Nombre de caisses', size:'Taille des caisses', addLine:'+ Autre taille', rmLine:'Retirer', of:'caisses de', where:'Où es-tu ?', wherePh:'Station, ville ou avant-poste…',
       recent:'Récents', popular:'Les plus vendues', noMatch:'Aucun résultat',
-      pick:'Indique ta ressource, ta quantité et où tu te trouves : on te propose 3 routes de vente.', loading:'Calcul des routes…',
+      pick:'Indique ta ressource, où tu te trouves et ta cargaison : on te propose 3 routes de vente.', noCs:'Pas de caisses de {s} SCU ici', noCsT:'D\'après UEX, ce terminal n\'accepte pas ces tailles de caisses.', loading:'Calcul des routes…',
       none:'Aucun terminal n\'achète cette ressource en ce moment (relevés de moins de 14 jours).', err:'Les données UEX ne répondent pas pour le moment.', retry:'Réessayer',
       badPlace:'Choisis ton lieu dans la liste.', kinds:{ near:'La plus proche', ratio:'La plus rentable', bulk:'Reprend le plus' }, both:'La plus proche et la plus rentable', bothWhy:'Personne ne paie mieux plus près',
       why:{ near:'Le moins de trajet', ratio:'Meilleur gain par minute de trajet', bulk:'Stock du terminal le plus bas, au meilleur prix' },
       here:'Sur place', min:'min', perScu:'aUEC / SCU', perMin:'aUEC / min', total:'Gain estimé', stock:'Stock', stockHint:'Stock du terminal : plus il est bas, plus le terminal peut racheter.',
       lv:['', 'vide', 'très bas', 'bas', 'moyen', 'élevé', 'très élevé', 'plein'], ago:{ now:'relevé à l\'instant', m:'relevé il y a {n} min', h:'relevé il y a {n} h', d:'relevé il y a {n} j' },
       take:'Prendre cette route', taken:'Route active', escort:'Escorte', escortT:'Demander une escorte', uex:'UEX', eta:'Trajet estimé, à titre indicatif',
-      demo:'Exemple : 96 SCU de RMC depuis Port Tressler. Tes vraies routes s\'afficheront ici.', now:'Route en cours', done:'Terminer', src:'Données UEX Corp · prix relevés par la communauté et trajets estimés, à titre indicatif.' },
-    en:{ res:'Commodity', resPh:'RMC, Quantainium, Laranite…', qty:'Quantity', where:'Where are you?', wherePh:'Station, city or outpost…',
+      demo:'Exemple : 12 caisses de 8 SCU de RMC (96 SCU) depuis Port Tressler. Tes vraies routes s\'afficheront ici.', now:'Route en cours', done:'Terminer', src:'Données UEX Corp · prix relevés par la communauté et trajets estimés, à titre indicatif.' },
+    en:{ res:'Commodity', resPh:'RMC, Quantainium, Laranite…', qty:'Cargo', crates:'Crates', flat:'Total SCU', nCrates:'Number of crates', size:'Crate size', addLine:'+ Another size', rmLine:'Remove', of:'crates of', where:'Where are you?', wherePh:'Station, city or outpost…',
       recent:'Recent', popular:'Most sold', noMatch:'No match',
-      pick:'Enter your commodity, quantity and where you are: we suggest 3 selling routes.', loading:'Planning routes…',
+      pick:'Enter your commodity, where you are and your cargo: we suggest 3 selling routes.', noCs:'No {s} SCU crates here', noCsT:'According to UEX, this terminal doesn\'t take these crate sizes.', loading:'Planning routes…',
       none:'No terminal buys this commodity right now (reports under 14 days old).', err:'UEX data is not responding right now.', retry:'Retry',
       badPlace:'Pick your location from the list.', kinds:{ near:'Closest', ratio:'Most profitable', bulk:'Takes the most' }, both:'Closest and most profitable', bothWhy:'Nobody pays more nearby',
       why:{ near:'Shortest trip', ratio:'Best earnings per minute of travel', bulk:'Lowest terminal stock, at the best price' },
       here:'Right here', min:'min', perScu:'aUEC / SCU', perMin:'aUEC / min', total:'Estimated earnings', stock:'Stock', stockHint:'Terminal stock: the lower it is, the more the terminal can buy.',
       lv:['', 'empty', 'very low', 'low', 'medium', 'high', 'very high', 'full'], ago:{ now:'reported just now', m:'reported {n} min ago', h:'reported {n} h ago', d:'reported {n} d ago' },
       take:'Take this route', taken:'Active route', escort:'Escort', escortT:'Request an escort', uex:'UEX', eta:'Estimated trip, for guidance only',
-      demo:'Example: 96 SCU of RMC from Port Tressler. Your real routes will show here.', now:'Current route', done:'Done', src:'UEX Corp data · community-reported prices and estimated trips, for guidance only.' }
+      demo:'Example: 12 crates of 8 SCU of RMC (96 SCU) from Port Tressler. Your real routes will show here.', now:'Current route', done:'Done', src:'UEX Corp data · community-reported prices and estimated trips, for guidance only.' }
   };
+  var SIZES = [1, 2, 4, 8, 16, 24, 32];   // tailles de caisses (SCU) du jeu
   var POPULAR = ['RMC', 'CMAT', 'QUAN', 'LARA', 'TARA', 'BEXA', 'AGRI', 'GOLD'];   // suggérées au focus, sous les récentes
   var SYS_TONE = { Stanton:'sys-stanton', Pyro:'sys-pyro', Nyx:'sys-nyx' };
   var KIND_TONE = { near:'var(--accent)', ratio:'var(--ok)', bulk:'#8fd3ff' };
@@ -85,8 +86,12 @@
     el.classList.add('cu-sell-wrap');   // les règles « étroit » suivent la largeur du conteneur (site, téléphone, overlay)
     var L = function(){ var l = opts.lang ? opts.lang() : 'fr'; return TX[l === 'en' ? 'en' : 'fr']; };
     var st = ls('cu-sell') || {};
-    var S = { id:st.id || 0, qty:st.qty > 0 ? st.qty : 32, from:st.from || 0, recent:Array.isArray(st.recent) ? st.recent.slice(0, 4) : [], recentPl:Array.isArray(st.recentPl) ? st.recentPl.slice(0, 3) : [], plan:null, err:false, warn:'' };
-    function save(){ if(S.demo) return; ls('cu-sell', { id:S.id, qty:S.qty, from:S.from, recent:S.recent, recentPl:S.recentPl }); }
+    // cargaison : en caisses (lignes « nombre × taille ») ou en SCU total ; S.qty = total en SCU
+    var lines0 = Array.isArray(st.lines) && st.lines.length ? st.lines.slice(0, 4).map(function(x){ return { n:Math.max(0, +x.n || 0), s:SIZES.indexOf(+x.s) >= 0 ? +x.s : 8 }; }) : [{ n:0, s:8 }];
+    var S = { id:st.id || 0, qm:st.qm === 'scu' ? 'scu' : 'crates', lines:lines0, scu:st.scu > 0 ? st.scu : (st.qty > 0 ? st.qty : 32), qty:0, from:st.from || 0, recent:Array.isArray(st.recent) ? st.recent.slice(0, 4) : [], recentPl:Array.isArray(st.recentPl) ? st.recentPl.slice(0, 3) : [], plan:null, err:false, warn:'' };
+    function total(){ return S.qm === 'scu' ? S.scu : S.lines.reduce(function(a, x){ return a + x.n * x.s; }, 0); }
+    S.qty = total();
+    function save(){ if(S.demo) return; ls('cu-sell', { id:S.id, qm:S.qm, lines:S.lines, scu:S.scu, from:S.from, recent:S.recent, recentPl:S.recentPl }); }
     function ready(){ return S.id && S.from && S.qty > 0; }
 
     // suggestions des deux champs (CUKit.combo : liste dans la DA, pas la liste native du navigateur)
@@ -102,14 +107,42 @@
       var rec = S.recentPl.map(plById).filter(Boolean);
       return rec.length ? [{ head:t.recent }].concat(rec.map(opt)) : [];
     }
+    // bloc cargaison : lignes « [nombre] × [taille] » (+ autre taille) et total, ou un seul champ en SCU
+    function cargoHtml(){
+      var t = L();
+      if(S.qm === 'scu') return '<span class="cu-sell-unit"><input type="number" min="1" max="100000" step="1" inputmode="numeric" class="cu-sell-qty" value="' + S.scu + '" aria-label="' + esc(t.flat) + '"><em>SCU</em></span>';
+      return '<div class="cu-sell-lines">' + S.lines.map(function(x, li){
+          return '<div class="cu-sell-line" data-l="' + li + '"><span class="cu-sell-unit cu-sell-n"><input type="number" min="0" max="10000" step="1" inputmode="numeric" class="cu-sell-cn" value="' + (x.n || '') + '" placeholder="0" aria-label="' + esc(t.nCrates) + '"></span>' +
+            '<span class="cu-sell-x" aria-hidden="true">×</span>' +
+            '<span class="cu-sell-sizes" role="radiogroup" aria-label="' + esc(t.size) + '">' + SIZES.map(function(z){ return '<button type="button" role="radio" aria-checked="' + (z === x.s) + '" class="cu-sell-sz' + (z === x.s ? ' on' : '') + '" data-sell="size" data-s="' + z + '">' + z + '</button>'; }).join('') + '<em>SCU</em></span>' +
+            (S.lines.length > 1 ? '<button type="button" class="cu-sell-rm" data-sell="rmline" title="' + esc(t.rmLine) + '" aria-label="' + esc(t.rmLine) + '">✕</button>' : '') + '</div>';
+        }).join('') + '</div>' +
+        '<div class="cu-sell-tot">' + (S.lines.length < 4 ? '<button type="button" class="mk-link" data-sell="addline">' + esc(t.addLine) + '</button>' : '<span></span>') + '<span class="cu-sell-sum">= <b>' + num(total()) + '</b> SCU</span></div>';
+    }
+    function paintCargo(focus){
+      var b = el.querySelector('.cu-sell-cb'); if(!b) return;
+      b.innerHTML = cargoHtml();
+      el.querySelectorAll('.cu-sell-mode button').forEach(function(x){ var on = x.getAttribute('data-m') === S.qm; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      if(S.demo) b.querySelectorAll('input').forEach(function(i){ i.readOnly = true; i.tabIndex = -1; });
+      if(focus){ var f = b.querySelector(focus); if(f) try{ f.focus(); f.select && f.select(); }catch(e){} }
+    }
+    function cargoChanged(){
+      var was = S.qty; S.qty = total(); save();
+      var sum = el.querySelector('.cu-sell-sum b'); if(sum) sum.textContent = num(S.qty);
+      if(S.qty === was) return;
+      if(S.plan && was > 0 && S.qty > 0) paint(); else plan();
+    }
     function shell(){
       var t = L(), cur = S.demo ? S.plan.commodity : byId(S.id), pl = S.demo ? S.plan.from : (places || []).filter(function(p){ return p.id === S.from; })[0];
       el.innerHTML = '<div class="cu-sell' + (S.demo ? ' is-demo' : '') + '">' +
         '<div class="cu-sell-now" hidden></div>' +
         '<div class="cu-sell-form">' +
-          '<label class="cu-sell-f"><span><i>1</i>' + esc(t.res) + '</span><input type="text" class="cu-sell-in" placeholder="' + esc(t.resPh) + '" value="' + esc(cur ? cur.n : '') + '" autocomplete="off" spellcheck="false"></label>' +
-          '<label class="cu-sell-f cu-sell-q"><span><i>2</i>' + esc(t.qty) + '</span><span class="cu-sell-unit"><input type="number" min="1" max="100000" step="1" inputmode="numeric" class="cu-sell-qty" value="' + S.qty + '"><em>SCU</em></span></label>' +
-          '<label class="cu-sell-f"><span><i>3</i>' + esc(t.where) + '</span><input type="text" class="cu-sell-pl" placeholder="' + esc(t.wherePh) + '" value="' + esc(pl ? placeLabel(pl) : '') + '" autocomplete="off" spellcheck="false"></label>' +
+          '<label class="cu-sell-f cu-sell-fr"><span><i>1</i>' + esc(t.res) + '</span><input type="text" class="cu-sell-in" placeholder="' + esc(t.resPh) + '" value="' + esc(cur ? cur.n : '') + '" autocomplete="off" spellcheck="false"></label>' +
+          '<label class="cu-sell-f cu-sell-fp"><span><i>2</i>' + esc(t.where) + '</span><input type="text" class="cu-sell-pl" placeholder="' + esc(t.wherePh) + '" value="' + esc(pl ? placeLabel(pl) : '') + '" autocomplete="off" spellcheck="false"></label>' +
+          '<div class="cu-sell-f cu-sell-cargo"><span><i>3</i>' + esc(t.qty) +
+            '<span class="lb-seg cu-sell-mode" role="group" aria-label="' + esc(t.qty) + '"><button type="button" data-sell="mode" data-m="crates" class="' + (S.qm === 'crates' ? 'on' : '') + '" aria-pressed="' + (S.qm === 'crates') + '">' + esc(t.crates) + '</button>' +
+            '<button type="button" data-sell="mode" data-m="scu" class="' + (S.qm === 'scu' ? 'on' : '') + '" aria-pressed="' + (S.qm === 'scu') + '">' + esc(t.flat) + '</button></span></span>' +
+            '<div class="cu-sell-cb">' + cargoHtml() + '</div></div>' +
         '</div>' +
         '<div class="cu-sell-out" aria-live="polite"></div>' +
         '<p class="cu-sell-src">' + esc(t.src) + ' <a href="https://uexcorp.space" target="_blank" rel="noopener">uexcorp.space ↗</a></p>' +
@@ -132,12 +165,17 @@
       var t = L(), c = S.plan.commodity, act = active(), on = !!(act && act.tid === r.tid && act.code === c.c);
       var link = 'https://uexcorp.space/commodities/info/name/' + encodeURIComponent(c.s) + '/tab/locations_buying/id_terminal/' + r.tid + '/highlight/price_last/';
       var here = r.min <= 2 && !r.gm;
+      // tailles de caisses refusées par ce terminal (UEX : container_sizes) — seulement si le joueur compte en caisses
+      var cs = (String(r.cs || '').match(/\d+/g) || []).map(Number), bad = [];
+      if(cs.length && S.qm === 'crates') S.lines.forEach(function(x){ if(x.n > 0 && cs.indexOf(x.s) < 0 && bad.indexOf(x.s) < 0) bad.push(x.s); });
+      var warnCs = bad.length ? '<p class="cu-route-warn" title="' + esc(t.noCsT) + '">' + esc(t.noCs.replace('{s}', bad.join(' / '))) + '</p>' : '';
       return '<article class="cu-route k-' + kind + (on ? ' is-on' : '') + '" style="--i:' + i + ';--tone:' + KIND_TONE[kind] + '">' +
         '<header class="cu-route-k"><span class="cu-route-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[kind] + '</svg></span><span><b>' + esc(r.both ? t.both : t.kinds[kind]) + '</b><small>' + esc(r.both ? t.bothWhy : t.why[kind]) + '</small></span></header>' +
         '<div class="cu-route-map" title="' + esc(t.eta) + '"><i class="a"></i><span class="cu-route-line"><em>' + (here ? esc(t.here) : '≈ ' + r.min + ' ' + esc(t.min) + (r.gm ? ' · ' + r.gm + ' Gm' : '')) + '</em></span><i class="b"></i></div>' +
         '<div class="cu-route-to"><b title="' + esc(r.t) + '">' + esc(r.place) + '</b><span>' + (SYS_TONE[r.sys] ? tag(esc(r.sys), SYS_TONE[r.sys]) : '') + '<span>' + esc(r.loc || r.t) + '</span></span></div>' +
         '<div class="cu-route-gain"><span>' + esc(t.total) + '</span><b>' + num(r.p * S.qty) + '<small>aUEC</small></b></div>' +
         '<dl class="cu-route-facts"><div><dt>' + esc(t.perScu) + '</dt><dd>' + num(r.p) + '</dd></div><div><dt>' + esc(t.perMin) + '</dt><dd>' + num(r.p * S.qty / Math.max(r.min, 2)) + '</dd></div></dl>' +
+        warnCs +
         '<div class="cu-route-meta">' + gauge(r.st) + '<time>' + esc(ago(r.at)) + '</time><a class="mk-link" href="' + esc(link) + '" target="_blank" rel="noopener" title="UEX Corp">' + esc(t.uex) + ' ↗</a></div>' +
         '<div class="cu-route-acts"><button type="button" class="' + (on ? 'btn-secondary is-on' : 'btn-primary') + '" data-sell="take" data-k="' + kind + '" aria-pressed="' + on + '">' + esc(on ? '✓ ' + t.taken : t.take) + '</button>' +
           (opts.onEscort ? '<button type="button" class="btn-secondary" data-sell="escort" data-k="' + kind + '" title="' + esc(t.escortT) + '">' + esc(t.escort) + '</button>' : '') + '</div>' +
@@ -174,13 +212,17 @@
     }
     function routeInfo(k){
       var r = S.plan && S.plan.routes[k]; if(!r) return null;
-      return { kind:k, tid:r.tid, terminal:r.t, place:r.place, loc:r.loc, sys:r.sys, min:r.min, gm:r.gm, price:r.p, qty:S.qty, total:r.p * S.qty,
+      return { kind:k, tid:r.tid, terminal:r.t, place:r.place, loc:r.loc, sys:r.sys, min:r.min, gm:r.gm, price:r.p, qty:S.qty, total:r.p * S.qty, crates:S.qm === 'crates' ? S.lines.filter(function(x){ return x.n > 0; }) : null,
         commodity:S.plan.commodity.n, code:S.plan.commodity.c, from:S.plan.from.n, at:Date.now() };
     }
     el.addEventListener('click', function(e){
       var b = e.target.closest('[data-sell]'); if(!b || !el.contains(b) || S.demo) return;
       var a = b.getAttribute('data-sell');
       if(a === 'retry') plan();
+      else if(a === 'mode'){ var m = b.getAttribute('data-m'); if(m !== S.qm){ S.qm = m; paintCargo(m === 'scu' ? '.cu-sell-qty' : '.cu-sell-cn'); cargoChanged(); } }
+      else if(a === 'size'){ var ln = b.closest('.cu-sell-line'), li = +ln.getAttribute('data-l'); S.lines[li].s = +b.getAttribute('data-s'); paintCargo(); cargoChanged(); var nb = el.querySelector('.cu-sell-line[data-l="' + li + '"] .cu-sell-sz.on'); if(nb) try{ nb.focus(); }catch(e){} }
+      else if(a === 'addline'){ var used = S.lines.map(function(x){ return x.s; }), z = SIZES.filter(function(x){ return used.indexOf(x) < 0; }).reverse()[0] || 8; S.lines.push({ n:0, s:z }); paintCargo('.cu-sell-line:last-child .cu-sell-cn'); cargoChanged(); }
+      else if(a === 'rmline'){ var li2 = +b.closest('.cu-sell-line').getAttribute('data-l'); S.lines.splice(li2, 1); paintCargo(); cargoChanged(); }
       else if(a === 'take'){ var info = routeInfo(b.getAttribute('data-k')); if(!info) return; var cur = active(); setActive(cur && cur.tid === info.tid && cur.code === info.code ? null : info); }
       else if(a === 'done') setActive(null);
       else if(a === 'escort'){ var x = routeInfo(b.getAttribute('data-k')); if(x && opts.onEscort) opts.onEscort(x); }
@@ -214,7 +256,10 @@
       if(S.demo) return;
       if(e.target.classList.contains('cu-sell-qty')){
         var n = Math.max(0, Math.min(100000, parseInt(e.target.value, 10) || 0));
-        if(n){ S.qty = n; save(); if(S.plan) paint(); else plan(); }
+        if(n){ S.scu = n; cargoChanged(); }
+      }
+      else if(e.target.classList.contains('cu-sell-cn')){
+        var ln = e.target.closest('.cu-sell-line'); S.lines[+ln.getAttribute('data-l')].n = Math.max(0, Math.min(10000, parseInt(e.target.value, 10) || 0)); cargoChanged();
       }
       else if(e.target.classList.contains('cu-sell-in')) onRes(e.target.value, true);
       else if(e.target.classList.contains('cu-sell-pl')) onPlace(e.target.value, true);
@@ -230,7 +275,7 @@
     }).catch(function(){ if(demoOn) setDemo(true); else el.innerHTML = '<p class="cu-sell-msg is-err">' + esc(L().err) + '</p>'; });
     var loaded = false, real = null;
     function setDemo(on){
-      if(on && !real){ real = S; S = { demo:1, id:-1, qty:96, from:-1, recent:[], recentPl:[], plan:demoPlan(), err:false, warn:'' }; shell(); }
+      if(on && !real){ real = S; S = { demo:1, id:-1, qm:'crates', lines:[{ n:12, s:8 }], scu:96, qty:96, from:-1, recent:[], recentPl:[], plan:demoPlan(), err:false, warn:'' }; shell(); }
       else if(!on && real){ S = real; real = null; if(loaded){ shell(); if(ready()) plan(); } else el.innerHTML = '<div class="cu-sell-wait"><i class="cu-sell-spin" aria-hidden="true"></i>' + esc(L().loading) + '</div>'; }
     }
     insts.push(setDemo);
@@ -242,7 +287,7 @@
   function nowHtml(r, t, withDone){
     return '<span class="cu-sell-now-k"><i class="ds-live"></i>' + esc(t.now) + '</span>' +
       '<b class="cu-sell-now-to" title="' + esc(r.terminal) + '">→ ' + esc(r.place) + '</b>' +
-      '<span class="cu-sell-now-s">' + (SYS_TONE[r.sys] ? tag(esc(r.sys), SYS_TONE[r.sys]) : '') + esc(r.qty + ' SCU ' + r.code) + ' · ≈ ' + r.min + ' ' + esc(t.min) + '</span>' +
+      '<span class="cu-sell-now-s">' + (SYS_TONE[r.sys] ? tag(esc(r.sys), SYS_TONE[r.sys]) : '') + esc((r.crates && r.crates.length ? r.crates.map(function(x){ return x.n + ' × ' + x.s; }).join(' + ') : r.qty) + ' SCU ' + r.code) + ' · ≈ ' + r.min + ' ' + esc(t.min) + '</span>' +
       '<span class="cu-sell-now-g">+' + num(r.total) + ' <small>aUEC</small></span>' +
       (withDone ? '<button type="button" class="mk-link" data-sell="done">' + esc(t.done) + '</button>' : '');
   }

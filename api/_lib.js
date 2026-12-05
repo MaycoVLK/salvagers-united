@@ -116,6 +116,7 @@ a.chip:hover{border-color:var(--accent);text-decoration:none}
 .tbl th{text-align:left;font-weight:400;color:var(--muted);font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
 .tbl td{padding:12px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
 .tbl td.p{font-family:var(--f-legacy);font-size:26px;color:var(--accent);white-space:nowrap;text-align:right}
+.muted{color:var(--muted);font-size:13px}
 footer{margin-top:64px;border-top:1px solid var(--line);padding:24px 0 40px;font-size:12px;color:var(--muted)}
 @media (max-width:880px){.hero{grid-template-columns:minmax(0,1fr);gap:20px}}
 main,.wrap,.hero>*{min-width:0}
@@ -123,11 +124,11 @@ main,.wrap,.hero>*{min-width:0}
 @media (max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ci{padding:10px;gap:5px}.cn{font-size:19px}.cp{font-size:24px}.cp small{font-size:10px}.cs{font-size:12px}.strip{padding:0 20px 0 8px;font-size:11px}h1{font-size:42px}.brand{font-size:24px}.brand img{width:42px}.nav .cta{height:38px;padding:0 12px;font-size:19px}}
 `;
 
-function layout({ title, desc, path, body, jsonld, image }) {
+function layout({ title, desc, path, body, jsonld, image, noindex }) {
   const url = SITE + path;
   const img = image || SITE + '/og-cover.png';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">${noindex ? '<meta name="robots" content="noindex">' : ''}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
@@ -141,6 +142,8 @@ function layout({ title, desc, path, body, jsonld, image }) {
 <link rel="preload" href="/fonts/oxanium-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${CSS}</style>
 <link rel="stylesheet" href="/cu-ssr.css?v=10">
+<link rel="alternate" type="application/rss+xml" title="Couriers United — jobs &amp; events" href="/feeds/jobs.xml">
+<link rel="alternate" type="application/rss+xml" title="Couriers United — marketplace" href="/feeds/market.xml">
 ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('')}
 <script defer src="/_vercel/insights/script.js"></script>
 </head><body>
@@ -150,7 +153,7 @@ ${(jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j
 </div></div>
 <main class="wrap">${body}</main>
 <footer><div class="wrap">
-  <p><a href="/marketplace">Marketplace</a> · <a href="/">Couriers United app</a> · Item data by <a href="https://uexcorp.space" rel="noopener">UEX Corp</a></p>
+  <p><a href="/marketplace">Marketplace</a> · <a href="/jobs">Jobs &amp; events</a> · <a href="/sell">Where to sell</a> · <a href="/about">About</a> · <a href="/">Couriers United app</a> · RSS: <a href="/feeds/jobs.xml">jobs</a>, <a href="/feeds/market.xml">market</a> · Data by <a href="https://uexcorp.space" rel="noopener">UEX Corp</a></p>
   <p>Unofficial community project, not affiliated with Cloud Imperium Games. Star Citizen® and Cloud Imperium® are trademarks of Cloud Imperium Rights LLC. Prices are in aUEC (in-game currency) only.</p>
 </div></footer>
 </body></html>`;

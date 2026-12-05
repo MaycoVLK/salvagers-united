@@ -1,11 +1,16 @@
 // /sitemap.xml généré à partir des boutiques et objets en vente.
 const L = require('./_lib.js');
+const { commodities } = require('./_uex.js');
+const { jobUrl } = require('./jobs.js');
 
 module.exports = async (req, res) => {
-  const [listings, bps, shops] = await Promise.all([
+  const since = new Date(Date.now() - 45 * 86400000).toISOString();
+  const [listings, bps, shops, jobs, coms] = await Promise.all([
     L.q('marketplace_listings?select=item_name,seller_id,created_at&is_deleted=eq.false&order=created_at.desc&limit=2000'),
     L.q('blueprints?select=item_name,seller_id,created_at&is_deleted=eq.false&order=created_at.desc&limit=2000'),
-    L.q('marketplace_shops?select=id,shop_name&limit=1000')
+    L.q('marketplace_shops?select=id,shop_name&limit=1000'),
+    L.q(`jobs?select=id,title,updated_at&status=in.(open,full,completed)&created_at=gte.${since}&order=created_at.desc&limit=500`),
+    commodities().catch(() => [])
   ]);
   const all = [...listings, ...bps];
   const lastBy = {}; all.forEach(x => { if (!lastBy[x.seller_id] || x.created_at > lastBy[x.seller_id]) lastBy[x.seller_id] = x.created_at; });
@@ -14,6 +19,11 @@ module.exports = async (req, res) => {
   const urls = [
     { loc: '/', pri: '1.0', freq: 'daily', mod: today },
     { loc: '/marketplace', pri: '0.9', freq: 'hourly', mod: today },
+    { loc: '/jobs', pri: '0.9', freq: 'hourly', mod: today },
+    { loc: '/sell', pri: '0.9', freq: 'daily', mod: today },
+    { loc: '/about', pri: '0.6', freq: 'weekly', mod: today },
+    ...coms.map(c => ({ loc: '/sell/' + c.slug, pri: '0.8', freq: 'hourly', mod: today })),
+    ...jobs.map(j => ({ loc: jobUrl(j), pri: '0.6', freq: 'daily', mod: String(j.updated_at || today).slice(0, 10) })),
     ...shops.filter(s => s.shop_name && lastBy[s.id]).map(s => ({ loc: L.shopUrl(s), pri: '0.7', freq: 'daily', mod: String(lastBy[s.id]).slice(0, 10) })),
     ...Object.entries(items).filter(([k]) => k !== '/item/').map(([k, d]) => ({ loc: k, pri: '0.6', freq: 'daily', mod: String(d).slice(0, 10) }))
   ];

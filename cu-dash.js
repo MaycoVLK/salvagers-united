@@ -266,6 +266,11 @@
     if(deck && window.CUKit) [].forEach.call(deck.querySelectorAll('[data-cdr]'), function(el){ el.innerHTML = '<!--cd-->' + window.CUKit.cd(el.getAttribute('data-cdr'), L()) + '<!--/cd-->'; });
   }
   function ready(fn){ if(window.CU && window.CU.register && typeof sb !== 'undefined' && $('clientTabDeliveries')) fn(); else setTimeout(function(){ ready(fn); }, 80); }
+  // lien depuis une page publique /sell/<ressource> (?sell=<id UEX>) : l'outil s'ouvre avec la ressource choisie
+  try{
+    var sp = +new URLSearchParams(location.search).get('sell');
+    if(sp > 0){ var st = JSON.parse(localStorage.getItem('cu-sell') || '{}') || {}; st.id = sp; localStorage.setItem('cu-sell', JSON.stringify(st)); localStorage.setItem('cu-sell-open', '1'); }
+  }catch(e){}
   ready(function(){
     tick = setInterval(loop, 1000);
     d.addEventListener('cu:jobs', function(){ if(visible()) render(true); });

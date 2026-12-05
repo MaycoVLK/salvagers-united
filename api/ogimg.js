@@ -1,6 +1,7 @@
 // Image d'aperçu de lien (1200 × 630) : /api/ogimg?job=<id> → la carte du job ; sinon le visuel générique.
 const L = require('./_lib.js');
 const K = require('./_og/card.js');
+const { weekCard } = require('./_pages/kit.js');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 module.exports = async (req, res) => {
@@ -11,6 +12,8 @@ module.exports = async (req, res) => {
       const rows = await L.q(`jobs?select=id,category,is_pirate,title,description,reward,system,location,slots,taken,status,starts_at,ships&id=eq.${id.toLowerCase()}`);
       if (rows[0]) png = await K.job(rows[0]);
     }
+    const kit = String(req.query.kit || '');
+    if (!png && (kit === 'wide' || kit === 'square')) png = await K.week(await weekCard(), kit === 'square');   // visuel hebdo du kit de diffusion
     if (!png) png = await K.cover();
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'public, max-age=600, s-maxage=600, stale-while-revalidate=86400');

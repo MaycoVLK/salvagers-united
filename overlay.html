@@ -73,6 +73,9 @@ html[data-size="compact"]{ --lw:620px; } html[data-size="large"]{ --lw:min(900px
 .tstat b{ color:var(--text); font-weight:600; }
 .dotok{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); margin-right:7px; vertical-align:middle; }
 .dotok.off{ background:var(--faint); box-shadow:none; }
+.ov-upd{ display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border:1px solid var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); font-family:var(--f-hud); font-size:.66rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; white-space:nowrap; }
+.ov-upd .i{ width:13px; height:13px; }
+.ov-upd:hover{ background:var(--accent); color:var(--on-accent); }
 .kbd{ font-family:var(--f-mono); font-size:.7rem; color:var(--accent); border:1px solid var(--line-2); padding:3px 7px; background:var(--bg2); white-space:nowrap; }
 .hint{ display:flex; align-items:center; gap:8px; font-size:.78rem; color:var(--muted); white-space:nowrap; }
 .top .gear-btn{ width:36px; height:36px; min-height:36px !important; padding:0 !important; display:inline-flex; align-items:center; justify-content:center; }
@@ -545,6 +548,7 @@ var TX = {
     newJob:'Nouveau job', msgFrom:'Message de {n}', newVersion:'Overlay mis à jour', started:'en cours', inT:'dans {t}', ago:'il y a {t}', now2:'à l\'instant', min:'min', h:'h', d:'j',
     signIn:'Se connecter', missions:'mission(s)', nothing:'Rien en cours',
     loginT:'Connexion', loginS:'Terminal en jeu', loginX:'Connecte-toi avec le même compte Discord que sur le site. Une fenêtre s\'ouvre, tu valides, puis l\'overlay récupère ta session.', loginB:'Se connecter avec Discord',
+    upd:{ b:'Mise à jour', t:'Nouvelle version de l\'overlay disponible : clique pour l\'installer (quelques secondes, tu restes sur le même écran)', set:'Mettre à jour l\'overlay', ok:'Recharge l\'overlay avec la dernière version, sans le fermer.', new:'Nouvelle version disponible.' },
     set:{ op:'Opacité', snd:'Sons des alertes', jobs:'Alerte nouveaux jobs', lang:'Langue', size:'Largeur', sizes:[['compact','Compact'],['large','Large']], on:'Oui', off:'Non', keys:'Alt+F6 ouvrir · Alt+M messages · Alt+J prendre le dernier job alerté', logout:'Se déconnecter', test:'Tester une alerte' },
     notif:{ seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
       client_resource_offer:['Nouvelle offre', 'Un vendeur propose ton objet recherché.'], seller_resource_offer:['Ton offre a évolué', 'Du nouveau sur un objet recherché.'],
@@ -596,6 +600,7 @@ var TX = {
     newJob:'New job', msgFrom:'Message from {n}', newVersion:'Overlay updated', started:'live', inT:'in {t}', ago:'{t} ago', now2:'just now', min:'min', h:'h', d:'d',
     signIn:'Sign in', missions:'mission(s)', nothing:'Nothing in progress',
     loginT:'Sign in', loginS:'In-game terminal', loginX:'Sign in with the same Discord account as on the website. A window opens, you confirm, then the overlay picks up your session.', loginB:'Sign in with Discord',
+    upd:{ b:'Update', t:'A new overlay version is available: click to install it (a few seconds, you stay on the same screen)', set:'Update the overlay', ok:'Reloads the overlay with the latest version, without closing it.', new:'New version available.' },
     set:{ op:'Opacity', snd:'Alert sounds', jobs:'New job alerts', lang:'Language', size:'Width', sizes:[['compact','Compact'],['large','Large']], on:'On', off:'Off', keys:'Alt+F6 open · Alt+M messages · Alt+J take the last alerted job', logout:'Sign out', test:'Test an alert' },
     notif:{ seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
       client_resource_offer:['New offer', 'A seller offers your wanted item.'], seller_resource_offer:['Your offer changed', 'News about a wanted item.'],
@@ -1578,7 +1583,7 @@ function renderTop(){
   var x = t();
   $('tsub').textContent = x.sub;
   $('dutyTop').innerHTML = ''; $('ovL').classList.remove('has-duty');   // la dispo coursier est dans le bouton « Ma dispo » (Jobs)
-  $('tstat').innerHTML = '<span title="' + esc(S.online ? x.sync : x.off) + '"><span class="dotok' + (S.online ? '' : ' off') + '"></span><b id="clock">' + hhmm(Date.now()) + '</b></span>' + (API ? '<span class="kbd" title="' + esc(x.back) + '">' + (CFG.lang === 'fr' ? 'ÉCHAP' : 'ESC') + '</span>' : '');
+  $('tstat').innerHTML = (updReady ? '<button type="button" class="ov-upd" data-a="update" title="' + esc(x.upd.t) + '"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>' + esc(x.upd.b) + '</button>' : '<span title="' + esc(S.online ? x.sync : x.off) + '"><span class="dotok' + (S.online ? '' : ' off') + '"></span><b id="clock">' + hhmm(Date.now()) + '</b></span>')   /* le bouton prend la place de l'horloge : l'en-tête ne s'élargit pas */ + (API ? '<span class="kbd" title="' + esc(x.back) + '">' + (CFG.lang === 'fr' ? 'ÉCHAP' : 'ESC') + '</span>' : '');
   $('langSeg').innerHTML = '<button type="button" class="' + (CFG.lang === 'fr' ? 'on' : '') + '" data-a="lang" data-v="fr">FR</button><button type="button" class="' + (CFG.lang === 'en' ? 'on' : '') + '" data-a="lang" data-v="en">EN</button>';
   $('siteBack').innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>' + esc(x.siteBack) + '</span>'; $('siteHint').textContent = (x.flow || {})[siteFlow] || '';
 }
@@ -1624,6 +1629,7 @@ function renderSet(){
   $('setp').innerHTML = line(s.size, seg('size', CFG.size, s.sizes)) + (d.documentElement.classList.contains('glass') ? line(s.op, seg('op', CFG.op, [['55','55 %'],['70','70 %'],['90','90 %']])) : '') + line(s.snd, seg('snd', CFG.snd ? 1 : 0, [[1, s.on],[0, s.off]])) + line(s.jobs, seg('jobs', CFG.jobAlerts ? 1 : 0, [[1, s.on],[0, s.off]])) +
     line(s.lang, seg('lang', CFG.lang, [['fr','FR'],['en','EN']])) + '<p class="muted" style="margin:10px 0">' + esc(s.keys) + '</p>' +
     '<button type="button" class="btn-secondary btn-sm" data-a="tour" style="width:100%;margin-bottom:8px">▶ ' + esc(tx().replay) + '</button>' +
+    '<button type="button" class="' + (updReady ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-a="update" style="width:100%">↻ ' + esc(x.upd.set) + '</button><p class="muted" style="margin:6px 0 10px;font-size:.72rem">' + esc(updReady ? x.upd.new : x.upd.ok) + '</p>' +
     '<div style="display:flex;gap:8px;justify-content:space-between"><button type="button" class="btn-secondary btn-sm" data-a="test">' + esc(s.test) + '</button>' + (me() ? '<button type="button" class="btn-cancel btn-sm" data-a="logout">' + esc(s.logout) + '</button>' : '') + '</div>';
 }
 var dockPrev = {};
@@ -1673,6 +1679,7 @@ function setOnline(v){ S.online = v; }
 function openTerminal(view){ if(view){ S.view = view; lsSet('cuo-view', view); S.detail = null; } if(siteOpen) closeSite(); if(API){ if(!live) try{ API.mode(true); }catch(e){} else renderAll(); } else showTerminal(true); }
 function showTerminal(v){
   live = v; d.documentElement.classList.toggle('live', v);
+  if(v) checkUpd();   // nouvelle version ? vérifiée aussi à l'ouverture du terminal (au plus 1 fois / min)
   $('ov').hidden = !v; if(!v) $('setp').hidden = true;
   clearTimeout(engineIdle);
   if(!v) engineIdle = setTimeout(unloadEngine, 90000);   // performances : le site complet ne tourne pas en fond pendant le jeu
@@ -1769,6 +1776,7 @@ d.addEventListener('click', async function(e){
   if(a === 'jobs'){ CFG.jobAlerts = v === '1'; lsSet('cuo-jobs', v); renderSet(); return; }
   if(a === 'test'){ $('setp').hidden = true; release(); setTimeout(function(){ var j = S.jobs.find(function(z){ return z.status === 'open'; }); if(j) alertJob(j); else show({ kind:'comms', k:'Couriers United', title:'Test', text:'OK' }); }, 400); return; }
   if(a === 'tour'){ tourStart(); return; }
+  if(a === 'update'){ updateNow(); return; }
   if(a === 'logout'){ await sb.auth.signOut(); engine.src = 'about:blank'; engineReady = false; return; }
 });
 d.addEventListener('keydown', function(e){
@@ -1984,13 +1992,32 @@ var lastBg = Date.now();
 setInterval(function(){ if((live && Date.now() - lastBg > 55000) || Date.now() - lastBg > 900000){ lastBg = Date.now(); refresh(); } }, 30000);   // ouvert : 1 min ; replié : 15 min (rattrapé à l'ouverture)
 
 /* nouvelle version de cette page en ligne : rechargement (jamais terminal ouvert) */
-var sig0 = null;
+var sig0 = null, updReady = false, updAt = 0;
 async function sigNow(){ try{ var r = await fetch(location.pathname + '?v=' + Date.now(), { cache:'no-store' }); if(!r.ok) return null; var tx = await r.text(); var h = 0; for(var i = 0; i < tx.length; i++){ h = (h * 31 + tx.charCodeAt(i)) | 0; } return h; }catch(e){ return null; } }
 sigNow().then(function(s){ sig0 = s; });
-setInterval(async function(){ var s = await sigNow(); if(s === null || sig0 === null || s === sig0 || live) return; lsSet('cuo-updated', '1'); location.reload(); }, 5 * 60000);
+/* terminal replié, rien en cours (radio, visite) : mise à jour automatique ; sinon bouton « Mise à jour » dans l'en-tête et les réglages */
+async function checkUpd(){
+  if(updReady || Date.now() - updAt < 60000) return; updAt = Date.now();
+  var s = await sigNow(); if(s === null || sig0 === null || s === sig0) return;
+  if(!live && !tourOn && !(window.CUMusic && window.CUMusic.playing())){ updateNow(); return; }
+  updReady = true; renderTop(); if(!$('setp').hidden) renderSet();
+}
+setInterval(checkUpd, 5 * 60000);
+/* recharge la page de l'overlay sans fermer l'appli : on replie d'abord le terminal (l'appli Windows garde le même état que la page),
+   puis on le rouvre sur le même écran, et la radio reprend si elle jouait */
+function updateNow(){
+  lsSet('cuo-updated', '1');
+  if(live) lsSet('cuo-reopen', S.view || 'home');
+  if(window.CUMusic && window.CUMusic.playing()) lsSet('cuo-music-on', '1');
+  if(API && live) try{ API.mode(false); }catch(e){}
+  setTimeout(function(){ location.reload(); }, 200);
+}
 if(lsGet('cuo-updated', '') === '1'){ lsSet('cuo-updated', ''); setTimeout(function(){ show({ kind:'ok', small:true, text:t().newVersion, ms:4000, silent:true }); }, 1500); }
 renderDock();
 if(API && API.ready) try{ API.ready(); }catch(e){}
+(function(){ var ro = lsGet('cuo-reopen', ''), mo = lsGet('cuo-music-on', '') === '1'; lsSet('cuo-reopen', ''); lsSet('cuo-music-on', '');
+  if(ro) setTimeout(function(){ openTerminal(ro); }, 700);
+  if(mo) setTimeout(function(){ if(window.CUMusic && !window.CUMusic.playing()) window.CUMusic.toggle(); }, 1200); })();
 window.CUOverlay = { loadCareer:loadCareer };
 })();
 </script>

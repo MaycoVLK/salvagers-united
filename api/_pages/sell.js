@@ -2,8 +2,8 @@
 //   /sell          → toutes les ressources, avec le meilleur prix de vente du moment
 //   /sell/<slug>   → les meilleurs terminaux où vendre une ressource, par système
 // Données : API publique de UEX Corp (prix relevés par la communauté), mises en cache 1 h par Vercel.
-const L = require('./_lib.js');
-const { uex, commodities } = require('./_uex.js');
+const L = require('../_lib.js');
+const { uex, commodities } = require('../_uex.js');
 
 const STOCK = ['', 'Empty', 'Very low', 'Low', 'Medium', 'High', 'Very high', 'Full'];
 const SYSTEMS = ['Stanton', 'Pyro', 'Nyx'];

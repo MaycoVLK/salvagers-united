@@ -2,7 +2,7 @@
 //   /jobs               → tableau des jobs ouverts et des events à venir
 //   /job/<titre>--<id>  → la fiche d'un job / event (aperçu de lien = /api/ogimg?job=<id>)
 // Les jobs sont déjà publics dans le site (lecture anonyme) ; on n'affiche pas qui les a publiés.
-const L = require('./_lib.js');
+const L = require('../_lib.js');
 
 const COLS = 'id,category,is_pirate,title,description,reward,system,location,slots,taken,status,starts_at,ships,created_at,updated_at';
 const CAT = { event: 'Event', bounty: 'Bounty', crew: 'Crew', taxi: 'Taxi', escort: 'Escort', cargo: 'Supply run', mining: 'Mining', salvage: 'Salvage', other: 'Job' };

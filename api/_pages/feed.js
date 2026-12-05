@@ -1,7 +1,7 @@
 // Flux RSS publics (n'importe quel lecteur RSS, le bot Discord MonitoRSS, des agrégateurs… peuvent les suivre) :
 //   /feeds/jobs.xml    → nouveaux jobs et events
 //   /feeds/market.xml  → nouvelles annonces et blueprints du marché
-const L = require('./_lib.js');
+const L = require('../_lib.js');
 const { jobUrl } = require('./jobs.js');
 const CAT = { event: 'Event', bounty: 'Bounty', crew: 'Crew', taxi: 'Taxi', escort: 'Escort', cargo: 'Supply run', mining: 'Mining', salvage: 'Salvage', other: 'Job' };
 const x = s => L.esc(s).replace(/&#39;/g, "'");

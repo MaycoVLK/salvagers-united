@@ -13,31 +13,31 @@
     },
     {
       "source": "/sell",
-      "destination": "/api/sell"
+      "destination": "/api/p?p=sell"
     },
     {
       "source": "/sell/:slug",
-      "destination": "/api/sell?slug=:slug"
+      "destination": "/api/p?p=sell&slug=:slug"
     },
     {
       "source": "/jobs",
-      "destination": "/api/jobs"
+      "destination": "/api/p?p=jobs"
     },
     {
       "source": "/job/:slug",
-      "destination": "/api/jobs?slug=:slug"
+      "destination": "/api/p?p=jobs&slug=:slug"
     },
     {
       "source": "/feeds/:f",
-      "destination": "/api/feed?f=:f"
+      "destination": "/api/p?p=feed&f=:f"
     },
     {
       "source": "/about",
-      "destination": "/api/about"
+      "destination": "/api/p?p=about"
     },
     {
       "source": "/kit",
-      "destination": "/api/kit"
+      "destination": "/api/p?p=kit"
     },
     {
       "source": "/privacy",

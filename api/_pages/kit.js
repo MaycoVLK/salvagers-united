@@ -1,6 +1,6 @@
 // Kit de diffusion hebdo : textes prêts à coller sur Spectrum, Reddit et Discord / X, générés avec les chiffres de la semaine.
 // Spectrum et Reddit interdisent la publication par robot : on prépare, un humain publie. Page non indexée.
-const L = require('./_lib.js');
+const L = require('../_lib.js');
 const { jobUrl } = require('./jobs.js');
 const CAT = { event: 'Event', bounty: 'Bounty', crew: 'Crew', taxi: 'Taxi', escort: 'Escort', cargo: 'Supply run', mining: 'Mining', salvage: 'Salvage', other: 'Job' };
 

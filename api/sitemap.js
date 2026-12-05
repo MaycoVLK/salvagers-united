@@ -1,7 +1,7 @@
 // /sitemap.xml généré à partir des boutiques et objets en vente.
 const L = require('./_lib.js');
 const { commodities } = require('./_uex.js');
-const { jobUrl } = require('./jobs.js');
+const { jobUrl } = require('./_pages/jobs.js');
 
 module.exports = async (req, res) => {
   const since = new Date(Date.now() - 45 * 86400000).toISOString();

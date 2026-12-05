@@ -3,7 +3,7 @@
 // Google n'utilise pas IndexNow : il passe par le sitemap déjà soumis dans la Search Console.
 // Aperçu sans rien envoyer : /api/indexnow?dry=1
 const L = require('./_lib.js');
-const { jobUrl } = require('./jobs.js');
+const { jobUrl } = require('./_pages/jobs.js');
 const KEY = '8e3f00a29992f7812b259948c73e7d92';
 
 module.exports = async (req, res) => {

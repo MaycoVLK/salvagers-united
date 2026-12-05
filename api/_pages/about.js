@@ -1,5 +1,5 @@
 // Page publique /about : présentation du site à partager (Spectrum, Reddit, Discord) et à référencer.
-const L = require('./_lib.js');
+const L = require('../_lib.js');
 
 module.exports = async (req, res) => {
   const [shops, jobs] = await Promise.all([

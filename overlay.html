@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=109">
-<link rel="stylesheet" href="/cu-ds.css?v=16">
+<link rel="stylesheet" href="/cu-ds.css?v=17">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -358,15 +358,21 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 #dock .dk-tip{ position:absolute; top:calc(100% + 6px); right:0; max-width:300px; padding:7px 10px; font-size:.76rem; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   background:rgb(8 10 13 / .92); border:1px solid var(--line-2); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; pointer-events:none; }
 #dock:hover .dk-tip{ opacity:1; transform:none; }
-html.live #dock, html.live #nts, html.live #ovRoute{ display:none; }
+html.live #dock, html.live #nts, html.live #ovStack{ display:none; }
 /* route de vente choisie (« Où vendre ? ») : reste visible sous la pastille quand le terminal est réduit */
-#ovRoute{ position:fixed; top:66px; right:16px; z-index:9; width:min(360px, calc(100vw - 32px)); box-sizing:border-box; background:color-mix(in srgb, var(--ok) 10%, rgb(8 10 13 / .92)); backdrop-filter:blur(6px); }
+/* sous la pastille : route de vente + mini lecteur radio, empilés */
+#ovStack{ position:fixed; top:66px; right:16px; z-index:9; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+#ovStack .cu-mp-pill{ width:min(360px, calc(100vw - 32px)); background:rgb(8 10 13 / .92); }
+#ovRoute{ width:min(360px, calc(100vw - 32px)); box-sizing:border-box; background:color-mix(in srgb, var(--ok) 10%, rgb(8 10 13 / .92)); backdrop-filter:blur(6px); }
 #ovRoute .cu-sell-now-to{ flex:1 1 100%; font-size:1.05rem; }
 #ovRoute .cu-sell-now-g{ margin-left:0; font-size:1.05rem; }
 #ovRoute .mk-link{ margin-left:auto; }
 /* panneau « Où vendre ? » déroulé sous les actions rapides */
 .ov-sellp{ position:relative; padding:16px; border:1px solid var(--line); background:var(--tile-bg); }
 .ov-sellp::before{ content:""; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg, var(--ok), transparent 70%); }
+/* radio (cu-music.js) */
+.ov-mp{ padding:16px; }
+.cu-mp-pill{ animation:none; }
 .ov-sellp.is-new{ animation:cuSellOpen .45s var(--ease-out) both; }
 #ovToasts > *{ pointer-events:auto; }
 /* performances en jeu : aucune animation en boucle, aucun flou */
@@ -435,12 +441,13 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-crew.js?v=6"></script>
 <script src="/cu-career.js?v=10"></script>
 <script src="/cu-sell.js?v=5"></script>
-<script src="/cu-news.js?v=3"></script>
+<script src="/cu-news.js?v=4"></script>
+<script src="/cu-music.js?v=1"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
 <button id="dock" type="button"></button>
-<div id="ovRoute" class="cu-sell-now ov-route" hidden aria-live="polite"></div>
+<div id="ovStack"><div id="ovRoute" class="cu-sell-now ov-route" hidden aria-live="polite"></div></div>
 <section id="ov" hidden aria-label="Couriers United">
   <div class="pl" id="ovL">
     <i class="corner tl"></i><i class="corner br"></i>
@@ -642,7 +649,7 @@ if(API && API.rects){
   var lastRects = '';
   setInterval(function(){
     var out = [];
-    [].forEach.call(d.querySelectorAll(live ? '#ovL, #ovR, #ovTour .tcard, .cu-dlg-box, .cu-sfm, .cu-notice' : '#dock, #ovRoute:not([hidden]), #nts > .cu-nt, .cu-notice'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
+    [].forEach.call(d.querySelectorAll(live ? '#ovL, #ovR, #ovTour .tcard, .cu-dlg-box, .cu-sfm, .cu-notice' : '#dock, #ovRoute:not([hidden]), #ovStack .cu-mp-pill:not([hidden]), #nts > .cu-nt, .cu-notice'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
     var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
   }, 150);
 }
@@ -1222,6 +1229,7 @@ function homeHtml(){
   var k = DK[CFG.lang === 'en' ? 'en' : 'fr'];
   out += '<div class="cu-deck ov-deck' + (S.deckIn ? '' : ' enter') + '">' + ovPrio(k, takes, ev) + ovEvent(k, ev) + ovQuick(k) +
     ((S.sellOpen && !S.sellShut) || S.sellPeek ? '<section class="ov-dk-wide ov-sellp' + (Date.now() - (S.sellAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovSell"></div></section>' : '') +
+    (window.CUMusic ? '<section class="cu-dk-t ov-dk-wide ov-mp"><header><h3>' + esc(window.CUMusic.title(CFG.lang)) + '</h3></header><div id="ovMusic"></div></section>' : '') +
     '<section class="cu-dk-t ov-dk-wide" style="--i:3"><header><h3>' + esc(x.freshJobs[0]) + '</h3><button type="button" class="mk-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button></header>' +
       (openJobs.length ? '<div class="grid">' + openJobs.slice(0, 4).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) + '</section>' +
     '<section class="cu-dk-t ov-dk-wide" style="--i:4"><header><h3>' + esc(x.myOrdersT[0]) + (S.myOrders.length ? ' <em class="n">' + S.myOrders.length + '</em>' : '') + '</h3><button type="button" class="mk-link" data-a="newOrder">+ ' + esc(x.newOrder) + '</button></header>' +
@@ -1589,7 +1597,15 @@ async function renderMain(){
   if(seq !== renderSeq) return;
   var st = main.scrollTop; main.innerHTML = html; main.scrollTop = st;
   if(crewKit()) [].forEach.call(d.querySelectorAll('#ovCrew,[data-crewslot]'), function(el){ crew.mount(el); });
-  mountSell();
+  mountSell(); mountMusic();
+}
+/* radio : comme « Où vendre ? », le lecteur est monté une seule fois puis replacé (la musique et le curseur ne sautent pas) */
+var musicEl = null;
+function mountMusic(){
+  var ph = $('ovMusic'); if(!ph || !window.CUMusic) return;
+  if(!musicEl){ musicEl = d.createElement('div'); window.CUMusic.mount(musicEl, { lang:function(){ return CFG.lang; } }); }
+  if(musicEl.parentNode !== ph) ph.appendChild(musicEl);
+  window.CUMusic.refresh();
 }
 /* « Où vendre ? » : l'outil est monté une seule fois puis replacé à chaque rendu (la saisie et les résultats ne sont pas perdus) */
 var sellEl = null, sellLang = null;
@@ -1618,6 +1634,11 @@ function renderRoute(){
   el.hidden = !html;
 }
 window.addEventListener('cu-sell-route', function(){ renderRoute(); });
+/* mini lecteur radio sous la pastille (terminal réduit) : le titre ouvre le terminal sur le lecteur, les boutons pilotent sans l'ouvrir */
+if(window.CUMusic) window.CUMusic.pill($('ovStack'), { lang:function(){ return CFG.lang; }, always:true, onOpen:function(){
+  S.view = 'home'; S.detail = null; lsSet('cuo-view', 'home'); openTerminal();
+  setTimeout(function(){ var m = d.querySelector('#main .ov-mp'); if(m) try{ m.scrollIntoView({ block:'nearest' }); }catch(e){} }, 300);
+} });
 function renderDock(){
   var x = t(), html = '<span class="dk-logo"><img src="/cu-logo.webp" alt=""><i class="' + (me() ? 'on' : '') + '"></i></span>', tip = '';
   var now = { ev:'', act:0, u:0 };
@@ -1786,6 +1807,7 @@ var TOUR = {
       ['#main', 'Le centre', 'Les annonces et leurs fiches s\'affichent ici. Accepter un job, publier un event, répondre à une commande : tout se fait sans ouvrir le navigateur.'],
       ['#main .cu-dk-qa', 'Actions rapides', 'Depuis l\'accueil : publier un job, vendre, commander à un coursier… et « Où vendre ? » pour écouler ta cargaison sans quitter le jeu.', null, 'quick'],
       ['#main .ov-sellp', 'Où vendre ?', 'Un clic sur « Où vendre ? » déroule le formulaire. Exemple : 12 caisses de 8 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu, puis tes caisses (nombre × taille, ou le total en SCU) : 3 routes sortent. Prends-en une, elle reste affichée même terminal replié, avec le lieu et le gain.', null, 'sell'],
+      ['#main .ov-mp', 'Radio Salvage and Riff', 'Quatre titres de synthwave industrielle signés Salvage and Riff, à écouter en jouant. Lecture, titre suivant, volume : tout est là. Terminal réduit, un mini lecteur reste sous la pastille pour couper ou changer de titre sans l\'ouvrir.', null, 'music'],
       ['#comms', 'La messagerie', 'Tes conversations avec les autres joueurs. Les nouveaux messages arrivent en direct, même terminal fermé, avec une alerte discrète.'],
       ['#career', 'Ta carrière', 'Ta progression de jobber, coursier ou vendeur, et tes succès. Un nouveau succès s\'affiche à l\'instant où tu l\'obtiens.'],
       [null, 'Les raccourcis', 'Garde les mains sur le HOTAS :', 'keys'],
@@ -1801,6 +1823,7 @@ var TOUR = {
       ['#main', 'The center', 'Listings and their details show up here. Take a job, post an event, answer an order: all without opening your browser.'],
       ['#main .cu-dk-qa', 'Quick actions', 'From home: post a job, sell, order from a courier… and "Where to sell?" to offload your cargo without leaving the game.', null, 'quick'],
       ['#main .ov-sellp', 'Where to sell?', 'Click "Where to sell?" to open the form. Example: 12 crates of 8 SCU of RMC at Port Tressler. Type your commodity and location, then your crates (count × size, or the total SCU): you get 3 routes. Take one and it stays on screen even with the terminal folded, with the place and the earnings.', null, 'sell'],
+      ['#main .ov-mp', 'Salvage and Riff radio', 'Four industrial synthwave tracks by Salvage and Riff to play while you fly. Play, skip, volume: it\'s all here. With the terminal folded, a mini player stays under the pill so you can pause or skip without opening it.', null, 'music'],
       ['#comms', 'Messages', 'Your conversations with other players. New messages arrive live, even with the terminal closed, with a discreet alert.'],
       ['#career', 'Your career', 'Your jobber, courier or seller progress, and your achievements. A new achievement shows up the moment you earn it.'],
       [null, 'Shortcuts', 'Keep your hands on the HOTAS:', 'keys'],
@@ -1843,7 +1866,7 @@ function tourGo(i){
   var seq = ++tourSeq, tapEl = tourTapEl(i);
   if(tapEl && window.CUKit && window.CUKit.tap){
     // « Où vendre ? » : projecteur sur le bouton, un curseur le clique, puis l'outil se déplie avec l'exemple
-    tourPrep(i, true); tourTapSel = TOUR_TAP; tourI = i; tourRender(); tourPlace();
+    tourPrep(i, true); tourTapSel = TOUR_TAP[tourSteps()[i][4]]; tourI = i; tourRender(); tourPlace();
     setTimeout(function(){
       if(seq !== tourSeq || !tourOn) return;
       window.CUKit.tap(tapEl).then(function(){ if(seq !== tourSeq || !tourOn) return; tourTapSel = null; tourPrep(i); tourPlace(); });
@@ -1853,9 +1876,13 @@ function tourGo(i){
   tourTapSel = null; tourPrep(i);
   tourI = i; tourRender(); tourPlace();
 }
-var TOUR_TAP = '#main .cu-dk-q[data-a="sellWhere"]', tourTapSel = null, tourSeq = 0;
-/* le bouton à « cliquer » avant l'étape Où vendre (seulement si l'outil n'est pas déjà ouvert) */
-function tourTapEl(i){ if((tourSteps()[i] || [])[4] !== 'sell' || S.sellPeek) return null; tourPrep(i, true); return d.querySelector(TOUR_TAP); }
+var TOUR_TAP = { sell:'#main .cu-dk-q[data-a="sellWhere"]', music:'#main .ov-mp .cu-mp-play' }, tourTapSel = null, tourSeq = 0;
+/* le bouton à « cliquer » (CUKit.tap) avant l'étape : Où vendre (si l'outil n'est pas déjà ouvert), radio (si elle ne joue pas déjà) */
+function tourTapEl(i){
+  var k = (tourSteps()[i] || [])[4];
+  if(!TOUR_TAP[k] || (k === 'sell' && S.sellPeek) || (k === 'music' && (!window.CUMusic || window.CUMusic.playing()))) return null;
+  tourPrep(i, true); return d.querySelector(TOUR_TAP[k]);
+}
 function tourAvail(i){ if(tourTapEl(i)) return true; tourPrep(i); return !!tourTarget(i); }
 /* étapes « Actions rapides » / « Où vendre ? » : accueil affiché, outil déplié avec un exemple (CUSell.demo), puis tout redevient comme avant */
 function tourPrep(i, noPeek){
@@ -1865,6 +1892,8 @@ function tourPrep(i, noPeek){
   if(!!S.sellShut !== shut){ S.sellShut = shut; if(S.view === 'home' && !(k && (S.view !== 'home' || S.detail || siteOpen))) renderMain(); }
   if(k && (S.view !== 'home' || S.detail || siteOpen)){ if(siteOpen) closeSite(); S.view = 'home'; S.detail = null; S.ask = null; renderRail(); renderMain(); }
   if(!!S.sellPeek !== peek){ S.sellPeek = peek; if(window.CUSell) window.CUSell.demo(peek); if(S.view === 'home') renderMain(); }
+  // radio : un extrait en fondu une fois le bouton « cliqué », puis la radio redevient comme le joueur l'avait laissée
+  if(window.CUMusic) window.CUMusic.preview(k === 'music' && !noPeek);
   if(k){ var el = d.querySelector(tourSteps()[i][0]); if(el) try{ el.scrollIntoView({ block:'nearest' }); }catch(e){} }
 }
 function tourRender(){

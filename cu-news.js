@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-05-radio', at:'2026-12-05',
+    fr:{ t:'Radio Salvage and Riff', s:'4 titres de synthwave industrielle à écouter en jouant, sur le dashboard et dans le terminal en jeu. Un mini lecteur te suit partout.' },
+    en:{ t:'Salvage and Riff radio', s:'4 industrial synthwave tracks to play while you fly, on the dashboard and in the in-game terminal. A mini player follows you everywhere.' },
+    site:['music'], overlay:['music'] },
   { id:'2026-12-04-where-to-sell', at:'2026-12-04',
     fr:{ t:'Où vendre ?', s:'Indique ta ressource, où tu es et tes caisses : 3 routes de vente sortent, la plus proche, la plus rentable et celle qui reprend le plus.' },
     en:{ t:'Where to sell?', s:'Enter your commodity, location and crates: you get 3 selling routes, the closest, the most profitable and the one that takes the most.' },

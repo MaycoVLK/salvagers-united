@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      tour:'Relancer la visite guidée', tourS:'2 min · 11 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'2 min · 12 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -55,6 +55,13 @@
           ['Et une fois ma route choisie ?','« Prendre cette route » la garde affichée sur le Dashboard et dans l\'overlay, même replié : un petit bandeau rappelle la destination et le gain estimé. « Terminer » l\'enlève ; sinon elle disparaît seule au bout de 4 h.'],
           ['Je transporte une grosse cargaison, je peux me faire escorter ?','Oui : « Escorte » ouvre un job d\'escorte pré-rempli (départ, destination, durée du trajet, récompense proposée). L\'annonce publique n\'affiche qu\'une fourchette de valeur, jamais le montant exact de ta cargaison.']
         ]},
+        { id:'radio', t:'Radio', s:'La musique de Salvage and Riff, en jouant.', q:[
+          ['C\'est quoi la radio ?','Un lecteur sur le Dashboard et sur l\'accueil de l\'overlay : 4 titres de synthwave industrielle signés Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Lecture, titre suivant ou précédent, position, volume, et la liste des titres avec leurs pochettes.'],
+          ['Elle se lance toute seule ?','Jamais. Elle démarre quand tu appuies sur Lecture, enchaîne les 4 titres en boucle, et retient le titre, la position et le volume pour la prochaine fois.'],
+          ['Je peux l\'écouter ailleurs que sur le Dashboard ?','Oui : quand tu quittes le Dashboard, un mini lecteur te suit en bas à gauche de l\'écran (pochette, pause, titre suivant, ✕ pour arrêter). Dans l\'overlay, terminal réduit, il reste sous la pastille. Les touches multimédia de ton clavier marchent aussi.'],
+          ['Ça ralentit le jeu ou le site ?','Non : de simples fichiers audio (environ 3,7 Mo par titre), téléchargés seulement quand tu lances la lecture. Aucune animation en continu dans l\'overlay.'],
+          ['La musique joue dans deux onglets en même temps ?','Non : si tu lances la radio dans un autre onglet du site, celle du premier se met en pause.']
+        ]},
         { id:'career', t:'Carrières', s:'Rangs, succès et cadres à débloquer.', q:[
           ['Quelles carrières existent ?','Trois : jobber (missions réussies), coursier (livraisons) et vendeur (ventes). Chacune a 4 rangs, débloqués à 5, 15 et 25.'],
           ['Les rangs jobber ?','Freelance, Mercenaire, Vétéran puis Légende, selon tes missions réussies sur des jobs organisés par d\'autres joueurs.'],
@@ -87,7 +94,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      tour:'Replay the guided tour', tourS:'2 min · 11 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'2 min · 12 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
@@ -129,6 +136,13 @@
           ['Where do the prices come from?','From UEX Corp: community-reported prices, refreshed every 5 minutes. Only reports under 14 days old and terminals that aren\'t full are kept. Trips are estimated (quantum jump, takeoff, landing): treat them as guidance.'],
           ['What happens once I pick a route?','"Take this route" keeps it on the Dashboard and in the overlay, even folded: a small banner shows the destination and the estimated earnings. "Done" removes it; otherwise it clears itself after 4 h.'],
           ['I\'m hauling a big load, can I get an escort?','Yes: "Escort" opens a pre-filled escort job (departure, destination, trip time, suggested reward). The public listing only shows a value range, never the exact value of your cargo.']
+        ]},
+        { id:'radio', t:'Radio', s:'Salvage and Riff\'s music while you play.', q:[
+          ['What is the radio?','A player on the Dashboard and on the overlay home: 4 industrial synthwave tracks by Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Play, next or previous track, position, volume, and the track list with its covers.'],
+          ['Does it start on its own?','Never. It starts when you press Play, loops through the 4 tracks, and remembers the track, position and volume for next time.'],
+          ['Can I listen outside the Dashboard?','Yes: when you leave the Dashboard, a mini player follows you at the bottom left of the screen (cover, pause, next track, ✕ to stop). In the overlay, with the terminal folded, it stays under the pill. Your keyboard media keys work too.'],
+          ['Does it slow down the game or the site?','No: plain audio files (about 3.7 MB per track), only downloaded when you press Play. No looping animation in the overlay.'],
+          ['Does music play in two tabs at once?','No: if you start the radio in another tab of the site, the first one pauses.']
         ]},
         { id:'career', t:'Careers', s:'Ranks, achievements and frames to unlock.', q:[
           ['Which careers are there?','Three: jobber (successful missions), courier (deliveries) and seller (sales). Each has 4 ranks, unlocked at 5, 15 and 25.'],

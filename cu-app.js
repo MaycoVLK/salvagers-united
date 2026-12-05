@@ -837,6 +837,13 @@ async function loadMsgUnreadSet(category){
   const { data } = await sb.from('notifications').select('ref_id').eq('user_id',session.user.id).eq('category',category).eq('read',false).not('ref_id','is',null);
   return new Set((data||[]).map(n=>n.ref_id));
 }
+// Toutes les pastilles de la messagerie en UNE requête (avant : une requête + son preflight OPTIONS par catégorie,
+// soit 14 appels à chaque rafraîchissement de la messagerie — gros poste des logs Supabase)
+async function loadMsgUnreadSets(categories){
+  if(!session) return new Set();
+  const { data } = await sb.from('notifications').select('ref_id').eq('user_id',session.user.id).in('category',categories).eq('read',false).not('ref_id','is',null);
+  return new Set((data||[]).map(n=>n.ref_id));
+}
 async function markMsgSeen(category, refId, cardEl){
   const dot = cardEl.querySelector('.new-order-dot');
   if(dot) dot.remove();
@@ -856,6 +863,8 @@ async function refreshNotifBadges(){
   const { data: unreadRows } = await sb.from('notifications').select('category').eq('user_id',session.user.id).eq('read',false);
   const cnt = {};
   (unreadRows||[]).forEach(r => { cnt[r.category] = (cnt[r.category]||0) + 1; });
+  // partagé avec le titre de l'onglet (cu-notify.js) et la pastille Jobs (cu-jobs.js) : pas de requête en plus
+  window.CU_UNREAD = { at:Date.now(), cnt };
   const sellerCnt = isSeller ? (cnt['seller_marketplace']||0) : 0;
   // Pas de garde-fou "isSeller" ici (contrairement à seller_marketplace ci-dessus) : la pastille par
   // conversation dans la messagerie (loadMsgUnreadSet) ne filtre déjà pas selon ce flag, donc si on le
@@ -1371,20 +1380,13 @@ async function loadMsgConversations(){
   const box = msgEl('msgConversationsList'); if(!box || !session) return;
   const d = T[LANG];
   const uid = session.user.id;
-  const [inqRes, offRes, bpReqRes, dmRes, unreadClientMkt, unreadSellerMkt, unreadResOffer, unreadClientResOffer, unreadSellerBpReq, unreadClientBpReq, unreadDm] = await Promise.all([
+  const [inqRes, offRes, bpReqRes, dmRes, unreadIds] = await Promise.all([
     sb.from('marketplace_inquiries').select('*').or(`buyer_id.eq.${uid},seller_id.eq.${uid}`).order('created_at',{ascending:false}),
     sb.from('resource_offers').select('*').or(`client_id.eq.${uid},seller_id.eq.${uid}`).order('created_at',{ascending:false}),
     sb.from('blueprint_requests').select('*').or(`buyer_id.eq.${uid},seller_id.eq.${uid}`).order('created_at',{ascending:false}),
     sb.from('direct_messages').select('*').or(`sender_id.eq.${uid},recipient_id.eq.${uid}`).order('created_at',{ascending:false}).limit(500),
-    loadMsgUnreadSet('client_marketplace'),
-    loadMsgUnreadSet('seller_marketplace'),
-    loadMsgUnreadSet('seller_resource_offer'),
-    loadMsgUnreadSet('client_resource_offer'),
-    loadMsgUnreadSet('seller_blueprint_request'),
-    loadMsgUnreadSet('client_blueprint_request'),
-    loadMsgUnreadSet('direct_message')
+    loadMsgUnreadSets(['client_marketplace','seller_marketplace','seller_resource_offer','client_resource_offer','seller_blueprint_request','client_blueprint_request','direct_message'])
   ]);
-  const unreadIds = new Set([...unreadClientMkt, ...unreadSellerMkt, ...unreadResOffer, ...unreadClientResOffer, ...unreadSellerBpReq, ...unreadClientBpReq, ...unreadDm]);
   const groups = {};
   function addItem(item, kind, counterpartId){
     if(!counterpartId) return;

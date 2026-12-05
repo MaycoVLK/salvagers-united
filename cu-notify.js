@@ -231,9 +231,16 @@
   /* ------------------------------------------------------------------ titre de l'onglet : (3) Couriers United */
   var baseTitle = d.title, tt = 0;
   function titleSoon(){ clearTimeout(tt); tt = setTimeout(titleCount, 500); }
+  function titleSet(n){ d.title = (n ? '(' + (n > 99 ? '99+' : n) + ') ' : '') + baseTitle; }
+  // compteurs déjà chargés par refreshNotifBadges (window.CU_UNREAD) : on s'en sert au lieu d'une requête de plus
+  function titleFromCache(){
+    var u = window.CU_UNREAD; if(!u || Date.now() - u.at > 5000) return false;
+    var n = 0; Object.keys(u.cnt).forEach(function(k){ if(k !== 'client_new_listing') n += u.cnt[k]; }); titleSet(n); return true;
+  }
   async function titleCount(){
     var uid = me();
     if(!uid){ d.title = baseTitle; return; }
+    if(titleFromCache()) return;
     try{
       var r = await sb.from('notifications').select('id', { count:'exact', head:true }).eq('user_id', uid).eq('read', false).neq('category', 'client_new_listing');
       var n = (r && typeof r.count === 'number') ? r.count : 0;
@@ -303,7 +310,7 @@
     // messages de confirmation / d'erreur : même pile de cartes
     window.toastShow = function(msg, danger){ show({ kind:danger ? 'err' : 'ok', text:String(msg || ''), small:true, ms:danger ? 4200 : 2800 }); };
     var oRB = window.refreshNotifBadges;
-    if(typeof oRB === 'function') window.refreshNotifBadges = function(){ var r = oRB.apply(this, arguments); titleSoon(); return r; };
+    if(typeof oRB === 'function') window.refreshNotifBadges = function(){ var r = oRB.apply(this, arguments); Promise.resolve(r).then(function(){ if(!titleFromCache()) titleSoon(); }, titleSoon); return r; };
     var oTS = window.toggleSettings;
     if(typeof oTS === 'function') window.toggleSettings = function(){ var r = oTS.apply(this, arguments); try{ settingsTests(); }catch(e){} return r; };
     var oSL = window.setLang;

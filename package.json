@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Couriers United : site statique + fonctions /api (Vercel). Dépendances utilisées seulement par les aperçus de liens (api/ogimg.js).",
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "satori": "0.63.2"
+  }
+}

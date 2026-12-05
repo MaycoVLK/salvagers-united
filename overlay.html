@@ -1653,6 +1653,7 @@ function showTerminal(v){
   clearTimeout(engineIdle);
   if(!v) engineIdle = setTimeout(unloadEngine, 90000);   // performances : le site complet ne tourne pas en fond pendant le jeu
   if(!v && tourOn){ tourOn = false; clearInterval(tourT); var tb = $('ovTour'); if(tb) tb.remove(); if(S.sellPeek){ S.sellPeek = false; if(window.CUSell) window.CUSell.demo(false); } }   // terminal replié en pleine visite : elle reprendra à la prochaine ouverture
+  if(v && typeof lastBg === 'number' && Date.now() - lastBg > 60000){ lastBg = Date.now(); refresh(); }   // replié longtemps : on rattrape tout à l'ouverture
   if(v){ tourMaybe(); [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); renderAll(); refreshView(); ensureLive(); syncMsgs(); loadConvs().then(function(){ msgsChanged([]); if(S.thread && threadShown(S.thread)) renderThreadItems(true); }); }
   else{ var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderDock(); }
 }
@@ -1942,10 +1943,13 @@ async function start(session){
 }
 var started;
 sb.auth.onAuthStateChange(function(ev, session){ var uid = session && session.user ? session.user.id : null; if(uid === started) return; started = uid; setTimeout(function(){ start(session); }, 0); });
-setInterval(function(){ if(live) syncMsgs(); }, 20000);   // filet de sécurité : les messages arrivent déjà en temps réel
-setInterval(function(){ if(!live){ ensureLive(); syncMsgs(); } }, 60000);
+/* Requêtes de fond (chaque requête = une ligne de log Supabase, et l'overlay tourne des heures à côté du jeu) :
+   les messages et alertes arrivent en temps réel ; ces contrôles ne sont qu'un filet de sécurité */
+function realtimeOk(){ return !!(chan && chan.state === 'joined'); }
+setInterval(function(){ if(live) syncMsgs(); }, 60000);                                   // terminal ouvert : 1 min
+setInterval(function(){ if(!live){ ensureLive(); if(!realtimeOk()) syncMsgs(); } }, 60000);   // replié : seulement si le temps réel est coupé
 var lastBg = Date.now();
-setInterval(function(){ if((live && Date.now() - lastBg > 55000) || Date.now() - lastBg > 290000){ lastBg = Date.now(); refresh(); } }, 30000);   // terminal ouvert : 1 min ; fermé : 5 min (les alertes arrivent en temps réel)
+setInterval(function(){ if((live && Date.now() - lastBg > 55000) || Date.now() - lastBg > 900000){ lastBg = Date.now(); refresh(); } }, 30000);   // ouvert : 1 min ; replié : 15 min (rattrapé à l'ouverture)
 
 /* nouvelle version de cette page en ligne : rechargement (jamais terminal ouvert) */
 var sig0 = null;

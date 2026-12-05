@@ -7,7 +7,7 @@
    - égaliseur piloté par timeupdate (~4 fois / s), pas d'animation CSS en boucle (règle de l'overlay en jeu) ;
    - mini lecteur (pill) : site = quand le lecteur du dashboard n'est pas à l'écran, overlay = sous la pastille réduite ;
    - touches multimédia du clavier / du système (Media Session) ; un seul onglet du site joue à la fois.
-   API : mount(host, { lang }) · pill(host, { lang, always, onOpen }) · refresh() · toggle() · next() · prev() · play(i)
+   API : mount(host, { lang }) · pill(host, { lang, always, onOpen }) · panel(true|false, { lang, onClose }) · refresh() · toggle() · next() · prev() · play(i)
          preview(true|false) (visite guidée : lance un extrait en fondu, puis remet tout comme avant) · title(lang)
    ===================================================================== */
 (function(){
@@ -22,9 +22,9 @@
   ];
   var TX = {
     fr:{ k:'Radio', sub:'Synthwave industrielle', air:'À l\'antenne', off:'En pause', ready:'Prêt à jouer', play:'Lecture', pause:'Pause', prev:'Titre précédent', next:'Titre suivant',
-      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', open:'Ouvrir le lecteur', close:'Arrêter la radio', n:'{n} titres' },
+      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres' },
     en:{ k:'Radio', sub:'Industrial synthwave', air:'On air', off:'Paused', ready:'Ready to play', play:'Play', pause:'Pause', prev:'Previous track', next:'Next track',
-      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', open:'Open the player', close:'Stop the radio', n:'{n} tracks' }
+      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks' }
   };
   var IC = {
     play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
@@ -231,6 +231,36 @@
     return { el:el, destroy:function(){ pills = pills.filter(function(x){ return x !== v; }); el.remove(); } };
   }
 
-  w.CUMusic = { tracks:TRACKS, artist:ARTIST, mount:mount, pill:pill, toggle:toggle, next:next, prev:prev, play:play, preview:preview,
+  /* panneau radio (site) : le lecteur s'ouvre par-dessus la page, sans place réservée sur le dashboard.
+     Ordinateur : à côté de la barre latérale ; téléphone : feuille au-dessus de la barre d'onglets. Échap / clic dehors pour fermer. */
+  var pop = null, popO = null;
+  function panel(on, o){
+    if(on === undefined) on = !(pop && !pop.hidden);
+    if(!on){ if(pop && !pop.hidden){ pop.hidden = true; pop.classList.remove('is-in'); if(popO && popO.onClose) try{ popO.onClose(); }catch(e){} } return; }
+    popO = o || popO || {};
+    var x = L(popO);
+    if(!pop){
+      pop = d.createElement('div'); pop.className = 'cu-mp-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog');
+      pop.innerHTML = '<div class="cu-mp-pop-h"><b></b><button type="button" class="cu-mp-b cu-mp-px" data-pop="x"></button></div><div class="cu-mp-pop-b"></div>';
+      d.body.appendChild(pop);
+      pop.querySelector('[data-pop="x"]').innerHTML = IC.x;
+      pop.addEventListener('click', function(e){ if(e.target.closest('[data-pop="x"]')) panel(false); });
+      mount(pop.querySelector('.cu-mp-pop-b'), { lang:function(){ return popO && popO.lang ? (typeof popO.lang === 'function' ? popO.lang() : popO.lang) : 'fr'; } });
+      d.addEventListener('keydown', function(e){ if(e.key === 'Escape' && pop && !pop.hidden) panel(false); });
+      d.addEventListener('pointerdown', function(e){
+        if(!pop || pop.hidden || pop.contains(e.target) || (e.target.closest && e.target.closest('[data-mp-panel], .cu-mp-pill, .cu-tour'))) return;
+        if(pv) return;   // visite guidée en cours sur la radio
+        panel(false);
+      }, true);
+    }
+    pop.querySelector('.cu-mp-pop-h b').textContent = x.k + ' · ' + ARTIST;
+    var xb = pop.querySelector('[data-pop="x"]'); xb.setAttribute('aria-label', x.closeP); xb.title = x.closeP;
+    pop.setAttribute('aria-label', x.k + ' ' + ARTIST);
+    pop.hidden = false; paint(); paintVol();
+    requestAnimationFrame(function(){ pop.classList.add('is-in'); });
+  }
+  function panelOpen(){ return !!(pop && !pop.hidden); }
+
+  w.CUMusic = { tracks:TRACKS, artist:ARTIST, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview,
     refresh:paint, playing:playing, started:function(){ return S.started; }, title:function(lang){ var x = TX[lang === 'en' ? 'en' : 'fr']; return x.k + ' · ' + ARTIST; } };
 })();

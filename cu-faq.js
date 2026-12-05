@@ -56,9 +56,9 @@
           ['Je transporte une grosse cargaison, je peux me faire escorter ?','Oui : « Escorte » ouvre un job d\'escorte pré-rempli (départ, destination, durée du trajet, récompense proposée). L\'annonce publique n\'affiche qu\'une fourchette de valeur, jamais le montant exact de ta cargaison.']
         ]},
         { id:'radio', t:'Radio', s:'La musique de Salvage and Riff, en jouant.', q:[
-          ['C\'est quoi la radio ?','Un lecteur sur le Dashboard et sur l\'accueil de l\'overlay : 4 titres de synthwave industrielle signés Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Lecture, titre suivant ou précédent, position, volume, et la liste des titres avec leurs pochettes.'],
+          ['C\'est quoi la radio ?','Un lecteur rangé dans le coin « Hors service » en bas de la barre latérale du site (menu Plus sur téléphone) et sur l\'accueil de l\'overlay : 4 titres de synthwave industrielle signés Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Lecture, titre suivant ou précédent, position, volume, et la liste des titres avec leurs pochettes.'],
           ['Elle se lance toute seule ?','Jamais. Elle démarre quand tu appuies sur Lecture, enchaîne les 4 titres en boucle, et retient le titre, la position et le volume pour la prochaine fois.'],
-          ['Je peux l\'écouter ailleurs que sur le Dashboard ?','Oui : quand tu quittes le Dashboard, un mini lecteur te suit en bas à gauche de l\'écran (pochette, pause, titre suivant, ✕ pour arrêter). Dans l\'overlay, terminal réduit, il reste sous la pastille. Les touches multimédia de ton clavier marchent aussi.'],
+          ['Je peux fermer le lecteur sans couper la musique ?','Oui : ferme le lecteur, la musique continue et un mini lecteur te suit en bas à gauche de l\'écran (pochette, pause, titre suivant, ✕ pour arrêter). Dans l\'overlay, terminal réduit, il reste sous la pastille. Les touches multimédia de ton clavier marchent aussi.'],
           ['Ça ralentit le jeu ou le site ?','Non : de simples fichiers audio (environ 3,7 Mo par titre), téléchargés seulement quand tu lances la lecture. Aucune animation en continu dans l\'overlay.'],
           ['La musique joue dans deux onglets en même temps ?','Non : si tu lances la radio dans un autre onglet du site, celle du premier se met en pause.']
         ]},
@@ -139,9 +139,9 @@
           ['I\'m hauling a big load, can I get an escort?','Yes: "Escort" opens a pre-filled escort job (departure, destination, trip time, suggested reward). The public listing only shows a value range, never the exact value of your cargo.']
         ]},
         { id:'radio', t:'Radio', s:'Salvage and Riff\'s music while you play.', q:[
-          ['What is the radio?','A player on the Dashboard and on the overlay home: 4 industrial synthwave tracks by Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Play, next or previous track, position, volume, and the track list with its covers.'],
+          ['What is the radio?','A player tucked in the "Off duty" corner at the bottom of the site sidebar (More menu on phones) and on the overlay home: 4 industrial synthwave tracks by Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Play, next or previous track, position, volume, and the track list with its covers.'],
           ['Does it start on its own?','Never. It starts when you press Play, loops through the 4 tracks, and remembers the track, position and volume for next time.'],
-          ['Can I listen outside the Dashboard?','Yes: when you leave the Dashboard, a mini player follows you at the bottom left of the screen (cover, pause, next track, ✕ to stop). In the overlay, with the terminal folded, it stays under the pill. Your keyboard media keys work too.'],
+          ['Can I close the player and keep the music?','Yes: close the player, the music keeps going and a mini player follows you at the bottom left of the screen (cover, pause, next track, ✕ to stop). In the overlay, with the terminal folded, it stays under the pill. Your keyboard media keys work too.'],
           ['Does it slow down the game or the site?','No: plain audio files (about 3.7 MB per track), only downloaded when you press Play. No looping animation in the overlay.'],
           ['Does music play in two tabs at once?','No: if you start the radio in another tab of the site, the first one pauses.']
         ]},

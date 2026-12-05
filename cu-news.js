@@ -16,8 +16,8 @@
    ===================================================================== */
 window.CU_NEWS = [
   { id:'2026-12-05-radio', at:'2026-12-05',
-    fr:{ t:'Radio Salvage and Riff', s:'4 titres de synthwave industrielle à écouter en jouant, sur le dashboard et dans le terminal en jeu. Un mini lecteur te suit partout.' },
-    en:{ t:'Salvage and Riff radio', s:'4 industrial synthwave tracks to play while you fly, on the dashboard and in the in-game terminal. A mini player follows you everywhere.' },
+    fr:{ t:'Radio Salvage and Riff', s:'4 titres de synthwave industrielle à écouter en jouant : coin « Hors service » du site et accueil du terminal en jeu. Un mini lecteur te suit partout.' },
+    en:{ t:'Salvage and Riff radio', s:'4 industrial synthwave tracks to play while you fly: the "Off duty" corner of the site and the in-game terminal home. A mini player follows you everywhere.' },
     site:['music'], overlay:['music'] },
   { id:'2026-12-04-where-to-sell', at:'2026-12-04',
     fr:{ t:'Où vendre ?', s:'Indique ta ressource, où tu es et tes caisses : 3 routes de vente sortent, la plus proche, la plus rentable et celle qui reprend le plus.' },

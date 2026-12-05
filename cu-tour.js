@@ -23,7 +23,7 @@
         nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
         quick:['Actions rapides','Tes raccourcis depuis le dashboard : commander à un coursier, publier un job, vendre un objet, te mettre dispo… et « Où vendre ? » pour écouler ta cargaison.'],
         sell:['Où vendre ?','Un clic sur « Où vendre ? » déroule le formulaire. Exemple : 12 caisses de 8 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu (des suggestions s\'affichent), puis tes caisses : nombre × taille, ou directement le total en SCU. 3 routes sortent : la plus proche, la plus rentable et celle qui reprend le plus. « Prendre cette route » la garde affichée, même dans l\'overlay réduit ; « Escorte » publie un job pour te faire couvrir.'],
-        music:['Radio Salvage and Riff','Quatre titres de synthwave industrielle signés Salvage and Riff, à écouter pendant que tu joues. Lecture, titre suivant, volume : tout est là. Quand tu quittes le dashboard, un mini lecteur te suit en bas de l\'écran.'],
+        music:['Radio Salvage and Riff','Quatre titres de synthwave industrielle signés Salvage and Riff, à écouter pendant que tu joues. Elle est rangée dans le coin « Hors service », en bas de la barre latérale (menu Plus sur téléphone). Ferme le lecteur : la musique continue, et un mini lecteur te suit en bas de l\'écran.'],
         jobs:['Le tableau des jobs','Primes, escortes, taxi, events… Les contrats publiés par les joueurs. Accepte-en un, joue, l\'organisateur valide ta mission.'],
         crew:['Ma dispo','Un clic pour dire « je suis prêt » : crewman ou coursier, de 1 à 4 h. Tu apparais sur le site, dans l\'overlay et sur Discord, puis ça se coupe tout seul.'],
         create:['Créer','Publie un job, organise un event, recrute un équipage ou mets un objet en vente. Le menu s\'adapte à la page où tu es.'],
@@ -44,7 +44,7 @@
         nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
         quick:['Quick actions','Your shortcuts from the dashboard: order from a courier, post a job, list an item, go available… and "Where to sell?" to offload your cargo.'],
         sell:['Where to sell?','Click "Where to sell?" to open the form. Example: 12 crates of 8 SCU of RMC at Port Tressler. Type your commodity and location (suggestions pop up), then your crates: count × size, or the total SCU directly. You get 3 routes: the closest, the most profitable and the one that takes the most. "Take this route" keeps it on screen, even in the reduced overlay; "Escort" posts a job to get you covered.'],
-        music:['Salvage and Riff radio','Four industrial synthwave tracks by Salvage and Riff to play while you fly. Play, skip, volume: it\'s all here. Leave the dashboard and a mini player follows you at the bottom of the screen.'],
+        music:['Salvage and Riff radio','Four industrial synthwave tracks by Salvage and Riff to play while you fly. It lives in the "Off duty" corner at the bottom of the sidebar (More menu on phones). Close the player: the music keeps going and a mini player follows you at the bottom of the screen.'],
         jobs:['The job board','Bounties, escorts, taxi, events… Contracts posted by players. Accept one, play, the host approves your mission.'],
         crew:['My availability','One click to say "I\'m ready": crewman or courier, for 1 to 4 h. You show up on the site, in the overlay and on Discord, then it turns itself off.'],
         create:['Create','Post a job, host an event, recruit a crew or sell an item. The menu adapts to the page you\'re on.'],
@@ -63,7 +63,8 @@
     { k:'quick',    sel:['#cuDeck .cu-dk-qa', '.cu-dk-qa'], prep:function(){ go('orders'); } },
     // tap : un curseur clique d'abord le bouton (on comprend comment ouvrir l'outil), puis afterTap le déplie
     { k:'sell',     sel:['#cuSellP.is-open', '#cuSellP'], prep:function(){ go('orders'); }, tap:['#cuDeck .cu-dk-q.is-where'], afterTap:function(){ peek(true); } },
-    { k:'music',    sel:['#cuMusicT'], prep:function(){ go('orders'); }, tap:['#cuMusicT .cu-mp-play'], tapIf:function(){ return !(w.CUMusic && w.CUMusic.playing()); }, afterTap:function(){ music(true); } },
+    { k:'music',    sel:['.cu-mp-pop:not([hidden])', '#cuNav .cu-off-b[data-k="radio"]', '#cuNav .cu-nav-btn[data-k="more"]'], tap:['#cuNav .cu-off-b[data-k="radio"]'],
+      tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="radio"]'); return !!(b && b.offsetParent) && !(w.CUMusic && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
     { k:'jobs',     sel:['#cuNav .cu-nav-btn[data-k="jobs"]'] },
     { k:'crew',     sel:['#cuCrew'], prep:function(){ go('jobs'); try{ w.CUJobs && w.CUJobs.setTab && w.CUJobs.setTab('board'); }catch(e){} } },
     { k:'create',   sel:['.create-wrap:not([hidden]) > .btn-primary:not([hidden])', '#cuCreate', '.cu-create'] },
@@ -187,7 +188,16 @@
   // « Où vendre ? » déplié avec un exemple le temps de son étape (cu-dash.js / cu-sell.js), puis remis comme avant
   var peeked = false;
   // radio : un extrait en fondu pendant l'étape, puis la radio redevient comme le joueur l'avait laissée
-  function music(on){ try{ w.CUMusic && w.CUMusic.preview(on); }catch(e){} }
+  // (le panneau radio s'ouvre depuis « Hors service » ; on le referme seulement si c'est la visite qui l'a ouvert)
+  var musicPanel = false;
+  function music(on){
+    var M = w.CUMusic; if(!M) return;
+    try{
+      if(on){ if(!M.panelOpen()){ M.panel(true, { lang:function(){ return LANGX(); } }); musicPanel = true; } M.preview(true); }
+      else{ M.preview(false); if(musicPanel){ musicPanel = false; M.panel(false); } }
+    }catch(e){}
+  }
+  function LANGX(){ try{ return LANG === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
   function peek(on){ if(on === peeked) return; peeked = on; try{ w.CUDeck && w.CUDeck.sellPeek && w.CUDeck.sellPeek(on); }catch(e){} }
   async function show(n, dir){
     if(busy) return; busy = true;
@@ -214,6 +224,7 @@
       }
     }
     if(s.afterTap){ try{ s.afterTap(); }catch(e){} }
+    if(s.tap && target && s.sel && s.sel.length > 1){ target = null; await wait(reduced ? 60 : 400); }   // après le clic : le projecteur passe du bouton au panneau qu'il ouvre
     if(s.sel){
       for(var k = 0; k < 20 && !target; k++){ target = find(s.sel); if(!target) await wait(100); }
       if(!target){ busy = false; if(i + (dir || 1) > STEPS.length - 1){ finish(false); return; } return show(Math.max(1, i + (dir || 1)), dir); }   // élément absent (mobile, droits…) : on saute l'étape

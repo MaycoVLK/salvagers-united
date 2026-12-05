@@ -12,6 +12,34 @@
       "destination": "/api/og?job=:jid"
     },
     {
+      "source": "/sell",
+      "destination": "/api/p?p=sell"
+    },
+    {
+      "source": "/sell/:slug",
+      "destination": "/api/p?p=sell&slug=:slug"
+    },
+    {
+      "source": "/jobs",
+      "destination": "/api/p?p=jobs"
+    },
+    {
+      "source": "/job/:slug",
+      "destination": "/api/p?p=jobs&slug=:slug"
+    },
+    {
+      "source": "/feeds/:f",
+      "destination": "/api/p?p=feed&f=:f"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/p?p=about"
+    },
+    {
+      "source": "/kit",
+      "destination": "/api/p?p=kit"
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy.html"
     },

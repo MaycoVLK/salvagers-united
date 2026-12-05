@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /api/ogimg
 Disallow: /api/
+Disallow: /kit
 
 Sitemap: https://www.couriers-united.space/sitemap.xml

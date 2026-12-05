@@ -3,6 +3,7 @@
 // Google n'utilise pas IndexNow : il passe par le sitemap déjà soumis dans la Search Console.
 // Aperçu sans rien envoyer : /api/indexnow?dry=1
 const L = require('./_lib.js');
+const { jobUrl } = require('./_pages/jobs.js');
 const KEY = '8e3f00a29992f7812b259948c73e7d92';
 
 module.exports = async (req, res) => {
@@ -11,13 +12,15 @@ module.exports = async (req, res) => {
     res.status(401).json({ ok: false, error: 'unauthorized' }); return;
   }
   const since = new Date(Date.now() - 2 * 86400000).toISOString();
-  const [listings, bps, shops] = await Promise.all([
+  const [listings, bps, shops, jobs] = await Promise.all([
     L.q(`marketplace_listings?select=item_name,seller_id&is_deleted=eq.false&created_at=gte.${since}&limit=500`),
     L.q(`blueprints?select=item_name,seller_id&is_deleted=eq.false&created_at=gte.${since}&limit=500`),
-    L.q('marketplace_shops?select=id,shop_name&limit=1000')
+    L.q('marketplace_shops?select=id,shop_name&limit=1000'),
+    L.q(`jobs?select=id,title&created_at=gte.${since}&status=in.(open,full)&limit=200`)
   ]);
   const byId = {}; shops.forEach(s => { byId[s.id] = s; });
-  const paths = new Set(['/', '/marketplace']);
+  const paths = new Set(['/', '/marketplace', '/jobs', '/sell']);
+  jobs.forEach(j => paths.add(jobUrl(j)));
   [...listings, ...bps].forEach(x => {
     if (L.itemUrl(x.item_name) !== '/item/') paths.add(L.itemUrl(x.item_name));
     const sh = byId[x.seller_id]; if (sh && sh.shop_name) paths.add(L.shopUrl(sh));

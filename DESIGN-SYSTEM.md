@@ -16,6 +16,7 @@ Vitrine vivante (toutes les briques rendues) : `/ds.html`
 | `cu-career.js` | Composants JS partagés : `CUCareer` (cartes carrière), `CUKit` (places, équipage, compte à rebours). |
 | `cu-dialog.js` | `cuConfirm()` (confirmation) et `cuAlert()` (bandeau d'info). Jamais `confirm()` / `alert()` natifs. |
 | `cu-safety.js` | Menu ⋯ Signaler / Bloquer. |
+| `cu-music.js` | `CUMusic` : radio « Salvage and Riff » (un seul lecteur audio par page, fichiers `/music/`). |
 
 ## 1. Jetons
 
@@ -54,6 +55,7 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Où vendre ? | `CUSell.mount(el, { lang, onEscort })` (cu-sell.js, données `/api/uex`) → formulaire (saisie `CUKit.combo`) + 3 routes `.cu-route` ; route choisie `.cu-sell-now` (`CUSell.now()`) ; exemple des visites guidées `CUSell.demo(true)` | dashboard › actions rapides (site + overlay), overlay réduit |
 | Suggestions (saisie) | `CUKit.combo(input, { items(q), onPick, empty })` → `.ds-combo-list` ; ou déclaratif `<input data-combo="nom">` + `window.CU_COMBOS.nom` ; tri : `CUKit.combo.filter(liste, q, clé, max)` | Où vendre ? (ressource, lieu), lieux de livraison, objets d'une commande, vaisseau du transporteur, vaisseaux d'un job |
 | Clic guidé | `CUKit.tap(el)` → `.ds-tap` (curseur qui vient « cliquer » un bouton, Promise) ; ne clique pas vraiment : l'appelant fait la suite | visites guidées et nouveautés (site + overlay) |
+| Radio | `CUMusic.mount(el, { lang })` → `.cu-mp` (pochette, égaliseur, position, volume, liste) ; mini lecteur `CUMusic.pill(el, { lang, always, onOpen })` → `.cu-mp-pill` ; visites guidées `CUMusic.preview(true/false)` (extrait en fondu, puis état d'avant). Jamais de lecture automatique ; égaliseur piloté en JS (pas d'animation en boucle) | dashboard (site + overlay), mini lecteur : site (hors dashboard), overlay réduit |
 | Étiquette | `CUKit.tag(texte, ton)` → `.ds-tag` (système d'un shop, qualité, craft, négociable, statut) | cartes marketplace, fiche d'annonce |
 | Prix / quantité | `.ds-price` (`.tbd` = à négocier) · `.ds-qty` | cartes |
 | Compte à rebours | `CUKit.cd(date)` dans `.cu-dk-cd` | prochain event |
@@ -79,7 +81,7 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 
 1. Ajouter ses étapes à la visite guidée complète : `cu-tour.js` (site) et `TOUR` dans `overlay.html` (5e colonne = clé).
    **Règle : dès qu'une étape (visite guidée ou nouveauté, site ou overlay) suppose de cliquer sur un onglet ou un bouton,
-   on montre le clic avec `CUKit.tap` (options `tap` / `afterTap` d'une étape de `cu-tour.js`, même séquence dans l'overlay)
+   on montre le clic avec `CUKit.tap` (options `tap` / `tapIf` / `afterTap` d'une étape de `cu-tour.js` ; overlay : `TOUR_TAP[clé]`)
    avant d'afficher la suite. Jamais de saut direct, jamais une autre animation de clic.**
 2. Ajouter une entrée **en tête** de `cu-news.js` (`id` unique, `at`, `fr`/`en` : nom + une phrase, clés `site` / `overlay`).
 3. Au prochain chargement, chaque joueur qui a déjà fait la visite voit « Hey <joueur>, nouvelle fonctionnalité » → Voir / Passer.

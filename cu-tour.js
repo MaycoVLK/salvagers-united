@@ -14,7 +14,7 @@
   var d = document, w = window;
   var TX = {
     fr:{
-      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'2 minutes · 11 étapes',
+      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'2 minutes · 12 étapes',
       hiT:'Bienvenue à bord', hiS:'Couriers United, c\'est des jobs entre joueurs, des équipages qui se montent en direct, des coursiers qui livrent et des carrières à faire grimper. On te fait le tour en une minute ?',
       byeT:'Paré au décollage', byeS:'Tu connais l\'essentiel. Mets-toi dispo, accepte ton premier job et commence ta carrière. Tu peux revoir cette visite à tout moment depuis tes réglages.',
       byeGo:'Voir les jobs', replay:'Revoir la visite guidée',
@@ -23,6 +23,7 @@
         nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
         quick:['Actions rapides','Tes raccourcis depuis le dashboard : commander à un coursier, publier un job, vendre un objet, te mettre dispo… et « Où vendre ? » pour écouler ta cargaison.'],
         sell:['Où vendre ?','Un clic sur « Où vendre ? » déroule le formulaire. Exemple : 12 caisses de 8 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu (des suggestions s\'affichent), puis tes caisses : nombre × taille, ou directement le total en SCU. 3 routes sortent : la plus proche, la plus rentable et celle qui reprend le plus. « Prendre cette route » la garde affichée, même dans l\'overlay réduit ; « Escorte » publie un job pour te faire couvrir.'],
+        music:['Radio Salvage and Riff','Quatre titres de synthwave industrielle signés Salvage and Riff, à écouter pendant que tu joues. Lecture, titre suivant, volume : tout est là. Quand tu quittes le dashboard, un mini lecteur te suit en bas de l\'écran.'],
         jobs:['Le tableau des jobs','Primes, escortes, taxi, events… Les contrats publiés par les joueurs. Accepte-en un, joue, l\'organisateur valide ta mission.'],
         crew:['Ma dispo','Un clic pour dire « je suis prêt » : crewman ou coursier, de 1 à 4 h. Tu apparais sur le site, dans l\'overlay et sur Discord, puis ça se coupe tout seul.'],
         create:['Créer','Publie un job, organise un event, recrute un équipage ou mets un objet en vente. Le menu s\'adapte à la page où tu es.'],
@@ -34,7 +35,7 @@
       }
     },
     en:{
-      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'2 minutes · 11 steps',
+      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'2 minutes · 12 steps',
       hiT:'Welcome aboard', hiS:'Couriers United is player-run jobs, crews that form live, couriers who deliver and careers to climb. Want the one-minute tour?',
       byeT:'Ready for launch', byeS:'You know the essentials. Set yourself available, take your first job and start your career. You can replay this tour any time from your settings.',
       byeGo:'See the jobs', replay:'Replay the guided tour',
@@ -43,6 +44,7 @@
         nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
         quick:['Quick actions','Your shortcuts from the dashboard: order from a courier, post a job, list an item, go available… and "Where to sell?" to offload your cargo.'],
         sell:['Where to sell?','Click "Where to sell?" to open the form. Example: 12 crates of 8 SCU of RMC at Port Tressler. Type your commodity and location (suggestions pop up), then your crates: count × size, or the total SCU directly. You get 3 routes: the closest, the most profitable and the one that takes the most. "Take this route" keeps it on screen, even in the reduced overlay; "Escort" posts a job to get you covered.'],
+        music:['Salvage and Riff radio','Four industrial synthwave tracks by Salvage and Riff to play while you fly. Play, skip, volume: it\'s all here. Leave the dashboard and a mini player follows you at the bottom of the screen.'],
         jobs:['The job board','Bounties, escorts, taxi, events… Contracts posted by players. Accept one, play, the host approves your mission.'],
         crew:['My availability','One click to say "I\'m ready": crewman or courier, for 1 to 4 h. You show up on the site, in the overlay and on Discord, then it turns itself off.'],
         create:['Create','Post a job, host an event, recruit a crew or sell an item. The menu adapts to the page you\'re on.'],
@@ -61,6 +63,7 @@
     { k:'quick',    sel:['#cuDeck .cu-dk-qa', '.cu-dk-qa'], prep:function(){ go('orders'); } },
     // tap : un curseur clique d'abord le bouton (on comprend comment ouvrir l'outil), puis afterTap le déplie
     { k:'sell',     sel:['#cuSellP.is-open', '#cuSellP'], prep:function(){ go('orders'); }, tap:['#cuDeck .cu-dk-q.is-where'], afterTap:function(){ peek(true); } },
+    { k:'music',    sel:['#cuMusicT'], prep:function(){ go('orders'); }, tap:['#cuMusicT .cu-mp-play'], tapIf:function(){ return !(w.CUMusic && w.CUMusic.playing()); }, afterTap:function(){ music(true); } },
     { k:'jobs',     sel:['#cuNav .cu-nav-btn[data-k="jobs"]'] },
     { k:'crew',     sel:['#cuCrew'], prep:function(){ go('jobs'); try{ w.CUJobs && w.CUJobs.setTab && w.CUJobs.setTab('board'); }catch(e){} } },
     { k:'create',   sel:['.create-wrap:not([hidden]) > .btn-primary:not([hidden])', '#cuCreate', '.cu-create'] },
@@ -183,6 +186,8 @@
 
   // « Où vendre ? » déplié avec un exemple le temps de son étape (cu-dash.js / cu-sell.js), puis remis comme avant
   var peeked = false;
+  // radio : un extrait en fondu pendant l'étape, puis la radio redevient comme le joueur l'avait laissée
+  function music(on){ try{ w.CUMusic && w.CUMusic.preview(on); }catch(e){} }
   function peek(on){ if(on === peeked) return; peeked = on; try{ w.CUDeck && w.CUDeck.sellPeek && w.CUDeck.sellPeek(on); }catch(e){} }
   async function show(n, dir){
     if(busy) return; busy = true;
@@ -190,11 +195,12 @@
     card.classList.add('out');
     // actions rapides / où vendre : l'outil du joueur est replié pour montrer le clic qui le déroule, même s'il l'avait laissé ouvert
     if(s.k === 'quick' || (s.k === 'sell' && peeked !== true)) peek('shut'); else if(s.k !== 'sell') peek(false);
+    if(s.k !== 'music') music(false);
     if(s.prep){ try{ s.prep(); }catch(e){} }
     target = null;
     if(s.tap){
-      var tp = null, open = d.querySelector('#cuSellP.is-open');   // (replié juste avant par peek('shut'))
-      if(open){ await wait(60); open = d.querySelector('#cuSellP.is-open'); }
+      var tp = null, open = s.tapIf ? !s.tapIf() : !!d.querySelector('#cuSellP.is-open');   // (« Où vendre ? » replié juste avant par peek('shut'))
+      if(open && !s.tapIf){ await wait(60); open = d.querySelector('#cuSellP.is-open'); }
       for(var k0 = 0; k0 < 20 && !tp; k0++){ tp = find(s.tap); if(!tp) await wait(100); }
       if(tp && !open && w.CUKit && w.CUKit.tap){
         // 1) projecteur + explication sur le bouton, 2) le curseur clique, 3) l'outil se déplie et le projecteur le suit
@@ -254,7 +260,7 @@
     try{ sb.from('profiles').update({ tour_done_at:new Date().toISOString() }).eq('id', id).then(function(){}, function(){}); }catch(e){}
   }
   function finish(){
-    if(!running) return; running = false; markDone(); peek(false);
+    if(!running) return; running = false; markDone(); peek(false); music(false);
     d.removeEventListener('keydown', onKey, true); w.removeEventListener('resize', loop); w.removeEventListener('scroll', loop, true);
     var r = root; root = null; r.classList.remove('on'); r.classList.add('bye');
     setTimeout(function(){ r.remove(); }, reduced ? 0 : 420);

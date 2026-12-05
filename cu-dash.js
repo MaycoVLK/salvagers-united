@@ -195,6 +195,19 @@
       (cards ? '<div class="cu-dk-rail">' + cards + '</div>' : '<p class="cu-dk-sub">' + esc(C.market ? t.mEmpty : '…') + '</p>') + '</section>';
   }
 
+  /* radio « Salvage and Riff » (cu-music.js) : HTML fixe (jamais redessiné par le rendu tuile par tuile, la musique ne se coupe pas) ;
+     le lecteur est monté dedans, et remonté seulement si la tuile a été remplacée (changement de langue). */
+  var mpUi = null, mpLang = null;
+  function musicHtml(){
+    if(!window.CUMusic) return '';
+    var n = window.CUMusic.tracks.length;
+    return '<section class="cu-dk-t cu-dk-mp" id="cuMusicT" style="--i:6"><header><h3>' + esc(window.CUMusic.title(L())) + '</h3><small>' + n + (L() === 'en' ? ' tracks' : ' titres') + ' · synthwave</small></header><div id="cuMusicHost"></div></section>';
+  }
+  function syncMusic(){
+    var host = $('cuMusicHost'); if(!host || !window.CUMusic) return;
+    if(!host.firstChild || mpLang !== LANG){ if(mpUi) mpUi.destroy(); mpLang = LANG; mpUi = window.CUMusic.mount(host, { lang:function(){ return LANG; } }); }
+  }
+
   // activité de la semaine : même composant que l'accueil visiteur (cu-activity.js remplit l'emplacement)
   function actHtml(){ return '<div class="cu-dk-act" style="--i:5"><div class="cu-act-slot" data-act="deck"></div></div>'; }
 
@@ -209,7 +222,7 @@
     var anchor = head ? head.nextSibling : host.firstChild;
     if(deck.parentNode !== host || (head && deck.previousSibling !== head)) host.insertBefore(deck, anchor);
     // tuile par tuile : seule une tuile qui a changé est redessinée (pas d'animation rejouée ailleurs)
-    var parts = [prioHtml(), eventHtml(), careerHtml(), quickHtml(), sellPanelHtml(), actHtml(), marketHtml()];
+    var parts = [prioHtml(), eventHtml(), careerHtml(), quickHtml(), sellPanelHtml(), actHtml(), musicHtml(), marketHtml()].filter(Boolean);
     var sigs = parts.map(function(h){ return h.replace(/<!--cd-->[\s\S]*?<!--\/cd-->/g, '').replace(/<b class="cu-dk-n" data-to="(\d+)">[^<]*</g, 'N$1'); });
     var first = !shownSig;
     if(first){ deck.innerHTML = parts.join(''); }
@@ -221,7 +234,7 @@
     shownSig = joined;
     if(first && !reduce){ deck.classList.add('enter'); setTimeout(function(){ deck.classList.remove('enter'); }, 1600); }
     countAll(first || animate);
-    syncSell();
+    syncSell(); syncMusic();
     d.body.classList.add('cu-deck-on');
     d.body.classList.toggle('cu-deck-noact', !activeOrders().length);
   }
@@ -273,6 +286,11 @@
   }catch(e){}
   ready(function(){
     tick = setInterval(loop, 1000);
+    // mini lecteur flottant : visible partout sur le site quand la radio tourne et que le lecteur du dashboard n'est pas à l'écran
+    if(window.CUMusic) window.CUMusic.pill(d.body, { lang:function(){ return LANG; }, onOpen:function(){
+      try{ window.CU.go('orders'); }catch(e){}
+      setTimeout(function(){ var t = $('cuMusicT'); if(t) t.scrollIntoView({ behavior:reduce ? 'auto' : 'smooth', block:'center' }); }, 250);
+    } });
     d.addEventListener('cu:jobs', function(){ if(visible()) render(true); });
     var oSL = window.setLang;
     if(typeof oSL === 'function') window.setLang = function(){ var r = oSL.apply(this, arguments); shownSig = ''; if(visible()) render(true); return r; };

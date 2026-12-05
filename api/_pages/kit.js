@@ -63,22 +63,49 @@ module.exports = async (req, res) => {
   const box = (id, label, text, help) => `<section style="margin-top:28px"><h2 style="margin-top:0">${label}</h2><p class="h2s">${help}</p>
     <textarea id="${id}" readonly style="width:100%;min-height:${Math.min(560, 70 + text.split('\n').length * 34)}px;background:#020303;color:var(--text);border:1px solid var(--line);padding:12px;font:13px/1.5 ui-monospace,monospace">${L.esc(text)}</textarea>
     <button class="cta" type="button" onclick="var t=document.getElementById('${id}');t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);this.textContent='COPIÉ ✓'">COPIER</button></section>`;
+  // ANNONCE DE LANCEMENT : la refonte du site, prête pour l'Alpha 5.0 (à poster tant que les chiffres hebdo sont modestes)
+  const launch = (src) => [
+    `**Couriers United has been fully rebuilt, just in time for Alpha 5.0**`,
+    ``,
+    `Couriers United is a free, player-run hub for Star Citizen: trade, deliver, hire and fly together across Stanton, Pyro and Nyx. aUEC only, sign in with Discord.`,
+    ``,
+    `We spent the last weeks rebuilding everything from scratch, and the players who tested it have been giving great feedback. Here is what is new:`,
+    ``,
+    `- **Where to sell?** Enter your commodity, your crates and where you are: get the closest, the most profitable and the biggest-buyer terminals, with travel time and earnings. Prices for every commodity: ${U('/sell', src)}`,
+    `- **Jobs & events**: post or take escorts, bounties, crew seats, mining and salvage ops, or full events with ships and seats to fill. Shared on Discord automatically: ${U('/jobs', src)}`,
+    `- **In-game overlay** (Windows): messages, jobs, market and your active sell route on top of the game, no alt-tab.`,
+    `- **Player shops & deliveries**: open your shop for free, sell gear and blueprints, and get orders delivered by vetted couriers: ${U('/marketplace', src)}`,
+    `- **Crew finder, careers and ranks**: show you are available, get pinged for crews, and build your reputation.`,
+    `- **A brand new interface**, with a guided tour to get started in a minute.`,
+    ``,
+    `It is ready for the 5.0 rush. If you try it, tell us what you think, we read everything.`,
+    ``,
+    `${U('/about', src)}`
+  ].join('\n');
+  const launchSpec = launch('spectrum'), launchRed = launch('reddit');
+  const launchTitle = 'Couriers United: our Star Citizen player hub is fully rebuilt and ready for Alpha 5.0 (shops, deliveries, jobs & events, where to sell, in-game overlay)';
+  const launchShort = `Couriers United is fully rebuilt for Alpha 5.0: where-to-sell routes, jobs & events, player shops, deliveries and an in-game overlay. Free, aUEC only → ${U('/about', 'social')}`;
   const stamp = new Date().toISOString().slice(0, 13);   // l'image change au plus une fois par heure (cache)
   const body = `
   <p class="crumbs"><a href="/">Couriers United</a> › Kit de diffusion</p>
-  <h1>Kit de diffusion de la semaine</h1>
-  <p class="lead">Textes prêts à coller, générés avec les chiffres des 7 derniers jours. Spectrum et Reddit interdisent la publication par robot : c'est à toi de les poster. Les liens sont tracés (utm) pour voir d'où viennent les visites.</p>
-  <section style="margin-top:28px"><h2 style="margin-top:0">Illustrations</h2><p class="h2s">Générées avec les chiffres de la semaine. Le format large va avec Spectrum et un post Reddit avec lien ; le carré avec un post image Reddit, X ou Instagram. Clic droit ou « Télécharger », puis joins l'image à ton message.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start">
-      <figure style="margin:0"><img src="/api/ogimg?kit=wide&amp;v=${stamp}" alt="Weekly report, wide" width="1200" height="630" style="width:100%;height:auto;border:1px solid var(--line)"><figcaption class="ctas" style="margin-top:8px"><a class="cta" href="/api/ogimg?kit=wide&amp;v=${stamp}" download="couriers-united-weekly-wide.png">TÉLÉCHARGER · 1200×630</a></figcaption></figure>
-      <figure style="margin:0"><img src="/api/ogimg?kit=square&amp;v=${stamp}" alt="Weekly report, square" width="1080" height="1080" style="width:100%;height:auto;border:1px solid var(--line)"><figcaption class="ctas" style="margin-top:8px"><a class="cta" href="/api/ogimg?kit=square&amp;v=${stamp}" download="couriers-united-weekly-square.png">TÉLÉCHARGER · 1080×1080</a></figcaption></figure>
-      <figure style="margin:0"><img src="/og-cover.png" alt="Couriers United" width="1200" height="630" style="width:100%;height:auto;border:1px solid var(--line)"><figcaption class="ctas" style="margin-top:8px"><a class="cta ghost" href="/og-cover.png" download="couriers-united.png">VISUEL GÉNÉRAL</a></figcaption></figure>
-    </div></section>
-  ${box('kSpec', 'Spectrum', spectrum, 'À poster dans le canal de ton org ou dans les forums communautaires adaptés (échanges, LFG). Spectrum accepte ce format (gras, listes, liens).')}
-  ${box('kRedT', 'Reddit · titre', titleR, 'Pour le marché, r/Starcitizen_trades. Sur r/starcitizen, l\'autopromotion est limitée : poste-le comme outil communautaire, rarement, et participe aux discussions à côté.')}
+  <h1>Kit de diffusion</h1>
+  <p class="lead">Textes et visuels prêts à coller. Spectrum et Reddit interdisent la publication par robot : c'est à toi de les poster. Les liens sont tracés (utm) pour voir d'où viennent les visites.</p>
+  <h2>Annonce : la refonte, prête pour l'Alpha 5.0</h2>
+  <p class="h2s">À utiliser maintenant : on met en avant les nouveautés plutôt que des chiffres encore modestes. Si tu cites des retours de joueurs, utilise de vraies phrases, avec leur accord.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start"><figure style="margin:0"><img src="/api/ogimg?kit=launch" alt="Rebuilt for Alpha 5.0, wide" width="1200" height="630" style="width:100%;height:auto;border:1px solid var(--line)"><figcaption class="ctas" style="margin-top:8px"><a class="cta" href="/api/ogimg?kit=launch" download="couriers-united-5-0-wide.png">TÉLÉCHARGER · 1200×630</a></figcaption></figure><figure style="margin:0"><img src="/api/ogimg?kit=launch-square" alt="Rebuilt for Alpha 5.0, square" width="1080" height="1080" style="width:100%;height:auto;border:1px solid var(--line)"><figcaption class="ctas" style="margin-top:8px"><a class="cta" href="/api/ogimg?kit=launch-square" download="couriers-united-5-0-square.png">TÉLÉCHARGER · 1080×1080</a></figcaption></figure></div>
+  ${box('lSpec', 'Spectrum', launchSpec, 'À poster dans le canal de ton org et dans les forums communautaires adaptés. Spectrum accepte ce format (gras, listes, liens).')}
+  ${box('lRedT', 'Reddit · titre', launchTitle, 'Sur r/starcitizen, l\'autopromotion est limitée : poste-le comme outil communautaire (flair adapté), une seule fois, et réponds aux commentaires. Pour le marché, r/Starcitizen_trades.')}
+  ${box('lRed', 'Reddit · texte', launchRed, 'Colle-le en mode Markdown.')}
+  ${box('lShort', 'Discord / X · court', launchShort, 'Pour une annonce rapide dans d\'autres serveurs Discord (avec l\'accord des admins) ou sur X.')}
+  <details style="margin-top:48px;border-top:1px solid var(--line);padding-top:16px"><summary style="cursor:pointer;font-family:var(--f-legacy);font-size:28px;color:var(--text)">Récap hebdo (avec les chiffres, pour plus tard)</summary>
+  <p class="h2s" style="margin-top:12px">Généré avec les chiffres des 7 derniers jours. À utiliser quand l'activité donnera envie.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start"><figure style="margin:0"><img loading="lazy" src="/api/ogimg?kit=wide&amp;v=${stamp}" alt="Weekly report, wide" width="1200" height="630" style="width:100%;height:auto;border:1px solid var(--line)"><figcaption class="ctas" style="margin-top:8px"><a class="cta" href="/api/ogimg?kit=wide&amp;v=${stamp}" download="couriers-united-weekly-wide.png">TÉLÉCHARGER · 1200×630</a></figcaption></figure><figure style="margin:0"><img loading="lazy" src="/api/ogimg?kit=square&amp;v=${stamp}" alt="Weekly report, square" width="1080" height="1080" style="width:100%;height:auto;border:1px solid var(--line)"><figcaption class="ctas" style="margin-top:8px"><a class="cta" href="/api/ogimg?kit=square&amp;v=${stamp}" download="couriers-united-weekly-square.png">TÉLÉCHARGER · 1080×1080</a></figcaption></figure><figure style="margin:0"><img loading="lazy" src="/og-cover.png" alt="Couriers United" width="1200" height="630" style="width:100%;height:auto;border:1px solid var(--line)"><figcaption class="ctas" style="margin-top:8px"><a class="cta ghost" href="/og-cover.png" download="couriers-united.png">VISUEL GÉNÉRAL</a></figcaption></figure></div>
+  ${box('kSpec', 'Spectrum', spectrum, 'À poster dans le canal de ton org ou dans les forums communautaires adaptés.')}
+  ${box('kRedT', 'Reddit · titre', titleR, 'Pour le marché, r/Starcitizen_trades.')}
   ${box('kRed', 'Reddit · texte', reddit, 'Colle-le en mode Markdown.')}
-  ${box('kShort', 'Discord / X · court', short, 'Pour une annonce rapide dans d\'autres serveurs Discord (avec l\'accord des admins) ou sur X.')}`;
-  let html = L.layout({ title: 'Kit de diffusion · Couriers United', desc: 'Textes de la semaine prêts à coller.', path: '/kit', body, noindex: true });
+  ${box('kShort', 'Discord / X · court', short, 'Annonce rapide.')}
+  </details>`;
+  let html = L.layout({ title: 'Kit de diffusion · Couriers United', desc: 'Textes et visuels prêts à coller.', path: '/kit', body, noindex: true });
   html = html.replace('<html lang="en">', '<html lang="fr">');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'private, no-store');

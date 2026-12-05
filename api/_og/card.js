@@ -169,6 +169,31 @@ function week(w, square) {
   ], 85, W, H);
 }
 
+// Visuel d'annonce « rebuilt for Alpha 5.0 » : les nouveautés de la refonte, sans chiffres
+function launch(square) {
+  const W = square ? 1080 : 1200, H = square ? 1080 : 630, pad = 72;
+  const F = [['taxi', 'WHERE TO SELL?', '3 routes from where you are'], ['event', 'JOBS & EVENTS', 'Escorts, bounties, crews'], ['cargo', 'SHOPS & DELIVERIES', 'Player shops, vetted couriers'],
+    ['escort', 'IN-GAME OVERLAY', 'On top of the game, no alt-tab'], ['crew', 'CREW FINDER', 'Get pinged for crews'], ['bounty', 'CAREERS & RANKS', 'Build your reputation']];
+  const tw = Math.floor((square ? (W - pad * 2 - 16) / 2 : (W - pad * 2 - 32) / 3) - 34);   // largeur du contenu (sans padding ni bordure)
+  const tile = ([ic, t, d], i) => h('div', { alignItems: square ? 'flex-start' : 'center', flexDirection: square ? 'column' : 'row', width: tw, padding: square ? '24px 16px' : '14px 16px', border: '1px solid ' + C.line2, backgroundColor: 'rgba(10,17,16,0.88)', marginRight: (square ? i % 2 === 0 : i % 3 !== 2) ? 16 : 0, marginBottom: 14 },
+    h('div', { width: square ? 64 : 48, height: square ? 64 : 48, border: '2px solid ' + C.accent, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,140,26,0.1)', marginRight: 14, marginBottom: square ? 16 : 0, flexShrink: 0 }, svgIcon(IC[ic], C.accent, square ? 36 : 28)),
+    h('div', { flexDirection: 'column' }, h('div', { fontFamily: 'Ox', fontWeight: 700, fontSize: square ? 26 : 20, letterSpacing: 1.5, color: C.text }, t), h('div', { fontSize: square ? 22 : 18, color: C.muted, marginTop: square ? 6 : 2 }, d)));
+  return frame([
+    h('img', { src: logo(), width: square ? 620 : 420, height: square ? 369 : 250, position: 'absolute', right: square ? -90 : -30, top: square ? 30 : 20, opacity: square ? 0.12 : 0.9 }),
+    h('div', { position: 'absolute', left: pad, top: square ? pad : 60, right: pad, bottom: square ? pad : 54, flexDirection: 'column' },
+      kicker('STAR CITIZEN // PLAYER NETWORK'),
+      h('div', { fontFamily: 'Ox', fontWeight: 700, fontSize: square ? 92 : 60, lineHeight: 1, color: '#ffffff', marginTop: square ? 40 : 22 }, 'COURIERS UNITED'),
+      h('div', { alignItems: 'center', marginTop: square ? 16 : 10 },
+        h('div', { fontFamily: 'Ox', fontWeight: 700, fontSize: square ? 52 : 38, color: C.accent, letterSpacing: 1 }, 'FULLY REBUILT'),
+        h('div', { fontFamily: 'Mo', fontSize: square ? 22 : 18, letterSpacing: 3, color: C.bg, backgroundColor: C.accent, padding: '6px 14px', marginLeft: 18 }, 'READY FOR ALPHA 5.0')),
+      h('div', { flexWrap: 'wrap', width: W - pad * 2, marginTop: square ? 44 : 30 }, F.map(tile)),
+      h('div', { flexGrow: 1 }),
+      h('div', { justifyContent: 'space-between', alignItems: 'center' },
+        h('div', { fontSize: square ? 24 : 20, color: C.muted }, 'Free · aUEC only · Sign in with Discord'),
+        h('div', { fontFamily: 'Mo', fontSize: square ? 24 : 20, color: C.accent }, 'couriers-united.space')))
+  ], 82, W, H);
+}
+
 async function png(tree, W, H) {
   W = W || 1200; H = H || 630;
   const sm = require('satori'); const satori = sm.default || sm;
@@ -176,4 +201,4 @@ async function png(tree, W, H) {
   const svg = await satori(tree, { width: W, height: H, fonts: fonts() });
   return new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng();
 }
-module.exports = { cover: () => png(cover()), job: j => png(job(j)), week: (w, square) => square ? png(week(w, true), 1080, 1080) : png(week(w)) };
+module.exports = { launch: square => square ? png(launch(true), 1080, 1080) : png(launch(false)), cover: () => png(cover()), job: j => png(job(j)), week: (w, square) => square ? png(week(w, true), 1080, 1080) : png(week(w)) };

@@ -13,6 +13,7 @@ module.exports = async (req, res) => {
       if (rows[0]) png = await K.job(rows[0]);
     }
     const kit = String(req.query.kit || '');
+    if (!png && (kit === 'launch' || kit === 'launch-square')) png = await K.launch(kit === 'launch-square');   // annonce « refonte prête pour l'Alpha 5.0 »
     if (!png && (kit === 'wide' || kit === 'square')) png = await K.week(await weekCard(), kit === 'square');   // visuel hebdo du kit de diffusion
     if (!png) png = await K.cover();
     res.setHeader('Content-Type', 'image/png');

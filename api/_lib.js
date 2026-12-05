@@ -125,7 +125,7 @@ main,.wrap,.hero>*{min-width:0}
 
 function layout({ title, desc, path, body, jsonld, image }) {
   const url = SITE + path;
-  const img = image || SITE + '/cu-logo.png';
+  const img = image || SITE + '/og-cover.png';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>

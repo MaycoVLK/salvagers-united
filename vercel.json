@@ -1,6 +1,17 @@
 {
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "job",
+          "value": "(?<jid>[0-9a-fA-F-]{36})"
+        }
+      ],
+      "destination": "/api/og?job=:jid"
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy.html"
     },
@@ -35,7 +46,7 @@
   ],
   "headers": [
     {
-      "source": "/(cu-logo.png|cu-logo.webp|apple-touch-icon.png)",
+      "source": "/(cu-logo.png|cu-logo.webp|apple-touch-icon.png|og-cover.png)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -71,5 +82,10 @@
       "path": "/api/indexnow",
       "schedule": "0 6 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "api/ogimg.js": {
+      "includeFiles": "api/_og/**"
+    }
+  }
 }

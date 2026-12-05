@@ -1012,9 +1012,12 @@ var chan = null;
 function subscribe(){
   if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; }
   if(!me()) return;
-  chan = sb.channel('cu-overlay-' + me())
+  var c = chan = sb.channel('cu-overlay-' + me())
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'notifications', filter:'user_id=eq.' + me() }, function(p){ if(p && p.new) onNotif(p.new); })
     .subscribe(function(st){
+      // un ancien canal qu'on vient de fermer nous-mêmes envoie « CLOSED » : l'ignorer, sinon on se réabonne en boucle
+      // (et chaque réabonnement relançait syncMsgs : ~1 600 requêtes / heure pour un seul overlay)
+      if(c !== chan) return;
       if(st === 'SUBSCRIBED'){ setOnline(true); if(resubN){ syncMsgs(); } resubN = 0; return; }
       if(st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED'){ setOnline(false); resubLater(); }
     });
@@ -1420,9 +1423,9 @@ var pres = null, onlineIds = {};
 function subscribePresence(){
   if(pres){ try{ sb.removeChannel(pres); }catch(e){} pres = null; }
   onlineIds = {}; if(!me()) return;
-  pres = sb.channel('site-presence', { config:{ presence:{ key:me() } } });
-  pres.on('presence', { event:'sync' }, function(){ var st = pres.presenceState(); onlineIds = {}; Object.keys(st).forEach(function(k){ onlineIds[k] = 1; }); renderPres(); })
-    .subscribe(function(st){ if(st === 'SUBSCRIBED') pres.track({ online_at:new Date().toISOString(), via:'overlay', app:!!API }); });
+  var pc = pres = sb.channel('site-presence', { config:{ presence:{ key:me() } } });
+  pres.on('presence', { event:'sync' }, function(){ if(pc !== pres) return; var st = pres.presenceState(); onlineIds = {}; Object.keys(st).forEach(function(k){ onlineIds[k] = 1; }); renderPres(); })
+    .subscribe(function(st){ if(pc === pres && st === 'SUBSCRIBED') pres.track({ online_at:new Date().toISOString(), via:'overlay', app:!!API }); });
 }
 var olT = null;
 function renderPres(){

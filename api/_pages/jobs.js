@@ -39,7 +39,7 @@ async function board(req, res) {
   <p class="crumbs"><a href="/">Couriers United</a> › Jobs &amp; events</p>
   <h1>Star Citizen jobs &amp; events board</h1>
   <p class="lead">Contracts posted by players: escorts, bounties, crew seats, taxi, supply runs, mining and salvage ops, plus community events with ships and seats to fill. Free to join with your Discord account.</p>
-  <div class="stats"><div class="stat"><b>${jobs.length}</b><span>open jobs</span></div><div class="stat"><b>${events.length}</b><span>upcoming events</span></div></div>
+  <div class="stats"><div class="stat"><b>${jobs.length}</b><span>open job${jobs.length === 1 ? '' : 's'}</span></div><div class="stat"><b>${events.length}</b><span>upcoming event${events.length === 1 ? '' : 's'}</span></div></div>
   <div class="band"><div><b>Post your own job or event</b><span>Need an escort, a crew for your Carrack or gunners for a bounty? Post it in the app: it is shared on Discord and players apply in one click.</span></div><a class="cta" href="/?utm_source=seo&amp;utm_medium=jobs">OPEN THE JOB BOARD ▸</a></div>
   ${events.length ? `<h2>Upcoming events</h2><div class="shops">${events.map(card).join('')}</div>` : ''}
   ${Object.keys(cats).map(k => `<h2>${L.esc(CAT[k] || 'Jobs')}</h2><div class="shops">${cats[k].map(card).join('')}</div>`).join('')}
@@ -47,7 +47,7 @@ async function board(req, res) {
   const jsonld = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Couriers United', item: L.SITE + '/' },
     { '@type': 'ListItem', position: 2, name: 'Jobs & events', item: L.SITE + '/jobs' } ] }];
-  L.send(res, L.layout({ title: `Star Citizen jobs & events — ${jobs.length} open contracts, ${events.length} events | Couriers United`, desc: `Player-posted Star Citizen contracts and events: escorts, bounties, crew seats, mining and salvage ops across Stanton, Pyro and Nyx. ${jobs.length} open jobs and ${events.length} upcoming events right now.`, path: '/jobs', body, jsonld }));
+  L.send(res, L.layout({ title: `Star Citizen jobs & events — ${jobs.length} open contract${jobs.length === 1 ? '' : 's'}, ${events.length} event${events.length === 1 ? '' : 's'} | Couriers United`, desc: `Player-posted Star Citizen contracts and events: escorts, bounties, crew seats, mining and salvage ops across Stanton, Pyro and Nyx. ${jobs.length} open jobs and ${events.length} upcoming events right now.`, path: '/jobs', body, jsonld }));
 }
 
 async function detail(req, res, raw) {

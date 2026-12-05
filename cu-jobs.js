@@ -181,8 +181,9 @@
     var p = S.people[id]; return p ? (p.rsi_handle || p.discord_username || '—') : '—';
   }
 
+  var lastAll = 0;
   async function loadAll(){
-    if(S.loading) return; S.loading = true;
+    if(S.loading) return; S.loading = true; lastAll = Date.now();
     try{
       var r = await sb.from('jobs').select('*').neq('status', 'cancelled').order('created_at', { ascending:false }).limit(300);
       if(r.error){ if(isMissing(r.error)){ S.missing = true; S.ready = true; render(); return; } throw r.error; }
@@ -886,6 +887,7 @@
   /* ------------------------------------------------------------------ notifications + encadré du dashboard */
   async function dot(){
     if(!me() || S.missing) { window.CU.setDot('jobs', false); return; }
+    var u = window.CU_UNREAD; if(u && Date.now() - u.at < 60000){ window.CU.setDot('jobs', (u.cnt.jobs || 0) > 0); return; }   // compteurs déjà chargés (cu-app.js)
     try{
       var r = await sb.from('notifications').select('id', { count:'exact', head:true }).eq('user_id', me()).eq('category', 'jobs').eq('read', false);
       window.CU.setDot('jobs', (r && r.count) > 0);
@@ -894,6 +896,7 @@
   async function markRead(){
     if(!me()) return;
     try{ await sb.from('notifications').update({ read:true }).eq('user_id', me()).eq('category', 'jobs').eq('read', false); }catch(e){}
+    if(window.CU_UNREAD) window.CU_UNREAD.cnt.jobs = 0;
     window.CU.setDot('jobs', false);
   }
   function eventsBox(){
@@ -963,7 +966,7 @@
     });
     // le dashboard affiche un encadré « Jobs » ; on le met à jour quand il se recharge
     var orig = window.loadClientDashboard;
-    if(typeof orig === 'function') window.loadClientDashboard = function(){ var r = orig.apply(this, arguments); setTimeout(function(){ loadAll(); }, 50); return r; };
+    if(typeof orig === 'function') window.loadClientDashboard = function(){ var r = orig.apply(this, arguments); setTimeout(function(){ if(Date.now() - lastAll > 30000) loadAll(); }, 50); return r; };   // le dashboard se recharge souvent : les jobs suivent au plus toutes les 30 s
     var origL = window.setLang;
     if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); var s = $('cuD-jobs'); if(s) s.__h = null; var ev = $('cuD-events'); if(ev) ev.__h = null; dashBox(); eventsBox(); return r; };
     setTimeout(loadAll, 600);

@@ -33,19 +33,20 @@ const svgIcon = (inner, color, size) => h('img', { src: 'data:image/svg+xml;base
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>').toString('base64'), width: size, height: size });
 
 // cadre commun : fond, grille, halo, cadre HUD et coins
-function frame(children, glowX) {
+function frame(children, glowX, W, H) {
+  W = W || 1200; H = H || 630;
   const corner = (pos) => h('div', Object.assign({ position: 'absolute', width: 40, height: 40, borderColor: C.accent, borderStyle: 'solid', borderWidth: 0 }, pos));
   return h('div', {
-    width: 1200, height: 630, position: 'relative', backgroundColor: C.bg, color: C.text, fontFamily: 'Ba',
+    width: W, height: H, position: 'relative', backgroundColor: C.bg, color: C.text, fontFamily: 'Ba',
     backgroundImage: `radial-gradient(circle at ${glowX || 78}% 46%, rgba(255,140,26,0.22) 0%, rgba(255,140,26,0.06) 32%, rgba(5,6,6,0) 58%), linear-gradient(rgba(174,245,224,0.045) 1px, rgba(0,0,0,0) 1px), linear-gradient(90deg, rgba(174,245,224,0.045) 1px, rgba(0,0,0,0) 1px)`,
-    backgroundSize: '1200px 630px, 48px 48px, 48px 48px'
+    backgroundSize: `${W}px ${H}px, 48px 48px, 48px 48px`
   },
     h('div', { position: 'absolute', left: 28, top: 28, right: 28, bottom: 28, border: '1px solid ' + C.line2 }),
     corner({ left: 20, top: 20, borderLeftWidth: 3, borderTopWidth: 3 }),
     corner({ right: 20, top: 20, borderRightWidth: 3, borderTopWidth: 3 }),
     corner({ left: 20, bottom: 20, borderLeftWidth: 3, borderBottomWidth: 3 }),
     corner({ right: 20, bottom: 20, borderRightWidth: 3, borderBottomWidth: 3 }),
-    h('div', { position: 'absolute', left: 0, top: 0, width: 1200, height: 4, backgroundImage: `linear-gradient(90deg, ${C.accent}, rgba(255,140,26,0.15) 60%, rgba(255,140,26,0))` }),
+    h('div', { position: 'absolute', left: 0, top: 0, width: W, height: 4, backgroundImage: `linear-gradient(90deg, ${C.accent}, rgba(255,140,26,0.15) 60%, rgba(255,140,26,0))` }),
     children);
 }
 const kicker = (txt, color) => h('div', { alignItems: 'center', fontFamily: 'Mo', fontSize: 20, letterSpacing: 4, color: color || C.accent },
@@ -134,10 +135,45 @@ function job(j) {
   ], 82);
 }
 
-async function png(tree) {
+// Visuel hebdo du kit de diffusion (Spectrum, Reddit, X) : 1200 × 630 (wide) ou 1080 × 1080 (square)
+// w = { items, shops, jobs, events: [{ title, starts_at, system }], top: [{ name, n }], week }
+function week(w, square) {
+  const W = square ? 1080 : 1200, H = square ? 1080 : 630, pad = 72;
+  const stat = (n, label, color) => h('div', { flexDirection: 'column', flexGrow: 1, flexBasis: 0, padding: '16px 20px', border: '1px solid ' + C.line2, backgroundColor: 'rgba(10,17,16,0.85)', marginRight: 14 },
+    h('div', { fontFamily: 'Mo', fontSize: square ? 64 : 54, color: color || C.accent, lineHeight: 1 }, String(n)),
+    h('div', { fontFamily: 'Mo', fontSize: 16, letterSpacing: 3, color: C.muted, marginTop: 10 }, label));
+  const evs = (w.events || []).slice(0, square ? 3 : 2);
+  const top = (w.top || []).slice(0, 3);
+  const row = (left, right, color) => h('div', { justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderTop: '1px dashed ' + C.line2 },
+    h('div', { fontSize: 24, fontWeight: 600, color: C.text, maxWidth: W - pad * 2 - 300, overflow: 'hidden' }, left.length > 46 ? left.slice(0, 44) + '…' : left),
+    h('div', { fontFamily: 'Mo', fontSize: 18, color: color || C.muted }, right));
+  return frame([
+    h('img', { src: logo(), width: square ? 620 : 520, height: square ? 369 : 309, position: 'absolute', right: -90, top: square ? 40 : 20, opacity: 0.09 }),
+    h('div', { position: 'absolute', left: pad, top: pad, right: pad, bottom: pad, flexDirection: 'column' },
+      h('div', { justifyContent: 'space-between', alignItems: 'center' }, kicker('COURIERS UNITED // WEEKLY REPORT'), h('div', { fontFamily: 'Mo', fontSize: 18, letterSpacing: 3, color: C.muted }, w.week || '')),
+      h('div', { fontFamily: 'Ox', fontWeight: 700, fontSize: square ? 84 : 64, lineHeight: 1, color: '#ffffff', marginTop: square ? 40 : 26 }, 'THIS WEEK'),
+      h('div', { fontFamily: 'Ox', fontWeight: 700, fontSize: square ? 84 : 64, lineHeight: 1, color: C.accent }, 'IN THE VERSE'),
+      h('div', { marginTop: square ? 40 : 26 },
+        stat(w.items, 'NEW ITEMS'), stat(w.jobs, 'OPEN JOBS', C.ok), stat(w.events_n != null ? w.events_n : evs.length, 'EVENTS', C.Nyx), square ? null : stat(w.shops, 'NEW SHOPS', C.Stanton)),
+      evs.length || top.length ? h('div', { flexDirection: 'column', marginTop: square ? 36 : 22 },
+        evs.length ? h('div', { fontFamily: 'Mo', fontSize: 16, letterSpacing: 3, color: C.Nyx, marginBottom: 4 }, 'UPCOMING EVENTS') : null,
+        evs.map(e => row(e.title, `${e.when}${e.system && e.system !== 'Any' ? ' · ' + e.system.toUpperCase() : ''}`, C.Nyx)),
+        square && top.length ? h('div', { fontFamily: 'Mo', fontSize: 16, letterSpacing: 3, color: C.accent, marginTop: 22, marginBottom: 4 }, 'MOST ACTIVE SHOPS') : null,
+        square ? top.map(t => row(t.name, `+${t.n} ITEM${t.n === 1 ? '' : 'S'}`, C.accent)) : null) : null,
+      h('div', { flexGrow: 1 }),
+      square ? h('div', { fontSize: 28, fontWeight: 600, color: C.text, marginBottom: 8 }, 'Player shops · Deliveries · Jobs & crews · Events') : null,
+      square ? h('div', { fontSize: 22, color: C.muted, marginBottom: 30 }, 'Free Star Citizen player hub, aUEC only. Join with Discord.') : null,
+      h('div', { justifyContent: 'space-between', alignItems: 'center' },
+        h('div', { alignItems: 'center' }, h('img', { src: logo(), width: 76, height: 45 }), h('div', { fontFamily: 'Ox', fontWeight: 700, fontSize: 24, letterSpacing: 3, marginLeft: 14, color: C.text }, 'COURIERS UNITED')),
+        h('div', { fontFamily: 'Mo', fontSize: 20, color: C.accent }, 'couriers-united.space')))
+  ], 85, W, H);
+}
+
+async function png(tree, W, H) {
+  W = W || 1200; H = H || 630;
   const sm = require('satori'); const satori = sm.default || sm;
   const { Resvg } = require('@resvg/resvg-js');
-  const svg = await satori(tree, { width: 1200, height: 630, fonts: fonts() });
-  return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
+  const svg = await satori(tree, { width: W, height: H, fonts: fonts() });
+  return new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng();
 }
-module.exports = { cover: () => png(cover()), job: j => png(job(j)) };
+module.exports = { cover: () => png(cover()), job: j => png(job(j)), week: (w, square) => square ? png(week(w, true), 1080, 1080) : png(week(w)) };

@@ -100,6 +100,15 @@
     stop(true, function(){ S.started = was.started; if(a){ if(S.i !== was.i) load(was.i, was.pos); else try{ a.currentTime = was.pos; }catch(e){} } paint(); });
   }
 
+  /* partie d'arcade : la radio passe en fond (un titre au hasard), puis tout redevient comme avant la partie
+     (si le joueur écoutait déjà la radio, elle reprend son titre et sa position) */
+  var gm = null;
+  function game(on){
+    if(on){ if(gm) return; own(); gm = { started:S.started, i:S.i, pos:a ? a.currentTime : S.pos, was:playing() }; audio(); var n = Math.floor(Math.random() * TRACKS.length); if(n === S.i) n = (n + 1) % TRACKS.length; load(n, 0); go(true); return; }
+    if(!gm) return; var was = gm; gm = null;
+    stop(true, function(){ S.started = was.started; load(was.i, was.pos); if(was.was) go(true); paint(); });
+  }
+
   /* ---------- touches multimédia / contrôles du système ---------- */
   function session(){
     var ms = navigator.mediaSession; if(!ms || !w.MediaMetadata) return;
@@ -263,6 +272,6 @@
   }
   function panelOpen(){ return !!(pop && !pop.hidden); }
 
-  w.CUMusic = { tracks:TRACKS, artist:ARTIST, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview,
+  w.CUMusic = { tracks:TRACKS, artist:ARTIST, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview, game:game,
     refresh:paint, playing:playing, started:function(){ return S.started; }, title:function(lang){ var x = TX[lang === 'en' ? 'en' : 'fr']; return x.k + ' · ' + ARTIST; } };
 })();

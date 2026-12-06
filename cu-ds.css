@@ -604,17 +604,44 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-arc-vis .v-pw path{ fill:color-mix(in srgb, var(--ok) 15%, transparent); stroke:var(--ok); }
 .cu-arc-vis .v-pw{ animation:cuArcBob 1.6s ease-in-out infinite; }
 @keyframes cuArcBob{ 50%{ transform:translateY(-6px); } }
-/* Assaut au sol : planète, crête, sol, char de profil qui tire, flak vers les chasseurs, fantassins */
-.cu-arc-vis .v-planet{ stroke:color-mix(in srgb, var(--accent) 45%, transparent); fill:color-mix(in srgb, var(--accent) 10%, transparent); }
-.cu-arc-vis .v-ridge{ fill:color-mix(in srgb, var(--accent) 7%, var(--bg)); stroke:color-mix(in srgb, var(--accent) 35%, transparent); }
-.cu-arc-vis .v-gnd{ stroke:var(--accent); stroke-width:1.6; }
-.cu-arc-vis .v-ship circle{ fill:var(--bg2); }
-.cu-arc-vis .v-barrel{ stroke-width:3; }
-.cu-arc-gc[data-g="assaut"] .v-shot{ stroke:var(--warn, #ffc94a); }
-.cu-arc-vis .v-flak{ stroke:var(--info, #5ec8ff); stroke-width:2; animation:cuArcFlak .9s linear infinite; }
-.cu-arc-vis .v-flk circle{ fill:color-mix(in srgb, var(--info, #5ec8ff) 25%, transparent); stroke:var(--info, #5ec8ff); animation:cuArcBoom 1.1s var(--ease) infinite; transform-box:fill-box; transform-origin:center; }
-.cu-arc-vis .v-flk circle + circle{ animation-delay:.4s; }
-@keyframes cuArcFlak{ from{ transform:translate(0, 0); opacity:1; } to{ transform:translate(150px, -100px); opacity:0; } }
+/* Assaut au sol : même scène que le jeu (dégradés aux couleurs du thème, char aux formes du jeu, éclairage) */
+.cu-arc-vis .a-scene{ stroke-width:1; }
+.cu-arc-vis .a-stars circle{ fill:var(--text-2); stroke:none; opacity:.6; }
+.cu-arc-vis .a-pl .rg, .cu-arc-vis .a-pl .rgf{ fill:none; stroke:color-mix(in srgb, var(--accent) 45%, transparent); stroke-width:3; }
+.cu-arc-vis .a-pl .rgf{ stroke-width:3.5; }
+.cu-arc-vis .a-r1{ fill:color-mix(in srgb, var(--accent) 12%, var(--bg)); stroke:color-mix(in srgb, var(--accent) 28%, transparent); }
+.cu-arc-vis .a-r2{ fill:color-mix(in srgb, var(--accent) 7%, var(--bg)); stroke:color-mix(in srgb, var(--accent) 42%, transparent); }
+.cu-arc-vis .a-gnd{ fill:color-mix(in srgb, var(--accent) 8%, var(--bg)); stroke:none; }
+.cu-arc-vis .a-gl{ stroke:var(--accent); stroke-width:1.2; filter:drop-shadow(0 0 3px var(--accent)); }
+.cu-arc-vis .a-tank *{ vector-effect:non-scaling-stroke; }
+.cu-arc-vis .a-tank .sh{ fill:rgba(0,0,0,.5); stroke:none; }
+.cu-arc-vis .a-tank .trk{ fill:var(--bg); stroke:color-mix(in srgb, var(--accent) 70%, transparent); stroke-width:2.2; stroke-dasharray:2 2; animation:cuArcTrk .6s linear infinite; }
+.cu-arc-vis .a-tank .whl circle{ fill:color-mix(in srgb, var(--accent) 10%, var(--bg2)); stroke:color-mix(in srgb, var(--accent) 80%, transparent); }
+.cu-arc-vis .a-tank .whl .h{ fill:color-mix(in srgb, var(--accent) 35%, var(--bg2)); stroke:none; }
+.cu-arc-vis .a-tank .f{ fill:url(#aHull); stroke:var(--accent); }
+.cu-arc-vis .a-tank .f2{ fill:color-mix(in srgb, var(--info, #5ec8ff) 18%, var(--bg2)); stroke:var(--info, #5ec8ff); }
+.cu-arc-vis .a-tank .e{ fill:none; stroke:color-mix(in srgb, var(--accent) 100%, #fff 25%); stroke-width:1.6; }
+.cu-arc-vis .a-tank .pl{ stroke:rgba(0,0,0,.6); }
+.cu-arc-vis .a-tank .gl, .cu-arc-vis .a-ftr .gl{ fill:var(--info, #5ec8ff); stroke:none; }
+.cu-arc-vis .a-tank .aa{ stroke:var(--info, #5ec8ff); stroke-width:1.8; }
+.cu-arc-vis .a-tank .ant{ stroke:var(--text-2); }
+.cu-arc-vis .a-gun{ animation:cuArcRecoil 2.2s var(--ease) infinite; }
+.cu-arc-vis .a-ftr polygon{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 22%, var(--bg2)); stroke:var(--danger, #ff5a4f); vector-effect:non-scaling-stroke; }
+.cu-arc-vis .a-ftr{ animation:cuArcFtr 5s linear infinite; } .cu-arc-vis .a-ftr.f2{ animation-duration:6.5s; animation-delay:-2s; }
+.cu-arc-vis .a-inf path, .cu-arc-vis .a-inf circle{ stroke:var(--danger, #ff5a4f); stroke-width:2; vector-effect:non-scaling-stroke; }
+.cu-arc-vis .a-inf .b{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 22%, var(--bg2)); stroke-width:1; }
+.cu-arc-vis .a-inf .v{ fill:var(--danger, #ff5a4f); stroke:none; }
+.cu-arc-vis .a-inf .w{ stroke:var(--text-2); }
+.cu-arc-vis .a-shell{ stroke:var(--warn, #ffc94a); stroke-width:2.5; filter:drop-shadow(0 0 3px var(--warn, #ffc94a)); animation:cuArcShell 2.2s linear infinite; }
+.cu-arc-vis .a-boom{ transform-box:fill-box; transform-origin:center; animation:cuArcBoom2 2.2s var(--ease) infinite; }
+.cu-arc-vis .a-boom .ring{ fill:none; stroke:var(--warn, #ffc94a); stroke-width:1.2; }
+.cu-arc-vis .a-flak{ transform-box:fill-box; transform-origin:center; animation:cuArcBoom 1.1s var(--ease) infinite; } .cu-arc-vis .a-flak.k2{ animation-delay:.5s; }
+.cu-arc-vis .a-hl{ opacity:.55; stroke:none; }
+@keyframes cuArcTrk{ to{ stroke-dashoffset:-8; } }
+@keyframes cuArcRecoil{ 0%, 4%{ transform:translateX(0); } 6%{ transform:translateX(-4px); } 20%, 100%{ transform:translateX(0); } }
+@keyframes cuArcShell{ 0%, 5%{ transform:translate(0, 0); opacity:0; } 6%{ opacity:1; } 18%{ transform:translate(30px, 24px); opacity:1; } 19%, 100%{ transform:translate(30px, 24px); opacity:0; } }
+@keyframes cuArcBoom2{ 0%, 18%{ transform:scale(.1); opacity:0; } 22%{ transform:scale(1); opacity:1; } 55%{ transform:scale(1.35); opacity:0; } 100%{ opacity:0; } }
+@keyframes cuArcFtr{ from{ translate:40px 0; } to{ translate:-140px 6px; } }
 @keyframes cuArcShot{ from{ transform:translateX(0); opacity:1; } to{ transform:translateX(90px); opacity:0; } }
 @keyframes cuArcBoom{ 0%,55%{ transform:scale(.2); opacity:0; } 70%{ opacity:1; } 100%{ transform:scale(1.3); opacity:0; } }
 @keyframes cuArcDash{ to{ stroke-dashoffset:-18; } }

@@ -200,7 +200,6 @@
     /* ---------- tirs des postes ---------- */
     function fire(s, dt){
       var I = IN[s], rmul = V.pw === 1 ? .65 : 1;
-      V.rcd[s] = Math.max(0, V.rcd[s] - dt);
       if(s === 0){
         // canon principal : élévation bornée (-28° .. +6°), obus quasi tendu
         var d = D(), pv = W2(d.piv[0], d.piv[1]), want = Math.atan2(I.ay - pv.y, I.ax - pv.x) - V.ang;
@@ -320,6 +319,7 @@
       V.x += V.v * dt; V.dist = Math.max(V.dist, V.x / PXM);
       // bouclier
       V.shT -= dt; if(V.shT <= 0 && V.sh < V.shMax) V.sh = Math.min(V.shMax, V.sh + dt * (V.pw === 2 ? 16 : 6));
+      for(var rc = 0; rc < 4; rc++) V.rcd[rc] = Math.max(0, V.rcd[rc] - dt);   // recharges : tous les postes, même tenus par le pilote seul
       if(!S.over) for(var s = 0; s < 4; s++) if(manned(s) && (s !== 2 || V.heavy) && (s !== 3 || V.heavy) && (s !== 1 || !pilotAA())) fire(s, dt);
       director(dt);
       enemies(dt);

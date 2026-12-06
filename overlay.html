@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=109">
-<link rel="stylesheet" href="/cu-ds.css?v=18">
+<link rel="stylesheet" href="/cu-ds.css?v=19">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -444,7 +444,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-crew.js?v=6"></script>
 <script src="/cu-career.js?v=10"></script>
 <script src="/cu-sell.js?v=5"></script>
-<script src="/cu-news.js?v=5"></script>
+<script src="/cu-news.js?v=6"></script>
 <script src="/cu-music.js?v=2"></script>
 </head>
 <body>
@@ -1850,7 +1850,7 @@ function tourSteps(){
 }
 /* nouveautés pas encore vues DANS LE TERMINAL (mémoire propre à l'overlay : le site présente les siennes de son côté) */
 function newsKey(){ return 'cuo-news-seen:' + (S.me ? S.me.id : '-'); }
-function newsPending(){ return window.CU_NEWS_PENDING ? window.CU_NEWS_PENDING(lsGet(newsKey(), '') || null) : []; }
+function newsPending(){ return (window.CU_NEWS_PENDING ? window.CU_NEWS_PENDING(lsGet(newsKey(), '') || null) : []).filter(function(x){ return (x.overlay || []).length; }); }   // nouveautés du site seul (arcade…) : pas dans l'overlay
 function newsSeen(){ var top = (window.CU_NEWS || [])[0]; if(top && S.me) lsSet(newsKey(), top.id); }
 function tourTarget(i){ var st = tourSteps()[i], sel = tourTapSel && i === tourI ? tourTapSel : st && st[0]; if(!sel) return null; var el = d.querySelector(sel); if(!el) return null; var r = el.getBoundingClientRect(); return (r.width > 4 && r.height > 4) ? r : null; }
 function tourStart(news){

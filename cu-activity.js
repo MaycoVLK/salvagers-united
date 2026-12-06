@@ -14,11 +14,11 @@
   var TX = {
     fr:{ k:'Activité', t:'Cette semaine dans le \'verse', s:'Ce que la communauté a fait ces 7 derniers jours.', live:'en direct',
       w:{ done:'jobs terminés', deliveries:'livraisons terminées', members:'nouveaux pilotes', events:'events à venir' },
-      f:{ job_new:'{n} a publié « {t} »', job_done:'« {t} » est terminé', delivery:'Une livraison vient d\'être remise', member:'{n} a rejoint Couriers United', news:'Nouvelle fonctionnalité intégrée au site et à l\'overlay : {t}' },
+      f:{ job_new:'{n} a publié « {t} »', job_done:'« {t} » est terminé', delivery:'Une livraison vient d\'être remise', member:'{n} a rejoint Couriers United', news:'Nouvelle fonctionnalité intégrée au site et à l\'overlay : {t}', newsS:'Nouvelle fonctionnalité sur le site : {t}' },
       nw:'Nouveau', quiet:'La semaine démarre : sois le premier à lancer quelque chose.', ago:{ now:'à l\'instant', m:'il y a {n} min', h:'il y a {n} h', d:'il y a {n} j' } },
     en:{ k:'Activity', t:'This week in the \'verse', s:'What the community did over the last 7 days.', live:'live',
       w:{ done:'jobs done', deliveries:'deliveries done', members:'new pilots', events:'upcoming events' },
-      f:{ job_new:'{n} posted “{t}”', job_done:'“{t}” is complete', delivery:'A delivery was just handed over', member:'{n} joined Couriers United', news:'New feature added to the site and the overlay: {t}' },
+      f:{ job_new:'{n} posted “{t}”', job_done:'“{t}” is complete', delivery:'A delivery was just handed over', member:'{n} joined Couriers United', news:'New feature added to the site and the overlay: {t}', newsS:'New feature on the site: {t}' },
       nw:'New', quiet:'The week is just starting: be the first to launch something.', ago:{ now:'just now', m:'{n} min ago', h:'{n} h ago', d:'{n} d ago' } }
   };
   function ago(iso){ var t = TX[L()].ago, s = (Date.now() - new Date(iso).getTime()) / 1000; if(s < 90) return t.now; if(s < 3600) return t.m.replace('{n}', Math.round(s / 60)); if(s < 86400) return t.h.replace('{n}', Math.round(s / 3600)); return t.d.replace('{n}', Math.round(s / 86400)); }
@@ -32,11 +32,11 @@
     // nouveautés de la semaine (cu-news.js) épinglées en tête du fil, puis les dernières actions publiques
     var t = TX[L()], w = (data && data.week) || {}, week = Date.now() - 7 * 864e5;
     var news = (window.CU_NEWS || []).filter(function(x){ return new Date(x.at + 'T00:00:00Z').getTime() >= week; }).slice(0, 2)
-      .map(function(x){ return { k:'news', t:(x[L()] || x.fr).t }; });
+      .map(function(x){ return { k:'news', site:!(x.overlay || []).length, t:(x[L()] || x.fr).t }; });
     var feed = news.concat(((data && data.feed) || []).slice(0, 7 - news.length));
     var cells = ['done','deliveries','members','events'].map(function(k, i){ return '<div style="--i:' + i + '"><b>' + fmt(w[k]) + '</b><span>' + esc(t.w[k]) + '</span></div>'; }).join('');
     var list = feed.length ? '<ol class="cu-act-feed">' + feed.map(function(x, i){
-      var line = (t.f[x.k] || '').replace('{n}', x.n || '?').replace('{t}', x.t || '');
+      var line = ((x.site && t.f.newsS) || t.f[x.k] || '').replace('{n}', x.n || '?').replace('{t}', x.t || '');
       return '<li style="--i:' + i + '" class="k-' + x.k + '"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (IC[x.k] || '') + '</svg></span><span class="tx">' + esc(line) + '</span><time>' + esc(x.k === 'news' ? t.nw : ago(x.at)) + '</time></li>'; }).join('') + '</ol>'
       : '<p class="cu-act-quiet">' + esc(t.quiet) + '</p>';
     return '<div class="cu-act"><header><div><span class="cu-act-k"><i></i>' + esc(t.k) + ' · ' + esc(t.live) + '</span><h3>' + esc(t.t) + '</h3><p>' + esc(t.s) + '</p></div></header>' +

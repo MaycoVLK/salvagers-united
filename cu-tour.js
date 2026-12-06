@@ -14,7 +14,7 @@
   var d = document, w = window;
   var TX = {
     fr:{
-      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'2 minutes · 12 étapes',
+      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'2 minutes · 13 étapes',
       hiT:'Bienvenue à bord', hiS:'Couriers United, c\'est des jobs entre joueurs, des équipages qui se montent en direct, des coursiers qui livrent et des carrières à faire grimper. On te fait le tour en une minute ?',
       byeT:'Paré au décollage', byeS:'Tu connais l\'essentiel. Mets-toi dispo, accepte ton premier job et commence ta carrière. Tu peux revoir cette visite à tout moment depuis tes réglages.',
       byeGo:'Voir les jobs', replay:'Revoir la visite guidée',
@@ -23,6 +23,7 @@
         nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
         quick:['Actions rapides','Tes raccourcis depuis le dashboard : commander à un coursier, publier un job, vendre un objet, te mettre dispo… et « Où vendre ? » pour écouler ta cargaison.'],
         sell:['Où vendre ?','Un clic sur « Où vendre ? » déroule le formulaire. Exemple : 12 caisses de 8 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu (des suggestions s\'affichent), puis tes caisses : nombre × taille, ou directement le total en SCU. 3 routes sortent : la plus proche, la plus rentable et celle qui reprend le plus. « Prendre cette route » la garde affichée, même dans l\'overlay réduit ; « Escorte » publie un job pour te faire couvrir.'],
+        arcade:['L\'arcade de bord','Trois jeux courts pour les trajets quantum : Soute (faisceau tracteur), Embuscade dans Pyro et Contrats. Rangée dans « Hors service », sous la radio. Ton record entre au classement de la semaine, remis à zéro chaque lundi.'],
         music:['Radio Salvage and Riff','Quatre titres de synthwave industrielle signés Salvage and Riff, à écouter pendant que tu joues. Elle est rangée dans le coin « Hors service », en bas de la barre latérale (menu Plus sur téléphone). Ferme le lecteur : la musique continue, et un mini lecteur te suit en bas de l\'écran.'],
         jobs:['Le tableau des jobs','Primes, escortes, taxi, events… Les contrats publiés par les joueurs. Accepte-en un, joue, l\'organisateur valide ta mission.'],
         crew:['Ma dispo','Un clic pour dire « je suis prêt » : crewman ou coursier, de 1 à 4 h. Tu apparais sur le site, dans l\'overlay et sur Discord, puis ça se coupe tout seul.'],
@@ -35,7 +36,7 @@
       }
     },
     en:{
-      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'2 minutes · 12 steps',
+      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'2 minutes · 13 steps',
       hiT:'Welcome aboard', hiS:'Couriers United is player-run jobs, crews that form live, couriers who deliver and careers to climb. Want the one-minute tour?',
       byeT:'Ready for launch', byeS:'You know the essentials. Set yourself available, take your first job and start your career. You can replay this tour any time from your settings.',
       byeGo:'See the jobs', replay:'Replay the guided tour',
@@ -44,6 +45,7 @@
         nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
         quick:['Quick actions','Your shortcuts from the dashboard: order from a courier, post a job, list an item, go available… and "Where to sell?" to offload your cargo.'],
         sell:['Where to sell?','Click "Where to sell?" to open the form. Example: 12 crates of 8 SCU of RMC at Port Tressler. Type your commodity and location (suggestions pop up), then your crates: count × size, or the total SCU directly. You get 3 routes: the closest, the most profitable and the one that takes the most. "Take this route" keeps it on screen, even in the reduced overlay; "Escort" posts a job to get you covered.'],
+        arcade:['The onboard arcade','Three short games for quantum travel: Cargo Hold (tractor beam), Pyro Ambush and Contracts. Tucked in "Off duty", under the radio. Your best score enters the weekly leaderboard, reset every Monday.'],
         music:['Salvage and Riff radio','Four industrial synthwave tracks by Salvage and Riff to play while you fly. It lives in the "Off duty" corner at the bottom of the sidebar (More menu on phones). Close the player: the music keeps going and a mini player follows you at the bottom of the screen.'],
         jobs:['The job board','Bounties, escorts, taxi, events… Contracts posted by players. Accept one, play, the host approves your mission.'],
         crew:['My availability','One click to say "I\'m ready": crewman or courier, for 1 to 4 h. You show up on the site, in the overlay and on Discord, then it turns itself off.'],
@@ -65,6 +67,8 @@
     { k:'sell',     sel:['#cuSellP.is-open', '#cuSellP'], prep:function(){ go('orders'); }, tap:['#cuDeck .cu-dk-q.is-where'], afterTap:function(){ peek(true); } },
     { k:'music',    sel:['.cu-mp-pop:not([hidden])', '#cuNav .cu-off-b[data-k="radio"]', '#cuNav .cu-nav-btn[data-k="more"]'], tap:['#cuNav .cu-off-b[data-k="radio"]'],
       tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="radio"]'); return !!(b && b.offsetParent) && !(w.CUMusic && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
+    { k:'arcade',   sel:['#cuArcPage:not([hidden]) .cu-arc-grid', '#cuNav .cu-off-b[data-k="arcade"]', '#cuNav .cu-nav-btn[data-k="more"]'], tap:['#cuNav .cu-off-b[data-k="arcade"]'],
+      tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="arcade"]'); return !!(b && b.offsetParent); }, afterTap:function(){ go('arcade'); } },
     { k:'jobs',     sel:['#cuNav .cu-nav-btn[data-k="jobs"]'] },
     { k:'crew',     sel:['#cuCrew'], prep:function(){ go('jobs'); try{ w.CUJobs && w.CUJobs.setTab && w.CUJobs.setTab('board'); }catch(e){} } },
     { k:'create',   sel:['.create-wrap:not([hidden]) > .btn-primary:not([hidden])', '#cuCreate', '.cu-create'] },

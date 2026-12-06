@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      tour:'Relancer la visite guidée', tourS:'2 min · 12 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'2 min · 13 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -62,6 +62,14 @@
           ['Ça ralentit le jeu ou le site ?','Non : de simples fichiers audio (environ 3,7 Mo par titre), téléchargés seulement quand tu lances la lecture. Aucune animation en continu dans l\'overlay.'],
           ['La musique joue dans deux onglets en même temps ?','Non : si tu lances la radio dans un autre onglet du site, celle du premier se met en pause.']
         ]},
+        { id:'arcade', t:'Arcade', s:'Trois mini-jeux pour les trajets quantum.', q:[
+          ['Où est l\'arcade ?','Dans le coin « Hors service », en bas de la barre latérale, sous la radio (menu Plus sur téléphone). Trois jeux : Soute, Embuscade dans Pyro et Contrats.'],
+          ['Comment marche Soute ?','Maintiens le clic sur une caisse pour l\'attraper au faisceau tracteur, puis ramène-la (ou lance-la) dans la soute verte. Grosses caisses = plus de points, mais plus lourdes et le faisceau chauffe : en surchauffe, il se coupe un instant. Les débris rouges coûtent des points. Les livraisons rapprochées font monter le combo.'],
+          ['Et Embuscade dans Pyro ?','Des pirates coupent ton saut quantique : tiens 60 secondes. ZQSD/WASD ou les flèches pour piloter, la souris pour viser, clic ou espace pour tirer. Les raiders visent ton cargo, les intercepteurs te chassent, une canonnière arrive à 25 et 45 secondes. Sur téléphone : glisse pour piloter, le tir est automatique.'],
+          ['Et Contrats ?','Une journée de livraisons dans Stanton, de 06:00 à 22:00. Accepte des contrats, choisis ta destination sur la carte, surveille carburant, soute et horaires. En retard : moitié du prix. Non livré à la fin de la journée : tu perds la caution. GrimHEX paie mieux, mais les pirates peuvent saisir une cargaison.'],
+          ['Comment marche le classement ?','Ton meilleur score de la semaine par jeu, du lundi au dimanche (remise à zéro le lundi). Il faut être connecté ; ton score n\'est envoyé que si tu bats ton record.'],
+          ['Ça consomme beaucoup ?','Non : les jeux ne sont téléchargés que quand tu en lances un, et se mettent en pause dès que tu changes d\'onglet ou de page.']
+        ]},
         { id:'career', t:'Carrières', s:'Rangs, succès et cadres à débloquer.', q:[
           ['Quelles carrières existent ?','Trois : jobber (missions réussies), coursier (livraisons) et vendeur (ventes). Chacune a 4 rangs, débloqués à 5, 15 et 25.'],
           ['Les rangs jobber ?','Freelance, Mercenaire, Vétéran puis Légende, selon tes missions réussies sur des jobs organisés par d\'autres joueurs.'],
@@ -95,7 +103,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      tour:'Replay the guided tour', tourS:'2 min · 12 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'2 min · 13 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
@@ -144,6 +152,14 @@
           ['Can I close the player and keep the music?','Yes: close the player, the music keeps going and a mini player follows you at the bottom left of the screen (cover, pause, next track, ✕ to stop). In the overlay, with the terminal folded, it stays under the pill. Your keyboard media keys work too.'],
           ['Does it slow down the game or the site?','No: plain audio files (about 3.7 MB per track), only downloaded when you press Play. No looping animation in the overlay.'],
           ['Does music play in two tabs at once?','No: if you start the radio in another tab of the site, the first one pauses.']
+        ]},
+        { id:'arcade', t:'Arcade', s:'Three mini-games for quantum travel.', q:[
+          ['Where is the arcade?','In the "Off duty" corner at the bottom of the sidebar, under the radio (More menu on phones). Three games: Cargo Hold, Pyro Ambush and Contracts.'],
+          ['How does Cargo Hold work?','Hold the click on a crate to grab it with the tractor beam, then bring it (or throw it) into the green hold. Big crates score more but are heavier and heat the beam: overheat and it cuts out for a moment. Red debris costs points. Quick back-to-back deliveries build your combo.'],
+          ['And Pyro Ambush?','Pirates rip you out of quantum: hold for 60 seconds. WASD or arrows to fly, mouse to aim, click or space to fire. Raiders target your cargo, interceptors hunt you, a gunship shows up at 25 and 45 seconds. On phones: drag to fly, firing is automatic.'],
+          ['And Contracts?','One day of deliveries across Stanton, 06:00 to 22:00. Accept contracts, pick your destination on the map, watch fuel, hold space and deadlines. Late: half pay. Undelivered at the end of the day: you lose the deposit. GrimHEX pays better, but pirates may seize a cargo.'],
+          ['How does the leaderboard work?','Your best score of the week per game, Monday to Sunday (reset on Monday). You need to be signed in; your score is only sent when you beat your record.'],
+          ['Does it use a lot of resources?','No: games are only downloaded when you start one, and pause as soon as you switch tabs or pages.']
         ]},
         { id:'career', t:'Careers', s:'Ranks, achievements and frames to unlock.', q:[
           ['Which careers are there?','Three: jobber (successful missions), courier (deliveries) and seller (sales). Each has 4 ranks, unlocked at 5, 15 and 25.'],

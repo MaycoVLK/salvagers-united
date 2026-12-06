@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-06-arcade', at:'2026-12-06',
+    fr:{ t:'Arcade de bord', s:'3 mini-jeux pour les trajets quantum (Soute, Embuscade dans Pyro, Contrats) et un classement de la semaine. Rangée dans « Hors service ».' },
+    en:{ t:'Onboard arcade', s:'3 mini-games for quantum travel (Cargo Hold, Pyro Ambush, Contracts) and a weekly leaderboard. Tucked in "Off duty".' },
+    site:['arcade'], overlay:[] },
   { id:'2026-12-05-radio', at:'2026-12-05',
     fr:{ t:'Radio Salvage and Riff', s:'4 titres de synthwave industrielle à écouter en jouant : coin « Hors service » du site et accueil du terminal en jeu. Un mini lecteur te suit partout.' },
     en:{ t:'Salvage and Riff radio', s:'4 industrial synthwave tracks to play while you fly: the "Off duty" corner of the site and the in-game terminal home. A mini player follows you everywhere.' },

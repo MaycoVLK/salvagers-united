@@ -17,6 +17,7 @@ Vitrine vivante (toutes les briques rendues) : `/ds.html`
 | `cu-dialog.js` | `cuConfirm()` (confirmation) et `cuAlert()` (bandeau d'info). Jamais `confirm()` / `alert()` natifs. |
 | `cu-safety.js` | Menu ⋯ Signaler / Bloquer. |
 | `cu-music.js` | `CUMusic` : radio « Salvage and Riff » (un seul lecteur audio par page, fichiers `/music/`). |
+| `cu-arcade.js` | `CUArcade` : arcade de bord (site), moteur commun des jeux `cu-game-*.js` chargés à la demande. |
 
 ## 1. Jetons
 
@@ -56,6 +57,8 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Suggestions (saisie) | `CUKit.combo(input, { items(q), onPick, empty })` → `.ds-combo-list` ; ou déclaratif `<input data-combo="nom">` + `window.CU_COMBOS.nom` ; tri : `CUKit.combo.filter(liste, q, clé, max)` | Où vendre ? (ressource, lieu), lieux de livraison, objets d'une commande, vaisseau du transporteur, vaisseaux d'un job |
 | Clic guidé | `CUKit.tap(el)` → `.ds-tap` (curseur qui vient « cliquer » un bouton, Promise) ; ne clique pas vraiment : l'appelant fait la suite | visites guidées et nouveautés (site + overlay) |
 | Radio | `CUMusic.mount(el, { lang })` → `.cu-mp` (pochette, égaliseur, position, volume, liste) ; mini lecteur `CUMusic.pill(el, { lang, always, onOpen })` → `.cu-mp-pill` ; visites guidées `CUMusic.preview(true/false)` (extrait en fondu, puis état d'avant). Jamais de lecture automatique ; égaliseur piloté en JS (pas d'animation en boucle) | dashboard (site + overlay), mini lecteur : site (hors dashboard), overlay réduit |
+| Hors service | `.cu-off` (barre latérale) / section du menu Plus : accès discrets (radio en panneau `CUMusic.panel`, arcade). Jamais dans la navigation principale | site |
+| Arcade | page `arcade` (CU.register) : bornes `.cu-arc-gc`, classement `.cu-arc-row`, partie `.cu-arc-run` (barre + HUD `.cu-arc-hi` + scène canvas 960×540 ou HTML) ; un jeu = `window.CUGames[clé] = function(api){ return { update, draw } }` (couleurs du thème via `api.col`, sons `api.sfx`, fin `api.end(score, stats)`) | site |
 | Étiquette | `CUKit.tag(texte, ton)` → `.ds-tag` (système d'un shop, qualité, craft, négociable, statut) | cartes marketplace, fiche d'annonce |
 | Prix / quantité | `.ds-price` (`.tbd` = à négocier) · `.ds-qty` | cartes |
 | Compte à rebours | `CUKit.cd(date)` dans `.cu-dk-cd` | prochain event |

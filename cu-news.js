@@ -15,9 +15,9 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
-  { id:'2026-12-06-arcade', at:'2026-12-06',
-    fr:{ t:'Arcade de bord', s:'3 mini-jeux pour les trajets quantum (Soute, Embuscade dans Pyro, Contrats) et un classement de la semaine. Rangée dans « Hors service ».' },
-    en:{ t:'Onboard arcade', s:'3 mini-games for quantum travel (Cargo Hold, Pyro Ambush, Contracts) and a weekly leaderboard. Tucked in "Off duty".' },
+  { id:'2026-12-06-arcade', at:'2026-12-06', desktop:true,
+    fr:{ t:'Arcade de bord', s:'2 mini-jeux pour les trajets quantum : Soute (en solo ou en duel contre un autre joueur) et Embuscade dans Pyro. Classement de la semaine. Rangée dans « Hors service », sur ordinateur.' },
+    en:{ t:'Onboard arcade', s:'2 mini-games for quantum travel: Cargo Hold (solo or head-to-head against another player) and Pyro Ambush. Weekly leaderboard. Tucked in "Off duty", on desktop.' },
     site:['arcade'], overlay:[] },
   { id:'2026-12-05-radio', at:'2026-12-05',
     fr:{ t:'Radio Salvage and Riff', s:'4 titres de synthwave industrielle à écouter en jouant : coin « Hors service » du site et accueil du terminal en jeu. Un mini lecteur te suit partout.' },

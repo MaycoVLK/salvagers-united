@@ -24,7 +24,7 @@
              fresh:['Nouveautés du marché','Les dernières annonces publiées par des joueurs.'], hist:['Historique','Toutes tes commandes livrées ou annulées.'],
              all:'Tout le marché', full:'Historique complet', show:'Afficher', hide:'Masquer',
              none:['Aucune commande en cours','Le prochain cargo n\'attend que toi.'] },
-      navSec:'Navigation', online:'en ligne', local:'heure locale', off:'Hors service', radio:'Radio', arcade:'Arcade', radioOn:'À l\'antenne', arcadeS:'3 jeux', login:'Se connecter',
+      navSec:'Navigation', online:'en ligne', local:'heure locale', off:'Hors service', radio:'Radio', arcade:'Arcade', radioOn:'À l\'antenne', arcadeS:'2 jeux', login:'Se connecter',
       hello:['Bonne nuit','Bonjour','Bon après-midi','Bonsoir'], term:'Terminal client · en ligne',
       newOrder:'Nouvelle commande', wanted:'Chercher un objet',
       none:'Aucune commande en cours. Le marché t\'attend.', one:'<b>1 commande</b> en cours', many:'<b>{n} commandes</b> en cours',
@@ -73,7 +73,7 @@
              fresh:['Fresh on the market','The latest listings posted by players.'], hist:['History','All your delivered or cancelled orders.'],
              all:'Whole market', full:'Full history', show:'Show', hide:'Hide',
              none:['No order in progress','The next cargo is waiting for you.'] },
-      navSec:'Navigation', online:'online', local:'local time', off:'Off duty', radio:'Radio', arcade:'Arcade', radioOn:'On air', arcadeS:'3 games', login:'Sign in',
+      navSec:'Navigation', online:'online', local:'local time', off:'Off duty', radio:'Radio', arcade:'Arcade', radioOn:'On air', arcadeS:'2 games', login:'Sign in',
       hello:['Good night','Good morning','Good afternoon','Good evening'], term:'Client terminal · online',
       newOrder:'New order', wanted:'Find an item',
       none:'No order in progress. The market is waiting.', one:'<b>1 order</b> in progress', many:'<b>{n} orders</b> in progress',
@@ -349,7 +349,7 @@
     });
     nav.querySelectorAll('.cu-off-b').forEach(function(b){
       var k = b.getAttribute('data-k');
-      if(k === 'arcade'){ b.hidden = !CUSTOM.arcade; b.classList.toggle('on', on === 'arcade'); if(on === 'arcade') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+      if(k === 'arcade'){ b.hidden = !CUSTOM.arcade || !(window.CUArcade && window.CUArcade.desktop()); b.classList.toggle('on', on === 'arcade'); if(on === 'arcade') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     });
     var lg = nav.querySelector('.cu-rail-login'); if(lg) lg.hidden = !guest;
     d.body.classList.toggle('cu-sec-orders', on === 'orders');
@@ -821,7 +821,7 @@
     var on = window.CUMusic && window.CUMusic.playing();
     html += '<div class="cu-more-sec">' + esc(t.off) + '</div>' +
       '<button type="button" class="cu-more-it" data-k="radio" data-mp-panel><span class="cu-ic">' + svg('radio') + '</span><span>' + esc(t.radio) + '</span>' + (on ? '<small class="cu-more-on">' + esc(t.radioOn) + '</small>' : '') + '</button>' +
-      (CUSTOM.arcade ? '<button type="button" class="cu-more-it' + (activeKey() === 'arcade' ? ' on' : '') + '" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span>' + esc(t.arcade) + '</span><small>' + esc(t.arcadeS) + '</small></button>' : '');
+      (CUSTOM.arcade && window.CUArcade && window.CUArcade.desktop() ? '<button type="button" class="cu-more-it' + (activeKey() === 'arcade' ? ' on' : '') + '" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span>' + esc(t.arcade) + '</span><small>' + esc(t.arcadeS) + '</small></button>' : '');
     m.innerHTML = html + '</div>';
     m.hidden = false;
   }

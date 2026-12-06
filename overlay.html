@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=109">
-<link rel="stylesheet" href="/cu-ds.css?v=19">
+<link rel="stylesheet" href="/cu-ds.css?v=20">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -444,7 +444,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-crew.js?v=6"></script>
 <script src="/cu-career.js?v=10"></script>
 <script src="/cu-sell.js?v=5"></script>
-<script src="/cu-news.js?v=6"></script>
+<script src="/cu-news.js?v=7"></script>
 <script src="/cu-music.js?v=2"></script>
 </head>
 <body>
@@ -785,7 +785,7 @@ async function loadMarket(){
 }
 var UPV = '::upvote::', BPR = '§BPREQ§';
 function parseJob(c){ try{ return JSON.parse(String(c).slice(7)); }catch(e){ return null; } }
-function preview(c){ c = String(c || ''); var rp0 = window.CUSafety && window.CUSafety.preview(c); if(rp0) return rp0; if(c.indexOf('::capp::') === 0) return '◎ ' + (CFG.lang === 'en' ? 'Courier application' : 'Candidature coursier'); if(c.indexOf('::cdec::') === 0){ var dj = null; try{ dj = JSON.parse(c.slice(8)); }catch(e){} return '◎ ' + (CFG.lang === 'en' ? (dj && dj.ok ? 'Courier application accepted' : 'Courier application declined') : (dj && dj.ok ? 'Candidature coursier acceptée' : 'Candidature coursier refusée')); } if(c.indexOf('::job::') === 0){ var j = parseJob(c); if(j) return '◎ ' + t().jobRecv + ' · ' + (j.t || ''); } if(c.indexOf(UPV) === 0) return t().upv; if(c.indexOf(BPR) !== -1) return t().craft; return c; }
+function preview(c){ c = String(c || ''); var rp0 = window.CUSafety && window.CUSafety.preview(c); if(rp0) return rp0; if(c.indexOf('::duel::') === 0 || c.indexOf('::duelok::') === 0) return '◎ ' + (CFG.lang === 'en' ? 'Arcade challenge' : 'Défi Arcade'); if(c.indexOf('::capp::') === 0) return '◎ ' + (CFG.lang === 'en' ? 'Courier application' : 'Candidature coursier'); if(c.indexOf('::cdec::') === 0){ var dj = null; try{ dj = JSON.parse(c.slice(8)); }catch(e){} return '◎ ' + (CFG.lang === 'en' ? (dj && dj.ok ? 'Courier application accepted' : 'Courier application declined') : (dj && dj.ok ? 'Candidature coursier acceptée' : 'Candidature coursier refusée')); } if(c.indexOf('::job::') === 0){ var j = parseJob(c); if(j) return '◎ ' + t().jobRecv + ' · ' + (j.t || ''); } if(c.indexOf(UPV) === 0) return t().upv; if(c.indexOf(BPR) !== -1) return t().craft; return c; }
 async function loadConvs(){
   var uid = me();
   var r = await safe(sb.from('direct_messages').select('*').or('sender_id.eq.' + uid + ',recipient_id.eq.' + uid).order('created_at', { ascending:false }).limit(400));
@@ -1510,6 +1510,8 @@ function bubble(m){
   var rp = window.CUSafety && window.CUSafety.bubble(m, mine);   // signalement (vu par les admins)
   if(rp) return '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + rp + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
   // candidature coursier : le message du joueur ; côté admin, Accepter / Refuser
+  // défi Arcade (site) : se joue sur le site, sur ordinateur
+  if(c.indexOf('::duel::') === 0 || c.indexOf('::duelok::') === 0) return '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b"><div class="cu-jmsg"><div class="cu-jmsg-h"><span class="cu-jmsg-ic"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"><path d="M4 4l10 10M20 4L10 14M7 17l-3 3M17 17l3 3M5.5 12.5l6 6M18.5 12.5l-6 6"/></svg></span><div><b>' + esc(CFG.lang === 'en' ? 'Arcade challenge · Cargo Hold' : 'Défi Arcade · Soute') + '</b><small>' + esc(CFG.lang === 'en' ? 'Answer it on the website, on a computer.' : 'À relever sur le site, sur ordinateur.') + '</small></div></div></div><div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
   if(c.indexOf('::capp::') === 0){ var ca = null; try{ ca = JSON.parse(c.slice(8)); }catch(e){}
     if(ca) return '<div class="chat-bubble-row ' + (mine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b"><div class="cu-jmsg cu-capp"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + ic('del') + '</span><div><b>' + esc(preview(c).slice(2)) + '</b></div></div>' +
       '<div class="cu-capp-m">' + esc(ca.m || '') + '</div>' + (!mine && S.prof && S.prof.role === 'admin' ? '<div class="cu-jmsg-rva" style="margin-top:10px"><button type="button" class="btn-logout btn-sm" data-a="crv" data-v="0" data-id="' + esc(m.sender_id) + '">' + esc(CFG.lang === 'en' ? 'Decline' : 'Refuser') + '</button><button type="button" class="btn-primary btn-sm" data-a="crv" data-v="1" data-id="' + esc(m.sender_id) + '">' + esc(CFG.lang === 'en' ? 'Accept' : 'Accepter') + '</button></div>' : '') +

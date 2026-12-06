@@ -1,47 +1,64 @@
 /* =====================================================================
-   COURIERS UNITED · Arcade de bord (window.CUArcade) — site uniquement pour l'instant
-   - page « maison » discrète (coin « Hors service » de la barre latérale / menu Plus), jamais dans la navigation principale ;
-   - 3 jeux chargés à la demande (cu-game-*.js) : rien n'est téléchargé tant que le joueur ne lance pas une partie ;
+   COURIERS UNITED · Arcade de bord (window.CUArcade) — site, sur ordinateur uniquement (pour l'instant)
+   - page « maison » discrète (coin « Hors service » de la barre latérale), jamais dans la navigation principale ;
+   - 2 jeux chargés à la demande (cu-game-*.js) : rien n'est téléchargé tant que le joueur ne lance pas une partie ;
    - moteur commun : canvas 960×540 mis à l'échelle, boucle limitée à 60 i/s, pause automatique (onglet caché, fenêtre
-     quittée, page quittée), clavier + souris + tactile, petits sons synthétisés (aucun fichier) ;
+     quittée, page quittée), clavier + souris, petits sons synthétisés (aucun fichier) ;
    - couleurs lues dans le thème du site (--accent, --ok, --danger…) : les jeux suivent la DA et les thèmes ;
-   - classement de la semaine : 1 écriture seulement quand le joueur bat son record (RPC arcade_submit), lecture arcade_board.
+   - vaisseaux vectoriels communs (Drake Ironclad Assault, Anvil F7A Hornet Mk II) : api.ship('ironclad' | 'hornet', options) ;
+   - classement de la semaine : 1 écriture seulement quand le joueur bat son record (RPC arcade_submit), lecture arcade_board ;
+   - duels en direct (Soute) : l'invitation arrive dans la messagerie (RPC arcade_duel_invite), la partie passe par un canal
+     temps réel Supabase (présence + diffusion, aucune écriture pendant le jeu), même graine pour les deux joueurs.
    API des jeux : window.CUGames[clé] = function(api){ return { update(dt), draw(), start?(), destroy?() } }
    ===================================================================== */
 (function(){
   'use strict';
   var d = document, w = window;
-  var GAMES = ['soute', 'pyro', 'contrats'];
-  var V = '1';
+  var GAMES = ['soute', 'pyro'];
+  var V = '2';
   var META = {
-    soute:{ role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
-      s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Attrape les caisses au faisceau tracteur et ramène-les dans la soute avant la fin du chrono.',
-          en:'A cargo load drifted into the void. Grab the crates with your tractor beam and bring them back to the hold before time runs out.' },
-      ctl:{ fr:[['Souris / doigt', 'viser'], ['Clic maintenu', 'faisceau'], ['Relâcher dans la soute', 'livrer']], en:[['Mouse / finger', 'aim'], ['Hold click', 'beam'], ['Release in the hold', 'deliver']] } },
-    pyro:{ role:{ fr:'Escorte', en:'Escort' }, t:{ fr:'Embuscade dans Pyro', en:'Pyro Ambush' }, dur:'60 s',
-      s:{ fr:'Des pirates t\'arrachent à ton saut quantique. Tiens 60 secondes, protège la cargaison, et fais-leur regretter.',
-          en:'Pirates rip you out of your quantum jump. Hold for 60 seconds, protect the cargo and make them regret it.' },
-      ctl:{ fr:[['ZQSD / WASD / flèches', 'piloter'], ['Souris', 'viser'], ['Clic / espace', 'tirer'], ['Mobile', 'glisser pour piloter, tir auto']], en:[['WASD / arrows', 'fly'], ['Mouse', 'aim'], ['Click / space', 'fire'], ['Mobile', 'drag to fly, auto-fire']] } },
-    contrats:{ dom:true, role:{ fr:'Dispatcher', en:'Dispatcher' }, t:{ fr:'Contrats', en:'Contracts' }, dur:'~3 min',
-      s:{ fr:'Une journée de livraisons dans Stanton. Choisis tes contrats, gère carburant et soute, et finis la journée avec le plus d\'aUEC.',
-          en:'One day of deliveries across Stanton. Pick your contracts, manage fuel and cargo, and end the day with the most aUEC.' },
-      ctl:{ fr:[['Clic sur un contrat', 'l\'accepter'], ['Clic sur une destination', 'voyager'], ['Station', 'livrer, faire le plein']], en:[['Click a contract', 'accept it'], ['Click a destination', 'travel'], ['Station', 'deliver, refuel']] } }
+    soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
+      s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Attrape les caisses au faisceau tracteur de ton Ironclad Assault et ramène-les dans sa soute avant la fin du chrono. En solo ou en duel.',
+          en:'A cargo load drifted into the void. Grab the crates with your Ironclad Assault\'s tractor beam and bring them into its hold before time runs out. Solo or head-to-head.' },
+      ctl:{ fr:[['Souris', 'viser'], ['Clic maintenu', 'faisceau tracteur'], ['Relâcher dans la soute', 'livrer (on peut lancer)']], en:[['Mouse', 'aim'], ['Hold click', 'tractor beam'], ['Release in the hold', 'deliver (you can throw)']] } },
+    pyro:{ role:{ fr:'Escorte', en:'Escort' }, t:{ fr:'Embuscade dans Pyro', en:'Pyro Ambush' }, dur:{ fr:'sans fin', en:'endless' },
+      s:{ fr:'Des pirates arrachent un Ironclad Assault à son saut quantique. Aux commandes de ton F7A Hornet Mk II, escorte-le le plus loin possible. Ramasse les bonus laissés par les épaves.',
+          en:'Pirates rip an Ironclad Assault out of quantum. In your F7A Hornet Mk II, escort it as far as you can. Grab the power-ups left in the wrecks.' },
+      ctl:{ fr:[['ZQSD / WASD / flèches', 'piloter'], ['Souris', 'viser'], ['Clic / espace', 'tirer'], ['Bonus', 'passe dessus']], en:[['WASD / arrows', 'fly'], ['Mouse', 'aim'], ['Click / space', 'fire'], ['Power-ups', 'fly over them']] } }
   };
   var TX = {
-    fr:{ k:'Hors service', h:'Arcade', hs:'de bord', l:'Trois jeux courts pour passer le temps pendant les trajets quantum. Le classement repart à zéro chaque lundi.',
+    fr:{ k:'Hors service', h:'Arcade', hs:'de bord', l:'Deux jeux pour passer le temps pendant les trajets quantum. Le classement repart à zéro chaque lundi.',
       reset:'Remise à zéro dans {t}', play:'Jouer', best:'Ton record', top:'N°1 de la semaine', none:'Place libre', noneMe:'Pas encore joué',
       board:'Classement de la semaine', boardS:'Le meilleur score de chaque joueur, du lundi au dimanche.', boardNone:'Personne n\'a encore joué à ce jeu cette semaine. La première place est libre.',
       boardOff:'Le classement arrive bientôt. Tes records sont gardés sur cet appareil.', me:'Toi', back:'Arcade', pause:'Pause', resume:'Reprendre', quit:'Quitter', mute:'Couper les sons', unmute:'Remettre les sons',
       go:'Lancer la partie', ctl:'Commandes', paused:'En pause', over:'Fin de partie', score:'Score', again:'Rejouer', toLobby:'Retour à l\'arcade', newBest:'Nouveau record !',
       rank:'{n}e du classement cette semaine', rank1:'1er du classement cette semaine', login:'Connecte-toi pour entrer au classement.', saving:'Envoi du score…',
-      keys:'Entrée pour lancer · Échap pour la pause', rot:'Tourne ton téléphone : ça se joue mieux en paysage.', d:'j', hr:'h', mn:'min', score_s:'pts', players:'{n} joueurs', player:'1 joueur' },
-    en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Three short games to kill time during quantum travel. The leaderboard resets every Monday.',
+      keys:'Entrée pour lancer · Échap pour la pause', d:'j', hr:'h', mn:'min', score_s:'pts', players:'{n} joueurs', player:'1 joueur',
+      desk:'L\'arcade se joue sur ordinateur', deskS:'Les jeux demandent une souris et un clavier : ouvre Couriers United sur ton PC pour jouer. Le classement de la semaine reste consultable ici.',
+      duel:'Défier un joueur', duelT:'Duel · Soute', duelS:'Même cargaison, même chrono, en direct. Ton adversaire reçoit le défi dans sa messagerie.', who:'Qui veux-tu défier ?', whoPh:'Pseudo RSI ou Discord…',
+      send:'Envoyer le défi', cancel:'Annuler', noOne:'Aucun joueur trouvé.', needLogin:'Connecte-toi pour défier un joueur.',
+      sent:'Défi envoyé à {n}', wait:'Il le reçoit dans sa messagerie. La partie démarre dès qu\'il le relève.', waitHost:'Connexion à la salle de {n}…', hostGone:'{n} n\'est plus dans la salle de duel.',
+      hostGoneS:'Renvoie-lui un défi : il le recevra dans sa messagerie.', reInvite:'Lui renvoyer un défi', ready:'prêt', waiting:'en attente', you:'Toi',
+      vs:'VS {n}', count:'Même cargaison pour vous deux', win:'Victoire', lose:'Défaite', draw:'Égalité', oppWait:'En attente du score de {n}…', oppLeft:'{n} a quitté le duel.',
+      rematch:'Revanche', declined:'{n} a refusé le défi.', errors:{ blocked:'Impossible de défier ce joueur.', too_many:'Trop de défis envoyés : attends quelques minutes.', expired:'Ce défi a expiré.', closed:'Ce défi est terminé.', generic:'Le défi n\'a pas pu être envoyé.' },
+      msgIn:'{n} te défie à Soute', msgOut:'Tu as défié {n} à Soute', msgS:'Arcade de bord · duel en direct, 90 s', msgOk:'{n} a relevé ton défi', msgAcc:'Tu as relevé le défi de {n}', msgOkS:'Rejoins la salle de duel : la partie démarre dès que vous y êtes tous les deux.',
+      accept:'Relever le défi', refuse:'Refuser', join:'Rejoindre la salle', stPend:'En attente de sa réponse', stDecl:'Défi refusé', stExp:'Défi expiré', stDone:'Résultat : {a} – {b}', stDesk:'À jouer sur ordinateur.', prev:'Défi Arcade' },
+    en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Two games to kill time during quantum travel. The leaderboard resets every Monday.',
       reset:'Resets in {t}', play:'Play', best:'Your best', top:'This week\'s #1', none:'Up for grabs', noneMe:'Not played yet',
       board:'This week\'s leaderboard', boardS:'Each player\'s best score, Monday to Sunday.', boardNone:'Nobody has played this game this week. First place is up for grabs.',
       boardOff:'The leaderboard is coming soon. Your records are kept on this device.', me:'You', back:'Arcade', pause:'Pause', resume:'Resume', quit:'Quit', mute:'Mute sounds', unmute:'Unmute sounds',
       go:'Start the run', ctl:'Controls', paused:'Paused', over:'Game over', score:'Score', again:'Play again', toLobby:'Back to the arcade', newBest:'New record!',
       rank:'#{n} on this week\'s leaderboard', rank1:'#1 on this week\'s leaderboard', login:'Sign in to enter the leaderboard.', saving:'Sending score…',
-      keys:'Enter to start · Esc to pause', rot:'Turn your phone: it plays better in landscape.', d:'d', hr:'h', mn:'min', score_s:'pts', players:'{n} players', player:'1 player' }
+      keys:'Enter to start · Esc to pause', d:'d', hr:'h', mn:'min', score_s:'pts', players:'{n} players', player:'1 player',
+      desk:'The arcade is played on a computer', deskS:'The games need a mouse and keyboard: open Couriers United on your PC to play. You can still check this week\'s leaderboard here.',
+      duel:'Challenge a player', duelT:'Duel · Cargo Hold', duelS:'Same cargo, same clock, live. Your opponent gets the challenge in their messages.', who:'Who do you want to challenge?', whoPh:'RSI or Discord name…',
+      send:'Send the challenge', cancel:'Cancel', noOne:'No player found.', needLogin:'Sign in to challenge a player.',
+      sent:'Challenge sent to {n}', wait:'They get it in their messages. The match starts as soon as they accept.', waitHost:'Joining {n}\'s room…', hostGone:'{n} is no longer in the duel room.',
+      hostGoneS:'Send them a challenge back: they will get it in their messages.', reInvite:'Challenge them back', ready:'ready', waiting:'waiting', you:'You',
+      vs:'VS {n}', count:'Same cargo for both of you', win:'Victory', lose:'Defeat', draw:'Draw', oppWait:'Waiting for {n}\'s score…', oppLeft:'{n} left the duel.',
+      rematch:'Rematch', declined:'{n} declined the challenge.', errors:{ blocked:'You can\'t challenge this player.', too_many:'Too many challenges sent: wait a few minutes.', expired:'This challenge has expired.', closed:'This challenge is over.', generic:'The challenge could not be sent.' },
+      msgIn:'{n} challenges you to Cargo Hold', msgOut:'You challenged {n} to Cargo Hold', msgS:'Onboard arcade · live duel, 90 s', msgOk:'{n} accepted your challenge', msgAcc:'You accepted {n}\'s challenge', msgOkS:'Join the duel room: the match starts as soon as you are both in.',
+      accept:'Accept the challenge', refuse:'Decline', join:'Join the room', stPend:'Waiting for their answer', stDecl:'Challenge declined', stExp:'Challenge expired', stDone:'Result: {a} – {b}', stDesk:'Play it on a computer.', prev:'Arcade challenge' }
   };
   function L(){ try{ return window.CU && window.CU.lang ? window.CU.lang() : 'fr'; }catch(e){ return 'fr'; } }
   function T(){ return TX[L()]; }
@@ -52,6 +69,12 @@
   function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v == null ? def : v; }catch(e){ return def; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   var reduced = false; try{ reduced = w.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  // ordinateur : écran assez large et un pointeur précis (souris / pavé) — sinon l'arcade n'est pas proposée
+  function desktop(){ try{ return w.innerWidth >= 900 && w.matchMedia('(any-pointer: fine)').matches; }catch(e){ return w.innerWidth >= 900; } }
+  // icône « duel » (deux lames croisées) : la police mono n'a pas le glyphe ⚔
+  var SW = '<svg class="cu-arc-sw" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l10 10M20 4L10 14M7 17l-3 3M17 17l3 3M5.5 12.5l6 6M18.5 12.5l-6 6"/></svg>';
+  function dur(m){ return typeof m.dur === 'string' ? m.dur : m.dur[L()]; }
+  function myName(){ try{ var p = typeof profile !== 'undefined' ? profile : null; return (p && (p.rsi_handle || p.discord_username)) || ''; }catch(e){ return ''; } }
 
   /* ---------- semaine (lundi 00:00 UTC) ---------- */
   function weekStart(){ var n = new Date(), day = (n.getUTCDay() + 6) % 7; return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() - day); }
@@ -91,7 +114,7 @@
     grab:[[520, 780, .07, 'square', .05]], drop:[[300, 180, .09, 'triangle', .07]], score:[[660, 990, .08, 'square', .05], [990, 1320, .1, 'square', .04, .07]],
     shoot:[[900, 300, .05, 'square', .025]], hit:[[180, 90, .12, 'sawtooth', .06]], boom:[[140, 40, .35, 'sawtooth', .09]], hurt:[[220, 110, .2, 'square', .07]],
     tick:[[1200, 1200, .03, 'square', .025]], buy:[[520, 660, .06, 'triangle', .06], [660, 880, .08, 'triangle', .05, .06]], warn:[[440, 440, .12, 'square', .05], [440, 440, .12, 'square', .05, .18]],
-    jump:[[200, 900, .35, 'sine', .06]], end:[[660, 440, .15, 'triangle', .07], [440, 330, .25, 'triangle', .07, .16]], best:[[523, 523, .1, 'square', .05], [659, 659, .1, 'square', .05, .1], [784, 784, .1, 'square', .05, .2], [1046, 1046, .22, 'square', .05, .3]]
+    jump:[[200, 900, .35, 'sine', .06]], count:[[660, 660, .09, 'square', .05]], go:[[880, 1320, .18, 'square', .06]], power:[[440, 880, .1, 'triangle', .07], [660, 1320, .14, 'triangle', .06, .08]], missile:[[300, 700, .12, 'sawtooth', .025]], end:[[660, 440, .15, 'triangle', .07], [440, 330, .25, 'triangle', .07, .16]], best:[[523, 523, .1, 'square', .05], [659, 659, .1, 'square', .05, .1], [784, 784, .1, 'square', .05, .2], [1046, 1046, .22, 'square', .05, .3]]
   };
   function sfx(n){
     if(muted || !SFX[n]) return;
@@ -132,27 +155,91 @@
     return out;
   }
 
+  /* ---------- vaisseaux vectoriels communs (DA du site : traits à l'accent, coque sombre, détails en --line-2) ----------
+     ironclad(g, C, o) : Drake Ironclad Assault de profil, nez vers la droite, ~300 × 140 (origine au centre).
+       o.bay : soute arrière ouverte (rampe baissée, intérieur visible) · o.t : temps (lumières, réacteurs) · o.hurt : 0..1
+     hornet(g, C, o) : Anvil F7A Hornet Mk II vu de dessus, nez vers la droite, ~44 × 42. o.col : couleur du trait, o.thr : poussée 0..1 */
+  function poly(g, pts){ g.beginPath(); for(var i = 0; i < pts.length; i += 2){ if(i) g.lineTo(pts[i], pts[i + 1]); else g.moveTo(pts[i], pts[i + 1]); } g.closePath(); }
+  var SHIPS = {
+    ironclad:function(g, C, o){
+      o = o || {}; var t = o.t || 0, col = o.col || C.accent;
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      // réacteurs (arrière) : 2 nacelles + flamme
+      var fl = .7 + Math.sin(t * 22) * .15 + (o.boost || 0);
+      (o.bay ? [[-48, -12]] : [[-62, -22], [24, 22]]).forEach(function(e){   // soute ouverte : la rampe prend la place du réacteur bas
+        g.fillStyle = C.a('accent', .18 + .12 * fl); poly(g, [-176, e[0] + 3, -176 - 28 * fl, e[0] + e[1] / 2, -176, e[0] + e[1] - 3]); g.fill();
+        g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 1.6; poly(g, [-176, e[0], -142, e[0] - 4, -142, e[0] + e[1] + 4, -176, e[0] + e[1]]); g.fill(); g.stroke();
+        g.strokeStyle = C.line2; g.beginPath(); g.moveTo(-168, e[0] + 4); g.lineTo(-168, e[0] + e[1] - 4); g.stroke();
+      });
+      // coque principale (brique Drake : flancs droits, proue en biseau)
+      g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 2;
+      poly(g, [-150, -46, -132, -58, 70, -58, 104, -44, 152, -14, 152, 22, 126, 46, -132, 46, -150, 34]); g.fill(); g.stroke();
+      // passerelle surélevée (cockpit) à l'avant
+      poly(g, [44, -58, 58, -80, 104, -80, 118, -58]); g.fill(); g.stroke();
+      g.strokeStyle = C.a('info', .8); g.lineWidth = 2.2; g.beginPath(); g.moveTo(64, -70); g.lineTo(104, -70); g.stroke();
+      // échine blindée + tourelles (variante Assault)
+      g.strokeStyle = col; g.lineWidth = 1.6; g.fillStyle = C.bg2;
+      poly(g, [-118, -58, -108, -68, 14, -68, 24, -58]); g.fill(); g.stroke();
+      [[-70, -68, -1], [-10, 46, 1], [96, 46, 1]].forEach(function(tu){ g.beginPath(); g.arc(tu[0], tu[1], 7, tu[2] < 0 ? Math.PI : 0, tu[2] < 0 ? 0 : Math.PI); g.fill(); g.stroke(); g.beginPath(); g.moveTo(tu[0] + 4, tu[1] + tu[2] * 5); g.lineTo(tu[0] + 18, tu[1] + tu[2] * 5); g.stroke(); });
+      // panneaux, bande de danger Drake, train d'atterrissage
+      g.strokeStyle = C.line2; g.lineWidth = 1; g.beginPath();
+      [-96, -40, 16].forEach(function(x){ g.moveTo(x, -56); g.lineTo(x, 44); }); g.moveTo(-128, -8); g.lineTo(150, -8); g.moveTo(104, -44); g.lineTo(104, 44); g.stroke();
+      g.strokeStyle = C.a('accent', .55); g.lineWidth = 2; g.beginPath(); for(var k = 0; k < 6; k++){ g.moveTo(60 + k * 9, 30); g.lineTo(66 + k * 9, 40); } g.stroke();
+      g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-100, 46); g.lineTo(-108, 60); g.moveTo(-116, 60); g.lineTo(-100, 60); g.moveTo(80, 46); g.lineTo(88, 60); g.moveTo(80, 60); g.lineTo(96, 60); g.stroke();
+      // soute arrière ouverte : intérieur + racks + rampe baissée
+      if(o.bay){
+        g.fillStyle = C.bg; g.strokeStyle = C.ok; g.lineWidth = 1.6; poly(g, [-150, -36, -40, -36, -40, 20, -150, 20]); g.fill();
+        g.strokeStyle = C.a('ok', .22); g.lineWidth = 1; g.beginPath(); for(var x = -136; x < -40; x += 16){ g.moveTo(x, -34); g.lineTo(x, 18); } for(var y = -22; y < 20; y += 13){ g.moveTo(-148, y); g.lineTo(-42, y); } g.stroke();
+        g.strokeStyle = C.ok; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-40, -36); g.lineTo(-40, 20); g.stroke();
+        g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 2; poly(g, [-150, 20, -150, 28, -194, 50, -198, 43]); g.fill(); g.stroke();   // rampe
+        g.strokeStyle = C.a('accent', .6); g.lineWidth = 1.6; g.beginPath(); for(var r = 0; r < 4; r++){ g.moveTo(-158 - r * 9, 27 + r * 5); g.lineTo(-162 - r * 9, 33 + r * 5); } g.stroke();
+        var on = Math.sin(t * 6) > 0; g.fillStyle = on ? C.ok : C.a('ok', .3); g.fillRect(-148, -42, 8, 4); g.fillRect(-148, 22, 8, 4);
+      }
+      // hublots
+      g.fillStyle = C.a('info', .45); for(var wq = -26; wq < 100; wq += 14) g.fillRect(wq, -50, 7, 4);
+      // nom sur la coque
+      if(!o.bay){ g.save(); g.scale(o.flip ? -1 : 1, 1); g.fillStyle = C.a('text', .55); g.font = '600 9px ' + C.mono; g.textAlign = 'center'; g.fillText('IRONCLAD ASSAULT', 40, -13); g.restore(); }
+      if(o.hurt){ g.fillStyle = C.a('bad', o.hurt * .35); poly(g, [-150, -46, -132, -58, 70, -58, 104, -44, 152, -14, 152, 22, 126, 46, -132, 46, -150, 34]); g.fill(); }
+    },
+    hornet:function(g, C, o){
+      o = o || {}; var col = o.col || C.accent, thr = o.thr || 0;
+      g.lineJoin = 'round';
+      if(thr > .05){ g.fillStyle = C.a('accent', .55); [-4, 4].forEach(function(y){ poly(g, [-19, y - 2.2, -19 - 14 * thr - Math.random() * 4, y, -19, y + 2.2]); g.fill(); }); }
+      g.fillStyle = o.fill || C.bg2; g.strokeStyle = col; g.lineWidth = 1.5;
+      // ailes en flèche avec canons en saumon
+      poly(g, [6, -5, -6, -19, -13, -19, -11, -6]); g.fill(); g.stroke(); poly(g, [6, 5, -6, 19, -13, 19, -11, 6]); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-4, -20); g.lineTo(6, -20); g.moveTo(-4, 20); g.lineTo(6, 20); g.stroke();
+      // dérives doubles inclinées
+      poly(g, [-11, -6, -20, -11, -21, -8, -15, -4]); g.fill(); g.stroke(); poly(g, [-11, 6, -20, 11, -21, 8, -15, 4]); g.fill(); g.stroke();
+      // fuselage + nez
+      poly(g, [24, 0, 13, -4.5, -12, -6.5, -19, -4, -19, 4, -12, 6.5, 13, 4.5]); g.fill(); g.stroke();
+      g.fillStyle = C.a('info', .65); g.beginPath(); g.ellipse(7, 0, 6, 2.6, 0, 0, 6.283); g.fill();
+      g.strokeStyle = C.line2; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, 0); g.lineTo(0, 0); g.stroke();
+    }
+  };
+
   /* ---------- moteur commun ---------- */
   var run = null;   // partie en cours
-  function startRun(g, root){
+  // opts.duel : { id, seed, host, oppId, oppName } → salle de duel au lieu de l'écran d'accueil
+  function startRun(g, root, opts){
     stopRun();
-    var t = T(), m = META[g], lang = L();
+    opts = opts || {};
+    var t = T(), m = META[g], lang = L(), D = opts.duel || null;
     root.innerHTML =
       '<div class="cu-arc-run" data-g="' + g + '">' +
         '<div class="cu-arc-bar">' +
           '<button type="button" class="cu-arc-bk" data-arc="lobby"><span aria-hidden="true">‹</span> ' + esc(t.back) + '</button>' +
-          '<b class="cu-arc-name">' + esc(m.t[lang]) + '</b>' +
+          '<b class="cu-arc-name">' + esc(D ? t.duelT : m.t[lang]) + '</b>' +
           '<div class="cu-arc-hud" aria-live="off"></div>' +
           '<button type="button" class="cu-arc-ib" data-arc="mute" aria-pressed="' + muted + '"></button>' +
-          '<button type="button" class="cu-arc-ib" data-arc="pause" aria-label="' + esc(t.pause) + '" title="' + esc(t.pause) + ' (Échap)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>' +
+          (D ? '' : '<button type="button" class="cu-arc-ib" data-arc="pause" aria-label="' + esc(t.pause) + '" title="' + esc(t.pause) + ' (Échap)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>') +
         '</div>' +
-        '<div class="cu-arc-stage"><canvas class="cu-arc-cv" tabindex="0"></canvas><div class="cu-arc-layer" hidden></div><div class="cu-arc-scr" hidden></div></div>' +
+        '<div class="cu-arc-stage"><canvas class="cu-arc-cv" tabindex="0"></canvas><div class="cu-arc-scr" hidden></div></div>' +
       '</div>';
-    var runEl = root.querySelector('.cu-arc-run'), stage = root.querySelector('.cu-arc-stage'), cv = stage.querySelector('canvas'), g2 = cv.getContext('2d');
+    var stage = root.querySelector('.cu-arc-stage'), cv = stage.querySelector('canvas'), g2 = cv.getContext('2d');
     var W = 960, H = 540, scale = 1, dpr = 1;
     function fit(){
-      var fs = d.fullscreenElement === runEl, bar = runEl.querySelector('.cu-arc-bar');
-      var bw = stage.clientWidth, mh = fs ? w.innerHeight - (bar ? bar.offsetHeight : 50) - 16 : Math.max(200, w.innerHeight - (w.innerWidth < 900 ? (w.innerHeight < 520 ? 70 : 190) : 210));
+      var bw = stage.clientWidth, mh = Math.max(240, w.innerHeight - 210);
       var cw = Math.min(bw, mh * W / H), ch = cw * H / W;
       dpr = Math.min(2, w.devicePixelRatio || 1);
       cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
@@ -162,10 +249,10 @@
     fit();
     var ro = null; try{ ro = new ResizeObserver(function(){ fit(); if(R.game && R.paused) draw(); }); ro.observe(stage); }catch(e){ w.addEventListener('resize', fit); }
 
-    var ptr = { x:W / 2, y:H / 2, down:false, inside:false, touch:false, moved:0 }, keys = {}, hit = {};
+    var ptr = { x:W / 2, y:H / 2, down:false, inside:false, touch:false }, keys = {}, hit = {};
     function toWorld(e){ var r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) / r.width * W, y:(e.clientY - r.top) / r.height * H }; }
-    cv.addEventListener('pointerdown', function(e){ var p = toWorld(e); ptr.x = p.x; ptr.y = p.y; ptr.down = true; ptr.inside = true; ptr.touch = e.pointerType !== 'mouse'; hit.click = true; try{ cv.setPointerCapture(e.pointerId); }catch(er){} cv.focus({ preventScroll:true }); e.preventDefault(); });
-    cv.addEventListener('pointermove', function(e){ var p = toWorld(e); ptr.x = p.x; ptr.y = p.y; ptr.inside = true; ptr.touch = e.pointerType !== 'mouse'; });
+    cv.addEventListener('pointerdown', function(e){ var p = toWorld(e); ptr.x = p.x; ptr.y = p.y; ptr.down = true; ptr.inside = true; hit.click = true; try{ cv.setPointerCapture(e.pointerId); }catch(er){} cv.focus({ preventScroll:true }); e.preventDefault(); });
+    cv.addEventListener('pointermove', function(e){ var p = toWorld(e); ptr.x = p.x; ptr.y = p.y; ptr.inside = true; });
     cv.addEventListener('pointerup', function(){ ptr.down = false; hit.release = true; });
     cv.addEventListener('pointercancel', function(){ ptr.down = false; });
     cv.addEventListener('pointerleave', function(){ if(!ptr.down) ptr.inside = false; });
@@ -174,34 +261,38 @@
       if(!R || !root.isConnected) return;
       var k = e.code || e.key, dn = e.type === 'keydown';
       if(/^(Arrow|Space)/.test(k) && dn && R.state === 'play') e.preventDefault();
-      if(dn && (k === 'Escape' || k === 'KeyP')){ if(R.state === 'play'){ pause(); e.preventDefault(); } else if(R.state === 'pause'){ resume(); e.preventDefault(); } return; }
+      if(dn && (k === 'Escape' || k === 'KeyP') && !D){ if(R.state === 'play'){ pause(); e.preventDefault(); } else if(R.state === 'pause'){ resume(); e.preventDefault(); } return; }
       if(dn && e.target && e.target.tagName === 'BUTTON' && (k === 'Enter' || k === 'NumpadEnter' || k === 'Space')) return;   // le bouton fait déjà l'action
-      if(dn && ((k === 'Enter' || k === 'NumpadEnter') && (R.state === 'intro' || R.state === 'end') || (k === 'KeyR' && R.state === 'end'))){ e.preventDefault(); loadGame(g).then(function(){ if(run === R) begin(); }); return; }
+      if(dn && !D && ((k === 'Enter' || k === 'NumpadEnter') && (R.state === 'intro' || R.state === 'end') || (k === 'KeyR' && R.state === 'end'))){ e.preventDefault(); loadGame(g).then(function(){ if(run === R) begin(); }); return; }
       if(dn && !keys[k]) hit[k] = true;
       keys[k] = dn;
     }
     w.addEventListener('keydown', onKey); w.addEventListener('keyup', onKey);
-    function onBlur(){ if(R && R.state === 'play') pause(); }
-    function onFs(){ setTimeout(fit, 60); if(!d.fullscreenElement && R && R.state === 'play') pause(); }
-    d.addEventListener('fullscreenchange', onFs);
+    function onBlur(){ if(R && R.state === 'play' && !D) pause(); }   // en duel la course continue (comme en vrai)
     function onVis(){ if(d.hidden) onBlur(); }
     w.addEventListener('blur', onBlur); d.addEventListener('visibilitychange', onVis);
 
-    var hudEl = root.querySelector('.cu-arc-hud'), scr = root.querySelector('.cu-arc-scr'), layer = root.querySelector('.cu-arc-layer');
+    var hudEl = root.querySelector('.cu-arc-hud'), scr = root.querySelector('.cu-arc-scr');
     var api = {
-      W:W, H:H, g:g2, layer:layer, lang:lang, col:palette(), ptr:ptr, keys:keys, reduced:reduced,
+      W:W, H:H, g:g2, lang:lang, col:palette(), ptr:ptr, keys:keys, reduced:reduced, seed:D ? D.seed : null,
       pressed:function(k){ if(hit[k]){ hit[k] = false; return true; } return false; },
       font:function(px, kind, weight){ var c = api.col; return (weight || (kind === 'mono' ? 500 : 700)) + ' ' + px + 'px ' + (kind === 'mono' ? c.mono : kind === 'body' ? c.body : c.hud); },
-      hud:function(items){ var h = items.map(function(it){ return '<span class="cu-arc-hi' + (it.tone ? ' is-' + it.tone : '') + '"><small>' + esc(it.k) + '</small><b>' + esc(it.v) + '</b></span>'; }).join(''); if(hudEl.__h !== h){ hudEl.__h = h; hudEl.innerHTML = h; } },
+      hud:function(items){
+        if(D) items = items.concat([{ k:t.vs.replace('{n}', D.oppName), v:fmt(D.oppScore || 0), tone:(D.oppScore || 0) > (R.score || 0) ? 'bad' : 'ok' }]);
+        var h = items.map(function(it){ return '<span class="cu-arc-hi' + (it.tone ? ' is-' + it.tone : '') + '"><small>' + esc(it.k) + '</small><b>' + esc(it.v) + '</b></span>'; }).join('');
+        if(hudEl.__h !== h){ hudEl.__h = h; hudEl.innerHTML = h; }
+      },
+      score:function(n){ R.score = n; },
       sfx:sfx,
       end:function(score, stats){ finish(score, stats || []); },
-      rnd:function(a, b){ return a + Math.random() * (b - a); }
+      ship:function(kind, o){ SHIPS[kind](g2, api.col, o); }
     };
-    var R = run = { g:g, root:root, state:'intro', paused:true, game:null, raf:0, last:0, api:api, fit:fit,
-      destroy:function(){ cancelAnimationFrame(R.raf); w.removeEventListener('keydown', onKey); w.removeEventListener('keyup', onKey); w.removeEventListener('blur', onBlur); d.removeEventListener('fullscreenchange', onFs); if(d.fullscreenElement === runEl) try{ d.exitFullscreen(); }catch(e){} d.removeEventListener('visibilitychange', onVis); if(ro) ro.disconnect(); if(R.game && R.game.destroy) try{ R.game.destroy(); }catch(e){} } };
+    var R = run = { g:g, root:root, state:'intro', paused:true, game:null, raf:0, last:0, api:api, fit:fit, score:0, duel:D,
+      destroy:function(){ cancelAnimationFrame(R.raf); clearInterval(R.cdT); w.removeEventListener('keydown', onKey); w.removeEventListener('keyup', onKey); w.removeEventListener('blur', onBlur); d.removeEventListener('visibilitychange', onVis); if(ro) ro.disconnect(); if(R.game && R.game.destroy) try{ R.game.destroy(); }catch(e){} if(D) duelLeave(D); } };
     paintMute();
 
-    function draw(){ if(R.game && R.game.dom) return; g2.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); if(R.game) try{ R.game.draw(); }catch(e){ console.error(e); } }
+    function draw(){ g2.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); if(R.game) try{ R.game.draw(); }catch(e){ console.error(e); } }
+    var lastSend = 0;
     function frame(ts){
       if(run !== R) return;
       R.raf = requestAnimationFrame(frame);
@@ -209,49 +300,43 @@
       var dt = Math.min(1 / 30, ((ts - (R.last || ts)) / 1000) || 0); R.last = ts;
       try{ R.game.update(dt); }catch(e){ console.error(e); }
       for(var hk in hit) hit[hk] = false;   // clics / touches non lus pendant cette image : oubliés
-      // jeux au tour par tour (fps:30) : image redessinée moins souvent
-      if(R.state === 'play' && (!R.game.fps || ts - (R.lastDraw || 0) >= 1000 / R.game.fps - 2)){ R.lastDraw = ts; draw(); }
+      if(R.state === 'play') draw();
+      if(D && ts - lastSend > 400){ lastSend = ts; duelSend(D, 's', { s:R.score || 0 }); }
     }
     function screen(html){ scr.innerHTML = html; scr.hidden = !html; }
+    function focusIn(sel){ setTimeout(function(){ var bt = scr.querySelector(sel); if(bt) bt.focus({ preventScroll:true }); }, 30); }
     function intro(){
       var m2 = META[g], c = m2.ctl[lang], b = bestOf(g);
       R.state = 'intro';
-      screen('<div class="cu-arc-card-s is-intro"><span class="cu-arc-role">' + esc(m2.role[lang]) + ' · ' + esc(m2.dur) + '</span><h2>' + esc(m2.t[lang]) + '</h2><p>' + esc(m2.s[lang]) + '</p>' +
+      screen('<div class="cu-arc-card-s is-intro"><span class="cu-arc-role">' + esc(m2.role[lang]) + ' · ' + esc(dur(m2)) + '</span><h2>' + esc(m2.t[lang]) + '</h2><p>' + esc(m2.s[lang]) + '</p>' +
         '<div class="cu-arc-ctl"><small>' + esc(t.ctl) + '</small>' + c.map(function(x){ return '<div><kbd>' + esc(x[0]) + '</kbd><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' +
-        (coarse() && w.innerHeight > w.innerWidth && !m2.dom ? '<p class="cu-arc-rot">⟲ ' + esc(t.rot) + '</p>' : '') +
         (b ? '<div class="cu-arc-mini"><small>' + esc(t.best) + '</small><b>' + fmt(b) + '</b></div>' : '') +
         '<button type="button" class="btn-primary" data-arc="go">▶ ' + esc(t.go) + '</button><em class="cu-arc-keys">' + esc(t.keys) + '</em></div>');
-      setTimeout(function(){ var bt = scr.querySelector('[data-arc="go"]'); if(bt) bt.focus({ preventScroll:true }); }, 30);
+      focusIn('[data-arc="go"]');
     }
     function begin(){
       if(R.game && R.game.destroy) try{ R.game.destroy(); }catch(e){}
       api.col = palette();
-      layer.innerHTML = '';
       try{ R.game = w.CUGames[g](api); }catch(e){ console.error(e); return; }
-      // jeu en HTML (Contrats) : pas de canvas, la scène suit la largeur de la page (lisible sur téléphone)
-      stage.classList.toggle('is-dom', !!R.game.dom); layer.hidden = !R.game.dom;
-      R.state = 'play'; R.paused = false; R.last = 0; screen(''); sfx('jump');
-      // téléphone tenu en portrait : plein écran + paysage quand le navigateur le permet (Android) ; sinon la consigne de l'écran d'accueil suffit
-      if(!R.game.dom && coarse() && w.innerHeight > w.innerWidth && runEl.requestFullscreen && !d.fullscreenElement){
-        runEl.requestFullscreen({ navigationUI:'hide' }).then(function(){ try{ return screen0().lock('landscape'); }catch(e){} }).catch(function(){});
-      }
+      R.state = 'play'; R.paused = false; R.last = 0; R.score = 0; screen(''); sfx(D ? 'go' : 'jump');
       for(var k in keys) keys[k] = false;
       cv.focus({ preventScroll:true });
       if(R.game.start) R.game.start();
     }
     function pause(){
-      if(R.state !== 'play') return;
+      if(R.state !== 'play' || D) return;
       R.state = 'pause'; R.paused = true;
       screen('<div class="cu-arc-card-s is-pause"><h2>' + esc(t.paused) + '</h2><div class="cu-arc-acts"><button type="button" class="btn-primary" data-arc="resume">▶ ' + esc(t.resume) + '</button><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.quit) + '</button></div></div>');
-      setTimeout(function(){ var bt = scr.querySelector('[data-arc="resume"]'); if(bt) bt.focus({ preventScroll:true }); }, 30);
+      focusIn('[data-arc="resume"]');
     }
     function resume(){ if(R.state !== 'pause') return; R.state = 'play'; R.paused = false; R.last = 0; screen(''); cv.focus({ preventScroll:true }); }
     async function finish(score, stats){
       if(R.state !== 'play') return;
       R.state = 'end'; R.paused = true; draw();
-      score = Math.max(0, Math.round(score));
+      score = Math.max(0, Math.round(score)); R.score = score; R.stats = stats;
       var prev = bestOf(g), rec = score > prev && score > 0;
       if(rec) setBest(g, score);
+      if(D){ D.myFinal = score; duelSend(D, 'f', { s:score }); duelResult(R); duelSave(D, score); if(me()) submit(g, score); return; }
       sfx(rec ? 'best' : 'end');
       screen('<div class="cu-arc-card-s is-end"><span class="cu-arc-role">' + esc(t.over) + '</span>' + (rec ? '<span class="cu-arc-rec">★ ' + esc(t.newBest) + '</span>' : '') +
         '<div class="cu-arc-big"><b data-to="' + score + '">' + (reduced ? fmt(score) : '0') + '</b><small>' + esc(t.score_s) + '</small></div>' +
@@ -259,21 +344,19 @@
         '<p class="cu-arc-rk">' + esc(me() ? (client() && !boardOff ? t.saving : '') : t.login) + '</p>' +
         '<div class="cu-arc-acts"><button type="button" class="btn-primary" data-arc="go">↻ ' + esc(t.again) + '</button><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div></div>');
       countUp(scr.querySelector('.cu-arc-big b'));
-      setTimeout(function(){ var bt = scr.querySelector('[data-arc="go"]'); if(bt) bt.focus({ preventScroll:true }); }, 30);
+      focusIn('[data-arc="go"]');
       if(me()){
         var r = await submit(g, score), p = scr.querySelector('.cu-arc-rk');
         if(p && R.state === 'end') p.textContent = r && r.rank ? (r.rank === 1 ? t.rank1 : t.rank.replace('{n}', r.rank)) : '';
       }
     }
-    R.pause = pause; R.resume = resume; R.begin = begin;
+    R.pause = pause; R.resume = resume; R.begin = begin; R.screen = screen; R.draw = draw;
     R.raf = requestAnimationFrame(frame);
-    // le jeu est chargé à la demande ; l'écran d'accueil du jeu s'affiche tout de suite
-    intro();
+    if(D){ duelJoin(R); }
+    else intro();
     loadGame(g).catch(function(){});
     return R;
   }
-  function coarse(){ try{ return w.matchMedia('(pointer: coarse)').matches; }catch(e){ return false; } }
-  function screen0(){ return w.screen && w.screen.orientation; }
   function stopRun(){ if(run){ var r = run; run = null; r.destroy(); } }
   function paintMute(){
     if(!run) return; var b = run.root.querySelector('[data-arc="mute"]'), t = T(); if(!b) return;
@@ -282,50 +365,247 @@
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
   }
   function countUp(el){
-    if(!el || reduced) return; var to = +el.getAttribute('data-to') || 0, t0 = performance.now(), dur = 700;
-    (function f(now){ var k = Math.min(1, (now - t0) / dur); el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if(k < 1 && el.isConnected) requestAnimationFrame(f); })(t0);
+    if(!el || reduced) return; var to = +el.getAttribute('data-to') || 0, t0 = performance.now(), dur2 = 700;
+    (function f(now){ var k = Math.min(1, (now - t0) / dur2); el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if(k < 1 && el.isConnected) requestAnimationFrame(f); })(t0);
   }
   var loading = {};
   function loadGame(g){
     w.CUGames = w.CUGames || {};
     if(w.CUGames[g]) return Promise.resolve();
     if(loading[g]) return loading[g];
-    return (loading[g] = new Promise(function(res, rej){ var s = d.createElement('script'); s.src = '/cu-game-' + g + '.js?v=' + V; s.onload = res; s.onerror = rej; d.head.appendChild(s); }));
+    return (loading[g] = new Promise(function(res, rej){ var s = d.createElement('script'); s.src = '/cu-game-' + g + '.js?v=' + V; s.onload = res; s.onerror = function(e){ loading[g] = null; rej(e); }; d.head.appendChild(s); }));
+  }
+
+  /* ---------- duels (Soute) ----------
+     Salle = canal temps réel « arc-duel-<id> » : présence (qui est là) + diffusion (départ, scores toutes les 0,4 s, score final).
+     L'hôte lance le compte à rebours dès que l'invité est présent ; les deux jouent la même graine. */
+  function errMsg(e){ var t = T(), m = String((e && (e.message || e.details)) || ''); for(var k in t.errors) if(m.indexOf(k) >= 0) return t.errors[k]; return t.errors.generic; }
+  function duelSend(D, ev, payload){ if(D.ch) try{ D.ch.send({ type:'broadcast', event:ev, payload:payload }); }catch(e){} }
+  function duelLeave(D){ if(D.left) return; D.left = true; duelSend(D, 'bye', {}); var cl = client(), ch = D.ch; D.ch = null; setTimeout(function(){ try{ if(cl && ch) cl.removeChannel(ch); }catch(e){} }, 300); clearTimeout(D.goneT); clearTimeout(D.finT); }
+  async function duelSave(D, score){ var cl = client(); if(!cl) return; try{ var r = await cl.rpc('arcade_duel_result', { p_id:D.id, p_score:score }); if(r && r.data && D.oppFinal == null){ var o = D.host ? r.data.guest_score : r.data.host_score; if(o != null){ D.oppFinal = o; if(run && run.duel === D) duelResult(run); } } }catch(e){} }
+  function duelJoin(R){
+    var D = R.duel, t = T(), cl = client();
+    D.oppScore = 0; D.oppFinal = null; D.myFinal = null; D.oppHere = false;
+    roomPaint(R);
+    if(!cl || !cl.channel) return;
+    var ch = D.ch = cl.channel('arc-duel-' + D.id, { config:{ presence:{ key:me() || 'x' }, broadcast:{ self:false } } });
+    ch.on('presence', { event:'sync' }, function(){
+      var st = ch.presenceState(); D.oppHere = !!st[D.oppId]; if(D.oppHere) D.gone = false;
+      if(R.state === 'room'){ roomPaint(R); if(D.oppHere && D.host && !D.started) duelGo(R, 3200, true); }
+    });
+    ch.on('broadcast', { event:'go' }, function(p){ if(!D.started) duelGo(R, (p.payload && p.payload.ms) || 3000, false); });
+    ch.on('broadcast', { event:'s' }, function(p){ D.oppScore = (p.payload && p.payload.s) || 0; });
+    ch.on('broadcast', { event:'f' }, function(p){ D.oppFinal = (p.payload && p.payload.s) || 0; D.oppScore = D.oppFinal; if(R.state === 'end') duelResult(R); });
+    ch.on('broadcast', { event:'no' }, function(){ D.declined = true; if(R.state === 'room') roomPaint(R); });
+    ch.on('broadcast', { event:'bye' }, function(){ D.oppHere = false; D.oppLeft = true; if(R.state === 'room') roomPaint(R); else if(R.state === 'end' && D.oppFinal == null) duelResult(R); });
+    ch.subscribe(function(status){ if(status === 'SUBSCRIBED') try{ ch.track({ n:myName(), at:Date.now() }); }catch(e){} });
+    // invité arrivé avant (ou après le départ de) l'hôte : au bout de 20 s, on propose de lui renvoyer un défi
+    if(!D.host) D.goneT = setTimeout(function(){ if(R.state === 'room' && !D.oppHere){ D.gone = true; roomPaint(R); } }, 20000);
+  }
+  function roomPaint(R){
+    var D = R.duel, t = T();
+    R.state = 'room';
+    var dot = function(on){ return '<i class="cu-arc-dot' + (on ? ' is-on' : '') + '"></i>'; };
+    var body;
+    if(D.declined) body = '<h2>' + esc(t.declined.replace('{n}', D.oppName)) + '</h2><div class="cu-arc-acts"><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div>';
+    else if(D.gone || (D.oppLeft && !D.host)) body = '<h2>' + esc(t.hostGone.replace('{n}', D.oppName)) + '</h2><p>' + esc(t.hostGoneS) + '</p><div class="cu-arc-acts"><button type="button" class="btn-primary" data-arc="reinvite">' + SW + ' ' + esc(t.reInvite) + '</button><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div>';
+    else body = '<h2>' + esc(D.host ? t.sent.replace('{n}', D.oppName) : t.waitHost.replace('{n}', D.oppName)) + '</h2>' + (D.host ? '<p>' + esc(t.wait) + '</p>' : '') +
+      '<ul class="cu-arc-room"><li>' + dot(true) + '<b>' + esc(t.you) + '</b><span>' + esc(t.ready) + '</span></li><li>' + dot(D.oppHere) + '<b>' + esc(D.oppName) + '</b><span>' + esc(D.oppHere ? t.ready : t.waiting) + '</span></li></ul>' +
+      '<div class="cu-arc-acts"><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.cancel) + '</button></div>';
+    R.screen('<div class="cu-arc-card-s is-room"><span class="cu-arc-role">' + SW + ' ' + esc(t.duelT) + '</span>' + body + '</div>');
+  }
+  function duelGo(R, ms, send){
+    var D = R.duel, t = T(); if(D.started) return; D.started = true;
+    if(send) duelSend(D, 'go', { ms:ms });
+    R.state = 'count'; var end = Date.now() + ms;
+    loadGame(R.g).then(function(){
+      function tick(){
+        if(run !== R) return clearInterval(R.cdT);
+        var left = Math.ceil((end - Date.now()) / 1000);
+        if(left <= 0){ clearInterval(R.cdT); R.begin(); return; }
+        if(R.cdN !== left){ R.cdN = left; sfx('count'); R.screen('<div class="cu-arc-count"><small>' + esc(t.vs.replace('{n}', D.oppName)) + '</small><b>' + left + '</b><span>' + esc(t.count) + '</span></div>'); }
+      }
+      tick(); R.cdT = setInterval(tick, 100);
+    });
+  }
+  function duelResult(R){
+    var D = R.duel, t = T(), my = D.myFinal, op = D.oppFinal;
+    var waitingOpp = op == null && !D.oppLeft;
+    if(waitingOpp && !D.finT) D.finT = setTimeout(function(){ if(run === R && D.oppFinal == null){ D.oppLeft = true; duelResult(R); } }, 12000);
+    var verdict = waitingOpp ? '' : op == null ? t.win : my > op ? t.win : my < op ? t.lose : t.draw;
+    if(verdict && !D.sounded){ D.sounded = true; sfx(verdict === t.lose ? 'end' : 'best'); }
+    R.screen('<div class="cu-arc-card-s is-end is-duel"><span class="cu-arc-role">' + SW + ' ' + esc(t.duelT) + '</span>' +
+      (verdict ? '<h2 class="cu-arc-verdict ' + (verdict === t.win ? 'is-win' : verdict === t.lose ? 'is-lose' : '') + '">' + esc(verdict) + '</h2>' : '<h2>' + esc(t.over) + '</h2>') +
+      '<div class="cu-arc-vs"><div class="' + (op == null || my >= op ? 'is-top' : '') + '"><small>' + esc(t.you) + '</small><b>' + fmt(my) + '</b></div><em>vs</em>' +
+        '<div class="' + (op != null && op >= my ? 'is-top' : '') + '"><small>' + esc(D.oppName) + '</small><b>' + (op == null ? (waitingOpp ? '…' : '—') : fmt(op)) + '</b></div></div>' +
+      (waitingOpp ? '<p class="cu-arc-rk">' + esc(t.oppWait.replace('{n}', D.oppName)) + '</p>' : D.oppLeft && op == null ? '<p class="cu-arc-rk is-muted">' + esc(t.oppLeft.replace('{n}', D.oppName)) + '</p>' : '') +
+      '<dl class="cu-arc-stats">' + (R.stats || []).map(function(s){ return '<div><dt>' + esc(s[0]) + '</dt><dd>' + esc(s[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      '<div class="cu-arc-acts"><button type="button" class="btn-primary" data-arc="reinvite">' + SW + ' ' + esc(t.rematch) + '</button><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div></div>');
+  }
+  async function invite(oppId, oppName){
+    var cl = client(), t = T();
+    if(!cl || !me()){ toast(t.needLogin, true); return false; }
+    var r = null; try{ r = await cl.rpc('arcade_duel_invite', { p_guest:oppId }); }catch(e){ r = { error:e }; }
+    if(!r || r.error || !r.data){ toast(errMsg(r && r.error), true); return false; }
+    openDuel({ id:r.data.id, seed:r.data.seed, host:true, oppId:oppId, oppName:oppName });
+    return true;
+  }
+  function openDuel(D){
+    if(!page) return;
+    if(window.CU && window.CU.go && page.hidden) window.CU.go('arcade');
+    setTimeout(function(){ startRun('soute', page, { duel:D }); try{ w.scrollTo({ top:0 }); }catch(e){} }, page.hidden ? 80 : 0);
+  }
+  async function answer(id, ok){
+    var cl = client(), t = T(); if(!cl) return;
+    var r = null; try{ r = await cl.rpc('arcade_duel_answer', { p_id:id, p_ok:ok }); }catch(e){ r = { error:e }; }
+    if(!r || r.error){ toast(errMsg(r && r.error), true); fillDuels(true); return; }
+    if(!ok){
+      // l'hôte attend peut-être dans la salle : on le prévient en passant
+      try{ var ch = cl.channel('arc-duel-' + id); ch.subscribe(function(st){ if(st === 'SUBSCRIBED'){ ch.send({ type:'broadcast', event:'no', payload:{} }); setTimeout(function(){ cl.removeChannel(ch); }, 600); } }); }catch(e){}
+      fillDuels(true); return;
+    }
+    openDuel({ id:id, seed:r.data.seed, host:false, oppId:r.data.host, oppName:r.data.name || '?' });
+  }
+  function toast(msg, bad){ try{ if(typeof toastShow === 'function') return toastShow(msg, !!bad); }catch(e){} try{ if(w.cuAlert) return w.cuAlert(msg); }catch(e){} }
+
+  /* ---------- défier : petite fenêtre avec recherche de joueur (CUKit.combo) ---------- */
+  function openInvite(){
+    var t = T();
+    if(!me()){ toast(t.needLogin, true); return; }
+    closeInvite();
+    var dlg = d.createElement('div'); dlg.className = 'cu-arc-dlg'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', t.duelT);
+    dlg.innerHTML = '<div class="cu-arc-dlg-b"><span class="cu-arc-role">' + SW + ' ' + esc(t.duelT) + '</span><h2>' + esc(t.duel) + '</h2><p>' + esc(t.duelS) + '</p>' +
+      '<label class="cu-arc-who"><span>' + esc(t.who) + '</span><input type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(t.whoPh) + '"></label>' +
+      '<div class="cu-arc-acts"><button type="button" class="btn-primary" data-dl="send" disabled>' + SW + ' ' + esc(t.send) + '</button><button type="button" class="btn-secondary" data-dl="x">' + esc(t.cancel) + '</button></div></div>';
+    d.body.appendChild(dlg);
+    var inp = dlg.querySelector('input'), sendB = dlg.querySelector('[data-dl="send"]'), picked = null, last = [], lastQ = null;
+    function setPick(p){ picked = p; sendB.disabled = !p; if(p) inp.value = p.name; }
+    async function search(q){
+      var cl = client(); if(!cl) return [];
+      var qq = String(q || '').replace(/[%,()]/g, '').trim();
+      var req = cl.from('profiles').select('id,rsi_handle,discord_username,avatar_url').neq('id', me()).limit(8);
+      if(qq) req = req.or('rsi_handle.ilike.%' + qq + '%,discord_username.ilike.%' + qq + '%');
+      var r = null; try{ r = await req; }catch(e){}
+      return ((r && r.data) || []).map(function(p){ return { id:p.id, name:p.rsi_handle || p.discord_username || '?', sub:p.rsi_handle && p.discord_username ? '@' + p.discord_username : '' }; });
+    }
+    if(w.CUKit && w.CUKit.combo){
+      var qT = null;
+      w.CUKit.combo(inp, {
+        items:function(q){
+          if(q !== lastQ){ lastQ = q; clearTimeout(qT); qT = setTimeout(function(){ search(q).then(function(list){ if(q !== lastQ) return; last = list; if(d.activeElement === inp) inp.dispatchEvent(new Event('focus')); }); }, 180); }
+          return last.filter(function(p){ return !q || (p.name + ' ' + p.sub).toLowerCase().indexOf(String(q).toLowerCase()) >= 0; }).map(function(p){ return { v:p.name, label:p.name, sub:p.sub, value:p }; }); },
+        onPick:function(it){ setPick(it.value || it); },
+        empty:t.noOne
+      });
+    }
+    inp.addEventListener('input', function(){ if(picked && inp.value !== picked.name) setPick(null); });
+    search('').then(function(list){ last = list; lastQ = ''; if(d.activeElement === inp) inp.dispatchEvent(new Event('focus')); });
+    dlg.addEventListener('click', async function(e){
+      if(e.target === dlg || e.target.closest('[data-dl="x"]')){ closeInvite(); return; }
+      if(e.target.closest('[data-dl="send"]') && picked){ sendB.disabled = true; var ok = await invite(picked.id, picked.name); if(ok) closeInvite(); else sendB.disabled = false; }
+    });
+    dlg.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.stopPropagation(); closeInvite(); } });
+    setTimeout(function(){ inp.focus(); }, 30);
+  }
+  function closeInvite(){ var x = d.querySelector('.cu-arc-dlg'); if(x) x.remove(); }
+
+  /* ---------- messagerie : bulle du défi (« ::duel:: ») et de l'acceptation (« ::duelok:: ») ---------- */
+  var DUEL = '::duel::', DUELOK = '::duelok::';
+  function parse(c, mark){ if(!c || c.indexOf(mark) !== 0) return null; try{ return JSON.parse(c.slice(mark.length)); }catch(e){ return null; } }
+  var SWORD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6 13l5 5M4 20l3-3"/></svg>';
+  function nameOf(){ try{ var el = d.getElementById(w.innerWidth < 900 ? 'msgThreadPartnerNameMobile' : 'msgThreadPartnerName') || d.getElementById('msgThreadPartnerName'); var n = el && el.textContent.trim(); return n && n !== '—' ? n : '?'; }catch(e){ return '?'; } }
+  function duelBubble(j, isMine, item, ok){
+    var t = T(), n = nameOf(), kind = ok ? 'ok' : 'duel';
+    return '<div class="cu-jmsg cu-duel' + (ok ? ' is-ok' : '') + '"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + SWORD + '</span><div><b class="cu-duel-t">' + esc(title(kind, isMine, n)) + '</b><small>' + esc(t.msgS) + '</small></div></div>' +
+      (ok && !isMine ? '<div class="cu-capp-m">' + esc(t.msgOkS) + '</div>' : '') +
+      '<div class="cu-duel-st" data-duel="' + esc(j.id) + '" data-kind="' + kind + '" data-mine="' + (isMine ? 1 : 0) + '"></div></div>';
+  }
+  function title(kind, mine, n){ var t = T(); return (kind === 'ok' ? (mine ? t.msgAcc : t.msgOk) : (mine ? t.msgOut : t.msgIn)).replace('{n}', n || '?'); }
+  var fillT = null;
+  function fillLater(){ clearTimeout(fillT); fillT = setTimeout(function(){ fillDuels(false); }, 40); }
+  async function fillDuels(all){
+    var boxes = [].slice.call(d.querySelectorAll('.cu-duel-st' + (all ? '' : ':not([data-st])'))); if(!boxes.length) return;
+    var ids = {}; boxes.forEach(function(b){ ids[b.getAttribute('data-duel')] = 1; b.setAttribute('data-st', '…'); });
+    var cl = client(), r = null; if(!cl) return;
+    try{ r = await cl.from('arcade_duels').select('id,status,host,guest,host_score,guest_score,created_at').in('id', Object.keys(ids)); }catch(e){}
+    var map = {}, who = {}, my = me(); ((r && r.data) || []).forEach(function(x){ map[x.id] = x; who[my === x.host ? x.guest : x.host] = 1; });
+    var names = {}; try{ var pr = await cl.from('profiles').select('id,rsi_handle,discord_username').in('id', Object.keys(who)); ((pr && pr.data) || []).forEach(function(p){ names[p.id] = p.rsi_handle || p.discord_username || '?'; }); }catch(e){}
+    boxes.forEach(function(b){
+      var x = map[b.getAttribute('data-duel')]; b.setAttribute('data-st', x ? x.status : '?'); if(!x){ b.innerHTML = ''; return; }
+      var role = my === x.host ? 'host' : 'guest', n = names[role === 'host' ? x.guest : x.host] || '?', kind = b.getAttribute('data-kind');
+      var tt = b.parentNode && b.parentNode.querySelector('.cu-duel-t'); if(tt) tt.textContent = title(kind, b.getAttribute('data-mine') === '1', n);
+      b.innerHTML = stHtml(x, role, n, kind === 'ok');
+    });
+  }
+  function stHtml(x, role, n, okMsg){
+    var t = T(); if(!x) return '';
+    var fresh = Date.now() - new Date(x.created_at).getTime() < 15 * 60000;
+    if(x.status === 'done'){ var a = role === 'host' ? x.host_score : x.guest_score, b = role === 'host' ? x.guest_score : x.host_score; return '<div class="cu-jmsg-rvst' + (a > b ? ' is-validated' : a < b ? ' is-rejected' : '') + '">' + esc(t.stDone.replace('{a}', fmt(a)).replace('{b}', fmt(b))) + '</div>'; }
+    if(x.status === 'declined') return '<div class="cu-jmsg-rvst is-rejected">' + esc(t.stDecl) + '</div>';
+    if(!desktop()) return '<div class="cu-jmsg-rvst">' + esc(t.stDesk) + '</div>';
+    if(x.status === 'pending' && !fresh) return '<div class="cu-jmsg-rvst">' + esc(t.stExp) + '</div>';
+    if(role === 'guest' && x.status === 'pending' && !okMsg) return '<div class="cu-jmsg-rva"><button type="button" class="btn-logout btn-sm" data-duel-a="0" data-id="' + esc(x.id) + '">' + esc(t.refuse) + '</button><button type="button" class="btn-primary btn-sm" data-duel-a="1" data-id="' + esc(x.id) + '">' + SW + ' ' + esc(t.accept) + '</button></div>';
+    if(x.status === 'accepted' && fresh) return '<div class="cu-jmsg-rva"><button type="button" class="btn-primary btn-sm" data-duel-j="' + esc(x.id) + '" data-host="' + (role === 'host' ? 1 : 0) + '" data-opp="' + esc(role === 'host' ? x.guest : x.host) + '" data-n="' + esc(n) + '">' + SW + ' ' + esc(t.join) + '</button></div>';
+    if(role === 'host' && x.status === 'pending') return '<div class="cu-jmsg-rvst">' + esc(t.stPend) + '</div>';
+    return '';
+  }
+  d.addEventListener('click', async function(e){
+    var a = e.target.closest && e.target.closest('[data-duel-a]'), j = e.target.closest && e.target.closest('[data-duel-j]');
+    if(a){ e.stopPropagation(); a.disabled = true; await answer(a.getAttribute('data-id'), a.getAttribute('data-duel-a') === '1'); return; }
+    if(j){ e.stopPropagation(); var cl = client(), r = null; try{ r = await cl.from('arcade_duels').select('id,seed').eq('id', j.getAttribute('data-duel-j')).maybeSingle(); }catch(er){}
+      if(r && r.data) openDuel({ id:r.data.id, seed:r.data.seed, host:j.getAttribute('data-host') === '1', oppId:j.getAttribute('data-opp'), oppName:j.getAttribute('data-n') || '?' }); }
+  }, true);
+  function hooks(){
+    var ob = window.chatBubbleHtml;
+    if(typeof ob === 'function' && !ob.__arc) { window.chatBubbleHtml = function(item, isMine){
+      var j = item && parse(item.content, DUEL), k = !j && item && parse(item.content, DUELOK);
+      if(!j && !k) return ob.apply(this, arguments);
+      var time = ''; try{ time = new Date(item.created_at).toLocaleTimeString(L() === 'en' ? 'en-GB' : 'fr-FR', { hour:'2-digit', minute:'2-digit' }); }catch(e){}
+      fillLater();
+      return '<div class="chat-bubble-row ' + (isMine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + duelBubble(j || k, isMine, item, !!k) + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
+    }; window.chatBubbleHtml.__arc = 1; }
+    var op = window.msgConvPreviewHtml;
+    if(typeof op === 'function' && !op.__arc){ window.msgConvPreviewHtml = function(latest){
+      var c = latest && latest.content;
+      if(c && (c.indexOf(DUEL) === 0 || c.indexOf(DUELOK) === 0)) return '<span class="cu-jmsg-prev">◎ ' + esc(T().prev) + '</span>';
+      return op.apply(this, arguments);
+    }; window.msgConvPreviewHtml.__arc = 1; }
   }
 
   /* ---------- aperçus vectoriels des cartes (animés en CSS, figés en mouvement réduit) ---------- */
   var VIS = {
     soute:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-grid"><path d="M0 30h320M0 75h320M0 120h320M60 0v150M140 0v150M220 0v150M300 0v150"/></g>' +
-      '<g class="v-hold"><path d="M20 150V112h72v38"/><path d="M28 120h56" class="v-dash"/></g>' +
-      '<path class="v-beam" d="M168 40 L232 92 L250 74 Z"/><g class="v-ship"><path d="M150 32l22 8-22 8-6-8z"/></g>' +
-      '<g class="v-crate c1"><rect x="230" y="70" width="26" height="26"/><path d="M230 83h26M243 70v26"/></g><g class="v-crate c2"><rect x="270" y="24" width="18" height="18"/><path d="M270 33h18"/></g><g class="v-crate c3"><rect x="112" y="96" width="14" height="14"/></g></svg>',
+      '<g class="v-ship"><path d="M-10 40h88l12 8v6H86v40h4v8l-12 8H-10z"/><path d="M26 30h40l6 10" /><path class="v-bay" d="M20 54h66v40H20z"/><path d="M86 94l22 14" class="v-ramp"/></g>' +
+      '<path class="v-beam" d="M92 50 L232 92 L250 74 Z"/><circle class="v-tur" cx="92" cy="50" r="5"/>' +
+      '<g class="v-crate c1"><rect x="230" y="70" width="26" height="26"/><path d="M230 83h26M243 70v26"/></g><g class="v-crate c2"><rect x="270" y="24" width="18" height="18"/><path d="M270 33h18"/></g><g class="v-crate c3"><rect x="180" y="112" width="14" height="14"/></g></svg>',
     pyro:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-stars"><circle cx="30" cy="20" r="1"/><circle cx="90" cy="120" r="1"/><circle cx="200" cy="30" r="1.2"/><circle cx="280" cy="110" r="1"/><circle cx="150" cy="60" r=".8"/><circle cx="250" cy="70" r=".8"/></g>' +
-      '<g class="v-me"><path d="M120 80l-22 10 4-10-4-10z"/></g><path class="v-shot s1" d="M126 80h18"/><path class="v-shot s2" d="M170 66h16"/>' +
-      '<g class="v-foe f1"><path d="M240 50l16-8-6 8 6 8z"/></g><g class="v-foe f2"><path d="M262 100l16-8-6 8 6 8z"/></g><g class="v-boom"><circle cx="214" cy="74" r="10"/><path d="M214 58v-6M230 74h6M214 90v6M198 74h-6"/></g></svg>',
-    contrats:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-orb"><ellipse cx="160" cy="76" rx="130" ry="52"/><ellipse cx="160" cy="76" rx="80" ry="30"/></g><circle class="v-sun" cx="160" cy="76" r="6"/>' +
-      '<path class="v-route" d="M42 60 C 90 20, 150 30, 210 48 S 280 110, 260 120"/><g class="v-node"><circle cx="42" cy="60" r="5"/><circle cx="210" cy="48" r="5"/><circle cx="260" cy="120" r="5"/><circle cx="110" cy="118" r="4"/></g>' +
-      '<g class="v-pkg"><rect x="203" y="30" width="14" height="10"/></g><circle class="v-ship2" cx="0" cy="0" r="3.5"/></svg>'
+      '<g class="v-iron"><path d="M-6 92h60l10 6v10l-8 8H-6z"/><path d="M30 92l4-8h16l4 8"/></g>' +
+      '<g class="v-me"><path d="M132 72l-11-4-12-1-4 3v4l4 3 12-1z"/><path d="M118 68l-6-9h-4l2 10M118 76l-6 9h-4l2-10"/></g><path class="v-shot s1" d="M138 72h18"/><path class="v-shot s2" d="M170 62h16"/>' +
+      '<g class="v-foe f1"><path d="M240 50l16-8-6 8 6 8z"/></g><g class="v-foe f2"><path d="M262 100l16-8-6 8 6 8z"/></g><g class="v-boom"><circle cx="214" cy="74" r="10"/><path d="M214 58v-6M230 74h6M214 90v6M198 74h-6"/></g>' +
+      '<g class="v-pw"><path d="M200 118l8-5 8 5v9l-8 5-8-5z"/></g></svg>'
   };
 
   /* ---------- page ---------- */
   var page = null, tab = lsGet('cu-arc-tab', 'soute');
+  if(GAMES.indexOf(tab) < 0) tab = 'soute';
   function lobby(){
-    stopRun();
+    stopRun(); closeInvite();
     if(!page) return;
-    var t = T(), lang = L();
+    var t = T(), lang = L(), desk = desktop();
     page.innerHTML =
       '<header class="cu-arc-head"><div class="cu-arc-hc"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div><h1 class="cu-arc-h1">' + esc(t.h) + ' <span>' + esc(t.hs) + '</span></h1><p>' + esc(t.l) + '</p></div>' +
         '<div class="cu-arc-wk"><small>' + esc(t.board) + '</small><b>' + esc(t.reset.replace('{t}', resetIn())) + '</b></div></header>' +
-      '<div class="cu-arc-grid">' + GAMES.map(function(g, i){
+      (desk ? '<div class="cu-arc-grid">' + GAMES.map(function(g, i){
         var m = META[g];
         return '<article class="cu-arc-gc" data-g="' + g + '" style="--i:' + i + '">' +
           '<button type="button" class="cu-arc-vis" data-arc="play" data-g="' + g + '" aria-label="' + esc(t.play + ' · ' + m.t[lang]) + '">' + VIS[g] + '<span class="cu-arc-play" aria-hidden="true">▶</span></button>' +
-          '<div class="cu-arc-gb"><div class="cu-arc-tg"><span class="cu-arc-role">' + esc(m.role[lang]) + '</span><span class="cu-arc-dur">' + esc(m.dur) + '</span></div>' +
+          '<div class="cu-arc-gb"><div class="cu-arc-tg"><span class="cu-arc-role">' + esc(m.role[lang]) + '</span>' + (m.duel ? '<span class="cu-arc-duel-tag">' + SW + ' ' + esc(lang === 'en' ? 'Duel' : 'Duel') + '</span>' : '') + '<span class="cu-arc-dur">' + esc(dur(m)) + '</span></div>' +
             '<h2>' + esc(m.t[lang]) + '</h2><p>' + esc(m.s[lang]) + '</p>' +
             '<dl class="cu-arc-st"><div><dt>' + esc(t.best) + '</dt><dd data-best="' + g + '">' + (bestOf(g) ? fmt(bestOf(g)) : '<span class="muted">' + esc(t.noneMe) + '</span>') + '</dd></div>' +
               '<div><dt>' + esc(t.top) + '</dt><dd data-top="' + g + '"><span class="muted">—</span></dd></div></dl>' +
-            '<button type="button" class="btn-primary btn-sm cu-arc-go" data-arc="play" data-g="' + g + '">' + esc(t.play) + ' ›</button></div></article>';
-      }).join('') + '</div>' +
+            '<div class="cu-arc-btns"><button type="button" class="btn-primary btn-sm cu-arc-go" data-arc="play" data-g="' + g + '">' + esc(t.play) + ' ›</button>' +
+              (m.duel ? '<button type="button" class="btn-secondary btn-sm" data-arc="duel">' + SW + ' ' + esc(t.duel) + '</button>' : '') + '</div></div></article>';
+      }).join('') + '</div>' : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') +
       '<section class="cu-arc-board"><header class="cu-arc-bh"><div><h2>' + esc(t.board) + '</h2><p>' + esc(t.boardS) + '</p></div>' +
         '<div class="cu-arc-seg" role="tablist">' + GAMES.map(function(g){ return '<button type="button" role="tab" data-arc="tab" data-g="' + g + '" aria-selected="' + (g === tab) + '">' + esc(META[g].t[lang]) + '</button>'; }).join('') + '</div></header>' +
         '<div class="cu-arc-list" id="cuArcList"><div class="cu-arc-load"><i></i><i></i><i></i></div></div></section>';
@@ -344,7 +624,7 @@
     if(!c){ box.innerHTML = '<div class="cu-arc-load"><i></i><i></i><i></i></div>'; return; }
     if(!v){ box.innerHTML = '<p class="cu-arc-empty">' + esc(t.boardOff) + '</p>'; return; }
     var top = v.top || [];
-    if(!top.length){ box.innerHTML = '<div class="cu-arc-empty"><p>' + esc(t.boardNone) + '</p><button type="button" class="btn-secondary btn-sm" data-arc="play" data-g="' + tab + '">' + esc(t.play) + ' ›</button></div>'; return; }
+    if(!top.length){ box.innerHTML = '<div class="cu-arc-empty"><p>' + esc(t.boardNone) + '</p>' + (desktop() ? '<button type="button" class="btn-secondary btn-sm" data-arc="play" data-g="' + tab + '">' + esc(t.play) + ' ›</button>' : '') + '</div>'; return; }
     var max = top[0].score || 1, inTop = top.some(function(p){ return p.id === mine; });
     box.innerHTML = '<ol class="cu-arc-rows">' + top.map(function(p, i){
       return '<li class="cu-arc-row' + (p.id === mine ? ' is-me' : '') + (p.rank <= 3 ? ' r' + p.rank : '') + '" style="--i:' + i + ';--w:' + Math.max(4, Math.round(p.score / max * 100)) + '%">' +
@@ -358,37 +638,39 @@
     var b = e.target.closest('[data-arc]'); if(!b || !page || !page.contains(b)) return;
     var a = b.getAttribute('data-arc'), g = b.getAttribute('data-g');
     if(a === 'play'){ play(g); return; }
+    if(a === 'duel'){ openInvite(); return; }
     if(a === 'tab'){ tab = g; lsSet('cu-arc-tab', g); page.querySelectorAll('[data-arc="tab"]').forEach(function(x){ x.setAttribute('aria-selected', x.getAttribute('data-g') === g); }); paintBoard(); loadBoard(g).then(paintBoard); return; }
     if(a === 'lobby'){ lobby(); try{ w.scrollTo({ top:0 }); }catch(er){} return; }
     if(!run) return;
+    if(a === 'reinvite' && run.duel){ var D = run.duel; invite(D.oppId, D.oppName); return; }
     if(a === 'go'){ loadGame(run.g).then(function(){ if(run) run.begin(); }); return; }
     if(a === 'pause'){ if(run.state === 'play') run.pause(); else if(run.state === 'pause') run.resume(); return; }
     if(a === 'resume'){ run.resume(); return; }
     if(a === 'mute'){ muted = !muted; lsSet('cu-arc-mute', muted ? '1' : ''); paintMute(); if(!muted) sfx('tick'); return; }
   }
   function play(g){
-    if(META[g] === undefined || !page) return;
+    if(META[g] === undefined || !page || !desktop()) return;
     startRun(g, page);
     try{ var r = page.getBoundingClientRect(); if(r.top < 0 || r.top > 120) w.scrollTo({ top:Math.max(0, w.scrollY + r.top - 90), behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
   }
 
   function ready(fn){ if(window.CU && window.CU.register) fn(); else setTimeout(function(){ ready(fn); }, 120); }
   ready(function(){
+    hooks(); setTimeout(hooks, 1500);   // après cu-courier.js, qui enveloppe aussi les bulles
     var anchor = d.getElementById('view-client-dash'); if(!anchor) return;
     page = d.createElement('div'); page.id = 'cuArcPage'; page.className = 'cu-page cu-arc'; page.hidden = true;
     anchor.parentNode.insertBefore(page, anchor);
     page.addEventListener('click', onClick);
-    // page quittée (autre onglet du site) : la partie se met en pause
-    try{ new MutationObserver(function(){ if(page.hidden && run && run.state === 'play') run.pause(); }).observe(page, { attributes:true, attributeFilter:['hidden'] }); }catch(e){}
+    // page quittée (autre onglet du site) : la partie solo se met en pause ; un duel en attente est abandonné
+    try{ new MutationObserver(function(){ if(!page.hidden || !run) return; if(run.duel){ if(run.state !== 'play') lobby(); } else if(run.state === 'play') run.pause(); }).observe(page, { attributes:true, attributeFilter:['hidden'] }); }catch(e){}
     window.CU.register('arcade', {
       el:function(){ return page; },
-      onShow:function(){ if(!run || page.__lang !== L()){ page.__lang = L(); lobby(); } else if(run) run.fit(); }
+      onShow:function(){ if(!run || page.__lang !== L()){ if(run && run.duel) return; page.__lang = L(); lobby(); } else if(run) run.fit(); }
     });
     var orig = window.setLang;
-    if(typeof orig === 'function') window.setLang = function(){ var r = orig.apply(this, arguments); page.__lang = null; if(!page.hidden && !(run && run.state === 'play')) { page.__lang = L(); lobby(); } return r; };
-    // lien direct : /?tab=arcade ou #arcade
+    if(typeof orig === 'function') window.setLang = function(){ var r = orig.apply(this, arguments); page.__lang = null; if(!page.hidden && !run) { page.__lang = L(); lobby(); } return r; };
     try{ if(/[?&]tab=arcade\b/.test(location.search) || location.hash === '#arcade') setTimeout(function(){ window.CU.go('arcade'); }, 600); }catch(e){}
   });
 
-  w.CUArcade = { open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx };
+  w.CUArcade = { ships:SHIPS, desktop:desktop, _run:function(){ return run; }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite };
 })();

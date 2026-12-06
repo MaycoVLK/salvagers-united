@@ -2,7 +2,7 @@
    Des pirates arrachent un Drake Ironclad Assault à son saut quantique. Aux commandes d'un Anvil F7A Hornet Mk II, escorte-le
    le plus loin possible : la partie dure tant que l'Ironclad tient (ton Hornet, lui, se relance après 3 s).
    Ça se corse avec la distance (plus de pirates, plus rapides, mieux armés). Les épaves lâchent parfois un bonus :
-   Bouclier capital (Ironclad intouchable 5 s) · Escadrille (2 Hornets en renfort 20 s) · Missiles (autoguidés 10 s) · Tir soutenu (double canon 20 s).
+   Bouclier capital (Ironclad intouchable 5 s) · Escadrille (2 Hornets en renfort 20 s) · Missiles (autoguidés 10 s) · Tir soutenu (4 canons 20 s).
    Les bonus se cumulent et l'escadrille en profite aussi. (Et si l'Ironclad tient assez longtemps… on verra.) */
 (function(){
   'use strict';
@@ -20,13 +20,13 @@
   };
   var PW = { cap:{ dur:5, col:'ok' }, squad:{ dur:20, col:'info' }, missile:{ dur:10, col:'warn' }, twin:{ dur:20, col:'accent' } };
   var KMS = 150, ESCAPE = 50000;          // km/s ; la fin cachée arrive à 50 000 km (≈ 5 min 30 d'escorte)
-  var IRON = { x:178, y:300, s:.85 };      // l'Ironclad (nez à droite)
-  var HB = { x0:IRON.x - 150 * IRON.s, x1:IRON.x + 152 * IRON.s, y0:IRON.y - 60 * IRON.s, y1:IRON.y + 46 * IRON.s };
+  var IRON = { x:190, y:290, s:.6 };       // l'Ironclad vu de dessus (nez à droite), 520 × 160 à l'échelle 1
+  var HB = { x0:IRON.x - 256 * IRON.s, x1:IRON.x + 246 * IRON.s, y0:IRON.y - 80 * IRON.s, y1:IRON.y + 80 * IRON.s };
 
   (window.CUGames = window.CUGames || {}).pyro = function(api){
     var g = api.g, W = api.W, H = api.H, C = api.col, t = TX[api.lang] || TX.fr, P = api.ptr, K = api.keys;
     var me = { x:430, y:270, vx:0, vy:0, a:0, sh:100, hitT:0, cd:0, mcd:0, inv:2, dead:0 };
-    var S = { el:0, dist:0, score:0, kills:0, pups:0, hull:200, max:200, spawnT:1.4, shake:0, flash:0, msg:t.jump, msg2:t.hold, msgT:3, nextGun:40, lastDrop:-99,
+    var S = { el:0, dist:0, score:0, kills:0, pups:0, hull:260, max:260, spawnT:1.4, shake:0, flash:0, msg:t.jump, msg2:t.hold, msgT:3, nextGun:40, lastDrop:-99,
       esc:null, escT:0, ix:IRON.x, free:false, freeT:0, over:false, endT:0, endMsg:'', turT:1.2 };
     var A = { cap:0, squad:0, missile:0, twin:0 };
     var foes = [], bul = [], ebul = [], mis = [], parts = [], floats = [], stars = [], pups = [], wing = [];
@@ -67,8 +67,9 @@
       S.kills++; S.score += f.pts; float(f.x, f.y - 16, '+' + f.pts, C.accent);
       burst(f.x, f.y, C.warn, f.k === 'gun' ? 46 : 22, f.k === 'gun' ? 320 : 220, .8); burst(f.x, f.y, C.bad, 10, 160, .5); S.shake = Math.max(S.shake, f.k === 'gun' ? .4 : .12); api.sfx('boom');
       // bonus : rare (au plus un à l'écran, 14 s d'écart minimum) ; la canonnière en lâche souvent un
-      if(!pups.length && S.el - S.lastDrop > 14 && Math.random() < (f.k === 'gun' ? .65 : f.k === 'bomb' || f.k === 'elite' ? .14 : .07)){
-        var ks = Object.keys(PW), k = ks[Math.floor(Math.random() * ks.length)]; pups.push({ k:k, x:f.x, y:f.y, l:11 }); S.lastDrop = S.el;
+      // bonus : la canonnière en lâche toujours un ; les autres de temps en temps (au plus 2 à l'écran, 7 s d'écart minimum)
+      if(f.k === 'gun' || (pups.length < 2 && S.el - S.lastDrop > 7 && Math.random() < (f.k === 'bomb' || f.k === 'elite' ? .3 : .15))){
+        var ks = Object.keys(PW), k = ks[Math.floor(Math.random() * ks.length)]; pups.push({ k:k, x:f.x, y:f.y, l:12 }); S.lastDrop = S.el;
       }
     }
     function take(p){
@@ -77,10 +78,11 @@
     }
     // tir d'un « tireur » (le Hornet du joueur ou un ailier) : double canon et missiles s'il y a les bonus
     function shoot(s, ang){
+      // 2 canons de base (gros projectiles) ; Tir soutenu : 4 canons, projectiles encore plus gros
       var twin = A.twin > 0, sp = 800, dmg = twin ? 2 : 1;
-      var o = twin ? [-7, 7] : [0];
+      var o = twin ? [-13, -5, 5, 13] : [-6, 6];
       o.forEach(function(off){ var px = s.x + Math.cos(ang) * 18 - Math.sin(ang) * off, py = s.y + Math.sin(ang) * 18 + Math.cos(ang) * off;
-        bul.push({ x:px, y:py, vx:Math.cos(ang) * sp + (s.vx || 0) * .3, vy:Math.sin(ang) * sp + (s.vy || 0) * .3, l:.9, dmg:dmg, big:twin }); });
+        bul.push({ x:px, y:py, vx:Math.cos(ang) * sp + (s.vx || 0) * .3, vy:Math.sin(ang) * sp + (s.vy || 0) * .3, l:.9, dmg:dmg, big:twin, base:!twin }); });
     }
     function missile(s){ var tg = nearestFoe(s.x, s.y); if(!tg) return; mis.push({ x:s.x, y:s.y, a:s.a || 0, sp:260, tg:tg, l:3.2 }); api.sfx('missile'); }
 
@@ -136,7 +138,7 @@
       });
       wing = wing.filter(function(w){ return !(w.leave && w.x > W + 40); });
       // tourelles de l'Ironclad : un tir de temps en temps sur le pirate le plus proche
-      if(!S.free && S.esc !== 'jump'){ S.turT -= dt; if(S.turT <= 0){ S.turT = 1.3; var tg = nearestFoe(S.ix + 40, IRON.y - 50, 330); if(tg){ var ta = Math.atan2(tg.y - (IRON.y - 58), tg.x - (S.ix - 60)); bul.push({ x:S.ix - 60, y:IRON.y - 58, vx:Math.cos(ta) * 600, vy:Math.sin(ta) * 600, l:.8, dmg:1, tur:true }); } } }
+      if(!S.free && S.esc !== 'jump'){ S.turT -= dt; if(S.turT <= 0){ S.turT = 1.1; var tx0 = S.ix + 152 * IRON.s, tg = nearestFoe(tx0, IRON.y, 360); if(tg){ var ta = Math.atan2(tg.y - IRON.y, tg.x - tx0); bul.push({ x:tx0, y:IRON.y, vx:Math.cos(ta) * 600, vy:Math.sin(ta) * 600, l:.8, dmg:1, tur:true }); } } }
       // pirates
       foes.forEach(function(f){
         f.cd -= dt; if(f.hitT > 0) f.hitT -= dt;
@@ -154,13 +156,13 @@
         if(f.cd <= 0 && f.x < W - 20){
           if(f.k === 'gun'){ f.cd = 1.6 / fire; for(var s = -1; s <= 1; s++){ var aa = f.a + s * .2; ebul.push({ x:f.x, y:f.y, vx:Math.cos(aa) * bsp * .85, vy:Math.sin(aa) * bsp * .85, l:3.5, big:true, dmg:6 }); } }
           else if(f.k === 'bomb'){ f.cd = 3 / fire; ebul.push({ x:f.x, y:f.y, vx:Math.cos(f.a) * 160, vy:Math.sin(f.a) * 160, l:6, torp:true, dmg:15 }); }
-          else { f.cd = (f.k === 'elite' ? .9 : f.k === 'int' ? 1.2 : 1.6) / fire * R(.8, 1.2); ebul.push({ x:f.x, y:f.y, vx:Math.cos(f.a) * bsp, vy:Math.sin(f.a) * bsp, l:3, dmg:f.k === 'raid' ? 4 : 5 }); }
+          else { f.cd = (f.k === 'elite' ? .9 : f.k === 'int' ? 1.2 : 1.6) / fire * R(.8, 1.2); ebul.push({ x:f.x, y:f.y, vx:Math.cos(f.a) * bsp, vy:Math.sin(f.a) * bsp, l:3, dmg:f.k === 'raid' ? 3 : 4 }); }
         }
         if(!me.dead && Math.hypot(f.x - me.x, f.y - me.y) < f.r + 12){ hurtMe(f.k === 'gun' ? 40 : 22); f.hp = 0; f.ram = true; }
       });
       // tirs alliés
       bul.forEach(function(b){ b.x += b.vx * dt; b.y += b.vy * dt; b.l -= dt;
-        for(var i = 0; i < foes.length; i++){ var f = foes[i]; if(f.hp > 0 && Math.hypot(b.x - f.x, b.y - f.y) < f.r + (b.big ? 5 : 3)){ f.hp -= b.dmg; f.hitT = .08; b.l = 0; burst(b.x, b.y, C.accent, 4, 120, .3); api.sfx('hit'); break; } } });
+        for(var i = 0; i < foes.length; i++){ var f = foes[i]; if(f.hp > 0 && Math.hypot(b.x - f.x, b.y - f.y) < f.r + (b.big ? 6 : b.tur ? 2 : 4)){ f.hp -= b.dmg; f.hitT = .08; b.l = 0; burst(b.x, b.y, C.accent, 4, 120, .3); api.sfx('hit'); break; } } });
       bul = bul.filter(function(b){ return b.l > 0 && b.x > -10 && b.x < W + 10 && b.y > -10 && b.y < H + 10; });
       mis.forEach(function(m){
         if(!m.tg || m.tg.hp <= 0) m.tg = nearestFoe(m.x, m.y);
@@ -214,10 +216,10 @@
       // l'Ironclad Assault
       if(!S.free || S.esc === 'jump'){
         g.save(); g.translate(S.ix, IRON.y); g.scale(IRON.s, IRON.s);
-        if(S.esc === 'jump'){ g.globalAlpha = Math.max(0, S.escT / 1.4); g.fillStyle = C.a('info', .25); g.fillRect(-400, -40, 260, 80); }
-        api.ship('ironclad', { t:S.el, hurt:S.ironHit > 0 ? S.ironHit * 3 : 0, boost:S.esc ? .6 : 0, col:S.hull / S.max < .3 && Math.sin(S.el * 12) > 0 ? C.bad : null });
+        if(S.esc === 'jump'){ g.globalAlpha = Math.max(0, S.escT / 1.4); g.fillStyle = C.a('info', .25); g.fillRect(-640, -60, 380, 120); }
+        api.ship('ironcladTop', { t:S.el, open:false, hurt:S.ironHit > 0 ? S.ironHit * 3 : 0, boost:S.esc ? .6 : 0, col:S.hull / S.max < .3 && Math.sin(S.el * 12) > 0 ? C.bad : null });
         g.restore(); g.globalAlpha = 1;
-        if(A.cap > 0){ var blink = A.cap < 1.2 && Math.sin(S.el * 20) > 0; if(!blink){ g.strokeStyle = C.a('ok', .8); g.fillStyle = C.a('ok', .07); g.lineWidth = 2; g.beginPath(); g.ellipse(S.ix, IRON.y - 6, 160 * IRON.s + 26, 70 * IRON.s + 26, 0, 0, 6.283); g.fill(); g.stroke(); } }
+        if(A.cap > 0){ var blink = A.cap < 1.2 && Math.sin(S.el * 20) > 0; if(!blink){ g.strokeStyle = C.a('ok', .8); g.fillStyle = C.a('ok', .07); g.lineWidth = 2; g.beginPath(); g.ellipse(S.ix, IRON.y, 280 * IRON.s + 20, 90 * IRON.s + 22, 0, 0, 6.283); g.fill(); g.stroke(); } }
         if(!S.esc || S.esc === 'spool'){
           var hw = 150, hp = S.hull / S.max; g.fillStyle = C.line2; g.fillRect(S.ix - hw / 2, HB.y1 + 24, hw, 3); g.fillStyle = hp < .35 ? C.bad : C.ok; g.fillRect(S.ix - hw / 2, HB.y1 + 24, hw * hp, 3);
           g.fillStyle = hp < .35 ? C.bad : C.ok; g.font = api.font(11, 'mono'); g.textAlign = 'center'; g.fillText('IRONCLAD ASSAULT · ' + Math.round(hp * 100) + '%', S.ix, HB.y1 + 42);
@@ -237,7 +239,7 @@
         g.stroke(); g.restore();
       });
       // tirs
-      g.strokeStyle = C.accent; bul.forEach(function(b){ g.lineWidth = b.big ? 4.5 : b.tur ? 1.6 : 2.4; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - b.vx * .018, b.y - b.vy * .018); g.stroke(); });
+      g.strokeStyle = C.accent; bul.forEach(function(b){ g.lineWidth = b.big ? 5.5 : b.tur ? 1.6 : 3.6; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - b.vx * .018, b.y - b.vy * .018); g.stroke(); });
       mis.forEach(function(m){ g.save(); g.translate(m.x, m.y); g.rotate(m.a); g.fillStyle = C.warn; g.fillRect(-6, -1.5, 10, 3); g.fillStyle = C.a('accent', .7); g.fillRect(-10, -1, 4, 2); g.restore(); });
       ebul.forEach(function(b){ g.fillStyle = C.bad; g.beginPath(); g.arc(b.x, b.y, b.torp ? 6 : b.big ? 4.5 : 3, 0, 6.283); g.fill(); if(b.torp){ g.strokeStyle = C.a('bad', .5); g.lineWidth = 1; g.beginPath(); g.arc(b.x, b.y, 10 + Math.sin(S.el * 20) * 2, 0, 6.283); g.stroke(); } });
       // pirates

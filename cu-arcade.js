@@ -15,12 +15,12 @@
   'use strict';
   var d = document, w = window;
   var GAMES = ['soute', 'pyro'];
-  var V = '2';
+  var V = '3';
   var META = {
     soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
-      s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Attrape les caisses au faisceau tracteur de ton Ironclad Assault et ramène-les dans sa soute avant la fin du chrono. En solo ou en duel.',
-          en:'A cargo load drifted into the void. Grab the crates with your Ironclad Assault\'s tractor beam and bring them into its hold before time runs out. Solo or head-to-head.' },
-      ctl:{ fr:[['Souris', 'viser'], ['Clic maintenu', 'faisceau tracteur'], ['Relâcher dans la soute', 'livrer (on peut lancer)']], en:[['Mouse', 'aim'], ['Hold click', 'tractor beam'], ['Release in the hold', 'deliver (you can throw)']] } },
+      s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',
+          en:'A cargo load drifted into the void. Crates drift in from top and bottom: grab them with your Ironclad Assault\'s tractor beam and drop them in its open-roof hold. Solo or head-to-head against another player.' },
+      ctl:{ fr:[['Souris', 'viser'], ['Clic maintenu', 'faisceau tracteur'], ['Relâcher dans la soute', 'livrer (on peut lancer)'], ['En duel', 'le premier en surchauffe lâche la caisse']], en:[['Mouse', 'aim'], ['Hold click', 'tractor beam'], ['Release in the hold', 'deliver (you can throw)'], ['In a duel', 'first to overheat lets go']] } },
     pyro:{ role:{ fr:'Escorte', en:'Escort' }, t:{ fr:'Embuscade dans Pyro', en:'Pyro Ambush' }, dur:{ fr:'sans fin', en:'endless' },
       s:{ fr:'Des pirates arrachent un Ironclad Assault à son saut quantique. Aux commandes de ton F7A Hornet Mk II, escorte-le le plus loin possible. Ramasse les bonus laissés par les épaves.',
           en:'Pirates rip an Ironclad Assault out of quantum. In your F7A Hornet Mk II, escort it as far as you can. Grab the power-ups left in the wrecks.' },
@@ -35,11 +35,11 @@
       rank:'{n}e du classement cette semaine', rank1:'1er du classement cette semaine', login:'Connecte-toi pour entrer au classement.', saving:'Envoi du score…',
       keys:'Entrée pour lancer · Échap pour la pause', d:'j', hr:'h', mn:'min', score_s:'pts', players:'{n} joueurs', player:'1 joueur',
       desk:'L\'arcade se joue sur ordinateur', deskS:'Les jeux demandent une souris et un clavier : ouvre Couriers United sur ton PC pour jouer. Le classement de la semaine reste consultable ici.',
-      duel:'Défier un joueur', duelT:'Duel · Soute', duelS:'Même cargaison, même chrono, en direct. Ton adversaire reçoit le défi dans sa messagerie.', who:'Qui veux-tu défier ?', whoPh:'Pseudo RSI ou Discord…',
+      duel:'Défier un joueur', duelT:'Duel · Soute', duelS:'Vos deux Ironclad face à face, les mêmes caisses à vous disputer, en direct. Ton adversaire reçoit le défi dans sa messagerie.', who:'Qui veux-tu défier ?', whoPh:'Pseudo RSI ou Discord…',
       send:'Envoyer le défi', cancel:'Annuler', noOne:'Aucun joueur trouvé.', needLogin:'Connecte-toi pour défier un joueur.',
       sent:'Défi envoyé à {n}', wait:'Il le reçoit dans sa messagerie. La partie démarre dès qu\'il le relève.', waitHost:'Connexion à la salle de {n}…', hostGone:'{n} n\'est plus dans la salle de duel.',
       hostGoneS:'Renvoie-lui un défi : il le recevra dans sa messagerie.', reInvite:'Lui renvoyer un défi', ready:'prêt', waiting:'en attente', you:'Toi',
-      vs:'VS {n}', count:'Même cargaison pour vous deux', win:'Victoire', lose:'Défaite', draw:'Égalité', oppWait:'En attente du score de {n}…', oppLeft:'{n} a quitté le duel.',
+      vs:'VS {n}', count:'Mêmes caisses, un faisceau chacun', win:'Victoire', lose:'Défaite', draw:'Égalité', oppWait:'En attente du score de {n}…', oppLeft:'{n} a quitté le duel.',
       rematch:'Revanche', declined:'{n} a refusé le défi.', errors:{ blocked:'Impossible de défier ce joueur.', too_many:'Trop de défis envoyés : attends quelques minutes.', expired:'Ce défi a expiré.', closed:'Ce défi est terminé.', generic:'Le défi n\'a pas pu être envoyé.' },
       msgIn:'{n} te défie à Soute', msgOut:'Tu as défié {n} à Soute', msgS:'Arcade de bord · duel en direct, 90 s', msgOk:'{n} a relevé ton défi', msgAcc:'Tu as relevé le défi de {n}', msgOkS:'Rejoins la salle de duel : la partie démarre dès que vous y êtes tous les deux.',
       accept:'Relever le défi', refuse:'Refuser', join:'Rejoindre la salle', stPend:'En attente de sa réponse', stDecl:'Défi refusé', stExp:'Défi expiré', stDone:'Résultat : {a} – {b}', stDesk:'À jouer sur ordinateur.', prev:'Défi Arcade' },
@@ -51,11 +51,11 @@
       rank:'#{n} on this week\'s leaderboard', rank1:'#1 on this week\'s leaderboard', login:'Sign in to enter the leaderboard.', saving:'Sending score…',
       keys:'Enter to start · Esc to pause', d:'d', hr:'h', mn:'min', score_s:'pts', players:'{n} players', player:'1 player',
       desk:'The arcade is played on a computer', deskS:'The games need a mouse and keyboard: open Couriers United on your PC to play. You can still check this week\'s leaderboard here.',
-      duel:'Challenge a player', duelT:'Duel · Cargo Hold', duelS:'Same cargo, same clock, live. Your opponent gets the challenge in their messages.', who:'Who do you want to challenge?', whoPh:'RSI or Discord name…',
+      duel:'Challenge a player', duelT:'Duel · Cargo Hold', duelS:'Your two Ironclads face to face, the same crates to fight over, live. Your opponent gets the challenge in their messages.', who:'Who do you want to challenge?', whoPh:'RSI or Discord name…',
       send:'Send the challenge', cancel:'Cancel', noOne:'No player found.', needLogin:'Sign in to challenge a player.',
       sent:'Challenge sent to {n}', wait:'They get it in their messages. The match starts as soon as they accept.', waitHost:'Joining {n}\'s room…', hostGone:'{n} is no longer in the duel room.',
       hostGoneS:'Send them a challenge back: they will get it in their messages.', reInvite:'Challenge them back', ready:'ready', waiting:'waiting', you:'You',
-      vs:'VS {n}', count:'Same cargo for both of you', win:'Victory', lose:'Defeat', draw:'Draw', oppWait:'Waiting for {n}\'s score…', oppLeft:'{n} left the duel.',
+      vs:'VS {n}', count:'Same crates, one beam each', win:'Victory', lose:'Defeat', draw:'Draw', oppWait:'Waiting for {n}\'s score…', oppLeft:'{n} left the duel.',
       rematch:'Rematch', declined:'{n} declined the challenge.', errors:{ blocked:'You can\'t challenge this player.', too_many:'Too many challenges sent: wait a few minutes.', expired:'This challenge has expired.', closed:'This challenge is over.', generic:'The challenge could not be sent.' },
       msgIn:'{n} challenges you to Cargo Hold', msgOut:'You challenged {n} to Cargo Hold', msgS:'Onboard arcade · live duel, 90 s', msgOk:'{n} accepted your challenge', msgAcc:'You accepted {n}\'s challenge', msgOkS:'Join the duel room: the match starts as soon as you are both in.',
       accept:'Accept the challenge', refuse:'Decline', join:'Join the room', stPend:'Waiting for their answer', stDecl:'Challenge declined', stExp:'Challenge expired', stDone:'Result: {a} – {b}', stDesk:'Play it on a computer.', prev:'Arcade challenge' }
@@ -201,6 +201,29 @@
       if(!o.bay){ g.save(); g.scale(o.flip ? -1 : 1, 1); g.fillStyle = C.a('text', .55); g.font = '600 9px ' + C.mono; g.textAlign = 'center'; g.fillText('IRONCLAD ASSAULT', 40, -13); g.restore(); }
       if(o.hurt){ g.fillStyle = C.a('bad', o.hurt * .35); poly(g, [-150, -46, -132, -58, 70, -58, 104, -44, 152, -14, 152, 22, 126, 46, -132, 46, -150, 34]); g.fill(); }
     },
+    // Ironclad Assault vu de dessus (proposition 01 « Brique Drake ») : 520 × 160, nez vers la droite, origine au centre ; o.open : toit de soute ouvert
+    ironcladTop:function(g, C, o){
+      o = o || {}; var col = o.col || C.accent, fl = .75 + Math.sin((o.t || 0) * 22) * .15 + (o.boost || 0);
+      function P(d){ return new Path2D(d); }
+      g.save(); g.translate(-300, -130); g.lineJoin = 'round'; g.lineCap = 'round';
+      g.fillStyle = C.a('accent', .25 + .2 * fl); ['M44 76l-22 6v8l22 6z', 'M44 104l-26 6v8l26 6z', 'M44 136l-26 6v8l26 6z', 'M44 164l-22 6v8l22 6z'].forEach(function(d){ g.save(); g.translate(44, 0); g.scale(fl, 1); g.translate(-44, 0); g.fill(P(d)); g.restore(); });
+      var hull = P('M60 50h410l50 18 36 32v60l-36 32-50 18H60l-18-18V68z');
+      g.fillStyle = C.bg2; g.fill(hull); g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(hull);
+      g.strokeStyle = C.line2; g.lineWidth = 1; g.stroke(P('M70 62h390M70 198h390M110 62v136M440 62v136'));
+      if(o.open !== false){
+        g.fillStyle = C.bg; g.fillRect(186, 80, 244, 100); g.strokeStyle = C.ok; g.lineWidth = 1.6; g.strokeRect(186, 80, 244, 100);
+        g.strokeStyle = C.a('ok', .28); g.lineWidth = 1; g.stroke(P('M216 80v100M246 80v100M276 80v100M306 80v100M336 80v100M366 80v100M396 80v100M186 105h244M186 130h244M186 155h244'));
+        g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 1.2; [132, 150, 168].forEach(function(x){ g.fillRect(x, 80, 16, 100); g.strokeRect(x, 80, 16, 100); });
+      } else { g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 1.2; for(var x = 132; x < 430; x += 18){ g.fillRect(x, 80, 16, 100); g.strokeRect(x, 80, 16, 100); } }
+      g.strokeStyle = C.warn; g.lineWidth = 2; g.stroke(P('M190 76l8-6M204 76l8-6M218 76l8-6M232 76l8-6M190 190l8-6M204 190l8-6M218 190l8-6M232 190l8-6'));
+      var cm = P('M470 86h44l24 20v48l-24 20h-44z'); g.fillStyle = C.bg2; g.fill(cm); g.strokeStyle = col; g.lineWidth = 2; g.stroke(cm);
+      g.fillStyle = C.a('info', .6); g.fill(P('M530 100l10 10v40l-10 10z'));
+      g.strokeStyle = C.a('bad', .8); g.lineWidth = 1; g.fillStyle = C.bg2; [84, 96, 108, 120, 132].forEach(function(x){ g.fillRect(x, 56, 10, 10); g.strokeRect(x, 56, 10, 10); g.fillRect(x, 194, 10, 10); g.strokeRect(x, 194, 10, 10); });
+      g.strokeStyle = col; g.lineWidth = 1.6; [[500, 66, 8], [500, 194, 8], [452, 130, 9]].forEach(function(c){ g.beginPath(); g.arc(c[0], c[1], c[2], 0, 6.283); g.fill(); g.stroke(); });
+      g.lineWidth = 2; g.stroke(P('M508 66h22M508 194h22M461 130h14'));
+      if(o.hurt){ g.fillStyle = C.a('bad', o.hurt * .35); g.fill(hull); }
+      g.restore();
+    },
     hornet:function(g, C, o){
       o = o || {}; var col = o.col || C.accent, thr = o.thr || 0;
       g.lineJoin = 'round';
@@ -274,17 +297,19 @@
 
     var hudEl = root.querySelector('.cu-arc-hud'), scr = root.querySelector('.cu-arc-scr');
     var api = {
-      W:W, H:H, g:g2, lang:lang, col:palette(), ptr:ptr, keys:keys, reduced:reduced, seed:D ? D.seed : null,
+      W:W, H:H, g:g2, lang:lang, col:palette(), ptr:ptr, keys:keys, reduced:reduced, seed:D ? D.seed : null, oppName:D ? D.oppName : null,
+      // duel : l'hôte fait tourner la partie, l'invité l'affiche (canal temps réel de la salle)
+      net:D ? { role:D.host ? 'host' : 'guest', send:function(ev, p){ duelSend(D, ev, p); }, on:function(ev, cb){ D.netH[ev] = cb; } } : null,
       pressed:function(k){ if(hit[k]){ hit[k] = false; return true; } return false; },
       font:function(px, kind, weight){ var c = api.col; return (weight || (kind === 'mono' ? 500 : 700)) + ' ' + px + 'px ' + (kind === 'mono' ? c.mono : kind === 'body' ? c.body : c.hud); },
       hud:function(items){
-        if(D) items = items.concat([{ k:t.vs.replace('{n}', D.oppName), v:fmt(D.oppScore || 0), tone:(D.oppScore || 0) > (R.score || 0) ? 'bad' : 'ok' }]);
+        if(D && !(R.game && R.game.vsHud)) items = items.concat([{ k:t.vs.replace('{n}', D.oppName), v:fmt(D.oppScore || 0), tone:(D.oppScore || 0) > (R.score || 0) ? 'bad' : 'ok' }]);
         var h = items.map(function(it){ return '<span class="cu-arc-hi' + (it.tone ? ' is-' + it.tone : '') + '"><small>' + esc(it.k) + '</small><b>' + esc(it.v) + '</b></span>'; }).join('');
         if(hudEl.__h !== h){ hudEl.__h = h; hudEl.innerHTML = h; }
       },
       score:function(n){ R.score = n; },
       sfx:sfx,
-      end:function(score, stats){ finish(score, stats || []); },
+      end:function(score, stats, extra){ finish(score, stats || [], extra || {}); },
       ship:function(kind, o){ SHIPS[kind](g2, api.col, o); }
     };
     var R = run = { g:g, root:root, state:'intro', paused:true, game:null, raf:0, last:0, api:api, fit:fit, score:0, duel:D,
@@ -301,7 +326,7 @@
       try{ R.game.update(dt); }catch(e){ console.error(e); }
       for(var hk in hit) hit[hk] = false;   // clics / touches non lus pendant cette image : oubliés
       if(R.state === 'play') draw();
-      if(D && ts - lastSend > 400){ lastSend = ts; duelSend(D, 's', { s:R.score || 0 }); }
+      if(D && !R.game.vsHud && ts - lastSend > 400){ lastSend = ts; duelSend(D, 's', { s:R.score || 0 }); }
     }
     function screen(html){ scr.innerHTML = html; scr.hidden = !html; }
     function focusIn(sel){ setTimeout(function(){ var bt = scr.querySelector(sel); if(bt) bt.focus({ preventScroll:true }); }, 30); }
@@ -330,13 +355,13 @@
       focusIn('[data-arc="resume"]');
     }
     function resume(){ if(R.state !== 'pause') return; R.state = 'play'; R.paused = false; R.last = 0; screen(''); cv.focus({ preventScroll:true }); }
-    async function finish(score, stats){
+    async function finish(score, stats, extra){
       if(R.state !== 'play') return;
       R.state = 'end'; R.paused = true; draw();
       score = Math.max(0, Math.round(score)); R.score = score; R.stats = stats;
       var prev = bestOf(g), rec = score > prev && score > 0;
       if(rec) setBest(g, score);
-      if(D){ D.myFinal = score; duelSend(D, 'f', { s:score }); duelResult(R); duelSave(D, score); if(me()) submit(g, score); return; }
+      if(D){ D.myFinal = score; if(extra && extra.opp != null){ D.oppFinal = extra.opp; D.oppScore = extra.opp; } duelSend(D, 'f', { s:score }); duelResult(R); duelSave(D, score); if(me()) submit(g, score); return; }
       sfx(rec ? 'best' : 'end');
       screen('<div class="cu-arc-card-s is-end"><span class="cu-arc-role">' + esc(t.over) + '</span>' + (rec ? '<span class="cu-arc-rec">★ ' + esc(t.newBest) + '</span>' : '') +
         '<div class="cu-arc-big"><b data-to="' + score + '">' + (reduced ? fmt(score) : '0') + '</b><small>' + esc(t.score_s) + '</small></div>' +
@@ -385,7 +410,7 @@
   async function duelSave(D, score){ var cl = client(); if(!cl) return; try{ var r = await cl.rpc('arcade_duel_result', { p_id:D.id, p_score:score }); if(r && r.data && D.oppFinal == null){ var o = D.host ? r.data.guest_score : r.data.host_score; if(o != null){ D.oppFinal = o; if(run && run.duel === D) duelResult(run); } } }catch(e){} }
   function duelJoin(R){
     var D = R.duel, t = T(), cl = client();
-    D.oppScore = 0; D.oppFinal = null; D.myFinal = null; D.oppHere = false;
+    D.oppScore = 0; D.oppFinal = null; D.myFinal = null; D.oppHere = false; D.netH = {};
     roomPaint(R);
     if(!cl || !cl.channel) return;
     var ch = D.ch = cl.channel('arc-duel-' + D.id, { config:{ presence:{ key:me() || 'x' }, broadcast:{ self:false } } });
@@ -396,8 +421,14 @@
     ch.on('broadcast', { event:'go' }, function(p){ if(!D.started) duelGo(R, (p.payload && p.payload.ms) || 3000, false); });
     ch.on('broadcast', { event:'s' }, function(p){ D.oppScore = (p.payload && p.payload.s) || 0; });
     ch.on('broadcast', { event:'f' }, function(p){ D.oppFinal = (p.payload && p.payload.s) || 0; D.oppScore = D.oppFinal; if(R.state === 'end') duelResult(R); });
+    ['w', 'p', 'e'].forEach(function(ev){ ch.on('broadcast', { event:ev }, function(m){ var h = D.netH[ev]; if(h) try{ h(m.payload || {}); }catch(e){ console.error(e); } }); });
     ch.on('broadcast', { event:'no' }, function(){ D.declined = true; if(R.state === 'room') roomPaint(R); });
-    ch.on('broadcast', { event:'bye' }, function(){ D.oppHere = false; D.oppLeft = true; if(R.state === 'room') roomPaint(R); else if(R.state === 'end' && D.oppFinal == null) duelResult(R); });
+    ch.on('broadcast', { event:'bye' }, function(){
+      D.oppHere = false; D.oppLeft = true;
+      if(R.state === 'room') roomPaint(R);
+      else if(R.state === 'play'){ if(D.host){ if(D.netH.p) D.netH.p({ x:0, y:0, d:0 }); } else R.api.end(R.score || 0, [], {}); }   // l'hôte continue seul ; l'invité s'arrête
+      else if(R.state === 'end' && D.oppFinal == null) duelResult(R);
+    });
     ch.subscribe(function(status){ if(status === 'SUBSCRIBED') try{ ch.track({ n:myName(), at:Date.now() }); }catch(e){} });
     // invité arrivé avant (ou après le départ de) l'hôte : au bout de 20 s, on propose de lui renvoyer un défi
     if(!D.host) D.goneT = setTimeout(function(){ if(R.state === 'room' && !D.oppHere){ D.gone = true; roomPaint(R); } }, 20000);
@@ -672,5 +703,5 @@
     try{ if(/[?&]tab=arcade\b/.test(location.search) || location.hash === '#arcade') setTimeout(function(){ window.CU.go('arcade'); }, 600); }catch(e){}
   });
 
-  w.CUArcade = { ships:SHIPS, desktop:desktop, _run:function(){ return run; }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite };
+  w.CUArcade = { ships:SHIPS, desktop:desktop, _run:function(){ return run; }, _open:function(D){ openDuel(D); }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite };
 })();

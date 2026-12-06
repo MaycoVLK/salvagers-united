@@ -3309,6 +3309,12 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-sfm i.g-clear{ border-radius:0; border-width:0 0 1.5px 0; height:10px; }
 .cu-sfm i.g-flag{ border-width:0 0 0 1.5px; background:linear-gradient(currentColor, currentColor) 2px 1px / 10px 7px no-repeat; }
 .cu-sfm i.g-block{ border-radius:50%; background:linear-gradient(45deg, transparent 45%, currentColor 45%, currentColor 55%, transparent 55%); }
+.cu-sfm-ic{ width:18px; height:18px; flex:none; display:grid; place-items:center; opacity:.85; }
+.cu-sfm-ic svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.cu-sfm-t{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.cu-sfm-t b{ font-weight:600; }
+.cu-sfm-t small{ font-size:.76rem; color:var(--muted); }
+.cu-sfm button:hover .cu-sfm-t small, .cu-sfm button:focus-visible .cu-sfm-t small{ color:var(--text-2); }
 .cu-rep .cu-dlg-box{ width:min(480px, 100%); }
 .cu-rep-s{ color:var(--text-2); font-size:.88rem; }
 .cu-rep-r{ display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 14px; }

@@ -28,7 +28,7 @@
   };
   var TX = {
     fr:{ k:'Hors service', h:'Arcade', hs:'de bord', l:'Deux jeux pour passer le temps pendant les trajets quantum. Le classement repart à zéro chaque lundi.',
-      reset:'Remise à zéro dans {t}', play:'Jouer', best:'Ton record', top:'N°1 de la semaine', none:'Place libre', noneMe:'Pas encore joué',
+      reset:'Remise à zéro dans {t}', play:'Jouer', solo:'Mode solo', soloS:'90 s pour battre ton record', mVs:'Mode versus', mVsS:'Défie un joueur en direct', best:'Ton record', top:'N°1 de la semaine', none:'Place libre', noneMe:'Pas encore joué',
       board:'Classement de la semaine', boardS:'Le meilleur score de chaque joueur, du lundi au dimanche.', boardNone:'Personne n\'a encore joué à ce jeu cette semaine. La première place est libre.',
       boardOff:'Le classement arrive bientôt. Tes records sont gardés sur cet appareil.', me:'Toi', back:'Arcade', pause:'Pause', resume:'Reprendre', quit:'Quitter', mute:'Couper les sons', unmute:'Remettre les sons',
       go:'Lancer la partie', ctl:'Commandes', paused:'En pause', over:'Fin de partie', score:'Score', again:'Rejouer', toLobby:'Retour à l\'arcade', newBest:'Nouveau record !',
@@ -44,7 +44,7 @@
       msgIn:'{n} te défie à Soute', msgOut:'Tu as défié {n} à Soute', msgS:'Arcade de bord · duel en direct, 90 s', msgOk:'{n} a relevé ton défi', msgAcc:'Tu as relevé le défi de {n}', msgOkS:'Rejoins la salle de duel : la partie démarre dès que vous y êtes tous les deux.',
       accept:'Relever le défi', refuse:'Refuser', join:'Rejoindre la salle', stPend:'En attente de sa réponse', stDecl:'Défi refusé', stExp:'Défi expiré', stDone:'Résultat : {a} – {b}', stDesk:'À jouer sur ordinateur.', later:'Plus tard', prev:'Défi Arcade' },
     en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Two games to kill time during quantum travel. The leaderboard resets every Monday.',
-      reset:'Resets in {t}', play:'Play', best:'Your best', top:'This week\'s #1', none:'Up for grabs', noneMe:'Not played yet',
+      reset:'Resets in {t}', play:'Play', solo:'Solo mode', soloS:'90 s to beat your best', mVs:'Versus mode', mVsS:'Challenge a player, live', best:'Your best', top:'This week\'s #1', none:'Up for grabs', noneMe:'Not played yet',
       board:'This week\'s leaderboard', boardS:'Each player\'s best score, Monday to Sunday.', boardNone:'Nobody has played this game this week. First place is up for grabs.',
       boardOff:'The leaderboard is coming soon. Your records are kept on this device.', me:'You', back:'Arcade', pause:'Pause', resume:'Resume', quit:'Quit', mute:'Mute sounds', unmute:'Unmute sounds',
       go:'Start the run', ctl:'Controls', paused:'Paused', over:'Game over', score:'Score', again:'Play again', toLobby:'Back to the arcade', newBest:'New record!',
@@ -634,16 +634,22 @@
   }
 
   /* ---------- aperçus vectoriels des cartes (animés en CSS, figés en mouvement réduit) ---------- */
+  // aperçus des bornes : la même scène que le jeu (Soute = deux Ironclad vus de dessus, porte latérale ouverte, caisses par le haut et le bas ;
+  // Pyro = Ironclad escorté par le F7 Hornet Mk II à deux canons, raiders, bonus)
   var VIS = {
-    soute:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-grid"><path d="M0 30h320M0 75h320M0 120h320M60 0v150M140 0v150M220 0v150M300 0v150"/></g>' +
-      '<g class="v-ship"><path d="M-10 40h88l12 8v6H86v40h4v8l-12 8H-10z"/><path d="M26 30h40l6 10" /><path class="v-bay" d="M20 54h66v40H20z"/><path d="M86 94l22 14" class="v-ramp"/></g>' +
-      '<path class="v-beam" d="M92 50 L232 92 L250 74 Z"/><circle class="v-tur" cx="92" cy="50" r="5"/>' +
-      '<g class="v-crate c1"><rect x="230" y="70" width="26" height="26"/><path d="M230 83h26M243 70v26"/></g><g class="v-crate c2"><rect x="270" y="24" width="18" height="18"/><path d="M270 33h18"/></g><g class="v-crate c3"><rect x="180" y="112" width="14" height="14"/></g></svg>',
-    pyro:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-stars"><circle cx="30" cy="20" r="1"/><circle cx="90" cy="120" r="1"/><circle cx="200" cy="30" r="1.2"/><circle cx="280" cy="110" r="1"/><circle cx="150" cy="60" r=".8"/><circle cx="250" cy="70" r=".8"/></g>' +
-      '<g class="v-iron"><path d="M-6 92h60l10 6v10l-8 8H-6z"/><path d="M30 92l4-8h16l4 8"/></g>' +
-      '<g class="v-me"><path d="M132 72l-11-4-12-1-4 3v4l4 3 12-1z"/><path d="M118 68l-6-9h-4l2 10M118 76l-6 9h-4l2-10"/></g><path class="v-shot s1" d="M138 72h18"/><path class="v-shot s2" d="M170 62h16"/>' +
-      '<g class="v-foe f1"><path d="M240 50l16-8-6 8 6 8z"/></g><g class="v-foe f2"><path d="M262 100l16-8-6 8 6 8z"/></g><g class="v-boom"><circle cx="214" cy="74" r="10"/><path d="M214 58v-6M230 74h6M214 90v6M198 74h-6"/></g>' +
-      '<g class="v-pw"><path d="M200 118l8-5 8 5v9l-8 5-8-5z"/></g></svg>'
+    soute:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-grid"><path d="M0 30h320M0 75h320M0 120h320M100 0v150M160 0v150M220 0v150"/></g>' +
+      '<g class="v-ship"><path d="M28 8h24l9 13v110l-7 11H26l-7-11V21z"/><path class="v-bay" d="M25 46h36v62H25z"/><path class="v-grid2" d="M25 67h36M25 88h36M37 46v62M49 46v62"/><path d="M30 15h20l4 8v12H26V23z"/><path class="v-glass" d="M33 18h14l2 4H31z"/><path d="M26 142l3 6h6l3-6M42 142l3 6h6l3-6"/></g><path class="v-door" d="M61 46v62"/><circle class="v-tur" cx="56" cy="34" r="4"/>' +
+      '<g transform="translate(320 0) scale(-1 1)" class="v-opp"><g class="v-ship"><path d="M28 8h24l9 13v110l-7 11H26l-7-11V21z"/><path class="v-bay" d="M25 46h36v62H25z"/><path class="v-grid2" d="M25 67h36M25 88h36M37 46v62M49 46v62"/><path d="M30 15h20l4 8v12H26V23z"/><path class="v-glass" d="M33 18h14l2 4H31z"/><path d="M26 142l3 6h6l3-6M42 142l3 6h6l3-6"/></g><path class="v-door" d="M61 46v62"/><circle class="v-tur" cx="56" cy="34" r="4"/></g>' +
+      '<path class="v-beam" d="M56 34 L170 46 L170 104 Z"/><g class="v-crate c1"><rect x="150" y="64" width="22" height="22"/><path d="M150 75h22M161 64v22"/></g><g class="v-crate c2"><rect x="196" y="-20" width="16" height="16"/><path d="M196 -12h16"/></g><g class="v-crate c3"><rect x="112" y="152" width="14" height="14"/></g><path class="v-rock" d="M226 104l9-4 8 3 3 8-5 8-10 1-6-7z"/></svg>',
+    pyro:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-stars"><circle cx="30" cy="20" r="1"/><circle cx="90" cy="134" r="1"/><circle cx="200" cy="18" r="1.2"/><circle cx="290" cy="128" r="1"/><circle cx="150" cy="30" r=".8"/><circle cx="250" cy="60" r=".8"/></g>' +
+      '<g class="v-ship"><path d="M4 54h70l12 5 14 12v18l-14 12-12 5H4l-4-5V59z"/><path d="M22 64h44v32H22z"/><path class="v-grid2" d="M33 64v32M44 64v32M55 64v32M22 80h44"/>' +
+      '<path d="M74 66h12l8 7v14l-8 7H74z"/><path class="v-glass" d="M88 70l4 4v12l-4 4z"/><path d="M-2 64h4v8h-4zM-2 88h4v8h-4z"/></g>' +
+      '<circle class="v-tur" cx="80" cy="58" r="3.5"/><circle class="v-tur" cx="80" cy="102" r="3.5"/>' +
+      '<g class="v-me"><g transform="translate(142 80) scale(1.15)"><path d="M6 -5L-6 -19H-13L-11 -6z"/><path d="M6 5L-6 19H-13L-11 6z"/><path d="M-11 -6L-20 -11-21 -8-15 -4zM-11 6L-20 11-21 8-15 4z"/><path d="M24 0L13 -4.5-12 -6.5-19 -4V4L-12 6.5 13 4.5z"/><path class="v-glass" d="M2 -2h9l2 2-2 2H2z"/></g></g>' +
+      '<path class="v-shot s1" d="M152 58h14M152 102h14"/><path class="v-shot s2" d="M152 58h14M152 102h14"/>' +
+      '<g class="v-foe f1"><path d="M250 50l18-9-7 9 7 9z"/></g><g class="v-foe f2"><path d="M276 104l18-9-7 9 7 9z"/></g><g class="v-foe f3"><path d="M300 70l14-7-5 7 5 7z"/></g>' +
+      '<g class="v-boom"><circle cx="224" cy="80" r="10"/><path d="M224 64v-6M240 80h6M224 96v6M208 80h-6"/></g>' +
+      '<g class="v-pw"><path d="M190 120l8-5 8 5v9l-8 5-8-5z"/><path d="M195 124h6"/></g></svg>'
   };
 
   /* ---------- page ---------- */
@@ -659,13 +665,13 @@
       (desk ? '<div class="cu-arc-grid">' + GAMES.map(function(g, i){
         var m = META[g];
         return '<article class="cu-arc-gc" data-g="' + g + '" style="--i:' + i + '">' +
-          '<button type="button" class="cu-arc-vis" data-arc="play" data-g="' + g + '" aria-label="' + esc(t.play + ' · ' + m.t[lang]) + '">' + VIS[g] + '<span class="cu-arc-play" aria-hidden="true">▶</span></button>' +
+          '<button type="button" class="cu-arc-vis" data-arc="' + (m.duel ? 'mode' : 'play') + '" data-g="' + g + '" aria-label="' + esc(t.play + ' · ' + m.t[lang]) + '">' + VIS[g] + '<span class="cu-arc-play" aria-hidden="true">▶</span></button>' +
           '<div class="cu-arc-gb"><div class="cu-arc-tg"><span class="cu-arc-role">' + esc(m.role[lang]) + '</span>' + (m.duel ? '<span class="cu-arc-duel-tag">' + SW + ' ' + esc(lang === 'en' ? 'Duel' : 'Duel') + '</span>' : '') + '<span class="cu-arc-dur">' + esc(dur(m)) + '</span></div>' +
             '<h2>' + esc(m.t[lang]) + '</h2><p>' + esc(m.s[lang]) + '</p>' +
             '<dl class="cu-arc-st"><div><dt>' + esc(t.best) + '</dt><dd data-best="' + g + '">' + (bestOf(g) ? fmt(bestOf(g)) : '<span class="muted">' + esc(t.noneMe) + '</span>') + '</dd></div>' +
               '<div><dt>' + esc(t.top) + '</dt><dd data-top="' + g + '"><span class="muted">—</span></dd></div></dl>' +
-            '<div class="cu-arc-btns"><button type="button" class="btn-primary btn-sm cu-arc-go" data-arc="play" data-g="' + g + '">' + esc(t.play) + ' ›</button>' +
-              (m.duel ? '<button type="button" class="btn-secondary btn-sm" data-arc="duel">' + SW + ' ' + esc(t.duel) + '</button>' : '') + '</div></div></article>';
+            // un seul bouton Jouer ; pour un jeu à duel, il ouvre le menu du DS (CUKit.menu) : Mode solo / Mode versus
+            '<div class="cu-arc-btns"><button type="button" class="btn-primary btn-sm cu-arc-go" data-arc="' + (m.duel ? 'mode' : 'play') + '" data-g="' + g + '">' + esc(t.play) + ' ' + (m.duel ? '▾' : '›') + '</button></div></div></article>';
       }).join('') + '</div>' : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') +
       '<section class="cu-arc-board"><header class="cu-arc-bh"><div><h2>' + esc(t.board) + '</h2><p>' + esc(t.boardS) + '</p></div>' +
         '<div class="cu-arc-seg" role="tablist">' + GAMES.map(function(g){ return '<button type="button" role="tab" data-arc="tab" data-g="' + g + '" aria-selected="' + (g === tab) + '">' + esc(META[g].t[lang]) + '</button>'; }).join('') + '</div></header>' +
@@ -700,6 +706,7 @@
     var a = b.getAttribute('data-arc'), g = b.getAttribute('data-g');
     if(a === 'play'){ play(g); return; }
     if(a === 'duel'){ openInvite(); return; }
+    if(a === 'mode'){ modes(g, page.querySelector('.cu-arc-go[data-g="' + g + '"]') || b); return; }
     if(a === 'tab'){ tab = g; lsSet('cu-arc-tab', g); page.querySelectorAll('[data-arc="tab"]').forEach(function(x){ x.setAttribute('aria-selected', x.getAttribute('data-g') === g); }); paintBoard(); loadBoard(g).then(paintBoard); return; }
     if(a === 'lobby'){ lobby(); try{ w.scrollTo({ top:0 }); }catch(er){} return; }
     if(!run) return;
@@ -708,6 +715,15 @@
     if(a === 'pause'){ if(run.state === 'play') run.pause(); else if(run.state === 'pause') run.resume(); return; }
     if(a === 'resume'){ run.resume(); return; }
     if(a === 'mute'){ muted = !muted; lsSet('cu-arc-mute', muted ? '1' : ''); paintMute(); if(!muted) sfx('tick'); return; }
+  }
+  var SOLO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 3.6-6 7-6s6 2 7 6"/></svg>';
+  function modes(g, anchor){
+    var t = T();
+    if(!w.CUKit || !w.CUKit.menu){ play(g); return; }
+    w.CUKit.menu(anchor, [
+      { k:'solo', icon:SOLO, label:t.solo, sub:t.soloS },
+      { k:'vs', icon:SW.replace(' class="cu-arc-sw"', ''), label:t.mVs, sub:t.mVsS }
+    ], { align:'left', label:t.play, onPick:function(k){ if(k === 'solo') play(g); else openInvite(); } });
   }
   function play(g){
     if(META[g] === undefined || !page || !desktop()) return;

@@ -71,7 +71,7 @@
   async function loadCareer(){   // mêmes chiffres que « Mon entreprise » (cu-company.js)
     var uid = me(); if(!uid) return;
     var p = prof() || {}, st = null, out = { shop:false, jobs:0, jobsEarned:0, deliveries:0, delivEarned:0, sales:0, sellEarned:0, courier:!!(p.is_courier || p.role === 'admin') };
-    try{ var js = jobsS(); st = js && js.stats; if(!st){ var r = await sb.rpc('job_stats', { p_user:uid }); st = r && r.data; } }catch(e){}
+    try{ var js = jobsS(); st = js && js.stats; if(!st){ var r = await (window.CUKit && window.CUKit.jobStats ? window.CUKit.jobStats(uid) : sb.rpc('job_stats', { p_user:uid })); st = r && r.data; } }catch(e){}
     if(st){ out.jobs = (st.validated || 0) + (st.completed || 0); out.jobsEarned = st.earned || 0; }
     if(out.courier){ try{ var c = await fetchCourierCareerStats(uid); if(c){ out.deliveries = c.deliveries || 0; out.delivEarned = c.totalEarned || 0; } }catch(e){} }
     try{ var sh = await sb.from('marketplace_shops').select('id').eq('id', uid).maybeSingle(); if(sh && sh.data){ out.shop = true; var ss = await fetchSellerShopStats(uid); if(ss){ out.sales = ss.salesCount || 0; out.sellEarned = ss.totalEarned || 0; } } }catch(e){}

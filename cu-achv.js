@@ -133,7 +133,7 @@
   async function refreshMine(sync){
     var uid = me(); if(!uid){ JA = new Set(); jobsDone = 0; return; }
     if(sync) await safe(sb.rpc('job_ach_sync'));   // filet de sécurité : les triggers font déjà le travail
-    var r = await Promise.all([ load(uid, true), safe(sb.rpc('job_stats', { p_user:uid })) ]);
+    var r = await Promise.all([ load(uid, true), safe((window.CUKit && window.CUKit.jobStats ? window.CUKit.jobStats(uid) : sb.rpc('job_stats', { p_user:uid }))) ]);
     JA = r[0].jobber;
     var js = (r[1] && r[1].data) || {}; jobsDone = (js.validated || 0) + (js.completed || 0);
     mineReady = true;

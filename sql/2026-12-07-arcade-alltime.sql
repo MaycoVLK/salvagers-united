@@ -1,4 +1,4 @@
--- Arcade : classement « de tous les temps » en plus de la semaine + plafond Soute relevé.
+-- Arcade : classement « de tous les temps » en plus de la semaine + plafond Soute relevé + droits de lecture manquants.
 -- Rejouable sans risque (or replace / if not exists). À exécuter après 2026-12-06-arcade.sql.
 -- Rien de nouveau à stocker : arcade_scores garde déjà le meilleur score de chaque joueur pour chaque semaine,
 -- le record de tous les temps est le plus haut de ces lignes.
@@ -76,5 +76,13 @@ end $$;
 revoke all on function public.arcade_duel_result(uuid, integer) from public, anon;
 grant execute on function public.arcade_duel_result(uuid, integer) to authenticated;
 
+-- droits de lecture manquants (vus dans les logs : erreurs 403 à chaque ouverture de session) :
+-- la liste de mes blocages (menu Signaler / Bloquer) et mes duels (bulles de défi dans la messagerie).
+-- Les règles RLS existantes limitent déjà la lecture à ses propres lignes.
+grant select on public.user_blocks to authenticated;
+grant select on public.arcade_duels to authenticated;
+
 -- contrôle : doit renvoyer une clé « all »
-select public.arcade_board('soute') ? 'all' as alltime_ok;
+select public.arcade_board('soute') ? 'all' as alltime_ok,
+       has_table_privilege('authenticated', 'public.user_blocks', 'select') as blocks_ok,
+       has_table_privilege('authenticated', 'public.arcade_duels', 'select') as duels_ok;

@@ -79,7 +79,7 @@
         sb.from('marketplace_listings').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('is_deleted', false),
         sb.from('blueprints').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('is_deleted', false),
         sb.from('resource_requests').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('status', 'open'),
-        sb.rpc('job_stats', { p_user:id })
+        (window.CUKit && window.CUKit.jobStats ? window.CUKit.jobStats(id) : sb.rpc('job_stats', { p_user:id }))
       ]);
       c.shop = (q[0] && q[0].data) || null;
       c.prof = (q[1] && q[1].data) || c.prof || null;

@@ -447,7 +447,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=2"></script>
 <script src="/cu-crew.js?v=6"></script>
-<script src="/cu-career.js?v=11"></script>
+<script src="/cu-career.js?v=12"></script>
 <script src="/cu-sell.js?v=5"></script>
 <script src="/cu-news.js?v=8"></script>
 <script src="/cu-music.js?v=3"></script>
@@ -1094,7 +1094,7 @@ async function loadCareer(){
   var id = me(); if(!id || carBusy) return; carBusy = true;
   try{
     var q = await Promise.all([
-      safe(sb.rpc('job_stats', { p_user:id })),
+      safe((window.CUKit && window.CUKit.jobStats ? window.CUKit.jobStats(id) : sb.rpc('job_stats', { p_user:id }))),
       safe(sb.from('orders').select('id', { count:'exact', head:true }).eq('courier_id', id).eq('status', 'delivered')),
       safe(sb.from('orders').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('order_type', 'marketplace').eq('status', 'delivered')),
       safe(sb.from('marketplace_inquiries').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('status', 'completed').is('order_id', null)),
@@ -2014,7 +2014,10 @@ sb.auth.onAuthStateChange(function(ev, session){ var uid = session && session.us
 /* Requêtes de fond (chaque requête = une ligne de log Supabase, et l'overlay tourne des heures à côté du jeu) :
    les messages et alertes arrivent en temps réel ; ces contrôles ne sont qu'un filet de sécurité */
 function realtimeOk(){ return !!(chan && chan.state === 'joined'); }
-setInterval(function(){ if(live) syncMsgs(); }, 60000);                                   // terminal ouvert : 1 min
+var syncTick = 0;
+// terminal ouvert : le temps réel apporte déjà les messages ; filet de sécurité toutes les 5 min (chaque minute s'il est coupé).
+// Avant : 1 requête / min par overlay ouvert, même sans aucun nouveau message (~2 000 requêtes / jour pour un seul joueur)
+setInterval(function(){ if(!live) return; syncTick++; if(!realtimeOk() || syncTick % 5 === 0) syncMsgs(); }, 60000);
 setInterval(function(){ if(!live){ ensureLive(); if(!realtimeOk()) syncMsgs(); } }, 60000);   // replié : seulement si le temps réel est coupé
 var lastBg = Date.now();
 setInterval(function(){ if((live && Date.now() - lastBg > 55000) || Date.now() - lastBg > 900000){ lastBg = Date.now(); refresh(); } }, 30000);   // ouvert : 1 min ; replié : 15 min (rattrapé à l'ouverture)
@@ -2049,6 +2052,6 @@ if(API && API.ready) try{ API.ready(); }catch(e){}
 window.CUOverlay = { loadCareer:loadCareer };
 })();
 </script>
-<script src="/cu-achv.js?v=1"></script>
+<script src="/cu-achv.js?v=2"></script>
 </body>
 </html>

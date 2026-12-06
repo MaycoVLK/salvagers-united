@@ -197,7 +197,7 @@
         // jobs que j'ai acceptés mais qui ne sont plus dans la liste (annulés)
         var missingIds = S.myTakeRows.map(function(x){ return x.job_id; }).filter(function(id){ return !S.jobs.some(function(j){ return j.id === id; }); });
         if(missingIds.length){ var mj = await sb.from('jobs').select('*').in('id', missingIds); S.jobs = S.jobs.concat((mj && mj.data) || []); }
-        var st = await sb.rpc('job_stats', { p_user: me() });
+        var st = await (window.CUKit && window.CUKit.jobStats ? window.CUKit.jobStats(me()) : sb.rpc('job_stats', { p_user:me() }));
         S.stats = (st && st.data) || null;
         // preuves à vérifier sur mes jobs
         var mine = S.jobs.filter(function(j){ return j.poster_id === me() || j.cohost_id === me(); }).map(function(j){ return j.id; });
@@ -790,7 +790,8 @@
       if(photo){
         var ext = ((photo.name || 'png').split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
         var path = me() + '/jobs/cover-' + Date.now() + '.' + ext;
-        var up = await sb.storage.from('marketplace-photos').upload(path, photo, { upsert:true, cacheControl:'3600' });
+        if(typeof window.downscaleImageToJpeg === 'function'){ photo = await window.downscaleImageToJpeg(photo, 1600, .85); ext = /jpe?g$/i.test(photo.name || '') ? 'jpg' : ext; path = me() + '/jobs/cover-' + Date.now() + '.' + ext; }   // même réduction que les photos d'annonces
+        var up = await sb.storage.from('marketplace-photos').upload(path, photo, { upsert:true, cacheControl:'31536000' });
         if(up.error){ btn.disabled = false; toast(t.errGeneric + errMsg(up.error), true); return; }
         row.photo_url = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl;
       }
@@ -838,6 +839,7 @@
     if(confirmMsg && !(await (window.cuConfirm ? window.cuConfirm(confirmMsg) : Promise.resolve(window.confirm(confirmMsg))))) return false;
     var r = await sb.rpc(name, args);
     if(r.error){ toast(T().errGeneric + errMsg(r.error), true); return false; }
+    if(window.CUKit && window.CUKit.jobStats) window.CUKit.jobStats.reset();   // les chiffres de jobs ont pu changer
     if(okMsg) toast(okMsg);
     await loadAll();
     return true;
@@ -849,7 +851,8 @@
     if(file){
       var ext = ((file.name || 'png').split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
       var path = me() + '/jobs/' + id + '-' + Date.now() + '.' + ext;
-      var up = await sb.storage.from('marketplace-photos').upload(path, file, { upsert:true, cacheControl:'3600' });
+      if(typeof window.downscaleImageToJpeg === 'function'){ file = await window.downscaleImageToJpeg(file, 1600, .85); if(/\.jpg$/i.test(file.name || '')) path = me() + '/jobs/' + id + '-' + Date.now() + '.jpg'; }
+      var up = await sb.storage.from('marketplace-photos').upload(path, file, { upsert:true, cacheControl:'31536000' });
       if(up.error){ btn.disabled = false; toast(t.errGeneric + errMsg(up.error), true); return; }
       url = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl;
     }

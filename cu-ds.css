@@ -219,6 +219,7 @@
   background:linear-gradient(var(--accent),var(--accent)) top left / 12px 1px no-repeat, var(--pop-bg); border:1px solid var(--line-2); border-top-color:var(--accent);
   box-shadow:0 14px 32px rgba(0,0,0,.55); clip-path:var(--clip-sm); scrollbar-width:thin; animation:dsComboIn .14s var(--ease-out); }
 .ds-combo-list[hidden]{ display:none; }
+.cu-dlg .ds-combo-list{ position:static; width:auto !important; max-height:200px; }   /* dans une fenêtre (.cu-dlg-box découpée) : la liste pousse le pied au lieu d'être coupée */
 @keyframes dsComboIn{ from{ opacity:0; transform:translateY(-4px); } }
 .ds-combo-h{ padding:8px 12px 4px; font-family:var(--f-hud); font-size:.69rem; letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--muted); }
 .ds-combo-h:not(:first-child){ border-top:1px solid var(--line); margin-top:4px; }
@@ -465,37 +466,18 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 @media (max-width:899.98px){ .cu-mp-pop{ left:8px; right:8px; width:auto; bottom:calc(var(--tabbar-h, 62px) + 8px + env(safe-area-inset-bottom, 0px)); max-height:calc(100dvh - var(--tabbar-h, 62px) - 80px); overflow:auto; z-index:46; } }
 @media (prefers-reduced-motion:reduce){ .cu-mp-pop{ transition:none; } }
 
-/* ---------- HORS SERVICE · .cu-off (barre latérale du site) ----------
-   Radio + Arcade : volontairement discrets, sous la navigation (plus petits, couleur atténuée, pas de libellés en capitales lourdes) */
-.cu-off{ display:none; }
-@media (min-width:900px){
-  .cu-off{ display:flex; flex-direction:column; gap:2px; margin:0 0 12px; }
-  .cu-off-h{ display:flex; align-items:center; gap:8px; padding:0 6px 6px; font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
-  .cu-off-h::after{ content:""; flex:1; height:1px; background:var(--line); }
-  .cu-off-b{ all:unset; box-sizing:border-box; position:relative; display:flex; align-items:center; gap:10px; height:38px; padding:0 8px 0 6px; cursor:pointer;
-    font-family:var(--f-hud); font-weight:600; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); border:1px solid transparent;
-    transition:color var(--t-fast, .15s) var(--ease), background var(--t-fast, .15s) var(--ease), border-color var(--t-fast, .15s) var(--ease); }
-  .cu-off-b[hidden]{ display:none; }
-  .cu-off-b .cu-ic{ width:26px; height:26px; border-color:transparent; }
-  .cu-off-b svg{ width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-  .cu-off-b:hover{ color:var(--text-2); background:var(--accent-soft); }
-  .cu-off-b:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
-  .cu-off-b.on{ color:var(--accent); border-color:var(--line); }
-  .cu-off-l{ flex:1; min-width:0; }
-  .cu-off-s{ font-family:var(--f-mono); font-size:.64rem; letter-spacing:.06em; text-transform:none; color:var(--faint); }
-  .cu-off-eq{ display:none; align-items:flex-end; gap:2px; height:11px; }
-  .cu-off-eq i{ width:2px; height:40%; background:var(--ok); animation:cuOffEq 1s var(--ease) infinite alternate; }
-  .cu-off-eq i:nth-child(2){ animation-delay:-.35s; } .cu-off-eq i:nth-child(3){ animation-delay:-.7s; }
-  .cu-off-b.is-on{ color:var(--text-2); }
-  .cu-off-b.is-on .cu-off-eq{ display:inline-flex; }
-  @keyframes cuOffEq{ to{ height:100%; } }
-}
-@media (min-width:900px) and (max-width:1199.98px){
-  .cu-off-h, .cu-off-l, .cu-off-s{ display:none; }
-  .cu-off{ align-items:center; }
-  .cu-off-b{ width:44px; justify-content:center; padding:0; }
-  .cu-off-b .cu-off-eq{ position:absolute; right:4px; top:4px; }
-}
+/* ---------- HORS SERVICE (barre latérale du site) ----------
+   Radio + Arcade = les mêmes boutons que la navigation (.cu-nav-btn, cu-ui.css) sous un titre de section .cu-rail-sec.
+   Ici seulement les ajouts : égaliseur quand la radio joue, petite mention « 2 jeux ». Jamais dans la barre d'onglets du téléphone. */
+.cu-off-s{ margin-left:auto; font-family:var(--f-mono); font-size:.64rem; letter-spacing:.06em; text-transform:none; color:var(--faint); }
+.cu-off-eq{ display:none; align-items:flex-end; gap:2px; height:11px; margin-left:auto; }
+.cu-off-eq i{ width:2px; height:40%; background:var(--ok); animation:cuOffEq 1s var(--ease) infinite alternate; }
+.cu-off-eq i:nth-child(2){ animation-delay:-.35s; } .cu-off-eq i:nth-child(3){ animation-delay:-.7s; }
+.cu-off-b.is-on .cu-off-eq{ display:inline-flex; }
+@keyframes cuOffEq{ to{ height:100%; } }
+@media (min-width:900px) and (max-width:1199.98px){ .cu-off-s{ display:none; } .cu-off-b .cu-off-eq{ position:absolute; right:6px; top:6px; } }
+@media (max-width:899.98px){ .cu-nav-btn.cu-off-b{ display:none !important; } }
+@media (prefers-reduced-motion:reduce){ .cu-off-eq i{ animation:none; height:70%; } }
 @media (max-width:899.98px){
   .cu-more-sec{ display:flex; align-items:center; gap:8px; padding:10px 10px 4px; font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
   .cu-more-sec::after{ content:""; flex:1; height:1px; background:var(--line); }
@@ -709,14 +691,8 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-arc-desk-ic{ width:42px; height:42px; flex:none; display:grid; place-items:center; border:1px solid var(--line-2); color:var(--accent); }
 .cu-arc-desk-ic svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; }
 
-/* Arcade · duel : fenêtre « Défier », salle, compte à rebours, verdict */
-.cu-arc-dlg{ position:fixed; inset:0; z-index:90; display:grid; place-items:center; padding:16px; background:rgba(0,0,0,.55); backdrop-filter:blur(2px); animation:cuArcIn .2s var(--ease) both; }
-.cu-arc-dlg-b{ position:relative; width:min(460px, 100%); box-sizing:border-box; padding:22px 24px; border:1px solid var(--line-2); background:var(--pop-bg, var(--panel)); display:flex; flex-direction:column; gap:10px;
-  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
-.cu-arc-dlg-b::before{ content:""; position:absolute; left:0; top:0; width:64px; height:2px; background:var(--accent); box-shadow:var(--glow); }
-.cu-arc-dlg-b h2{ margin:0; font-family:var(--f-hud); font-size:1.3rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
-.cu-arc-dlg-b p{ margin:0; color:var(--text-2); font-size:.9rem; line-height:1.5; }
-.cu-arc-who{ display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+/* Arcade · duel : champ de la fenêtre « Défier » (fenêtre = .cu-dlg du DS), salle, compte à rebours, verdict */
+.cu-arc-who{ display:flex; flex-direction:column; gap:6px; margin:4px 0 6px; }
 .cu-arc-who > span{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .cu-arc-who input{ width:100%; box-sizing:border-box; }
 .cu-arc-room{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:4px; }

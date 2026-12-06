@@ -17,7 +17,7 @@
   /* ------------------------------------------------------------------ textes */
   var TXT = {
     fr:{
-      nav:{ landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
       co:{ k:'Mon entreprise', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
       extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
       dash:{ cur:['Commandes en cours','Le suivi en direct de tes livraisons.'], again:['Commander à nouveau','Tes dernières livraisons, en un clic.'],
@@ -66,7 +66,7 @@
       }
     },
     en:{
-      nav:{ landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
       co:{ k:'My company', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
       extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
       dash:{ cur:['Orders in progress','Live tracking of your deliveries.'], again:['Order again','Your latest deliveries, one click away.'],
@@ -179,12 +179,11 @@
       html += '<button type="button" class="cu-nav-btn" data-k="' + k + '">' +
         '<span class="cu-ic">' + svg(k) + '</span><span class="cu-nav-l"></span><i class="cu-lock" aria-hidden="true"></i><i class="cu-dot"></i></button>';
     });
-    // « Hors service » : radio et arcade, volontairement discrets (pas dans la navigation principale)
+    // « Hors service » : radio et arcade, en bas de la barre, sous leur propre titre de section — mêmes boutons que la navigation (.cu-nav-btn)
     html += '<div class="cu-nav-sp"></div>' +
-      '<div class="cu-off" role="group"><div class="cu-off-h" data-t="off"></div>' +
-        '<button type="button" class="cu-off-b" data-k="radio" data-mp-panel><span class="cu-ic">' + svg('radio') + '</span><span class="cu-off-l" data-t="radio"></span><span class="cu-off-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>' +
-        '<button type="button" class="cu-off-b" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span class="cu-off-l" data-t="arcade"></span><small class="cu-off-s" data-t="arcadeS"></small></button>' +
-      '</div>' +
+      '<div class="cu-rail-sec cu-off-sec" data-t="off"></div>' +
+      '<button type="button" class="cu-nav-btn cu-off-b" data-k="radio" data-mp-panel><span class="cu-ic">' + svg('radio') + '</span><span class="cu-nav-l"></span><span class="cu-off-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>' +
+      '<button type="button" class="cu-nav-btn cu-off-b" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span class="cu-nav-l"></span><small class="cu-off-s" data-t="arcadeS"></small></button>' +
       '<div class="cu-rail-foot">' +
         '<div class="cu-st"><i></i><b id="cuOnline">0</b><span data-t="online"></span></div>' +
         '<div class="cu-st cu-clock"><span id="cuClock">--:--</span><span data-t="local"></span></div>' +
@@ -337,7 +336,7 @@
   function sync(){
     var nav = $('cuNav'); if(!nav) return;
     var guest = isGuest(), vs = views(), on = activeKey();
-    nav.querySelectorAll('.cu-nav-btn').forEach(function(b){
+    nav.querySelectorAll('.cu-nav-btn:not(.cu-off-b)').forEach(function(b){
       var k = b.getAttribute('data-k');
       var show = k === 'landing' ? guest : (k === 'more' || k === 'jobs' || k === 'faq' || k === 'ingame' || k === 'rank' || k === 'market' || k === 'orders' || k === 'company' || (!guest && vs.indexOf(k) !== -1));
       b.classList.toggle('cu-m-more', MOBILE_MORE.indexOf(k) !== -1);

@@ -17,8 +17,9 @@
   var DUR = 90, SC = .85;
   // deux Ironclad vus de dessus, nez vers le haut : 0 = gauche (toi / l'hôte), 1 = droite (l'adversaire)
   var SHIP = [{ x:95, y:270, side:1 }, { x:865, y:270, side:-1 }];
-  function bayOf(k){ var s = SHIP[k]; return { x0:s.x - 50 * SC, x1:s.x + 50 * SC, y0:s.y - 130 * SC, y1:s.y + 114 * SC }; }
-  function turOf(k){ var s = SHIP[k]; return { x:s.x + s.side * 80 * SC, y:s.y - 10 * SC }; }
+  // soute : toit ouvert + porte latérale ouverte côté terrain (jusqu'au bord de la coque) → on entre par le haut ou par le flanc
+  function bayOf(k){ var s = SHIP[k], a = s.x - s.side * 50 * SC, e = s.x + s.side * 84 * SC; return { x0:Math.min(a, e), x1:Math.max(a, e), y0:s.y - 130 * SC, y1:s.y + 114 * SC }; }
+  function turOf(k){ var s = SHIP[k]; return { x:s.x + s.side * 80 * SC, y:s.y - 178 * SC }; }   // en avant de la soute, hors de la porte latérale
   var HULL_W = 92 * SC, HULL_H = 262 * SC;
 
   function mulberry(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -49,6 +50,7 @@
     function hull(c, k){
       var s = SHIP[k], r = c.s / 2, hx0 = s.x - HULL_W, hx1 = s.x + HULL_W, hy0 = s.y - HULL_H, hy1 = s.y + HULL_H;
       if(c.x + r < hx0 || c.x - r > hx1 || c.y + r < hy0 || c.y - r > hy1 || inBay(c, k)) return;
+      var b = bayOf(k); if(c.y > b.y0 + 2 && c.y < b.y1 - 2) return;   // porte latérale de la soute, côté terrain : les caisses passent
       if(s.side > 0){ c.x = hx1 + r; c.vx = Math.abs(c.vx) * .5 + 6; } else { c.x = hx0 - r; c.vx = -Math.abs(c.vx) * .5 - 6; }
     }
     if(role !== 'guest') for(var j = 0; j < 6; j++) spawn(true);
@@ -176,9 +178,15 @@
       g.save(); g.translate(s.x, s.y); g.rotate(-Math.PI / 2); if(s.side < 0) g.scale(1, -1); g.scale(SC, SC);
       api.ship('ironcladTop', { t:S.el, col:col, open:true });
       g.restore();
+      // porte latérale ouverte côté terrain (c'est par là que les caisses entrent)
+      var ex = s.x + s.side * 84 * SC;
+      g.strokeStyle = C.a('ok', .55); g.lineWidth = 2; g.beginPath();
+      for(var cy = b.y0 + 30; cy < b.y1 - 10; cy += 40){ var ax = ex + s.side * 26; g.moveTo(ax + s.side * 8, cy - 8); g.lineTo(ax, cy); g.lineTo(ax + s.side * 8, cy + 8); }
+      g.stroke();
       // caisses déjà rangées dans la soute
-      var bx = b.x0 + 4, by = b.y1 - 4, rowH = 0;
-      p.stored.forEach(function(sz){ var s2 = Math.max(9, sz * .45); if(bx + s2 > b.x1 - 3){ bx = b.x0 + 4; by -= rowH + 2; rowH = 0; } if(by - s2 < b.y0 + 2) return;
+      var ix0 = s.side > 0 ? b.x0 : b.x0 + 34 * SC, ix1 = s.side > 0 ? b.x1 - 34 * SC : b.x1;   // rangement dans la soute, pas dans l'encadrement de la porte
+      var bx = ix0 + 4, by = b.y1 - 4, rowH = 0;
+      p.stored.forEach(function(sz){ var s2 = Math.max(9, sz * .45); if(bx + s2 > ix1 - 3){ bx = ix0 + 4; by -= rowH + 2; rowH = 0; } if(by - s2 < b.y0 + 2) return;
         g.fillStyle = C.a('ok', .16); g.strokeStyle = C.a('ok', .7); g.lineWidth = 1; g.fillRect(bx, by - s2, s2, s2); g.strokeRect(bx + .5, by - s2 + .5, s2 - 1, s2 - 1); bx += s2 + 2; rowH = Math.max(rowH, s2); });
       // nom + jauge de chaleur sous le vaisseau
       var lx = s.x - 70, ly = s.y + HULL_H + 22;
@@ -237,6 +245,6 @@
     }
     function clock(s){ s = Math.ceil(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
     function fmt(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-    return { update:update, draw:draw, vsHud:true, _s:S, _pl:PL };   // _s / _pl : lecture pour les tests locaux
+    return { update:update, draw:draw, vsHud:true, _s:S, _pl:PL, _c:crates };   // _s / _pl : lecture pour les tests locaux
   };
 })();

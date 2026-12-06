@@ -42,7 +42,7 @@
       vs:'VS {n}', count:'Mêmes caisses, un faisceau chacun', win:'Victoire', lose:'Défaite', draw:'Égalité', oppWait:'En attente du score de {n}…', oppLeft:'{n} a quitté le duel.',
       rematch:'Revanche', declined:'{n} a refusé le défi.', errors:{ blocked:'Impossible de défier ce joueur.', too_many:'Trop de défis envoyés : attends quelques minutes.', expired:'Ce défi a expiré.', closed:'Ce défi est terminé.', generic:'Le défi n\'a pas pu être envoyé.' },
       msgIn:'{n} te défie à Soute', msgOut:'Tu as défié {n} à Soute', msgS:'Arcade de bord · duel en direct, 90 s', msgOk:'{n} a relevé ton défi', msgAcc:'Tu as relevé le défi de {n}', msgOkS:'Rejoins la salle de duel : la partie démarre dès que vous y êtes tous les deux.',
-      accept:'Relever le défi', refuse:'Refuser', join:'Rejoindre la salle', stPend:'En attente de sa réponse', stDecl:'Défi refusé', stExp:'Défi expiré', stDone:'Résultat : {a} – {b}', stDesk:'À jouer sur ordinateur.', prev:'Défi Arcade' },
+      accept:'Relever le défi', refuse:'Refuser', join:'Rejoindre la salle', stPend:'En attente de sa réponse', stDecl:'Défi refusé', stExp:'Défi expiré', stDone:'Résultat : {a} – {b}', stDesk:'À jouer sur ordinateur.', later:'Plus tard', prev:'Défi Arcade' },
     en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Two games to kill time during quantum travel. The leaderboard resets every Monday.',
       reset:'Resets in {t}', play:'Play', best:'Your best', top:'This week\'s #1', none:'Up for grabs', noneMe:'Not played yet',
       board:'This week\'s leaderboard', boardS:'Each player\'s best score, Monday to Sunday.', boardNone:'Nobody has played this game this week. First place is up for grabs.',
@@ -58,7 +58,7 @@
       vs:'VS {n}', count:'Same crates, one beam each', win:'Victory', lose:'Defeat', draw:'Draw', oppWait:'Waiting for {n}\'s score…', oppLeft:'{n} left the duel.',
       rematch:'Rematch', declined:'{n} declined the challenge.', errors:{ blocked:'You can\'t challenge this player.', too_many:'Too many challenges sent: wait a few minutes.', expired:'This challenge has expired.', closed:'This challenge is over.', generic:'The challenge could not be sent.' },
       msgIn:'{n} challenges you to Cargo Hold', msgOut:'You challenged {n} to Cargo Hold', msgS:'Onboard arcade · live duel, 90 s', msgOk:'{n} accepted your challenge', msgAcc:'You accepted {n}\'s challenge', msgOkS:'Join the duel room: the match starts as soon as you are both in.',
-      accept:'Accept the challenge', refuse:'Decline', join:'Join the room', stPend:'Waiting for their answer', stDecl:'Challenge declined', stExp:'Challenge expired', stDone:'Result: {a} – {b}', stDesk:'Play it on a computer.', prev:'Arcade challenge' }
+      accept:'Accept the challenge', refuse:'Decline', join:'Join the room', stPend:'Waiting for their answer', stDecl:'Challenge declined', stExp:'Challenge expired', stDone:'Result: {a} – {b}', stDesk:'Play it on a computer.', later:'Later', prev:'Arcade challenge' }
   };
   function L(){ try{ return window.CU && window.CU.lang ? window.CU.lang() : 'fr'; }catch(e){ return 'fr'; } }
   function T(){ return TX[L()]; }
@@ -502,6 +502,25 @@
     }
     openDuel({ id:id, seed:r.data.seed, host:false, oppId:r.data.host, oppName:r.data.name || '?' });
   }
+  // lien direct « ?duel=<id> » (bouton de l'overlay, lien partagé) : fenêtre Relever / Plus tard, ou salle si déjà accepté
+  var deepTried = false;
+  async function deepLink(){
+    if(deepTried) return; var id = null; try{ id = new URLSearchParams(w.location.search).get('duel'); }catch(e){} if(!id){ deepTried = true; return; }
+    var cl = client(), my = me(); if(!cl || !my) return;   // pas encore connecté : on réessaie au prochain passage
+    deepTried = true;
+    try{ var u = new URL(w.location.href); u.searchParams.delete('duel'); w.history.replaceState(w.history.state, '', u.pathname + u.search + u.hash); }catch(e){}
+    var t = T(); if(!desktop()){ toast(t.stDesk); return; }
+    var r = null; try{ r = await cl.from('arcade_duels').select('id,status,host,guest,seed,created_at,host_score,guest_score').eq('id', id).maybeSingle(); }catch(e){}
+    var x = r && r.data; if(!x){ toast(t.stExp); return; }
+    var role = my === x.host ? 'host' : 'guest', opp = role === 'host' ? x.guest : x.host, n = '?';
+    try{ var pr = await cl.from('profiles').select('rsi_handle,discord_username').eq('id', opp).maybeSingle(); if(pr && pr.data) n = pr.data.rsi_handle || pr.data.discord_username || '?'; }catch(e){}
+    var fresh = Date.now() - new Date(x.created_at).getTime() < 15 * 60000;
+    if(x.status === 'accepted' && fresh){ if(w.CU) w.CU.go('arcade'); openDuel({ id:x.id, seed:x.seed, host:role === 'host', oppId:opp, oppName:n }); return; }
+    if(x.status !== 'pending' || role !== 'guest'){ toast(x.status === 'declined' ? t.stDecl : x.status === 'done' ? t.stDone.replace('{a}', fmt(role === 'host' ? x.host_score : x.guest_score)).replace('{b}', fmt(role === 'host' ? x.guest_score : x.host_score)) : x.status === 'pending' ? t.stPend : t.stExp); return; }
+    if(!fresh){ toast(t.stExp); return; }
+    var ok = w.cuConfirm ? await w.cuConfirm(t.msgIn.replace('{n}', n) + '\n' + t.msgS, { title:t.duelT, ok:t.accept, cancel:t.later, danger:false }) : w.confirm(t.msgIn.replace('{n}', n));
+    if(ok){ if(w.CU) w.CU.go('arcade'); answer(x.id, true); }
+  }
   function toast(msg, bad){ try{ if(typeof toastShow === 'function') return toastShow(msg, !!bad); }catch(e){} try{ if(w.cuAlert) return w.cuAlert(msg); }catch(e){} }
 
   /* ---------- défier : petite fenêtre avec recherche de joueur (CUKit.combo) ---------- */
@@ -566,11 +585,14 @@
     var boxes = [].slice.call(d.querySelectorAll('.cu-duel-st' + (all ? '' : ':not([data-st])'))); if(!boxes.length) return;
     var ids = {}; boxes.forEach(function(b){ ids[b.getAttribute('data-duel')] = 1; b.setAttribute('data-st', '…'); });
     var cl = client(), r = null; if(!cl) return;
-    try{ r = await cl.from('arcade_duels').select('id,status,host,guest,host_score,guest_score,created_at').in('id', Object.keys(ids)); }catch(e){}
+    try{ r = await cl.from('arcade_duels').select('id,status,host,guest,host_score,guest_score,created_at').in('id', Object.keys(ids)); }catch(e){ r = { error:e }; }
+    if(r && r.error) console.warn('[arcade] lecture des duels', r.error);
     var map = {}, who = {}, my = me(); ((r && r.data) || []).forEach(function(x){ map[x.id] = x; who[my === x.host ? x.guest : x.host] = 1; });
     var names = {}; try{ var pr = await cl.from('profiles').select('id,rsi_handle,discord_username').in('id', Object.keys(who)); ((pr && pr.data) || []).forEach(function(p){ names[p.id] = p.rsi_handle || p.discord_username || '?'; }); }catch(e){}
     boxes.forEach(function(b){
-      var x = map[b.getAttribute('data-duel')]; b.setAttribute('data-st', x ? x.status : '?'); if(!x){ b.innerHTML = ''; return; }
+      var x = map[b.getAttribute('data-duel')]; b.setAttribute('data-st', x ? x.status : '?');
+      // ligne illisible (réseau, droits) : celui qui est défié garde quand même Relever / Refuser — le serveur vérifie tout
+      if(!x){ b.innerHTML = b.getAttribute('data-kind') === 'duel' && b.getAttribute('data-mine') !== '1' ? stHtml({ id:b.getAttribute('data-duel'), status:'pending', created_at:new Date().toISOString() }, 'guest', '?', false) : ''; return; }
       var role = my === x.host ? 'host' : 'guest', n = names[role === 'host' ? x.guest : x.host] || '?', kind = b.getAttribute('data-kind');
       var tt = b.parentNode && b.parentNode.querySelector('.cu-duel-t'); if(tt) tt.textContent = title(kind, b.getAttribute('data-mine') === '1', n);
       b.innerHTML = stHtml(x, role, n, kind === 'ok');
@@ -581,7 +603,7 @@
     var fresh = Date.now() - new Date(x.created_at).getTime() < 15 * 60000;
     if(x.status === 'done'){ var a = role === 'host' ? x.host_score : x.guest_score, b = role === 'host' ? x.guest_score : x.host_score; return '<div class="cu-jmsg-rvst' + (a > b ? ' is-validated' : a < b ? ' is-rejected' : '') + '">' + esc(t.stDone.replace('{a}', fmt(a)).replace('{b}', fmt(b))) + '</div>'; }
     if(x.status === 'declined') return '<div class="cu-jmsg-rvst is-rejected">' + esc(t.stDecl) + '</div>';
-    if(!desktop()) return '<div class="cu-jmsg-rvst">' + esc(t.stDesk) + '</div>';
+    if(!desktop()) return '<div class="cu-jmsg-rvst">' + esc(t.stDesk) + '</div>' + (role === 'guest' && x.status === 'pending' && !okMsg ? '<div class="cu-jmsg-rva"><button type="button" class="btn-logout btn-sm" data-duel-a="0" data-id="' + esc(x.id) + '">' + esc(t.refuse) + '</button></div>' : '');
     if(x.status === 'pending' && !fresh) return '<div class="cu-jmsg-rvst">' + esc(t.stExp) + '</div>';
     if(role === 'guest' && x.status === 'pending' && !okMsg) return '<div class="cu-jmsg-rva"><button type="button" class="btn-logout btn-sm" data-duel-a="0" data-id="' + esc(x.id) + '">' + esc(t.refuse) + '</button><button type="button" class="btn-primary btn-sm" data-duel-a="1" data-id="' + esc(x.id) + '">' + SW + ' ' + esc(t.accept) + '</button></div>';
     if(x.status === 'accepted' && fresh) return '<div class="cu-jmsg-rva"><button type="button" class="btn-primary btn-sm" data-duel-j="' + esc(x.id) + '" data-host="' + (role === 'host' ? 1 : 0) + '" data-opp="' + esc(role === 'host' ? x.guest : x.host) + '" data-n="' + esc(n) + '">' + SW + ' ' + esc(t.join) + '</button></div>';
@@ -696,6 +718,7 @@
   function ready(fn){ if(window.CU && window.CU.register) fn(); else setTimeout(function(){ ready(fn); }, 120); }
   ready(function(){
     hooks(); setTimeout(hooks, 1500);   // après cu-courier.js, qui enveloppe aussi les bulles
+    (function dl(n){ deepLink(); if(!deepTried && n < 30) setTimeout(function(){ dl(n + 1); }, 1000); })(0);   // ?duel=<id> dès que la session est là
     var anchor = d.getElementById('view-client-dash'); if(!anchor) return;
     page = d.createElement('div'); page.id = 'cuArcPage'; page.className = 'cu-page cu-arc'; page.hidden = true;
     anchor.parentNode.insertBefore(page, anchor);

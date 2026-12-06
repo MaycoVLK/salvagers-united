@@ -41,33 +41,18 @@
   }
   function isBlocked(id){ return !!blocked[id]; }
 
-  /* ---------------- menu « ⋯ » ---------------- */
-  var openMenu = null;
-  function closeMenu(){ if(openMenu){ openMenu.remove(); openMenu = null; d.removeEventListener('click', outside, true); } }
-  function outside(e){ if(openMenu && !openMenu.contains(e.target)) closeMenu(); }
+  /* ---------------- menu « ⋯ » : composant commun CUKit.menu (cu-career.js) ---------------- */
   function menu(anchor, uid, o){
-    o = o || {}; closeMenu(); if(!uid || uid === me()) return;
-    var t = tx(), m = d.createElement('div'); m.className = 'cu-sfm'; m.setAttribute('role', 'menu');
-    m.innerHTML = (o.onClear ? '<button type="button" role="menuitem" data-sf="clear"><i class="g-clear"></i>' + esc(t.clear) + '</button>' : '') +
-      '<button type="button" role="menuitem" data-sf="report"><i class="g-flag"></i>' + esc(t.report) + '</button>' +
-      '<button type="button" role="menuitem" data-sf="block" class="is-danger"><i class="g-block"></i>' + esc(isBlocked(uid) ? t.unblock : t.block) + '</button>';
-    d.body.appendChild(m); openMenu = m;
-    var r = anchor.getBoundingClientRect(), w = m.offsetWidth;
-    m.style.top = Math.round(r.bottom + 6) + 'px'; m.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.right - w))) + 'px';
-    requestAnimationFrame(function(){ m.classList.add('in'); var f = m.querySelector('button'); if(f) f.focus(); });
-    m.addEventListener('click', function(e){
-      var b = e.target.closest('[data-sf]'); if(!b) return; e.stopPropagation(); var a = b.getAttribute('data-sf'); closeMenu();
+    o = o || {}; if(!uid || uid === me() || !window.CUKit || !window.CUKit.menu) return;
+    var t = tx(), items = [];
+    if(o.onClear) items.push({ k:'clear', g:'g-clear', label:t.clear });
+    items.push({ k:'report', g:'g-flag', label:t.report });
+    items.push({ k:'block', g:'g-block', label:isBlocked(uid) ? t.unblock : t.block, danger:true });
+    window.CUKit.menu(anchor, items, { onPick:function(a){
       if(a === 'clear') o.onClear();
       else if(a === 'report') reportDialog(uid, o.name, o.context);
       else if(a === 'block') toggleBlock(uid, o.name, o.onChange);
-    });
-    m.addEventListener('keydown', function(e){
-      var it = [].slice.call(m.querySelectorAll('button')), i = it.indexOf(d.activeElement);
-      if(e.key === 'Escape'){ e.preventDefault(); closeMenu(); try{ anchor.focus(); }catch(err){} }
-      else if(e.key === 'ArrowDown'){ e.preventDefault(); it[(i + 1) % it.length].focus(); }
-      else if(e.key === 'ArrowUp'){ e.preventDefault(); it[(i - 1 + it.length) % it.length].focus(); }
-    });
-    setTimeout(function(){ d.addEventListener('click', outside, true); }, 0);
+    } });
   }
 
   async function toggleBlock(uid, name, onChange){

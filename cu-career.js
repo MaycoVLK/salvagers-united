@@ -242,11 +242,46 @@
       setTimeout(function(){ c.remove(); }, T[4]);
     });
   }
+  /* CUKit.menu(ancre, items, o) → menu déroulant du design system (.cu-sfm, styles cu-ui.css), le même partout (⋯ Signaler / Bloquer, Jouer › Solo / Duel…)
+       items = [{ k, label, sub?, icon? (svg), g? (pictogramme CSS g-clear / g-flag / g-block), danger? }] · o = { onPick(k), align:'right'|'left', label }
+       Clavier : ↑ ↓ pour parcourir, Échap ferme et rend le focus à l'ancre. Clic à côté = ferme. Retourne une fonction de fermeture. */
+  var menuOpen = null;
+  function menuClose(){ if(!menuOpen) return; var m = menuOpen; menuOpen = null; document.removeEventListener('click', m.__out, true); window.removeEventListener('resize', m.__close); window.removeEventListener('scroll', m.__close, true);
+    if(m.__anchor) m.__anchor.setAttribute('aria-expanded', 'false'); m.remove(); }
+  function menu(anchor, items, o){
+    o = o || {}; menuClose(); if(!anchor || !items || !items.length) return menuClose;
+    var m = document.createElement('div'); m.className = 'cu-sfm'; m.setAttribute('role', 'menu'); if(o.label) m.setAttribute('aria-label', o.label);
+    m.innerHTML = items.map(function(it){
+      return '<button type="button" role="menuitem" data-mk="' + esc(it.k) + '"' + (it.danger ? ' class="is-danger"' : '') + '>' +
+        (it.icon ? '<span class="cu-sfm-ic" aria-hidden="true">' + it.icon + '</span>' : '<i class="' + esc(it.g || '') + '"></i>') +
+        (it.sub ? '<span class="cu-sfm-t"><b>' + esc(it.label) + '</b><small>' + esc(it.sub) + '</small></span>' : esc(it.label)) + '</button>';
+    }).join('');
+    document.body.appendChild(m); menuOpen = m; m.__anchor = anchor; anchor.setAttribute('aria-haspopup', 'menu'); anchor.setAttribute('aria-expanded', 'true');
+    var r = anchor.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    var top = r.bottom + 6; if(top + h > innerHeight - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+    var left = o.align === 'left' ? r.left : r.right - w;
+    m.style.top = Math.round(top) + 'px'; m.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, left))) + 'px';
+    requestAnimationFrame(function(){ m.classList.add('in'); var f = m.querySelector('button'); if(f) f.focus(); });
+    m.addEventListener('click', function(e){ var b = e.target.closest('[data-mk]'); if(!b) return; e.stopPropagation(); var k = b.getAttribute('data-mk'); menuClose(); if(o.onPick) o.onPick(k); });
+    m.addEventListener('keydown', function(e){
+      var it = [].slice.call(m.querySelectorAll('button')), i = it.indexOf(document.activeElement);
+      if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); menuClose(); try{ anchor.focus(); }catch(err){} }
+      else if(e.key === 'ArrowDown'){ e.preventDefault(); it[(i + 1) % it.length].focus(); }
+      else if(e.key === 'ArrowUp'){ e.preventDefault(); it[(i - 1 + it.length) % it.length].focus(); }
+      else if(e.key === 'Tab'){ menuClose(); }
+    });
+    m.__out = function(e){ if(menuOpen === m && !m.contains(e.target) && !anchor.contains(e.target)) menuClose(); };
+    m.__close = function(){ if(menuOpen === m) menuClose(); };
+    setTimeout(function(){ document.addEventListener('click', m.__out, true); window.addEventListener('resize', m.__close); window.addEventListener('scroll', m.__close, true); }, 0);
+    return menuClose;
+  }
+  menu.close = menuClose; menu.isOpen = function(){ return !!menuOpen; };
+
   // suggestions déclaratives : <input data-combo="nom"> + window.CU_COMBOS.nom (lieux, objets d'une commande, vaisseaux…), branchées au premier focus
   window.CU_COMBOS = window.CU_COMBOS || {};
   document.addEventListener('focusin', function(e){
     var t = e.target, k = t && t.getAttribute && t.getAttribute('data-combo');
     if(k && !t._cuCombo && window.CU_COMBOS[k]){ combo(t, window.CU_COMBOS[k]); t._cuCombo && t.dispatchEvent(new Event('focus')); }
   });
-  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo, tap:tap };
+  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo, tap:tap, menu:menu };
 })();

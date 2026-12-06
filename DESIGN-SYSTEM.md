@@ -65,7 +65,8 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Cartes carrière | `CUCareer.html(data, opts)` → `.cu-car` | Mon entreprise, dashboard, overlay |
 | Confirmation | `await cuConfirm(msg, { danger })` | toute action destructive |
 | Bandeau d'info | `cuAlert(msg)` (alert redirigé) | erreurs, confirmations courtes |
-| Signaler / Bloquer | `CUSafety.menu(bouton, id, opts)` | messagerie, profils |
+| Menu déroulant | `CUKit.menu(ancre, [{ k, label, sub?, icon?, g?, danger? }], { onPick, align })` → `.cu-sfm` (clavier ↑ ↓ Échap, clic à côté ferme) | ⋯ Signaler / Bloquer, Arcade « Jouer ▾ » (Mode solo / Mode versus) |
+| Signaler / Bloquer | `CUSafety.menu(bouton, id, opts)` (construit sur `CUKit.menu`) | messagerie, profils |
 | Boutons | `.btn-primary` · `.btn-secondary` · `.mk-link` · `.gear-btn` · `.btn-sm` | partout |
 
 ## 3. Règles d'usage

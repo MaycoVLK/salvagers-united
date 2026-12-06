@@ -5705,7 +5705,7 @@ async function saveShopSettings(){
   if(pendingShopLogoFile){
     const ext = (pendingShopLogoFile.name.split('.').pop() || 'jpg').toLowerCase();
     const path = `${session.user.id}/logo.${ext}`;
-    const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingShopLogoFile, { upsert:true, cacheControl:'3600' });
+    const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingShopLogoFile, { upsert:true, cacheControl:'31536000' });
     if(!upErr){
       const { data: urlData } = sb.storage.from('marketplace-photos').getPublicUrl(path);
       payload.logo_url = urlData.publicUrl + '?t=' + Date.now();
@@ -6096,7 +6096,7 @@ async function createListing(){
     if(pendingListingPhotoFile){
       const ext = (pendingListingPhotoFile.name.split('.').pop() || 'jpg').toLowerCase();
       const path = `${session.user.id}/${id}.${ext}`;
-      const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingListingPhotoFile, { upsert:true, cacheControl:'3600' });
+      const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingListingPhotoFile, { upsert:true, cacheControl:'31536000' });
       if(!upErr){
         const { data: urlData } = sb.storage.from('marketplace-photos').getPublicUrl(path);
         await sb.from('marketplace_listings').update({ photo_url: urlData.publicUrl + '?t=' + Date.now() }).eq('id', id);
@@ -6113,7 +6113,7 @@ async function createListing(){
   if(pendingListingPhotoFile){
     const ext = (pendingListingPhotoFile.name.split('.').pop() || 'jpg').toLowerCase();
     const path = `${session.user.id}/${data.id}.${ext}`;
-    const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingListingPhotoFile, { upsert:true, cacheControl:'3600' });
+    const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingListingPhotoFile, { upsert:true, cacheControl:'31536000' });
     if(!upErr){
       const { data: urlData } = sb.storage.from('marketplace-photos').getPublicUrl(path);
       await sb.from('marketplace_listings').update({ photo_url: urlData.publicUrl + '?t=' + Date.now() }).eq('id', data.id);
@@ -6526,7 +6526,7 @@ async function createBlueprint(){
       // Le dossier de 1er niveau doit rester l'id du vendeur (pas "blueprints/...") pour matcher la policy
       // RLS du bucket "marketplace-photos", qui vérifie (storage.foldername(name))[1] = auth.uid().
       const path = `${session.user.id}/blueprints/${id}.${ext}`;
-      const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingBlueprintPhotoFile, { upsert:true, cacheControl:'3600' });
+      const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingBlueprintPhotoFile, { upsert:true, cacheControl:'31536000' });
       if(!upErr){
         const { data: urlData } = sb.storage.from('marketplace-photos').getPublicUrl(path);
         await sb.from('blueprints').update({ photo_url: urlData.publicUrl + '?t=' + Date.now() }).eq('id', id);
@@ -6543,7 +6543,7 @@ async function createBlueprint(){
   if(pendingBlueprintPhotoFile){
     const ext = (pendingBlueprintPhotoFile.name.split('.').pop() || 'jpg').toLowerCase();
     const path = `${session.user.id}/blueprints/${data.id}.${ext}`;
-    const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingBlueprintPhotoFile, { upsert:true, cacheControl:'3600' });
+    const { error: upErr } = await sb.storage.from('marketplace-photos').upload(path, pendingBlueprintPhotoFile, { upsert:true, cacheControl:'31536000' });
     if(!upErr){
       const { data: urlData } = sb.storage.from('marketplace-photos').getPublicUrl(path);
       await sb.from('blueprints').update({ photo_url: urlData.publicUrl + '?t=' + Date.now() }).eq('id', data.id);
@@ -8461,7 +8461,7 @@ async function swUploadImg(id, input){
     const blob = await swCompress(file);
     const ext = blob.type==='image/webp' ? 'webp' : 'jpg';
     const path = `${session.user.id}/w-${Date.now()}.${ext}`;
-    const { error } = await sb.storage.from('marketplace-photos').upload(path, blob, { upsert:true, contentType:blob.type, cacheControl:'3600' });
+    const { error } = await sb.storage.from('marketplace-photos').upload(path, blob, { upsert:true, contentType:blob.type, cacheControl:'31536000' });
     if(error) throw error;
     const { data } = sb.storage.from('marketplace-photos').getPublicUrl(path);
     swSet(id, 'img', data.publicUrl);

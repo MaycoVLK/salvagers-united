@@ -15,13 +15,17 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-07-arcade-overlay', at:'2026-12-07', desktop:true,
+    fr:{ t:'L\'arcade arrive en jeu', s:'Soute et Embuscade dans Pyro se jouent maintenant dans le terminal, sans quitter Star Citizen (duels compris). Nouveau classement de tous les temps à côté de celui de la semaine, et 2 nouveaux titres sur la radio.' },
+    en:{ t:'The arcade comes in game', s:'Cargo Hold and Pyro Ambush now play right in the terminal, without leaving Star Citizen (duels included). New all-time leaderboard next to the weekly one, and 2 new tracks on the radio.' },
+    site:['arcade'], overlay:['arcade'] },
   { id:'2026-12-06-arcade', at:'2026-12-06', desktop:true,
     fr:{ t:'Arcade de bord', s:'2 mini-jeux pour les trajets quantum : Soute (en solo ou en duel contre un autre joueur) et Embuscade dans Pyro. Classement de la semaine. Rangée dans « Hors service », sur ordinateur.' },
     en:{ t:'Onboard arcade', s:'2 mini-games for quantum travel: Cargo Hold (solo or head-to-head against another player) and Pyro Ambush. Weekly leaderboard. Tucked in "Off duty", on desktop.' },
     site:['arcade'], overlay:[] },
   { id:'2026-12-05-radio', at:'2026-12-05',
-    fr:{ t:'Radio Salvage and Riff', s:'4 titres de synthwave industrielle à écouter en jouant : coin « Hors service » du site et accueil du terminal en jeu. Un mini lecteur te suit partout.' },
-    en:{ t:'Salvage and Riff radio', s:'4 industrial synthwave tracks to play while you fly: the "Off duty" corner of the site and the in-game terminal home. A mini player follows you everywhere.' },
+    fr:{ t:'Radio Salvage and Riff', s:'6 titres de synthwave industrielle à écouter en jouant : coin « Hors service » du site et accueil du terminal en jeu. Un mini lecteur te suit partout.' },
+    en:{ t:'Salvage and Riff radio', s:'6 industrial synthwave tracks to play while you fly: the "Off duty" corner of the site and the in-game terminal home. A mini player follows you everywhere.' },
     site:['music'], overlay:['music'] },
   { id:'2026-12-04-where-to-sell', at:'2026-12-04',
     fr:{ t:'Où vendre ?', s:'Indique ta ressource, où tu es et tes caisses : 3 routes de vente sortent, la plus proche, la plus rentable et celle qui reprend le plus.' },

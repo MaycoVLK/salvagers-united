@@ -242,6 +242,22 @@
       setTimeout(function(){ c.remove(); }, T[4]);
     });
   }
+  /* CUKit.jobStats(uid, force) → Promise<{ data }> : statistiques de jobs (RPC job_stats) partagées par tous les écrans
+       (Jobs, dashboard, succès, Mon entreprise, overlay). Même joueur dans les 30 s = la même réponse, et un seul appel
+       à la fois (avant : ~540 appels / jour, chaque rechargement des jobs en relançait un). CUKit.jobStats.reset() après une action. */
+  var JS = {};
+  function jobStats(uid, force){
+    if(!uid || typeof sb === 'undefined') return Promise.resolve({ data:null });
+    var c = JS[uid];
+    if(!force && c && (c.p || Date.now() - c.at < 30000)) return c.p || Promise.resolve({ data:c.data });
+    var p = Promise.resolve(sb.rpc('job_stats', { p_user:uid })).then(function(r){
+      if(r && !r.error) JS[uid] = { at:Date.now(), data:r.data }; else delete JS[uid];
+      return r || { data:null };
+    }, function(e){ delete JS[uid]; return { data:null, error:e }; });
+    JS[uid] = { at:0, p:p }; return p;
+  }
+  jobStats.reset = function(uid){ if(uid) delete JS[uid]; else JS = {}; };
+
   /* CUKit.menu(ancre, items, o) → menu déroulant du design system (.cu-sfm, styles cu-ui.css), le même partout (⋯ Signaler / Bloquer, Jouer › Solo / Duel…)
        items = [{ k, label, sub?, icon? (svg), g? (pictogramme CSS g-clear / g-flag / g-block), danger? }] · o = { onPick(k), align:'right'|'left', label }
        Clavier : ↑ ↓ pour parcourir, Échap ferme et rend le focus à l'ancre. Clic à côté = ferme. Retourne une fonction de fermeture. */
@@ -283,5 +299,5 @@
     var t = e.target, k = t && t.getAttribute && t.getAttribute('data-combo');
     if(k && !t._cuCombo && window.CU_COMBOS[k]){ combo(t, window.CU_COMBOS[k]); t._cuCombo && t.dispatchEvent(new Event('focus')); }
   });
-  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo, tap:tap, menu:menu };
+  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo, tap:tap, menu:menu, jobStats:jobStats };
 })();

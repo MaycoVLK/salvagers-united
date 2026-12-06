@@ -18,7 +18,9 @@
     { f:'01-nice-tits-iba.mp3',        c:'01.webp', t:'Nice tits Iba',                  v:1, d:225 },
     { f:'02-escape-from-work.mp3',     c:'02.webp', t:'Escape from Work',               v:2, d:239 },
     { f:'03-ashford-special-power.mp3', c:'03.webp', t:'Ashford got some special power', v:3, d:249 },
-    { f:'04-broadback-system.mp3',     c:'04.webp', t:'Broadback System',               v:4, d:222 }
+    { f:'04-broadback-system.mp3',     c:'04.webp', t:'Broadback System',               v:4, d:222 },
+    { f:'05-the-way-of-scrapshido.mp3', c:'05.webp', t:'The Way of Scrapshido',        v:5, d:228 },
+    { f:'06-detatryne-wars-flashback.mp3', c:'06.webp', t:'Detatryne Wars Flashback',   v:6, d:240 }
   ];
   var TX = {
     fr:{ k:'Radio', sub:'Synthwave industrielle', air:'À l\'antenne', off:'En pause', ready:'Prêt à jouer', play:'Lecture', pause:'Pause', prev:'Titre précédent', next:'Titre suivant',

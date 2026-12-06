@@ -27,13 +27,13 @@
       ctl:{ fr:[['ZQSD / WASD / flèches', 'piloter'], ['Souris', 'viser'], ['Clic / espace', 'tirer'], ['Bonus', 'passe dessus']], en:[['WASD / arrows', 'fly'], ['Mouse', 'aim'], ['Click / space', 'fire'], ['Power-ups', 'fly over them']] } }
   };
   var TX = {
-    fr:{ k:'Hors service', h:'Arcade', hs:'de bord', l:'Deux jeux pour passer le temps pendant les trajets quantum. Le classement repart à zéro chaque lundi.',
+    fr:{ k:'Hors service', h:'Arcade', hs:'de bord', l:'Deux jeux pour passer le temps pendant les trajets quantum. Classement de la semaine (remis à zéro chaque lundi) et de tous les temps.',
       reset:'Remise à zéro dans {t}', play:'Jouer', solo:'Mode solo', soloS:'90 s pour battre ton record', mVs:'Mode versus', mVsS:'Défie un joueur en direct', best:'Ton record', top:'N°1 de la semaine', none:'Place libre', noneMe:'Pas encore joué',
-      board:'Classement de la semaine', boardS:'Le meilleur score de chaque joueur, du lundi au dimanche.', boardNone:'Personne n\'a encore joué à ce jeu cette semaine. La première place est libre.',
+      board:'Classement de la semaine', boardT:'Classement', boardS:'Le meilleur score de chaque joueur, du lundi au dimanche.', boardSA:'Le meilleur score de chaque joueur depuis l\'ouverture de l\'arcade.', perW:'Semaine', perA:'Tous les temps', boardNone:'Personne n\'a encore joué à ce jeu cette semaine. La première place est libre.', boardNoneA:'Personne n\'a encore joué à ce jeu. La première place est libre.',
       boardOff:'Le classement arrive bientôt. Tes records sont gardés sur cet appareil.', me:'Toi', back:'Arcade', pause:'Pause', resume:'Reprendre', quit:'Quitter', mute:'Couper les sons', unmute:'Remettre les sons',
       go:'Lancer la partie', ctl:'Commandes', paused:'En pause', over:'Fin de partie', score:'Score', again:'Rejouer', toLobby:'Retour à l\'arcade', newBest:'Nouveau record !',
-      rank:'{n}e du classement cette semaine', rank1:'1er du classement cette semaine', login:'Connecte-toi pour entrer au classement.', saving:'Envoi du score…',
-      keys:'Entrée pour lancer · Échap pour la pause', d:'j', hr:'h', mn:'min', score_s:'pts', players:'{n} joueurs', player:'1 joueur',
+      rank:'{n}e du classement cette semaine', rank1:'1er du classement cette semaine', rankA:'{n}e de tous les temps', rankA1:'1er de tous les temps', login:'Connecte-toi pour entrer au classement.', saving:'Envoi du score…',
+      keys:'Entrée pour lancer · Échap pour la pause', keysO:'Entrée pour lancer · P pour la pause · Échap pour revenir au jeu (la partie se met en pause)', d:'j', hr:'h', mn:'min', score_s:'pts', players:'{n} joueurs', player:'1 joueur',
       desk:'L\'arcade se joue sur ordinateur', deskS:'Les jeux demandent une souris et un clavier : ouvre Couriers United sur ton PC pour jouer. Le classement de la semaine reste consultable ici.',
       duel:'Défier un joueur', duelT:'Duel · Soute', duelS:'Vos deux Ironclad face à face, les mêmes caisses à vous disputer, en direct. Ton adversaire reçoit le défi dans sa messagerie.', who:'Qui veux-tu défier ?', whoPh:'Pseudo RSI ou Discord…',
       send:'Envoyer le défi', cancel:'Annuler', noOne:'Aucun joueur trouvé.', needLogin:'Connecte-toi pour défier un joueur.',
@@ -43,13 +43,13 @@
       rematch:'Revanche', declined:'{n} a refusé le défi.', errors:{ blocked:'Impossible de défier ce joueur.', too_many:'Trop de défis envoyés : attends quelques minutes.', expired:'Ce défi a expiré.', closed:'Ce défi est terminé.', generic:'Le défi n\'a pas pu être envoyé.' },
       msgIn:'{n} te défie à Soute', msgOut:'Tu as défié {n} à Soute', msgS:'Arcade de bord · duel en direct, 90 s', msgOk:'{n} a relevé ton défi', msgAcc:'Tu as relevé le défi de {n}', msgOkS:'Rejoins la salle de duel : la partie démarre dès que vous y êtes tous les deux.',
       accept:'Relever le défi', refuse:'Refuser', join:'Rejoindre la salle', stPend:'En attente de sa réponse', stDecl:'Défi refusé', stExp:'Défi expiré', stDone:'Résultat : {a} – {b}', stDesk:'À jouer sur ordinateur.', later:'Plus tard', prev:'Défi Arcade' },
-    en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Two games to kill time during quantum travel. The leaderboard resets every Monday.',
+    en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Two games to kill time during quantum travel. Weekly leaderboard (resets every Monday) and all-time leaderboard.',
       reset:'Resets in {t}', play:'Play', solo:'Solo mode', soloS:'90 s to beat your best', mVs:'Versus mode', mVsS:'Challenge a player, live', best:'Your best', top:'This week\'s #1', none:'Up for grabs', noneMe:'Not played yet',
-      board:'This week\'s leaderboard', boardS:'Each player\'s best score, Monday to Sunday.', boardNone:'Nobody has played this game this week. First place is up for grabs.',
+      board:'This week\'s leaderboard', boardT:'Leaderboard', boardS:'Each player\'s best score, Monday to Sunday.', boardSA:'Each player\'s best score since the arcade opened.', perW:'This week', perA:'All time', boardNone:'Nobody has played this game this week. First place is up for grabs.', boardNoneA:'Nobody has played this game yet. First place is up for grabs.',
       boardOff:'The leaderboard is coming soon. Your records are kept on this device.', me:'You', back:'Arcade', pause:'Pause', resume:'Resume', quit:'Quit', mute:'Mute sounds', unmute:'Unmute sounds',
       go:'Start the run', ctl:'Controls', paused:'Paused', over:'Game over', score:'Score', again:'Play again', toLobby:'Back to the arcade', newBest:'New record!',
-      rank:'#{n} on this week\'s leaderboard', rank1:'#1 on this week\'s leaderboard', login:'Sign in to enter the leaderboard.', saving:'Sending score…',
-      keys:'Enter to start · Esc to pause', d:'d', hr:'h', mn:'min', score_s:'pts', players:'{n} players', player:'1 player',
+      rank:'#{n} on this week\'s leaderboard', rank1:'#1 on this week\'s leaderboard', rankA:'#{n} all time', rankA1:'#1 all time', login:'Sign in to enter the leaderboard.', saving:'Sending score…',
+      keys:'Enter to start · Esc to pause', keysO:'Enter to start · P to pause · Esc to go back to the game (the run pauses)', d:'d', hr:'h', mn:'min', score_s:'pts', players:'{n} players', player:'1 player',
       desk:'The arcade is played on a computer', deskS:'The games need a mouse and keyboard: open Couriers United on your PC to play. You can still check this week\'s leaderboard here.',
       duel:'Challenge a player', duelT:'Duel · Cargo Hold', duelS:'Your two Ironclads face to face, the same crates to fight over, live. Your opponent gets the challenge in their messages.', who:'Who do you want to challenge?', whoPh:'RSI or Discord name…',
       send:'Send the challenge', cancel:'Cancel', noOne:'No player found.', needLogin:'Sign in to challenge a player.',
@@ -60,21 +60,25 @@
       msgIn:'{n} challenges you to Cargo Hold', msgOut:'You challenged {n} to Cargo Hold', msgS:'Onboard arcade · live duel, 90 s', msgOk:'{n} accepted your challenge', msgAcc:'You accepted {n}\'s challenge', msgOkS:'Join the duel room: the match starts as soon as you are both in.',
       accept:'Accept the challenge', refuse:'Decline', join:'Join the room', stPend:'Waiting for their answer', stDecl:'Challenge declined', stExp:'Challenge expired', stDone:'Result: {a} – {b}', stDesk:'Play it on a computer.', later:'Later', prev:'Arcade challenge' }
   };
-  function L(){ try{ return window.CU && window.CU.lang ? window.CU.lang() : 'fr'; }catch(e){ return 'fr'; } }
+  /* hôte : le site (CU, sb, session, profile, toastShow) par défaut ; l'overlay en jeu passe le sien à CUArcade.mount(el, hôte)
+       hôte = { lang(), client(), me(), name(), toast(msg, bad), show() (affiche l'arcade), shown() } */
+  var HOST = null;
+  function L(){ try{ if(HOST) return HOST.lang(); return window.CU && window.CU.lang ? window.CU.lang() : 'fr'; }catch(e){ return 'fr'; } }
   function T(){ return TX[L()]; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
   function fmt(n){ try{ return new Intl.NumberFormat(L() === 'fr' ? 'fr-FR' : 'en-GB').format(Math.round(n || 0)); }catch(e){ return String(Math.round(n || 0)); } }
-  function client(){ try{ return typeof sb !== 'undefined' ? sb : null; }catch(e){ return null; } }
-  function me(){ try{ return typeof session !== 'undefined' && session && session.user ? session.user.id : null; }catch(e){ return null; } }
+  function client(){ try{ if(HOST) return HOST.client(); return typeof sb !== 'undefined' ? sb : null; }catch(e){ return null; } }
+  function me(){ try{ if(HOST) return HOST.me(); return typeof session !== 'undefined' && session && session.user ? session.user.id : null; }catch(e){ return null; } }
   function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v == null ? def : v; }catch(e){ return def; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   var reduced = false; try{ reduced = w.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
   // ordinateur : écran assez large et un pointeur précis (souris / pavé) — sinon l'arcade n'est pas proposée
-  function desktop(){ try{ return w.innerWidth >= 900 && w.matchMedia('(any-pointer: fine)').matches; }catch(e){ return w.innerWidth >= 900; } }
+  function desktop(){ if(HOST) return true;   // l'overlay tourne sur le PC du joueur, souris + clavier
+    try{ return w.innerWidth >= 900 && w.matchMedia('(any-pointer: fine)').matches; }catch(e){ return w.innerWidth >= 900; } }
   // icône « duel » (deux lames croisées) : la police mono n'a pas le glyphe ⚔
   var SW = '<svg class="cu-arc-sw" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l10 10M20 4L10 14M7 17l-3 3M17 17l3 3M5.5 12.5l6 6M18.5 12.5l-6 6"/></svg>';
   function dur(m){ return typeof m.dur === 'string' ? m.dur : m.dur[L()]; }
-  function myName(){ try{ var p = typeof profile !== 'undefined' ? profile : null; return (p && (p.rsi_handle || p.discord_username)) || ''; }catch(e){ return ''; } }
+  function myName(){ try{ if(HOST && HOST.name) return HOST.name() || ''; var p = typeof profile !== 'undefined' ? profile : null; return (p && (p.rsi_handle || p.discord_username)) || ''; }catch(e){ return ''; } }
 
   /* ---------- semaine (lundi 00:00 UTC) ---------- */
   function weekStart(){ var n = new Date(), day = (n.getUTCDay() + 6) % 7; return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() - day); }
@@ -103,9 +107,15 @@
   }
   async function submit(g, score){
     var cl = client(); if(!cl || !me()) return null;
-    var known = Math.max(bestOf(g), (BOARD[g] && BOARD[g].v && BOARD[g].v.me && BOARD[g].v.me.score) || 0);
-    if(score <= known && BOARD[g] && BOARD[g].v && BOARD[g].v.me) return BOARD[g].v.me;   // pas de nouveau record : aucune écriture
-    try{ var r = await cl.rpc('arcade_submit', { p_game:g, p_score:Math.round(score) }); if(r.error) return null; await loadBoard(g, true); return r.data ? { rank:r.data.rank, score:r.data.best } : null; }catch(e){ return null; }
+    // pas d'écriture seulement si le serveur a déjà mieux cette semaine (le record local ne compte pas : il est mis à jour juste avant,
+    // et c'est lui qui bloquait l'envoi des nouveaux records)
+    var v = BOARD[g] && BOARD[g].v, srv = v && v.me && v.me.score;
+    if(srv != null && score <= srv) return { rank:v.me.rank, score:srv, rankAll:v.all && v.all.me ? v.all.me.rank : null };
+    try{
+      var r = await cl.rpc('arcade_submit', { p_game:g, p_score:Math.round(score) }); if(r.error) return null;
+      await loadBoard(g, true);
+      return r.data ? { rank:r.data.rank, score:r.data.best, rankAll:r.data.rank_all || null } : null;
+    }catch(e){ return null; }
   }
 
   /* ---------- sons : petits bips synthétisés, aucun fichier ---------- */
@@ -289,7 +299,8 @@
       if(!R || !root.isConnected) return;
       var k = e.code || e.key, dn = e.type === 'keydown';
       if(/^(Arrow|Space)/.test(k) && dn && R.state === 'play') e.preventDefault();
-      if(dn && (k === 'Escape' || k === 'KeyP') && !D){ if(R.state === 'play'){ pause(); e.preventDefault(); } else if(R.state === 'pause'){ resume(); e.preventDefault(); } return; }
+      // overlay : Échap appartient au terminal (retour au jeu, la partie se met en pause toute seule) ; P met en pause
+      if(dn && ((k === 'Escape' && !HOST) || k === 'KeyP') && !D){ if(R.state === 'play'){ pause(); e.preventDefault(); } else if(R.state === 'pause'){ resume(); e.preventDefault(); } return; }
       if(dn && e.target && e.target.tagName === 'BUTTON' && (k === 'Enter' || k === 'NumpadEnter' || k === 'Space')) return;   // le bouton fait déjà l'action
       if(dn && !D && ((k === 'Enter' || k === 'NumpadEnter') && (R.state === 'intro' || R.state === 'end') || (k === 'KeyR' && R.state === 'end'))){ e.preventDefault(); loadGame(g).then(function(){ if(run === R) begin(); }); return; }
       if(dn && !keys[k]) hit[k] = true;
@@ -341,7 +352,7 @@
       screen('<div class="cu-arc-card-s is-intro"><span class="cu-arc-role">' + esc(m2.role[lang]) + ' · ' + esc(dur(m2)) + '</span><h2>' + esc(m2.t[lang]) + '</h2><p>' + esc(m2.s[lang]) + '</p>' +
         '<div class="cu-arc-ctl"><small>' + esc(t.ctl) + '</small>' + c.map(function(x){ return '<div><kbd>' + esc(x[0]) + '</kbd><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' +
         (b ? '<div class="cu-arc-mini"><small>' + esc(t.best) + '</small><b>' + fmt(b) + '</b></div>' : '') +
-        '<button type="button" class="btn-primary" data-arc="go">▶ ' + esc(t.go) + '</button><em class="cu-arc-keys">' + esc(t.keys) + '</em></div>');
+        '<button type="button" class="btn-primary" data-arc="go">▶ ' + esc(t.go) + '</button><em class="cu-arc-keys">' + esc(HOST ? t.keysO : t.keys) + '</em></div>');
       focusIn('[data-arc="go"]');
     }
     function begin(){
@@ -377,7 +388,7 @@
       focusIn('[data-arc="go"]');
       if(me()){
         var r = await submit(g, score), p = scr.querySelector('.cu-arc-rk');
-        if(p && R.state === 'end') p.textContent = r && r.rank ? (r.rank === 1 ? t.rank1 : t.rank.replace('{n}', r.rank)) : '';
+        if(p && R.state === 'end') p.textContent = r && r.rank ? (r.rank === 1 ? t.rank1 : t.rank.replace('{n}', r.rank)) + (r.rankAll ? ' · ' + (r.rankAll === 1 ? t.rankA1 : t.rankA.replace('{n}', r.rankAll)) : '') : '';
       }
     }
     R.pause = pause; R.resume = resume; R.begin = begin; R.screen = screen; R.draw = draw;
@@ -486,10 +497,14 @@
     openDuel({ id:r.data.id, seed:r.data.seed, host:true, oppId:oppId, oppName:oppName });
     return true;
   }
+  // afficher l'arcade (onglet du site ou vue de l'overlay)
+  function shown(){ return !!(page && page.isConnected && !page.hidden && page.offsetParent); }
+  function showPage(){ if(HOST){ try{ HOST.show(); }catch(e){} } else if(window.CU && window.CU.go && page && page.hidden) window.CU.go('arcade'); }
   function openDuel(D){
+    if(!page && HOST) showPage();
     if(!page) return;
-    if(window.CU && window.CU.go && page.hidden) window.CU.go('arcade');
-    setTimeout(function(){ startRun('soute', page, { duel:D }); try{ w.scrollTo({ top:0 }); }catch(e){} }, page.hidden ? 80 : 0);
+    var was = shown(); showPage();
+    setTimeout(function(){ startRun('soute', page, { duel:D }); if(!HOST) try{ w.scrollTo({ top:0 }); }catch(e){} }, was ? 0 : 120);
   }
   async function answer(id, ok){
     var cl = client(), t = T(); if(!cl) return;
@@ -509,19 +524,24 @@
     var cl = client(), my = me(); if(!cl || !my) return;   // pas encore connecté : on réessaie au prochain passage
     deepTried = true;
     try{ var u = new URL(w.location.href); u.searchParams.delete('duel'); w.history.replaceState(w.history.state, '', u.pathname + u.search + u.hash); }catch(e){}
-    var t = T(); if(!desktop()){ toast(t.stDesk); return; }
+    duelById(id);
+  }
+  // un défi par son id (lien direct du site, bouton de la bulle dans l'overlay) : Relever / Plus tard, salle si déjà accepté, sinon son état
+  async function duelById(id){
+    var cl = client(), my = me(), t = T(); if(!cl || !my || !id) return;
+    if(!desktop()){ toast(t.stDesk); return; }
     var r = null; try{ r = await cl.from('arcade_duels').select('id,status,host,guest,seed,created_at,host_score,guest_score').eq('id', id).maybeSingle(); }catch(e){}
     var x = r && r.data; if(!x){ toast(t.stExp); return; }
     var role = my === x.host ? 'host' : 'guest', opp = role === 'host' ? x.guest : x.host, n = '?';
     try{ var pr = await cl.from('profiles').select('rsi_handle,discord_username').eq('id', opp).maybeSingle(); if(pr && pr.data) n = pr.data.rsi_handle || pr.data.discord_username || '?'; }catch(e){}
     var fresh = Date.now() - new Date(x.created_at).getTime() < 15 * 60000;
-    if(x.status === 'accepted' && fresh){ if(w.CU) w.CU.go('arcade'); openDuel({ id:x.id, seed:x.seed, host:role === 'host', oppId:opp, oppName:n }); return; }
+    if(x.status === 'accepted' && fresh){ openDuel({ id:x.id, seed:x.seed, host:role === 'host', oppId:opp, oppName:n }); return; }
     if(x.status !== 'pending' || role !== 'guest'){ toast(x.status === 'declined' ? t.stDecl : x.status === 'done' ? t.stDone.replace('{a}', fmt(role === 'host' ? x.host_score : x.guest_score)).replace('{b}', fmt(role === 'host' ? x.guest_score : x.host_score)) : x.status === 'pending' ? t.stPend : t.stExp); return; }
     if(!fresh){ toast(t.stExp); return; }
     var ok = w.cuConfirm ? await w.cuConfirm(t.msgIn.replace('{n}', n) + '\n' + t.msgS, { title:t.duelT, ok:t.accept, cancel:t.later, danger:false }) : w.confirm(t.msgIn.replace('{n}', n));
-    if(ok){ if(w.CU) w.CU.go('arcade'); answer(x.id, true); }
+    if(ok){ showPage(); answer(x.id, true); }
   }
-  function toast(msg, bad){ try{ if(typeof toastShow === 'function') return toastShow(msg, !!bad); }catch(e){} try{ if(w.cuAlert) return w.cuAlert(msg); }catch(e){} }
+  function toast(msg, bad){ if(HOST && HOST.toast){ try{ return HOST.toast(msg, !!bad); }catch(e){} } try{ if(typeof toastShow === 'function') return toastShow(msg, !!bad); }catch(e){} try{ if(w.cuAlert) return w.cuAlert(msg); }catch(e){} }
 
   /* ---------- défier : petite fenêtre avec recherche de joueur (CUKit.combo) ---------- */
   function openInvite(){
@@ -653,8 +673,13 @@
   };
 
   /* ---------- page ---------- */
-  var page = null, tab = lsGet('cu-arc-tab', 'soute');
+  var page = null, tab = lsGet('cu-arc-tab', 'soute'), per = lsGet('cu-arc-per', 'week');
   if(GAMES.indexOf(tab) < 0) tab = 'soute';
+  if(per !== 'all') per = 'week';
+  function segHtml(kind, list, cur){   // sélecteur du DS (.lb-seg, celui du Classement)
+    return '<div class="lb-seg cu-arc-seg" role="tablist">' + list.map(function(o){ return '<button type="button" role="tab" data-arc="' + kind + '" data-g="' + o[0] + '" aria-selected="' + (o[0] === cur) + '"' + (o[0] === cur ? ' class="on"' : '') + '>' + esc(o[1]) + '</button>'; }).join('') + '</div>';
+  }
+  function setSeg(kind, v){ if(!page) return; page.querySelectorAll('[data-arc="' + kind + '"]').forEach(function(x){ var on = x.getAttribute('data-g') === v; x.setAttribute('aria-selected', on); x.classList.toggle('on', on); }); }
   function lobby(){
     stopRun(); closeInvite();
     if(!page) return;
@@ -673,8 +698,8 @@
             // un seul bouton Jouer ; pour un jeu à duel, il ouvre le menu du DS (CUKit.menu) : Mode solo / Mode versus
             '<div class="cu-arc-btns"><button type="button" class="btn-primary btn-sm cu-arc-go" data-arc="' + (m.duel ? 'mode' : 'play') + '" data-g="' + g + '">' + esc(t.play) + ' ' + (m.duel ? '▾' : '›') + '</button></div></div></article>';
       }).join('') + '</div>' : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') +
-      '<section class="cu-arc-board"><header class="cu-arc-bh"><div><h2>' + esc(t.board) + '</h2><p>' + esc(t.boardS) + '</p></div>' +
-        '<div class="cu-arc-seg" role="tablist">' + GAMES.map(function(g){ return '<button type="button" role="tab" data-arc="tab" data-g="' + g + '" aria-selected="' + (g === tab) + '">' + esc(META[g].t[lang]) + '</button>'; }).join('') + '</div></header>' +
+      '<section class="cu-arc-board"><header class="cu-arc-bh"><div><h2>' + esc(t.boardT) + '</h2><p id="cuArcBS">' + esc(per === 'all' ? t.boardSA : t.boardS) + '</p></div>' +
+        '<div class="cu-arc-segs">' + segHtml('tab', GAMES.map(function(g){ return [g, META[g].t[lang]]; }), tab) + segHtml('per', [['week', t.perW], ['all', t.perA]], per) + '</div></header>' +
         '<div class="cu-arc-list" id="cuArcList"><div class="cu-arc-load"><i></i><i></i><i></i></div></div></section>';
     GAMES.forEach(function(g){ loadBoard(g).then(function(v){ paintCard(g, v); if(g === tab) paintBoard(); }); });
   }
@@ -682,16 +707,18 @@
     if(!page) return; var t = T();
     var top = v && v.top && v.top[0], el = page.querySelector('[data-top="' + g + '"]'), be = page.querySelector('[data-best="' + g + '"]');
     if(el) el.innerHTML = top ? esc(top.name) + ' <b>' + fmt(top.score) + '</b>' : '<span class="muted">' + esc(v ? t.none : '—') + '</span>';
-    var mine = Math.max(bestOf(g), (v && v.me && v.me.score) || 0);
-    if(be && mine) be.innerHTML = fmt(mine) + (v && v.me ? ' <small>#' + v.me.rank + '</small>' : '');
+    var al = v && v.all && v.all.me, mine = Math.max(bestOf(g), (v && v.me && v.me.score) || 0, (al && al.score) || 0);   // ton record de tous les temps
+    if(be && mine) be.innerHTML = fmt(mine) + (al ? ' <small>#' + al.rank + '</small>' : v && v.me ? ' <small>#' + v.me.rank + '</small>' : '');
   }
   function paintBoard(){
     var box = page && page.querySelector('#cuArcList'); if(!box) return;
-    var t = T(), c = BOARD[tab], v = c && c.v, mine = me();
+    var t = T(), c = BOARD[tab], v = c && c.v, mine = me(), bs = page.querySelector('#cuArcBS');
+    if(bs) bs.textContent = per === 'all' ? t.boardSA : t.boardS;
     if(!c){ box.innerHTML = '<div class="cu-arc-load"><i></i><i></i><i></i></div>'; return; }
+    if(v && per === 'all') v = v.all || null;   // « tous les temps » : la même réponse du serveur (un seul appel)
     if(!v){ box.innerHTML = '<p class="cu-arc-empty">' + esc(t.boardOff) + '</p>'; return; }
     var top = v.top || [];
-    if(!top.length){ box.innerHTML = '<div class="cu-arc-empty"><p>' + esc(t.boardNone) + '</p>' + (desktop() ? '<button type="button" class="btn-secondary btn-sm" data-arc="play" data-g="' + tab + '">' + esc(t.play) + ' ›</button>' : '') + '</div>'; return; }
+    if(!top.length){ box.innerHTML = '<div class="cu-arc-empty"><p>' + esc(per === 'all' ? t.boardNoneA : t.boardNone) + '</p>' + (desktop() ? '<button type="button" class="btn-secondary btn-sm" data-arc="play" data-g="' + tab + '">' + esc(t.play) + ' ›</button>' : '') + '</div>'; return; }
     var max = top[0].score || 1, inTop = top.some(function(p){ return p.id === mine; });
     box.innerHTML = '<ol class="cu-arc-rows">' + top.map(function(p, i){
       return '<li class="cu-arc-row' + (p.id === mine ? ' is-me' : '') + (p.rank <= 3 ? ' r' + p.rank : '') + '" style="--i:' + i + ';--w:' + Math.max(4, Math.round(p.score / max * 100)) + '%">' +
@@ -707,7 +734,8 @@
     if(a === 'play'){ play(g); return; }
     if(a === 'duel'){ openInvite(); return; }
     if(a === 'mode'){ modes(g, page.querySelector('.cu-arc-go[data-g="' + g + '"]') || b); return; }
-    if(a === 'tab'){ tab = g; lsSet('cu-arc-tab', g); page.querySelectorAll('[data-arc="tab"]').forEach(function(x){ x.setAttribute('aria-selected', x.getAttribute('data-g') === g); }); paintBoard(); loadBoard(g).then(paintBoard); return; }
+    if(a === 'tab'){ tab = g; lsSet('cu-arc-tab', g); setSeg('tab', g); paintBoard(); loadBoard(g).then(paintBoard); return; }
+    if(a === 'per'){ per = g; lsSet('cu-arc-per', g); setSeg('per', g); paintBoard(); return; }
     if(a === 'lobby'){ lobby(); try{ w.scrollTo({ top:0 }); }catch(er){} return; }
     if(!run) return;
     if(a === 'reinvite' && run.duel){ var D = run.duel; invite(D.oppId, D.oppName); return; }
@@ -728,19 +756,36 @@
   function play(g){
     if(META[g] === undefined || !page || !desktop()) return;
     startRun(g, page);
-    try{ var r = page.getBoundingClientRect(); if(r.top < 0 || r.top > 120) w.scrollTo({ top:Math.max(0, w.scrollY + r.top - 90), behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
+    if(!HOST) try{ var r = page.getBoundingClientRect(); if(r.top < 0 || r.top > 120) w.scrollTo({ top:Math.max(0, w.scrollY + r.top - 90), behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
   }
 
   function ready(fn){ if(window.CU && window.CU.register) fn(); else setTimeout(function(){ ready(fn); }, 120); }
-  ready(function(){
+  // page de l'arcade (site et overlay) : un seul élément, créé une fois ; la partie en cours continue quand il est déplacé
+  function makePage(){
+    if(page) return page;
+    page = d.createElement('div'); page.id = 'cuArcPage'; page.className = 'cu-page cu-arc';
+    page.addEventListener('click', onClick);
+    return page;
+  }
+  // quitter l'arcade (autre onglet, terminal replié) : la partie solo se met en pause ; un duel pas encore lancé est abandonné
+  function left(){ if(!run) return; if(run.duel){ if(run.state !== 'play') lobby(); } else if(run.state === 'play') run.pause(); }
+  /* overlay en jeu : CUArcade.mount(el, hôte) place l'arcade dans el (vue « Arcade » du terminal) */
+  function mount(el, host){
+    if(host) HOST = host;
+    makePage();
+    if(page.parentNode !== el) el.appendChild(page);
+    page.hidden = false;
+    if(!run || page.__lang !== L()){ if(run && run.duel) return page; page.__lang = L(); lobby(); }
+    else if(run.fit) run.fit();
+    return page;
+  }
+  if(d.getElementById('view-client-dash')) ready(function(){   // site uniquement (l'overlay passe par CUArcade.mount)
     hooks(); setTimeout(hooks, 1500);   // après cu-courier.js, qui enveloppe aussi les bulles
     (function dl(n){ deepLink(); if(!deepTried && n < 30) setTimeout(function(){ dl(n + 1); }, 1000); })(0);   // ?duel=<id> dès que la session est là
     var anchor = d.getElementById('view-client-dash'); if(!anchor) return;
-    page = d.createElement('div'); page.id = 'cuArcPage'; page.className = 'cu-page cu-arc'; page.hidden = true;
+    makePage(); page.hidden = true;
     anchor.parentNode.insertBefore(page, anchor);
-    page.addEventListener('click', onClick);
-    // page quittée (autre onglet du site) : la partie solo se met en pause ; un duel en attente est abandonné
-    try{ new MutationObserver(function(){ if(!page.hidden || !run) return; if(run.duel){ if(run.state !== 'play') lobby(); } else if(run.state === 'play') run.pause(); }).observe(page, { attributes:true, attributeFilter:['hidden'] }); }catch(e){}
+    try{ new MutationObserver(function(){ if(page.hidden) left(); }).observe(page, { attributes:true, attributeFilter:['hidden'] }); }catch(e){}
     window.CU.register('arcade', {
       el:function(){ return page; },
       onShow:function(){ if(!run || page.__lang !== L()){ if(run && run.duel) return; page.__lang = L(); lobby(); } else if(run) run.fit(); }
@@ -750,5 +795,7 @@
     try{ if(/[?&]tab=arcade\b/.test(location.search) || location.hash === '#arcade') setTimeout(function(){ window.CU.go('arcade'); }, 600); }catch(e){}
   });
 
-  w.CUArcade = { ships:SHIPS, desktop:desktop, _run:function(){ return run; }, _open:function(D){ openDuel(D); }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite };
+  w.CUArcade = { mount:mount, left:left, duel:duelById, lobby:function(){ if(page && !run) lobby(); },
+    busy:function(){ return !!(run && /^(play|pause|room|count)$/.test(run.state)); },   // une partie ou une salle de duel est ouverte (pas de mise à jour automatique)
+    ships:SHIPS, desktop:desktop, _run:function(){ return run; }, _open:function(D){ openDuel(D); }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite };
 })();

@@ -15,7 +15,7 @@
   'use strict';
   var d = document, w = window;
   var GAMES = ['soute', 'pyro'];
-  var V = '3';
+  var V = '4';
   var META = {
     soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
       s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',
@@ -214,11 +214,16 @@
         g.fillStyle = C.bg; g.fillRect(186, 80, 244, 100); g.strokeStyle = C.ok; g.lineWidth = 1.6; g.strokeRect(186, 80, 244, 100);
         g.strokeStyle = C.a('ok', .28); g.lineWidth = 1; g.stroke(P('M216 80v100M246 80v100M276 80v100M306 80v100M336 80v100M366 80v100M396 80v100M186 105h244M186 130h244M186 155h244'));
         g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 1.2; [132, 150, 168].forEach(function(x){ g.fillRect(x, 80, 16, 100); g.strokeRect(x, 80, 16, 100); });
+        // porte latérale ouverte (côté +y) : la soute donne directement sur l'extérieur
+        g.fillStyle = C.bg; g.fillRect(186, 178, 244, 36);
+        g.strokeStyle = C.ok; g.lineWidth = 1.6; g.beginPath(); g.moveTo(186, 180); g.lineTo(186, 212); g.moveTo(430, 180); g.lineTo(430, 212); g.stroke();
+        g.setLineDash([6, 6]); g.lineDashOffset = -(o.t || 0) * 18; g.strokeStyle = C.a('ok', .7); g.beginPath(); g.moveTo(190, 211); g.lineTo(426, 211); g.stroke(); g.setLineDash([]);
+        var on = Math.sin((o.t || 0) * 6) > 0; g.fillStyle = on ? C.ok : C.a('ok', .3); g.fillRect(178, 204, 6, 8); g.fillRect(432, 204, 6, 8);
       } else { g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 1.2; for(var x = 132; x < 430; x += 18){ g.fillRect(x, 80, 16, 100); g.strokeRect(x, 80, 16, 100); } }
-      g.strokeStyle = C.warn; g.lineWidth = 2; g.stroke(P('M190 76l8-6M204 76l8-6M218 76l8-6M232 76l8-6M190 190l8-6M204 190l8-6M218 190l8-6M232 190l8-6'));
+      g.strokeStyle = C.warn; g.lineWidth = 2; g.stroke(P(o.open !== false ? 'M190 76l8-6M204 76l8-6M218 76l8-6M232 76l8-6' : 'M190 76l8-6M204 76l8-6M218 76l8-6M232 76l8-6M190 190l8-6M204 190l8-6M218 190l8-6M232 190l8-6'));
       var cm = P('M470 86h44l24 20v48l-24 20h-44z'); g.fillStyle = C.bg2; g.fill(cm); g.strokeStyle = col; g.lineWidth = 2; g.stroke(cm);
       g.fillStyle = C.a('info', .6); g.fill(P('M530 100l10 10v40l-10 10z'));
-      g.strokeStyle = C.a('bad', .8); g.lineWidth = 1; g.fillStyle = C.bg2; [84, 96, 108, 120, 132].forEach(function(x){ g.fillRect(x, 56, 10, 10); g.strokeRect(x, 56, 10, 10); g.fillRect(x, 194, 10, 10); g.strokeRect(x, 194, 10, 10); });
+      g.strokeStyle = C.a('bad', .8); g.lineWidth = 1; g.fillStyle = C.bg2; [84, 96, 108, 120, 132].forEach(function(x){ g.fillRect(x, 56, 10, 10); g.strokeRect(x, 56, 10, 10); if(o.open === false){ g.fillRect(x, 194, 10, 10); g.strokeRect(x, 194, 10, 10); } });
       g.strokeStyle = col; g.lineWidth = 1.6; [[500, 66, 8], [500, 194, 8], [452, 130, 9]].forEach(function(c){ g.beginPath(); g.arc(c[0], c[1], c[2], 0, 6.283); g.fill(); g.stroke(); });
       g.lineWidth = 2; g.stroke(P('M508 66h22M508 194h22M461 130h14'));
       if(o.hurt){ g.fillStyle = C.a('bad', o.hurt * .35); g.fill(hull); }
@@ -503,12 +508,13 @@
   function openInvite(){
     var t = T();
     if(!me()){ toast(t.needLogin, true); return; }
-    closeInvite();
-    var dlg = d.createElement('div'); dlg.className = 'cu-arc-dlg'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', t.duelT);
-    dlg.innerHTML = '<div class="cu-arc-dlg-b"><span class="cu-arc-role">' + SW + ' ' + esc(t.duelT) + '</span><h2>' + esc(t.duel) + '</h2><p>' + esc(t.duelS) + '</p>' +
-      '<label class="cu-arc-who"><span>' + esc(t.who) + '</span><input type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(t.whoPh) + '"></label>' +
-      '<div class="cu-arc-acts"><button type="button" class="btn-primary" data-dl="send" disabled>' + SW + ' ' + esc(t.send) + '</button><button type="button" class="btn-secondary" data-dl="x">' + esc(t.cancel) + '</button></div></div>';
-    d.body.appendChild(dlg);
+    var old = d.querySelector('.cu-arc-invite'); if(old) old.remove();
+    // fenêtre du design system (même composant que cuConfirm, cu-dialog.js) : en-tête, message, champ de recherche, pied Annuler / Envoyer
+    var dlg = d.createElement('div'); dlg.className = 'cu-dlg cu-arc-invite';
+    dlg.innerHTML = '<div class="cu-dlg-box" role="dialog" aria-modal="true" aria-labelledby="cuArcInvT" aria-describedby="cuArcInvM"><header><i aria-hidden="true"></i><h2 id="cuArcInvT">' + esc(t.duel) + '</h2></header>' +
+      '<div class="cu-dlg-m"><p id="cuArcInvM">' + esc(t.duelS) + '</p><label class="cu-arc-who"><span>' + esc(t.who) + '</span><input type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(t.whoPh) + '"></label></div>' +
+      '<footer><button type="button" class="btn-secondary" data-dl="x">' + esc(t.cancel) + '</button><button type="button" class="btn-primary" data-dl="send" disabled>' + SW + ' ' + esc(t.send) + '</button></footer></div>';
+    d.body.appendChild(dlg); requestAnimationFrame(function(){ dlg.classList.add('in'); });
     var inp = dlg.querySelector('input'), sendB = dlg.querySelector('[data-dl="send"]'), picked = null, last = [], lastQ = null;
     function setPick(p){ picked = p; sendB.disabled = !p; if(p) inp.value = p.name; }
     async function search(q){
@@ -535,10 +541,12 @@
       if(e.target === dlg || e.target.closest('[data-dl="x"]')){ closeInvite(); return; }
       if(e.target.closest('[data-dl="send"]') && picked){ sendB.disabled = true; var ok = await invite(picked.id, picked.name); if(ok) closeInvite(); else sendB.disabled = false; }
     });
-    dlg.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.stopPropagation(); closeInvite(); } });
+    // Échap : ferme d'abord la liste de suggestions, puis la fenêtre (comme cuConfirm)
+    function key(e){ if(!dlg.isConnected){ d.removeEventListener('keydown', key, true); return; } if(e.key !== 'Escape' || dlg.querySelector('.ds-combo-list:not([hidden])')) return; e.preventDefault(); e.stopPropagation(); d.removeEventListener('keydown', key, true); closeInvite(); }
+    d.addEventListener('keydown', key, true);
     setTimeout(function(){ inp.focus(); }, 30);
   }
-  function closeInvite(){ var x = d.querySelector('.cu-arc-dlg'); if(x) x.remove(); }
+  function closeInvite(){ var x = d.querySelector('.cu-arc-invite'); if(!x) return; x.classList.remove('in'); x.classList.add('is-out'); setTimeout(function(){ x.remove(); }, 220); }
 
   /* ---------- messagerie : bulle du défi (« ::duel:: ») et de l'acceptation (« ::duelok:: ») ---------- */
   var DUEL = '::duel::', DUELOK = '::duelok::';

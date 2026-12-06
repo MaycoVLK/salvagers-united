@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      tour:'Relancer la visite guidée', tourS:'2 min · 12 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'2 min · 13 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -56,11 +56,20 @@
           ['Je transporte une grosse cargaison, je peux me faire escorter ?','Oui : « Escorte » ouvre un job d\'escorte pré-rempli (départ, destination, durée du trajet, récompense proposée). L\'annonce publique n\'affiche qu\'une fourchette de valeur, jamais le montant exact de ta cargaison.']
         ]},
         { id:'radio', t:'Radio', s:'La musique de Salvage and Riff, en jouant.', q:[
-          ['C\'est quoi la radio ?','Un lecteur sur le Dashboard et sur l\'accueil de l\'overlay : 4 titres de synthwave industrielle signés Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Lecture, titre suivant ou précédent, position, volume, et la liste des titres avec leurs pochettes.'],
+          ['C\'est quoi la radio ?','Un lecteur rangé dans le coin « Hors service » en bas de la barre latérale du site (menu Plus sur téléphone) et sur l\'accueil de l\'overlay : 4 titres de synthwave industrielle signés Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Lecture, titre suivant ou précédent, position, volume, et la liste des titres avec leurs pochettes.'],
           ['Elle se lance toute seule ?','Jamais. Elle démarre quand tu appuies sur Lecture, enchaîne les 4 titres en boucle, et retient le titre, la position et le volume pour la prochaine fois.'],
-          ['Je peux l\'écouter ailleurs que sur le Dashboard ?','Oui : quand tu quittes le Dashboard, un mini lecteur te suit en bas à gauche de l\'écran (pochette, pause, titre suivant, ✕ pour arrêter). Dans l\'overlay, terminal réduit, il reste sous la pastille. Les touches multimédia de ton clavier marchent aussi.'],
+          ['Je peux fermer le lecteur sans couper la musique ?','Oui : ferme le lecteur, la musique continue et un mini lecteur te suit en bas à gauche de l\'écran (pochette, pause, titre suivant, ✕ pour arrêter). Dans l\'overlay, terminal réduit, il reste sous la pastille. Les touches multimédia de ton clavier marchent aussi.'],
           ['Ça ralentit le jeu ou le site ?','Non : de simples fichiers audio (environ 3,7 Mo par titre), téléchargés seulement quand tu lances la lecture. Aucune animation en continu dans l\'overlay.'],
           ['La musique joue dans deux onglets en même temps ?','Non : si tu lances la radio dans un autre onglet du site, celle du premier se met en pause.']
+        ]},
+        { id:'arcade', t:'Arcade', s:'Deux mini-jeux pour les trajets quantum.', q:[
+          ['Où est l\'arcade ?','Dans le coin « Hors service », en bas de la barre latérale, sous la radio. Deux jeux : Soute et Embuscade dans Pyro. Elle se joue sur ordinateur (souris + clavier) ; sur téléphone, seul le classement est consultable.'],
+          ['Comment marche Soute ?','Vu de dessus, un Drake Ironclad Assault toit de soute ouvert. Les caisses dérivent par le haut et le bas de l\'écran : maintiens le clic sur une caisse pour l\'attraper au faisceau tracteur, puis dépose-la (ou lance-la) dans la soute. Grosses caisses = plus de points, mais plus lourdes et le faisceau chauffe : en surchauffe, il se coupe un instant. Les débris rouges coûtent des points ; les livraisons rapprochées font monter le combo. 90 secondes.'],
+          ['Comment défier un autre joueur ?','Sur la borne Soute, « Défier un joueur » : choisis-le, il reçoit le défi dans sa messagerie. Dès qu\'il le relève (dans les 15 minutes), vous êtes tous les deux dans la salle de duel : vos deux Ironclad face à face sur le même écran, les mêmes caisses à vous disputer. Si vous attrapez la même caisse, les deux faisceaux tirent et chauffent plus vite : le premier en surchauffe la lâche à l\'autre. Le plus de SCU gagne. « Revanche » renvoie un défi.'],
+          ['Et Embuscade dans Pyro ?','Des pirates arrachent un Ironclad Assault à son saut quantique. Aux commandes d\'un F7A Hornet Mk II, escorte-le le plus loin possible : la partie dure tant que l\'Ironclad tient (ton Hornet repart après 3 secondes s\'il est abattu). Plus tu avances, plus ça se corse. ZQSD/WASD ou flèches pour piloter, souris pour viser, clic ou espace pour tirer (deux canons).'],
+          ['Quels sont les bonus de Pyro ?','Les épaves pirates lâchent parfois un bonus (passe dessus pour le prendre) : Bouclier capital (l\'Ironclad ne prend aucun dégât pendant 5 s), Escadrille (2 Hornets en renfort pendant 20 s), Missiles (missiles autoguidés pendant 10 s), Tir soutenu (quatre canons, projectiles plus gros pendant 20 s). Ils se cumulent, et l\'escadrille profite aussi des missiles et du tir soutenu.'],
+          ['Comment marche le classement ?','Ton meilleur score de la semaine par jeu, du lundi au dimanche (remise à zéro le lundi). Il faut être connecté ; ton score n\'est envoyé que si tu bats ton record.'],
+          ['Ça consomme beaucoup ?','Non : les jeux ne sont téléchargés que quand tu en lances un, et se mettent en pause dès que tu changes d\'onglet ou de page (sauf en duel, où la course continue).']
         ]},
         { id:'career', t:'Carrières', s:'Rangs, succès et cadres à débloquer.', q:[
           ['Quelles carrières existent ?','Trois : jobber (missions réussies), coursier (livraisons) et vendeur (ventes). Chacune a 4 rangs, débloqués à 5, 15 et 25.'],
@@ -95,7 +104,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      tour:'Replay the guided tour', tourS:'2 min · 12 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'2 min · 13 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
@@ -139,11 +148,20 @@
           ['I\'m hauling a big load, can I get an escort?','Yes: "Escort" opens a pre-filled escort job (departure, destination, trip time, suggested reward). The public listing only shows a value range, never the exact value of your cargo.']
         ]},
         { id:'radio', t:'Radio', s:'Salvage and Riff\'s music while you play.', q:[
-          ['What is the radio?','A player on the Dashboard and on the overlay home: 4 industrial synthwave tracks by Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Play, next or previous track, position, volume, and the track list with its covers.'],
+          ['What is the radio?','A player tucked in the "Off duty" corner at the bottom of the site sidebar (More menu on phones) and on the overlay home: 4 industrial synthwave tracks by Salvage and Riff (Nice tits Iba, Escape from Work, Ashford got some special power, Broadback System). Play, next or previous track, position, volume, and the track list with its covers.'],
           ['Does it start on its own?','Never. It starts when you press Play, loops through the 4 tracks, and remembers the track, position and volume for next time.'],
-          ['Can I listen outside the Dashboard?','Yes: when you leave the Dashboard, a mini player follows you at the bottom left of the screen (cover, pause, next track, ✕ to stop). In the overlay, with the terminal folded, it stays under the pill. Your keyboard media keys work too.'],
+          ['Can I close the player and keep the music?','Yes: close the player, the music keeps going and a mini player follows you at the bottom left of the screen (cover, pause, next track, ✕ to stop). In the overlay, with the terminal folded, it stays under the pill. Your keyboard media keys work too.'],
           ['Does it slow down the game or the site?','No: plain audio files (about 3.7 MB per track), only downloaded when you press Play. No looping animation in the overlay.'],
           ['Does music play in two tabs at once?','No: if you start the radio in another tab of the site, the first one pauses.']
+        ]},
+        { id:'arcade', t:'Arcade', s:'Two mini-games for quantum travel.', q:[
+          ['Where is the arcade?','In the "Off duty" corner at the bottom of the sidebar, under the radio. Two games: Cargo Hold and Pyro Ambush. It is played on a computer (mouse + keyboard); on phones you can only check the leaderboard.'],
+          ['How does Cargo Hold work?','Seen from above, a Drake Ironclad Assault with its hold roof open. Crates drift in from the top and bottom of the screen: hold the click on a crate to grab it with the tractor beam, then drop (or throw) it into the hold. Big crates score more but are heavier and heat the beam: overheat and it cuts out for a moment. Red debris costs points; quick back-to-back deliveries build your combo. 90 seconds.'],
+          ['How do I challenge another player?','On the Cargo Hold card, "Challenge a player": pick them, they get the challenge in their messages. As soon as they accept (within 15 minutes) you are both in the duel room: your two Ironclads face to face on the same screen, the same crates to fight over. Grab the same crate and both beams pull and heat faster: the first to overheat lets it go to the other. Most SCU wins. "Rematch" sends a new challenge.'],
+          ['And Pyro Ambush?','Pirates rip an Ironclad Assault out of quantum. In an F7A Hornet Mk II, escort it as far as you can: the run lasts as long as the Ironclad holds (your Hornet comes back after 3 seconds if shot down). The further you go, the harder it gets. WASD or arrows to fly, mouse to aim, click or space to fire (twin cannons).'],
+          ['What are the Pyro power-ups?','Pirate wrecks sometimes drop a power-up (fly over it): Capital Shield (the Ironclad takes no damage for 5 s), Squadron (2 Hornets join you for 20 s), Missiles (homing missiles for 10 s), Sustained fire (four cannons, bigger rounds for 20 s). They stack, and the squadron also gets missiles and sustained fire.'],
+          ['How does the leaderboard work?','Your best score of the week per game, Monday to Sunday (reset on Monday). You need to be signed in; your score is only sent when you beat your record.'],
+          ['Does it use a lot of resources?','No: games are only downloaded when you start one, and pause as soon as you switch tabs or pages (except in a duel, where the race goes on).']
         ]},
         { id:'career', t:'Careers', s:'Ranks, achievements and frames to unlock.', q:[
           ['Which careers are there?','Three: jobber (successful missions), courier (deliveries) and seller (sales). Each has 4 ranks, unlocked at 5, 15 and 25.'],

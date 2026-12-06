@@ -24,7 +24,7 @@
              fresh:['Nouveautés du marché','Les dernières annonces publiées par des joueurs.'], hist:['Historique','Toutes tes commandes livrées ou annulées.'],
              all:'Tout le marché', full:'Historique complet', show:'Afficher', hide:'Masquer',
              none:['Aucune commande en cours','Le prochain cargo n\'attend que toi.'] },
-      navSec:'Navigation', online:'en ligne', local:'heure locale', login:'Se connecter',
+      navSec:'Navigation', online:'en ligne', local:'heure locale', off:'Hors service', radio:'Radio', arcade:'Arcade', radioOn:'À l\'antenne', arcadeS:'2 jeux', login:'Se connecter',
       hello:['Bonne nuit','Bonjour','Bon après-midi','Bonsoir'], term:'Terminal client · en ligne',
       newOrder:'Nouvelle commande', wanted:'Chercher un objet',
       none:'Aucune commande en cours. Le marché t\'attend.', one:'<b>1 commande</b> en cours', many:'<b>{n} commandes</b> en cours',
@@ -73,7 +73,7 @@
              fresh:['Fresh on the market','The latest listings posted by players.'], hist:['History','All your delivered or cancelled orders.'],
              all:'Whole market', full:'Full history', show:'Show', hide:'Hide',
              none:['No order in progress','The next cargo is waiting for you.'] },
-      navSec:'Navigation', online:'online', local:'local time', login:'Sign in',
+      navSec:'Navigation', online:'online', local:'local time', off:'Off duty', radio:'Radio', arcade:'Arcade', radioOn:'On air', arcadeS:'2 games', login:'Sign in',
       hello:['Good night','Good morning','Good afternoon','Good evening'], term:'Client terminal · online',
       newOrder:'New order', wanted:'Find an item',
       none:'No order in progress. The market is waiting.', one:'<b>1 order</b> in progress', many:'<b>{n} orders</b> in progress',
@@ -141,7 +141,9 @@
     deliver:'<path d="M12 3 19 20l-7-3.8L5 20z"/>',
     crew:'<circle cx="8" cy="8.5" r="2.8"/><circle cx="16.5" cy="9.5" r="2.3"/><path d="M3 19c.6-3.3 2.6-5 5-5s4.4 1.7 5 5"/><path d="M14 14.6c.8-.4 1.6-.6 2.5-.6 2 0 3.7 1.4 4.2 4.5"/>',
     career:'<path d="M4 20h4v-5H4zM10 20h4v-9h-4zM16 20h4V5h-4z"/><path d="M4 9 9 5l3 2 5-4"/>',
-    profile:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>'
+    profile:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>',
+    radio:'<rect x="3.5" y="8" width="17" height="11.5"/><path d="M7 8 16 3.5"/><circle cx="15.5" cy="13.75" r="2.6"/><path d="M7 12h3M7 15.5h3"/>',
+    arcade:'<path d="M7 9h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.3A3 3 0 0 1 3 14.5V13a4 4 0 0 1 4-4z"/><path d="M8 11.5v3M6.5 13h3"/><path d="M15.5 12.5h.01M17.5 14h.01"/>'
   };
   var ITEMS = ['landing','orders','market','jobs','company','rank','admin','faq','ingame','more'];
   var MOBILE_MORE = ['rank','admin','faq','ingame'];
@@ -177,7 +179,12 @@
       html += '<button type="button" class="cu-nav-btn" data-k="' + k + '">' +
         '<span class="cu-ic">' + svg(k) + '</span><span class="cu-nav-l"></span><i class="cu-lock" aria-hidden="true"></i><i class="cu-dot"></i></button>';
     });
+    // « Hors service » : radio et arcade, volontairement discrets (pas dans la navigation principale)
     html += '<div class="cu-nav-sp"></div>' +
+      '<div class="cu-off" role="group"><div class="cu-off-h" data-t="off"></div>' +
+        '<button type="button" class="cu-off-b" data-k="radio" data-mp-panel><span class="cu-ic">' + svg('radio') + '</span><span class="cu-off-l" data-t="radio"></span><span class="cu-off-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>' +
+        '<button type="button" class="cu-off-b" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span class="cu-off-l" data-t="arcade"></span><small class="cu-off-s" data-t="arcadeS"></small></button>' +
+      '</div>' +
       '<div class="cu-rail-foot">' +
         '<div class="cu-st"><i></i><b id="cuOnline">0</b><span data-t="online"></span></div>' +
         '<div class="cu-st cu-clock"><span id="cuClock">--:--</span><span data-t="local"></span></div>' +
@@ -197,6 +204,12 @@
       if(title){ title.classList.add('cu-src-title'); try{ new MutationObserver(secTitle).observe(title, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['hidden'] }); }catch(e){} }
     }
     labels();
+    // la radio joue : petit égaliseur sur le bouton (sans animation en boucle : il suit simplement l'état)
+    window.addEventListener('cu-music', function(e){
+      var b = nav.querySelector('.cu-off-b[data-k="radio"]'); if(!b) return;
+      var on = !!(e.detail && e.detail.on); b.classList.toggle('is-on', on);
+      var x = T(); b.setAttribute('aria-label', x.radio + (on ? ' · ' + x.radioOn : ''));
+    });
     clock(); setInterval(clock, 20000);
     mirrorOnline();
   }
@@ -228,6 +241,8 @@
     if(k === 'login'){ try{ loginDiscord(); }catch(e){} return; }
     if(k === 'more'){ toggleMore(); return; }
     closeMore();
+    if(k === 'radio'){ if(window.CUMusic) window.CUMusic.panel(undefined, { lang:lang }); return; }
+    if(k === 'arcade' && !CUSTOM.arcade) return;
     if(k === 'home'){ k = isGuest() ? 'landing' : 'orders'; }
     if(k === 'company' && !isGuest()){ goCo('shop'); return; }
     // Jobs : réservé aux joueurs connectés avec Discord
@@ -328,9 +343,13 @@
       b.classList.toggle('cu-m-more', MOBILE_MORE.indexOf(k) !== -1);
       b.hidden = !show;
       b.classList.toggle('locked', guest && (k === 'orders' || k === 'company' || k === 'jobs'));
-      var isOn = k === on || (k === 'more' && MOBILE_MORE.indexOf(on) !== -1);
+      var isOn = k === on || (k === 'more' && (MOBILE_MORE.indexOf(on) !== -1 || on === 'arcade'));
       b.classList.toggle('on', isOn);
       if(isOn) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    nav.querySelectorAll('.cu-off-b').forEach(function(b){
+      var k = b.getAttribute('data-k');
+      if(k === 'arcade'){ b.hidden = !CUSTOM.arcade || !(window.CUArcade && window.CUArcade.desktop()); b.classList.toggle('on', on === 'arcade'); if(on === 'arcade') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
     });
     var lg = nav.querySelector('.cu-rail-login'); if(lg) lg.hidden = !guest;
     d.body.classList.toggle('cu-sec-orders', on === 'orders');
@@ -799,6 +818,10 @@
       var k = b.getAttribute('data-k');
       html += '<button type="button" class="cu-more-it' + (b.classList.contains('on') ? ' on' : '') + '" data-k="' + k + '"><span class="cu-ic">' + svg(k) + '</span><span>' + esc(t.nav[k]) + '</span></button>';
     });
+    var on = window.CUMusic && window.CUMusic.playing();
+    html += '<div class="cu-more-sec">' + esc(t.off) + '</div>' +
+      '<button type="button" class="cu-more-it" data-k="radio" data-mp-panel><span class="cu-ic">' + svg('radio') + '</span><span>' + esc(t.radio) + '</span>' + (on ? '<small class="cu-more-on">' + esc(t.radioOn) + '</small>' : '') + '</button>' +
+      (CUSTOM.arcade && window.CUArcade && window.CUArcade.desktop() ? '<button type="button" class="cu-more-it' + (activeKey() === 'arcade' ? ' on' : '') + '" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span>' + esc(t.arcade) + '</span><small>' + esc(t.arcadeS) + '</small></button>' : '');
     m.innerHTML = html + '</div>';
     m.hidden = false;
   }

@@ -129,6 +129,13 @@
     return '<section class="cu-dk-t cu-dk-prio" style="--i:1"><header><h3>' + esc(t.prio) + (items.length ? ' <em>' + items.length + '</em>' : '') + '</h3></header><p class="cu-dk-sub">' + esc(t.prioS) + '</p>' + body + '</section>';
   }
 
+  function quietHtml(){
+    var t = T();
+    return '<section class="cu-dk-t cu-dk-quiet" style="--i:1">' +
+      '<div class="cu-dk-qs"><span class="cu-dk-qr" aria-hidden="true"><i></i></span><span class="tx"><small>' + esc(t.prio) + '</small><b>' + esc(t.calm) + '</b><em>' + esc(t.calmS) + '</em></span></div>' +
+      '<div class="cu-dk-qs"><span class="cu-dk-qo" aria-hidden="true"><i></i></span><span class="tx"><small>' + esc(t.next) + '</small><b>' + esc(t.noEv) + '</b><em>' + esc(t.noEvS) + '</em></span>' +
+        '<button type="button" class="btn-secondary btn-sm" data-dk="newEvent">' + esc(t.newEv) + '</button></div></section>';
+  }
   function nextEvent(){   // même règle que l'overlay (CUKit.nextEvent) : le plus proche où je suis inscrit ou organisateur
     var js = jobsS(); if(!js || !window.CUKit || !window.CUKit.nextEvent) return null;
     return window.CUKit.nextEvent(js.jobs, js.myTakes, me());
@@ -195,19 +202,6 @@
       (cards ? '<div class="cu-dk-rail">' + cards + '</div>' : '<p class="cu-dk-sub">' + esc(C.market ? t.mEmpty : '…') + '</p>') + '</section>';
   }
 
-  /* radio « Salvage and Riff » (cu-music.js) : HTML fixe (jamais redessiné par le rendu tuile par tuile, la musique ne se coupe pas) ;
-     le lecteur est monté dedans, et remonté seulement si la tuile a été remplacée (changement de langue). */
-  var mpUi = null, mpLang = null;
-  function musicHtml(){
-    if(!window.CUMusic) return '';
-    var n = window.CUMusic.tracks.length;
-    return '<section class="cu-dk-t cu-dk-mp" id="cuMusicT" style="--i:6"><header><h3>' + esc(window.CUMusic.title(L())) + '</h3><small>' + n + (L() === 'en' ? ' tracks' : ' titres') + ' · synthwave</small></header><div id="cuMusicHost"></div></section>';
-  }
-  function syncMusic(){
-    var host = $('cuMusicHost'); if(!host || !window.CUMusic) return;
-    if(!host.firstChild || mpLang !== LANG){ if(mpUi) mpUi.destroy(); mpLang = LANG; mpUi = window.CUMusic.mount(host, { lang:function(){ return LANG; } }); }
-  }
-
   // activité de la semaine : même composant que l'accueil visiteur (cu-activity.js remplit l'emplacement)
   function actHtml(){ return '<div class="cu-dk-act" style="--i:5"><div class="cu-act-slot" data-act="deck"></div></div>'; }
 
@@ -222,7 +216,9 @@
     var anchor = head ? head.nextSibling : host.firstChild;
     if(deck.parentNode !== host || (head && deck.previousSibling !== head)) host.insertBefore(deck, anchor);
     // tuile par tuile : seule une tuile qui a changé est redessinée (pas d'animation rejouée ailleurs)
-    var parts = [prioHtml(), eventHtml(), careerHtml(), quickHtml(), sellPanelHtml(), actHtml(), musicHtml(), marketHtml()].filter(Boolean);
+    // rien d'urgent et aucun event : une seule ligne d'état au lieu de deux grands encarts vides
+    var calm = !prioItems().length && !nextEvent();
+    var parts = (calm ? [quietHtml()] : [prioHtml(), eventHtml()]).concat([careerHtml(), quickHtml(), sellPanelHtml(), actHtml(), marketHtml()]);
     var sigs = parts.map(function(h){ return h.replace(/<!--cd-->[\s\S]*?<!--\/cd-->/g, '').replace(/<b class="cu-dk-n" data-to="(\d+)">[^<]*</g, 'N$1'); });
     var first = !shownSig;
     if(first){ deck.innerHTML = parts.join(''); }
@@ -234,7 +230,7 @@
     shownSig = joined;
     if(first && !reduce){ deck.classList.add('enter'); setTimeout(function(){ deck.classList.remove('enter'); }, 1600); }
     countAll(first || animate);
-    syncSell(); syncMusic();
+    syncSell();
     d.body.classList.add('cu-deck-on');
     d.body.classList.toggle('cu-deck-noact', !activeOrders().length);
   }
@@ -287,10 +283,7 @@
   ready(function(){
     tick = setInterval(loop, 1000);
     // mini lecteur flottant : visible partout sur le site quand la radio tourne et que le lecteur du dashboard n'est pas à l'écran
-    if(window.CUMusic) window.CUMusic.pill(d.body, { lang:function(){ return LANG; }, onOpen:function(){
-      try{ window.CU.go('orders'); }catch(e){}
-      setTimeout(function(){ var t = $('cuMusicT'); if(t) t.scrollIntoView({ behavior:reduce ? 'auto' : 'smooth', block:'center' }); }, 250);
-    } });
+    if(window.CUMusic) window.CUMusic.pill(d.body, { lang:function(){ return LANG; }, onOpen:function(){ window.CUMusic.panel(true, { lang:function(){ return LANG; } }); } });
     d.addEventListener('cu:jobs', function(){ if(visible()) render(true); });
     var oSL = window.setLang;
     if(typeof oSL === 'function') window.setLang = function(){ var r = oSL.apply(this, arguments); shownSig = ''; if(visible()) render(true); return r; };

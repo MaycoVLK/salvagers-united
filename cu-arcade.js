@@ -1,0 +1,707 @@
+/* =====================================================================
+   COURIERS UNITED · Arcade de bord (window.CUArcade) — site, sur ordinateur uniquement (pour l'instant)
+   - page « maison » discrète (coin « Hors service » de la barre latérale), jamais dans la navigation principale ;
+   - 2 jeux chargés à la demande (cu-game-*.js) : rien n'est téléchargé tant que le joueur ne lance pas une partie ;
+   - moteur commun : canvas 960×540 mis à l'échelle, boucle limitée à 60 i/s, pause automatique (onglet caché, fenêtre
+     quittée, page quittée), clavier + souris, petits sons synthétisés (aucun fichier) ;
+   - couleurs lues dans le thème du site (--accent, --ok, --danger…) : les jeux suivent la DA et les thèmes ;
+   - vaisseaux vectoriels communs (Drake Ironclad Assault, Anvil F7A Hornet Mk II) : api.ship('ironclad' | 'hornet', options) ;
+   - classement de la semaine : 1 écriture seulement quand le joueur bat son record (RPC arcade_submit), lecture arcade_board ;
+   - duels en direct (Soute) : l'invitation arrive dans la messagerie (RPC arcade_duel_invite), la partie passe par un canal
+     temps réel Supabase (présence + diffusion, aucune écriture pendant le jeu), même graine pour les deux joueurs.
+   API des jeux : window.CUGames[clé] = function(api){ return { update(dt), draw(), start?(), destroy?() } }
+   ===================================================================== */
+(function(){
+  'use strict';
+  var d = document, w = window;
+  var GAMES = ['soute', 'pyro'];
+  var V = '3';
+  var META = {
+    soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
+      s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',
+          en:'A cargo load drifted into the void. Crates drift in from top and bottom: grab them with your Ironclad Assault\'s tractor beam and drop them in its open-roof hold. Solo or head-to-head against another player.' },
+      ctl:{ fr:[['Souris', 'viser'], ['Clic maintenu', 'faisceau tracteur'], ['Relâcher dans la soute', 'livrer (on peut lancer)'], ['En duel', 'le premier en surchauffe lâche la caisse']], en:[['Mouse', 'aim'], ['Hold click', 'tractor beam'], ['Release in the hold', 'deliver (you can throw)'], ['In a duel', 'first to overheat lets go']] } },
+    pyro:{ role:{ fr:'Escorte', en:'Escort' }, t:{ fr:'Embuscade dans Pyro', en:'Pyro Ambush' }, dur:{ fr:'sans fin', en:'endless' },
+      s:{ fr:'Des pirates arrachent un Ironclad Assault à son saut quantique. Aux commandes de ton F7A Hornet Mk II, escorte-le le plus loin possible. Ramasse les bonus laissés par les épaves.',
+          en:'Pirates rip an Ironclad Assault out of quantum. In your F7A Hornet Mk II, escort it as far as you can. Grab the power-ups left in the wrecks.' },
+      ctl:{ fr:[['ZQSD / WASD / flèches', 'piloter'], ['Souris', 'viser'], ['Clic / espace', 'tirer'], ['Bonus', 'passe dessus']], en:[['WASD / arrows', 'fly'], ['Mouse', 'aim'], ['Click / space', 'fire'], ['Power-ups', 'fly over them']] } }
+  };
+  var TX = {
+    fr:{ k:'Hors service', h:'Arcade', hs:'de bord', l:'Deux jeux pour passer le temps pendant les trajets quantum. Le classement repart à zéro chaque lundi.',
+      reset:'Remise à zéro dans {t}', play:'Jouer', best:'Ton record', top:'N°1 de la semaine', none:'Place libre', noneMe:'Pas encore joué',
+      board:'Classement de la semaine', boardS:'Le meilleur score de chaque joueur, du lundi au dimanche.', boardNone:'Personne n\'a encore joué à ce jeu cette semaine. La première place est libre.',
+      boardOff:'Le classement arrive bientôt. Tes records sont gardés sur cet appareil.', me:'Toi', back:'Arcade', pause:'Pause', resume:'Reprendre', quit:'Quitter', mute:'Couper les sons', unmute:'Remettre les sons',
+      go:'Lancer la partie', ctl:'Commandes', paused:'En pause', over:'Fin de partie', score:'Score', again:'Rejouer', toLobby:'Retour à l\'arcade', newBest:'Nouveau record !',
+      rank:'{n}e du classement cette semaine', rank1:'1er du classement cette semaine', login:'Connecte-toi pour entrer au classement.', saving:'Envoi du score…',
+      keys:'Entrée pour lancer · Échap pour la pause', d:'j', hr:'h', mn:'min', score_s:'pts', players:'{n} joueurs', player:'1 joueur',
+      desk:'L\'arcade se joue sur ordinateur', deskS:'Les jeux demandent une souris et un clavier : ouvre Couriers United sur ton PC pour jouer. Le classement de la semaine reste consultable ici.',
+      duel:'Défier un joueur', duelT:'Duel · Soute', duelS:'Vos deux Ironclad face à face, les mêmes caisses à vous disputer, en direct. Ton adversaire reçoit le défi dans sa messagerie.', who:'Qui veux-tu défier ?', whoPh:'Pseudo RSI ou Discord…',
+      send:'Envoyer le défi', cancel:'Annuler', noOne:'Aucun joueur trouvé.', needLogin:'Connecte-toi pour défier un joueur.',
+      sent:'Défi envoyé à {n}', wait:'Il le reçoit dans sa messagerie. La partie démarre dès qu\'il le relève.', waitHost:'Connexion à la salle de {n}…', hostGone:'{n} n\'est plus dans la salle de duel.',
+      hostGoneS:'Renvoie-lui un défi : il le recevra dans sa messagerie.', reInvite:'Lui renvoyer un défi', ready:'prêt', waiting:'en attente', you:'Toi',
+      vs:'VS {n}', count:'Mêmes caisses, un faisceau chacun', win:'Victoire', lose:'Défaite', draw:'Égalité', oppWait:'En attente du score de {n}…', oppLeft:'{n} a quitté le duel.',
+      rematch:'Revanche', declined:'{n} a refusé le défi.', errors:{ blocked:'Impossible de défier ce joueur.', too_many:'Trop de défis envoyés : attends quelques minutes.', expired:'Ce défi a expiré.', closed:'Ce défi est terminé.', generic:'Le défi n\'a pas pu être envoyé.' },
+      msgIn:'{n} te défie à Soute', msgOut:'Tu as défié {n} à Soute', msgS:'Arcade de bord · duel en direct, 90 s', msgOk:'{n} a relevé ton défi', msgAcc:'Tu as relevé le défi de {n}', msgOkS:'Rejoins la salle de duel : la partie démarre dès que vous y êtes tous les deux.',
+      accept:'Relever le défi', refuse:'Refuser', join:'Rejoindre la salle', stPend:'En attente de sa réponse', stDecl:'Défi refusé', stExp:'Défi expiré', stDone:'Résultat : {a} – {b}', stDesk:'À jouer sur ordinateur.', prev:'Défi Arcade' },
+    en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Two games to kill time during quantum travel. The leaderboard resets every Monday.',
+      reset:'Resets in {t}', play:'Play', best:'Your best', top:'This week\'s #1', none:'Up for grabs', noneMe:'Not played yet',
+      board:'This week\'s leaderboard', boardS:'Each player\'s best score, Monday to Sunday.', boardNone:'Nobody has played this game this week. First place is up for grabs.',
+      boardOff:'The leaderboard is coming soon. Your records are kept on this device.', me:'You', back:'Arcade', pause:'Pause', resume:'Resume', quit:'Quit', mute:'Mute sounds', unmute:'Unmute sounds',
+      go:'Start the run', ctl:'Controls', paused:'Paused', over:'Game over', score:'Score', again:'Play again', toLobby:'Back to the arcade', newBest:'New record!',
+      rank:'#{n} on this week\'s leaderboard', rank1:'#1 on this week\'s leaderboard', login:'Sign in to enter the leaderboard.', saving:'Sending score…',
+      keys:'Enter to start · Esc to pause', d:'d', hr:'h', mn:'min', score_s:'pts', players:'{n} players', player:'1 player',
+      desk:'The arcade is played on a computer', deskS:'The games need a mouse and keyboard: open Couriers United on your PC to play. You can still check this week\'s leaderboard here.',
+      duel:'Challenge a player', duelT:'Duel · Cargo Hold', duelS:'Your two Ironclads face to face, the same crates to fight over, live. Your opponent gets the challenge in their messages.', who:'Who do you want to challenge?', whoPh:'RSI or Discord name…',
+      send:'Send the challenge', cancel:'Cancel', noOne:'No player found.', needLogin:'Sign in to challenge a player.',
+      sent:'Challenge sent to {n}', wait:'They get it in their messages. The match starts as soon as they accept.', waitHost:'Joining {n}\'s room…', hostGone:'{n} is no longer in the duel room.',
+      hostGoneS:'Send them a challenge back: they will get it in their messages.', reInvite:'Challenge them back', ready:'ready', waiting:'waiting', you:'You',
+      vs:'VS {n}', count:'Same crates, one beam each', win:'Victory', lose:'Defeat', draw:'Draw', oppWait:'Waiting for {n}\'s score…', oppLeft:'{n} left the duel.',
+      rematch:'Rematch', declined:'{n} declined the challenge.', errors:{ blocked:'You can\'t challenge this player.', too_many:'Too many challenges sent: wait a few minutes.', expired:'This challenge has expired.', closed:'This challenge is over.', generic:'The challenge could not be sent.' },
+      msgIn:'{n} challenges you to Cargo Hold', msgOut:'You challenged {n} to Cargo Hold', msgS:'Onboard arcade · live duel, 90 s', msgOk:'{n} accepted your challenge', msgAcc:'You accepted {n}\'s challenge', msgOkS:'Join the duel room: the match starts as soon as you are both in.',
+      accept:'Accept the challenge', refuse:'Decline', join:'Join the room', stPend:'Waiting for their answer', stDecl:'Challenge declined', stExp:'Challenge expired', stDone:'Result: {a} – {b}', stDesk:'Play it on a computer.', prev:'Arcade challenge' }
+  };
+  function L(){ try{ return window.CU && window.CU.lang ? window.CU.lang() : 'fr'; }catch(e){ return 'fr'; } }
+  function T(){ return TX[L()]; }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function fmt(n){ try{ return new Intl.NumberFormat(L() === 'fr' ? 'fr-FR' : 'en-GB').format(Math.round(n || 0)); }catch(e){ return String(Math.round(n || 0)); } }
+  function client(){ try{ return typeof sb !== 'undefined' ? sb : null; }catch(e){ return null; } }
+  function me(){ try{ return typeof session !== 'undefined' && session && session.user ? session.user.id : null; }catch(e){ return null; } }
+  function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v == null ? def : v; }catch(e){ return def; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  var reduced = false; try{ reduced = w.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  // ordinateur : écran assez large et un pointeur précis (souris / pavé) — sinon l'arcade n'est pas proposée
+  function desktop(){ try{ return w.innerWidth >= 900 && w.matchMedia('(any-pointer: fine)').matches; }catch(e){ return w.innerWidth >= 900; } }
+  // icône « duel » (deux lames croisées) : la police mono n'a pas le glyphe ⚔
+  var SW = '<svg class="cu-arc-sw" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l10 10M20 4L10 14M7 17l-3 3M17 17l3 3M5.5 12.5l6 6M18.5 12.5l-6 6"/></svg>';
+  function dur(m){ return typeof m.dur === 'string' ? m.dur : m.dur[L()]; }
+  function myName(){ try{ var p = typeof profile !== 'undefined' ? profile : null; return (p && (p.rsi_handle || p.discord_username)) || ''; }catch(e){ return ''; } }
+
+  /* ---------- semaine (lundi 00:00 UTC) ---------- */
+  function weekStart(){ var n = new Date(), day = (n.getUTCDay() + 6) % 7; return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() - day); }
+  function weekKey(){ return new Date(weekStart()).toISOString().slice(0, 10); }
+  function resetIn(){
+    var ms = weekStart() + 7 * 86400000 - Date.now(), t = T(), dd = Math.floor(ms / 86400000), hh = Math.floor(ms % 86400000 / 3600000), mm = Math.floor(ms % 3600000 / 60000);
+    return dd > 0 ? dd + ' ' + t.d + ' ' + hh + ' ' + t.hr : hh > 0 ? hh + ' ' + t.hr + ' ' + mm + ' ' + t.mn : mm + ' ' + t.mn;
+  }
+
+  /* ---------- records locaux (cet appareil) ---------- */
+  function bestAll(){ try{ return JSON.parse(lsGet('cu-arc-best', '{}')) || {}; }catch(e){ return {}; } }
+  function bestOf(g){ var b = bestAll()[g]; return b && b.wk === weekKey() ? b.s : 0; }
+  function setBest(g, s){ var a = bestAll(); a[g] = { wk:weekKey(), s:s }; lsSet('cu-arc-best', JSON.stringify(a)); }
+
+  /* ---------- classement (Supabase) ---------- */
+  var BOARD = {}, boardOff = false;
+  async function loadBoard(g, force){
+    var c = BOARD[g];
+    if(!force && c && Date.now() - c.at < 60000) return c.v;
+    var cl = client(); if(!cl) return null;
+    try{
+      var r = await cl.rpc('arcade_board', { p_game:g });
+      if(r.error){ if(/arcade_board|function|schema/i.test(r.error.message || '')) boardOff = true; BOARD[g] = { at:Date.now(), v:null }; return null; }
+      BOARD[g] = { at:Date.now(), v:r.data }; boardOff = false; return r.data;
+    }catch(e){ return null; }
+  }
+  async function submit(g, score){
+    var cl = client(); if(!cl || !me()) return null;
+    var known = Math.max(bestOf(g), (BOARD[g] && BOARD[g].v && BOARD[g].v.me && BOARD[g].v.me.score) || 0);
+    if(score <= known && BOARD[g] && BOARD[g].v && BOARD[g].v.me) return BOARD[g].v.me;   // pas de nouveau record : aucune écriture
+    try{ var r = await cl.rpc('arcade_submit', { p_game:g, p_score:Math.round(score) }); if(r.error) return null; await loadBoard(g, true); return r.data ? { rank:r.data.rank, score:r.data.best } : null; }catch(e){ return null; }
+  }
+
+  /* ---------- sons : petits bips synthétisés, aucun fichier ---------- */
+  var actx = null, muted = lsGet('cu-arc-mute', '') === '1';
+  var SFX = {
+    grab:[[520, 780, .07, 'square', .05]], drop:[[300, 180, .09, 'triangle', .07]], score:[[660, 990, .08, 'square', .05], [990, 1320, .1, 'square', .04, .07]],
+    shoot:[[900, 300, .05, 'square', .025]], hit:[[180, 90, .12, 'sawtooth', .06]], boom:[[140, 40, .35, 'sawtooth', .09]], hurt:[[220, 110, .2, 'square', .07]],
+    tick:[[1200, 1200, .03, 'square', .025]], buy:[[520, 660, .06, 'triangle', .06], [660, 880, .08, 'triangle', .05, .06]], warn:[[440, 440, .12, 'square', .05], [440, 440, .12, 'square', .05, .18]],
+    jump:[[200, 900, .35, 'sine', .06]], count:[[660, 660, .09, 'square', .05]], go:[[880, 1320, .18, 'square', .06]], power:[[440, 880, .1, 'triangle', .07], [660, 1320, .14, 'triangle', .06, .08]], missile:[[300, 700, .12, 'sawtooth', .025]], end:[[660, 440, .15, 'triangle', .07], [440, 330, .25, 'triangle', .07, .16]], best:[[523, 523, .1, 'square', .05], [659, 659, .1, 'square', .05, .1], [784, 784, .1, 'square', .05, .2], [1046, 1046, .22, 'square', .05, .3]]
+  };
+  function sfx(n){
+    if(muted || !SFX[n]) return;
+    try{
+      if(!actx){ var A = w.AudioContext || w.webkitAudioContext; if(!A) return; actx = new A(); }
+      if(actx.state === 'suspended') actx.resume();
+      var t0 = actx.currentTime;
+      SFX[n].forEach(function(s){
+        var o = actx.createOscillator(), g = actx.createGain(), st = t0 + (s[5] || 0);
+        o.type = s[3]; o.frequency.setValueAtTime(s[0], st); o.frequency.exponentialRampToValueAtTime(Math.max(30, s[1]), st + s[2]);
+        g.gain.setValueAtTime(s[4], st); g.gain.exponentialRampToValueAtTime(.0001, st + s[2]);
+        o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + s[2] + .02);
+      });
+    }catch(e){}
+  }
+
+  /* ---------- couleurs et polices du thème ---------- */
+  // chaque couleur du thème est résolue par le navigateur (color-mix, var…) puis convertie en rgba() que le canvas comprend toujours
+  function rgbaOf(css){
+    var m = /rgba?\(([^)]+)\)/.exec(css), p;
+    if(m){ p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; }
+    m = /color\(srgb\s+([^)]+)\)/.exec(css);
+    if(m){ p = m[1].split(/[\s\/]+/).filter(Boolean).map(parseFloat); return [p[0] * 255, p[1] * 255, p[2] * 255, p.length > 3 ? p[3] : 1]; }
+    return null;
+  }
+  function palette(){
+    var cs = getComputedStyle(d.documentElement), probe = d.createElement('i'); probe.style.display = 'none'; d.body.appendChild(probe);
+    function c(n, def){ probe.style.color = ''; probe.style.color = 'var(' + n + ', ' + def + ')'; var v = rgbaOf(getComputedStyle(probe).color) || rgbaOf(def) || [255, 255, 255, 1]; return v; }
+    function f(n, def){ var x = (cs.getPropertyValue(n) || '').trim(); return x || def; }
+    var raw = { accent:c('--accent', 'rgb(245,165,36)'), ok:c('--ok', 'rgb(67,224,142)'), bad:c('--danger', 'rgb(255,90,79)'), warn:c('--warn', 'rgb(255,201,74)'), text:c('--text', 'rgb(238,240,234)'),
+      text2:c('--text-2', 'rgb(180,184,177)'), muted:c('--muted', 'rgb(127,134,128)'), line:c('--line', 'rgba(245,165,36,.2)'), line2:c('--line-2', 'rgba(245,165,36,.4)'), bg:c('--bg', 'rgb(6,8,10)'),
+      bg2:c('--bg2', 'rgb(9,11,14)'), info:c('--info', 'rgb(94,200,255)') };
+    probe.remove();
+    var out = { raw:raw, hud:f('--f-hud', 'sans-serif'), mono:f('--f-mono', 'monospace'), body:f('--f-body', 'sans-serif') };
+    Object.keys(raw).forEach(function(k){ var v = raw[k]; out[k] = 'rgba(' + Math.round(v[0]) + ',' + Math.round(v[1]) + ',' + Math.round(v[2]) + ',' + v[3] + ')'; });
+    // a('accent', .3) : la couleur du thème avec une transparence
+    out.a = function(k, al){ var v = raw[k] || raw.text; return 'rgba(' + Math.round(v[0]) + ',' + Math.round(v[1]) + ',' + Math.round(v[2]) + ',' + (v[3] * al) + ')'; };
+    return out;
+  }
+
+  /* ---------- vaisseaux vectoriels communs (DA du site : traits à l'accent, coque sombre, détails en --line-2) ----------
+     ironclad(g, C, o) : Drake Ironclad Assault de profil, nez vers la droite, ~300 × 140 (origine au centre).
+       o.bay : soute arrière ouverte (rampe baissée, intérieur visible) · o.t : temps (lumières, réacteurs) · o.hurt : 0..1
+     hornet(g, C, o) : Anvil F7A Hornet Mk II vu de dessus, nez vers la droite, ~44 × 42. o.col : couleur du trait, o.thr : poussée 0..1 */
+  function poly(g, pts){ g.beginPath(); for(var i = 0; i < pts.length; i += 2){ if(i) g.lineTo(pts[i], pts[i + 1]); else g.moveTo(pts[i], pts[i + 1]); } g.closePath(); }
+  var SHIPS = {
+    ironclad:function(g, C, o){
+      o = o || {}; var t = o.t || 0, col = o.col || C.accent;
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      // réacteurs (arrière) : 2 nacelles + flamme
+      var fl = .7 + Math.sin(t * 22) * .15 + (o.boost || 0);
+      (o.bay ? [[-48, -12]] : [[-62, -22], [24, 22]]).forEach(function(e){   // soute ouverte : la rampe prend la place du réacteur bas
+        g.fillStyle = C.a('accent', .18 + .12 * fl); poly(g, [-176, e[0] + 3, -176 - 28 * fl, e[0] + e[1] / 2, -176, e[0] + e[1] - 3]); g.fill();
+        g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 1.6; poly(g, [-176, e[0], -142, e[0] - 4, -142, e[0] + e[1] + 4, -176, e[0] + e[1]]); g.fill(); g.stroke();
+        g.strokeStyle = C.line2; g.beginPath(); g.moveTo(-168, e[0] + 4); g.lineTo(-168, e[0] + e[1] - 4); g.stroke();
+      });
+      // coque principale (brique Drake : flancs droits, proue en biseau)
+      g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 2;
+      poly(g, [-150, -46, -132, -58, 70, -58, 104, -44, 152, -14, 152, 22, 126, 46, -132, 46, -150, 34]); g.fill(); g.stroke();
+      // passerelle surélevée (cockpit) à l'avant
+      poly(g, [44, -58, 58, -80, 104, -80, 118, -58]); g.fill(); g.stroke();
+      g.strokeStyle = C.a('info', .8); g.lineWidth = 2.2; g.beginPath(); g.moveTo(64, -70); g.lineTo(104, -70); g.stroke();
+      // échine blindée + tourelles (variante Assault)
+      g.strokeStyle = col; g.lineWidth = 1.6; g.fillStyle = C.bg2;
+      poly(g, [-118, -58, -108, -68, 14, -68, 24, -58]); g.fill(); g.stroke();
+      [[-70, -68, -1], [-10, 46, 1], [96, 46, 1]].forEach(function(tu){ g.beginPath(); g.arc(tu[0], tu[1], 7, tu[2] < 0 ? Math.PI : 0, tu[2] < 0 ? 0 : Math.PI); g.fill(); g.stroke(); g.beginPath(); g.moveTo(tu[0] + 4, tu[1] + tu[2] * 5); g.lineTo(tu[0] + 18, tu[1] + tu[2] * 5); g.stroke(); });
+      // panneaux, bande de danger Drake, train d'atterrissage
+      g.strokeStyle = C.line2; g.lineWidth = 1; g.beginPath();
+      [-96, -40, 16].forEach(function(x){ g.moveTo(x, -56); g.lineTo(x, 44); }); g.moveTo(-128, -8); g.lineTo(150, -8); g.moveTo(104, -44); g.lineTo(104, 44); g.stroke();
+      g.strokeStyle = C.a('accent', .55); g.lineWidth = 2; g.beginPath(); for(var k = 0; k < 6; k++){ g.moveTo(60 + k * 9, 30); g.lineTo(66 + k * 9, 40); } g.stroke();
+      g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-100, 46); g.lineTo(-108, 60); g.moveTo(-116, 60); g.lineTo(-100, 60); g.moveTo(80, 46); g.lineTo(88, 60); g.moveTo(80, 60); g.lineTo(96, 60); g.stroke();
+      // soute arrière ouverte : intérieur + racks + rampe baissée
+      if(o.bay){
+        g.fillStyle = C.bg; g.strokeStyle = C.ok; g.lineWidth = 1.6; poly(g, [-150, -36, -40, -36, -40, 20, -150, 20]); g.fill();
+        g.strokeStyle = C.a('ok', .22); g.lineWidth = 1; g.beginPath(); for(var x = -136; x < -40; x += 16){ g.moveTo(x, -34); g.lineTo(x, 18); } for(var y = -22; y < 20; y += 13){ g.moveTo(-148, y); g.lineTo(-42, y); } g.stroke();
+        g.strokeStyle = C.ok; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-40, -36); g.lineTo(-40, 20); g.stroke();
+        g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 2; poly(g, [-150, 20, -150, 28, -194, 50, -198, 43]); g.fill(); g.stroke();   // rampe
+        g.strokeStyle = C.a('accent', .6); g.lineWidth = 1.6; g.beginPath(); for(var r = 0; r < 4; r++){ g.moveTo(-158 - r * 9, 27 + r * 5); g.lineTo(-162 - r * 9, 33 + r * 5); } g.stroke();
+        var on = Math.sin(t * 6) > 0; g.fillStyle = on ? C.ok : C.a('ok', .3); g.fillRect(-148, -42, 8, 4); g.fillRect(-148, 22, 8, 4);
+      }
+      // hublots
+      g.fillStyle = C.a('info', .45); for(var wq = -26; wq < 100; wq += 14) g.fillRect(wq, -50, 7, 4);
+      // nom sur la coque
+      if(!o.bay){ g.save(); g.scale(o.flip ? -1 : 1, 1); g.fillStyle = C.a('text', .55); g.font = '600 9px ' + C.mono; g.textAlign = 'center'; g.fillText('IRONCLAD ASSAULT', 40, -13); g.restore(); }
+      if(o.hurt){ g.fillStyle = C.a('bad', o.hurt * .35); poly(g, [-150, -46, -132, -58, 70, -58, 104, -44, 152, -14, 152, 22, 126, 46, -132, 46, -150, 34]); g.fill(); }
+    },
+    // Ironclad Assault vu de dessus (proposition 01 « Brique Drake ») : 520 × 160, nez vers la droite, origine au centre ; o.open : toit de soute ouvert
+    ironcladTop:function(g, C, o){
+      o = o || {}; var col = o.col || C.accent, fl = .75 + Math.sin((o.t || 0) * 22) * .15 + (o.boost || 0);
+      function P(d){ return new Path2D(d); }
+      g.save(); g.translate(-300, -130); g.lineJoin = 'round'; g.lineCap = 'round';
+      g.fillStyle = C.a('accent', .25 + .2 * fl); ['M44 76l-22 6v8l22 6z', 'M44 104l-26 6v8l26 6z', 'M44 136l-26 6v8l26 6z', 'M44 164l-22 6v8l22 6z'].forEach(function(d){ g.save(); g.translate(44, 0); g.scale(fl, 1); g.translate(-44, 0); g.fill(P(d)); g.restore(); });
+      var hull = P('M60 50h410l50 18 36 32v60l-36 32-50 18H60l-18-18V68z');
+      g.fillStyle = C.bg2; g.fill(hull); g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(hull);
+      g.strokeStyle = C.line2; g.lineWidth = 1; g.stroke(P('M70 62h390M70 198h390M110 62v136M440 62v136'));
+      if(o.open !== false){
+        g.fillStyle = C.bg; g.fillRect(186, 80, 244, 100); g.strokeStyle = C.ok; g.lineWidth = 1.6; g.strokeRect(186, 80, 244, 100);
+        g.strokeStyle = C.a('ok', .28); g.lineWidth = 1; g.stroke(P('M216 80v100M246 80v100M276 80v100M306 80v100M336 80v100M366 80v100M396 80v100M186 105h244M186 130h244M186 155h244'));
+        g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 1.2; [132, 150, 168].forEach(function(x){ g.fillRect(x, 80, 16, 100); g.strokeRect(x, 80, 16, 100); });
+      } else { g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 1.2; for(var x = 132; x < 430; x += 18){ g.fillRect(x, 80, 16, 100); g.strokeRect(x, 80, 16, 100); } }
+      g.strokeStyle = C.warn; g.lineWidth = 2; g.stroke(P('M190 76l8-6M204 76l8-6M218 76l8-6M232 76l8-6M190 190l8-6M204 190l8-6M218 190l8-6M232 190l8-6'));
+      var cm = P('M470 86h44l24 20v48l-24 20h-44z'); g.fillStyle = C.bg2; g.fill(cm); g.strokeStyle = col; g.lineWidth = 2; g.stroke(cm);
+      g.fillStyle = C.a('info', .6); g.fill(P('M530 100l10 10v40l-10 10z'));
+      g.strokeStyle = C.a('bad', .8); g.lineWidth = 1; g.fillStyle = C.bg2; [84, 96, 108, 120, 132].forEach(function(x){ g.fillRect(x, 56, 10, 10); g.strokeRect(x, 56, 10, 10); g.fillRect(x, 194, 10, 10); g.strokeRect(x, 194, 10, 10); });
+      g.strokeStyle = col; g.lineWidth = 1.6; [[500, 66, 8], [500, 194, 8], [452, 130, 9]].forEach(function(c){ g.beginPath(); g.arc(c[0], c[1], c[2], 0, 6.283); g.fill(); g.stroke(); });
+      g.lineWidth = 2; g.stroke(P('M508 66h22M508 194h22M461 130h14'));
+      if(o.hurt){ g.fillStyle = C.a('bad', o.hurt * .35); g.fill(hull); }
+      g.restore();
+    },
+    hornet:function(g, C, o){
+      o = o || {}; var col = o.col || C.accent, thr = o.thr || 0;
+      g.lineJoin = 'round';
+      if(thr > .05){ g.fillStyle = C.a('accent', .55); [-4, 4].forEach(function(y){ poly(g, [-19, y - 2.2, -19 - 14 * thr - Math.random() * 4, y, -19, y + 2.2]); g.fill(); }); }
+      g.fillStyle = o.fill || C.bg2; g.strokeStyle = col; g.lineWidth = 1.5;
+      // ailes en flèche avec canons en saumon
+      poly(g, [6, -5, -6, -19, -13, -19, -11, -6]); g.fill(); g.stroke(); poly(g, [6, 5, -6, 19, -13, 19, -11, 6]); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-4, -20); g.lineTo(6, -20); g.moveTo(-4, 20); g.lineTo(6, 20); g.stroke();
+      // dérives doubles inclinées
+      poly(g, [-11, -6, -20, -11, -21, -8, -15, -4]); g.fill(); g.stroke(); poly(g, [-11, 6, -20, 11, -21, 8, -15, 4]); g.fill(); g.stroke();
+      // fuselage + nez
+      poly(g, [24, 0, 13, -4.5, -12, -6.5, -19, -4, -19, 4, -12, 6.5, 13, 4.5]); g.fill(); g.stroke();
+      g.fillStyle = C.a('info', .65); g.beginPath(); g.ellipse(7, 0, 6, 2.6, 0, 0, 6.283); g.fill();
+      g.strokeStyle = C.line2; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, 0); g.lineTo(0, 0); g.stroke();
+    }
+  };
+
+  /* ---------- moteur commun ---------- */
+  var run = null;   // partie en cours
+  // opts.duel : { id, seed, host, oppId, oppName } → salle de duel au lieu de l'écran d'accueil
+  function startRun(g, root, opts){
+    stopRun();
+    opts = opts || {};
+    var t = T(), m = META[g], lang = L(), D = opts.duel || null;
+    root.innerHTML =
+      '<div class="cu-arc-run" data-g="' + g + '">' +
+        '<div class="cu-arc-bar">' +
+          '<button type="button" class="cu-arc-bk" data-arc="lobby"><span aria-hidden="true">‹</span> ' + esc(t.back) + '</button>' +
+          '<b class="cu-arc-name">' + esc(D ? t.duelT : m.t[lang]) + '</b>' +
+          '<div class="cu-arc-hud" aria-live="off"></div>' +
+          '<button type="button" class="cu-arc-ib" data-arc="mute" aria-pressed="' + muted + '"></button>' +
+          (D ? '' : '<button type="button" class="cu-arc-ib" data-arc="pause" aria-label="' + esc(t.pause) + '" title="' + esc(t.pause) + ' (Échap)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>') +
+        '</div>' +
+        '<div class="cu-arc-stage"><canvas class="cu-arc-cv" tabindex="0"></canvas><div class="cu-arc-scr" hidden></div></div>' +
+      '</div>';
+    var stage = root.querySelector('.cu-arc-stage'), cv = stage.querySelector('canvas'), g2 = cv.getContext('2d');
+    var W = 960, H = 540, scale = 1, dpr = 1;
+    function fit(){
+      var bw = stage.clientWidth, mh = Math.max(240, w.innerHeight - 210);
+      var cw = Math.min(bw, mh * W / H), ch = cw * H / W;
+      dpr = Math.min(2, w.devicePixelRatio || 1);
+      cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+      cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); scale = cw / W;
+      stage.style.setProperty('--ch', ch + 'px');
+    }
+    fit();
+    var ro = null; try{ ro = new ResizeObserver(function(){ fit(); if(R.game && R.paused) draw(); }); ro.observe(stage); }catch(e){ w.addEventListener('resize', fit); }
+
+    var ptr = { x:W / 2, y:H / 2, down:false, inside:false, touch:false }, keys = {}, hit = {};
+    function toWorld(e){ var r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) / r.width * W, y:(e.clientY - r.top) / r.height * H }; }
+    cv.addEventListener('pointerdown', function(e){ var p = toWorld(e); ptr.x = p.x; ptr.y = p.y; ptr.down = true; ptr.inside = true; hit.click = true; try{ cv.setPointerCapture(e.pointerId); }catch(er){} cv.focus({ preventScroll:true }); e.preventDefault(); });
+    cv.addEventListener('pointermove', function(e){ var p = toWorld(e); ptr.x = p.x; ptr.y = p.y; ptr.inside = true; });
+    cv.addEventListener('pointerup', function(){ ptr.down = false; hit.release = true; });
+    cv.addEventListener('pointercancel', function(){ ptr.down = false; });
+    cv.addEventListener('pointerleave', function(){ if(!ptr.down) ptr.inside = false; });
+    cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    function onKey(e){
+      if(!R || !root.isConnected) return;
+      var k = e.code || e.key, dn = e.type === 'keydown';
+      if(/^(Arrow|Space)/.test(k) && dn && R.state === 'play') e.preventDefault();
+      if(dn && (k === 'Escape' || k === 'KeyP') && !D){ if(R.state === 'play'){ pause(); e.preventDefault(); } else if(R.state === 'pause'){ resume(); e.preventDefault(); } return; }
+      if(dn && e.target && e.target.tagName === 'BUTTON' && (k === 'Enter' || k === 'NumpadEnter' || k === 'Space')) return;   // le bouton fait déjà l'action
+      if(dn && !D && ((k === 'Enter' || k === 'NumpadEnter') && (R.state === 'intro' || R.state === 'end') || (k === 'KeyR' && R.state === 'end'))){ e.preventDefault(); loadGame(g).then(function(){ if(run === R) begin(); }); return; }
+      if(dn && !keys[k]) hit[k] = true;
+      keys[k] = dn;
+    }
+    w.addEventListener('keydown', onKey); w.addEventListener('keyup', onKey);
+    function onBlur(){ if(R && R.state === 'play' && !D) pause(); }   // en duel la course continue (comme en vrai)
+    function onVis(){ if(d.hidden) onBlur(); }
+    w.addEventListener('blur', onBlur); d.addEventListener('visibilitychange', onVis);
+
+    var hudEl = root.querySelector('.cu-arc-hud'), scr = root.querySelector('.cu-arc-scr');
+    var api = {
+      W:W, H:H, g:g2, lang:lang, col:palette(), ptr:ptr, keys:keys, reduced:reduced, seed:D ? D.seed : null, oppName:D ? D.oppName : null,
+      // duel : l'hôte fait tourner la partie, l'invité l'affiche (canal temps réel de la salle)
+      net:D ? { role:D.host ? 'host' : 'guest', send:function(ev, p){ duelSend(D, ev, p); }, on:function(ev, cb){ D.netH[ev] = cb; } } : null,
+      pressed:function(k){ if(hit[k]){ hit[k] = false; return true; } return false; },
+      font:function(px, kind, weight){ var c = api.col; return (weight || (kind === 'mono' ? 500 : 700)) + ' ' + px + 'px ' + (kind === 'mono' ? c.mono : kind === 'body' ? c.body : c.hud); },
+      hud:function(items){
+        if(D && !(R.game && R.game.vsHud)) items = items.concat([{ k:t.vs.replace('{n}', D.oppName), v:fmt(D.oppScore || 0), tone:(D.oppScore || 0) > (R.score || 0) ? 'bad' : 'ok' }]);
+        var h = items.map(function(it){ return '<span class="cu-arc-hi' + (it.tone ? ' is-' + it.tone : '') + '"><small>' + esc(it.k) + '</small><b>' + esc(it.v) + '</b></span>'; }).join('');
+        if(hudEl.__h !== h){ hudEl.__h = h; hudEl.innerHTML = h; }
+      },
+      score:function(n){ R.score = n; },
+      sfx:sfx,
+      end:function(score, stats, extra){ finish(score, stats || [], extra || {}); },
+      ship:function(kind, o){ SHIPS[kind](g2, api.col, o); }
+    };
+    var R = run = { g:g, root:root, state:'intro', paused:true, game:null, raf:0, last:0, api:api, fit:fit, score:0, duel:D,
+      destroy:function(){ cancelAnimationFrame(R.raf); clearInterval(R.cdT); w.removeEventListener('keydown', onKey); w.removeEventListener('keyup', onKey); w.removeEventListener('blur', onBlur); d.removeEventListener('visibilitychange', onVis); if(ro) ro.disconnect(); if(R.game && R.game.destroy) try{ R.game.destroy(); }catch(e){} if(D) duelLeave(D); } };
+    paintMute();
+
+    function draw(){ g2.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); if(R.game) try{ R.game.draw(); }catch(e){ console.error(e); } }
+    var lastSend = 0;
+    function frame(ts){
+      if(run !== R) return;
+      R.raf = requestAnimationFrame(frame);
+      if(R.state !== 'play') return;
+      var dt = Math.min(1 / 30, ((ts - (R.last || ts)) / 1000) || 0); R.last = ts;
+      try{ R.game.update(dt); }catch(e){ console.error(e); }
+      for(var hk in hit) hit[hk] = false;   // clics / touches non lus pendant cette image : oubliés
+      if(R.state === 'play') draw();
+      if(D && !R.game.vsHud && ts - lastSend > 400){ lastSend = ts; duelSend(D, 's', { s:R.score || 0 }); }
+    }
+    function screen(html){ scr.innerHTML = html; scr.hidden = !html; }
+    function focusIn(sel){ setTimeout(function(){ var bt = scr.querySelector(sel); if(bt) bt.focus({ preventScroll:true }); }, 30); }
+    function intro(){
+      var m2 = META[g], c = m2.ctl[lang], b = bestOf(g);
+      R.state = 'intro';
+      screen('<div class="cu-arc-card-s is-intro"><span class="cu-arc-role">' + esc(m2.role[lang]) + ' · ' + esc(dur(m2)) + '</span><h2>' + esc(m2.t[lang]) + '</h2><p>' + esc(m2.s[lang]) + '</p>' +
+        '<div class="cu-arc-ctl"><small>' + esc(t.ctl) + '</small>' + c.map(function(x){ return '<div><kbd>' + esc(x[0]) + '</kbd><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div>' +
+        (b ? '<div class="cu-arc-mini"><small>' + esc(t.best) + '</small><b>' + fmt(b) + '</b></div>' : '') +
+        '<button type="button" class="btn-primary" data-arc="go">▶ ' + esc(t.go) + '</button><em class="cu-arc-keys">' + esc(t.keys) + '</em></div>');
+      focusIn('[data-arc="go"]');
+    }
+    function begin(){
+      if(R.game && R.game.destroy) try{ R.game.destroy(); }catch(e){}
+      api.col = palette();
+      try{ R.game = w.CUGames[g](api); }catch(e){ console.error(e); return; }
+      R.state = 'play'; R.paused = false; R.last = 0; R.score = 0; screen(''); sfx(D ? 'go' : 'jump');
+      for(var k in keys) keys[k] = false;
+      cv.focus({ preventScroll:true });
+      if(R.game.start) R.game.start();
+    }
+    function pause(){
+      if(R.state !== 'play' || D) return;
+      R.state = 'pause'; R.paused = true;
+      screen('<div class="cu-arc-card-s is-pause"><h2>' + esc(t.paused) + '</h2><div class="cu-arc-acts"><button type="button" class="btn-primary" data-arc="resume">▶ ' + esc(t.resume) + '</button><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.quit) + '</button></div></div>');
+      focusIn('[data-arc="resume"]');
+    }
+    function resume(){ if(R.state !== 'pause') return; R.state = 'play'; R.paused = false; R.last = 0; screen(''); cv.focus({ preventScroll:true }); }
+    async function finish(score, stats, extra){
+      if(R.state !== 'play') return;
+      R.state = 'end'; R.paused = true; draw();
+      score = Math.max(0, Math.round(score)); R.score = score; R.stats = stats;
+      var prev = bestOf(g), rec = score > prev && score > 0;
+      if(rec) setBest(g, score);
+      if(D){ D.myFinal = score; if(extra && extra.opp != null){ D.oppFinal = extra.opp; D.oppScore = extra.opp; } duelSend(D, 'f', { s:score }); duelResult(R); duelSave(D, score); if(me()) submit(g, score); return; }
+      sfx(rec ? 'best' : 'end');
+      screen('<div class="cu-arc-card-s is-end"><span class="cu-arc-role">' + esc(t.over) + '</span>' + (rec ? '<span class="cu-arc-rec">★ ' + esc(t.newBest) + '</span>' : '') +
+        '<div class="cu-arc-big"><b data-to="' + score + '">' + (reduced ? fmt(score) : '0') + '</b><small>' + esc(t.score_s) + '</small></div>' +
+        '<dl class="cu-arc-stats">' + stats.map(function(s){ return '<div><dt>' + esc(s[0]) + '</dt><dd>' + esc(s[1]) + '</dd></div>'; }).join('') + '<div><dt>' + esc(t.best) + '</dt><dd>' + fmt(Math.max(prev, score)) + '</dd></div></dl>' +
+        '<p class="cu-arc-rk">' + esc(me() ? (client() && !boardOff ? t.saving : '') : t.login) + '</p>' +
+        '<div class="cu-arc-acts"><button type="button" class="btn-primary" data-arc="go">↻ ' + esc(t.again) + '</button><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div></div>');
+      countUp(scr.querySelector('.cu-arc-big b'));
+      focusIn('[data-arc="go"]');
+      if(me()){
+        var r = await submit(g, score), p = scr.querySelector('.cu-arc-rk');
+        if(p && R.state === 'end') p.textContent = r && r.rank ? (r.rank === 1 ? t.rank1 : t.rank.replace('{n}', r.rank)) : '';
+      }
+    }
+    R.pause = pause; R.resume = resume; R.begin = begin; R.screen = screen; R.draw = draw;
+    R.raf = requestAnimationFrame(frame);
+    if(D){ duelJoin(R); }
+    else intro();
+    loadGame(g).catch(function(){});
+    return R;
+  }
+  function stopRun(){ if(run){ var r = run; run = null; r.destroy(); } }
+  function paintMute(){
+    if(!run) return; var b = run.root.querySelector('[data-arc="mute"]'), t = T(); if(!b) return;
+    b.setAttribute('aria-pressed', muted ? 'true' : 'false'); b.title = muted ? t.unmute : t.mute; b.setAttribute('aria-label', b.title);
+    b.innerHTML = muted ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  }
+  function countUp(el){
+    if(!el || reduced) return; var to = +el.getAttribute('data-to') || 0, t0 = performance.now(), dur2 = 700;
+    (function f(now){ var k = Math.min(1, (now - t0) / dur2); el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if(k < 1 && el.isConnected) requestAnimationFrame(f); })(t0);
+  }
+  var loading = {};
+  function loadGame(g){
+    w.CUGames = w.CUGames || {};
+    if(w.CUGames[g]) return Promise.resolve();
+    if(loading[g]) return loading[g];
+    return (loading[g] = new Promise(function(res, rej){ var s = d.createElement('script'); s.src = '/cu-game-' + g + '.js?v=' + V; s.onload = res; s.onerror = function(e){ loading[g] = null; rej(e); }; d.head.appendChild(s); }));
+  }
+
+  /* ---------- duels (Soute) ----------
+     Salle = canal temps réel « arc-duel-<id> » : présence (qui est là) + diffusion (départ, scores toutes les 0,4 s, score final).
+     L'hôte lance le compte à rebours dès que l'invité est présent ; les deux jouent la même graine. */
+  function errMsg(e){ var t = T(), m = String((e && (e.message || e.details)) || ''); for(var k in t.errors) if(m.indexOf(k) >= 0) return t.errors[k]; return t.errors.generic; }
+  function duelSend(D, ev, payload){ if(D.ch) try{ D.ch.send({ type:'broadcast', event:ev, payload:payload }); }catch(e){} }
+  function duelLeave(D){ if(D.left) return; D.left = true; duelSend(D, 'bye', {}); var cl = client(), ch = D.ch; D.ch = null; setTimeout(function(){ try{ if(cl && ch) cl.removeChannel(ch); }catch(e){} }, 300); clearTimeout(D.goneT); clearTimeout(D.finT); }
+  async function duelSave(D, score){ var cl = client(); if(!cl) return; try{ var r = await cl.rpc('arcade_duel_result', { p_id:D.id, p_score:score }); if(r && r.data && D.oppFinal == null){ var o = D.host ? r.data.guest_score : r.data.host_score; if(o != null){ D.oppFinal = o; if(run && run.duel === D) duelResult(run); } } }catch(e){} }
+  function duelJoin(R){
+    var D = R.duel, t = T(), cl = client();
+    D.oppScore = 0; D.oppFinal = null; D.myFinal = null; D.oppHere = false; D.netH = {};
+    roomPaint(R);
+    if(!cl || !cl.channel) return;
+    var ch = D.ch = cl.channel('arc-duel-' + D.id, { config:{ presence:{ key:me() || 'x' }, broadcast:{ self:false } } });
+    ch.on('presence', { event:'sync' }, function(){
+      var st = ch.presenceState(); D.oppHere = !!st[D.oppId]; if(D.oppHere) D.gone = false;
+      if(R.state === 'room'){ roomPaint(R); if(D.oppHere && D.host && !D.started) duelGo(R, 3200, true); }
+    });
+    ch.on('broadcast', { event:'go' }, function(p){ if(!D.started) duelGo(R, (p.payload && p.payload.ms) || 3000, false); });
+    ch.on('broadcast', { event:'s' }, function(p){ D.oppScore = (p.payload && p.payload.s) || 0; });
+    ch.on('broadcast', { event:'f' }, function(p){ D.oppFinal = (p.payload && p.payload.s) || 0; D.oppScore = D.oppFinal; if(R.state === 'end') duelResult(R); });
+    ['w', 'p', 'e'].forEach(function(ev){ ch.on('broadcast', { event:ev }, function(m){ var h = D.netH[ev]; if(h) try{ h(m.payload || {}); }catch(e){ console.error(e); } }); });
+    ch.on('broadcast', { event:'no' }, function(){ D.declined = true; if(R.state === 'room') roomPaint(R); });
+    ch.on('broadcast', { event:'bye' }, function(){
+      D.oppHere = false; D.oppLeft = true;
+      if(R.state === 'room') roomPaint(R);
+      else if(R.state === 'play'){ if(D.host){ if(D.netH.p) D.netH.p({ x:0, y:0, d:0 }); } else R.api.end(R.score || 0, [], {}); }   // l'hôte continue seul ; l'invité s'arrête
+      else if(R.state === 'end' && D.oppFinal == null) duelResult(R);
+    });
+    ch.subscribe(function(status){ if(status === 'SUBSCRIBED') try{ ch.track({ n:myName(), at:Date.now() }); }catch(e){} });
+    // invité arrivé avant (ou après le départ de) l'hôte : au bout de 20 s, on propose de lui renvoyer un défi
+    if(!D.host) D.goneT = setTimeout(function(){ if(R.state === 'room' && !D.oppHere){ D.gone = true; roomPaint(R); } }, 20000);
+  }
+  function roomPaint(R){
+    var D = R.duel, t = T();
+    R.state = 'room';
+    var dot = function(on){ return '<i class="cu-arc-dot' + (on ? ' is-on' : '') + '"></i>'; };
+    var body;
+    if(D.declined) body = '<h2>' + esc(t.declined.replace('{n}', D.oppName)) + '</h2><div class="cu-arc-acts"><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div>';
+    else if(D.gone || (D.oppLeft && !D.host)) body = '<h2>' + esc(t.hostGone.replace('{n}', D.oppName)) + '</h2><p>' + esc(t.hostGoneS) + '</p><div class="cu-arc-acts"><button type="button" class="btn-primary" data-arc="reinvite">' + SW + ' ' + esc(t.reInvite) + '</button><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div>';
+    else body = '<h2>' + esc(D.host ? t.sent.replace('{n}', D.oppName) : t.waitHost.replace('{n}', D.oppName)) + '</h2>' + (D.host ? '<p>' + esc(t.wait) + '</p>' : '') +
+      '<ul class="cu-arc-room"><li>' + dot(true) + '<b>' + esc(t.you) + '</b><span>' + esc(t.ready) + '</span></li><li>' + dot(D.oppHere) + '<b>' + esc(D.oppName) + '</b><span>' + esc(D.oppHere ? t.ready : t.waiting) + '</span></li></ul>' +
+      '<div class="cu-arc-acts"><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.cancel) + '</button></div>';
+    R.screen('<div class="cu-arc-card-s is-room"><span class="cu-arc-role">' + SW + ' ' + esc(t.duelT) + '</span>' + body + '</div>');
+  }
+  function duelGo(R, ms, send){
+    var D = R.duel, t = T(); if(D.started) return; D.started = true;
+    if(send) duelSend(D, 'go', { ms:ms });
+    R.state = 'count'; var end = Date.now() + ms;
+    loadGame(R.g).then(function(){
+      function tick(){
+        if(run !== R) return clearInterval(R.cdT);
+        var left = Math.ceil((end - Date.now()) / 1000);
+        if(left <= 0){ clearInterval(R.cdT); R.begin(); return; }
+        if(R.cdN !== left){ R.cdN = left; sfx('count'); R.screen('<div class="cu-arc-count"><small>' + esc(t.vs.replace('{n}', D.oppName)) + '</small><b>' + left + '</b><span>' + esc(t.count) + '</span></div>'); }
+      }
+      tick(); R.cdT = setInterval(tick, 100);
+    });
+  }
+  function duelResult(R){
+    var D = R.duel, t = T(), my = D.myFinal, op = D.oppFinal;
+    var waitingOpp = op == null && !D.oppLeft;
+    if(waitingOpp && !D.finT) D.finT = setTimeout(function(){ if(run === R && D.oppFinal == null){ D.oppLeft = true; duelResult(R); } }, 12000);
+    var verdict = waitingOpp ? '' : op == null ? t.win : my > op ? t.win : my < op ? t.lose : t.draw;
+    if(verdict && !D.sounded){ D.sounded = true; sfx(verdict === t.lose ? 'end' : 'best'); }
+    R.screen('<div class="cu-arc-card-s is-end is-duel"><span class="cu-arc-role">' + SW + ' ' + esc(t.duelT) + '</span>' +
+      (verdict ? '<h2 class="cu-arc-verdict ' + (verdict === t.win ? 'is-win' : verdict === t.lose ? 'is-lose' : '') + '">' + esc(verdict) + '</h2>' : '<h2>' + esc(t.over) + '</h2>') +
+      '<div class="cu-arc-vs"><div class="' + (op == null || my >= op ? 'is-top' : '') + '"><small>' + esc(t.you) + '</small><b>' + fmt(my) + '</b></div><em>vs</em>' +
+        '<div class="' + (op != null && op >= my ? 'is-top' : '') + '"><small>' + esc(D.oppName) + '</small><b>' + (op == null ? (waitingOpp ? '…' : '—') : fmt(op)) + '</b></div></div>' +
+      (waitingOpp ? '<p class="cu-arc-rk">' + esc(t.oppWait.replace('{n}', D.oppName)) + '</p>' : D.oppLeft && op == null ? '<p class="cu-arc-rk is-muted">' + esc(t.oppLeft.replace('{n}', D.oppName)) + '</p>' : '') +
+      '<dl class="cu-arc-stats">' + (R.stats || []).map(function(s){ return '<div><dt>' + esc(s[0]) + '</dt><dd>' + esc(s[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      '<div class="cu-arc-acts"><button type="button" class="btn-primary" data-arc="reinvite">' + SW + ' ' + esc(t.rematch) + '</button><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div></div>');
+  }
+  async function invite(oppId, oppName){
+    var cl = client(), t = T();
+    if(!cl || !me()){ toast(t.needLogin, true); return false; }
+    var r = null; try{ r = await cl.rpc('arcade_duel_invite', { p_guest:oppId }); }catch(e){ r = { error:e }; }
+    if(!r || r.error || !r.data){ toast(errMsg(r && r.error), true); return false; }
+    openDuel({ id:r.data.id, seed:r.data.seed, host:true, oppId:oppId, oppName:oppName });
+    return true;
+  }
+  function openDuel(D){
+    if(!page) return;
+    if(window.CU && window.CU.go && page.hidden) window.CU.go('arcade');
+    setTimeout(function(){ startRun('soute', page, { duel:D }); try{ w.scrollTo({ top:0 }); }catch(e){} }, page.hidden ? 80 : 0);
+  }
+  async function answer(id, ok){
+    var cl = client(), t = T(); if(!cl) return;
+    var r = null; try{ r = await cl.rpc('arcade_duel_answer', { p_id:id, p_ok:ok }); }catch(e){ r = { error:e }; }
+    if(!r || r.error){ toast(errMsg(r && r.error), true); fillDuels(true); return; }
+    if(!ok){
+      // l'hôte attend peut-être dans la salle : on le prévient en passant
+      try{ var ch = cl.channel('arc-duel-' + id); ch.subscribe(function(st){ if(st === 'SUBSCRIBED'){ ch.send({ type:'broadcast', event:'no', payload:{} }); setTimeout(function(){ cl.removeChannel(ch); }, 600); } }); }catch(e){}
+      fillDuels(true); return;
+    }
+    openDuel({ id:id, seed:r.data.seed, host:false, oppId:r.data.host, oppName:r.data.name || '?' });
+  }
+  function toast(msg, bad){ try{ if(typeof toastShow === 'function') return toastShow(msg, !!bad); }catch(e){} try{ if(w.cuAlert) return w.cuAlert(msg); }catch(e){} }
+
+  /* ---------- défier : petite fenêtre avec recherche de joueur (CUKit.combo) ---------- */
+  function openInvite(){
+    var t = T();
+    if(!me()){ toast(t.needLogin, true); return; }
+    closeInvite();
+    var dlg = d.createElement('div'); dlg.className = 'cu-arc-dlg'; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', t.duelT);
+    dlg.innerHTML = '<div class="cu-arc-dlg-b"><span class="cu-arc-role">' + SW + ' ' + esc(t.duelT) + '</span><h2>' + esc(t.duel) + '</h2><p>' + esc(t.duelS) + '</p>' +
+      '<label class="cu-arc-who"><span>' + esc(t.who) + '</span><input type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(t.whoPh) + '"></label>' +
+      '<div class="cu-arc-acts"><button type="button" class="btn-primary" data-dl="send" disabled>' + SW + ' ' + esc(t.send) + '</button><button type="button" class="btn-secondary" data-dl="x">' + esc(t.cancel) + '</button></div></div>';
+    d.body.appendChild(dlg);
+    var inp = dlg.querySelector('input'), sendB = dlg.querySelector('[data-dl="send"]'), picked = null, last = [], lastQ = null;
+    function setPick(p){ picked = p; sendB.disabled = !p; if(p) inp.value = p.name; }
+    async function search(q){
+      var cl = client(); if(!cl) return [];
+      var qq = String(q || '').replace(/[%,()]/g, '').trim();
+      var req = cl.from('profiles').select('id,rsi_handle,discord_username,avatar_url').neq('id', me()).limit(8);
+      if(qq) req = req.or('rsi_handle.ilike.%' + qq + '%,discord_username.ilike.%' + qq + '%');
+      var r = null; try{ r = await req; }catch(e){}
+      return ((r && r.data) || []).map(function(p){ return { id:p.id, name:p.rsi_handle || p.discord_username || '?', sub:p.rsi_handle && p.discord_username ? '@' + p.discord_username : '' }; });
+    }
+    if(w.CUKit && w.CUKit.combo){
+      var qT = null;
+      w.CUKit.combo(inp, {
+        items:function(q){
+          if(q !== lastQ){ lastQ = q; clearTimeout(qT); qT = setTimeout(function(){ search(q).then(function(list){ if(q !== lastQ) return; last = list; if(d.activeElement === inp) inp.dispatchEvent(new Event('focus')); }); }, 180); }
+          return last.filter(function(p){ return !q || (p.name + ' ' + p.sub).toLowerCase().indexOf(String(q).toLowerCase()) >= 0; }).map(function(p){ return { v:p.name, label:p.name, sub:p.sub, value:p }; }); },
+        onPick:function(it){ setPick(it.value || it); },
+        empty:t.noOne
+      });
+    }
+    inp.addEventListener('input', function(){ if(picked && inp.value !== picked.name) setPick(null); });
+    search('').then(function(list){ last = list; lastQ = ''; if(d.activeElement === inp) inp.dispatchEvent(new Event('focus')); });
+    dlg.addEventListener('click', async function(e){
+      if(e.target === dlg || e.target.closest('[data-dl="x"]')){ closeInvite(); return; }
+      if(e.target.closest('[data-dl="send"]') && picked){ sendB.disabled = true; var ok = await invite(picked.id, picked.name); if(ok) closeInvite(); else sendB.disabled = false; }
+    });
+    dlg.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.stopPropagation(); closeInvite(); } });
+    setTimeout(function(){ inp.focus(); }, 30);
+  }
+  function closeInvite(){ var x = d.querySelector('.cu-arc-dlg'); if(x) x.remove(); }
+
+  /* ---------- messagerie : bulle du défi (« ::duel:: ») et de l'acceptation (« ::duelok:: ») ---------- */
+  var DUEL = '::duel::', DUELOK = '::duelok::';
+  function parse(c, mark){ if(!c || c.indexOf(mark) !== 0) return null; try{ return JSON.parse(c.slice(mark.length)); }catch(e){ return null; } }
+  var SWORD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6 13l5 5M4 20l3-3"/></svg>';
+  function nameOf(){ try{ var el = d.getElementById(w.innerWidth < 900 ? 'msgThreadPartnerNameMobile' : 'msgThreadPartnerName') || d.getElementById('msgThreadPartnerName'); var n = el && el.textContent.trim(); return n && n !== '—' ? n : '?'; }catch(e){ return '?'; } }
+  function duelBubble(j, isMine, item, ok){
+    var t = T(), n = nameOf(), kind = ok ? 'ok' : 'duel';
+    return '<div class="cu-jmsg cu-duel' + (ok ? ' is-ok' : '') + '"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + SWORD + '</span><div><b class="cu-duel-t">' + esc(title(kind, isMine, n)) + '</b><small>' + esc(t.msgS) + '</small></div></div>' +
+      (ok && !isMine ? '<div class="cu-capp-m">' + esc(t.msgOkS) + '</div>' : '') +
+      '<div class="cu-duel-st" data-duel="' + esc(j.id) + '" data-kind="' + kind + '" data-mine="' + (isMine ? 1 : 0) + '"></div></div>';
+  }
+  function title(kind, mine, n){ var t = T(); return (kind === 'ok' ? (mine ? t.msgAcc : t.msgOk) : (mine ? t.msgOut : t.msgIn)).replace('{n}', n || '?'); }
+  var fillT = null;
+  function fillLater(){ clearTimeout(fillT); fillT = setTimeout(function(){ fillDuels(false); }, 40); }
+  async function fillDuels(all){
+    var boxes = [].slice.call(d.querySelectorAll('.cu-duel-st' + (all ? '' : ':not([data-st])'))); if(!boxes.length) return;
+    var ids = {}; boxes.forEach(function(b){ ids[b.getAttribute('data-duel')] = 1; b.setAttribute('data-st', '…'); });
+    var cl = client(), r = null; if(!cl) return;
+    try{ r = await cl.from('arcade_duels').select('id,status,host,guest,host_score,guest_score,created_at').in('id', Object.keys(ids)); }catch(e){}
+    var map = {}, who = {}, my = me(); ((r && r.data) || []).forEach(function(x){ map[x.id] = x; who[my === x.host ? x.guest : x.host] = 1; });
+    var names = {}; try{ var pr = await cl.from('profiles').select('id,rsi_handle,discord_username').in('id', Object.keys(who)); ((pr && pr.data) || []).forEach(function(p){ names[p.id] = p.rsi_handle || p.discord_username || '?'; }); }catch(e){}
+    boxes.forEach(function(b){
+      var x = map[b.getAttribute('data-duel')]; b.setAttribute('data-st', x ? x.status : '?'); if(!x){ b.innerHTML = ''; return; }
+      var role = my === x.host ? 'host' : 'guest', n = names[role === 'host' ? x.guest : x.host] || '?', kind = b.getAttribute('data-kind');
+      var tt = b.parentNode && b.parentNode.querySelector('.cu-duel-t'); if(tt) tt.textContent = title(kind, b.getAttribute('data-mine') === '1', n);
+      b.innerHTML = stHtml(x, role, n, kind === 'ok');
+    });
+  }
+  function stHtml(x, role, n, okMsg){
+    var t = T(); if(!x) return '';
+    var fresh = Date.now() - new Date(x.created_at).getTime() < 15 * 60000;
+    if(x.status === 'done'){ var a = role === 'host' ? x.host_score : x.guest_score, b = role === 'host' ? x.guest_score : x.host_score; return '<div class="cu-jmsg-rvst' + (a > b ? ' is-validated' : a < b ? ' is-rejected' : '') + '">' + esc(t.stDone.replace('{a}', fmt(a)).replace('{b}', fmt(b))) + '</div>'; }
+    if(x.status === 'declined') return '<div class="cu-jmsg-rvst is-rejected">' + esc(t.stDecl) + '</div>';
+    if(!desktop()) return '<div class="cu-jmsg-rvst">' + esc(t.stDesk) + '</div>';
+    if(x.status === 'pending' && !fresh) return '<div class="cu-jmsg-rvst">' + esc(t.stExp) + '</div>';
+    if(role === 'guest' && x.status === 'pending' && !okMsg) return '<div class="cu-jmsg-rva"><button type="button" class="btn-logout btn-sm" data-duel-a="0" data-id="' + esc(x.id) + '">' + esc(t.refuse) + '</button><button type="button" class="btn-primary btn-sm" data-duel-a="1" data-id="' + esc(x.id) + '">' + SW + ' ' + esc(t.accept) + '</button></div>';
+    if(x.status === 'accepted' && fresh) return '<div class="cu-jmsg-rva"><button type="button" class="btn-primary btn-sm" data-duel-j="' + esc(x.id) + '" data-host="' + (role === 'host' ? 1 : 0) + '" data-opp="' + esc(role === 'host' ? x.guest : x.host) + '" data-n="' + esc(n) + '">' + SW + ' ' + esc(t.join) + '</button></div>';
+    if(role === 'host' && x.status === 'pending') return '<div class="cu-jmsg-rvst">' + esc(t.stPend) + '</div>';
+    return '';
+  }
+  d.addEventListener('click', async function(e){
+    var a = e.target.closest && e.target.closest('[data-duel-a]'), j = e.target.closest && e.target.closest('[data-duel-j]');
+    if(a){ e.stopPropagation(); a.disabled = true; await answer(a.getAttribute('data-id'), a.getAttribute('data-duel-a') === '1'); return; }
+    if(j){ e.stopPropagation(); var cl = client(), r = null; try{ r = await cl.from('arcade_duels').select('id,seed').eq('id', j.getAttribute('data-duel-j')).maybeSingle(); }catch(er){}
+      if(r && r.data) openDuel({ id:r.data.id, seed:r.data.seed, host:j.getAttribute('data-host') === '1', oppId:j.getAttribute('data-opp'), oppName:j.getAttribute('data-n') || '?' }); }
+  }, true);
+  function hooks(){
+    var ob = window.chatBubbleHtml;
+    if(typeof ob === 'function' && !ob.__arc) { window.chatBubbleHtml = function(item, isMine){
+      var j = item && parse(item.content, DUEL), k = !j && item && parse(item.content, DUELOK);
+      if(!j && !k) return ob.apply(this, arguments);
+      var time = ''; try{ time = new Date(item.created_at).toLocaleTimeString(L() === 'en' ? 'en-GB' : 'fr-FR', { hour:'2-digit', minute:'2-digit' }); }catch(e){}
+      fillLater();
+      return '<div class="chat-bubble-row ' + (isMine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + duelBubble(j || k, isMine, item, !!k) + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
+    }; window.chatBubbleHtml.__arc = 1; }
+    var op = window.msgConvPreviewHtml;
+    if(typeof op === 'function' && !op.__arc){ window.msgConvPreviewHtml = function(latest){
+      var c = latest && latest.content;
+      if(c && (c.indexOf(DUEL) === 0 || c.indexOf(DUELOK) === 0)) return '<span class="cu-jmsg-prev">◎ ' + esc(T().prev) + '</span>';
+      return op.apply(this, arguments);
+    }; window.msgConvPreviewHtml.__arc = 1; }
+  }
+
+  /* ---------- aperçus vectoriels des cartes (animés en CSS, figés en mouvement réduit) ---------- */
+  var VIS = {
+    soute:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-grid"><path d="M0 30h320M0 75h320M0 120h320M60 0v150M140 0v150M220 0v150M300 0v150"/></g>' +
+      '<g class="v-ship"><path d="M-10 40h88l12 8v6H86v40h4v8l-12 8H-10z"/><path d="M26 30h40l6 10" /><path class="v-bay" d="M20 54h66v40H20z"/><path d="M86 94l22 14" class="v-ramp"/></g>' +
+      '<path class="v-beam" d="M92 50 L232 92 L250 74 Z"/><circle class="v-tur" cx="92" cy="50" r="5"/>' +
+      '<g class="v-crate c1"><rect x="230" y="70" width="26" height="26"/><path d="M230 83h26M243 70v26"/></g><g class="v-crate c2"><rect x="270" y="24" width="18" height="18"/><path d="M270 33h18"/></g><g class="v-crate c3"><rect x="180" y="112" width="14" height="14"/></g></svg>',
+    pyro:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-stars"><circle cx="30" cy="20" r="1"/><circle cx="90" cy="120" r="1"/><circle cx="200" cy="30" r="1.2"/><circle cx="280" cy="110" r="1"/><circle cx="150" cy="60" r=".8"/><circle cx="250" cy="70" r=".8"/></g>' +
+      '<g class="v-iron"><path d="M-6 92h60l10 6v10l-8 8H-6z"/><path d="M30 92l4-8h16l4 8"/></g>' +
+      '<g class="v-me"><path d="M132 72l-11-4-12-1-4 3v4l4 3 12-1z"/><path d="M118 68l-6-9h-4l2 10M118 76l-6 9h-4l2-10"/></g><path class="v-shot s1" d="M138 72h18"/><path class="v-shot s2" d="M170 62h16"/>' +
+      '<g class="v-foe f1"><path d="M240 50l16-8-6 8 6 8z"/></g><g class="v-foe f2"><path d="M262 100l16-8-6 8 6 8z"/></g><g class="v-boom"><circle cx="214" cy="74" r="10"/><path d="M214 58v-6M230 74h6M214 90v6M198 74h-6"/></g>' +
+      '<g class="v-pw"><path d="M200 118l8-5 8 5v9l-8 5-8-5z"/></g></svg>'
+  };
+
+  /* ---------- page ---------- */
+  var page = null, tab = lsGet('cu-arc-tab', 'soute');
+  if(GAMES.indexOf(tab) < 0) tab = 'soute';
+  function lobby(){
+    stopRun(); closeInvite();
+    if(!page) return;
+    var t = T(), lang = L(), desk = desktop();
+    page.innerHTML =
+      '<header class="cu-arc-head"><div class="cu-arc-hc"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div><h1 class="cu-arc-h1">' + esc(t.h) + ' <span>' + esc(t.hs) + '</span></h1><p>' + esc(t.l) + '</p></div>' +
+        '<div class="cu-arc-wk"><small>' + esc(t.board) + '</small><b>' + esc(t.reset.replace('{t}', resetIn())) + '</b></div></header>' +
+      (desk ? '<div class="cu-arc-grid">' + GAMES.map(function(g, i){
+        var m = META[g];
+        return '<article class="cu-arc-gc" data-g="' + g + '" style="--i:' + i + '">' +
+          '<button type="button" class="cu-arc-vis" data-arc="play" data-g="' + g + '" aria-label="' + esc(t.play + ' · ' + m.t[lang]) + '">' + VIS[g] + '<span class="cu-arc-play" aria-hidden="true">▶</span></button>' +
+          '<div class="cu-arc-gb"><div class="cu-arc-tg"><span class="cu-arc-role">' + esc(m.role[lang]) + '</span>' + (m.duel ? '<span class="cu-arc-duel-tag">' + SW + ' ' + esc(lang === 'en' ? 'Duel' : 'Duel') + '</span>' : '') + '<span class="cu-arc-dur">' + esc(dur(m)) + '</span></div>' +
+            '<h2>' + esc(m.t[lang]) + '</h2><p>' + esc(m.s[lang]) + '</p>' +
+            '<dl class="cu-arc-st"><div><dt>' + esc(t.best) + '</dt><dd data-best="' + g + '">' + (bestOf(g) ? fmt(bestOf(g)) : '<span class="muted">' + esc(t.noneMe) + '</span>') + '</dd></div>' +
+              '<div><dt>' + esc(t.top) + '</dt><dd data-top="' + g + '"><span class="muted">—</span></dd></div></dl>' +
+            '<div class="cu-arc-btns"><button type="button" class="btn-primary btn-sm cu-arc-go" data-arc="play" data-g="' + g + '">' + esc(t.play) + ' ›</button>' +
+              (m.duel ? '<button type="button" class="btn-secondary btn-sm" data-arc="duel">' + SW + ' ' + esc(t.duel) + '</button>' : '') + '</div></div></article>';
+      }).join('') + '</div>' : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') +
+      '<section class="cu-arc-board"><header class="cu-arc-bh"><div><h2>' + esc(t.board) + '</h2><p>' + esc(t.boardS) + '</p></div>' +
+        '<div class="cu-arc-seg" role="tablist">' + GAMES.map(function(g){ return '<button type="button" role="tab" data-arc="tab" data-g="' + g + '" aria-selected="' + (g === tab) + '">' + esc(META[g].t[lang]) + '</button>'; }).join('') + '</div></header>' +
+        '<div class="cu-arc-list" id="cuArcList"><div class="cu-arc-load"><i></i><i></i><i></i></div></div></section>';
+    GAMES.forEach(function(g){ loadBoard(g).then(function(v){ paintCard(g, v); if(g === tab) paintBoard(); }); });
+  }
+  function paintCard(g, v){
+    if(!page) return; var t = T();
+    var top = v && v.top && v.top[0], el = page.querySelector('[data-top="' + g + '"]'), be = page.querySelector('[data-best="' + g + '"]');
+    if(el) el.innerHTML = top ? esc(top.name) + ' <b>' + fmt(top.score) + '</b>' : '<span class="muted">' + esc(v ? t.none : '—') + '</span>';
+    var mine = Math.max(bestOf(g), (v && v.me && v.me.score) || 0);
+    if(be && mine) be.innerHTML = fmt(mine) + (v && v.me ? ' <small>#' + v.me.rank + '</small>' : '');
+  }
+  function paintBoard(){
+    var box = page && page.querySelector('#cuArcList'); if(!box) return;
+    var t = T(), c = BOARD[tab], v = c && c.v, mine = me();
+    if(!c){ box.innerHTML = '<div class="cu-arc-load"><i></i><i></i><i></i></div>'; return; }
+    if(!v){ box.innerHTML = '<p class="cu-arc-empty">' + esc(t.boardOff) + '</p>'; return; }
+    var top = v.top || [];
+    if(!top.length){ box.innerHTML = '<div class="cu-arc-empty"><p>' + esc(t.boardNone) + '</p>' + (desktop() ? '<button type="button" class="btn-secondary btn-sm" data-arc="play" data-g="' + tab + '">' + esc(t.play) + ' ›</button>' : '') + '</div>'; return; }
+    var max = top[0].score || 1, inTop = top.some(function(p){ return p.id === mine; });
+    box.innerHTML = '<ol class="cu-arc-rows">' + top.map(function(p, i){
+      return '<li class="cu-arc-row' + (p.id === mine ? ' is-me' : '') + (p.rank <= 3 ? ' r' + p.rank : '') + '" style="--i:' + i + ';--w:' + Math.max(4, Math.round(p.score / max * 100)) + '%">' +
+        '<span class="r">' + p.rank + '</span><span class="av">' + (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" loading="lazy">' : esc((p.name || '?').charAt(0).toUpperCase())) + '</span>' +
+        '<span class="n">' + esc(p.name) + (p.id === mine ? ' <em>' + esc(t.me) + '</em>' : '') + '</span><span class="s">' + fmt(p.score) + '</span><i class="bar" aria-hidden="true"></i></li>';
+    }).join('') + (mine && v.me && !inTop ? '<li class="cu-arc-row is-me is-sticky"><span class="r">' + v.me.rank + '</span><span class="av">★</span><span class="n">' + esc(t.me) + '</span><span class="s">' + fmt(v.me.score) + '</span></li>' : '') + '</ol>' +
+      '<p class="cu-arc-tot">' + esc(v.total > 1 ? t.players.replace('{n}', v.total) : t.player) + '</p>';
+  }
+
+  function onClick(e){
+    var b = e.target.closest('[data-arc]'); if(!b || !page || !page.contains(b)) return;
+    var a = b.getAttribute('data-arc'), g = b.getAttribute('data-g');
+    if(a === 'play'){ play(g); return; }
+    if(a === 'duel'){ openInvite(); return; }
+    if(a === 'tab'){ tab = g; lsSet('cu-arc-tab', g); page.querySelectorAll('[data-arc="tab"]').forEach(function(x){ x.setAttribute('aria-selected', x.getAttribute('data-g') === g); }); paintBoard(); loadBoard(g).then(paintBoard); return; }
+    if(a === 'lobby'){ lobby(); try{ w.scrollTo({ top:0 }); }catch(er){} return; }
+    if(!run) return;
+    if(a === 'reinvite' && run.duel){ var D = run.duel; invite(D.oppId, D.oppName); return; }
+    if(a === 'go'){ loadGame(run.g).then(function(){ if(run) run.begin(); }); return; }
+    if(a === 'pause'){ if(run.state === 'play') run.pause(); else if(run.state === 'pause') run.resume(); return; }
+    if(a === 'resume'){ run.resume(); return; }
+    if(a === 'mute'){ muted = !muted; lsSet('cu-arc-mute', muted ? '1' : ''); paintMute(); if(!muted) sfx('tick'); return; }
+  }
+  function play(g){
+    if(META[g] === undefined || !page || !desktop()) return;
+    startRun(g, page);
+    try{ var r = page.getBoundingClientRect(); if(r.top < 0 || r.top > 120) w.scrollTo({ top:Math.max(0, w.scrollY + r.top - 90), behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
+  }
+
+  function ready(fn){ if(window.CU && window.CU.register) fn(); else setTimeout(function(){ ready(fn); }, 120); }
+  ready(function(){
+    hooks(); setTimeout(hooks, 1500);   // après cu-courier.js, qui enveloppe aussi les bulles
+    var anchor = d.getElementById('view-client-dash'); if(!anchor) return;
+    page = d.createElement('div'); page.id = 'cuArcPage'; page.className = 'cu-page cu-arc'; page.hidden = true;
+    anchor.parentNode.insertBefore(page, anchor);
+    page.addEventListener('click', onClick);
+    // page quittée (autre onglet du site) : la partie solo se met en pause ; un duel en attente est abandonné
+    try{ new MutationObserver(function(){ if(!page.hidden || !run) return; if(run.duel){ if(run.state !== 'play') lobby(); } else if(run.state === 'play') run.pause(); }).observe(page, { attributes:true, attributeFilter:['hidden'] }); }catch(e){}
+    window.CU.register('arcade', {
+      el:function(){ return page; },
+      onShow:function(){ if(!run || page.__lang !== L()){ if(run && run.duel) return; page.__lang = L(); lobby(); } else if(run) run.fit(); }
+    });
+    var orig = window.setLang;
+    if(typeof orig === 'function') window.setLang = function(){ var r = orig.apply(this, arguments); page.__lang = null; if(!page.hidden && !run) { page.__lang = L(); lobby(); } return r; };
+    try{ if(/[?&]tab=arcade\b/.test(location.search) || location.hash === '#arcade') setTimeout(function(){ window.CU.go('arcade'); }, 600); }catch(e){}
+  });
+
+  w.CUArcade = { ships:SHIPS, desktop:desktop, _run:function(){ return run; }, _open:function(D){ openDuel(D); }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite };
+})();

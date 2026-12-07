@@ -5,10 +5,9 @@
    - fichiers statiques /music/*.mp3 (128 kb/s, ~3,7 Mo) + pochettes /music/*.webp, chargés seulement au 1er « Lecture » ;
    - jamais de lecture automatique ; titre, volume et position mémorisés (localStorage « cu-music ») ;
    - égaliseur piloté par timeupdate (~4 fois / s), pas d'animation CSS en boucle (règle de l'overlay en jeu) ;
-   - comme une vraie radio : pas de liste ni de choix du titre, pas de déplacement dans le titre ; seulement précédent / suivant ;
    - mini lecteur (pill) : site = quand le lecteur du dashboard n'est pas à l'écran, overlay = sous la pastille réduite ;
    - touches multimédia du clavier / du système (Media Session) ; un seul onglet du site joue à la fois.
-   API : mount(host, { lang }) · pill(host, { lang, always, onOpen }) · panel(true|false, { lang, onClose }) · refresh() · toggle() · next() · prev()
+   API : mount(host, { lang }) · pill(host, { lang, always, onOpen }) · panel(true|false, { lang, onClose }) · refresh() · toggle() · next() · prev() · play(i)
          preview(true|false) (visite guidée : lance un extrait en fondu, puis remet tout comme avant) · title(lang)
    ===================================================================== */
 (function(){
@@ -28,9 +27,9 @@
   ];
   var TX = {
     fr:{ k:'Radio', sub:'Synthwave industrielle', air:'À l\'antenne', off:'En pause', ready:'Prêt à jouer', play:'Lecture', pause:'Pause', prev:'Titre précédent', next:'Titre suivant',
-      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Avancement du titre', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres' },
+      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', up:'À suivre', track:'Titre', playT:'Écouter', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres' },
     en:{ k:'Radio', sub:'Industrial synthwave', air:'On air', off:'Paused', ready:'Ready to play', play:'Play', pause:'Pause', prev:'Previous track', next:'Next track',
-      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track progress', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks' }
+      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', up:'Up next', track:'Track', playT:'Play', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks' }
   };
   var IC = {
     play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
@@ -94,6 +93,8 @@
   function prev(){ own(); var on = playing(); if(a && a.currentTime > 4){ a.currentTime = 0; return; } load(S.i - 1, 0); if(on) go(); }
   function setVol(v){ S.vol = Math.min(1, Math.max(0, v)); S.muted = S.vol === 0 ? S.muted : false; vol(); save(); paintVol(); }
   function muteT(){ S.muted = !S.muted; vol(); save(); paintVol(); }
+  function play(i){ own(); if(i === S.i && a){ if(!playing()) go(); return; } audio(); load(i, 0); go(); }
+  function seek(f){ audio(); var du = dur(S.i); try{ a.currentTime = Math.max(0, Math.min(du - .5, f * du)); }catch(e){} tick(); }
   function close(){ own(); stop(true, function(){ S.started = false; paint(); }); }
   /* visite guidée : un extrait qui démarre en fondu, puis tout redevient comme avant (sauf si le joueur a pris la main) */
   function preview(on){
@@ -126,25 +127,40 @@
 
   /* ---------- vues ---------- */
   function eq(){ return '<span class="cu-mp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'; }
+  function n2(k){ return String(k + 1).padStart(2, '0'); }
+  function total(){ var t = 0; TRACKS.forEach(function(tr, k){ t += dur(k); }); return Math.round(t / 60); }
+  // lecteur : bloc « à l'antenne » éclairé par sa pochette (pochette, titre, position, commandes), puis la liste des titres
   function playerHtml(x){
-    var t = cur(), on = playing();
+    var t = cur(), on = playing(), nx = (S.i + 1) % TRACKS.length;
     return '<div class="cu-mp-main">' +
+        '<div class="cu-mp-amb" aria-hidden="true"><img src="' + BASE + t.c + '" alt="" width="320" height="320" decoding="async"></div>' +
         '<div class="cu-mp-art"><img src="' + BASE + t.c + '" alt="" width="320" height="320" decoding="async">' + eq() + '</div>' +
         '<div class="cu-mp-info">' +
-          '<div class="cu-mp-k"><i class="cu-mp-dot"></i><span class="cu-mp-st">' + esc(on ? x.air : S.started ? x.off : x.ready) + '</span><span class="cu-mp-vn">Vol.' + t.v + '</span></div>' +
+          '<div class="cu-mp-k"><i class="cu-mp-dot"></i><span class="cu-mp-st">' + esc(on ? x.air : S.started ? x.off : x.ready) + '</span><span class="cu-mp-vn">' + n2(S.i) + '<span>/' + n2(TRACKS.length - 1) + '</span></span></div>' +
           '<div class="cu-mp-t" title="' + esc(t.t) + '">' + esc(t.t) + '</div>' +
-          '<div class="cu-mp-a">' + esc(ARTIST) + ' <span>· ' + esc(x.sub) + '</span></div>' +
-          '<div class="cu-mp-seek"><span class="cu-mp-ct">' + mmss(a ? a.currentTime : S.pos) + '</span>' +
-            '<span class="cu-mp-bar" role="progressbar" aria-label="' + esc(x.seek) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>' +
-            '<span class="cu-mp-dt">' + mmss(dur(S.i)) + '</span></div>' +
-          '<div class="cu-mp-ctl">' +
-            '<button type="button" class="cu-mp-b" data-mp="prev" aria-label="' + esc(x.prev) + '" title="' + esc(x.prev) + '">' + IC.prev + '</button>' +
-            '<button type="button" class="cu-mp-b cu-mp-play" data-mp="toggle" aria-label="' + esc(on ? x.pause : x.play) + '" title="' + esc(on ? x.pause : x.play) + '">' + (on ? IC.pause : IC.play) + '</button>' +
-            '<button type="button" class="cu-mp-b" data-mp="next" aria-label="' + esc(x.next) + '" title="' + esc(x.next) + '">' + IC.next + '</button>' +
-            '<span class="cu-mp-vol"><button type="button" class="cu-mp-b cu-mp-mute" data-mp="mute" aria-label="' + esc(S.muted ? x.unmute : x.mute) + '" title="' + esc(S.muted ? x.unmute : x.mute) + '">' + (S.muted || !S.vol ? IC.mute : IC.vol) + '</button>' +
-              '<input type="range" class="cu-mp-vr" min="0" max="100" step="1" value="' + Math.round(S.vol * 100) + '" aria-label="' + esc(x.vol) + '"></span>' +
-          '</div>' +
+          '<div class="cu-mp-a">' + esc(ARTIST) + ' <span>· Vol.' + t.v + '</span></div>' +
         '</div>' +
+        '<div class="cu-mp-seek"><span class="cu-mp-ct">' + mmss(a ? a.currentTime : S.pos) + '</span>' +
+          '<input type="range" class="cu-mp-bar" min="0" max="1000" step="1" value="0" aria-label="' + esc(x.seek) + '">' +
+          '<span class="cu-mp-dt">' + mmss(dur(S.i)) + '</span></div>' +
+        '<div class="cu-mp-ctl">' +
+          '<button type="button" class="cu-mp-b" data-mp="prev" aria-label="' + esc(x.prev) + '" title="' + esc(x.prev) + '">' + IC.prev + '</button>' +
+          '<button type="button" class="cu-mp-b cu-mp-play" data-mp="toggle" aria-label="' + esc(on ? x.pause : x.play) + '" title="' + esc(on ? x.pause : x.play) + '">' + (on ? IC.pause : IC.play) + '</button>' +
+          '<button type="button" class="cu-mp-b" data-mp="next" aria-label="' + esc(x.next) + '" title="' + esc(x.next) + '">' + IC.next + '</button>' +
+          '<span class="cu-mp-vol"><button type="button" class="cu-mp-b cu-mp-mute" data-mp="mute" aria-label="' + esc(S.muted ? x.unmute : x.mute) + '" title="' + esc(S.muted ? x.unmute : x.mute) + '">' + (S.muted || !S.vol ? IC.mute : IC.vol) + '</button>' +
+            '<input type="range" class="cu-mp-vr" min="0" max="100" step="1" value="' + Math.round(S.vol * 100) + '" aria-label="' + esc(x.vol) + '"></span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cu-mp-side">' +
+        '<div class="cu-mp-lh"><b>' + esc(x.list) + '</b><span>' + esc(x.n.replace('{n}', TRACKS.length)) + ' · ' + total() + ' min</span></div>' +
+        '<ol class="cu-mp-list" aria-label="' + esc(x.list) + '">' + TRACKS.map(function(tr, k){
+          var c = k === S.i, up = k === nx && on;
+          return '<li><button type="button" class="cu-mp-row' + (c ? ' is-cur' : '') + (up ? ' is-next' : '') + '" data-mp="pick" data-i="' + k + '"' + (c ? ' aria-current="true"' : '') + '>' +
+            '<span class="cu-mp-rn">' + (c ? eq() : '<em>' + n2(k) + '</em>' + IC.play) + '</span>' +
+            '<img src="' + BASE + tr.c + '" alt="" width="320" height="320" loading="lazy" decoding="async">' +
+            '<span class="cu-mp-rt"><b>' + esc(tr.t) + '</b><small>Vol.' + tr.v + (up ? ' · <i>' + esc(x.up) + '</i>' : '') + '</small></span>' +
+            '<span class="cu-mp-rd">' + mmss(dur(k)) + '</span></button></li>';
+        }).join('') + '</ol>' +
       '</div>';
   }
   function pillHtml(x){
@@ -161,10 +177,12 @@
     if(k === 'open'){ if(v.o.onOpen) v.o.onOpen(); return; }
     e.stopPropagation();
     if(k === 'toggle') toggle(); else if(k === 'next') next(); else if(k === 'prev') prev(); else if(k === 'mute') muteT(); else if(k === 'close') close();
+    else if(k === 'pick') play(+b.getAttribute('data-i'));
   }; }
   function onInput(e){
     var t = e.target;
-    if(t.classList.contains('cu-mp-vr')){ setVol(t.value / 100); }
+    if(t.classList.contains('cu-mp-bar')){ own(); seek(t.value / 1000); }
+    else if(t.classList.contains('cu-mp-vr')){ setVol(t.value / 100); }
   }
   function sig(v){ return [v.kind, S.i, playing(), S.started, S.muted || !S.vol, L(v.o) === TX.en, dur(S.i) | 0].join('|'); }
   function paint(){
@@ -173,9 +191,11 @@
       var s = sig(v), x = L(v.o);
       if(v.sig !== s){
         // le curseur de volume garde le focus clavier : on ne redessine pas sous les doigts du joueur
-        var fv = v.el.contains(d.activeElement) && d.activeElement.classList && d.activeElement.className.match(/cu-mp-vr/);
+        var fv = v.el.contains(d.activeElement) && d.activeElement.classList && d.activeElement.className.match(/cu-mp-(vr|bar)/);
         v.sig = s; v.el.innerHTML = v.kind === 'pill' ? pillHtml(x) : '<div class="cu-mp-g">' + playerHtml(x) + '</div>';
         if(fv){ var f = v.el.querySelector('.' + fv[0]); if(f) f.focus(); }
+        var ls = v.el.querySelector('.cu-mp-list'), rc = ls && ls.querySelector('.is-cur');
+        if(rc && ls.scrollHeight > ls.clientHeight){ var li = rc.parentNode, top = li.offsetTop - ls.offsetTop; if(top < ls.scrollTop || top + li.offsetHeight > ls.scrollTop + ls.clientHeight) ls.scrollTop = Math.max(0, top - ls.clientHeight / 2 + li.offsetHeight / 2); }
       }
       v.el.classList.toggle('is-on', playing()); v.el.classList.toggle('is-started', S.started);
     });
@@ -194,7 +214,8 @@
     var t = a ? a.currentTime : S.pos, du = dur(S.i), f = du ? Math.min(1, t / du) : 0, on = playing();
     var hs = null; if(on && Date.now() - eqT > 200){ eqT = Date.now(); hs = [0, 1, 2, 3].map(function(){ return (.25 + Math.random() * .75).toFixed(2); }); }
     views.concat(pills).forEach(function(v){
-      var b = v.el.querySelector('.cu-mp-bar'); if(b){ b.style.setProperty('--p', (f * 100).toFixed(2) + '%'); b.setAttribute('aria-valuenow', Math.round(f * 100)); }
+      var b = v.el.querySelector('.cu-mp-bar'); if(b && d.activeElement !== b) b.value = Math.round(f * 1000);
+      if(b) b.style.setProperty('--p', (f * 100).toFixed(2) + '%');
       var vr = v.el.querySelector('.cu-mp-vr'); if(vr) vr.style.setProperty('--p', Math.round((S.muted ? 0 : S.vol) * 100) + '%');
       var c = v.el.querySelector('.cu-mp-ct'); if(c) c.textContent = mmss(t);
       var pb = v.el.querySelector('.cu-mp-pbar'); if(pb) pb.style.transform = 'scaleX(' + f.toFixed(4) + ')';
@@ -266,6 +287,6 @@
   }
   function panelOpen(){ return !!(pop && !pop.hidden); }
 
-  w.CUMusic = { tracks:TRACKS, artist:ARTIST, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, preview:preview, game:game,
+  w.CUMusic = { tracks:TRACKS, artist:ARTIST, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview, game:game,
     refresh:paint, playing:playing, started:function(){ return S.started; }, title:function(lang){ var x = TX[lang === 'en' ? 'en' : 'fr']; return x.k + ' · ' + ARTIST; } };
 })();

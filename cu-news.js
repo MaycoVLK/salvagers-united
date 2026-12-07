@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-07-radio-qj', at:'2026-12-07',
+    fr:{ t:'Nouvelle station : Quasi Jazzy Radio', s:'La radio a maintenant deux stations. À côté de Salvage and Riff, voici le jazz spatial de Jon Martel : 7 titres, de Void Drifta à To Theta and Beyond. Choisis ta station, puis ouvre son album pour choisir un titre.' },
+    en:{ t:'New station: Quasi Jazzy Radio', s:'The radio now has two stations. Next to Salvage and Riff, here is Jon Martel\'s space jazz: 7 tracks, from Void Drifta to To Theta and Beyond. Pick your station, then open its album to choose a track.' },
+    site:['music'], overlay:['music'] },
   { id:'2026-12-07-radio-3', at:'2026-12-07',
     fr:{ t:'Radio : 3 nouveaux titres et un lecteur repensé', s:'S.U Medical Check-up, Nyxian Bikini Chicks et Fill my Hold rejoignent Salvage and Riff : 9 titres à l\'antenne. Le lecteur s\'éclaire aux couleurs de la pochette, la liste montre le titre en cours et celui « À suivre ».' },
     en:{ t:'Radio: 3 new tracks and a redesigned player', s:'S.U Medical Check-up, Nyxian Bikini Chicks and Fill my Hold join Salvage and Riff: 9 tracks on air. The player now glows with the cover\'s colours, and the list shows the current track and the one "Up next".' },

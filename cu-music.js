@@ -1,34 +1,47 @@
 /* =====================================================================
-   COURIERS UNITED · Radio « Salvage and Riff » (window.CUMusic)
-   Composant du design system, partagé par le site (dashboard) et l'overlay (accueil du terminal).
+   COURIERS UNITED · Radio de bord (window.CUMusic) : plusieurs stations (Salvage and Riff, Quasi Jazzy Radio…)
+   Composant du design system, partagé par le site (panneau radio) et l'overlay (accueil du terminal).
    - un seul lecteur audio pour toute la page : chaque vue montée (mount) n'est qu'un écran de contrôle ;
-   - fichiers statiques /music/*.mp3 (128 kb/s, ~3,7 Mo) + pochettes /music/*.webp, chargés seulement au 1er « Lecture » ;
-   - jamais de lecture automatique ; titre, volume et position mémorisés (localStorage « cu-music ») ;
+   - deux écrans par vue : le choix de la station, puis le détail de l'album (titre en cours + liste des titres) ;
+   - fichiers statiques /music/… (128 kb/s) + pochettes webp, chargés seulement au 1er « Lecture » ;
+   - jamais de lecture automatique ; station, titre et position de chaque station, volume : mémorisés (localStorage « cu-music ») ;
    - égaliseur piloté par timeupdate (~4 fois / s), pas d'animation CSS en boucle (règle de l'overlay en jeu) ;
-   - mini lecteur (pill) : site = quand le lecteur du dashboard n'est pas à l'écran, overlay = sous la pastille réduite ;
+   - mini lecteur (pill) : site = quand le lecteur n'est pas à l'écran, overlay = sous la pastille réduite ;
    - touches multimédia du clavier / du système (Media Session) ; un seul onglet du site joue à la fois.
    API : mount(host, { lang }) · pill(host, { lang, always, onOpen }) · panel(true|false, { lang, onClose }) · refresh() · toggle() · next() · prev() · play(i)
-         preview(true|false) (visite guidée : lance un extrait en fondu, puis remet tout comme avant) · title(lang)
+         preview(true|false) (visite guidée : lance un extrait en fondu, puis remet tout comme avant) · game(true|false) · title(lang) · stations
    ===================================================================== */
 (function(){
   'use strict';
   var d = document, w = window, BASE = '/music/';
-  var ARTIST = 'Salvage and Riff';
-  var TRACKS = [
-    { f:'01-nice-tits-iba.mp3',        c:'01.webp', t:'Nice tits Iba',                  v:1, d:225 },
-    { f:'02-escape-from-work.mp3',     c:'02.webp', t:'Escape from Work',               v:2, d:239 },
-    { f:'03-ashford-special-power.mp3', c:'03.webp', t:'Ashford got some special power', v:3, d:249 },
-    { f:'04-broadback-system.mp3',     c:'04.webp', t:'Broadback System',               v:4, d:222 },
-    { f:'05-the-way-of-scrapshido.mp3', c:'05.webp', t:'The Way of Scrapshido',        v:5, d:228 },
-    { f:'06-detatryne-wars-flashback.mp3', c:'06.webp', t:'Detatryne Wars Flashback',   v:6, d:240 },
-    { f:'07-su-medical-check-up.mp3',  c:'07.webp', t:'S.U Medical Check-up',          v:7, d:198 },
-    { f:'08-nyxian-bikini-chicks.mp3', c:'08.webp', t:'Nyxian Bikini Chicks',          v:8, d:238 },
-    { f:'09-fill-my-hold.mp3',         c:'09.webp', t:'Fill my Hold',                  v:9, d:233 }
+  // une station = un album : dossier, artiste, genre, pochette de la station (mosaïque si chaque titre a la sienne), titres
+  var STATIONS = [
+    { id:'sr', name:'Salvage and Riff', artist:'Salvage and Riff', dir:'', g:{ fr:'Synthwave industrielle', en:'Industrial synthwave' }, mosaic:['09.webp', '07.webp', '05.webp', '03.webp'], tracks:[
+      { f:'01-nice-tits-iba.mp3',        c:'01.webp', t:'Nice tits Iba',                  v:1, d:225 },
+      { f:'02-escape-from-work.mp3',     c:'02.webp', t:'Escape from Work',               v:2, d:239 },
+      { f:'03-ashford-special-power.mp3', c:'03.webp', t:'Ashford got some special power', v:3, d:249 },
+      { f:'04-broadback-system.mp3',     c:'04.webp', t:'Broadback System',               v:4, d:222 },
+      { f:'05-the-way-of-scrapshido.mp3', c:'05.webp', t:'The Way of Scrapshido',        v:5, d:228 },
+      { f:'06-detatryne-wars-flashback.mp3', c:'06.webp', t:'Detatryne Wars Flashback',   v:6, d:240 },
+      { f:'07-su-medical-check-up.mp3',  c:'07.webp', t:'S.U Medical Check-up',          v:7, d:198 },
+      { f:'08-nyxian-bikini-chicks.mp3', c:'08.webp', t:'Nyxian Bikini Chicks',          v:8, d:238 },
+      { f:'09-fill-my-hold.mp3',         c:'09.webp', t:'Fill my Hold',                  v:9, d:233 }
+    ] },
+    { id:'qj', name:'Quasi Jazzy Radio', artist:'Jon Martel', dir:'qj/', g:{ fr:'Jazz spatial', en:'Space jazz' }, cover:'cover.webp', tracks:[
+      { f:'01-void-drifta.mp3',              t:'Void Drifta',            d:260 },
+      { f:'02-salvage-protocol.mp3',         t:'Salvage Protocol',       d:279 },
+      { f:'03-ghost-in-the-hull.mp3',        t:'Ghost in the Hull',      d:145 },
+      { f:'04-cigarette-and-sunglasses.mp3', t:'Cigarette & Sunglasses', d:212 },
+      { f:'05-hostile-frequencies.mp3',      t:'Hostile Frequencies',    d:272 },
+      { f:'06-orbital-chase.mp3',            t:'Orbital Chase',          d:268 },
+      { f:'07-to-theta-and-beyond.mp3',      t:'To Theta and Beyond',    d:228 }
+    ] }
   ];
+  var SID = {}; STATIONS.forEach(function(st){ SID[st.id] = st; });
   var TX = {
-    fr:{ k:'Radio', sub:'Synthwave industrielle', air:'À l\'antenne', off:'En pause', ready:'Prêt à jouer', play:'Lecture', pause:'Pause', prev:'Titre précédent', next:'Titre suivant',
+    fr:{ k:'Radio', sts:'Stations', pick:'Choisis ta station', back:'Toutes les stations', openSt:'Ouvrir la station', playSt:'Écouter cette station', now:'En ce moment', tr:'Piste', air:'À l\'antenne', off:'En pause', ready:'Prêt à jouer', play:'Lecture', pause:'Pause', prev:'Titre précédent', next:'Titre suivant',
       vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', up:'À suivre', track:'Titre', playT:'Écouter', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres' },
-    en:{ k:'Radio', sub:'Industrial synthwave', air:'On air', off:'Paused', ready:'Ready to play', play:'Play', pause:'Pause', prev:'Previous track', next:'Next track',
+    en:{ k:'Radio', sts:'Stations', pick:'Pick your station', back:'All stations', openSt:'Open the station', playSt:'Play this station', now:'Now playing', tr:'Track', air:'On air', off:'Paused', ready:'Ready to play', play:'Play', pause:'Pause', prev:'Previous track', next:'Next track',
       vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', up:'Up next', track:'Track', playT:'Play', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks' }
   };
   var IC = {
@@ -38,17 +51,26 @@
     next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l10-7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="2"/></svg>',
     vol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
     mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path d="m16 9.5 5 5m0-5-5 5"/></svg>',
-    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>'
+    x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>',
+    back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>'
   };
 
   /* ---------- état (un seul lecteur) ---------- */
-  var S = { i:0, vol:.6, muted:false, pos:0, started:false };
-  try{ var sv = JSON.parse(localStorage.getItem('cu-music') || '{}'); if(sv.i >= 0 && sv.i < TRACKS.length) S.i = sv.i; if(typeof sv.v === 'number') S.vol = Math.min(1, Math.max(0, sv.v)); S.muted = !!sv.m; if(sv.p > 0) S.pos = sv.p; }catch(e){}
+  var S = { st:'sr', i:0, vol:.6, muted:false, pos:0, started:false, mem:{} };   // mem[station] = { i, p } : titre et position gardés par station
+  try{ var sv = JSON.parse(localStorage.getItem('cu-music') || '{}');
+    if(sv.mem && typeof sv.mem === 'object') Object.keys(sv.mem).forEach(function(k){ var m = sv.mem[k]; if(SID[k] && m && m.i >= 0 && m.i < SID[k].tracks.length) S.mem[k] = { i:m.i | 0, p:m.p > 0 ? m.p : 0 }; });
+    if(sv.st && SID[sv.st]) S.st = sv.st;
+    if(sv.i >= 0 && sv.i < SID[S.st].tracks.length) S.i = sv.i; if(typeof sv.v === 'number') S.vol = Math.min(1, Math.max(0, sv.v)); S.muted = !!sv.m; if(sv.p > 0) S.pos = sv.p; }catch(e){}
   var a = null, views = [], pills = [], pv = null, fadeT = null, lastSave = 0, durs = {};
-  function save(){ try{ localStorage.setItem('cu-music', JSON.stringify({ i:S.i, v:Math.round(S.vol * 100) / 100, m:S.muted, p:a ? Math.floor(a.currentTime) : S.pos })); }catch(e){} }
+  function ST(){ return SID[S.st]; }
+  function TR(){ return ST().tracks; }
+  function memOf(id){ return id === S.st ? { i:S.i, p:a ? a.currentTime : S.pos } : (S.mem[id] || { i:0, p:0 }); }
+  function save(){ try{ S.mem[S.st] = { i:S.i, p:a ? Math.floor(a.currentTime) : S.pos }; localStorage.setItem('cu-music', JSON.stringify({ st:S.st, i:S.i, v:Math.round(S.vol * 100) / 100, m:S.muted, p:a ? Math.floor(a.currentTime) : S.pos, mem:S.mem })); }catch(e){} }
   function playing(){ return !!a && !a.paused && !a.ended; }
-  function cur(){ return TRACKS[S.i]; }
-  function dur(i){ return durs[i] || TRACKS[i].d; }
+  function cur(){ return TR()[S.i]; }
+  function cov(st, t){ return BASE + st.dir + (t && t.c || st.cover || st.tracks[0].c); }
+  function dur(i, st){ st = st || ST(); return durs[st.id + i] || st.tracks[i].d; }
   function mmss(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
   function L(o){ var l = o && o.lang; if(typeof l === 'function') l = l(); return TX[l === 'en' ? 'en' : 'fr']; }
@@ -59,8 +81,8 @@
     a = new Audio(); a.preload = 'none';
     a.addEventListener('play', function(){ if(bc) try{ bc.postMessage('play'); }catch(e){} paint(); session(); });
     a.addEventListener('pause', function(){ save(); paint(); session(); });
-    a.addEventListener('ended', function(){ load((S.i + 1) % TRACKS.length, 0); go(); });
-    a.addEventListener('loadedmetadata', function(){ if(isFinite(a.duration)) durs[S.i] = a.duration; tick(); });
+    a.addEventListener('ended', function(){ load((S.i + 1) % TR().length, 0); go(); });
+    a.addEventListener('loadedmetadata', function(){ if(isFinite(a.duration)) durs[S.st + S.i] = a.duration; tick(); });
     a.addEventListener('timeupdate', function(){ tick(); if(Date.now() - lastSave > 10000){ lastSave = Date.now(); save(); } });
     a.addEventListener('error', function(){ paint(); });
     w.addEventListener('pagehide', save);
@@ -68,10 +90,11 @@
     return a;
   }
   function load(i, at){
-    S.i = (i + TRACKS.length) % TRACKS.length; S.pos = at || 0;
-    if(a){ a.src = BASE + cur().f; if(S.pos){ var p = S.pos; a.addEventListener('loadedmetadata', function f(){ a.removeEventListener('loadedmetadata', f); try{ a.currentTime = p; }catch(e){} }); } }
+    S.i = (i + TR().length) % TR().length; S.pos = at || 0;
+    if(a){ a.src = BASE + ST().dir + cur().f; if(S.pos){ var p = S.pos; a.addEventListener('loadedmetadata', function f(){ a.removeEventListener('loadedmetadata', f); try{ a.currentTime = p; }catch(e){} }); } }
     save(); paint(); session();
   }
+  function tune(id){ if(!SID[id] || id === S.st) return; save(); S.st = id; var m = S.mem[id] || { i:0, p:0 }; S.i = m.i; S.pos = m.p; if(a) load(S.i, S.pos); else { save(); paint(); } }
   function vol(){ if(a) a.volume = S.muted ? 0 : S.vol; }
   function go(fadeIn){
     audio(); clearInterval(fadeT); S.started = true;
@@ -93,23 +116,24 @@
   function prev(){ own(); var on = playing(); if(a && a.currentTime > 4){ a.currentTime = 0; return; } load(S.i - 1, 0); if(on) go(); }
   function setVol(v){ S.vol = Math.min(1, Math.max(0, v)); S.muted = S.vol === 0 ? S.muted : false; vol(); save(); paintVol(); }
   function muteT(){ S.muted = !S.muted; vol(); save(); paintVol(); }
-  function play(i){ own(); if(i === S.i && a){ if(!playing()) go(); return; } audio(); load(i, 0); go(); }
+  function play(i, id){ own(); if(id && id !== S.st){ audio(); tune(id); load(i, 0); go(); return; } if(i === S.i && a){ if(!playing()) go(); return; } audio(); load(i, 0); go(); }
+  function playSt(id){ own(); if(id === S.st){ toggle(); return; } audio(); tune(id); go(); }
   function seek(f){ audio(); var du = dur(S.i); try{ a.currentTime = Math.max(0, Math.min(du - .5, f * du)); }catch(e){} tick(); }
   function close(){ own(); stop(true, function(){ S.started = false; paint(); }); }
   /* visite guidée : un extrait qui démarre en fondu, puis tout redevient comme avant (sauf si le joueur a pris la main) */
   function preview(on){
-    if(on){ if(pv || playing()) return; pv = { started:S.started, i:S.i, pos:a ? a.currentTime : S.pos }; go(true); return; }
+    if(on){ if(pv || playing()) return; pv = { started:S.started, st:S.st, i:S.i, pos:a ? a.currentTime : S.pos }; go(true); return; }
     if(!pv) return; var was = pv; pv = null;
-    stop(true, function(){ S.started = was.started; if(a){ if(S.i !== was.i) load(was.i, was.pos); else try{ a.currentTime = was.pos; }catch(e){} } paint(); });
+    stop(true, function(){ S.started = was.started; if(was.st !== S.st) tune(was.st); if(a){ if(S.i !== was.i) load(was.i, was.pos); else try{ a.currentTime = was.pos; }catch(e){} } paint(); });
   }
 
   /* partie d'arcade : la radio passe en fond (un titre au hasard), puis tout redevient comme avant la partie
      (si le joueur écoutait déjà la radio, elle reprend son titre et sa position) */
   var gm = null;
   function game(on){
-    if(on){ if(gm) return; own(); gm = { started:S.started, i:S.i, pos:a ? a.currentTime : S.pos, was:playing() }; audio(); var n = Math.floor(Math.random() * TRACKS.length); if(n === S.i) n = (n + 1) % TRACKS.length; load(n, 0); go(true); return; }
+    if(on){ if(gm) return; own(); gm = { started:S.started, st:S.st, i:S.i, pos:a ? a.currentTime : S.pos, was:playing() }; audio(); var n = Math.floor(Math.random() * TR().length); if(n === S.i) n = (n + 1) % TR().length; load(n, 0); go(true); return; }
     if(!gm) return; var was = gm; gm = null;
-    stop(true, function(){ S.started = was.started; load(was.i, was.pos); if(was.was) go(true); paint(); });
+    stop(true, function(){ S.started = was.started; if(was.st !== S.st) tune(was.st); load(was.i, was.pos); if(was.was) go(true); paint(); });
   }
 
   /* ---------- touches multimédia / contrôles du système ---------- */
@@ -117,7 +141,7 @@
     var ms = navigator.mediaSession; if(!ms || !w.MediaMetadata) return;
     try{
       var t = cur();
-      ms.metadata = new MediaMetadata({ title:t.t, artist:ARTIST, album:'Vol.' + t.v, artwork:[{ src:location.origin + BASE + t.c, sizes:'320x320', type:'image/webp' }] });
+      ms.metadata = new MediaMetadata({ title:t.t, artist:ST().artist, album:ST().name, artwork:[{ src:location.origin + cov(ST(), t), sizes:'320x320', type:'image/webp' }] });
       ms.playbackState = playing() ? 'playing' : 'paused';
       if(!session.on){ session.on = 1;
         ms.setActionHandler('play', function(){ own(); go(); }); ms.setActionHandler('pause', function(){ own(); stop(); });
@@ -128,21 +152,55 @@
   /* ---------- vues ---------- */
   function eq(){ return '<span class="cu-mp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'; }
   function n2(k){ return String(k + 1).padStart(2, '0'); }
-  function total(){ var t = 0; TRACKS.forEach(function(tr, k){ t += dur(k); }); return Math.round(t / 60); }
-  // lecteur : bloc « à l'antenne » éclairé par sa pochette (pochette, titre, position, commandes), puis la liste des titres
-  function playerHtml(x){
-    var t = cur(), on = playing(), nx = (S.i + 1) % TRACKS.length;
-    return '<div class="cu-mp-main">' +
-        '<div class="cu-mp-amb" aria-hidden="true"><img src="' + BASE + t.c + '" alt="" width="320" height="320" decoding="async"></div>' +
-        '<div class="cu-mp-art"><img src="' + BASE + t.c + '" alt="" width="320" height="320" decoding="async">' + eq() + '</div>' +
+  function total(st){ var t = 0; st.tracks.forEach(function(tr, k){ t += dur(k, st); }); return Math.round(t / 60); }
+  function lg(v){ return L(v.o) === TX.en ? 'en' : 'fr'; }
+  // où en était le joueur (choix de la station ou détail d'un album) : partagé par toutes les vues de la page
+  var NAV = null;
+  function nav(){ return NAV || (NAV = { view:S.started ? 'album' : 'stations', st:S.st }); }   // figé au 1er affichage : lancer une station ne change pas d'écran
+  function art(st, cls){
+    if(st.mosaic) return '<span class="' + cls + ' is-mosaic">' + st.mosaic.map(function(c){ return '<img src="' + BASE + st.dir + c + '" alt="" width="320" height="320" loading="lazy" decoding="async">'; }).join('') + '</span>';
+    return '<span class="' + cls + '"><img src="' + cov(st) + '" alt="" width="320" height="320" loading="lazy" decoding="async"></span>';
+  }
+  // écran 1 : les stations (pochette, nom, artiste, genre, nombre de titres ; « en ce moment » sur la station à l'antenne)
+  function stationsHtml(v, x){
+    var on = playing(), L2 = lg(v);
+    return '<div class="cu-mp-sh"><b>' + esc(x.pick) + '</b><span>' + STATIONS.length + ' ' + esc(x.sts.toLowerCase()) + '</span></div>' +
+      '<ul class="cu-mp-sts">' + STATIONS.map(function(st){
+        var live = st.id === S.st && S.started, act = live && on, m = memOf(st.id), t = st.tracks[m.i];
+        return '<li class="cu-mp-sc' + (live ? ' is-live' : '') + (act ? ' is-act' : '') + '">' +
+          '<button type="button" class="cu-mp-so" data-mp="st" data-s="' + st.id + '" aria-label="' + esc(x.openSt + ' ' + st.name) + '">' +
+            '<span class="cu-mp-samb" aria-hidden="true"><img src="' + cov(st, st.mosaic ? st.tracks[st.tracks.length - 1] : null) + '" alt="" width="320" height="320" loading="lazy" decoding="async"></span>' +
+            art(st, 'cu-mp-sa') +
+            '<span class="cu-mp-si">' +
+              '<span class="cu-mp-sk">' + (live ? '<i class="cu-mp-dot"></i>' + esc(act ? x.air : x.off) : esc(st.g[L2])) + '</span>' +
+              '<b>' + esc(st.name) + '</b>' +
+              '<small>' + esc(st.artist !== st.name ? st.artist + ' · ' : '') + esc(x.n.replace('{n}', st.tracks.length)) + ' · ' + total(st) + ' min</small>' +
+              (live ? '<span class="cu-mp-sn">' + (act ? eq() : '') + '<span>' + esc(x.now) + ' : <em>' + esc(t.t) + '</em></span></span>' : '') +
+            '</span>' +
+            '<span class="cu-mp-sg" aria-hidden="true">' + IC.go + '</span>' +
+          '</button>' +
+          '<button type="button" class="cu-mp-b cu-mp-play cu-mp-sp" data-mp="stplay" data-s="' + st.id + '" aria-label="' + esc(act ? x.pause : x.playSt + ' · ' + st.name) + '" title="' + esc(act ? x.pause : x.playSt) + '">' + (act ? IC.pause : IC.play) + '</button>' +
+        '</li>';
+      }).join('') + '</ul>';
+  }
+  // écran 2 : l'album d'une station. Station à l'antenne : lecteur en direct ; autre station : son titre mémorisé, prêt à jouer
+  function albumHtml(v, x){
+    var st = SID[nav().st] || ST(), live = st.id === S.st, m = memOf(st.id), i = m.i, t = st.tracks[i], on = live && playing(), N = st.tracks.length, nx = (i + 1) % N, L2 = lg(v);
+    var du = dur(i, st), pos = live ? (a ? a.currentTime : S.pos) : m.p;
+    var one = !st.tracks.some(function(tr){ return tr.c; });   // une seule pochette pour tout l'album : pas de vignette répétée dans la liste
+    return '<div class="cu-mp-nav"><button type="button" class="cu-mp-bk" data-mp="back">' + IC.back + '<span>' + esc(x.back) + '</span></button><span class="cu-mp-ng">' + esc(st.g[L2]) + '</span></div>' +
+      '<div class="cu-mp-g">' +
+      '<div class="cu-mp-main' + (live ? ' is-live' : '') + '">' +
+        '<div class="cu-mp-amb" aria-hidden="true"><img src="' + cov(st, t) + '" alt="" width="320" height="320" decoding="async"></div>' +
+        '<div class="cu-mp-art"><img src="' + cov(st, t) + '" alt="" width="320" height="320" decoding="async">' + eq() + '</div>' +
         '<div class="cu-mp-info">' +
-          '<div class="cu-mp-k"><i class="cu-mp-dot"></i><span class="cu-mp-st">' + esc(on ? x.air : S.started ? x.off : x.ready) + '</span><span class="cu-mp-vn">' + n2(S.i) + '<span>/' + n2(TRACKS.length - 1) + '</span></span></div>' +
+          '<div class="cu-mp-k"><i class="cu-mp-dot"></i><span class="cu-mp-st">' + esc(on ? x.air : live && S.started ? x.off : x.ready) + '</span><span class="cu-mp-vn">' + n2(i) + '<span>/' + n2(N - 1) + '</span></span></div>' +
           '<div class="cu-mp-t" title="' + esc(t.t) + '">' + esc(t.t) + '</div>' +
-          '<div class="cu-mp-a">' + esc(ARTIST) + ' <span>· Vol.' + t.v + '</span></div>' +
+          '<div class="cu-mp-a">' + esc(st.artist) + ' <span>· ' + esc(t.v ? 'Vol.' + t.v : st.name) + '</span></div>' +
         '</div>' +
-        '<div class="cu-mp-seek"><span class="cu-mp-ct">' + mmss(a ? a.currentTime : S.pos) + '</span>' +
-          '<input type="range" class="cu-mp-bar" min="0" max="1000" step="1" value="0" aria-label="' + esc(x.seek) + '">' +
-          '<span class="cu-mp-dt">' + mmss(dur(S.i)) + '</span></div>' +
+        '<div class="cu-mp-seek"><span class="cu-mp-ct">' + mmss(pos) + '</span>' +
+          '<input type="range" class="cu-mp-bar" min="0" max="1000" step="1" value="' + Math.round(Math.min(1, pos / du) * 1000) + '" style="--p:' + (Math.min(1, pos / du) * 100).toFixed(2) + '%" aria-label="' + esc(x.seek) + '"' + (live ? '' : ' disabled') + '>' +
+          '<span class="cu-mp-dt">' + mmss(du) + '</span></div>' +
         '<div class="cu-mp-ctl">' +
           '<button type="button" class="cu-mp-b" data-mp="prev" aria-label="' + esc(x.prev) + '" title="' + esc(x.prev) + '">' + IC.prev + '</button>' +
           '<button type="button" class="cu-mp-b cu-mp-play" data-mp="toggle" aria-label="' + esc(on ? x.pause : x.play) + '" title="' + esc(on ? x.pause : x.play) + '">' + (on ? IC.pause : IC.play) + '</button>' +
@@ -152,30 +210,43 @@
         '</div>' +
       '</div>' +
       '<div class="cu-mp-side">' +
-        '<div class="cu-mp-lh"><b>' + esc(x.list) + '</b><span>' + esc(x.n.replace('{n}', TRACKS.length)) + ' · ' + total() + ' min</span></div>' +
-        '<ol class="cu-mp-list" aria-label="' + esc(x.list) + '">' + TRACKS.map(function(tr, k){
-          var c = k === S.i, up = k === nx && on;
+        '<div class="cu-mp-lh"><b>' + esc(st.name) + '</b><span>' + esc(x.n.replace('{n}', N)) + ' · ' + total(st) + ' min</span></div>' +
+        '<ol class="cu-mp-list' + (one ? ' is-one' : '') + '" aria-label="' + esc(x.list) + '">' + st.tracks.map(function(tr, k){
+          var c = k === i, up = k === nx && on;
           return '<li><button type="button" class="cu-mp-row' + (c ? ' is-cur' : '') + (up ? ' is-next' : '') + '" data-mp="pick" data-i="' + k + '"' + (c ? ' aria-current="true"' : '') + '>' +
-            '<span class="cu-mp-rn">' + (c ? eq() : '<em>' + n2(k) + '</em>' + IC.play) + '</span>' +
-            '<img src="' + BASE + tr.c + '" alt="" width="320" height="320" loading="lazy" decoding="async">' +
-            '<span class="cu-mp-rt"><b>' + esc(tr.t) + '</b><small>Vol.' + tr.v + (up ? ' · <i>' + esc(x.up) + '</i>' : '') + '</small></span>' +
-            '<span class="cu-mp-rd">' + mmss(dur(k)) + '</span></button></li>';
+            '<span class="cu-mp-rn">' + (c && live ? eq() : '<em>' + n2(k) + '</em>' + IC.play) + '</span>' +
+            (one ? '' : '<img src="' + cov(st, tr) + '" alt="" width="320" height="320" loading="lazy" decoding="async">') +
+            '<span class="cu-mp-rt"><b>' + esc(tr.t) + '</b>' + (tr.v || up ? '<small>' + (tr.v ? 'Vol.' + tr.v : '') + (up ? (tr.v ? ' · ' : '') + '<i>' + esc(x.up) + '</i>' : '') + '</small>' : '') + '</span>' +
+            '<span class="cu-mp-rd">' + mmss(dur(k, st)) + '</span></button></li>';
         }).join('') + '</ol>' +
-      '</div>';
+      '</div></div>';
   }
   function pillHtml(x){
     var t = cur(), on = playing();
-    return '<button type="button" class="cu-mp-po" data-mp="open" aria-label="' + esc(x.open) + '" title="' + esc(x.open) + '"><span class="cu-mp-pa"><img src="' + BASE + t.c + '" alt="" width="320" height="320">' + eq() + '</span>' +
-        '<span class="cu-mp-pt"><b>' + esc(t.t) + '</b><small>' + esc(on ? x.air : x.off) + ' · Vol.' + t.v + '</small></span><i class="cu-mp-pbar"></i></button>' +
+    return '<button type="button" class="cu-mp-po" data-mp="open" aria-label="' + esc(x.open) + '" title="' + esc(x.open) + '"><span class="cu-mp-pa"><img src="' + cov(ST(), t) + '" alt="" width="320" height="320">' + eq() + '</span>' +
+        '<span class="cu-mp-pt"><b>' + esc(t.t) + '</b><small>' + esc(on ? x.air : x.off) + ' · ' + esc(ST().name) + '</small></span><i class="cu-mp-pbar"></i></button>' +
       '<button type="button" class="cu-mp-b" data-mp="toggle" aria-label="' + esc(on ? x.pause : x.play) + '">' + (on ? IC.pause : IC.play) + '</button>' +
       '<button type="button" class="cu-mp-b" data-mp="next" aria-label="' + esc(x.next) + '">' + IC.next + '</button>' +
       '<button type="button" class="cu-mp-b cu-mp-px" data-mp="close" aria-label="' + esc(x.close) + '" title="' + esc(x.close) + '">' + IC.x + '</button>';
   }
+  function go2(view, id){ NAV = { view:view, st:id || nav().st }; paint(); var f = null; views.forEach(function(v){ if(!f && v.el.contains(d.activeElement)) f = v; });
+    views.forEach(function(v){ var tg = v.el.querySelector(view === 'album' ? '[data-mp="back"]' : '[data-mp="st"][data-s="' + (id || S.st) + '"]'); if(tg && f === null && v.kind === 'player' && v.focus){ v.focus = false; try{ tg.focus({ preventScroll:true }); }catch(e){} } }); }
   function onClick(v){ return function(e){
     var b = e.target.closest('[data-mp]'); if(!b || !v.el.contains(b)) return;
     var k = b.getAttribute('data-mp');
     if(k === 'open'){ if(v.o.onOpen) v.o.onOpen(); return; }
     e.stopPropagation();
+    if(k === 'st'){ v.focus = true; go2('album', b.getAttribute('data-s')); return; }
+    if(k === 'back'){ v.focus = true; go2('stations'); return; }
+    if(k === 'stplay'){ playSt(b.getAttribute('data-s')); return; }
+    // dans l'album d'une station qui n'est pas à l'antenne : on choisit le titre, « Lecture » la met à l'antenne
+    var vs = v.kind === 'player' ? nav().st : S.st;
+    if(vs !== S.st){
+      var m = S.mem[vs] || (S.mem[vs] = { i:0, p:0 }), n = SID[vs].tracks.length;
+      if(k === 'next' || k === 'prev'){ m.i = (m.i + (k === 'next' ? 1 : n - 1)) % n; m.p = 0; save(); paint(); return; }
+      if(k === 'toggle'){ playSt(vs); return; }
+      if(k === 'pick'){ play(+b.getAttribute('data-i'), vs); return; }
+    }
     if(k === 'toggle') toggle(); else if(k === 'next') next(); else if(k === 'prev') prev(); else if(k === 'mute') muteT(); else if(k === 'close') close();
     else if(k === 'pick') play(+b.getAttribute('data-i'));
   }; }
@@ -184,7 +255,7 @@
     if(t.classList.contains('cu-mp-bar')){ own(); seek(t.value / 1000); }
     else if(t.classList.contains('cu-mp-vr')){ setVol(t.value / 100); }
   }
-  function sig(v){ return [v.kind, S.i, playing(), S.started, S.muted || !S.vol, L(v.o) === TX.en, dur(S.i) | 0].join('|'); }
+  function sig(v){ var n = nav(), m = memOf(n.st); return [v.kind, S.st, S.i, playing(), S.started, S.muted || !S.vol, L(v.o) === TX.en, dur(S.i) | 0, v.kind === 'player' ? n.view + n.st + m.i : ''].join('|'); }
   function paint(){
     // une vue hors de la page (overlay : replacée à chaque rendu) reste inscrite jusqu'à destroy()
     views.concat(pills).forEach(function(v){
@@ -192,15 +263,17 @@
       if(v.sig !== s){
         // le curseur de volume garde le focus clavier : on ne redessine pas sous les doigts du joueur
         var fv = v.el.contains(d.activeElement) && d.activeElement.classList && d.activeElement.className.match(/cu-mp-(vr|bar)/);
-        v.sig = s; v.el.innerHTML = v.kind === 'pill' ? pillHtml(x) : '<div class="cu-mp-g">' + playerHtml(x) + '</div>';
+        v.sig = s; v.el.innerHTML = v.kind === 'pill' ? pillHtml(x) : nav().view === 'album' ? albumHtml(v, x) : stationsHtml(v, x);
+        v.el.setAttribute('data-view', v.kind === 'pill' ? 'pill' : nav().view);
         if(fv){ var f = v.el.querySelector('.' + fv[0]); if(f) f.focus(); }
         var ls = v.el.querySelector('.cu-mp-list'), rc = ls && ls.querySelector('.is-cur');
         if(rc && ls.scrollHeight > ls.clientHeight){ var li = rc.parentNode, top = li.offsetTop - ls.offsetTop; if(top < ls.scrollTop || top + li.offsetHeight > ls.scrollTop + ls.clientHeight) ls.scrollTop = Math.max(0, top - ls.clientHeight / 2 + li.offsetHeight / 2); }
       }
       v.el.classList.toggle('is-on', playing()); v.el.classList.toggle('is-started', S.started);
     });
+    if(pop && popV) pop.querySelector('.cu-mp-pop-h b').textContent = L(popV.o).k + ' · ' + (nav().view === 'album' ? (SID[nav().st] || ST()).name : L(popV.o).sts);
     pillVis(); tick();
-    try{ w.dispatchEvent(new CustomEvent('cu-music', { detail:{ on:playing(), started:S.started, i:S.i } })); }catch(e){}
+    try{ w.dispatchEvent(new CustomEvent('cu-music', { detail:{ on:playing(), started:S.started, st:S.st, i:S.i } })); }catch(e){}
   }
   function paintVol(){
     views.forEach(function(v){
@@ -211,9 +284,10 @@
   }
   var eqT = 0;
   function tick(){
-    var t = a ? a.currentTime : S.pos, du = dur(S.i), f = du ? Math.min(1, t / du) : 0, on = playing();
+    var t = a ? a.currentTime : S.pos, du = dur(S.i), f = du ? Math.min(1, t / du) : 0, on = playing(), liveV = nav().view === 'album' && nav().st === S.st;
     var hs = null; if(on && Date.now() - eqT > 200){ eqT = Date.now(); hs = [0, 1, 2, 3].map(function(){ return (.25 + Math.random() * .75).toFixed(2); }); }
     views.concat(pills).forEach(function(v){
+      if(v.kind === 'player' && !liveV){ var vr0 = v.el.querySelector('.cu-mp-vr'); if(vr0) vr0.style.setProperty('--p', Math.round((S.muted ? 0 : S.vol) * 100) + '%'); if(hs) [].forEach.call(v.el.querySelectorAll('.cu-mp-sts .cu-mp-eq'), function(q){ hs.forEach(function(h, k){ q.style.setProperty('--h' + k, h); }); }); return; }
       var b = v.el.querySelector('.cu-mp-bar'); if(b && d.activeElement !== b) b.value = Math.round(f * 1000);
       if(b) b.style.setProperty('--p', (f * 100).toFixed(2) + '%');
       var vr = v.el.querySelector('.cu-mp-vr'); if(vr) vr.style.setProperty('--p', Math.round((S.muted ? 0 : S.vol) * 100) + '%');
@@ -249,7 +323,7 @@
   function pill(host, o){
     if(!host) return null;
     o = o || {};
-    var el = d.createElement('div'); el.className = 'cu-mp-pill'; el.hidden = true; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Radio ' + ARTIST);
+    var el = d.createElement('div'); el.className = 'cu-mp-pill'; el.hidden = true; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Radio');
     host.appendChild(el);
     var v = { el:el, o:o, kind:'pill', sig:'' };
     el.addEventListener('click', onClick(v));
@@ -259,7 +333,7 @@
 
   /* panneau radio (site) : le lecteur s'ouvre par-dessus la page, sans place réservée sur le dashboard.
      Ordinateur : à côté de la barre latérale ; téléphone : feuille au-dessus de la barre d'onglets. Échap / clic dehors pour fermer. */
-  var pop = null, popO = null;
+  var pop = null, popO = null, popV = null;
   function panel(on, o){
     if(on === undefined) on = !(pop && !pop.hidden);
     if(!on){ if(pop && !pop.hidden){ pop.hidden = true; pop.classList.remove('is-in'); if(popO && popO.onClose) try{ popO.onClose(); }catch(e){} } return; }
@@ -271,7 +345,7 @@
       d.body.appendChild(pop);
       pop.querySelector('[data-pop="x"]').innerHTML = IC.x;
       pop.addEventListener('click', function(e){ if(e.target.closest('[data-pop="x"]')) panel(false); });
-      mount(pop.querySelector('.cu-mp-pop-b'), { lang:function(){ return popO && popO.lang ? (typeof popO.lang === 'function' ? popO.lang() : popO.lang) : 'fr'; } });
+      mount(pop.querySelector('.cu-mp-pop-b'), { lang:function(){ return popO && popO.lang ? (typeof popO.lang === 'function' ? popO.lang() : popO.lang) : 'fr'; } }); popV = views[views.length - 1];
       d.addEventListener('keydown', function(e){ if(e.key === 'Escape' && pop && !pop.hidden) panel(false); });
       d.addEventListener('pointerdown', function(e){
         if(!pop || pop.hidden || pop.contains(e.target) || (e.target.closest && e.target.closest('[data-mp-panel], .cu-mp-pill, .cu-tour'))) return;
@@ -279,14 +353,13 @@
         panel(false);
       }, true);
     }
-    pop.querySelector('.cu-mp-pop-h b').textContent = x.k + ' · ' + ARTIST;
     var xb = pop.querySelector('[data-pop="x"]'); xb.setAttribute('aria-label', x.closeP); xb.title = x.closeP;
-    pop.setAttribute('aria-label', x.k + ' ' + ARTIST);
+    pop.setAttribute('aria-label', x.k);
     pop.hidden = false; paint(); paintVol();
     requestAnimationFrame(function(){ pop.classList.add('is-in'); });
   }
   function panelOpen(){ return !!(pop && !pop.hidden); }
 
-  w.CUMusic = { tracks:TRACKS, artist:ARTIST, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview, game:game,
-    refresh:paint, playing:playing, started:function(){ return S.started; }, title:function(lang){ var x = TX[lang === 'en' ? 'en' : 'fr']; return x.k + ' · ' + ARTIST; } };
+  w.CUMusic = { stations:STATIONS, tracks:SID.sr.tracks, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview, game:game,
+    refresh:paint, playing:playing, started:function(){ return S.started; }, title:function(lang){ var x = TX[lang === 'en' ? 'en' : 'fr']; return x.k; } };
 })();

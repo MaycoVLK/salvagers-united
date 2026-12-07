@@ -16,8 +16,8 @@
    ===================================================================== */
 window.CU_NEWS = [
   { id:'2026-12-07-radio-3', at:'2026-12-07',
-    fr:{ t:'Radio : 3 nouveaux titres, et elle devient une vraie radio', s:'S.U Medical Check-up, Nyxian Bikini Chicks et Fill my Hold rejoignent Salvage and Riff : 9 titres à l\'antenne. Plus de liste à choisir : comme une vraie radio, tu passes au titre suivant ou reviens au précédent.' },
-    en:{ t:'Radio: 3 new tracks, and it becomes a real radio', s:'S.U Medical Check-up, Nyxian Bikini Chicks and Fill my Hold join Salvage and Riff: 9 tracks on air. No more track list: like a real radio, you skip to the next track or go back to the previous one.' },
+    fr:{ t:'Radio : 3 nouveaux titres et un lecteur repensé', s:'S.U Medical Check-up, Nyxian Bikini Chicks et Fill my Hold rejoignent Salvage and Riff : 9 titres à l\'antenne. Le lecteur s\'éclaire aux couleurs de la pochette, la liste montre le titre en cours et celui « À suivre ».' },
+    en:{ t:'Radio: 3 new tracks and a redesigned player', s:'S.U Medical Check-up, Nyxian Bikini Chicks and Fill my Hold join Salvage and Riff: 9 tracks on air. The player now glows with the cover\'s colours, and the list shows the current track and the one "Up next".' },
     site:['music'], overlay:['music'] },
   { id:'2026-12-07-arcade-fx', at:'2026-12-07', desktop:true,
     fr:{ t:'Soute et Pyro passent au niveau d\'Assaut au sol', s:'Nouveaux décors (géante gazeuse, naine rouge de Pyro, nébuleuses), éclairage, explosions et faisceau tracteur refaits. Et un vrai son pour les 3 jeux : canon, flak, réacteurs, faisceau qui monte en chauffe, placés à gauche ou à droite selon l\'action.' },

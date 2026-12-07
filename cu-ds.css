@@ -546,8 +546,7 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-arc-wk small{ font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
 .cu-arc-wk b{ font-size:.85rem; font-weight:600; color:var(--text); }
 
-.cu-arc-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--s4); }
-@media (max-width:1100px){ .cu-arc-grid{ grid-template-columns:minmax(0,1fr); } }
+.cu-arc-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:var(--s4); }   /* 3 bornes côte à côte dès que la place le permet */
 .cu-arc-gc{ position:relative; display:flex; flex-direction:column; min-width:0; border:1px solid var(--line); background:color-mix(in srgb, var(--bg2) 80%, transparent);
   clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); transition:border-color .25s var(--ease), transform .25s var(--ease);
   animation:cuArcIn .5s var(--ease) both; animation-delay:calc(var(--i, 0) * 70ms); }
@@ -574,37 +573,106 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-arc-st dd b{ color:var(--accent); font-weight:600; } .cu-arc-st dd small{ color:var(--ok); margin-left:4px; }
 .cu-arc-go{ align-self:flex-start; }
 
-/* aperçus animés des bornes (même scène que le jeu) */
-.cu-arc-vis .v-grid{ stroke:var(--line); stroke-width:1; }
-.cu-arc-vis .v-ship path{ fill:var(--bg2); }
-.cu-arc-vis .v-ship .v-bay{ fill:var(--bg); stroke:var(--ok); }
-.cu-arc-vis .v-ship .v-grid2{ fill:none; stroke:color-mix(in srgb, var(--ok) 30%, transparent); stroke-width:1; }
-.cu-arc-vis .v-ship .v-glass{ fill:color-mix(in srgb, var(--info, #5ec8ff) 60%, transparent); stroke:none; }
-.cu-arc-vis .v-opp{ stroke:var(--info, #5ec8ff); }
-.cu-arc-vis .v-door{ stroke:var(--ok); stroke-width:1.8; stroke-dasharray:5 4; animation:cuArcDash 1.2s linear infinite; }
-.cu-arc-vis .v-tur{ fill:var(--bg2); stroke:var(--info, #5ec8ff); }
-.cu-arc-vis .v-opp .v-tur{ stroke:var(--accent); }
-.cu-arc-vis .v-beam{ fill:color-mix(in srgb, var(--info, #5ec8ff) 18%, transparent); stroke:none; animation:cuArcBeam 3s var(--ease) infinite; }
-.cu-arc-vis .v-crate rect{ fill:var(--bg2); }
-.cu-arc-vis .v-crate, .cu-arc-vis .v-rock, .cu-arc-vis .v-foe, .cu-arc-vis .v-pw{ transform-box:fill-box; transform-origin:center; }
-.cu-arc-vis .v-rock{ fill:var(--bg2); stroke:var(--danger, #ff5a4f); animation:cuArcDrift 6s ease-in-out infinite; }
-.cu-arc-vis .c1{ animation:cuArcTow 3s var(--ease) infinite; }
-.cu-arc-vis .c2{ animation:cuArcFall 5s linear infinite; } .cu-arc-vis .c3{ animation:cuArcRise 6s linear infinite; }
-@keyframes cuArcBeam{ 0%,12%{ opacity:0; } 25%,72%{ opacity:1; } 85%,100%{ opacity:0; } }
-@keyframes cuArcTow{ 0%,18%{ transform:none; opacity:1; } 72%{ transform:translate(-118px, 2px) rotate(-10deg); opacity:1; } 82%,100%{ transform:translate(-118px, 2px) rotate(-10deg); opacity:0; } }
-@keyframes cuArcFall{ from{ transform:translateY(0) rotate(0); } to{ transform:translateY(190px) rotate(40deg); } }
-@keyframes cuArcRise{ from{ transform:translateY(0) rotate(0); } to{ transform:translateY(-190px) rotate(-30deg); } }
-@keyframes cuArcDrift{ 50%{ transform:translate(-10px, 6px) rotate(6deg); } }
-.cu-arc-vis .v-stars circle{ fill:var(--text-2); stroke:none; opacity:.6; }
-.cu-arc-vis .v-me{ stroke:var(--info, #5ec8ff); animation:cuArcBob 3s ease-in-out infinite; }
-.cu-arc-vis .v-me path{ fill:var(--bg2); } .cu-arc-vis .v-me .v-glass{ fill:color-mix(in srgb, var(--info, #5ec8ff) 60%, transparent); stroke:none; }
-.cu-arc-vis .v-foe{ stroke:var(--danger, #ff5a4f); } .cu-arc-vis .v-foe path{ fill:var(--bg2); }
-.cu-arc-vis .f1{ animation:cuArcBob 2.2s ease-in-out infinite reverse; } .cu-arc-vis .f2{ animation:cuArcBob 2.8s ease-in-out infinite; } .cu-arc-vis .f3{ animation:cuArcBob 2.5s ease-in-out infinite; }
-.cu-arc-vis .v-shot{ stroke:var(--info, #5ec8ff); stroke-width:3; animation:cuArcShot 1.1s linear infinite; } .cu-arc-vis .s2{ animation-delay:.55s; }
-.cu-arc-vis .v-boom{ stroke:var(--warn, #ffc94a); transform-origin:224px 80px; animation:cuArcBoom 1.2s var(--ease) infinite; }
-.cu-arc-vis .v-pw path{ fill:color-mix(in srgb, var(--ok) 15%, transparent); stroke:var(--ok); }
-.cu-arc-vis .v-pw{ animation:cuArcBob 1.6s ease-in-out infinite; }
-@keyframes cuArcBob{ 50%{ transform:translateY(-6px); } }
+/* Soute et Embuscade dans Pyro : mêmes matières que les jeux (dégradés du thème, lueurs, coques ombrées) */
+.cu-arc-vis .s-scene, .cu-arc-vis .p-scene{ stroke-width:1; }
+.cu-arc-vis .k-stars circle{ fill:var(--text-2); stroke:none; opacity:.55; }
+.cu-arc-vis .s-pl .at{ fill:none; stroke:color-mix(in srgb, var(--accent) 60%, transparent); stroke-width:2; filter:drop-shadow(0 0 4px var(--accent)); }
+.cu-arc-vis .s-st{ stroke:color-mix(in srgb, var(--accent) 45%, transparent); fill:color-mix(in srgb, var(--accent) 8%, var(--bg)); }
+.cu-arc-vis .s-st .bl{ fill:var(--danger, #ff5a4f); stroke:none; animation:cuArcBlink 1.4s steps(1) infinite; }
+.cu-arc-vis .s-chev{ stroke:color-mix(in srgb, var(--accent) 35%, transparent); animation:cuArcChev 1.4s linear infinite; }
+.cu-arc-vis .s-ship *, .cu-arc-vis .p-iron *{ vector-effect:non-scaling-stroke; }
+.cu-arc-vis .s-ship .h, .cu-arc-vis .p-iron .h{ fill:url(#sHull); stroke:var(--accent); stroke-width:1.4; }
+.cu-arc-vis .p-iron .h{ fill:url(#pHull); }
+.cu-arc-vis .s-ship .ln, .cu-arc-vis .p-iron .ln{ stroke:var(--line-2); }
+.cu-arc-vis .s-ship .bay{ fill:var(--bg); stroke:var(--ok); }
+.cu-arc-vis .s-ship .bg{ stroke:color-mix(in srgb, var(--ok) 30%, transparent); }
+.cu-arc-vis .s-ship .sl, .cu-arc-vis .p-iron .sl{ fill:var(--bg2); stroke:color-mix(in srgb, var(--accent) 70%, transparent); }
+.cu-arc-vis .s-ship .door{ fill:var(--bg); stroke:none; }
+.cu-arc-vis .s-ship .dr{ stroke:var(--ok); stroke-dasharray:6 6; animation:cuArcDash 1.2s linear infinite; }
+.cu-arc-vis .s-ship .hz, .cu-arc-vis .p-iron .hz{ stroke:var(--warn, #ffc94a); stroke-width:1.4; }
+.cu-arc-vis .s-ship .gl, .cu-arc-vis .p-iron .gl{ fill:color-mix(in srgb, var(--info, #5ec8ff) 70%, transparent); stroke:none; }
+.cu-arc-vis .s-ship .eng, .cu-arc-vis .p-iron .eng{ fill:color-mix(in srgb, var(--accent) 55%, transparent); stroke:none; }
+.cu-arc-vis .s-eng, .cu-arc-vis .p-eng, .cu-arc-vis .p-fg, .cu-arc-vis .p-thr{ stroke:none; animation:cuArcFlick .12s steps(2) infinite alternate; }
+.cu-arc-vis .s-bayg{ stroke:none; opacity:.35; animation:cuArcBay 3s var(--ease) infinite; }
+.cu-arc-vis .s-nav{ stroke:none; animation:cuArcBlink 1.4s steps(1) infinite; } .cu-arc-vis .s-nav.g{ animation-delay:.7s; }
+.cu-arc-vis .s-beam .cone{ stroke:none; }
+.cu-arc-vis .s-beam .hx{ stroke:color-mix(in srgb, var(--info, #5ec8ff) 85%, transparent); stroke-width:.9; stroke-dasharray:5 3; animation:cuArcDash .5s linear infinite reverse; }
+.cu-arc-vis .s-beam .h2{ animation-duration:.7s; }
+.cu-arc-vis .s-beam .core{ stroke:rgba(255,255,255,.6); stroke-width:.8; }
+.cu-arc-vis .s-beam, .cu-arc-vis .s-emit, .cu-arc-vis .s-held{ animation:cuArcHum .18s ease-in-out infinite alternate; stroke:none; }
+.cu-arc-vis .s-tur{ fill:var(--bg2); stroke:var(--info, #5ec8ff); stroke-width:1.2; }
+.cu-arc-vis .s-cr rect{ stroke:none; } .cu-arc-vis .s-cr .ol{ fill:none; stroke:var(--accent); stroke-width:1; } .cu-arc-vis .s-cr .ol.w{ stroke:var(--warn, #ffc94a); }
+.cu-arc-vis .s-cr .cc{ fill:color-mix(in srgb, var(--accent) 55%, var(--bg2)); } .cu-arc-vis .s-cr .rb{ stroke:color-mix(in srgb, var(--accent) 55%, transparent); stroke-width:.8; }
+.cu-arc-vis .s-cr text{ fill:var(--text); stroke:none; font:600 7px var(--f-mono, monospace); text-anchor:middle; }
+.cu-arc-vis .s-cr.held .ol{ stroke:var(--info, #5ec8ff); stroke-width:1.4; }
+.cu-arc-vis .s-cr.held, .cu-arc-vis .s-held{ transform-box:fill-box; transform-origin:center; }
+.cu-arc-vis .s-cr.c2{ animation:cuArcDrift2 7s ease-in-out infinite; } .cu-arc-vis .s-cr.c3{ animation:cuArcDrift2 9s ease-in-out infinite reverse; } .cu-arc-vis .s-cr.c4{ animation:cuArcDrift2 6s ease-in-out infinite; }
+.cu-arc-vis .s-rock polygon{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 16%, var(--bg)); stroke:var(--danger, #ff5a4f); }
+.cu-arc-vis .s-rock .ring{ fill:none; stroke:var(--danger, #ff5a4f); stroke-dasharray:3 3; opacity:.7; animation:cuArcDash 1.6s linear infinite; }
+.cu-arc-vis .s-del .rg{ fill:none; stroke:var(--ok); stroke-width:1.4; transform-box:fill-box; transform-origin:center; animation:cuArcBoom 3s var(--ease) infinite; }
+.cu-arc-vis .s-del text{ fill:var(--ok); stroke:none; font:700 9px var(--f-hud, sans-serif); filter:drop-shadow(0 0 3px var(--ok)); animation:cuArcFloat 3s var(--ease) infinite; }
+.cu-arc-vis .p-cor{ stroke:none; animation:cuArcHum 2.4s ease-in-out infinite alternate; } .cu-arc-vis .p-sun{ stroke:none; }
+.cu-arc-vis .p-pl circle{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 5%, var(--bg)); stroke:none; }
+.cu-arc-vis .p-pl .rim{ stroke:var(--accent); stroke-width:1.6; filter:drop-shadow(0 0 4px var(--accent)); }
+.cu-arc-vis .p-rk{ fill:url(#pRk); stroke:color-mix(in srgb, var(--accent) 30%, transparent); } .cu-arc-vis .p-rk.far{ opacity:.6; animation:cuArcDrift2 9s ease-in-out infinite; }
+.cu-arc-vis .p-shd{ fill:color-mix(in srgb, var(--ok) 6%, transparent); stroke:color-mix(in srgb, var(--ok) 70%, transparent); stroke-width:1.2; filter:drop-shadow(0 0 4px var(--ok)); animation:cuArcHum 1.6s ease-in-out infinite alternate; }
+.cu-arc-vis .p-hor{ stroke:var(--accent); stroke-width:.9; } .cu-arc-vis .p-hor polygon{ fill:color-mix(in srgb, var(--accent) 12%, var(--bg2)); } .cu-arc-vis .p-hor .fu{ fill:url(#pHor); }
+.cu-arc-vis .p-hor .cp, .cu-arc-vis .p-foe .cp{ fill:color-mix(in srgb, var(--info, #5ec8ff) 70%, transparent); stroke:none; }
+.cu-arc-vis .p-bolt{ stroke:var(--warn, #ffc94a); stroke-width:2.4; filter:drop-shadow(0 0 3px var(--warn, #ffc94a)); animation:cuArcShot .9s linear infinite; } .cu-arc-vis .p-bolt.b2{ animation-delay:.45s; }
+.cu-arc-vis .p-foe polygon{ fill:url(#pFoe); stroke:var(--danger, #ff5a4f); stroke-width:1.2; vector-effect:non-scaling-stroke; }
+.cu-arc-vis .p-foe.f1, .cu-arc-vis .p-fg.f1{ animation:cuArcBob 2.2s ease-in-out infinite; } .cu-arc-vis .p-foe.f2, .cu-arc-vis .p-fg.f2{ animation:cuArcBob 2.8s ease-in-out infinite reverse; } .cu-arc-vis .p-foe.f3, .cu-arc-vis .p-fg.f3{ animation:cuArcBob 3.2s ease-in-out infinite; }
+.cu-arc-vis .p-eb{ stroke:none; animation:cuArcShotL 1.3s linear infinite; } .cu-arc-vis .p-eb.e2{ animation-delay:.6s; }
+.cu-arc-vis .p-boom{ transform-box:fill-box; transform-origin:center; animation:cuArcBoom2 2s var(--ease) infinite; stroke:none; }
+.cu-arc-vis .p-boom .ring{ fill:none; stroke:var(--warn, #ffc94a); stroke-width:1.2; } .cu-arc-vis .p-boom .sp{ stroke:var(--warn, #ffc94a); stroke-width:1.2; }
+.cu-arc-vis .p-pw{ animation:cuArcBob 1.8s ease-in-out infinite; } .cu-arc-vis .p-pw circle{ stroke:none; opacity:.6; }
+.cu-arc-vis .p-pw polygon{ fill:color-mix(in srgb, var(--ok) 18%, transparent); stroke:var(--ok); } .cu-arc-vis .p-pw path{ stroke:var(--ok); }
+@keyframes cuArcBlink{ 0%{ opacity:1; } 12%, 100%{ opacity:.15; } }
+@keyframes cuArcChev{ 50%{ translate:0 2px; } }
+@keyframes cuArcFlick{ from{ opacity:.75; } to{ opacity:1; } }
+@keyframes cuArcHum{ from{ opacity:.82; } to{ opacity:1; } }
+@keyframes cuArcBay{ 0%, 60%{ opacity:.3; } 70%{ opacity:.95; } 100%{ opacity:.3; } }
+@keyframes cuArcDrift2{ 50%{ translate:-6px 5px; } }
+@keyframes cuArcFloat{ 0%, 62%{ translate:0 4px; opacity:0; } 70%{ opacity:1; } 100%{ translate:0 -8px; opacity:0; } }
+@keyframes cuArcShotL{ from{ translate:0 0; opacity:1; } to{ translate:-80px 0; opacity:0; } }
+@keyframes cuArcBob{ 50%{ translate:0 -5px; } }
+/* Assaut au sol : même scène que le jeu (dégradés aux couleurs du thème, char aux formes du jeu, éclairage) */
+.cu-arc-vis .a-scene{ stroke-width:1; }
+.cu-arc-vis .a-stars circle{ fill:var(--text-2); stroke:none; opacity:.6; }
+.cu-arc-vis .a-pl .rg, .cu-arc-vis .a-pl .rgf{ fill:none; stroke:color-mix(in srgb, var(--accent) 45%, transparent); stroke-width:3; }
+.cu-arc-vis .a-pl .rgf{ stroke-width:3.5; }
+.cu-arc-vis .a-r1{ fill:color-mix(in srgb, var(--accent) 12%, var(--bg)); stroke:color-mix(in srgb, var(--accent) 28%, transparent); }
+.cu-arc-vis .a-r2{ fill:color-mix(in srgb, var(--accent) 7%, var(--bg)); stroke:color-mix(in srgb, var(--accent) 42%, transparent); }
+.cu-arc-vis .a-gnd{ fill:color-mix(in srgb, var(--accent) 8%, var(--bg)); stroke:none; }
+.cu-arc-vis .a-gl{ stroke:var(--accent); stroke-width:1.2; filter:drop-shadow(0 0 3px var(--accent)); }
+.cu-arc-vis .a-tank *{ vector-effect:non-scaling-stroke; }
+.cu-arc-vis .a-tank .sh{ fill:rgba(0,0,0,.5); stroke:none; }
+.cu-arc-vis .a-tank .trk{ fill:var(--bg); stroke:color-mix(in srgb, var(--accent) 70%, transparent); stroke-width:2.2; stroke-dasharray:2 2; animation:cuArcTrk .6s linear infinite; }
+.cu-arc-vis .a-tank .whl circle{ fill:color-mix(in srgb, var(--accent) 10%, var(--bg2)); stroke:color-mix(in srgb, var(--accent) 80%, transparent); }
+.cu-arc-vis .a-tank .whl .h{ fill:color-mix(in srgb, var(--accent) 35%, var(--bg2)); stroke:none; }
+.cu-arc-vis .a-tank .f{ fill:url(#aHull); stroke:var(--accent); }
+.cu-arc-vis .a-tank .f2{ fill:color-mix(in srgb, var(--info, #5ec8ff) 18%, var(--bg2)); stroke:var(--info, #5ec8ff); }
+.cu-arc-vis .a-tank .e{ fill:none; stroke:color-mix(in srgb, var(--accent) 100%, #fff 25%); stroke-width:1.6; }
+.cu-arc-vis .a-tank .pl{ stroke:rgba(0,0,0,.6); }
+.cu-arc-vis .a-tank .gl, .cu-arc-vis .a-ftr .gl{ fill:var(--info, #5ec8ff); stroke:none; }
+.cu-arc-vis .a-tank .aa{ stroke:var(--info, #5ec8ff); stroke-width:1.8; }
+.cu-arc-vis .a-tank .ant{ stroke:var(--text-2); }
+.cu-arc-vis .a-gun{ animation:cuArcRecoil 2.2s var(--ease) infinite; }
+.cu-arc-vis .a-ftr polygon{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 22%, var(--bg2)); stroke:var(--danger, #ff5a4f); vector-effect:non-scaling-stroke; }
+.cu-arc-vis .a-ftr{ animation:cuArcFtr 5s linear infinite; } .cu-arc-vis .a-ftr.f2{ animation-duration:6.5s; animation-delay:-2s; }
+.cu-arc-vis .a-inf path, .cu-arc-vis .a-inf circle{ stroke:var(--danger, #ff5a4f); stroke-width:2; vector-effect:non-scaling-stroke; }
+.cu-arc-vis .a-inf .b{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 22%, var(--bg2)); stroke-width:1; }
+.cu-arc-vis .a-inf .v{ fill:var(--danger, #ff5a4f); stroke:none; }
+.cu-arc-vis .a-inf .w{ stroke:var(--text-2); }
+.cu-arc-vis .a-shell{ stroke:var(--warn, #ffc94a); stroke-width:2.5; filter:drop-shadow(0 0 3px var(--warn, #ffc94a)); animation:cuArcShell 2.2s linear infinite; }
+.cu-arc-vis .a-boom{ transform-box:fill-box; transform-origin:center; animation:cuArcBoom2 2.2s var(--ease) infinite; }
+.cu-arc-vis .a-boom .ring{ fill:none; stroke:var(--warn, #ffc94a); stroke-width:1.2; }
+.cu-arc-vis .a-flak{ transform-box:fill-box; transform-origin:center; animation:cuArcBoom 1.1s var(--ease) infinite; } .cu-arc-vis .a-flak.k2{ animation-delay:.5s; }
+.cu-arc-vis .a-hl{ opacity:.55; stroke:none; }
+@keyframes cuArcTrk{ to{ stroke-dashoffset:-8; } }
+@keyframes cuArcRecoil{ 0%, 4%{ transform:translateX(0); } 6%{ transform:translateX(-4px); } 20%, 100%{ transform:translateX(0); } }
+@keyframes cuArcShell{ 0%, 5%{ transform:translate(0, 0); opacity:0; } 6%{ opacity:1; } 18%{ transform:translate(30px, 24px); opacity:1; } 19%, 100%{ transform:translate(30px, 24px); opacity:0; } }
+@keyframes cuArcBoom2{ 0%, 18%{ transform:scale(.1); opacity:0; } 22%{ transform:scale(1); opacity:1; } 55%{ transform:scale(1.35); opacity:0; } 100%{ opacity:0; } }
+@keyframes cuArcFtr{ from{ translate:40px 0; } to{ translate:-140px 6px; } }
 @keyframes cuArcShot{ from{ transform:translateX(0); opacity:1; } to{ transform:translateX(90px); opacity:0; } }
 @keyframes cuArcBoom{ 0%,55%{ transform:scale(.2); opacity:0; } 70%{ opacity:1; } 100%{ transform:scale(1.3); opacity:0; } }
 @keyframes cuArcDash{ to{ stroke-dashoffset:-18; } }
@@ -704,6 +772,15 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-arc-room b{ flex:1; color:var(--text); font-weight:600; } .cu-arc-room span{ font-family:var(--f-mono); font-size:.72rem; color:var(--muted); }
 .cu-arc-dot{ width:8px; height:8px; border-radius:50%; background:var(--muted); flex:none; animation:cuLed 1.2s ease-in-out infinite; }
 .cu-arc-dot.is-on{ background:var(--ok); box-shadow:0 0 8px var(--ok); animation:none; }
+/* équipage : 4 postes colorés (pilote, AA, tourelle lourde, AA arrière), état de la liaison, bonus d'équipage */
+.cu-arc-crew .cu-arc-seat{ position:relative; padding-left:16px; }
+.cu-arc-crew .cu-arc-seat::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--c, var(--accent)); }
+.cu-arc-crew .cu-arc-seat-r{ width:128px; flex:none; font-family:var(--f-hud); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--c, var(--accent)); }
+.cu-arc-crew .cu-arc-seat-r small{ display:block; font-family:var(--f-mono); font-size:.6rem; letter-spacing:.04em; text-transform:none; color:var(--faint); }
+.cu-arc-crew .cu-arc-seat em{ font-style:normal; font-family:var(--f-mono); font-size:.64rem; color:var(--muted); }
+.cu-arc-mult{ margin:10px 0 0; font-family:var(--f-mono); font-size:.74rem; color:var(--accent); }
+.cu-arc-crewn{ margin:2px 0 8px; font-family:var(--f-mono); font-size:.76rem; color:var(--text-2); text-align:center; }
+.cu-arc-csz:not([hidden]){ display:inline-flex; }
 .cu-arc-count{ display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
 .cu-arc-count small{ font-family:var(--f-mono); font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--text-2); }
 .cu-arc-count b{ font-family:var(--f-hud); font-size:6rem; line-height:1; color:var(--accent); text-shadow:var(--glow); animation:cuArcPop .9s var(--ease) both; }

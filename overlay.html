@@ -1036,11 +1036,14 @@ function subscribe(){
       // un ancien canal qu'on vient de fermer nous-mêmes envoie « CLOSED » : l'ignorer, sinon on se réabonne en boucle
       // (et chaque réabonnement relançait syncMsgs : ~1 600 requêtes / heure pour un seul overlay)
       if(c !== chan) return;
-      if(st === 'SUBSCRIBED'){ setOnline(true); if(resubN){ syncMsgs(); } resubN = 0; return; }
-      if(st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED'){ setOnline(false); resubLater(); }
+      // le délai de réessai ne repart à zéro qu'après 60 s de connexion stable : un canal qui tombe juste après s'être
+      // abonné (session expirée au réveil du PC…) se réabonnait toutes les 2 s, avec une synchro des messages à chaque fois
+      if(st === 'SUBSCRIBED'){ setOnline(true); if(resubN && Date.now() - resubSync > 30000){ resubSync = Date.now(); syncMsgs(); }
+        clearTimeout(stableT); stableT = setTimeout(function(){ if(c === chan) resubN = 0; }, 60000); return; }
+      if(st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED'){ clearTimeout(stableT); setOnline(false); if(resubN >= 2) sb.auth.refreshSession().catch(function(){}); resubLater(); }
     });
 }
-var resubT = null, resubN = 0;
+var resubT = null, resubN = 0, stableT = null, resubSync = 0;   // resubSync : au plus une synchro des messages par 30 s pendant les réabonnements
 function resubLater(){ if(resubT || !me()) return; resubN++; resubT = setTimeout(function(){ resubT = null; subscribe(); }, Math.min(30000, 2000 * resubN)); }
 function ensureLive(){ if(!me()) return; if(!chan || chan.state !== 'joined'){ clearTimeout(resubT); resubT = null; resubN = resubN || 1; subscribe(); } if(!pres || pres.state !== 'joined') subscribePresence(); }
 window.addEventListener('online', function(){ ensureLive(); syncMsgs(); });

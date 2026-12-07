@@ -4,7 +4,8 @@
    Grosse caisse = plus de points, plus lourde, et le faisceau chauffe. Livraisons rapprochées = combo.
    Duel : les deux Ironclad face à face, un de chaque côté, sur le même écran. Deux faisceaux sur la même caisse :
    ça tire chacun de son côté et les deux chauffent plus vite ; le premier en surchauffe lâche la caisse à l'autre.
-   Réseau (duel) : l'hôte fait tourner la simulation et envoie l'état ~8 fois / s ; l'invité envoie son curseur ~8 fois / s.
+   Réseau (duel) : l'hôte fait tourner la simulation et envoie l'état, l'invité son curseur : 15 fois / s en connexion directe
+   entre les deux joueurs (WebRTC), 8 fois / s en repli par le canal Supabase.
    Rendu (même matière qu'Assaut au sol, kit commun api.kit) : décor précalculé (nébuleuses, géante gazeuse, station),
    caisses et débris précalculés en sprites éclairés, faisceau tracteur et lumières en additif, particules en réserve bornée. */
 (function(){
@@ -147,17 +148,19 @@
       net.on('e', function(m){ if(role !== 'guest' || S.ended) return; S.ended = true; PL[0].score = m.a; PL[1].score = m.b; api.end(m.b, m.sb || [], { opp:m.a }); });
     }
 
+    // en direct entre les deux joueurs : 15 envois / s (plus fluide) ; en repli par Supabase : 8 / s
+    function rate(){ return net && net.fast && net.fast() ? 1 / 15 : .125; }
     function update(dt){
       if(role === 'guest'){
         S.el += dt;
-        S.sendT -= dt; if(S.sendT <= 0){ S.sendT = .125; net.send('p', { x:P.x | 0, y:P.y | 0, d:P.down && P.inside ? 1 : 0 }); }
+        S.sendT -= dt; if(S.sendT <= 0){ S.sendT = rate(); net.send('p', { x:P.x | 0, y:P.y | 0, d:P.down && P.inside ? 1 : 0 }); }
         var kf = Math.min(1, dt * 12);
         Object.keys(view).forEach(function(id){ var v = view[id]; v.x += (v.tx - v.x) * kf; v.y += (v.ty - v.y) * kf; v.a += (v.ta - v.a) * kf; });
         PL.forEach(function(p){ if(p.rpx != null){ p.px += (p.rpx - p.px) * kf; p.py += (p.rpy - p.py) * kf; } });
         PL[1].px = P.x; PL[1].py = P.y;
       } else {
         sim(dt);
-        if(role === 'host'){ S.sendT -= dt; if(S.sendT <= 0){ S.sendT = .125; net.send('w', snap()); } }
+        if(role === 'host'){ S.sendT -= dt; if(S.sendT <= 0){ S.sendT = rate(); net.send('w', snap()); } }
       }
       fx(dt);
       var my = PL[me];

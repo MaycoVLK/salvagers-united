@@ -15,7 +15,7 @@
   'use strict';
   var d = document, w = window;
   var GAMES = ['soute', 'pyro', 'assaut'];
-  var V = '7';
+  var V = '8';
   var META = {
     soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
       s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',
@@ -503,7 +503,7 @@
     var api = {
       W:W, H:H, g:g2, lang:lang, col:palette(), ptr:ptr, keys:keys, reduced:reduced, seed:D ? D.seed : CR ? CR.seed : null, oppName:D ? D.oppName : null,
       // duel : l'hôte fait tourner la partie, l'invité l'affiche (canal temps réel de la salle)
-      net:D ? { role:D.host ? 'host' : 'guest', send:function(ev, p){ duelSend(D, ev, p); }, on:function(ev, cb){ D.netH[ev] = cb; } } : CR ? crewNet(CR) : null,
+      net:D ? { role:D.host ? 'host' : 'guest', send:function(ev, p){ duelSend(D, ev, p); }, on:function(ev, cb){ D.netH[ev] = cb; }, fast:function(){ return duelDirect(D); } } : CR ? crewNet(CR) : null,
       pressed:function(k){ if(hit[k]){ hit[k] = false; return true; } return false; },
       font:function(px, kind, weight){ var c = api.col; return (weight || (kind === 'mono' ? 500 : 700)) + ' ' + px + 'px ' + (kind === 'mono' ? c.mono : kind === 'body' ? c.body : c.hud); },
       hud:function(items){
@@ -652,8 +652,9 @@
     if(!w.RTCPeerConnection) return null;
     pr = CR.peers[uid] = { pc:new RTCPeerConnection({ iceServers:ICE }), u:null, r:null };
     pr.pc.onicecandidate = function(e){ if(e.candidate) sig(CR, uid, { c:e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
-    pr.pc.onconnectionstatechange = function(){ var st = pr.pc.connectionState; if(st === 'failed' || st === 'closed'){ try{ pr.pc.close(); }catch(e){} if(CR.peers[uid] === pr) delete CR.peers[uid]; } if(run && run.crew === CR && run.state === 'room') crewPaint(run); };
-    function wire(ch){ ch.onmessage = function(e){ var m = null; try{ m = JSON.parse(e.data); }catch(er){} if(m) crewRecv(CR, m.e, m.p, uid); }; ch.onopen = function(){ if(run && run.crew === CR && run.state === 'room') crewPaint(run); }; }
+    function paint(){ if(CR.paint) CR.paint(); else if(run && run.crew === CR && run.state === 'room') crewPaint(run); }
+    pr.pc.onconnectionstatechange = function(){ var st = pr.pc.connectionState; if(st === 'failed' || st === 'closed'){ try{ pr.pc.close(); }catch(e){} if(CR.peers[uid] === pr) delete CR.peers[uid]; } paint(); };
+    function wire(ch){ ch.onmessage = function(e){ var m = null; try{ m = JSON.parse(e.data); }catch(er){} if(m) (CR.recv || crewRecv)(CR, m.e, m.p, uid); }; ch.onopen = paint; ch.onclose = paint; }
     if(CR.host){ pr.u = pr.pc.createDataChannel('u', { ordered:false, maxRetransmits:0 }); pr.r = pr.pc.createDataChannel('r'); wire(pr.u); wire(pr.r); }
     else pr.pc.ondatachannel = function(e){ if(e.channel.label === 'u') pr.u = e.channel; else pr.r = e.channel; wire(e.channel); };
     return pr;
@@ -795,23 +796,33 @@
      Salle = canal temps réel « arc-duel-<id> » : présence (qui est là) + diffusion (départ, scores toutes les 0,4 s, score final).
      L'hôte lance le compte à rebours dès que l'invité est présent ; les deux jouent la même graine. */
   function errMsg(e){ var t = T(), m = String((e && (e.message || e.details)) || ''); for(var k in t.errors) if(m.indexOf(k) >= 0) return t.errors[k]; return t.errors.generic; }
-  function duelSend(D, ev, payload){ if(D.ch) try{ D.ch.send({ type:'broadcast', event:ev, payload:payload }); }catch(e){} }
-  function duelLeave(D){ if(D.left) return; D.left = true; duelSend(D, 'bye', {}); var cl = client(), ch = D.ch; D.ch = null; setTimeout(function(){ try{ if(cl && ch) cl.removeChannel(ch); }catch(e){} }, 300); clearTimeout(D.goneT); clearTimeout(D.finT); }
+  // duel : même connexion directe que l'équipage (WebRTC, l'hôte appelle l'invité dès qu'il est dans la salle) ; le canal Supabase
+  // ne sert qu'à se retrouver, au compte à rebours et au départ, ou de repli si la connexion directe ne s'établit pas
+  var DUEL_DC = { w:1, p:1, e:1, s:1, f:1 };
+  function duelDirect(D){ var pr = D.peers && D.peers[D.oppId], ch = pr && pr.u; return !!(ch && ch.readyState === 'open'); }
+  function duelSend(D, ev, payload){
+    if(DUEL_DC[ev] && D.peers){ var pr = D.peers[D.oppId], ch = pr && (ev === 'w' || ev === 'p' ? pr.u : pr.r); if(ch && ch.readyState === 'open'){ try{ ch.send(JSON.stringify({ e:ev, p:payload })); return; }catch(e){} } }
+    if(D.ch) try{ D.ch.send({ type:'broadcast', event:ev, payload:payload }); }catch(e){}
+  }
+  function duelLeave(D){ if(D.left) return; D.left = true; duelSend(D, 'bye', {}); Object.keys(D.peers || {}).forEach(function(uid){ try{ D.peers[uid].pc.close(); }catch(e){} }); D.peers = {}; var cl = client(), ch = D.ch; D.ch = null; setTimeout(function(){ try{ if(cl && ch) cl.removeChannel(ch); }catch(e){} }, 300); clearTimeout(D.goneT); clearTimeout(D.finT); }
   async function duelSave(D, score){ var cl = client(); if(!cl) return; try{ var r = await cl.rpc('arcade_duel_result', { p_id:D.id, p_score:score }); if(r && r.data && D.oppFinal == null){ var o = D.host ? r.data.guest_score : r.data.host_score; if(o != null){ D.oppFinal = o; if(run && run.duel === D) duelResult(run); } } }catch(e){} }
   function duelJoin(R){
     var D = R.duel, t = T(), cl = client();
     D.oppScore = 0; D.oppFinal = null; D.myFinal = null; D.oppHere = false; D.netH = {};
+    D.peers = {}; D.hostId = D.host ? me() : D.oppId; D.paint = function(){ if(run === R && R.state === 'room') roomPaint(R); };
+    D.recv = function(D2, ev, p){ duelOn(R, ev, p || {}); };
     roomPaint(R);
     if(!cl || !cl.channel) return;
     var ch = D.ch = cl.channel('arc-duel-' + D.id, { config:{ presence:{ key:me() || 'x' }, broadcast:{ self:false } } });
     ch.on('presence', { event:'sync' }, function(){
       var st = ch.presenceState(); D.oppHere = !!st[D.oppId]; if(D.oppHere) D.gone = false;
+      if(D.host && D.oppHere && !D.peers[D.oppId]) call(D, D.oppId);
+      if(!D.oppHere && D.peers[D.oppId]){ try{ D.peers[D.oppId].pc.close(); }catch(e){} delete D.peers[D.oppId]; }
       if(R.state === 'room'){ roomPaint(R); if(D.oppHere && D.host && !D.started) duelGo(R, 3200, true); }
     });
     ch.on('broadcast', { event:'go' }, function(p){ if(!D.started) duelGo(R, (p.payload && p.payload.ms) || 3000, false); });
-    ch.on('broadcast', { event:'s' }, function(p){ D.oppScore = (p.payload && p.payload.s) || 0; });
-    ch.on('broadcast', { event:'f' }, function(p){ D.oppFinal = (p.payload && p.payload.s) || 0; D.oppScore = D.oppFinal; if(R.state === 'end') duelResult(R); });
-    ['w', 'p', 'e'].forEach(function(ev){ ch.on('broadcast', { event:ev }, function(m){ var h = D.netH[ev]; if(h) try{ h(m.payload || {}); }catch(e){ console.error(e); } }); });
+    ch.on('broadcast', { event:'sig' }, function(p){ onSig(D, p.payload); });
+    ['w', 'p', 'e', 's', 'f'].forEach(function(ev){ ch.on('broadcast', { event:ev }, function(m){ duelOn(R, ev, m.payload || {}); }); });
     ch.on('broadcast', { event:'no' }, function(){ D.declined = true; if(R.state === 'room') roomPaint(R); });
     ch.on('broadcast', { event:'bye' }, function(){
       D.oppHere = false; D.oppLeft = true;
@@ -823,6 +834,12 @@
     // invité arrivé avant (ou après le départ de) l'hôte : au bout de 20 s, on propose de lui renvoyer un défi
     if(!D.host) D.goneT = setTimeout(function(){ if(R.state === 'room' && !D.oppHere){ D.gone = true; roomPaint(R); } }, 20000);
   }
+  function duelOn(R, ev, p){
+    var D = R.duel;
+    if(ev === 's'){ D.oppScore = p.s || 0; return; }
+    if(ev === 'f'){ D.oppFinal = p.s || 0; D.oppScore = D.oppFinal; if(R.state === 'end') duelResult(R); return; }
+    var h = D.netH[ev]; if(h) try{ h(p); }catch(e){ console.error(e); }
+  }
   function roomPaint(R){
     var D = R.duel, t = T();
     R.state = 'room';
@@ -831,7 +848,7 @@
     if(D.declined) body = '<h2>' + esc(t.declined.replace('{n}', D.oppName)) + '</h2><div class="cu-arc-acts"><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div>';
     else if(D.gone || (D.oppLeft && !D.host)) body = '<h2>' + esc(t.hostGone.replace('{n}', D.oppName)) + '</h2><p>' + esc(t.hostGoneS) + '</p><div class="cu-arc-acts"><button type="button" class="btn-primary" data-arc="reinvite">' + SW + ' ' + esc(t.reInvite) + '</button><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.toLobby) + '</button></div>';
     else body = '<h2>' + esc(D.host ? t.sent.replace('{n}', D.oppName) : t.waitHost.replace('{n}', D.oppName)) + '</h2>' + (D.host ? '<p>' + esc(t.wait) + '</p>' : '') +
-      '<ul class="cu-arc-room"><li>' + dot(true) + '<b>' + esc(t.you) + '</b><span>' + esc(t.ready) + '</span></li><li>' + dot(D.oppHere) + '<b>' + esc(D.oppName) + '</b><span>' + esc(D.oppHere ? t.ready : t.waiting) + '</span></li></ul>' +
+      '<ul class="cu-arc-room"><li>' + dot(true) + '<b>' + esc(t.you) + '</b><span>' + esc(t.ready) + '</span></li><li>' + dot(D.oppHere) + '<b>' + esc(D.oppName) + '</b><span>' + esc(D.oppHere ? t.ready + (D.peers && D.peers[D.oppId] ? ' · ' + (duelDirect(D) ? t.p2p : t.relay) : '') : t.waiting) + '</span></li></ul>' +
       '<div class="cu-arc-acts"><button type="button" class="btn-secondary" data-arc="lobby">' + esc(t.cancel) + '</button></div>';
     R.screen('<div class="cu-arc-card-s is-room"><span class="cu-arc-role">' + SW + ' ' + esc(t.duelT) + '</span>' + body + '</div>');
   }

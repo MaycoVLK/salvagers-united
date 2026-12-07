@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-07-radio-3', at:'2026-12-07',
+    fr:{ t:'Radio : 3 nouveaux titres, et elle devient une vraie radio', s:'S.U Medical Check-up, Nyxian Bikini Chicks et Fill my Hold rejoignent Salvage and Riff : 9 titres à l\'antenne. Plus de liste à choisir : comme une vraie radio, tu passes au titre suivant ou reviens au précédent.' },
+    en:{ t:'Radio: 3 new tracks, and it becomes a real radio', s:'S.U Medical Check-up, Nyxian Bikini Chicks and Fill my Hold join Salvage and Riff: 9 tracks on air. No more track list: like a real radio, you skip to the next track or go back to the previous one.' },
+    site:['music'], overlay:['music'] },
   { id:'2026-12-07-arcade-fx', at:'2026-12-07', desktop:true,
     fr:{ t:'Soute et Pyro passent au niveau d\'Assaut au sol', s:'Nouveaux décors (géante gazeuse, naine rouge de Pyro, nébuleuses), éclairage, explosions et faisceau tracteur refaits. Et un vrai son pour les 3 jeux : canon, flak, réacteurs, faisceau qui monte en chauffe, placés à gauche ou à droite selon l\'action.' },
     en:{ t:'Cargo Hold and Pyro get the Ground Assault treatment', s:'New scenery (gas giant, Pyro\'s red dwarf, nebulae), rebuilt lighting, explosions and tractor beam. And real sound for all 3 games: cannon, flak, engines, a beam that whines as it heats up, panned left or right with the action.' },

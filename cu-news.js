@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-07-arcade-fx', at:'2026-12-07', desktop:true,
+    fr:{ t:'Soute et Pyro passent au niveau d\'Assaut au sol', s:'Nouveaux décors (géante gazeuse, naine rouge de Pyro, nébuleuses), éclairage, explosions et faisceau tracteur refaits. Et un vrai son pour les 3 jeux : canon, flak, réacteurs, faisceau qui monte en chauffe, placés à gauche ou à droite selon l\'action.' },
+    en:{ t:'Cargo Hold and Pyro get the Ground Assault treatment', s:'New scenery (gas giant, Pyro\'s red dwarf, nebulae), rebuilt lighting, explosions and tractor beam. And real sound for all 3 games: cannon, flak, engines, a beam that whines as it heats up, panned left or right with the action.' },
+    site:['arcade'], overlay:['arcade'] },
   { id:'2026-12-07-assaut', at:'2026-12-07', desktop:true,
     fr:{ t:'Assaut au sol, jusqu\'à 4 dans le même char', s:'Nouveau jeu dans l\'arcade : un char contre les Nine Tails, seul ou en équipage. Pilote, anti-aérien, tourelle lourde, AA arrière : invite tes amis, ils montent à bord même en pleine partie, et jouer ensemble rapporte gros. La radio tourne en fond.' },
     en:{ t:'Ground Assault, up to 4 in the same tank', s:'New arcade game: one tank against the Nine Tails, solo or as a crew. Driver, anti-air, heavy turret, rear AA: invite your friends, they climb aboard even mid-run, and playing together pays big. The radio plays in the background.' },

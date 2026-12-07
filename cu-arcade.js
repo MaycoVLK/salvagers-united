@@ -15,7 +15,7 @@
   'use strict';
   var d = document, w = window;
   var GAMES = ['soute', 'pyro', 'assaut'];
-  var V = '6';
+  var V = '7';
   var META = {
     soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
       s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',
@@ -136,27 +136,194 @@
     }catch(e){ return null; }
   }
 
-  /* ---------- sons : petits bips synthétisés, aucun fichier ---------- */
-  var actx = null, muted = lsGet('cu-arc-mute', '') === '1';
-  var SFX = {
-    grab:[[520, 780, .07, 'square', .05]], drop:[[300, 180, .09, 'triangle', .07]], score:[[660, 990, .08, 'square', .05], [990, 1320, .1, 'square', .04, .07]],
-    shoot:[[900, 300, .05, 'square', .025]], hit:[[180, 90, .12, 'sawtooth', .06]], boom:[[140, 40, .35, 'sawtooth', .09]], hurt:[[220, 110, .2, 'square', .07]],
-    tick:[[1200, 1200, .03, 'square', .025]], buy:[[520, 660, .06, 'triangle', .06], [660, 880, .08, 'triangle', .05, .06]], warn:[[440, 440, .12, 'square', .05], [440, 440, .12, 'square', .05, .18]],
-    jump:[[200, 900, .35, 'sine', .06]], count:[[660, 660, .09, 'square', .05]], go:[[880, 1320, .18, 'square', .06]], power:[[440, 880, .1, 'triangle', .07], [660, 1320, .14, 'triangle', .06, .08]], missile:[[300, 700, .12, 'sawtooth', .025]], end:[[660, 440, .15, 'triangle', .07], [440, 330, .25, 'triangle', .07, .16]], best:[[523, 523, .1, 'square', .05], [659, 659, .1, 'square', .05, .1], [784, 784, .1, 'square', .05, .2], [1046, 1046, .22, 'square', .05, .3]]
+  /* ---------- sons : synthèse procédurale en temps réel (aucun fichier) ----------
+     Couches oscillateurs + bruit filtré, enveloppes, panoramique selon la position à l'écran, réverbération courte générée,
+     compresseur en sortie (les explosions qui s'empilent ne saturent pas). Sons continus (moteur, faisceau, réacteurs)
+     via loop() : le jeu les rappelle à chaque image, ils se coupent seuls dès qu'on ne les rappelle plus (pause, fin). */
+  var actx = null, AU = null, muted = lsGet('cu-arc-mute', '') === '1', LOOPS = {};
+  function au(c0){
+    if(AU && !c0) return AU;
+    var A = w.AudioContext || w.webkitAudioContext; if(!A && !c0) return null;
+    var c = actx = c0 || new A(), comp = c.createDynamicsCompressor(), master = c.createGain();
+    comp.threshold.value = -18; comp.knee.value = 14; comp.ratio.value = 5; comp.attack.value = .003; comp.release.value = .2;
+    master.gain.value = .85; master.connect(comp); comp.connect(c.destination);
+    var len = Math.floor(c.sampleRate * 1.6), ir = c.createBuffer(2, len, c.sampleRate);
+    for(var ch = 0; ch < 2; ch++){ var dd = ir.getChannelData(ch); for(var i = 0; i < len; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
+    var verb = c.createConvolver(), wet = c.createGain(); verb.buffer = ir; wet.gain.value = .3; verb.connect(wet); wet.connect(master);
+    var nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0); for(var j = 0; j < nd.length; j++) nd[j] = Math.random() * 2 - 1;
+    AU = { c:c, master:master, verb:verb, noise:nb, last:{} };
+    return AU;
+  }
+  function sOut(a, node, o){
+    var dst = node;
+    if(o.pan && a.c.createStereoPanner){ var p = a.c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); node.connect(p); dst = p; }
+    dst.connect(a.master);
+    if(o.verb){ var s = a.c.createGain(); s.gain.value = o.verb; dst.connect(s); s.connect(a.verb); }
+  }
+  // tone : f0 → f1 en d secondes ; noise : bruit filtré (passe-bas / bande / haut) dont la fréquence glisse de f0 à f1
+  function sTone(a, t, o, base){
+    var c = a.c, osc = c.createOscillator(), gn = c.createGain(), st = t + (o.dl || 0), end = st + o.d, v = o.v * (base.v || 1), p = base.p || 1;
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(o.f0 * p, st); if(o.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f1 * p), end);
+    if(o.det) osc.detune.value = o.det;
+    gn.gain.setValueAtTime(.0001, st); gn.gain.exponentialRampToValueAtTime(v, st + (o.at || .004)); gn.gain.exponentialRampToValueAtTime(.0001, end);
+    osc.connect(gn); var node = gn;
+    if(o.lp){ var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; gn.connect(f); node = f; }
+    sOut(a, node, { pan:base.pan, verb:o.verb }); osc.start(st); osc.stop(end + .05);
+  }
+  function sNoise(a, t, o, base){
+    var c = a.c, s = c.createBufferSource(), f = c.createBiquadFilter(), gn = c.createGain(), st = t + (o.dl || 0), end = st + o.d, v = o.v * (base.v || 1);
+    s.buffer = a.noise; s.loop = true;
+    f.type = o.ft || 'lowpass'; f.Q.value = o.q || .7; f.frequency.setValueAtTime(o.f0, st); if(o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, end);
+    gn.gain.setValueAtTime(.0001, st); gn.gain.exponentialRampToValueAtTime(v, st + (o.at || .003)); gn.gain.exponentialRampToValueAtTime(.0001, end);
+    s.connect(f); f.connect(gn); sOut(a, gn, { pan:base.pan, verb:o.verb }); s.start(st, Math.random() * .6); s.stop(end + .05);
+  }
+  function N(o){ o.n = 1; return o; }
+  // recettes : gap = écart minimal entre deux déclenchements (ms), l = couches
+  var SND = {
+    tick:{ g:2, l:[{ f0:1900, d:.025, type:'square', v:.03, lp:4200 }] },
+    count:{ g:1.4, l:[{ f0:660, d:.12, type:'square', v:.05, lp:2600 }, { f0:1320, d:.09, v:.025 }] },
+    go:{ l:[{ f0:440, f1:880, d:.22, type:'sawtooth', v:.05, lp:2400 }, { f0:880, f1:1760, d:.32, type:'square', v:.03, lp:3600, dl:.08, verb:.35 }, N({ ft:'highpass', f0:2000, f1:7000, d:.3, v:.025, dl:.05 })] },
+    jump:{ l:[N({ ft:'bandpass', f0:180, f1:3200, q:2.2, d:.9, at:.35, v:.14, verb:.4 }), { f0:70, f1:640, d:.9, at:.3, v:.08 }, { f0:1400, f1:110, d:.45, dl:.8, v:.05, type:'triangle', verb:.3 }] },
+    warn:{ l:[{ f0:880, d:.13, type:'square', v:.045, lp:2400 }, { f0:660, d:.13, type:'square', v:.045, lp:2400, dl:.17 }] },
+    power:{ l:[{ f0:660, d:.18, type:'triangle', v:.06, verb:.4 }, { f0:880, d:.18, type:'triangle', v:.055, dl:.06, verb:.4 }, { f0:1100, d:.2, type:'triangle', v:.05, dl:.12, verb:.4 }, { f0:1320, d:.34, type:'sine', v:.05, dl:.18, verb:.5 }, N({ ft:'highpass', f0:6000, d:.45, at:.08, v:.02, dl:.06 })] },
+    buy:{ l:[{ f0:520, f1:660, d:.07, type:'triangle', v:.06 }, { f0:660, f1:880, d:.09, type:'triangle', v:.05, dl:.06 }] },
+    end:{ l:[{ f0:520, f1:300, d:.3, type:'triangle', v:.07, verb:.4 }, { f0:390, f1:196, d:.5, type:'triangle', v:.07, dl:.2, verb:.5 }, N({ f0:600, f1:120, d:.8, v:.05, dl:.1 })] },
+    best:{ l:[{ f0:523, d:.12, type:'square', v:.04, lp:3000 }, { f0:659, d:.12, type:'square', v:.04, lp:3000, dl:.1 }, { f0:784, d:.12, type:'square', v:.04, lp:3000, dl:.2 }, { f0:1046, d:.5, type:'square', v:.045, lp:3200, dl:.3, verb:.45 }, { f0:523, d:.6, type:'triangle', v:.05, dl:.3, verb:.4 }, N({ ft:'highpass', f0:7000, d:.6, at:.1, v:.02, dl:.3 })] },
+    // armes et impacts
+    shoot:{ g:1.6, gap:40, l:[{ f0:1700, f1:240, d:.075, type:'square', v:.03, lp:5200 }, { f0:820, f1:130, d:.09, type:'sawtooth', v:.022, lp:2600 }, N({ ft:'highpass', f0:4200, d:.03, v:.02 })] },
+    hit:{ g:2, gap:30, l:[N({ ft:'bandpass', f0:2600, q:3, d:.05, v:.07 }), { f0:540, f1:170, d:.06, type:'triangle', v:.03 }] },
+    pop:{ gap:40, l:[N({ f0:2600, f1:300, d:.22, v:.14 }), { f0:150, f1:50, d:.16, v:.12 }] },
+    boom:{ gap:45, l:[N({ f0:2600, f1:150, d:.6, v:.3, verb:.3 }), { f0:115, f1:36, d:.38, v:.3 }, N({ ft:'highpass', f0:1800, d:.05, v:.12 }), N({ ft:'bandpass', f0:700, q:.8, d:.5, dl:.04, v:.05 })] },
+    bigboom:{ gap:80, l:[N({ f0:2000, f1:80, d:1.4, v:.42, verb:.55 }), { f0:72, f1:24, d:1, v:.42 }, N({ ft:'highpass', f0:1500, d:.07, v:.16 }), N({ ft:'bandpass', f0:900, q:.9, d:.9, dl:.06, v:.08, verb:.3 }), { f0:46, f1:30, d:.6, dl:.08, type:'triangle', v:.18 }] },
+    hurt:{ g:1.8, gap:90, l:[{ f0:190, f1:60, d:.26, type:'sawtooth', v:.08, lp:1300 }, N({ f0:900, f1:180, d:.22, v:.16 }), { f0:92, d:.14, type:'square', v:.04, lp:600 }] },
+    shield:{ g:1.5, gap:70, l:[{ f0:1500, f1:640, d:.26, v:.05 }, { f0:2250, f1:960, d:.2, v:.03, det:12, verb:.3 }, N({ ft:'highpass', f0:5200, d:.12, v:.03 })] },
+    missile:{ g:1.5, gap:60, l:[N({ ft:'bandpass', f0:500, f1:2600, q:1.4, d:.5, at:.04, v:.13 }), { f0:200, f1:540, d:.32, type:'sawtooth', v:.02, lp:1300 }] },
+    cannon:{ gap:120, l:[N({ f0:3200, f1:110, d:.8, v:.46, verb:.4 }), { f0:96, f1:30, d:.5, v:.46 }, N({ ft:'highpass', f0:2200, d:.045, v:.2 }), N({ ft:'bandpass', f0:420, q:1, d:.9, dl:.06, v:.06, verb:.4 })] },
+    flak:{ g:1.3, gap:45, l:[N({ ft:'bandpass', f0:1500, f1:480, q:1.3, d:.09, v:.14 }), { f0:280, f1:110, d:.07, v:.07 }] },
+    mortar:{ gap:120, l:[{ f0:190, f1:68, d:.22, v:.22 }, N({ f0:1600, f1:180, d:.3, v:.22, verb:.3 }), N({ ft:'bandpass', f0:260, q:4, d:.25, dl:.02, v:.05 })] },
+    overheat:{ gap:600, l:[N({ ft:'highpass', f0:2600, f1:7000, d:.7, at:.03, v:.08 }), { f0:330, d:.1, type:'square', v:.035, lp:2000 }, { f0:330, d:.1, type:'square', v:.035, lp:2000, dl:.16 }] },
+    // Soute
+    grab:{ g:1.3, gap:60, l:[{ f0:300, f1:960, d:.12, v:.06 }, { f0:1850, d:.07, v:.03, dl:.1, verb:.25 }, N({ ft:'bandpass', f0:900, f1:2600, q:3, d:.12, v:.03 })] },
+    drop:{ l:[{ f0:300, f1:160, d:.1, type:'triangle', v:.06 }] },
+    score:{ gap:50, l:[N({ f0:420, d:.12, v:.16 }), { f0:92, f1:58, d:.15, v:.16 }, { f0:880, d:.42, v:.06, dl:.04, verb:.45 }, { f0:1320, d:.34, v:.035, dl:.09, verb:.45 }, { f0:1760, d:.26, v:.02, dl:.13, verb:.5 }] },
+    debris:{ gap:80, l:[{ f0:170, f1:62, d:.4, type:'sawtooth', v:.08, lp:900 }, N({ f0:1300, f1:180, d:.34, v:.2, verb:.25 }), { f0:140, d:.12, type:'square', v:.04, lp:700, dl:.12 }] },
+    clank:{ g:2.4, gap:70, l:[N({ ft:'bandpass', f0:1200, q:5, d:.08, v:.08 }), { f0:310, f1:240, d:.1, type:'triangle', v:.04 }] }
   };
-  function sfx(n){
-    if(muted || !SFX[n]) return;
+  // n : nom ; o.x : abscisse dans le jeu (panoramique) ; o.p : hauteur (×) ; o.v : volume (×)
+  function sfx(n, o){
+    var R0 = SND[n]; if(muted || !R0) return;
     try{
-      if(!actx){ var A = w.AudioContext || w.webkitAudioContext; if(!A) return; actx = new A(); }
-      if(actx.state === 'suspended') actx.resume();
-      var t0 = actx.currentTime;
-      SFX[n].forEach(function(s){
-        var o = actx.createOscillator(), g = actx.createGain(), st = t0 + (s[5] || 0);
-        o.type = s[3]; o.frequency.setValueAtTime(s[0], st); o.frequency.exponentialRampToValueAtTime(Math.max(30, s[1]), st + s[2]);
-        g.gain.setValueAtTime(s[4], st); g.gain.exponentialRampToValueAtTime(.0001, st + s[2]);
-        o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + s[2] + .02);
-      });
+      var a = au(); if(!a) return;
+      if(a.c.state === 'suspended' && a.c.resume) a.c.resume().catch(function(){});
+      var now = a.c.currentTime, ms = now * 1000; o = o || {};
+      if(R0.gap && a.last[n] && ms - a.last[n] < R0.gap) return; a.last[n] = ms;
+      var base = { v:(o.v || 1) * (R0.g || 1), p:o.p || 1, pan:o.x != null ? ((o.x / 960) * 2 - 1) * .7 : 0 };
+      R0.l.forEach(function(L){ if(L.n) sNoise(a, now, L, base); else sTone(a, now, L, base); });
     }catch(e){}
+  }
+  // sons continus : beam (faisceau tracteur), engine (moteur du char), thrust (réacteurs) ; v : volume, f : fréquence de base
+  function mkLoop(a, kind){
+    var c = a.c, out = c.createGain(), L = { g:out, src:[], kind:kind }; out.gain.value = 0;
+    var pan = c.createStereoPanner ? c.createStereoPanner() : null; if(pan){ out.connect(pan); pan.connect(a.master); L.p = pan; } else out.connect(a.master);
+    function osc(type, f){ var o = c.createOscillator(); o.type = type; o.frequency.value = f; o.start(); L.src.push(o); return o; }
+    if(kind === 'beam'){
+      var f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 7; f.frequency.value = 700; f.connect(out);
+      var o1 = osc('sawtooth', 90), o2 = osc('sawtooth', 91.3), o3 = osc('sine', 45); [o1, o2, o3].forEach(function(o){ var gg = c.createGain(); gg.gain.value = o === o3 ? .5 : .28; o.connect(gg); gg.connect(f); });
+      var lfo = osc('sine', 5.5), ld = c.createGain(); ld.gain.value = 260; lfo.connect(ld); ld.connect(f.frequency);
+      L.set = function(fr, t){ o1.frequency.setTargetAtTime(fr, t, .05); o2.frequency.setTargetAtTime(fr * 1.014, t, .05); o3.frequency.setTargetAtTime(fr / 2, t, .05); f.frequency.setTargetAtTime(500 + fr * 5, t, .08); lfo.frequency.setTargetAtTime(4 + fr / 30, t, .1); };
+    } else if(kind === 'engine'){
+      var fe = c.createBiquadFilter(); fe.type = 'lowpass'; fe.Q.value = 3; fe.frequency.value = 240; var trem = c.createGain(); trem.gain.value = .7; fe.connect(trem); trem.connect(out);
+      var e1 = osc('sawtooth', 42), e2 = osc('square', 21); [e1, e2].forEach(function(o){ var gg = c.createGain(); gg.gain.value = .5; o.connect(gg); gg.connect(fe); });
+      var lt = osc('sine', 9), ltd = c.createGain(); ltd.gain.value = .3; lt.connect(ltd); ltd.connect(trem.gain);
+      var ns = c.createBufferSource(); ns.buffer = a.noise; ns.loop = true; var nf = c.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 380; var ng = c.createGain(); ng.gain.value = .35; ns.connect(nf); nf.connect(ng); ng.connect(out); ns.start(); L.src.push(ns);
+      L.set = function(fr, t){ e1.frequency.setTargetAtTime(fr, t, .12); e2.frequency.setTargetAtTime(fr / 2, t, .12); lt.frequency.setTargetAtTime(fr / 4.5, t, .12); fe.frequency.setTargetAtTime(160 + fr * 3, t, .12); };
+    } else {
+      var tn = c.createBufferSource(); tn.buffer = a.noise; tn.loop = true; var tf = c.createBiquadFilter(); tf.type = 'bandpass'; tf.Q.value = .9; tf.frequency.value = 700; tn.connect(tf); tf.connect(out); tn.start(); L.src.push(tn);
+      var hum = osc('sine', 62), hg = c.createGain(); hg.gain.value = .25; hum.connect(hg); hg.connect(out);
+      L.set = function(fr, t){ tf.frequency.setTargetAtTime(fr, t, .08); hum.frequency.setTargetAtTime(40 + fr / 20, t, .1); };
+    }
+    return L;
+  }
+  function loop(id, kind, v, f, x){
+    try{
+      var a = AU || (v > .001 ? au() : null); if(!a) return;
+      var L = LOOPS[id]; if(!L){ if(v <= .001 || muted) return; L = LOOPS[id] = mkLoop(a, kind); }
+      var t = a.c.currentTime; L.seen = true;
+      L.g.gain.setTargetAtTime(muted ? 0 : Math.max(0, v), t, .06);
+      if(f != null) L.set(f, t);
+      if(x != null && L.p) L.p.pan.setTargetAtTime(((x / 960) * 2 - 1) * .6, t, .06);
+    }catch(e){}
+  }
+  function loopsTick(){ if(!AU) return; var t = AU.c.currentTime; for(var id in LOOPS){ var L = LOOPS[id]; if(!L.seen) L.g.gain.setTargetAtTime(0, t, .07); L.seen = false; } }
+  function loopsStop(){ if(!AU) return; var t = AU.c.currentTime; for(var id in LOOPS){ var L = LOOPS[id]; L.g.gain.setTargetAtTime(0, t, .05); L.src.forEach(function(s){ try{ s.stop(t + .4); }catch(e){} }); } LOOPS = {}; }
+
+  /* ---------- kit graphique commun aux jeux : sprites lumineux, particules, éclairage additif, vignette ----------
+     Construit une fois par partie à partir des couleurs du thème (api.kit). Les trois jeux ont ainsi la même matière :
+     explosions (flash, onde, flammes, fumée, étincelles, débris), lueurs additives, brume, vignettage. */
+  function makeKit(g, C, W, H){
+    function cnv(w2, h2){ var c = d.createElement('canvas'); c.width = w2; c.height = h2; return c; }
+    function rgb(k){ var v = C.raw[k] || C.raw.text; return [Math.round(v[0]), Math.round(v[1]), Math.round(v[2])]; }
+    function mix(k1, k2, f){ var a = rgb(k1), b = rgb(k2); return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' + Math.round(a[1] + (b[1] - a[1]) * f) + ',' + Math.round(a[2] + (b[2] - a[2]) * f) + ')'; }
+    function glow(k, sz, core){ var c = cnv(sz, sz), x = c.getContext('2d'), v = rgb(k), gr = x.createRadialGradient(sz / 2, sz / 2, 0, sz / 2, sz / 2, sz / 2);
+      gr.addColorStop(0, 'rgba(255,255,255,' + (core || .9) + ')'); gr.addColorStop(.18, 'rgba(' + v + ',.85)'); gr.addColorStop(.5, 'rgba(' + v + ',.28)'); gr.addColorStop(1, 'rgba(' + v + ',0)');
+      x.fillStyle = gr; x.fillRect(0, 0, sz, sz); return c; }
+    function puff(){ var c = cnv(64, 64), x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(70,66,62,.55)'); gr.addColorStop(.55, 'rgba(48,46,44,.32)'); gr.addColorStop(1, 'rgba(30,30,30,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c; }
+    var SP = { fire:glow('accent', 96), warn:glow('warn', 96), info:glow('info', 64), bad:glow('bad', 64), ok:glow('ok', 64), white:glow('text', 64, 1), smoke:puff() };
+    function R(a, b){ return a + Math.random() * (b - a); }
+    function vignette(k){ var c = cnv(W, H), x = c.getContext('2d'), gr = x.createRadialGradient(W / 2, H * .55, H * .3, W / 2, H * .55, W * .7); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,' + (k || .66) + ')'); x.fillStyle = gr; x.fillRect(0, 0, W, H); return c; }
+    // particules (réserve bornée) : fire · flash · spark · ring · flak · dot · cone · shield (additives) ; smoke · dust · deb
+    function pool(max){
+      var L = [];
+      return { list:L,
+        add:function(o){ if(L.length >= max) L.shift(); o.ml = o.l; L.push(o); return o; },
+        step:function(dt, floor){
+          for(var i = L.length - 1; i >= 0; i--){
+            var f = L[i]; f.l -= dt; if(f.l <= 0){ L.splice(i, 1); continue; }
+            if(f.vx != null){ if(f.gr) f.vy += f.gr * dt; if(f.dr){ var dk = Math.pow(f.dr, dt * 60); f.vx *= dk; f.vy *= dk; } f.x += f.vx * dt; f.y += f.vy * dt; }
+            if(f.gs) f.s += f.gs * dt; if(f.vs) f.s += f.vs * dt; if(f.vr) f.r += f.vr * dt;
+            if(f.k === 'deb' && floor){ var gy = floor(f.x); if(f.y > gy){ f.y = gy; f.vy *= -.35; f.vx *= .6; f.vr *= .5; } }
+          }
+        },
+        draw:function(add, light){
+          for(var i = 0; i < L.length; i++){
+            var f = L[i], a = f.l / f.ml;
+            if(add){
+              if(f.k === 'fire'){ g.globalAlpha = a * .9; var s = f.s * (1.2 - a * .4); g.drawImage(SP[f.c || 'fire'] || SP.fire, f.x - s, f.y - s, s * 2, s * 2); }
+              else if(f.k === 'flash'){ g.globalAlpha = a; var s2 = f.s; g.drawImage(SP[f.c || 'warn'] || SP.warn, f.x - s2 / 2, f.y - s2 / 2, s2, s2); }
+              else if(f.k === 'spark'){ g.globalAlpha = Math.min(1, a * 1.4); g.strokeStyle = f.c ? C[f.c] : C.warn; g.lineWidth = f.w || 1.4; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x - f.vx * .03, f.y - f.vy * .03); g.stroke(); }
+              else if(f.k === 'ring'){ g.globalAlpha = a * .7; g.strokeStyle = C[f.c || 'warn']; g.lineWidth = 2 + a * 3; g.beginPath(); g.arc(f.x, f.y, f.s, 0, 6.283); g.stroke(); }
+              else if(f.k === 'flak' || f.k === 'dot'){ g.globalAlpha = f.k === 'dot' ? Math.min(1, a * 1.5) : a; var s3 = f.k === 'dot' ? f.s : f.s * (1.4 - a * .4); g.drawImage(SP[f.c || 'info'] || SP.info, f.x - s3, f.y - s3, s3 * 2, s3 * 2); }
+              else if(f.k === 'cone'){ g.globalAlpha = Math.min(1, a * 6); g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.drawImage(SP[f.c || 'warn'] || SP.warn, -6, -14 * (f.s || 1), 52 * (f.s || 1), 28 * (f.s || 1)); g.restore(); }
+              else if(f.k === 'shield'){ g.globalAlpha = a; g.drawImage(SP.info, f.x - 24, f.y - 24, 48, 48); }
+            } else {
+              if(f.k === 'smoke' || f.k === 'dust'){ g.globalAlpha = a * (f.k === 'dust' ? .55 : (f.a || .85)); var s4 = f.s; g.drawImage(SP.smoke, f.x - s4, f.y - s4, s4 * 2, s4 * 2); }
+              else if(f.k === 'deb'){ g.globalAlpha = Math.min(1, a * 2); g.save(); g.translate(f.x, f.y); g.rotate(f.r); g.fillStyle = C.bg2; g.strokeStyle = C[f.c] || C.accent; g.lineWidth = 1; g.fillRect(-f.s, -f.s * .6, f.s * 2, f.s * 1.2); g.strokeRect(-f.s, -f.s * .6, f.s * 2, f.s * 1.2); g.restore(); if(a > .5 && light) light.add(f.x, f.y, 6, 'fire', a - .4); }
+            }
+          }
+          g.globalAlpha = 1;
+        },
+        // explosion dans le vide (pas de gravité, la fumée s'étale) : sz ~ 8 (petite) à 40 (énorme)
+        boom:function(x, y, sz, c){
+          var P0 = this; P0.add({ k:'flash', x:x, y:y, s:sz * 3.4, l:.22, c:'warn' }); P0.add({ k:'ring', x:x, y:y, s:sz * .4, vs:sz * 7, l:.42, c:c === 'info' ? 'info' : 'warn' });
+          var nf = Math.min(14, 4 + sz / 4);
+          for(var i = 0; i < nf; i++){ var a = R(0, 6.28), v = R(.2, 1) * sz * 3.2; P0.add({ k:'fire', x:x, y:y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, s:R(.4, .9) * sz * 1.6, l:R(.35, .7), dr:.9 }); }
+          for(var j = 0; j < nf; j++){ var a2 = R(0, 6.28), v2 = R(.1, .6) * sz * 2; P0.add({ k:'smoke', x:x + R(-sz, sz) * .4, y:y, vx:Math.cos(a2) * v2, vy:Math.sin(a2) * v2, s:R(.8, 1.4) * sz, gs:sz * 1.2, l:R(1, 2), dr:.95, a:.7 }); }
+          for(var k = 0; k < nf + 6; k++){ var a3 = R(0, 6.28), v3 = R(.5, 1.4) * sz * 8; P0.add({ k:'spark', x:x, y:y, vx:Math.cos(a3) * v3, vy:Math.sin(a3) * v3, l:R(.25, .6), dr:.94 }); }
+          if(sz >= 14) for(var m = 0; m < Math.min(9, sz / 3); m++){ var a4 = R(0, 6.28), v4 = R(.3, 1) * sz * 6; P0.add({ k:'deb', x:x, y:y, vx:Math.cos(a4) * v4, vy:Math.sin(a4) * v4, r:R(0, 6), vr:R(-10, 10), s:R(2, 4.5), l:R(.8, 1.6), dr:.97, c:c || 'accent' }); }
+        }
+      };
+    }
+    // éclairage additif : on empile les lumières pendant le dessin, puis flush() les pose en une passe
+    function lights(){
+      var LT = [];
+      return { list:LT, add:function(x, y, r, k, a){ LT.push({ x:x, y:y, r:r, k:k || 'fire', a:a == null ? 1 : a }); },
+        flush:function(){ g.globalCompositeOperation = 'lighter'; LT.forEach(function(l){ var sp = SP[l.k] || SP.fire; g.globalAlpha = Math.min(1, l.a); g.drawImage(sp, l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; LT.length = 0; } };
+    }
+    // nébuleuse : nuages de lueurs superposés (précalculée)
+    function nebula(x, cx, cy, rx, ry, k, n, al, rnd){ for(var i = 0; i < n; i++){ var px = cx + (rnd() - .5) * rx * 2, py = cy + (rnd() - .5) * ry * 2, r = (rnd() * .6 + .4) * Math.min(rx, ry), v = rgb(k), gr = x.createRadialGradient(px, py, 0, px, py, r);
+      gr.addColorStop(0, 'rgba(' + v + ',' + al + ')'); gr.addColorStop(1, 'rgba(' + v + ',0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2); } }
+    return { cnv:cnv, rgb:rgb, mix:mix, glow:glow, SP:SP, vignette:vignette, pool:pool, lights:lights, nebula:nebula, R:R };
   }
 
   /* ---------- couleurs et polices du thème ---------- */
@@ -187,6 +354,9 @@
      ironclad(g, C, o) : Drake Ironclad Assault de profil, nez vers la droite, ~300 × 140 (origine au centre).
        o.bay : soute arrière ouverte (rampe baissée, intérieur visible) · o.t : temps (lumières, réacteurs) · o.hurt : 0..1
      hornet(g, C, o) : Anvil F7A Hornet Mk II vu de dessus, nez vers la droite, ~44 × 42. o.col : couleur du trait, o.thr : poussée 0..1 */
+  // dégradé en trois tons (arête éclairée, flanc, ombre) pour donner du volume aux coques
+  function mx(C, k1, k2, f){ var a = C.raw[k1], b = C.raw[k2]; return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' + Math.round(a[1] + (b[1] - a[1]) * f) + ',' + Math.round(a[2] + (b[2] - a[2]) * f) + ')'; }
+  function shade(g, C, x0, y0, x1, y1, k, lit){ var gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, mx(C, 'bg2', k || 'accent', lit || .3)); gr.addColorStop(.3, mx(C, 'bg2', k || 'accent', (lit || .3) * .4)); gr.addColorStop(1, mx(C, 'bg', k || 'accent', .03)); return gr; }
   function poly(g, pts){ g.beginPath(); for(var i = 0; i < pts.length; i += 2){ if(i) g.lineTo(pts[i], pts[i + 1]); else g.moveTo(pts[i], pts[i + 1]); } g.closePath(); }
   var SHIPS = {
     ironclad:function(g, C, o){
@@ -236,7 +406,7 @@
       g.save(); g.translate(-300, -130); g.lineJoin = 'round'; g.lineCap = 'round';
       g.fillStyle = C.a('accent', .25 + .2 * fl); ['M44 76l-22 6v8l22 6z', 'M44 104l-26 6v8l26 6z', 'M44 136l-26 6v8l26 6z', 'M44 164l-22 6v8l22 6z'].forEach(function(d){ g.save(); g.translate(44, 0); g.scale(fl, 1); g.translate(-44, 0); g.fill(P(d)); g.restore(); });
       var hull = P('M60 50h410l50 18 36 32v60l-36 32-50 18H60l-18-18V68z');
-      g.fillStyle = C.bg2; g.fill(hull); g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(hull);
+      g.fillStyle = shade(g, C, 300, 50, 300, 210, 'accent', .26); g.fill(hull); g.strokeStyle = col; g.lineWidth = 2.2; g.stroke(hull);
       g.strokeStyle = C.line2; g.lineWidth = 1; g.stroke(P('M70 62h390M70 198h390M110 62v136M440 62v136'));
       if(o.open !== false){
         g.fillStyle = C.bg; g.fillRect(186, 80, 244, 100); g.strokeStyle = C.ok; g.lineWidth = 1.6; g.strokeRect(186, 80, 244, 100);
@@ -249,7 +419,7 @@
         var on = Math.sin((o.t || 0) * 6) > 0; g.fillStyle = on ? C.ok : C.a('ok', .3); g.fillRect(178, 204, 6, 8); g.fillRect(432, 204, 6, 8);
       } else { g.fillStyle = C.bg2; g.strokeStyle = col; g.lineWidth = 1.2; for(var x = 132; x < 430; x += 18){ g.fillRect(x, 80, 16, 100); g.strokeRect(x, 80, 16, 100); } }
       g.strokeStyle = C.warn; g.lineWidth = 2; g.stroke(P(o.open !== false ? 'M190 76l8-6M204 76l8-6M218 76l8-6M232 76l8-6' : 'M190 76l8-6M204 76l8-6M218 76l8-6M232 76l8-6M190 190l8-6M204 190l8-6M218 190l8-6M232 190l8-6'));
-      var cm = P('M470 86h44l24 20v48l-24 20h-44z'); g.fillStyle = C.bg2; g.fill(cm); g.strokeStyle = col; g.lineWidth = 2; g.stroke(cm);
+      var cm = P('M470 86h44l24 20v48l-24 20h-44z'); g.fillStyle = shade(g, C, 470, 86, 470, 174, 'accent', .34); g.fill(cm); g.strokeStyle = col; g.lineWidth = 2; g.stroke(cm);
       g.fillStyle = C.a('info', .6); g.fill(P('M530 100l10 10v40l-10 10z'));
       g.strokeStyle = C.a('bad', .8); g.lineWidth = 1; g.fillStyle = C.bg2; [84, 96, 108, 120, 132].forEach(function(x){ g.fillRect(x, 56, 10, 10); g.strokeRect(x, 56, 10, 10); if(o.open === false){ g.fillRect(x, 194, 10, 10); g.strokeRect(x, 194, 10, 10); } });
       g.strokeStyle = col; g.lineWidth = 1.6; [[500, 66, 8], [500, 194, 8], [452, 130, 9]].forEach(function(c){ g.beginPath(); g.arc(c[0], c[1], c[2], 0, 6.283); g.fill(); g.stroke(); });
@@ -268,7 +438,7 @@
       // dérives doubles inclinées
       poly(g, [-11, -6, -20, -11, -21, -8, -15, -4]); g.fill(); g.stroke(); poly(g, [-11, 6, -20, 11, -21, 8, -15, 4]); g.fill(); g.stroke();
       // fuselage + nez
-      poly(g, [24, 0, 13, -4.5, -12, -6.5, -19, -4, -19, 4, -12, 6.5, 13, 4.5]); g.fill(); g.stroke();
+      poly(g, [24, 0, 13, -4.5, -12, -6.5, -19, -4, -19, 4, -12, 6.5, 13, 4.5]); if(!o.fill) g.fillStyle = shade(g, C, 0, -7, 0, 7, o.k || 'accent', .45); g.fill(); g.stroke();
       g.fillStyle = C.a('info', .65); g.beginPath(); g.ellipse(7, 0, 6, 2.6, 0, 0, 6.283); g.fill();
       g.strokeStyle = C.line2; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, 0); g.lineTo(0, 0); g.stroke();
     }
@@ -343,11 +513,12 @@
       },
       score:function(n){ R.score = n; },
       sfx:sfx,
+      loop:loop,
       end:function(score, stats, extra){ finish(score, stats || [], extra || {}); },
       ship:function(kind, o){ SHIPS[kind](g2, api.col, o); }
     };
     var R = run = { g:g, root:root, state:'intro', paused:true, game:null, raf:0, last:0, api:api, fit:fit, score:0, duel:D, crew:CR,
-      destroy:function(){ cancelAnimationFrame(R.raf); clearInterval(R.cdT); w.removeEventListener('keydown', onKey); w.removeEventListener('keyup', onKey); w.removeEventListener('blur', onBlur); d.removeEventListener('visibilitychange', onVis); if(ro) ro.disconnect(); if(R.game && R.game.destroy) try{ R.game.destroy(); }catch(e){} if(D) duelLeave(D); if(CR) crewLeave(CR); if(m.music) music(false); } };
+      destroy:function(){ cancelAnimationFrame(R.raf); clearInterval(R.cdT); w.removeEventListener('keydown', onKey); w.removeEventListener('keyup', onKey); w.removeEventListener('blur', onBlur); d.removeEventListener('visibilitychange', onVis); if(ro) ro.disconnect(); if(R.game && R.game.destroy) try{ R.game.destroy(); }catch(e){} if(D) duelLeave(D); if(CR) crewLeave(CR); if(m.music) music(false); loopsStop(); } };
     paintMute();
 
     function draw(){ g2.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); if(R.game) try{ R.game.draw(); }catch(e){ console.error(e); } }
@@ -355,11 +526,12 @@
     function frame(ts){
       if(run !== R) return;
       R.raf = requestAnimationFrame(frame);
-      if(R.state !== 'play') return;
+      if(R.state !== 'play'){ loopsTick(); return; }
       var dt = Math.min(1 / 30, ((ts - (R.last || ts)) / 1000) || 0); R.last = ts;
       try{ R.game.update(dt); }catch(e){ console.error(e); }
       for(var hk in hit) hit[hk] = false;   // clics / touches non lus pendant cette image : oubliés
       if(R.state === 'play') draw();
+      loopsTick();
       if(D && !R.game.vsHud && ts - lastSend > 400){ lastSend = ts; duelSend(D, 's', { s:R.score || 0 }); }
     }
     function screen(html){ scr.innerHTML = html; scr.hidden = !html; }
@@ -375,7 +547,7 @@
     }
     function begin(){
       if(R.game && R.game.destroy) try{ R.game.destroy(); }catch(e){}
-      api.col = palette();
+      api.col = palette(); api.kit = makeKit(g2, api.col, W, H);
       if(CR){ api.seed = CR.seed; api.net = crewNet(CR); }
       try{ R.game = w.CUGames[g](api); }catch(e){ console.error(e); return; }
       R.state = 'play'; R.paused = false; R.last = 0; R.score = 0; screen(''); sfx(NP ? 'go' : 'jump');
@@ -867,24 +1039,14 @@
   }
 
   /* ---------- aperçus vectoriels des cartes (animés en CSS, figés en mouvement réduit) ---------- */
-  // aperçus des bornes : la même scène que le jeu (Soute = deux Ironclad vus de dessus, porte latérale ouverte, caisses par le haut et le bas ;
-  // Pyro = Ironclad escorté par le F7 Hornet Mk II à deux canons, raiders, bonus)
+  // aperçus des bornes : la même scène et les mêmes matières que chaque jeu (dégradés du thème, lueurs, coques ombrées)
   var VIS = {
     // Assaut au sol : la même scène que le jeu (formes du char reprises du jeu, planète à anneaux, crêtes, fantassins, chasseurs)
     assaut:'<svg viewBox="0 0 320 150" aria-hidden="true" class="a-scene"><defs><linearGradient id="aSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bg)"/><stop offset=".62" style="stop-color:color-mix(in srgb, var(--accent) 16%, var(--bg))"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--danger, #ff5a4f) 18%, var(--bg))"/></linearGradient><radialGradient id="aPl" cx=".35" cy=".3" r=".8"><stop offset="0" style="stop-color:color-mix(in srgb, var(--warn, #ffc94a) 55%, var(--bg2))"/><stop offset=".55" style="stop-color:color-mix(in srgb, var(--accent) 38%, var(--bg2))"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--danger, #ff5a4f) 20%, var(--bg))"/></radialGradient><linearGradient id="aHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 32%, var(--bg2))"/><stop offset=".25" style="stop-color:color-mix(in srgb, var(--accent) 14%, var(--bg2))"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient><linearGradient id="aTerm" x1="0" y1="0" x2="1" y2="1"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient><radialGradient id="aGlow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" style="stop-color:var(--warn, #ffc94a)" stop-opacity=".85"/><stop offset=".6" style="stop-color:var(--accent)" stop-opacity=".3"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity="0"/></radialGradient><radialGradient id="aBlue"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" style="stop-color:var(--info, #5ec8ff)" stop-opacity=".7"/><stop offset="1" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0"/></radialGradient></defs><rect width="320" height="150" fill="url(#aSky)" stroke="none"/><g class="a-stars"><circle cx="24" cy="14" r=".7"/><circle cx="70" cy="34" r=".6"/><circle cx="118" cy="10" r=".8"/><circle cx="160" cy="44" r=".5"/><circle cx="300" cy="20" r=".6"/><circle cx="12" cy="60" r=".5"/></g><g class="a-pl"><ellipse class="rg" cx="232" cy="58" rx="86" ry="13" transform="rotate(-12 232 58)"/><circle cx="232" cy="58" r="46" fill="url(#aPl)"/><circle cx="232" cy="58" r="46" fill="url(#aTerm)" stroke="none"/><path class="rgf" d="M146 58A86 13 0 0 0 318 58" transform="rotate(-12 232 58)"/></g><path class="a-r1" d="M0 150 L0.0 63.7 L5.0 68.3 L10.0 70.0 L15.0 77.3 L20.0 85.9 L25.0 89.0 L30.0 91.4 L35.0 93.0 L40.0 91.3 L45.0 92.3 L50.0 98.0 L55.0 95.0 L60.0 95.2 L65.0 97.7 L70.0 96.1 L75.0 90.8 L80.0 86.7 L85.0 86.9 L90.0 87.5 L95.0 82.2 L100.0 83.1 L105.0 79.6 L110.0 79.9 L115.0 84.2 L120.0 85.2 L125.0 76.9 L130.0 76.4 L135.0 70.9 L140.0 59.1 L145.0 57.7 L150.0 55.0 L155.0 52.0 L160.0 53.1 L165.0 57.1 L170.0 55.5 L175.0 58.6 L180.0 61.6 L185.0 69.1 L190.0 69.2 L195.0 70.0 L200.0 73.5 L205.0 73.5 L210.0 77.7 L215.0 79.8 L220.0 83.2 L225.0 84.3 L230.0 91.6 L235.0 91.4 L240.0 88.2 L245.0 83.6 L250.0 82.1 L255.0 72.3 L260.0 64.0 L265.0 64.7 L270.0 66.6 L275.0 64.3 L280.0 61.2 L285.0 59.5 L290.0 63.2 L295.0 63.1 L300.0 70.1 L305.0 67.9 L310.0 65.3 L315.0 60.7 L320.0 58.6 L320 150Z"/><path class="a-r2" d="M0 150 L0.0 103.3 L5.0 104.5 L10.0 104.7 L15.0 107.3 L20.0 110.5 L25.0 107.0 L30.0 107.0 L35.0 107.0 L40.0 108.5 L45.0 108.7 L50.0 109.1 L55.0 107.5 L60.0 106.7 L65.0 104.3 L70.0 103.3 L75.0 102.7 L80.0 98.7 L85.0 98.3 L90.0 100.9 L95.0 100.0 L100.0 101.2 L105.0 98.4 L110.0 98.5 L115.0 98.6 L120.0 101.0 L125.0 96.8 L130.0 91.8 L135.0 90.7 L140.0 88.9 L145.0 90.8 L150.0 89.8 L155.0 87.4 L160.0 86.0 L165.0 93.1 L170.0 96.9 L175.0 101.8 L180.0 103.4 L185.0 107.2 L190.0 108.8 L195.0 110.9 L200.0 110.5 L205.0 112.7 L210.0 113.7 L215.0 115.2 L220.0 113.4 L225.0 115.7 L230.0 114.3 L235.0 116.0 L240.0 115.1 L245.0 114.1 L250.0 110.2 L255.0 108.8 L260.0 106.5 L265.0 107.2 L270.0 104.4 L275.0 100.4 L280.0 99.2 L285.0 98.7 L290.0 99.2 L295.0 97.2 L300.0 92.5 L305.0 94.4 L310.0 94.5 L315.0 95.5 L320.0 95.3 L320 150Z"/><path class="a-gnd" d="M0 150 L0.0 126.0 L8.0 124.3 L16.0 123.1 L24.0 122.8 L32.0 123.2 L40.0 123.9 L48.0 124.4 L56.0 124.4 L64.0 123.9 L72.0 123.2 L80.0 122.8 L88.0 123.1 L96.0 124.2 L104.0 125.8 L112.0 127.6 L120.0 128.8 L128.0 129.2 L136.0 128.9 L144.0 128.2 L152.0 127.6 L160.0 127.5 L168.0 128.0 L176.0 128.7 L184.0 129.2 L192.0 129.0 L200.0 128.0 L208.0 126.3 L216.0 124.6 L224.0 123.3 L232.0 122.8 L240.0 123.0 L248.0 123.7 L256.0 124.3 L264.0 124.5 L272.0 124.1 L280.0 123.3 L288.0 122.8 L296.0 122.9 L304.0 123.9 L312.0 125.5 L320.0 127.3 L320 150Z"/><path class="a-gl" d="M0.0 126.0 L8.0 124.3 L16.0 123.1 L24.0 122.8 L32.0 123.2 L40.0 123.9 L48.0 124.4 L56.0 124.4 L64.0 123.9 L72.0 123.2 L80.0 122.8 L88.0 123.1 L96.0 124.2 L104.0 125.8 L112.0 127.6 L120.0 128.8 L128.0 129.2 L136.0 128.9 L144.0 128.2 L152.0 127.6 L160.0 127.5 L168.0 128.0 L176.0 128.7 L184.0 129.2 L192.0 129.0 L200.0 128.0 L208.0 126.3 L216.0 124.6 L224.0 123.3 L232.0 122.8 L240.0 123.0 L248.0 123.7 L256.0 124.3 L264.0 124.5 L272.0 124.1 L280.0 123.3 L288.0 122.8 L296.0 122.9 L304.0 123.9 L312.0 125.5 L320.0 127.3"/><g class="a-ftr" transform="translate(250 46) scale(.62)"><polygon points="-30,0 -18,-5 10,-6 24,-12 28,-12 26,-3 30,2 20,5 -14,5"/><polygon points="-4,2 10,2 18,12 8,12"/><polygon class="gl" points="-18,-4 -10,-9 -2,-8 -4,-5"/></g><g class="a-ftr f2" transform="translate(292 30) scale(.5)"><polygon points="-30,0 -18,-5 10,-6 24,-12 28,-12 26,-3 30,2 20,5 -14,5"/><polygon points="-4,2 10,2 18,12 8,12"/><polygon class="gl" points="-18,-4 -10,-9 -2,-8 -4,-5"/></g><circle class="a-flak" cx="238" cy="50" r="9" fill="url(#aBlue)"/><circle class="a-flak k2" cx="270" cy="38" r="7" fill="url(#aBlue)"/><g class="a-inf" transform="translate(214 125) scale(.55)"><path d="M0 -23l-3 11-2 12M0 -23l4 11 2 12"/><path class="b" d="M-4 -23h7l.5-14h-8z"/><circle class="b" cx="-1.5" cy="-41" r="4.6"/><path class="v" d="M-6.2 -42.5h4.7l-.5 2.5h-4z"/><path class="w" d="M4 -34l-24 -1"/></g><g class="a-inf" transform="translate(232 124) scale(.55)"><path d="M0 -23l-3 11-2 12M0 -23l4 11 2 12"/><path class="b" d="M-4 -23h7l.5-14h-8z"/><circle class="b" cx="-1.5" cy="-41" r="4.6"/><path class="v" d="M-6.2 -42.5h4.7l-.5 2.5h-4z"/><path class="w" d="M4 -34l-24 -1"/></g><g class="a-inf" transform="translate(262 124) scale(.55)"><path d="M0 -23l-3 11-2 12M0 -23l4 11 2 12"/><path class="b" d="M-4 -23h7l.5-14h-8z"/><circle class="b" cx="-1.5" cy="-41" r="4.6"/><path class="v" d="M-6.2 -42.5h4.7l-.5 2.5h-4z"/><path class="w" d="M4 -34l-24 -1"/></g><g class="a-tank" transform="translate(84 125) rotate(-2) scale(.4)"><ellipse class="sh" cx="0" cy="3" rx="118" ry="7"/><path class="trk" d="M-70 0L60 0L92 -14A16 16 0 0 0 94 -42L56 -44L20 -45L-20 -45L-60 -44L-94 -38A14 14 0 0 0 -92 -10Z"/><g class="whl"><circle cx="-70" cy="-14" r="14"/><circle class="h" cx="-70" cy="-14" r="5"/><circle cx="-44" cy="-14" r="14"/><circle class="h" cx="-44" cy="-14" r="5"/><circle cx="-18" cy="-14" r="14"/><circle class="h" cx="-18" cy="-14" r="5"/><circle cx="8" cy="-14" r="14"/><circle class="h" cx="8" cy="-14" r="5"/><circle cx="34" cy="-14" r="14"/><circle class="h" cx="34" cy="-14" r="5"/><circle cx="60" cy="-14" r="14"/><circle class="h" cx="60" cy="-14" r="5"/><circle cx="-94" cy="-24" r="11"/><circle cx="94" cy="-26" r="13"/></g><polygon class="f" points="-106,-46 -108,-62 -98,-66 44,-66 116,-50 112,-46"/><polyline class="e" points="-98,-66 44,-66 116,-50"/><polygon class="f" points="-104,-46 100,-46 112,-34 106,-24 -98,-24 -106,-32"/><polyline class="e" points="-104,-46 100,-46 112,-34"/><path class="pl" d="M-62 -45v20M-20 -45v20M22 -45v20M64 -45v20"/><g class="a-gun"><polygon class="f" points="58,-80 182,-78 182,-72 58,-71"/><rect class="f" x="162" y="-82" width="18" height="14"/><rect class="f" x="128" y="-81" width="16" height="11"/></g><polygon class="f" points="-74,-66 -80,-80 -66,-90 24,-92 52,-81 58,-70 46,-66"/><polyline class="e" points="-66,-90 24,-92 52,-81"/><polygon class="f" points="-48,-92 -45,-100 -27,-100 -24,-92"/><rect class="gl" x="-33" y="-99" width="6" height="3"/><g class="a-aa"><polygon class="f2" points="-59,-92 -42,-92 -39,-86 -59,-86"/><path class="aa" d="M-44 -96l20 -18M-41 -93l20 -18"/></g><rect class="gl" x="104" y="-56" width="10" height="5"/><path class="ant" d="M-76 -88q-4 -30 -10 -60"/></g><path class="a-shell" d="M162 92l12 -1"/><g class="a-boom"><circle cx="196" cy="118" r="20" fill="url(#aGlow)"/><circle class="ring" cx="196" cy="118" r="10"/></g><circle class="a-hl" cx="129" cy="104" r="10" fill="url(#aBlue)"/></svg>',
-    soute:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-grid"><path d="M0 30h320M0 75h320M0 120h320M100 0v150M160 0v150M220 0v150"/></g>' +
-      '<g class="v-ship"><path d="M28 8h24l9 13v110l-7 11H26l-7-11V21z"/><path class="v-bay" d="M25 46h36v62H25z"/><path class="v-grid2" d="M25 67h36M25 88h36M37 46v62M49 46v62"/><path d="M30 15h20l4 8v12H26V23z"/><path class="v-glass" d="M33 18h14l2 4H31z"/><path d="M26 142l3 6h6l3-6M42 142l3 6h6l3-6"/></g><path class="v-door" d="M61 46v62"/><circle class="v-tur" cx="56" cy="34" r="4"/>' +
-      '<g transform="translate(320 0) scale(-1 1)" class="v-opp"><g class="v-ship"><path d="M28 8h24l9 13v110l-7 11H26l-7-11V21z"/><path class="v-bay" d="M25 46h36v62H25z"/><path class="v-grid2" d="M25 67h36M25 88h36M37 46v62M49 46v62"/><path d="M30 15h20l4 8v12H26V23z"/><path class="v-glass" d="M33 18h14l2 4H31z"/><path d="M26 142l3 6h6l3-6M42 142l3 6h6l3-6"/></g><path class="v-door" d="M61 46v62"/><circle class="v-tur" cx="56" cy="34" r="4"/></g>' +
-      '<path class="v-beam" d="M56 34 L170 46 L170 104 Z"/><g class="v-crate c1"><rect x="150" y="64" width="22" height="22"/><path d="M150 75h22M161 64v22"/></g><g class="v-crate c2"><rect x="196" y="-20" width="16" height="16"/><path d="M196 -12h16"/></g><g class="v-crate c3"><rect x="112" y="152" width="14" height="14"/></g><path class="v-rock" d="M226 104l9-4 8 3 3 8-5 8-10 1-6-7z"/></svg>',
-    pyro:'<svg viewBox="0 0 320 150" aria-hidden="true"><g class="v-stars"><circle cx="30" cy="20" r="1"/><circle cx="90" cy="134" r="1"/><circle cx="200" cy="18" r="1.2"/><circle cx="290" cy="128" r="1"/><circle cx="150" cy="30" r=".8"/><circle cx="250" cy="60" r=".8"/></g>' +
-      '<g class="v-ship"><path d="M4 54h70l12 5 14 12v18l-14 12-12 5H4l-4-5V59z"/><path d="M22 64h44v32H22z"/><path class="v-grid2" d="M33 64v32M44 64v32M55 64v32M22 80h44"/>' +
-      '<path d="M74 66h12l8 7v14l-8 7H74z"/><path class="v-glass" d="M88 70l4 4v12l-4 4z"/><path d="M-2 64h4v8h-4zM-2 88h4v8h-4z"/></g>' +
-      '<circle class="v-tur" cx="80" cy="58" r="3.5"/><circle class="v-tur" cx="80" cy="102" r="3.5"/>' +
-      '<g class="v-me"><g transform="translate(142 80) scale(1.15)"><path d="M6 -5L-6 -19H-13L-11 -6z"/><path d="M6 5L-6 19H-13L-11 6z"/><path d="M-11 -6L-20 -11-21 -8-15 -4zM-11 6L-20 11-21 8-15 4z"/><path d="M24 0L13 -4.5-12 -6.5-19 -4V4L-12 6.5 13 4.5z"/><path class="v-glass" d="M2 -2h9l2 2-2 2H2z"/></g></g>' +
-      '<path class="v-shot s1" d="M152 58h14M152 102h14"/><path class="v-shot s2" d="M152 58h14M152 102h14"/>' +
-      '<g class="v-foe f1"><path d="M250 50l18-9-7 9 7 9z"/></g><g class="v-foe f2"><path d="M276 104l18-9-7 9 7 9z"/></g><g class="v-foe f3"><path d="M300 70l14-7-5 7 5 7z"/></g>' +
-      '<g class="v-boom"><circle cx="224" cy="80" r="10"/><path d="M224 64v-6M240 80h6M224 96v6M208 80h-6"/></g>' +
-      '<g class="v-pw"><path d="M190 120l8-5 8 5v9l-8 5-8-5z"/><path d="M195 124h6"/></g></svg>'
+    // Soute : Ironclad vu de dessus (formes du jeu), soute ouverte, faisceau en hélice sur une caisse, limbe d'une géante gazeuse
+    soute:'<svg viewBox="0 0 320 150" aria-hidden="true" class="s-scene"><defs><radialGradient id="sSky" cx=".55" cy=".4" r=".8"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 9%, var(--bg))"/><stop offset=".65" style="stop-color:color-mix(in srgb, var(--info, #5ec8ff) 4%, var(--bg))"/><stop offset="1" style="stop-color:var(--bg)"/></radialGradient><radialGradient id="sNi"><stop offset="0" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0.22"/><stop offset="1" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0"/></radialGradient><radialGradient id="sNr"><stop offset="0" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0.2"/><stop offset="1" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0"/></radialGradient><linearGradient id="sPl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 40%, var(--bg2))"/><stop offset=".5" style="stop-color:color-mix(in srgb, var(--danger, #ff5a4f) 18%, var(--bg))"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient><linearGradient id="sHull" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 26%, var(--bg2))"/><stop offset=".3" style="stop-color:color-mix(in srgb, var(--accent) 10%, var(--bg2))"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient><linearGradient id="sCr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 45%, var(--bg2))"/><stop offset=".4" style="stop-color:color-mix(in srgb, var(--accent) 15%, var(--bg2))"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--accent) 4%, var(--bg))"/></linearGradient><linearGradient id="sCw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--warn, #ffc94a) 45%, var(--bg2))"/><stop offset=".4" style="stop-color:color-mix(in srgb, var(--warn, #ffc94a) 15%, var(--bg2))"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--warn, #ffc94a) 4%, var(--bg))"/></linearGradient><linearGradient id="sBm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0.55"/><stop offset="1" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0.18"/></linearGradient><radialGradient id="sGi"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0.85"/><stop offset=".55" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0"/></radialGradient><radialGradient id="sGo"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--ok)" stop-opacity="0.85"/><stop offset=".55" style="stop-color:var(--ok)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--ok)" stop-opacity="0"/></radialGradient><radialGradient id="sGf"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--accent)" stop-opacity="0.85"/><stop offset=".55" style="stop-color:var(--accent)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity="0"/></radialGradient><radialGradient id="sGr"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0.85"/><stop offset=".55" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0"/></radialGradient></defs><rect width="320" height="150" fill="url(#sSky)" stroke="none"/><ellipse cx="80" cy="22" rx="90" ry="40" fill="url(#sNi)" stroke="none"/><ellipse cx="270" cy="40" rx="80" ry="50" fill="url(#sNr)" stroke="none"/><g class="k-stars"><circle cx="104" cy="23" r="0.7"/><circle cx="23" cy="80" r="0.6"/><circle cx="19" cy="76" r="0.4"/><circle cx="139" cy="10" r="0.4"/><circle cx="136" cy="124" r="0.5"/><circle cx="71" cy="94" r="0.9"/><circle cx="185" cy="60" r="0.9"/><circle cx="15" cy="129" r="0.5"/><circle cx="46" cy="18" r="0.6"/><circle cx="261" cy="27" r="0.7"/><circle cx="204" cy="56" r="0.7"/><circle cx="20" cy="9" r="0.5"/><circle cx="218" cy="64" r="0.6"/><circle cx="187" cy="68" r="0.5"/><circle cx="254" cy="105" r="0.5"/><circle cx="184" cy="79" r="0.8"/><circle cx="233" cy="43" r="0.9"/><circle cx="38" cy="63" r="0.8"/><circle cx="49" cy="73" r="0.4"/><circle cx="214" cy="115" r="0.7"/><circle cx="280" cy="47" r="0.7"/><circle cx="190" cy="87" r="0.6"/><circle cx="269" cy="142" r="0.6"/><circle cx="213" cy="9" r="0.8"/><circle cx="207" cy="149" r="0.8"/><circle cx="91" cy="58" r="0.7"/><circle cx="7" cy="69" r="0.5"/><circle cx="37" cy="9" r="0.8"/><circle cx="41" cy="37" r="0.6"/><circle cx="279" cy="12" r="0.6"/><circle cx="176" cy="133" r="0.8"/><circle cx="276" cy="42" r="0.6"/><circle cx="115" cy="133" r="0.9"/><circle cx="48" cy="26" r="0.5"/><circle cx="75" cy="73" r="0.7"/><circle cx="84" cy="1" r="0.6"/><circle cx="118" cy="85" r="0.9"/><circle cx="221" cy="77" r="0.7"/><circle cx="216" cy="8" r="0.8"/><circle cx="250" cy="131" r="0.8"/><circle cx="126" cy="60" r="0.5"/><circle cx="203" cy="9" r="0.4"/><circle cx="67" cy="24" r="0.6"/><circle cx="17" cy="0" r="0.5"/><circle cx="32" cy="55" r="0.4"/><circle cx="280" cy="92" r="0.5"/></g><g class="s-pl"><circle cx="200" cy="360" r="232" fill="url(#sPl)"/><circle class="at" cx="200" cy="360" r="233"/></g><g class="s-st" transform="translate(276 26)"><ellipse rx="10" ry="3.5" transform="rotate(-12)"/><path d="M-1.5 -8h3l.5 15h-4z"/><circle class="bl" cx="0" cy="-9" r="1.2"/></g><g class="s-chev"><path d="M120 3l3 3 3-3M120 147l3-3 3 3"/><path d="M156 3l3 3 3-3M156 147l3-3 3 3"/><path d="M192 3l3 3 3-3M192 147l3-3 3 3"/><path d="M228 3l3 3 3-3M228 147l3-3 3 3"/><path d="M264 3l3 3 3-3M264 147l3-3 3 3"/><path d="M300 3l3 3 3-3M300 147l3-3 3 3"/></g><ellipse cx="44" cy="80" rx="46" ry="80" fill="rgba(0,0,0,.28)" stroke="none"/><g class="s-ship" transform="translate(44 78) rotate(-90) scale(0.27) translate(-300 -130)"><path class="h" d="M60 50h410l50 18 36 32v60l-36 32-50 18H60l-18-18V68z"/><path class="ln" d="M70 62h390M70 198h390M110 62v136M440 62v136"/><rect class="bay" x="186" y="80" width="244" height="100"/><path class="bg" d="M216 80v100M246 80v100M276 80v100M306 80v100M336 80v100M366 80v100M396 80v100M186 105h244M186 130h244M186 155h244"/><rect class="sl" x="132" y="80" width="16" height="100"/><rect class="sl" x="150" y="80" width="16" height="100"/><rect class="sl" x="168" y="80" width="16" height="100"/><rect class="door" x="186" y="178" width="244" height="36"/><path class="dr" d="M190 211h236"/><path class="hz" d="M190 76l8-6M204 76l8-6M218 76l8-6M232 76l8-6"/><path class="h" d="M470 86h44l24 20v48l-24 20h-44z"/><path class="gl" d="M530 100l10 10v40l-10 10z"/><path class="eng" d="M44 76l-22 6v8l22 6zM44 104l-26 6v8l26 6zM44 136l-26 6v8l26 6zM44 164l-22 6v8l22 6z"/><circle class="h" cx="500" cy="66" r="8"/><circle class="h" cx="500" cy="194" r="8"/></g><circle class="s-eng" cx="32.1" cy="150.9" r="6" fill="url(#sGf)"/><circle class="s-eng" cx="39.7" cy="150.9" r="6" fill="url(#sGf)"/><circle class="s-eng" cx="48.3" cy="150.9" r="6" fill="url(#sGf)"/><circle class="s-eng" cx="55.9" cy="150.9" r="6" fill="url(#sGf)"/><rect class="s-bayg" x="25.1" y="37.5" width="37.8" height="54.0" fill="url(#sGo)"/><circle class="s-nav r" cx="21.3" cy="110.4" r="4" fill="url(#sGr)"/><circle class="s-nav g" cx="66.7" cy="110.4" r="4" fill="url(#sGo)"/><g class="s-beam" transform="translate(65.6 29.9) rotate(19.0)"><path class="cone" d="M0 -2L123.1 -13L123.1 13L0 2Z" fill="url(#sBm)"/><path class="hx" d="M0.0 1.5 L4.1 1.5 L8.2 1.2 L12.3 0.4 L16.4 -0.7 L20.5 -1.8 L24.6 -2.7 L28.7 -3.1 L32.8 -2.7 L36.9 -1.7 L41.0 -0.2 L45.1 1.6 L49.2 3.3 L53.3 4.3 L57.4 4.5 L61.6 3.7 L65.7 1.9 L69.8 -0.4 L73.9 -2.9 L78.0 -4.9 L82.1 -6.0 L86.2 -5.8 L90.3 -4.3 L94.4 -1.7 L98.5 1.4 L102.6 4.4 L106.7 6.7 L110.8 7.6 L114.9 6.8 L119.0 4.6 L123.1 1.1"/><path class="hx h2" d="M0.0 -1.5 L4.1 -1.5 L8.2 -1.2 L12.3 -0.4 L16.4 0.7 L20.5 1.8 L24.6 2.7 L28.7 3.1 L32.8 2.7 L36.9 1.7 L41.0 0.2 L45.1 -1.6 L49.2 -3.3 L53.3 -4.3 L57.4 -4.5 L61.6 -3.7 L65.7 -1.9 L69.8 0.4 L73.9 2.9 L78.0 4.9 L82.1 6.0 L86.2 5.8 L90.3 4.3 L94.4 1.7 L98.5 -1.4 L102.6 -4.4 L106.7 -6.7 L110.8 -7.6 L114.9 -6.8 L119.0 -4.6 L123.1 -1.1"/><path class="core" d="M0 0H123.1"/></g><circle class="s-tur" cx="65.6" cy="29.9" r="4"/><circle class="s-emit" cx="65.6" cy="29.9" r="11" fill="url(#sGi)"/><circle class="s-held" cx="182" cy="70" r="22" fill="url(#sGi)"/><g class="s-cr held" transform="translate(182.0 70.0) rotate(-16)"><rect x="-10.0" y="-10.0" width="20.0" height="20.0" fill="url(#sCw)"/><path class="rb" d="M-8.0 -3.2H8.0M-8.0 3.2H8.0"/><rect class="cc" x="-10.0" y="-10.0" width="2.8" height="2.8"/><rect class="cc" x="7.2" y="-10.0" width="2.8" height="2.8"/><rect class="cc" x="-10.0" y="7.2" width="2.8" height="2.8"/><rect class="cc" x="7.2" y="7.2" width="2.8" height="2.8"/><rect class="ol w" x="-10.0" y="-10.0" width="20.0" height="20.0"/><text x="0" y="2.6" transform="rotate(16)">8</text></g><g class="s-cr c2" transform="translate(238.0 34.0) rotate(22)"><rect x="-6.0" y="-6.0" width="12.0" height="12.0" fill="url(#sCr)"/><path class="rb" d="M-4.0 -1.9H4.0M-4.0 1.9H4.0"/><rect class="cc" x="-6.0" y="-6.0" width="2.0" height="2.0"/><rect class="cc" x="4.0" y="-6.0" width="2.0" height="2.0"/><rect class="cc" x="-6.0" y="4.0" width="2.0" height="2.0"/><rect class="cc" x="4.0" y="4.0" width="2.0" height="2.0"/><rect class="ol" x="-6.0" y="-6.0" width="12.0" height="12.0"/><text x="0" y="1.6" transform="rotate(-22)">2</text></g><g class="s-cr c3" transform="translate(262.0 104.0) rotate(-8)"><rect x="-7.5" y="-7.5" width="15.0" height="15.0" fill="url(#sCr)"/><path class="rb" d="M-5.5 -2.4H5.5M-5.5 2.4H5.5"/><rect class="cc" x="-7.5" y="-7.5" width="2.1" height="2.1"/><rect class="cc" x="5.4" y="-7.5" width="2.1" height="2.1"/><rect class="cc" x="-7.5" y="5.4" width="2.1" height="2.1"/><rect class="cc" x="5.4" y="5.4" width="2.1" height="2.1"/><rect class="ol" x="-7.5" y="-7.5" width="15.0" height="15.0"/><text x="0" y="2.0" transform="rotate(8)">4</text></g><g class="s-cr c4" transform="translate(142.0 128.0) rotate(30)"><rect x="-5.0" y="-5.0" width="10.0" height="10.0" fill="url(#sCr)"/><path class="rb" d="M-3.0 -1.6H3.0M-3.0 1.6H3.0"/><rect class="cc" x="-5.0" y="-5.0" width="2.0" height="2.0"/><rect class="cc" x="3.0" y="-5.0" width="2.0" height="2.0"/><rect class="cc" x="-5.0" y="3.0" width="2.0" height="2.0"/><rect class="cc" x="3.0" y="3.0" width="2.0" height="2.0"/><rect class="ol" x="-5.0" y="-5.0" width="10.0" height="10.0"/><text x="0" y="1.3" transform="rotate(-30)">1</text></g><g class="s-rock" transform="translate(212 118)"><polygon points="6.7,0.0 5.3,4.5 1.2,6.9 -3.2,5.5 -7.9,2.9 -8.3,-3.0 -3.7,-6.3 1.3,-7.2 4.8,-4.0"/><circle class="ring" r="12"/></g><g class="s-del"><circle class="rg" cx="61.8" cy="62" r="8"/><text x="62.9" y="52">+400 ×2</text></g></svg>',
+    // Embuscade dans Pyro : naine rouge, Ironclad sous bouclier, Hornet qui tire, pirates, explosion, bonus
+    pyro:'<svg viewBox="0 0 320 150" aria-hidden="true" class="p-scene"><defs><linearGradient id="pSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--info, #5ec8ff) 3%, var(--bg))"/><stop offset=".6" style="stop-color:color-mix(in srgb, var(--danger, #ff5a4f) 7%, var(--bg))"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--accent) 9%, var(--bg))"/></linearGradient><radialGradient id="pCor"><stop offset="0" style="stop-color:var(--warn, #ffc94a)" stop-opacity="0.5"/><stop offset=".18" style="stop-color:var(--accent)" stop-opacity="0.32"/><stop offset=".5" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0.14"/><stop offset="1" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0"/></radialGradient><radialGradient id="pStar"><stop offset="0" stop-color="#fff"/><stop offset=".4" style="stop-color:color-mix(in srgb, var(--warn, #ffc94a) 60%, #fff)"/><stop offset=".8" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity="0"/></radialGradient><radialGradient id="pNr"><stop offset="0" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0.2"/><stop offset="1" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0"/></radialGradient><radialGradient id="pNi"><stop offset="0" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0.16"/><stop offset="1" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0"/></radialGradient><linearGradient id="pHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 26%, var(--bg2))"/><stop offset=".3" style="stop-color:color-mix(in srgb, var(--accent) 10%, var(--bg2))"/><stop offset="1" style="stop-color:var(--bg)"/></linearGradient><linearGradient id="pFoe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--danger, #ff5a4f) 42%, var(--bg2))"/><stop offset=".45" style="stop-color:color-mix(in srgb, var(--danger, #ff5a4f) 12%, var(--bg2))"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--danger, #ff5a4f) 3%, var(--bg))"/></linearGradient><linearGradient id="pHor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 45%, var(--bg2))"/><stop offset=".45" style="stop-color:color-mix(in srgb, var(--accent) 14%, var(--bg2))"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--accent) 3%, var(--bg))"/></linearGradient><linearGradient id="pRk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 20%, var(--bg2))"/><stop offset=".5" style="stop-color:color-mix(in srgb, var(--danger, #ff5a4f) 5%, var(--bg))"/><stop offset="1" style="stop-color:#000"/></linearGradient><radialGradient id="pGf"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--accent)" stop-opacity="0.85"/><stop offset=".55" style="stop-color:var(--accent)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity="0"/></radialGradient><radialGradient id="pGw"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--warn, #ffc94a)" stop-opacity="0.85"/><stop offset=".55" style="stop-color:var(--warn, #ffc94a)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--warn, #ffc94a)" stop-opacity="0"/></radialGradient><radialGradient id="pGi"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0.85"/><stop offset=".55" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--info, #5ec8ff)" stop-opacity="0"/></radialGradient><radialGradient id="pGr"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0.85"/><stop offset=".55" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--danger, #ff5a4f)" stop-opacity="0"/></radialGradient><radialGradient id="pGo"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".22" style="stop-color:var(--ok)" stop-opacity="0.85"/><stop offset=".55" style="stop-color:var(--ok)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--ok)" stop-opacity="0"/></radialGradient></defs><rect width="320" height="150" fill="url(#pSky)" stroke="none"/><ellipse cx="190" cy="80" rx="140" ry="60" fill="url(#pNr)" stroke="none"/><ellipse cx="250" cy="30" rx="70" ry="34" fill="url(#pNi)" stroke="none"/><g class="k-stars p-st"><circle cx="33" cy="51" r="0.5"/><circle cx="265" cy="24" r="0.4"/><circle cx="304" cy="79" r="0.5"/><circle cx="174" cy="4" r="0.7"/><circle cx="313" cy="129" r="0.7"/><circle cx="84" cy="55" r="0.5"/><circle cx="247" cy="80" r="0.8"/><circle cx="105" cy="33" r="0.8"/><circle cx="315" cy="128" r="0.8"/><circle cx="262" cy="111" r="0.5"/><circle cx="166" cy="53" r="0.4"/><circle cx="9" cy="42" r="0.5"/><circle cx="222" cy="143" r="0.6"/><circle cx="300" cy="148" r="0.9"/><circle cx="117" cy="33" r="0.5"/><circle cx="63" cy="31" r="0.7"/><circle cx="288" cy="126" r="0.6"/><circle cx="209" cy="120" r="0.4"/><circle cx="211" cy="136" r="0.8"/><circle cx="240" cy="72" r="0.5"/><circle cx="253" cy="50" r="0.8"/><circle cx="311" cy="59" r="0.6"/><circle cx="303" cy="109" r="0.5"/><circle cx="41" cy="23" r="0.9"/><circle cx="258" cy="22" r="0.8"/><circle cx="314" cy="99" r="0.6"/><circle cx="176" cy="20" r="0.4"/><circle cx="311" cy="97" r="0.7"/><circle cx="299" cy="65" r="0.8"/><circle cx="264" cy="32" r="0.5"/><circle cx="94" cy="36" r="0.7"/><circle cx="83" cy="63" r="0.5"/><circle cx="291" cy="53" r="0.6"/><circle cx="187" cy="136" r="0.6"/><circle cx="294" cy="75" r="0.7"/><circle cx="168" cy="3" r="0.6"/><circle cx="59" cy="1" r="0.8"/><circle cx="55" cy="71" r="0.8"/><circle cx="178" cy="49" r="0.7"/><circle cx="178" cy="118" r="0.5"/><circle cx="179" cy="37" r="0.5"/><circle cx="247" cy="76" r="0.7"/><circle cx="243" cy="137" r="0.6"/><circle cx="196" cy="76" r="0.7"/><circle cx="222" cy="68" r="0.7"/><circle cx="153" cy="141" r="0.7"/><circle cx="280" cy="141" r="0.5"/><circle cx="179" cy="141" r="0.8"/><circle cx="44" cy="18" r="0.6"/><circle cx="23" cy="36" r="0.4"/><circle cx="214" cy="118" r="0.8"/><circle cx="49" cy="107" r="0.7"/></g><circle class="p-cor" cx="10" cy="8" r="120" fill="url(#pCor)"/><circle class="p-sun" cx="10" cy="8" r="24" fill="url(#pStar)"/><g class="p-pl"><circle cx="300" cy="196" r="84"/><path class="rim" d="M216 196A84 84 0 0 1 244 133"/></g><polygon class="p-rk far" points="120,24 126,20 131,23 130,29 124,31"/><g class="p-iron" transform="translate(64 84) scale(0.19) translate(-300 -130)"><path class="h" d="M60 50h410l50 18 36 32v60l-36 32-50 18H60l-18-18V68z"/><path class="ln" d="M70 62h390M70 198h390M110 62v136M440 62v136"/><rect class="sl" x="132" y="80" width="16" height="100"/><rect class="sl" x="150" y="80" width="16" height="100"/><rect class="sl" x="168" y="80" width="16" height="100"/><rect class="sl" x="186" y="80" width="16" height="100"/><rect class="sl" x="204" y="80" width="16" height="100"/><rect class="sl" x="222" y="80" width="16" height="100"/><rect class="sl" x="240" y="80" width="16" height="100"/><rect class="sl" x="258" y="80" width="16" height="100"/><rect class="sl" x="276" y="80" width="16" height="100"/><rect class="sl" x="294" y="80" width="16" height="100"/><rect class="sl" x="312" y="80" width="16" height="100"/><rect class="sl" x="330" y="80" width="16" height="100"/><rect class="sl" x="348" y="80" width="16" height="100"/><rect class="sl" x="366" y="80" width="16" height="100"/><rect class="sl" x="384" y="80" width="16" height="100"/><rect class="sl" x="402" y="80" width="16" height="100"/><rect class="sl" x="420" y="80" width="16" height="100"/><path class="hz" d="M190 76l8-6M204 76l8-6M218 76l8-6M232 76l8-6M190 190l8-6M204 190l8-6M218 190l8-6M232 190l8-6"/><path class="h" d="M470 86h44l24 20v48l-24 20h-44z"/><path class="gl" d="M530 100l10 10v40l-10 10z"/><path class="eng" d="M44 76l-22 6v8l22 6zM44 104l-26 6v8l26 6zM44 136l-26 6v8l26 6zM44 164l-22 6v8l22 6z"/></g><circle class="p-eng" cx="13.1" cy="75.6" r="7" fill="url(#pGf)"/><circle class="p-eng" cx="13.1" cy="81.0" r="7" fill="url(#pGf)"/><circle class="p-eng" cx="13.1" cy="87.0" r="7" fill="url(#pGf)"/><circle class="p-eng" cx="13.1" cy="92.4" r="7" fill="url(#pGf)"/><ellipse class="p-shd" cx="64" cy="84" rx="62" ry="24"/><circle class="p-thr" cx="132" cy="70" r="9" fill="url(#pGf)"/><g class="p-hor" transform="translate(156 70) scale(1.25)"><polygon points="6,-5 -6,-19 -13,-19 -11,-6"/><polygon points="6,5 -6,19 -13,19 -11,6"/><polygon points="-11,-6 -20,-11 -21,-8 -15,-4"/><polygon points="-11,6 -20,11 -21,8 -15,4"/><polygon class="fu" points="24,0 13,-4.5 -12,-6.5 -19,-4 -19,4 -12,6.5 13,4.5"/><ellipse class="cp" cx="7" cy="0" rx="6" ry="2.6"/><path d="M-4 -20h10M-4 20h10"/></g><g class="p-bolt b1"><path d="M170 62h14M170 78h14"/></g><g class="p-bolt b2"><path d="M170 62h14M170 78h14"/></g><g class="p-foe f1" transform="translate(268 50) rotate(180) scale(1.1)"><polygon points="19,0 6,-4 -10,-14 -4,-4 -14,0 -4,4 -10,14 6,4"/><ellipse class="cp" cx="7" cy="0" rx="4" ry="1.8"/></g><circle class="p-fg f1" cx="284" cy="50" r="7" fill="url(#pGf)"/><g class="p-foe f2" transform="translate(294 104) rotate(180) scale(0.95)"><polygon points="19,0 6,-4 -10,-14 -4,-4 -14,0 -4,4 -10,14 6,4"/><ellipse class="cp" cx="7" cy="0" rx="4" ry="1.8"/></g><circle class="p-fg f2" cx="308" cy="104" r="7" fill="url(#pGf)"/><g class="p-foe f3" transform="translate(236 26) rotate(180) scale(0.8)"><polygon points="19,0 6,-4 -10,-14 -4,-4 -14,0 -4,4 -10,14 6,4"/><ellipse class="cp" cx="7" cy="0" rx="4" ry="1.8"/></g><circle class="p-fg f3" cx="248" cy="26" r="7" fill="url(#pGf)"/><circle class="p-eb" cx="226" cy="58" r="5" fill="url(#pGr)"/><circle class="p-eb e2" cx="250" cy="96" r="5" fill="url(#pGr)"/><g class="p-boom"><circle cx="214" cy="88" r="20" fill="url(#pGw)"/><circle class="ring" cx="214" cy="88" r="11"/><path class="sp" d="M214 74v-6M228 88h6M214 102v6M200 88h-6M224 78l4-4M204 98l-4 4"/></g><g class="p-pw" transform="translate(190 120)"><circle r="16" fill="url(#pGo)"/><polygon points="6.1,3.5 0.0,7.0 -6.1,3.5 -6.1,-3.5 -0.0,-7.0 6.1,-3.5"/><path d="M-3.5 -1.5h7M-3.5 1.5h7"/></g><polygon class="p-rk" points="2,150 8,128 26,120 44,126 50,142 46,150"/></svg>'
   };
 
   /* ---------- page ---------- */
@@ -1021,5 +1183,5 @@
 
   w.CUArcade = { mount:mount, left:left, duel:duelById, crew:crewFromInvite, crewRoom:newCrewRoom, lobby:function(){ if(page && !run) lobby(); },
     busy:function(){ return !!(run && /^(play|pause|room|count)$/.test(run.state)); },   // une partie ou une salle de duel est ouverte (pas de mise à jour automatique)
-    ships:SHIPS, desktop:desktop, _run:function(){ return run; }, _open:function(D){ openDuel(D); }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite };
+    ships:SHIPS, desktop:desktop, _run:function(){ return run; }, _open:function(D){ openDuel(D); }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite, _au:function(c){ AU = null; LOOPS = {}; return !!au(c); }, _snd:function(){ return Object.keys(SND); } };
 })();

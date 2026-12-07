@@ -774,8 +774,7 @@
     openCrewRun(CR);
   }
   function openCrewRun(CR){
-    if(!page && HOST) showPage();
-    if(!page) return;
+    if(!page) makePage();   // invitation ouverte avant toute visite de l'arcade : on crée la page, l'hôte la place
     var was = shown(); showPage();
     setTimeout(function(){ startRun(CR.g, page, { crew:CR }); if(!HOST) try{ w.scrollTo({ top:0 }); }catch(e){} }, was ? 0 : 120);
   }
@@ -892,8 +891,7 @@
   function shown(){ return !!(page && page.isConnected && !page.hidden && page.offsetParent); }
   function showPage(){ if(HOST){ try{ HOST.show(); }catch(e){} } else if(window.CU && window.CU.go && page && page.hidden) window.CU.go('arcade'); }
   function openDuel(D){
-    if(!page && HOST) showPage();
-    if(!page) return;
+    if(!page) makePage();   // invitation ouverte avant toute visite de l'arcade : on crée la page, l'hôte la place
     var was = shown(); showPage();
     setTimeout(function(){ startRun('soute', page, { duel:D }); if(!HOST) try{ w.scrollTo({ top:0 }); }catch(e){} }, was ? 0 : 120);
   }
@@ -1178,7 +1176,7 @@
     makePage();
     if(page.parentNode !== el) el.appendChild(page);
     page.hidden = false;
-    if(!run || page.__lang !== L()){ if(run && run.duel) return page; page.__lang = L(); lobby(); }
+    if(!run || page.__lang !== L()){ if(run && (run.duel || run.crew)){ page.__lang = L(); return page; } page.__lang = L(); lobby(); }   // une salle déjà ouverte n'est jamais remplacée par l'accueil
     else if(run.fit) run.fit();
     return page;
   }
@@ -1198,7 +1196,7 @@
     try{ if(/[?&]tab=arcade\b/.test(location.search) || location.hash === '#arcade') setTimeout(function(){ window.CU.go('arcade'); }, 600); }catch(e){}
   });
 
-  w.CUArcade = { mount:mount, left:left, duel:duelById, crew:crewFromInvite, crewRoom:newCrewRoom, lobby:function(){ if(page && !run) lobby(); },
+  w.CUArcade = { mount:mount, host:function(h){ if(h) HOST = h; }, left:left, duel:duelById, crew:crewFromInvite, crewRoom:newCrewRoom, lobby:function(){ if(page && !run) lobby(); },
     busy:function(){ return !!(run && /^(play|pause|room|count)$/.test(run.state)); },   // une partie ou une salle de duel est ouverte (pas de mise à jour automatique)
     ships:SHIPS, desktop:desktop, _run:function(){ return run; }, _open:function(D){ openDuel(D); }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite, _au:function(c){ AU = null; LOOPS = {}; return !!au(c); }, _snd:function(){ return Object.keys(SND); } };
 })();

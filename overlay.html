@@ -451,7 +451,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-sell.js?v=5"></script>
 <script src="/cu-news.js?v=13"></script>
 <script src="/cu-music.js?v=7"></script>
-<script src="/cu-arcade.js?v=11"></script>
+<script src="/cu-arcade.js?v=12"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -1635,6 +1635,9 @@ var ARC_HOST = {
   toast:function(m, bad){ toast(m, bad); },
   show:function(){ if(S.view !== 'arcade' || S.detail){ S.view = 'arcade'; S.detail = null; S.ask = null; lsSet('cuo-view', 'arcade'); } if(siteOpen) closeSite(); if(!live) openTerminal(); else { renderRail(); renderMain(); } }
 };
+// l'arcade connaît l'overlay dès le départ : une invitation (défi, équipage) cliquée dans la messagerie ouvre la vue Arcade,
+// même si le joueur n'y est jamais allé pendant la session
+if(window.CUArcade && window.CUArcade.host) window.CUArcade.host(ARC_HOST);
 function arcLeave(){ if(window.CUArcade) try{ window.CUArcade.left(); }catch(e){} }
 /* radio : comme « Où vendre ? », le lecteur est monté une seule fois puis replacé (la musique et le curseur ne sautent pas) */
 var musicEl = null;

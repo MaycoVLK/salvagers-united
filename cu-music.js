@@ -5,9 +5,10 @@
    - fichiers statiques /music/*.mp3 (128 kb/s, ~3,7 Mo) + pochettes /music/*.webp, chargés seulement au 1er « Lecture » ;
    - jamais de lecture automatique ; titre, volume et position mémorisés (localStorage « cu-music ») ;
    - égaliseur piloté par timeupdate (~4 fois / s), pas d'animation CSS en boucle (règle de l'overlay en jeu) ;
+   - comme une vraie radio : pas de liste ni de choix du titre, pas de déplacement dans le titre ; seulement précédent / suivant ;
    - mini lecteur (pill) : site = quand le lecteur du dashboard n'est pas à l'écran, overlay = sous la pastille réduite ;
    - touches multimédia du clavier / du système (Media Session) ; un seul onglet du site joue à la fois.
-   API : mount(host, { lang }) · pill(host, { lang, always, onOpen }) · panel(true|false, { lang, onClose }) · refresh() · toggle() · next() · prev() · play(i)
+   API : mount(host, { lang }) · pill(host, { lang, always, onOpen }) · panel(true|false, { lang, onClose }) · refresh() · toggle() · next() · prev()
          preview(true|false) (visite guidée : lance un extrait en fondu, puis remet tout comme avant) · title(lang)
    ===================================================================== */
 (function(){
@@ -20,13 +21,16 @@
     { f:'03-ashford-special-power.mp3', c:'03.webp', t:'Ashford got some special power', v:3, d:249 },
     { f:'04-broadback-system.mp3',     c:'04.webp', t:'Broadback System',               v:4, d:222 },
     { f:'05-the-way-of-scrapshido.mp3', c:'05.webp', t:'The Way of Scrapshido',        v:5, d:228 },
-    { f:'06-detatryne-wars-flashback.mp3', c:'06.webp', t:'Detatryne Wars Flashback',   v:6, d:240 }
+    { f:'06-detatryne-wars-flashback.mp3', c:'06.webp', t:'Detatryne Wars Flashback',   v:6, d:240 },
+    { f:'07-su-medical-check-up.mp3',  c:'07.webp', t:'S.U Medical Check-up',          v:7, d:198 },
+    { f:'08-nyxian-bikini-chicks.mp3', c:'08.webp', t:'Nyxian Bikini Chicks',          v:8, d:238 },
+    { f:'09-fill-my-hold.mp3',         c:'09.webp', t:'Fill my Hold',                  v:9, d:233 }
   ];
   var TX = {
     fr:{ k:'Radio', sub:'Synthwave industrielle', air:'À l\'antenne', off:'En pause', ready:'Prêt à jouer', play:'Lecture', pause:'Pause', prev:'Titre précédent', next:'Titre suivant',
-      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres' },
+      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Avancement du titre', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres' },
     en:{ k:'Radio', sub:'Industrial synthwave', air:'On air', off:'Paused', ready:'Ready to play', play:'Play', pause:'Pause', prev:'Previous track', next:'Next track',
-      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks' }
+      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track progress', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks' }
   };
   var IC = {
     play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
@@ -88,8 +92,6 @@
   function toggle(){ own(); if(playing()) stop(); else go(); }
   function next(){ own(); var on = playing(); load(S.i + 1, 0); if(on) go(); }
   function prev(){ own(); var on = playing(); if(a && a.currentTime > 4){ a.currentTime = 0; return; } load(S.i - 1, 0); if(on) go(); }
-  function play(i){ own(); if(i === S.i && a){ if(!playing()) go(); return; } audio(); load(i, 0); go(); }
-  function seek(f){ audio(); var du = dur(S.i); try{ a.currentTime = Math.max(0, Math.min(du - .5, f * du)); }catch(e){} tick(); }
   function setVol(v){ S.vol = Math.min(1, Math.max(0, v)); S.muted = S.vol === 0 ? S.muted : false; vol(); save(); paintVol(); }
   function muteT(){ S.muted = !S.muted; vol(); save(); paintVol(); }
   function close(){ own(); stop(true, function(){ S.started = false; paint(); }); }
@@ -133,7 +135,7 @@
           '<div class="cu-mp-t" title="' + esc(t.t) + '">' + esc(t.t) + '</div>' +
           '<div class="cu-mp-a">' + esc(ARTIST) + ' <span>· ' + esc(x.sub) + '</span></div>' +
           '<div class="cu-mp-seek"><span class="cu-mp-ct">' + mmss(a ? a.currentTime : S.pos) + '</span>' +
-            '<input type="range" class="cu-mp-bar" min="0" max="1000" step="1" value="0" aria-label="' + esc(x.seek) + '">' +
+            '<span class="cu-mp-bar" role="progressbar" aria-label="' + esc(x.seek) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>' +
             '<span class="cu-mp-dt">' + mmss(dur(S.i)) + '</span></div>' +
           '<div class="cu-mp-ctl">' +
             '<button type="button" class="cu-mp-b" data-mp="prev" aria-label="' + esc(x.prev) + '" title="' + esc(x.prev) + '">' + IC.prev + '</button>' +
@@ -143,12 +145,7 @@
               '<input type="range" class="cu-mp-vr" min="0" max="100" step="1" value="' + Math.round(S.vol * 100) + '" aria-label="' + esc(x.vol) + '"></span>' +
           '</div>' +
         '</div>' +
-      '</div>' +
-      '<ol class="cu-mp-list" aria-label="' + esc(x.list) + '">' + TRACKS.map(function(tr, k){
-        return '<li><button type="button" class="cu-mp-row' + (k === S.i ? ' is-cur' : '') + '" data-mp="pick" data-i="' + k + '"' + (k === S.i ? ' aria-current="true"' : '') + '>' +
-          '<img src="' + BASE + tr.c + '" alt="" width="320" height="320" loading="lazy" decoding="async"><span class="cu-mp-rn">' + String(k + 1).padStart(2, '0') + '</span>' +
-          '<span class="cu-mp-rt">' + esc(tr.t) + '</span>' + (k === S.i ? eq() : '<span class="cu-mp-rd">' + mmss(dur(k)) + '</span>') + '</button></li>';
-      }).join('') + '</ol>';
+      '</div>';
   }
   function pillHtml(x){
     var t = cur(), on = playing();
@@ -164,12 +161,10 @@
     if(k === 'open'){ if(v.o.onOpen) v.o.onOpen(); return; }
     e.stopPropagation();
     if(k === 'toggle') toggle(); else if(k === 'next') next(); else if(k === 'prev') prev(); else if(k === 'mute') muteT(); else if(k === 'close') close();
-    else if(k === 'pick') play(+b.getAttribute('data-i'));
   }; }
   function onInput(e){
     var t = e.target;
-    if(t.classList.contains('cu-mp-bar')){ own(); seek(t.value / 1000); }
-    else if(t.classList.contains('cu-mp-vr')){ setVol(t.value / 100); }
+    if(t.classList.contains('cu-mp-vr')){ setVol(t.value / 100); }
   }
   function sig(v){ return [v.kind, S.i, playing(), S.started, S.muted || !S.vol, L(v.o) === TX.en, dur(S.i) | 0].join('|'); }
   function paint(){
@@ -178,7 +173,7 @@
       var s = sig(v), x = L(v.o);
       if(v.sig !== s){
         // le curseur de volume garde le focus clavier : on ne redessine pas sous les doigts du joueur
-        var fv = v.el.contains(d.activeElement) && d.activeElement.classList && d.activeElement.className.match(/cu-mp-(vr|bar)/);
+        var fv = v.el.contains(d.activeElement) && d.activeElement.classList && d.activeElement.className.match(/cu-mp-vr/);
         v.sig = s; v.el.innerHTML = v.kind === 'pill' ? pillHtml(x) : '<div class="cu-mp-g">' + playerHtml(x) + '</div>';
         if(fv){ var f = v.el.querySelector('.' + fv[0]); if(f) f.focus(); }
       }
@@ -199,8 +194,7 @@
     var t = a ? a.currentTime : S.pos, du = dur(S.i), f = du ? Math.min(1, t / du) : 0, on = playing();
     var hs = null; if(on && Date.now() - eqT > 200){ eqT = Date.now(); hs = [0, 1, 2, 3].map(function(){ return (.25 + Math.random() * .75).toFixed(2); }); }
     views.concat(pills).forEach(function(v){
-      var b = v.el.querySelector('.cu-mp-bar'); if(b && d.activeElement !== b) b.value = Math.round(f * 1000);
-      if(b) b.style.setProperty('--p', (f * 100).toFixed(2) + '%');
+      var b = v.el.querySelector('.cu-mp-bar'); if(b){ b.style.setProperty('--p', (f * 100).toFixed(2) + '%'); b.setAttribute('aria-valuenow', Math.round(f * 100)); }
       var vr = v.el.querySelector('.cu-mp-vr'); if(vr) vr.style.setProperty('--p', Math.round((S.muted ? 0 : S.vol) * 100) + '%');
       var c = v.el.querySelector('.cu-mp-ct'); if(c) c.textContent = mmss(t);
       var pb = v.el.querySelector('.cu-mp-pbar'); if(pb) pb.style.transform = 'scaleX(' + f.toFixed(4) + ')';
@@ -272,6 +266,6 @@
   }
   function panelOpen(){ return !!(pop && !pop.hidden); }
 
-  w.CUMusic = { tracks:TRACKS, artist:ARTIST, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview, game:game,
+  w.CUMusic = { tracks:TRACKS, artist:ARTIST, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, preview:preview, game:game,
     refresh:paint, playing:playing, started:function(){ return S.started; }, title:function(lang){ var x = TX[lang === 'en' ? 'en' : 'fr']; return x.k + ' · ' + ARTIST; } };
 })();

@@ -1,0 +1,47 @@
+# Couriers United — consignes de travail
+
+Site compagnon de Star Citizen : https://www.couriers-united.space
+Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase (plan gratuit).
+
+## Communication
+- Répondre en **français**.
+- Tout SQL est **collé dans la conversation** (bloc de code), en plus du fichier `sql/AAAA-MM-JJ-nom.sql`.
+- Avant d'écrire une fonction SQL, partir de sa **définition actuelle en base** (lecture seule), pas des anciens fichiers `sql/` : elles ont pu évoluer.
+- Toujours **tester**, et dire clairement ce qui n'a pas pu être vérifié.
+
+## Git et mise en prod
+- Pousser **uniquement sur `preview`**. Victor fusionne lui-même vers `main`.
+- Finir chaque livraison par la procédure de mise en prod :
+  1. https://github.com/MaycoVLK/salvagers-united/compare/main...preview
+  2. « Create pull request » deux fois, puis « Merge pull request » et « Confirm merge »
+  3. Le SQL éventuel, à lancer dans l'éditeur SQL de Supabase
+  4. Ctrl+Maj+R, puis fermer et rouvrir l'overlay
+
+## Design
+- Se comporter en vrai expert UX/UI (hiérarchie claire, lisible, UX moderne) en gardant la direction artistique « Terminal » du site.
+- **Un seul design system** partagé par le site et l'overlay (`cu-ds.css`, `cu-ui.css`, `CUKit`) ; voir `DESIGN-SYSTEM.md`. Réutiliser les composants, supprimer le code devenu obsolète.
+- Textes toujours en **FR et EN**.
+
+## Chaque nouvelle fonctionnalité (pas les correctifs)
+1. Une entrée en tête de `cu-news.js` (popup des nouveautés).
+2. Des étapes dans la visite guidée du site (`cu-tour.js`) et dans celle de l'overlay (`overlay.html`).
+3. Une mise à jour de la FAQ (`cu-faq.js`).
+4. Dans les animations de nouveauté et les visites guidées, chaque clic est montré avec `CUKit.tap`.
+
+## Cache
+- Chaque fichier modifié voit son `?v=N` incrémenté dans `index.html` et `overlay.html`.
+- Les jeux de l'arcade sont chargés par `cu-arcade.js` avec sa propre version `V`.
+
+## Sécurité
+- Les URL de webhook Discord et le token du bot vivent **uniquement en base**, jamais dans le code ni dans le dépôt. Ne jamais manipuler le token du bot.
+- Ne jamais remettre de clé UEX dans le code client.
+- Navigateur de Victor : naviguer et lire seulement, dans des onglets séparés refermés ensuite. Ne jamais saisir d'identifiants, ne jamais publier à sa place.
+
+## Routines
+- Audit quotidien des logs Supabase (Logs Explorer) : erreurs, requêtes lentes, boucles, trafic.
+
+## Overlay Windows (`overlay-win/`)
+- App Go + WebView2. Version actuelle 0.5.5. Pas de droits administrateur (exigence du Microsoft Store).
+- Publiée sur le Microsoft Store : ID `9P38WKDVHFBH`, fiche https://apps.microsoft.com/detail/9P38WKDVHFBH
+- Paquet MSIX : `overlay-win/msix/pack.ps1` (ou `Fabriquer-le-paquet.bat`), à lancer sur le PC de Victor.
+- Le `.exe` de secours est dans `download/`.

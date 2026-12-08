@@ -15,7 +15,7 @@
   'use strict';
   var d = document, w = window;
   var GAMES = ['soute', 'pyro', 'assaut'];
-  var V = '8';
+  var V = '9';
   var META = {
     soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
       s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',
@@ -32,7 +32,7 @@
       ctl:{ fr:[['ZQSD / WASD / flèches', 'piloter'], ['Souris', 'viser'], ['Clic / espace', 'tirer'], ['Bonus', 'passe dessus']], en:[['WASD / arrows', 'fly'], ['Mouse', 'aim'], ['Click / space', 'fire'], ['Power-ups', 'fly over them']] } }
   };
   var TX = {
-    fr:{ k:'Hors service', h:'Arcade', hs:'de bord', l:'Trois jeux pour passer le temps pendant les trajets quantum, dont un à jouer jusqu\'à 4 dans le même char. Classement de la semaine (remis à zéro chaque lundi) et de tous les temps.',
+    fr:{ k:'Hors service', h:'Arcade', hs:'de bord', l:'Trois jeux d\'action pour passer le temps pendant les trajets quantum, dont un à jouer jusqu\'à 4 dans le même char, et des échecs en différé contre les autres joueurs. Classement de la semaine (remis à zéro chaque lundi) et de tous les temps.',
       reset:'Remise à zéro dans {t}', play:'Jouer', solo:'Mode solo', soloS:'90 s pour battre ton record', soloC:'Pilote et artilleur à la fois', mVs:'Mode versus', mVsS:'Défie un joueur en direct', best:'Ton record', top:'N°1 de la semaine', none:'Place libre', noneMe:'Pas encore joué',
       board:'Classement de la semaine', boardT:'Classement', boardS:'Le meilleur score de chaque joueur, du lundi au dimanche.', boardSA:'Le meilleur score de chaque joueur depuis l\'ouverture de l\'arcade.', perW:'Semaine', perA:'Tous les temps', boardNone:'Personne n\'a encore joué à ce jeu cette semaine. La première place est libre.', boardNoneA:'Personne n\'a encore joué à ce jeu. La première place est libre.',
       boardOff:'Le classement arrive bientôt. Tes records sont gardés sur cet appareil.', me:'Toi', back:'Arcade', pause:'Pause', resume:'Reprendre', quit:'Quitter', mute:'Couper les sons', unmute:'Remettre les sons',
@@ -47,8 +47,12 @@
       vs:'VS {n}', count:'Mêmes caisses, un faisceau chacun', win:'Victoire', lose:'Défaite', draw:'Égalité', oppWait:'En attente du score de {n}…', oppLeft:'{n} a quitté le duel.',
       rematch:'Revanche', declined:'{n} a refusé le défi.', errors:{ blocked:'Impossible de défier ce joueur.', too_many:'Trop de défis envoyés : attends quelques minutes.', expired:'Ce défi a expiré.', closed:'Ce défi est terminé.', generic:'Le défi n\'a pas pu être envoyé.' },
       msgIn:'{n} te défie à Soute', msgOut:'Tu as défié {n} à Soute', msgS:'Arcade de bord · duel en direct, 90 s', msgOk:'{n} a relevé ton défi', msgAcc:'Tu as relevé le défi de {n}', msgOkS:'Rejoins la salle de duel : la partie démarre dès que vous y êtes tous les deux.',
-      accept:'Relever le défi', refuse:'Refuser', join:'Rejoindre la salle', stPend:'En attente de sa réponse', stDecl:'Défi refusé', stExp:'Défi expiré', stDone:'Résultat : {a} – {b}', stDesk:'À jouer sur ordinateur.', later:'Plus tard', prev:'Défi Arcade', crewT:'Équipage · Assaut au sol', crewRoles:['Pilote', 'Artilleur AA', 'Tourelle lourde', 'AA arrière'], seatHeavy:'char lourd, dès 3', free:'Libre', invite:'Inviter', p2p:'direct', relay:'relais', crewGone:'{n} a quitté l\'équipage.', crewHost:'Ton équipage', crewHostS:'Invite jusqu\'à 3 joueurs : ils reçoivent l\'invitation dans leur messagerie et peuvent monter à bord même en pleine partie. Tu peux aussi partir seul et les attendre en route.', crewWait:'Équipage de {n}', crewWaitS:'Tu es à bord. La mission démarre dès que le pilote la lance.', crewMult:'{n} à bord · bonus d\'équipage ×{m}', crewGo:'Lancer la mission', crewAgainWait:'En attente du pilote…', crewRank:'{n}e du classement {s} cette semaine', crewRank1:'1er du classement {s} cette semaine', sizes:['solo', 'duo', 'à 3', 'à 4'], crewSent:'Invitation envoyée à {n}', mCrew:'Mode équipage', mCrewS:'Jusqu\'à 4 dans le même char', crewInvT:'Inviter dans ton équipage', crewInvS:'Il reçoit l\'invitation dans sa messagerie (site ou overlay) et monte à bord dès qu\'il l\'accepte, même en pleine partie.', crewSend:'Envoyer l\'invitation', msgCrewIn:'{n} t\'invite dans son équipage', msgCrewOut:'Tu as invité {n} dans ton équipage', msgCrewS:'Assaut au sol · jusqu\'à 4 dans le même char', joinCrew:'Monter à bord', stCrewExp:'Invitation expirée', prevCrew:'Invitation d\'équipage', size:['Solo', 'Duo', 'À 3', 'À 4'], boardSC:'Le meilleur score de chaque équipage, du lundi au dimanche.', boardSCA:'Le meilleur score de chaque équipage depuis l\'ouverture de l\'arcade.' },
-    en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Three games to kill time during quantum travel, one of them for up to 4 players in the same tank. Weekly leaderboard (resets every Monday) and all-time leaderboard.',
+      accept:'Relever le défi', refuse:'Refuser', join:'Rejoindre la salle', stPend:'En attente de sa réponse', stDecl:'Défi refusé', stExp:'Défi expiré', stDone:'Résultat : {a} – {b}', stDesk:'À jouer sur ordinateur.', later:'Plus tard', prev:'Défi Arcade', crewT:'Équipage · Assaut au sol', crewRoles:['Pilote', 'Artilleur AA', 'Tourelle lourde', 'AA arrière'], seatHeavy:'char lourd, dès 3', free:'Libre', invite:'Inviter', p2p:'direct', relay:'relais', crewGone:'{n} a quitté l\'équipage.', crewHost:'Ton équipage', crewHostS:'Invite jusqu\'à 3 joueurs : ils reçoivent l\'invitation dans leur messagerie et peuvent monter à bord même en pleine partie. Tu peux aussi partir seul et les attendre en route.', crewWait:'Équipage de {n}', crewWaitS:'Tu es à bord. La mission démarre dès que le pilote la lance.', crewMult:'{n} à bord · bonus d\'équipage ×{m}', crewGo:'Lancer la mission', crewAgainWait:'En attente du pilote…', crewRank:'{n}e du classement {s} cette semaine', crewRank1:'1er du classement {s} cette semaine', sizes:['solo', 'duo', 'à 3', 'à 4'], crewSent:'Invitation envoyée à {n}', mCrew:'Mode équipage', mCrewS:'Jusqu\'à 4 dans le même char', crewInvT:'Inviter dans ton équipage', crewInvS:'Il reçoit l\'invitation dans sa messagerie (site ou overlay) et monte à bord dès qu\'il l\'accepte, même en pleine partie.', crewSend:'Envoyer l\'invitation', msgCrewIn:'{n} t\'invite dans son équipage', msgCrewOut:'Tu as invité {n} dans ton équipage', msgCrewS:'Assaut au sol · jusqu\'à 4 dans le même char', joinCrew:'Monter à bord', stCrewExp:'Invitation expirée', prevCrew:'Invitation d\'équipage', size:['Solo', 'Duo', 'À 3', 'À 4'], boardSC:'Le meilleur score de chaque équipage, du lundi au dimanche.', boardSCA:'Le meilleur score de chaque équipage depuis l\'ouverture de l\'arcade.',
+      chessT:'Échecs', chessR:'Stratège', chessTag:'1 contre 1 · en différé', chessS:'Un échiquier Drake Interplanetary en 3D. Défie un joueur et jouez chacun à votre rythme : la partie reste ouverte des heures ou des jours, ton adversaire est prévenu à chaque coup.',
+      chessOpen:'Mes parties', chessNew:'Nouvelle partie', chessLive:'Parties en cours', chessYour:'À toi de jouer', chessNone:'Aucune', chessTurn:'1 partie', chessTurns:'{n} parties',
+      chessInvT:'Défier aux échecs', chessInvS:'Une partie en différé : vous jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire reçoit l\'invitation dans sa messagerie. Couleurs tirées au sort.', chessSend:'Lancer la partie',
+      msgChessIn:'{n} te défie aux échecs', msgChessOut:'Tu as défié {n} aux échecs', msgChessS:'Échecs Drake Interplanetary · en différé', openChess:'Ouvrir la partie', prevChess:'Défi aux échecs' },
+    en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Three action games to kill time during quantum travel, one of them for up to 4 players in the same tank, plus correspondence chess against other players. Weekly leaderboard (resets every Monday) and all-time leaderboard.',
       reset:'Resets in {t}', play:'Play', solo:'Solo mode', soloS:'90 s to beat your best', soloC:'Driver and gunner at once', mVs:'Versus mode', mVsS:'Challenge a player, live', best:'Your best', top:'This week\'s #1', none:'Up for grabs', noneMe:'Not played yet',
       board:'This week\'s leaderboard', boardT:'Leaderboard', boardS:'Each player\'s best score, Monday to Sunday.', boardSA:'Each player\'s best score since the arcade opened.', perW:'This week', perA:'All time', boardNone:'Nobody has played this game this week. First place is up for grabs.', boardNoneA:'Nobody has played this game yet. First place is up for grabs.',
       boardOff:'The leaderboard is coming soon. Your records are kept on this device.', me:'You', back:'Arcade', pause:'Pause', resume:'Resume', quit:'Quit', mute:'Mute sounds', unmute:'Unmute sounds',
@@ -63,7 +67,11 @@
       vs:'VS {n}', count:'Same crates, one beam each', win:'Victory', lose:'Defeat', draw:'Draw', oppWait:'Waiting for {n}\'s score…', oppLeft:'{n} left the duel.',
       rematch:'Rematch', declined:'{n} declined the challenge.', errors:{ blocked:'You can\'t challenge this player.', too_many:'Too many challenges sent: wait a few minutes.', expired:'This challenge has expired.', closed:'This challenge is over.', generic:'The challenge could not be sent.' },
       msgIn:'{n} challenges you to Cargo Hold', msgOut:'You challenged {n} to Cargo Hold', msgS:'Onboard arcade · live duel, 90 s', msgOk:'{n} accepted your challenge', msgAcc:'You accepted {n}\'s challenge', msgOkS:'Join the duel room: the match starts as soon as you are both in.',
-      accept:'Accept the challenge', refuse:'Decline', join:'Join the room', stPend:'Waiting for their answer', stDecl:'Challenge declined', stExp:'Challenge expired', stDone:'Result: {a} – {b}', stDesk:'Play it on a computer.', later:'Later', prev:'Arcade challenge', crewT:'Crew · Ground Assault', crewRoles:['Driver', 'AA gunner', 'Heavy turret', 'Rear AA'], seatHeavy:'heavy tank, 3+', free:'Open', invite:'Invite', p2p:'direct', relay:'relay', crewGone:'{n} left the crew.', crewHost:'Your crew', crewHostS:'Invite up to 3 players: they get the invite in their messages and can climb aboard even mid-run. You can also roll out alone and pick them up on the way.', crewWait:'{n}\'s crew', crewWaitS:'You are aboard. The mission starts as soon as the driver launches it.', crewMult:'{n} aboard · crew bonus ×{m}', crewGo:'Launch the mission', crewAgainWait:'Waiting for the driver…', crewRank:'#{n} on this week\'s {s} leaderboard', crewRank1:'#1 on this week\'s {s} leaderboard', sizes:['solo', 'duo', '3-player', '4-player'], crewSent:'Invite sent to {n}', mCrew:'Crew mode', mCrewS:'Up to 4 in the same tank', crewInvT:'Invite to your crew', crewInvS:'They get the invite in their messages (website or overlay) and climb aboard as soon as they accept, even mid-run.', crewSend:'Send the invite', msgCrewIn:'{n} invites you to their crew', msgCrewOut:'You invited {n} to your crew', msgCrewS:'Ground Assault · up to 4 in the same tank', joinCrew:'Climb aboard', stCrewExp:'Invite expired', prevCrew:'Crew invite', size:['Solo', 'Duo', '3', '4'], boardSC:'Each crew\'s best score, Monday to Sunday.', boardSCA:'Each crew\'s best score since the arcade opened.' }
+      accept:'Accept the challenge', refuse:'Decline', join:'Join the room', stPend:'Waiting for their answer', stDecl:'Challenge declined', stExp:'Challenge expired', stDone:'Result: {a} – {b}', stDesk:'Play it on a computer.', later:'Later', prev:'Arcade challenge', crewT:'Crew · Ground Assault', crewRoles:['Driver', 'AA gunner', 'Heavy turret', 'Rear AA'], seatHeavy:'heavy tank, 3+', free:'Open', invite:'Invite', p2p:'direct', relay:'relay', crewGone:'{n} left the crew.', crewHost:'Your crew', crewHostS:'Invite up to 3 players: they get the invite in their messages and can climb aboard even mid-run. You can also roll out alone and pick them up on the way.', crewWait:'{n}\'s crew', crewWaitS:'You are aboard. The mission starts as soon as the driver launches it.', crewMult:'{n} aboard · crew bonus ×{m}', crewGo:'Launch the mission', crewAgainWait:'Waiting for the driver…', crewRank:'#{n} on this week\'s {s} leaderboard', crewRank1:'#1 on this week\'s {s} leaderboard', sizes:['solo', 'duo', '3-player', '4-player'], crewSent:'Invite sent to {n}', mCrew:'Crew mode', mCrewS:'Up to 4 in the same tank', crewInvT:'Invite to your crew', crewInvS:'They get the invite in their messages (website or overlay) and climb aboard as soon as they accept, even mid-run.', crewSend:'Send the invite', msgCrewIn:'{n} invites you to their crew', msgCrewOut:'You invited {n} to your crew', msgCrewS:'Ground Assault · up to 4 in the same tank', joinCrew:'Climb aboard', stCrewExp:'Invite expired', prevCrew:'Crew invite', size:['Solo', 'Duo', '3', '4'], boardSC:'Each crew\'s best score, Monday to Sunday.', boardSCA:'Each crew\'s best score since the arcade opened.',
+      chessT:'Chess', chessR:'Strategist', chessTag:'1 vs 1 · correspondence', chessS:'A Drake Interplanetary chessboard in 3D. Challenge a player and you each play at your own pace: the game stays open for hours or days, and your opponent is notified on every move.',
+      chessOpen:'My games', chessNew:'New game', chessLive:'Games in progress', chessYour:'Your move', chessNone:'None', chessTurn:'1 game', chessTurns:'{n} games',
+      chessInvT:'Challenge to chess', chessInvS:'A correspondence game: you each play at your own pace, even over several days. Your opponent gets the invite in their messages. Colours are drawn at random.', chessSend:'Start the game',
+      msgChessIn:'{n} challenges you to chess', msgChessOut:'You challenged {n} to chess', msgChessS:'Drake Interplanetary chess · correspondence', openChess:'Open the game', prevChess:'Chess challenge' }
   };
   /* hôte : le site (CU, sb, session, profile, toastShow) par défaut ; l'overlay en jeu passe le sien à CUArcade.mount(el, hôte)
        hôte = { lang(), client(), me(), name(), toast(msg, bad), show() (affiche l'arcade), shown() } */
@@ -611,6 +619,37 @@
     return (loading[g] = new Promise(function(res, rej){ var s = d.createElement('script'); s.src = '/cu-game-' + g + '.js?v=' + V; s.onload = res; s.onerror = function(e){ loading[g] = null; rej(e); }; d.head.appendChild(s); }));
   }
 
+  /* ---------- échecs (cu-chess-engine.js + cu-chess.js, chargés à la demande ; Three.js seulement à l'ouverture d'un échiquier) ---------- */
+  var chessP = null;
+  function loadChess(){
+    if(w.CUChess && w.CUChessRules) return Promise.resolve();
+    if(chessP) return chessP;
+    function one(src){ return new Promise(function(res, rej){ var s = d.createElement('script'); s.src = src + '?v=' + V; s.onload = res; s.onerror = rej; d.head.appendChild(s); }); }
+    return (chessP = one('/cu-chess-engine.js').then(function(){ return one('/cu-chess.js'); }).catch(function(e){ chessP = null; throw e; }));
+  }
+  function chessStop(){ try{ if(w.CUChess) w.CUChess.stop(); }catch(e){} }
+  // ouvre l'écran des échecs (liste) ou une partie (id) dans la page de l'arcade
+  function openChess(id){
+    if(!page) makePage();
+    var was = shown(); showPage(); page.__lang = L();
+    stopRun(); closeInvite();
+    return loadChess().then(function(){ setTimeout(function(){ w.CUChess.page(page); if(id) w.CUChess.open(id); else w.CUChess.hub(page); if(!HOST) try{ w.scrollTo({ top:0 }); }catch(e){} }, was ? 0 : 120); })
+      .catch(function(){ toast(T().errors.generic, true); });
+  }
+  // carte « Échecs » de l'accueil : parties où c'est ton tour (un seul appel, la liste est relue à l'ouverture de l'écran)
+  var CHESS_N = null;
+  async function chessCount(){
+    var cl = client(), my = me(), el = page && page.querySelector('[data-chess-n]'); if(!cl || !my || !el) return;
+    var r = null; try{ r = await cl.rpc('chess_list'); }catch(e){ r = { error:e }; }
+    if(!r || r.error){ el.closest('.cu-arc-st').hidden = true; return; }
+    var l = r.data || [], act = l.filter(function(g){ return g.status === 'active'; }), turn = act.filter(function(g){ return (g.ply % 2 === 0 ? g.white : g.black) === my; }).length;
+    CHESS_N = { act:act.length, turn:turn };
+    var t = T(), tu = page.querySelector('[data-chess-t]');
+    el.innerHTML = act.length ? '<b>' + act.length + '</b>' : '<span class="muted">' + esc(t.chessNone) + '</span>';
+    if(tu) tu.innerHTML = turn ? '<span class="cu-chs-pill is-turn"><i class="ds-live"></i>' + esc(turn > 1 ? t.chessTurns.replace('{n}', turn) : t.chessTurn) + '</span>' : '<span class="muted">—</span>';
+    var card = page.querySelector('.cu-arc-gc.is-chess'); if(card) card.classList.toggle('has-turn', turn > 0);
+  }
+
   /* ---------- radio de bord en fond de partie (CUMusic.game) ---------- */
   function music(on){ try{ if(w.CUMusic && w.CUMusic.game) w.CUMusic.game(on); }catch(e){} }
 
@@ -930,7 +969,9 @@
   // lien direct « ?duel=<id> » (bouton de l'overlay, lien partagé) : fenêtre Relever / Plus tard, ou salle si déjà accepté
   var deepTried = false;
   async function deepLink(){
-    if(deepTried) return; var id = null; try{ id = new URLSearchParams(w.location.search).get('duel'); }catch(e){} if(!id){ deepTried = true; return; }
+    if(deepTried) return; var id = null, cid = null; try{ var sp = new URLSearchParams(w.location.search); id = sp.get('duel'); cid = sp.get('chess'); }catch(e){}
+    if(cid && !id){ if(!client() || !me()) return; deepTried = true; try{ var u0 = new URL(w.location.href); u0.searchParams.delete('chess'); w.history.replaceState(w.history.state, '', u0.pathname + u0.search + u0.hash); }catch(e){} if(desktop()) openChess(cid); return; }
+    if(!id){ deepTried = true; return; }
     var cl = client(), my = me(); if(!cl || !my) return;   // pas encore connecté : on réessaie au prochain passage
     deepTried = true;
     try{ var u = new URL(w.location.href); u.searchParams.delete('duel'); w.history.replaceState(w.history.state, '', u.pathname + u.search + u.hash); }catch(e){}
@@ -955,14 +996,14 @@
 
   /* ---------- défier : petite fenêtre avec recherche de joueur (CUKit.combo) ---------- */
   function openInvite(mode){
-    var t = T(), crew = mode === 'crew';
+    var t = T(), crew = mode === 'crew', chess = mode === 'chess';
     if(!me()){ toast(t.needLogin, true); return; }
     var old = d.querySelector('.cu-arc-invite'); if(old) old.remove();
     // fenêtre du design system (même composant que cuConfirm, cu-dialog.js) : en-tête, message, champ de recherche, pied Annuler / Envoyer
     var dlg = d.createElement('div'); dlg.className = 'cu-dlg cu-arc-invite';
-    dlg.innerHTML = '<div class="cu-dlg-box" role="dialog" aria-modal="true" aria-labelledby="cuArcInvT" aria-describedby="cuArcInvM"><header><i aria-hidden="true"></i><h2 id="cuArcInvT">' + esc(crew ? t.crewInvT : t.duel) + '</h2></header>' +
-      '<div class="cu-dlg-m"><p id="cuArcInvM">' + esc(crew ? t.crewInvS : t.duelS) + '</p><label class="cu-arc-who"><span>' + esc(t.who) + '</span><input type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(t.whoPh) + '"></label></div>' +
-      '<footer><button type="button" class="btn-secondary" data-dl="x">' + esc(t.cancel) + '</button><button type="button" class="btn-primary" data-dl="send" disabled>' + (crew ? CREW_IC : SW) + ' ' + esc(crew ? t.crewSend : t.send) + '</button></footer></div>';
+    dlg.innerHTML = '<div class="cu-dlg-box" role="dialog" aria-modal="true" aria-labelledby="cuArcInvT" aria-describedby="cuArcInvM"><header><i aria-hidden="true"></i><h2 id="cuArcInvT">' + esc(chess ? t.chessInvT : crew ? t.crewInvT : t.duel) + '</h2></header>' +
+      '<div class="cu-dlg-m"><p id="cuArcInvM">' + esc(chess ? t.chessInvS : crew ? t.crewInvS : t.duelS) + '</p><label class="cu-arc-who"><span>' + esc(t.who) + '</span><input type="text" autocomplete="off" spellcheck="false" placeholder="' + esc(t.whoPh) + '"></label></div>' +
+      '<footer><button type="button" class="btn-secondary" data-dl="x">' + esc(t.cancel) + '</button><button type="button" class="btn-primary" data-dl="send" disabled>' + (chess ? KN_IC : crew ? CREW_IC : SW) + ' ' + esc(chess ? t.chessSend : crew ? t.crewSend : t.send) + '</button></footer></div>';
     d.body.appendChild(dlg); requestAnimationFrame(function(){ dlg.classList.add('in'); });
     var inp = dlg.querySelector('input'), sendB = dlg.querySelector('[data-dl="send"]'), picked = null, last = [], lastQ = null;
     function setPick(p){ picked = p; sendB.disabled = !p; if(p) inp.value = p.name; }
@@ -988,17 +1029,24 @@
     search('').then(function(list){ last = list; lastQ = ''; if(d.activeElement === inp) inp.dispatchEvent(new Event('focus')); });
     dlg.addEventListener('click', async function(e){
       if(e.target === dlg || e.target.closest('[data-dl="x"]')){ closeInvite(); return; }
-      if(e.target.closest('[data-dl="send"]') && picked){ sendB.disabled = true; var ok = crew ? await crewInvite(picked.id, picked.name) : await invite(picked.id, picked.name); if(ok) closeInvite(); else sendB.disabled = false; }
+      if(e.target.closest('[data-dl="send"]') && picked){ sendB.disabled = true; var ok = chess ? await chessInvite(picked.id, picked.name) : crew ? await crewInvite(picked.id, picked.name) : await invite(picked.id, picked.name); if(ok) closeInvite(); else sendB.disabled = false; }
     });
     // Échap : ferme d'abord la liste de suggestions, puis la fenêtre (comme cuConfirm)
     function key(e){ if(!dlg.isConnected){ d.removeEventListener('keydown', key, true); return; } if(e.key !== 'Escape' || dlg.querySelector('.ds-combo-list:not([hidden])')) return; e.preventDefault(); e.stopPropagation(); d.removeEventListener('keydown', key, true); closeInvite(); }
     d.addEventListener('keydown', key, true);
     setTimeout(function(){ inp.focus(); }, 30);
   }
+  async function chessInvite(id, name){ try{ await loadChess(); }catch(e){ toast(T().errors.generic, true); return false; } closeInvite(); return w.CUChess.challenge(id, name); }
+  var KN_IC = '<svg class="cu-arc-sw cu-arc-kn" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 72c1-10 6-16 12-21 3-3 4-6 3-9-5 3-11 5-16 8-5 1-9-2-9-7 0-4 3-7 6-10 6-8 13-15 19-19l1-8 6 5c15 2 25 14 26 30 1 13-2 23-5 31zM19 82h62l3 8H16z"/></svg>';
   function closeInvite(){ var x = d.querySelector('.cu-arc-invite'); if(!x) return; x.classList.remove('in'); x.classList.add('is-out'); setTimeout(function(){ x.remove(); }, 220); }
 
   /* ---------- messagerie : bulle du défi (« ::duel:: ») et de l'acceptation (« ::duelok:: ») ---------- */
-  var DUEL = '::duel::', DUELOK = '::duelok::', CREW = '::crew::';
+  var DUEL = '::duel::', DUELOK = '::duelok::', CREW = '::crew::', CHESS = '::chess::';
+  function chessBubble(j, isMine){
+    var t = T(), n = nameOf();
+    return '<div class="cu-jmsg cu-duel is-chess"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + KN_IC + '</span><div><b class="cu-duel-t">' + esc((isMine ? t.msgChessOut : t.msgChessIn).replace('{n}', n)) + '</b><small>' + esc(t.msgChessS) + '</small></div></div>' +
+      (desktop() ? '<div class="cu-jmsg-rva"><button type="button" class="btn-primary btn-sm" data-chess-g="' + esc(j.id) + '">' + KN_IC + ' ' + esc(t.openChess) + '</button></div>' : '<div class="cu-jmsg-rvst">' + esc(t.stDesk) + '</div>') + '</div>';
+  }
   var CREW_TTL = 2 * 3600000;   // une invitation d'équipage reste valable 2 h (la salle n'existe que tant que l'hôte y est)
   function parse(c, mark){ if(!c || c.indexOf(mark) !== 0) return null; try{ return JSON.parse(c.slice(mark.length)); }catch(e){ return null; } }
   var SWORD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6 13l5 5M4 20l3-3"/></svg>';
@@ -1048,6 +1096,8 @@
     return '';
   }
   d.addEventListener('click', async function(e){
+    var cg = e.target.closest && e.target.closest('[data-chess-g]');
+    if(cg){ e.stopPropagation(); openChess(cg.getAttribute('data-chess-g')); return; }
     var cj = e.target.closest && e.target.closest('[data-crew-j]');
     if(cj){ e.stopPropagation(); crewFromInvite({ id:cj.getAttribute('data-crew-j'), h:cj.getAttribute('data-h'), g:cj.getAttribute('data-g') }, cj.getAttribute('data-n')); return; }
     var a = e.target.closest && e.target.closest('[data-duel-a]'), j = e.target.closest && e.target.closest('[data-duel-j]');
@@ -1058,9 +1108,10 @@
   function hooks(){
     var ob = window.chatBubbleHtml;
     if(typeof ob === 'function' && !ob.__arc) { window.chatBubbleHtml = function(item, isMine){
-      var j = item && parse(item.content, DUEL), k = !j && item && parse(item.content, DUELOK), cw = !j && !k && item && parse(item.content, CREW);
-      if(!j && !k && !cw) return ob.apply(this, arguments);
+      var j = item && parse(item.content, DUEL), k = !j && item && parse(item.content, DUELOK), cw = !j && !k && item && parse(item.content, CREW), ch = !j && !k && !cw && item && parse(item.content, CHESS);
+      if(!j && !k && !cw && !ch) return ob.apply(this, arguments);
       var time = ''; try{ time = new Date(item.created_at).toLocaleTimeString(L() === 'en' ? 'en-GB' : 'fr-FR', { hour:'2-digit', minute:'2-digit' }); }catch(e){}
+      if(ch) return '<div class="chat-bubble-row ' + (isMine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + chessBubble(ch, isMine) + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
       if(cw) return '<div class="chat-bubble-row ' + (isMine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + crewBubble(cw, isMine, item) + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
       fillLater();
       return '<div class="chat-bubble-row ' + (isMine ? 'mine' : 'theirs') + '"><div class="chat-bubble cu-jmsg-b">' + duelBubble(j || k, isMine, item, !!k) + '<div class="chat-bubble-time">' + esc(time) + '</div></div></div>';
@@ -1070,6 +1121,7 @@
       var c = latest && latest.content;
       if(c && (c.indexOf(DUEL) === 0 || c.indexOf(DUELOK) === 0)) return '<span class="cu-jmsg-prev">◎ ' + esc(T().prev) + '</span>';
       if(c && c.indexOf(CREW) === 0) return '<span class="cu-jmsg-prev">◎ ' + esc(T().prevCrew) + '</span>';
+      if(c && c.indexOf(CHESS) === 0) return '<span class="cu-jmsg-prev">◎ ' + esc(T().prevChess) + '</span>';
       return op.apply(this, arguments);
     }; window.msgConvPreviewHtml.__arc = 1; }
   }
@@ -1089,12 +1141,14 @@
   var page = null, tab = lsGet('cu-arc-tab', 'soute'), per = lsGet('cu-arc-per', 'week');
   if(GAMES.indexOf(tab) < 0) tab = 'soute';
   if(per !== 'all') per = 'week';
+  // Échecs : plateau Drake en perspective, mêmes symboles que le jeu ; le cavalier blanc saute (CSS, figé en mouvement réduit)
+  var VIS_CHESS = '<svg viewBox="0 0 320 150" aria-hidden="true" class="c-scene"><defs><radialGradient id="cGl" cx=".5" cy=".75" r=".75"><stop offset="0" style="stop-color:color-mix(in srgb, var(--accent) 20%, var(--bg))"/><stop offset="1" style="stop-color:var(--bg)"/></radialGradient></defs><rect width="320" height="150" fill="url(#cGl)" stroke="none"/><path class="c-edge" d="M10.7 142.9L309.3 142.9L309.3 149.9L10.7 149.9 Z"/><path class="c-frame" d="M10.7 142.9L309.3 142.9L244.1 42.3L75.9 42.3 Z"/><g class="c-sq"><path class="d" d="M37.0 138.0L67.8 138.0L72.2 127.0L43.0 127.0 Z"/><path class="l" d="M67.8 138.0L98.5 138.0L101.5 127.0L72.2 127.0 Z"/><path class="d" d="M98.5 138.0L129.2 138.0L130.8 127.0L101.5 127.0 Z"/><path class="l" d="M129.2 138.0L160.0 138.0L160.0 127.0L130.8 127.0 Z"/><path class="d" d="M160.0 138.0L190.8 138.0L189.2 127.0L160.0 127.0 Z"/><path class="l" d="M190.8 138.0L221.5 138.0L218.5 127.0L189.2 127.0 Z"/><path class="d" d="M221.5 138.0L252.2 138.0L247.8 127.0L218.5 127.0 Z"/><path class="l" d="M252.2 138.0L283.0 138.0L277.0 127.0L247.8 127.0 Z"/><path class="l" d="M43.0 127.0L72.2 127.0L76.8 116.0L49.0 116.0 Z"/><path class="d" d="M72.2 127.0L101.5 127.0L104.5 116.0L76.8 116.0 Z"/><path class="l" d="M101.5 127.0L130.8 127.0L132.2 116.0L104.5 116.0 Z"/><path class="d" d="M130.8 127.0L160.0 127.0L160.0 116.0L132.2 116.0 Z"/><path class="l" d="M160.0 127.0L189.2 127.0L187.8 116.0L160.0 116.0 Z"/><path class="d" d="M189.2 127.0L218.5 127.0L215.5 116.0L187.8 116.0 Z"/><path class="l" d="M218.5 127.0L247.8 127.0L243.2 116.0L215.5 116.0 Z"/><path class="d" d="M247.8 127.0L277.0 127.0L271.0 116.0L243.2 116.0 Z"/><path class="d" d="M49.0 116.0L76.8 116.0L81.2 105.0L55.0 105.0 Z"/><path class="l" d="M76.8 116.0L104.5 116.0L107.5 105.0L81.2 105.0 Z"/><path class="d" d="M104.5 116.0L132.2 116.0L133.8 105.0L107.5 105.0 Z"/><path class="l" d="M132.2 116.0L160.0 116.0L160.0 105.0L133.8 105.0 Z"/><path class="d" d="M160.0 116.0L187.8 116.0L186.2 105.0L160.0 105.0 Z"/><path class="l" d="M187.8 116.0L215.5 116.0L212.5 105.0L186.2 105.0 Z"/><path class="d" d="M215.5 116.0L243.2 116.0L238.8 105.0L212.5 105.0 Z"/><path class="l" d="M243.2 116.0L271.0 116.0L265.0 105.0L238.8 105.0 Z"/><path class="l" d="M55.0 105.0L81.2 105.0L85.8 94.0L61.0 94.0 Z"/><path class="d" d="M81.2 105.0L107.5 105.0L110.5 94.0L85.8 94.0 Z"/><path class="l" d="M107.5 105.0L133.8 105.0L135.2 94.0L110.5 94.0 Z"/><path class="d" d="M133.8 105.0L160.0 105.0L160.0 94.0L135.2 94.0 Z"/><path class="l" d="M160.0 105.0L186.2 105.0L184.8 94.0L160.0 94.0 Z"/><path class="d" d="M186.2 105.0L212.5 105.0L209.5 94.0L184.8 94.0 Z"/><path class="l" d="M212.5 105.0L238.8 105.0L234.2 94.0L209.5 94.0 Z"/><path class="d" d="M238.8 105.0L265.0 105.0L259.0 94.0L234.2 94.0 Z"/><path class="d" d="M61.0 94.0L85.8 94.0L90.2 83.0L67.0 83.0 Z"/><path class="l" d="M85.8 94.0L110.5 94.0L113.5 83.0L90.2 83.0 Z"/><path class="d" d="M110.5 94.0L135.2 94.0L136.8 83.0L113.5 83.0 Z"/><path class="l" d="M135.2 94.0L160.0 94.0L160.0 83.0L136.8 83.0 Z"/><path class="d" d="M160.0 94.0L184.8 94.0L183.2 83.0L160.0 83.0 Z"/><path class="l" d="M184.8 94.0L209.5 94.0L206.5 83.0L183.2 83.0 Z"/><path class="d" d="M209.5 94.0L234.2 94.0L229.8 83.0L206.5 83.0 Z"/><path class="l" d="M234.2 94.0L259.0 94.0L253.0 83.0L229.8 83.0 Z"/><path class="l" d="M67.0 83.0L90.2 83.0L94.8 72.0L73.0 72.0 Z"/><path class="d" d="M90.2 83.0L113.5 83.0L116.5 72.0L94.8 72.0 Z"/><path class="l" d="M113.5 83.0L136.8 83.0L138.2 72.0L116.5 72.0 Z"/><path class="d" d="M136.8 83.0L160.0 83.0L160.0 72.0L138.2 72.0 Z"/><path class="l" d="M160.0 83.0L183.2 83.0L181.8 72.0L160.0 72.0 Z"/><path class="d" d="M183.2 83.0L206.5 83.0L203.5 72.0L181.8 72.0 Z"/><path class="l" d="M206.5 83.0L229.8 83.0L225.2 72.0L203.5 72.0 Z"/><path class="d" d="M229.8 83.0L253.0 83.0L247.0 72.0L225.2 72.0 Z"/><path class="d" d="M73.0 72.0L94.8 72.0L99.2 61.0L79.0 61.0 Z"/><path class="l" d="M94.8 72.0L116.5 72.0L119.5 61.0L99.2 61.0 Z"/><path class="d" d="M116.5 72.0L138.2 72.0L139.8 61.0L119.5 61.0 Z"/><path class="l" d="M138.2 72.0L160.0 72.0L160.0 61.0L139.8 61.0 Z"/><path class="d" d="M160.0 72.0L181.8 72.0L180.2 61.0L160.0 61.0 Z"/><path class="l" d="M181.8 72.0L203.5 72.0L200.5 61.0L180.2 61.0 Z"/><path class="d" d="M203.5 72.0L225.2 72.0L220.8 61.0L200.5 61.0 Z"/><path class="l" d="M225.2 72.0L247.0 72.0L241.0 61.0L220.8 61.0 Z"/><path class="l" d="M79.0 61.0L99.2 61.0L103.8 50.0L85.0 50.0 Z"/><path class="d" d="M99.2 61.0L119.5 61.0L122.5 50.0L103.8 50.0 Z"/><path class="l" d="M119.5 61.0L139.8 61.0L141.2 50.0L122.5 50.0 Z"/><path class="d" d="M139.8 61.0L160.0 61.0L160.0 50.0L141.2 50.0 Z"/><path class="l" d="M160.0 61.0L180.2 61.0L178.8 50.0L160.0 50.0 Z"/><path class="d" d="M180.2 61.0L200.5 61.0L197.5 50.0L178.8 50.0 Z"/><path class="l" d="M200.5 61.0L220.8 61.0L216.2 50.0L197.5 50.0 Z"/><path class="d" d="M220.8 61.0L241.0 61.0L235.0 50.0L216.2 50.0 Z"/></g><path class="c-line" d="M37.0 138.0L283.0 138.0L235.0 50.0L85.0 50.0 Z"/><path class="c-cor" d="M57.0 141.3L19.6 141.3L27.7 128.1"/><path class="c-cor" d="M263.0 141.3L300.4 141.3L292.3 128.1"/><path class="c-cor" d="M100.1 45.6L78.3 45.6L70.2 58.8"/><path class="c-cor" d="M219.9 45.6L241.7 45.6L249.8 58.8"/><text class="c-logo" x="160" y="43.0" text-anchor="middle">DRAKE</text><path class="c-hl" d="M190.8 138.0L221.5 138.0L218.5 127.0L189.2 127.0 Z"/><path class="c-hl c-to" d="M187.8 116.0L215.5 116.0L212.5 105.0L186.2 105.0 Z"/><path class="c-chk" d="M160.0 61.0L180.2 61.0L178.8 50.0L160.0 50.0 Z"/><g class="c-pc b" transform="translate(91.8 59.0) scale(0.234) translate(-50 -86)"><path d="M27 16h11v8h6v-8h12v8h6v-8h11v20l-8 6v25l5 5H30l5-5V42l-8-6zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc b" transform="translate(169.8 59.0) scale(0.234) translate(-50 -86)"><path d="M46 4h8v8h8v8h-8v9h-8v-9h-8v-8h8zM50 31c15 0 26 6 26 16 0 7-6 13-9 19H33c-3-6-9-12-9-19 0-10 11-16 26-16zM33 66h34l-2 6H35zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc b" transform="translate(130.8 59.0) scale(0.234) translate(-50 -86)"><path d="M50 8a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM50 21c13 9 19 19 17 31-1 7-5 11-9 14h4v6H38v-6h4c-4-3-8-7-9-14-2-12 4-22 17-31zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc b" transform="translate(228.2 59.0) scale(0.234) translate(-50 -86)"><path d="M27 16h11v8h6v-8h12v8h6v-8h11v20l-8 6v25l5 5H30l5-5V42l-8-6zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc b" transform="translate(86.5 70.3) scale(0.252) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc b" transform="translate(107.5 70.3) scale(0.252) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc b" transform="translate(212.5 70.3) scale(0.252) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc b" transform="translate(148.8 81.5) scale(0.270) translate(-50 -86)"><path d="M17 30l11 34h44l11-34-15 14-5-24-11 23-2-25-2 25-11-23-5 24zM28 64h44l-3 8H31zM24 74h52l3 6H21zM19 82h62l3 8H16z"/><circle cx="17" cy="28" r="5"/><circle cx="33" cy="18" r="5"/><circle cx="50" cy="14" r="5"/><circle cx="67" cy="18" r="5"/><circle cx="83" cy="28" r="5"/></g><g class="c-pc b" transform="translate(193.8 81.5) scale(0.270) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc b" transform="translate(126.2 81.5) scale(0.270) translate(-50 -86)"><path d="M30 72c1-10 6-16 12-21 3-3 4-6 3-9-5 3-11 5-16 8-5 1-9-2-9-7 0-4 3-7 6-10 6-8 13-15 19-19l1-8 6 5c15 2 25 14 26 30 1 13-2 23-5 31zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc b" transform="translate(238.8 81.5) scale(0.270) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(244.0 92.8) scale(0.288) translate(-50 -86)"><path d="M17 30l11 34h44l11-34-15 14-5-24-11 23-2-25-2 25-11-23-5 24zM28 64h44l-3 8H31zM24 74h52l3 6H21zM19 82h62l3 8H16z"/><circle cx="17" cy="28" r="5"/><circle cx="33" cy="18" r="5"/><circle cx="50" cy="14" r="5"/><circle cx="67" cy="18" r="5"/><circle cx="83" cy="28" r="5"/></g><g class="c-pc w" transform="translate(147.2 104.1) scale(0.306) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(121.8 104.1) scale(0.306) translate(-50 -86)"><path d="M50 8a6 6 0 1 1 0 12a6 6 0 1 1 0-12zM50 21c13 9 19 19 17 31-1 7-5 11-9 14h4v6H38v-6h4c-4-3-8-7-9-14-2-12 4-22 17-31zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(119.5 115.4) scale(0.324) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(60.2 126.6) scale(0.342) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(88.8 126.6) scale(0.342) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(231.2 126.6) scale(0.342) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(259.8 126.6) scale(0.342) translate(-50 -86)"><path d="M50 16a12 12 0 0 1 8.6 20.4C64.4 39.6 68 45 68 51h-8l5 21H35l5-21h-8c0-6 3.6-11.4 9.4-14.6A12 12 0 0 1 50 16zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(175.0 137.9) scale(0.360) translate(-50 -86)"><path d="M46 4h8v8h8v8h-8v9h-8v-9h-8v-8h8zM50 31c15 0 26 6 26 16 0 7-6 13-9 19H33c-3-6-9-12-9-19 0-10 11-16 26-16zM33 66h34l-2 6H35zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(55.0 137.9) scale(0.360) translate(-50 -86)"><path d="M27 16h11v8h6v-8h12v8h6v-8h11v20l-8 6v25l5 5H30l5-5V42l-8-6zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><g class="c-pc w" transform="translate(145.0 137.9) scale(0.360) translate(-50 -86)"><path d="M27 16h11v8h6v-8h12v8h6v-8h11v20l-8 6v25l5 5H30l5-5V42l-8-6zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g><ellipse class="c-dust" cx="200.5" cy="115.4" rx="15" ry="3.5"/><g class="c-hop"><g class="c-pc w" transform="translate(200.5 115.4) scale(0.324) translate(-50 -86)"><path d="M30 72c1-10 6-16 12-21 3-3 4-6 3-9-5 3-11 5-16 8-5 1-9-2-9-7 0-4 3-7 6-10 6-8 13-15 19-19l1-8 6 5c15 2 25 14 26 30 1 13-2 23-5 31zM24 74h52l3 6H21zM19 82h62l3 8H16z"/></g></g></svg>';
   function segHtml(kind, list, cur){   // sélecteur du DS (.lb-seg, celui du Classement)
     return '<div class="lb-seg cu-arc-seg" role="tablist">' + list.map(function(o){ return '<button type="button" role="tab" data-arc="' + kind + '" data-g="' + o[0] + '" aria-selected="' + (o[0] === cur) + '"' + (o[0] === cur ? ' class="on"' : '') + '>' + esc(o[1]) + '</button>'; }).join('') + '</div>';
   }
   function setSeg(kind, v){ if(!page) return; page.querySelectorAll('[data-arc="' + kind + '"]').forEach(function(x){ var on = x.getAttribute('data-g') === v; x.setAttribute('aria-selected', on); x.classList.toggle('on', on); }); }
   function lobby(){
-    stopRun(); closeInvite();
+    stopRun(); closeInvite(); chessStop();
     if(!page) return;
     var t = T(), lang = L(), desk = desktop();
     page.innerHTML =
@@ -1110,11 +1164,21 @@
               '<div><dt>' + esc(t.top) + '</dt><dd data-top="' + g + '"><span class="muted">—</span></dd></div></dl>' +
             // un seul bouton Jouer ; pour un jeu à duel, il ouvre le menu du DS (CUKit.menu) : Mode solo / Mode versus
             '<div class="cu-arc-btns"><button type="button" class="btn-primary btn-sm cu-arc-go" data-arc="' + (m.duel || m.crew ? 'mode' : 'play') + '" data-g="' + g + '">' + esc(t.play) + ' ' + (m.duel || m.crew ? '▾' : '›') + '</button></div></div></article>';
-      }).join('') + '</div>' : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') +
+      }).join('') + chessCard() + '</div>' : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') +
       '<section class="cu-arc-board"><header class="cu-arc-bh"><div><h2>' + esc(t.boardT) + '</h2><p id="cuArcBS">' + esc(per === 'all' ? t.boardSA : t.boardS) + '</p></div>' +
         '<div class="cu-arc-segs">' + segHtml('tab', GAMES.map(function(g){ return [g, META[g].t[lang]]; }), tab) + segHtml('per', [['week', t.perW], ['all', t.perA]], per) + '<span class="cu-arc-csz"' + (META[tab] && META[tab].crew ? '' : ' hidden') + '>' + segHtml('csz', [['1', t.size[0]], ['2', t.size[1]], ['3', t.size[2]], ['4', t.size[3]]], String(csz)) + '</span></div></header>' +
         '<div class="cu-arc-list" id="cuArcList"><div class="cu-arc-load"><i></i><i></i><i></i></div></div></section>';
     GAMES.forEach(function(g){ loadBoard(g).then(function(v){ paintCard(g, v); if(g === tab) paintBoard(); }); });
+    if(desk) chessCount();
+  }
+  function chessCard(){
+    var t = T();
+    return '<article class="cu-arc-gc is-chess" data-g="chess" style="--i:3">' +
+      '<button type="button" class="cu-arc-vis" data-arc="chess" aria-label="' + esc(t.chessT) + '">' + VIS_CHESS + '<span class="cu-arc-play" aria-hidden="true">▶</span></button>' +
+      '<div class="cu-arc-gb"><div class="cu-arc-tg"><span class="cu-arc-role">' + esc(t.chessR) + '</span><span class="cu-arc-duel-tag">' + KN_IC + ' 1 v 1</span><span class="cu-arc-dur">' + esc(t.chessTag) + '</span></div>' +
+        '<h2>' + esc(t.chessT) + ' <span class="cu-arc-sub">Drake Interplanetary</span></h2><p>' + esc(t.chessS) + '</p>' +
+        '<dl class="cu-arc-st"><div><dt>' + esc(t.chessLive) + '</dt><dd data-chess-n><span class="muted">—</span></dd></div><div><dt>' + esc(t.chessYour) + '</dt><dd data-chess-t><span class="muted">—</span></dd></div></dl>' +
+        '<div class="cu-arc-btns"><button type="button" class="btn-primary btn-sm" data-arc="chess">' + esc(t.chessOpen) + ' ›</button><button type="button" class="btn-secondary btn-sm" data-arc="chessNew">' + KN_IC + ' ' + esc(t.chessNew) + '</button></div></div></article>';
   }
   function paintCard(g, v){
     if(!page) return; var t = T();
@@ -1151,6 +1215,8 @@
     var a = b.getAttribute('data-arc'), g = b.getAttribute('data-g');
     if(a === 'play'){ play(g); return; }
     if(a === 'duel'){ openInvite(); return; }
+    if(a === 'chess'){ openChess(); return; }
+    if(a === 'chessNew'){ openInvite('chess'); return; }
     if(a === 'mode'){ modes(g, page.querySelector('.cu-arc-go[data-g="' + g + '"]') || b); return; }
     if(a === 'tab'){ tab = g; lsSet('cu-arc-tab', g); setSeg('tab', g); paintBoard(); loadBoard(g).then(paintBoard); return; }
     if(a === 'per'){ per = g; lsSet('cu-arc-per', g); setSeg('per', g); paintBoard(); return; }
@@ -1190,13 +1256,14 @@
     return page;
   }
   // quitter l'arcade (autre onglet, terminal replié) : la partie solo se met en pause ; un duel pas encore lancé est abandonné
-  function left(){ if(!run) return; if(run.duel){ if(run.state !== 'play') lobby(); } else if(run.state === 'play') run.pause(); }
+  function left(){ try{ if(w.CUChess) w.CUChess.pause(); }catch(e){} if(!run) return; if(run.duel){ if(run.state !== 'play') lobby(); } else if(run.state === 'play') run.pause(); }
   /* overlay en jeu : CUArcade.mount(el, hôte) place l'arcade dans el (vue « Arcade » du terminal) */
   function mount(el, host){
     if(host) HOST = host;
     makePage();
     if(page.parentNode !== el) el.appendChild(page);
     page.hidden = false;
+    if(!run && page.__lang === L() && page.querySelector('.cu-chs')){ try{ w.CUChess.resume(); }catch(e){} return page; }   // échecs ouverts : on les garde
     if(!run || page.__lang !== L()){ if(run && (run.duel || run.crew)){ page.__lang = L(); return page; } page.__lang = L(); lobby(); }   // une salle déjà ouverte n'est jamais remplacée par l'accueil
     else if(run.fit) run.fit();
     return page;
@@ -1210,7 +1277,8 @@
     try{ new MutationObserver(function(){ if(page.hidden) left(); }).observe(page, { attributes:true, attributeFilter:['hidden'] }); }catch(e){}
     window.CU.register('arcade', {
       el:function(){ return page; },
-      onShow:function(){ if(!run || page.__lang !== L()){ if(run && run.duel) return; page.__lang = L(); lobby(); } else if(run) run.fit(); }
+      onShow:function(){ if(!run && page.__lang === L() && page.querySelector('.cu-chs')){ try{ w.CUChess.resume(); }catch(e){} return; }
+        if(!run || page.__lang !== L()){ if(run && run.duel) return; page.__lang = L(); lobby(); } else if(run) run.fit(); }
     });
     var orig = window.setLang;
     if(typeof orig === 'function') window.setLang = function(){ var r = orig.apply(this, arguments); page.__lang = null; if(!page.hidden && !run) { page.__lang = L(); lobby(); } return r; };
@@ -1218,6 +1286,7 @@
   });
 
   w.CUArcade = { mount:mount, host:function(h){ if(h) HOST = h; }, left:left, duel:duelById, crew:crewFromInvite, crewRoom:newCrewRoom, lobby:function(){ if(page && !run) lobby(); },
-    busy:function(){ return !!(run && /^(play|pause|room|count)$/.test(run.state)); },   // une partie ou une salle de duel est ouverte (pas de mise à jour automatique)
+    busy:function(){ return !!(run && /^(play|pause|room|count)$/.test(run.state)) || !!(w.CUChess && w.CUChess.busy()); },
+    chess:openChess, ctx:function(){ return { lang:L, client:client, me:me, name:myName, toast:toast, show:showPage }; }, page:function(){ return makePage(); },   // une partie ou une salle de duel est ouverte (pas de mise à jour automatique)
     ships:SHIPS, desktop:desktop, _run:function(){ return run; }, _open:function(D){ openDuel(D); }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite, _au:function(c){ AU = null; LOOPS = {}; return !!au(c); }, _snd:function(){ return Object.keys(SND); } };
 })();

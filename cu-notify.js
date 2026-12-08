@@ -71,7 +71,7 @@
   var CAT = {
     direct_message:'comms', client_marketplace:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
     client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job',
-    client_order_removed:'alert'
+    client_order_removed:'alert', chess:'courier'
   };
   // Plusieurs onglets du site ouverts : un seul joue le son (le premier visible), pas tous en même temps.
   function claim(kind){
@@ -158,6 +158,7 @@
       client_orders:['Ta commande', 'Le statut de ta livraison a changé.'],
       courier_pending:['Nouvelle livraison', 'Une commande attend un coursier.'],
       jobs:['Jobs', 'Du nouveau sur un de tes jobs.'],
+      chess:['Échecs', 'Du nouveau dans une partie : c\'est peut-être à toi de jouer.'],
       client_order_removed:['Commande retirée', 'Un administrateur a retiré une de tes commandes.'],
       crew_expired:['Ta dispo a expiré', 'Tu joues encore ? Clique ici pour te remettre dispo.'],
       other:['Notification', 'Du nouveau sur Couriers United.']
@@ -173,6 +174,7 @@
       client_orders:['Your order', 'Your delivery status changed.'],
       courier_pending:['New delivery', 'An order is waiting for a courier.'],
       jobs:['Jobs', 'News about one of your jobs.'],
+      chess:['Chess', 'News in one of your games: it may be your move.'],
       client_order_removed:['Order removed', 'An administrator removed one of your orders.'],
       crew_expired:['Your availability expired', 'Still playing? Click here to be available again.'],
       other:['Notification', 'News on Couriers United.']
@@ -206,6 +208,12 @@
     if(cat === 'jobs'){
       try{ var jr = await sb.from('jobs').select('title').eq('id', n.ref_id).maybeSingle(); if(jr && jr.data) text = jr.data.title; }catch(e){}
       action = function(){ if(window.CUJobs) window.CUJobs.link(n.ref_id); };
+    }
+    else if(cat === 'chess'){
+      // partie ouverte sous les yeux : elle se met à jour toute seule, pas de carte
+      if(window.CUChess && window.CUChess.watching(n.ref_id)){ window.CUChess.ping(n.ref_id); return; }
+      if(window.CUChess) window.CUChess.ping(n.ref_id);
+      kind = 'job'; action = function(){ if(window.CUArcade && window.CUArcade.chess) window.CUArcade.chess(n.ref_id); };
     }
     else if(cat === 'crew_expired'){ kind = 'job'; action = function(){ if(window.CUCrew) window.CUCrew.resume(); }; return show({ kind:kind, title:title, text:text, action:action, ms:300000 }); }
     else if(cat === 'courier_pending') action = function(){ if(window.CUJobs) window.CUJobs.courier(); };
@@ -305,7 +313,9 @@
   /* ------------------------------------------------------------------ branchements */
   function init(){
     // sons : remplace les mp3 par les sons synthétisés
-    window.playNotifSound = function(category){ var k = category === 'msg' ? 'comms' : CAT[category]; if(category === 'client_new_listing') return; play(k || 'comms'); };
+    window.playNotifSound = function(category){ var k = category === 'msg' ? 'comms' : CAT[category]; if(category === 'client_new_listing') return;
+      if(category === 'chess' && window.CUChess && window.CUChess.watching()) return;   // l'échiquier ouvert a son propre son
+      play(k || 'comms'); };
     window.previewNotifSound = function(){ play('comms', true); };
     // messages de confirmation / d'erreur : même pile de cartes
     window.toastShow = function(msg, danger){ show({ kind:danger ? 'err' : 'ok', text:String(msg || ''), small:true, ms:danger ? 4200 : 2800 }); };

@@ -32,7 +32,7 @@
         online:['Joueurs en ligne','Qui est connecté maintenant, qui est dispo en crew ou en coursier. Un clic sur la bulle pour leur écrire.'],
         msgs:['Messagerie','Tes conversations, les demandes de participation à tes jobs (à approuver d\'un clic) et les échanges avec les vendeurs.'],
         settings:['Profil & réglages','Langue, sons, déconnexion… et le bouton pour revoir cette visite.'],
-        overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : alertes de jobs, messagerie, ta dispo et ta carrière, sans Alt+Tab. Retrouve-le dans la page Overlay du menu (Windows).']
+        overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : alertes de jobs, messagerie, ta dispo et ta carrière, sans Alt+Tab. Installe-le depuis le Microsoft Store, lien dans la page Overlay du menu (Windows).']
       }
     },
     en:{
@@ -54,7 +54,7 @@
         online:['Players online','Who\'s connected now, who\'s available as crew or courier. Click the bubble to message them.'],
         msgs:['Messages','Your conversations, join requests on your jobs (approve in one click) and chats with sellers.'],
         settings:['Profile & settings','Language, sounds, sign-out… and the button to replay this tour.'],
-        overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: job alerts, messages, your availability and your career, no Alt+Tab. Find it on the Overlay page in the menu (Windows).']
+        overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: job alerts, messages, your availability and your career, no Alt+Tab. Install it from Microsoft Store, linked on the Overlay page in the menu (Windows).']
       }
     }
   };

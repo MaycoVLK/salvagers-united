@@ -1,17 +1,19 @@
 /* =====================================================================
    COURIERS UNITED · Page « Overlay » (menu, sous la FAQ)
    Présente l'overlay en jeu : ce qu'il apporte, l'installation, les raccourcis.
-   Téléchargement : /download/CouriersUnitedOverlay.exe (app Windows, ~2,5 Mo).
+   Installation : Microsoft Store (lien principal, app signée et mise à jour par Windows),
+   ou /download/CouriersUnitedOverlay.exe en secours (~2,5 Mo, non signé).
    ===================================================================== */
 (function(){
   'use strict';
   var d = document;
   var DL = '/download/CouriersUnitedOverlay.exe', VER = '0.5.5';
+  var STORE = 'https://apps.microsoft.com/detail/9P38WKDVHFBH?mode=direct';   // ouvre l'app Microsoft Store sous Windows
   var TXT = {
     fr:{
       k:'Overlay en jeu · Windows 10/11', a:'Le site,', b:'sans quitter le jeu.',
       l:'Une fenêtre légère posée par-dessus Star Citizen : jobs, dispo crew, livraisons, messagerie et carrière, à un raccourci de toi. Fini les Alt+Tab au milieu d\'un vol.',
-      demo:{ t:'Démo · l\'overlay en vol', play:'Lecture', pause:'Pause', replay:'Revoir', close:'Fermer', dl:'Télécharger', skip:'Étape',
+      demo:{ t:'Démo · l\'overlay en vol', play:'Lecture', pause:'Pause', replay:'Revoir', close:'Fermer', dl:'Obtenir', skip:'Étape',
         steps:[
           ['Tu joues', 'L\'overlay reste discret : une petite pastille dans un coin, la souris va au jeu.'],
           ['Un job tombe', 'Une alerte apparaît par-dessus le jeu : escorte vers Pyro, 80 000 aUEC.'],
@@ -21,7 +23,7 @@
           ['Échap', 'Tout se replie, retour au vol.']
         ],
         ui:{ job:'NOUVEAU JOB', jobT:'Escorte · Pyro', jobR:'80 000 aUEC', take:'Alt+J pour prendre', taken:'Job accepté', comms:'Messagerie', career:'Carrière jobber', next:'12 / 15 missions', m1:'Kaelith', t1:'On décolle de Ruin Station dans 5 min ?', m2:'Toi', t2:'Ok, je suis en route.', ach:'SUCCÈS DÉBLOQUÉ', achT:'Escorteur fiable', online:'3 en ligne' } },
-      dl:'Télécharger pour Windows', how:'Voir comment ça marche', meta:'v{v} · 2,5 Mo · gratuit', cap:'Terminal · Alt+F6',
+      dl:'Obtenir sur le Microsoft Store', how:'Voir comment ça marche', meta:'v{v} · gratuit · Windows 10/11', alt:'Pas de Store ? Télécharger le .exe', cap:'Terminal · Alt+F6',
       s1:['01','Ce que ça change','Tout ce que tu fais sur le site, directement dans le cockpit.'],
       feats:[
         ['bell','Alertes en jeu','Nouveau job, message, commande, mission validée : une carte apparaît sur ton écran. Alt+J prend le dernier job alerté.'],
@@ -39,10 +41,10 @@
         ['Tu cherches un crew','Tu passes dispo avant de lancer le jeu','Tu passes dispo quand tu veux, en vol'],
         ['Tu débloques un succès','Tu le découvres plus tard','Il s\'affiche au moment où il tombe']
       ],
-      s3:['03','Installer en 1 minute','Aucune installation lourde : un seul fichier.'],
+      s3:['03','Installer en 1 minute','Depuis le Microsoft Store, comme n\'importe quelle app.'],
       steps:[
-        ['Télécharge','Le fichier CouriersUnitedOverlay.exe (2,5 Mo).'],
-        ['Lance-le','Windows peut afficher « Windows a protégé votre ordinateur » (l\'app n\'est pas signée) : Informations complémentaires › Exécuter quand même.'],
+        ['Installe-le','Clique sur « Obtenir sur le Microsoft Store », puis « Obtenir » dans le Store. Gratuit, aucun avertissement Windows.'],
+        ['Lance-le','Depuis le menu Démarrer : « Couriers United Overlay ». Le Store le garde à jour.'],
         ['Connecte-toi','Avec le même compte Discord que sur le site. Une pastille Couriers United apparaît en jeu.'],
         ['Joue en fenêtré','Star Citizen en Fenêtré ou Plein écran fenêtré, puis Alt+F6 pour ouvrir le terminal.']
       ],
@@ -52,15 +54,16 @@
       faq:[
         ['Est-ce que ça touche au jeu ?','Non. C\'est une fenêtre Windows séparée, comme Discord ou un navigateur : elle n\'injecte rien dans le jeu et ne lit pas sa mémoire. Tu restes responsable de son usage au regard des conditions de Cloud Imperium Games.'],
         ['Ça marche en plein écran exclusif ?','Non : choisis Fenêtré ou Plein écran fenêtré dans les options graphiques de Star Citizen, sinon Windows ne peut rien afficher par-dessus le jeu.'],
-        ['Il faut le mettre à jour ?','Presque jamais : l\'overlay affiche le contenu du site, donc il suit les nouveautés tout seul. On te prévient si un nouveau fichier est nécessaire.'],
+        ['Il faut le mettre à jour ?','Non : l\'overlay affiche le contenu du site, donc il suit les nouveautés tout seul, et le Microsoft Store met l\'app à jour quand une nouvelle version sort.'],
+        ['Je n\'ai pas accès au Microsoft Store.','Télécharge le fichier .exe juste sous le bouton (2,5 Mo). Il n\'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur », clique sur Informations complémentaires › Exécuter quand même.'],
         ['Et sur Mac ou Linux ?','Pour l\'instant, l\'overlay existe seulement pour Windows 10 et 11.']
       ],
-      all:'Toutes les questions', endT:'Prêt à jouer sans Alt+Tab ?', endS:'Télécharge l\'overlay, connecte-toi avec Discord, et retrouve Couriers United dans ton cockpit.'
+      all:'Toutes les questions', endT:'Prêt à jouer sans Alt+Tab ?', endS:'Installe l\'overlay depuis le Microsoft Store, connecte-toi avec Discord, et retrouve Couriers United dans ton cockpit.'
     },
     en:{
       k:'In-game overlay · Windows 10/11', a:'The site,', b:'without leaving the game.',
       l:'A lightweight window on top of Star Citizen: jobs, crew availability, deliveries, messages and career, one shortcut away. No more Alt+Tab mid-flight.',
-      demo:{ t:'Demo · the overlay in flight', play:'Play', pause:'Pause', replay:'Replay', close:'Close', dl:'Download', skip:'Step',
+      demo:{ t:'Demo · the overlay in flight', play:'Play', pause:'Pause', replay:'Replay', close:'Close', dl:'Get it', skip:'Step',
         steps:[
           ['You\'re playing', 'The overlay stays out of the way: a small pill in a corner, your mouse goes to the game.'],
           ['A job drops', 'An alert shows up on top of the game: escort to Pyro, 80,000 aUEC.'],
@@ -70,7 +73,7 @@
           ['Esc', 'Everything folds away, back to flying.']
         ],
         ui:{ job:'NEW JOB', jobT:'Escort · Pyro', jobR:'80,000 aUEC', take:'Alt+J to take it', taken:'Job accepted', comms:'Messages', career:'Jobber career', next:'12 / 15 missions', m1:'Kaelith', t1:'Leaving Ruin Station in 5 min?', m2:'You', t2:'Ok, on my way.', ach:'ACHIEVEMENT UNLOCKED', achT:'Trusted escort', online:'3 online' } },
-      dl:'Download for Windows', how:'See how it works', meta:'v{v} · 2.5 MB · free', cap:'Terminal · Alt+F6',
+      dl:'Get it from Microsoft Store', how:'See how it works', meta:'v{v} · free · Windows 10/11', alt:'No Store? Download the .exe', cap:'Terminal · Alt+F6',
       s1:['01','What it changes','Everything you do on the site, right in the cockpit.'],
       feats:[
         ['bell','In-game alerts','New job, message, order, approved mission: a card pops up on your screen. Alt+J takes the last alerted job.'],
@@ -88,10 +91,10 @@
         ['You\'re looking for a crew','You go available before launching the game','Go available whenever you want, mid-flight'],
         ['You unlock an achievement','You find out later','It shows up the moment it drops']
       ],
-      s3:['03','Install in 1 minute','No heavy install: a single file.'],
+      s3:['03','Install in 1 minute','From Microsoft Store, like any other app.'],
       steps:[
-        ['Download','The CouriersUnitedOverlay.exe file (2.5 MB).'],
-        ['Run it','Windows may show "Windows protected your PC" (the app isn\'t signed): More info › Run anyway.'],
+        ['Install it','Click "Get it from Microsoft Store", then "Get" in the Store. Free, no Windows warning.'],
+        ['Launch it','From the Start menu: "Couriers United Overlay". The Store keeps it up to date.'],
         ['Sign in','With the same Discord account as on the website. A Couriers United badge appears in game.'],
         ['Play windowed','Star Citizen in Windowed or Borderless, then Alt+F6 to open the terminal.']
       ],
@@ -101,10 +104,11 @@
       faq:[
         ['Does it touch the game?','No. It\'s a separate Windows window, like Discord or a browser: it injects nothing into the game and doesn\'t read its memory. You remain responsible for using it within Cloud Imperium Games\' terms.'],
         ['Does it work in exclusive fullscreen?','No: pick Windowed or Borderless in Star Citizen\'s graphics settings, otherwise Windows can\'t draw anything on top of the game.'],
-        ['Do I need to update it?','Hardly ever: the overlay shows the site\'s content, so it follows new features on its own. We\'ll tell you if a new file is needed.'],
+        ['Do I need to update it?','No: the overlay shows the site\'s content, so it follows new features on its own, and Microsoft Store updates the app when a new version ships.'],
+        ['I can\'t use Microsoft Store.','Download the .exe file right below the button (2.5 MB). It isn\'t signed: Windows may show "Windows protected your PC", click More info › Run anyway.'],
         ['What about Mac or Linux?','For now, the overlay only exists for Windows 10 and 11.']
       ],
-      all:'All questions', endT:'Ready to play without Alt+Tab?', endS:'Download the overlay, sign in with Discord, and find Couriers United in your cockpit.'
+      all:'All questions', endT:'Ready to play without Alt+Tab?', endS:'Install the overlay from Microsoft Store, sign in with Discord, and find Couriers United in your cockpit.'
     }
   };
   var IC = {
@@ -114,7 +118,8 @@
     chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
     rank:'<path d="M12 3 20 7v6c0 4.5-3.4 7.4-8 8-4.6-.6-8-3.5-8-8V7z"/><path d="M8 11l4 2.5 4-2.5M8 14.5l4 2.5 4-2.5"/>',
     shield:'<path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-    dl:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>'
+    dl:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+    store:'<path d="M4 4h7.2v7.2H4zM12.8 4H20v7.2h-7.2zM4 12.8h7.2V20H4zM12.8 12.8H20V20h-7.2z"/>'
   };
   function svg(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">' + IC[k] + '</svg>'; }
 
@@ -143,9 +148,9 @@
       '<header class="cu-hero cu-ovp-hero"><div class="cu-hero-copy"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div>' +
         '<h1 class="cu-hero-t">' + esc(t.a) + ' <span>' + esc(t.b) + '</span></h1>' +
         '<p class="cu-hero-l">' + esc(t.l) + '</p>' +
-        '<div class="cu-ovp-cta"><a class="btn-primary cu-ovp-dl" href="' + DL + '" download>' + svg('dl') + '<span>' + esc(t.dl) + '</span></a>' +
+        '<div class="cu-ovp-cta"><a class="btn-primary cu-ovp-dl" href="' + STORE + '" target="_blank" rel="noopener">' + svg('store') + '<span>' + esc(t.dl) + '</span></a>' +
         '<button type="button" class="btn-secondary cu-ovp-how" data-ovp="how"><span class="pl">▶</span>' + esc(t.how) + '</button></div>' +
-        '<p class="cu-ovp-meta">' + esc(t.meta.replace('{v}', VER)) + '</p>' +
+        '<p class="cu-ovp-meta">' + esc(t.meta.replace('{v}', VER)) + '<span class="sep">·</span><a class="cu-ovp-exe" href="' + DL + '" download>' + esc(t.alt) + '</a></p>' +
       '</div>' + window.CU.sceneHtml('ovHud', t.cap) + '</header>' +
 
       '<section class="cu-ovp-sec">' + head(t.s1) + '<div class="cu-ovp-feats">' + t.feats.map(function(f, i){
@@ -166,7 +171,7 @@
         '<button type="button" class="mk-link cu-ovp-all" data-ovp="faq">' + esc(t.all) + ' ›</button></section>' +
 
       '<section class="cu-l-end cu-ovp-end"><div><h2>' + esc(t.endT) + '</h2><p>' + esc(t.endS) + '</p></div>' +
-        '<div class="cu-l-cta"><a class="btn-primary cu-ovp-dl" href="' + DL + '" download>' + svg('dl') + '<span>' + esc(t.dl) + '</span></a></div></section>';
+        '<div class="cu-l-cta"><a class="btn-primary cu-ovp-dl" href="' + STORE + '" target="_blank" rel="noopener">' + svg('store') + '<span>' + esc(t.dl) + '</span></a></div></section>';
     el.__lang = L;
   }
 
@@ -194,7 +199,7 @@
         '<div class="ovd-cap"><span class="n">01</span><div><b></b><p></p></div></div></div>' +
       '<footer class="cu-ovd-f"><button type="button" class="cu-ovd-pp" data-ovd="pp" aria-label="' + esc(D.pause) + '"><span class="i-pause">❚❚</span><span class="i-play">▶</span></button>' +
         '<ol class="cu-ovd-tl">' + D.steps.map(function(st, i){ return '<li><button type="button" data-ovd="go" data-v="' + i + '" aria-label="' + esc(D.skip + ' ' + (i + 1) + ' : ' + st[0]) + '"><span class="fill"></span><em>' + esc(st[0]) + '</em></button></li>'; }).join('') + '</ol>' +
-        '<a class="btn-primary cu-ovd-dl" href="' + DL + '" download>' + svg('dl') + '<span>' + esc(D.dl) + '</span></a></footer>' +
+        '<a class="btn-primary cu-ovd-dl" href="' + STORE + '" target="_blank" rel="noopener">' + svg('store') + '<span>' + esc(D.dl) + '</span></a></footer>' +
       '<p class="cu-ovd-live" aria-live="polite"></p></div>';
   }
   function openDemo(){
@@ -249,9 +254,9 @@
     try{ if(demoPrev && demoPrev.focus) demoPrev.focus(); }catch(e){}
   }
 
-  // compteur de téléchargements (console de gestion) : un clic = un téléchargement, sans bloquer le fichier
+  // compteur de téléchargements (console de gestion) : un clic sur le Store ou sur le .exe = un téléchargement, sans bloquer le lien
   d.addEventListener('click', function(e){
-    var a = e.target.closest && e.target.closest('a[href*="CouriersUnitedOverlay"]'); if(!a) return;
+    var a = e.target.closest && e.target.closest('a[href*="CouriersUnitedOverlay"], a[href*="9P38WKDVHFBH"]'); if(!a) return;
     var fp = ''; try{ fp = localStorage.getItem('cu-fp') || ''; if(!fp){ fp = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('cu-fp', fp); } }catch(err){}
     try{ if(typeof sb !== 'undefined') sb.rpc('overlay_download_hit', { p_fp:fp }).then(function(){}, function(){}); }catch(err){}
   }, true);

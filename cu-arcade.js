@@ -15,7 +15,7 @@
   'use strict';
   var d = document, w = window;
   var GAMES = ['soute', 'pyro', 'assaut'];
-  var V = '10';
+  var V = '11';
   var META = {
     soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
       s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',
@@ -39,7 +39,7 @@
       go:'Lancer la partie', ctl:'Commandes', paused:'En pause', over:'Fin de partie', score:'Score', again:'Rejouer', toLobby:'Retour à l\'arcade', newBest:'Nouveau record !',
       rank:'{n}e du classement cette semaine', rank1:'1er du classement cette semaine', rankA:'{n}e de tous les temps', rankA1:'1er de tous les temps', login:'Connecte-toi pour entrer au classement.', saving:'Envoi du score…',
       keys:'Entrée pour lancer · Échap pour la pause', keysO:'Entrée pour lancer · P pour la pause · Échap pour revenir au jeu (la partie se met en pause)', d:'j', hr:'h', mn:'min', score_s:'pts', players:'{n} joueurs', player:'1 joueur', crews:'{n} équipages', crew1:'1 équipage',
-      desk:'L\'arcade se joue sur ordinateur', deskS:'Les jeux demandent une souris et un clavier : ouvre Couriers United sur ton PC pour jouer. Le classement de la semaine reste consultable ici.',
+      desk:'Les jeux d\'action se jouent sur ordinateur', deskS:'Ils demandent une souris et un clavier : ouvre Couriers United sur ton PC pour y jouer. Les échecs se jouent aussi ici, et le classement reste consultable.',
       duel:'Défier un joueur', duelT:'Duel · Soute', duelS:'Vos deux Ironclad face à face, les mêmes caisses à vous disputer, en direct. Ton adversaire reçoit le défi dans sa messagerie.', who:'Qui veux-tu défier ?', whoPh:'Pseudo RSI ou Discord…',
       send:'Envoyer le défi', cancel:'Annuler', noOne:'Aucun joueur trouvé.', needLogin:'Connecte-toi pour défier un joueur.',
       sent:'Défi envoyé à {n}', wait:'Il le reçoit dans sa messagerie. La partie démarre dès qu\'il le relève.', waitHost:'Connexion à la salle de {n}…', hostGone:'{n} n\'est plus dans la salle de duel.',
@@ -63,7 +63,7 @@
       go:'Start the run', ctl:'Controls', paused:'Paused', over:'Game over', score:'Score', again:'Play again', toLobby:'Back to the arcade', newBest:'New record!',
       rank:'#{n} on this week\'s leaderboard', rank1:'#1 on this week\'s leaderboard', rankA:'#{n} all time', rankA1:'#1 all time', login:'Sign in to enter the leaderboard.', saving:'Sending score…',
       keys:'Enter to start · Esc to pause', keysO:'Enter to start · P to pause · Esc to go back to the game (the run pauses)', d:'d', hr:'h', mn:'min', score_s:'pts', players:'{n} players', player:'1 player', crews:'{n} crews', crew1:'1 crew',
-      desk:'The arcade is played on a computer', deskS:'The games need a mouse and keyboard: open Couriers United on your PC to play. You can still check this week\'s leaderboard here.',
+      desk:'Action games are played on a computer', deskS:'They need a mouse and keyboard: open Couriers United on your PC to play them. Chess works here too, and you can still check the leaderboard.',
       duel:'Challenge a player', duelT:'Duel · Cargo Hold', duelS:'Your two Ironclads face to face, the same crates to fight over, live. Your opponent gets the challenge in their messages.', who:'Who do you want to challenge?', whoPh:'RSI or Discord name…',
       send:'Send the challenge', cancel:'Cancel', noOne:'No player found.', needLogin:'Sign in to challenge a player.',
       sent:'Challenge sent to {n}', wait:'They get it in their messages. The match starts as soon as they accept.', waitHost:'Joining {n}\'s room…', hostGone:'{n} is no longer in the duel room.',
@@ -988,7 +988,7 @@
   var deepTried = false;
   async function deepLink(){
     if(deepTried) return; var id = null, cid = null; try{ var sp = new URLSearchParams(w.location.search); id = sp.get('duel'); cid = sp.get('chess'); }catch(e){}
-    if(cid && !id){ if(!client() || !me()) return; deepTried = true; try{ var u0 = new URL(w.location.href); u0.searchParams.delete('chess'); w.history.replaceState(w.history.state, '', u0.pathname + u0.search + u0.hash); }catch(e){} if(desktop()) openChess(cid); return; }
+    if(cid && !id){ if(!client() || !me()) return; deepTried = true; try{ var u0 = new URL(w.location.href); u0.searchParams.delete('chess'); w.history.replaceState(w.history.state, '', u0.pathname + u0.search + u0.hash); }catch(e){} openChess(cid); return; }
     if(!id){ deepTried = true; return; }
     var cl = client(), my = me(); if(!cl || !my) return;   // pas encore connecté : on réessaie au prochain passage
     deepTried = true;
@@ -1063,7 +1063,7 @@
   function chessBubble(j, isMine){
     var t = T(), n = nameOf();
     return '<div class="cu-jmsg cu-duel is-chess"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + KN_IC + '</span><div><b class="cu-duel-t">' + esc((isMine ? t.msgChessOut : t.msgChessIn).replace('{n}', n)) + '</b><small>' + esc(t.msgChessS) + '</small></div></div>' +
-      (desktop() ? '<div class="cu-jmsg-rva"><button type="button" class="btn-primary btn-sm" data-chess-g="' + esc(j.id) + '">' + KN_IC + ' ' + esc(t.openChess) + '</button></div>' : '<div class="cu-jmsg-rvst">' + esc(t.stDesk) + '</div>') + '</div>';
+      '<div class="cu-jmsg-rva"><button type="button" class="btn-primary btn-sm" data-chess-g="' + esc(j.id) + '">' + KN_IC + ' ' + esc(t.openChess) + '</button></div></div>';   // échecs : aussi sur téléphone
   }
   var CREW_TTL = 2 * 3600000;   // une invitation d'équipage reste valable 2 h (la salle n'existe que tant que l'hôte y est)
   function parse(c, mark){ if(!c || c.indexOf(mark) !== 0) return null; try{ return JSON.parse(c.slice(mark.length)); }catch(e){ return null; } }
@@ -1186,13 +1186,13 @@
               '<div><dt>' + esc(t.wkTop) + '</dt><dd data-top="' + g + '"><span class="muted">—</span></dd></div></dl>' +
             // un seul bouton Jouer ; pour un jeu à duel / équipage, il ouvre le menu du DS (CUKit.menu) : solo / versus / équipage
             '<button type="button" class="btn-primary cu-arc-go" data-arc="' + (multi ? 'mode' : 'play') + '" data-g="' + g + '">' + esc(t.play) + ' ' + (multi ? '▾' : '›') + '</button></div></article>';
-      }).join('') + '</div></section>' + chessCard()
-      : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') +
+      }).join('') + '</div></section>'
+      : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') + chessCard() +
       '<section class="cu-arc-board"><header class="cu-arc-bh"><div><h2 class="ds-h">' + esc(t.boardT) + '</h2><p id="cuArcBS">' + esc(per === 'all' ? t.boardSA : t.boardS) + '</p></div>' +
         '<div class="cu-arc-segs">' + segHtml('tab', GAMES.map(function(g){ return [g, META[g].t[lang]]; }), tab) + segHtml('per', [['week', t.perW], ['all', t.perA]], per) + '<span class="cu-arc-csz"' + (META[tab] && META[tab].crew ? '' : ' hidden') + '>' + segHtml('csz', [['1', t.size[0]], ['2', t.size[1]], ['3', t.size[2]], ['4', t.size[3]]], String(csz)) + '</span></div></header>' +
         '<div class="cu-arc-list" id="cuArcList"><div class="cu-arc-load"><i></i><i></i><i></i></div></div></section>';
     GAMES.forEach(function(g){ loadBoard(g).then(function(v){ paintCard(g, v); if(g === tab) paintBoard(); }); });
-    if(desk) chessCount();
+    chessCount();
   }
   // échecs : carte large (aperçu + tes parties en cours, cliquables) dans la section « En différé »
   function chessCard(){

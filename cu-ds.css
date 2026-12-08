@@ -888,7 +888,7 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-chs-h{ margin:0 0 var(--s3); font-family:var(--f-hud); font-size:.85rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); }
 .cu-chs-h::before{ content:""; display:inline-block; width:7px; height:7px; margin-right:10px; background:var(--accent); vertical-align:1px; }
 .cu-chs-h span{ font-family:var(--f-mono); font-size:.72rem; color:var(--muted); margin-left:6px; }
-.cu-chs-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:var(--s3); }
+.cu-chs-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap:var(--s3); }
 .cu-chs-card{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:flex; gap:14px; align-items:center; padding:12px; min-width:0; border:1px solid var(--line); background:color-mix(in srgb, var(--bg2) 85%, transparent);
   clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); transition:border-color .2s var(--ease), background .2s var(--ease); animation:cuArcIn .35s var(--ease) both; animation-delay:calc(var(--i, 0) * 40ms); }
 .cu-chs-card:hover{ border-color:var(--line-2); background:color-mix(in srgb, var(--accent) 4%, var(--bg2)); }
@@ -1066,3 +1066,18 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
   .cu-arc-strip > div{ padding:10px 12px; } .cu-arc-strip dt{ font-size:1.05rem; } }
 @container arc (max-width: 480px){ .cu-arc-gc.ds-tile:not(.is-chess){ display:flex; } .cu-arc-gc:not(.is-chess) .cu-arc-vis{ aspect-ratio:32 / 15; min-height:0; border-right:0; border-bottom:1px solid var(--line); } }
 @media (prefers-reduced-motion:reduce){ .cu-arc-gc.ds-tile, .cu-arc-cgl li{ animation:none; } .cu-arc-gc.ds-tile:hover, .cu-arc-gc:hover .cu-arc-vis svg{ transform:none; } }
+
+/* échecs sur téléphone : barre sur deux lignes si besoin, plateau carré, gestes tactiles sans défilement parasite */
+.cu-chs-bar{ flex-wrap:wrap; row-gap:8px; }
+@container chs (max-width: 560px){
+  .cu-chs-bar .cu-chs-sub{ display:none; }
+  .cu-chs-bar .cu-arc-hud{ margin-left:auto; }
+  .cu-chs-stage{ height:auto; aspect-ratio:1 / 1.08; max-height:78vh; clip-path:none; }
+  .cu-chs-side{ grid-template-columns:1fr 1fr; gap:8px; }
+  .cu-chs-pl{ padding:8px 10px; }
+  .cu-chs-pln b{ font-size:.84rem; }
+  .cu-chs-pln small{ white-space:nowrap; overflow:hidden; } .cu-chs-plh .cu-chs-turn:not(.is-me){ display:none; }
+  .cu-chs-card{ gap:10px; padding:10px; } .cu-chs-mini{ width:76px; height:76px; } .cu-chs-mini canvas{ width:76px !important; height:76px !important; }
+  .cu-chs-lead{ font-size:.84rem; }
+}
+.cu-chs-cv{ -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }

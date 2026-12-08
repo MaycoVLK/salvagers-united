@@ -31,7 +31,6 @@
   <Capabilities>
     <Capability Name="internetClient"/>
     <rescap:Capability Name="runFullTrust"/>
-    <!-- l'exe demande les droits admin (raccourcis et focus quand Star Citizen tourne en admin) -->
-    <rescap:Capability Name="allowElevation"/>
+    <!-- pas de allowElevation : refusé par le Store (rapport du 08/12/2026), l'overlay tourne avec les droits normaux -->
   </Capabilities>
 </Package>

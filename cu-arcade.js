@@ -620,7 +620,11 @@
      Si la connexion directe échoue (pare-feu, box), le message repasse par le canal Supabase, moins souvent (repli).
      L'hôte fait tourner la partie ; les autres envoient leurs commandes. On peut rejoindre une partie déjà lancée. */
   var ICE = [{ urls:'stun:stun.l.google.com:19302' }, { urls:'stun:stun1.l.google.com:19302' }];
-  function newCrew(g, o){ return { g:g, id:o.id, host:!!o.host, hostId:o.hostId, hostName:o.hostName || '', seed:o.seed || Math.floor(Math.random() * 1e9), seats:[null, null, null, null], here:{}, peers:{}, h:{}, started:false }; }
+  function newCrew(g, o){ return { g:g, id:o.id, host:!!o.host, hostId:o.hostId, hostName:o.hostName || '', seed:o.seed || Math.floor(Math.random() * 1e9), seats:[null, null, null, null], here:{}, peers:{}, h:{}, started:false, miss:{}, heard:{} }; }
+  // coupure du temps réel de Supabase (redémarrage du service, réseau) : la présence peut manquer quelques secondes alors que la
+  // partie continue en direct. Un joueur n'est considéré parti qu'après GRACE sans présence ET 8 s sans aucun message de lui.
+  var GRACE = 20000;
+  function crewAlive(CR, uid, now){ return !!CR.here[uid] || (CR.miss[uid] && now - CR.miss[uid] < GRACE) || now - (CR.heard[uid] || 0) < 8000; }
   function crewSeat(CR, uid){ for(var i = 0; i < 4; i++) if(CR.seats[i] && CR.seats[i].id === uid) return i; return -1; }
   function crewSend(CR, ev, payload, to){
     var msg = JSON.stringify({ e:ev, p:payload }), cl = client(), fb = false;
@@ -642,6 +646,7 @@
       send:function(ev, p){ crewSend(CR, ev, p); }, on:function(ev, cb){ CR.h[ev] = cb; }, fast:function(){ return crewFast(CR); } };
   }
   function crewRecv(CR, ev, p, from){
+    if(from) CR.heard[from] = Date.now();
     if(ev === 'seats'){ CR.seats = p.s || CR.seats; if(CR.h.seats) try{ CR.h.seats(CR.seats.slice()); }catch(e){} if(run && run.crew === CR && run.state === 'room') crewPaint(run); return; }
     if(ev === 'go'){ if(!CR.host && run && run.crew === CR && run.state !== 'play'){ CR.seed = p.seed; CR.started = true; loadGame(CR.g).then(function(){ if(run && run.crew === CR) run.begin(); }); } return; }
     var h = CR.h[ev]; if(h) try{ h(p || {}, from); }catch(e){ console.error(e); }
@@ -653,7 +658,10 @@
     pr = CR.peers[uid] = { pc:new RTCPeerConnection({ iceServers:ICE }), u:null, r:null };
     pr.pc.onicecandidate = function(e){ if(e.candidate) sig(CR, uid, { c:e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
     function paint(){ if(CR.paint) CR.paint(); else if(run && run.crew === CR && run.state === 'room') crewPaint(run); }
-    pr.pc.onconnectionstatechange = function(){ var st = pr.pc.connectionState; if(st === 'failed' || st === 'closed'){ try{ pr.pc.close(); }catch(e){} if(CR.peers[uid] === pr) delete CR.peers[uid]; } paint(); };
+    pr.pc.onconnectionstatechange = function(){ var st = pr.pc.connectionState; if(st === 'failed' || st === 'closed'){ try{ pr.pc.close(); }catch(e){} if(CR.peers[uid] === pr) delete CR.peers[uid];
+      // connexion directe perdue alors que le joueur est toujours là : l'hôte la rétablit (en attendant, le repli prend le relais)
+      if(st === 'failed' && CR.host && CR.here && CR.here[uid]) setTimeout(function(){ if(!CR.left && CR.ch && !CR.peers[uid] && CR.here[uid]) call(CR, uid); }, 1500); }
+      paint(); };
     function wire(ch){ ch.onmessage = function(e){ var m = null; try{ m = JSON.parse(e.data); }catch(er){} if(m) (CR.recv || crewRecv)(CR, m.e, m.p, uid); }; ch.onopen = paint; ch.onclose = paint; }
     if(CR.host){ pr.u = pr.pc.createDataChannel('u', { ordered:false, maxRetransmits:0 }); pr.r = pr.pc.createDataChannel('r'); wire(pr.u); wire(pr.r); }
     else pr.pc.ondatachannel = function(e){ if(e.channel.label === 'u') pr.u = e.channel; else pr.r = e.channel; wire(e.channel); };
@@ -674,7 +682,7 @@
   }
   function crewAssign(CR){
     // l'hôte place chacun : 0 pilote (hôte), puis AA, tourelle lourde, AA arrière, dans l'ordre d'arrivée
-    var ids = Object.keys(CR.here), changed = false;
+    var now = Date.now(), ids = Object.keys(CR.here).concat(Object.keys(CR.miss).filter(function(u){ return !CR.here[u] && crewAlive(CR, u, now); })), changed = false;
     for(var i = 1; i < 4; i++) if(CR.seats[i] && ids.indexOf(CR.seats[i].id) < 0){ CR.seats[i] = null; changed = true; }
     if(!CR.seats[0]){ CR.seats[0] = { id:me(), name:myName() || '?' }; changed = true; }
     ids.forEach(function(uid){ if(uid === me() || crewSeat(CR, uid) >= 0) return; for(var j = 1; j < 4; j++) if(!CR.seats[j]){ CR.seats[j] = { id:uid, name:CR.here[uid] || '?' }; changed = true; if(CR.started){ crewSend(CR, 'go', { seed:CR.seed, late:1 }, uid); } return; } });
@@ -691,11 +699,15 @@
       var st = ch.presenceState(), here = {};
       Object.keys(st).forEach(function(k){ var p = st[k] && st[k][0]; here[k] = (p && p.n) || '?'; });
       CR.here = here;
+      var now = Date.now();
+      // absent de la présence : on note depuis quand, sans rien couper (place, connexion directe et partie sont gardées)
+      var watch = {}; if(CR.host) CR.seats.forEach(function(x){ if(x) watch[x.id] = 1; }); else if(CR.hadHost) watch[CR.hostId] = 1;
+      Object.keys(watch).forEach(function(uid){ if(uid !== me() && !here[uid] && !CR.miss[uid]) CR.miss[uid] = now; });
+      Object.keys(here).forEach(function(uid){ delete CR.miss[uid]; });
       if(CR.host){
-        Object.keys(CR.peers).forEach(function(uid){ if(!here[uid]){ try{ CR.peers[uid].pc.close(); }catch(e){} delete CR.peers[uid]; } });
         Object.keys(here).forEach(function(uid){ if(uid !== me() && !CR.peers[uid]) call(CR, uid); });
         crewAssign(CR);
-      } else if(!here[CR.hostId] && CR.hadHost){ crewHostGone(R); }
+      }
       if(here[CR.hostId]) CR.hadHost = true;
       if(R.state === 'room') crewPaint(R);
     });
@@ -707,9 +719,18 @@
       var pr = CR.peers[m.f], dc = pr && (m.e === 'w' ? pr.u : pr.r); if(!CR.host && dc && dc.readyState === 'open' && (m.e === 'w' || m.e === 'e')) return;
       crewRecv(CR, m.e, m.p, m.f);
     });
-    ch.on('broadcast', { event:'bye' }, function(p){ var f = p.payload && p.payload.f; if(!CR.host && f === CR.hostId) crewHostGone(R); });
+    ch.on('broadcast', { event:'bye' }, function(p){ var f = p.payload && p.payload.f; if(!CR.host && f === CR.hostId) crewHostGone(R); else if(CR.host && f){ CR.miss[f] = 1; CR.heard[f] = 0; } });
     ch.subscribe(function(st2){ if(st2 === 'SUBSCRIBED') try{ ch.track({ n:myName() || '?', at:Date.now() }); }catch(e){} });
     if(!CR.host) CR.goneT = setTimeout(function(){ if(R.state === 'room' && !CR.here[CR.hostId]){ CR.gone = true; crewPaint(R); } }, 20000);
+    // veille toutes les 2 s : un joueur absent depuis plus de GRACE et muet depuis 8 s est vraiment parti
+    CR.iv = setInterval(function(){
+      if(CR.left){ clearInterval(CR.iv); return; }
+      var now = Date.now(), gone = Object.keys(CR.miss).filter(function(u){ return !crewAlive(CR, u, now); });
+      if(!gone.length) return;
+      gone.forEach(function(u){ delete CR.miss[u]; if(CR.host && CR.peers[u]){ try{ CR.peers[u].pc.close(); }catch(e){} delete CR.peers[u]; } });
+      if(CR.host){ crewAssign(CR); if(R.state === 'room') crewPaint(R); }
+      else if(gone.indexOf(CR.hostId) >= 0) crewHostGone(R);
+    }, 2000);
   }
   function crewHostGone(R){
     var CR = R.crew; if(CR.gone) return; CR.gone = true;
@@ -720,7 +741,7 @@
     if(CR.left) return; CR.left = true;
     try{ if(CR.ch) CR.ch.send({ type:'broadcast', event:'bye', payload:{ f:me() } }); }catch(e){}
     Object.keys(CR.peers).forEach(function(uid){ try{ CR.peers[uid].pc.close(); }catch(e){} });
-    var cl = client(), ch = CR.ch; CR.ch = null; clearTimeout(CR.goneT);
+    var cl = client(), ch = CR.ch; CR.ch = null; clearTimeout(CR.goneT); clearInterval(CR.iv);
     setTimeout(function(){ try{ if(cl && ch) cl.removeChannel(ch); }catch(e){} }, 300);
   }
   function crewStart(R){
@@ -816,7 +837,7 @@
     ch.on('presence', { event:'sync' }, function(){
       var st = ch.presenceState(); D.oppHere = !!st[D.oppId]; if(D.oppHere) D.gone = false;
       if(D.host && D.oppHere && !D.peers[D.oppId]) call(D, D.oppId);
-      if(!D.oppHere && D.peers[D.oppId]){ try{ D.peers[D.oppId].pc.close(); }catch(e){} delete D.peers[D.oppId]; }
+      if(!D.oppHere && D.peers[D.oppId] && !D.started){ try{ D.peers[D.oppId].pc.close(); }catch(e){} delete D.peers[D.oppId]; }   // en partie : on garde la connexion directe (coupure passagère du temps réel)
       if(R.state === 'room'){ roomPaint(R); if(D.oppHere && D.host && !D.started) duelGo(R, 3200, true); }
     });
     ch.on('broadcast', { event:'go' }, function(p){ if(!D.started) duelGo(R, (p.payload && p.payload.ms) || 3000, false); });

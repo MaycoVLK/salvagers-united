@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-08-ms-store', at:'2026-12-08', desktop:true,
+    fr:{ t:'L\'overlay est sur le Microsoft Store', s:'Couriers United Overlay s\'installe maintenant depuis le Microsoft Store : app vérifiée par Microsoft, plus d\'avertissement Windows, et mises à jour automatiques. Lien direct dans la page Overlay du menu.' },
+    en:{ t:'The overlay is on Microsoft Store', s:'Couriers United Overlay now installs from Microsoft Store: an app checked by Microsoft, no more Windows warning, and automatic updates. Direct link on the Overlay page in the menu.' },
+    site:['overlay'], overlay:[] },
   { id:'2026-12-07-radio-qj', at:'2026-12-07',
     fr:{ t:'Nouvelle station : Quasi Jazzy Radio', s:'La radio a maintenant deux stations. À côté de Salvage and Riff, voici le jazz spatial de Jon Martel : 7 titres, de Void Drifta à To Theta and Beyond. Choisis ta station, puis ouvre son album pour choisir un titre.' },
     en:{ t:'New station: Quasi Jazzy Radio', s:'The radio now has two stations. Next to Salvage and Riff, here is Jon Martel\'s space jazz: 7 tracks, from Void Drifta to To Theta and Beyond. Pick your station, then open its album to choose a track.' },

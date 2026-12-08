@@ -1,14 +1,13 @@
 # =====================================================================
 # Couriers United Overlay · fabrique le paquet MSIX pour le Microsoft Store
 # Le Store signe lui-même le paquet avec un certificat Microsoft : plus d'alerte SmartScreen.
-# Utilisation (dans ce dossier) :
-#   powershell -ExecutionPolicy Bypass -File .\pack.ps1 -Name "xxxx.CouriersUnitedOverlay" -Publisher "CN=xxxx" -PublisherDisplayName "xxxx"
-# Les trois valeurs sont dans Partner Center > ton app > Product management > Product identity.
+# Utilisation (dans ce dossier) :   powershell -ExecutionPolicy Bypass -File .\pack.ps1
+# Les valeurs d'identité (Partner Center > ton app > Product management > Product identity) sont déjà remplies.
 # =====================================================================
 param(
-  [Parameter(Mandatory=$true)][string]$Name,
-  [Parameter(Mandatory=$true)][string]$Publisher,
-  [Parameter(Mandatory=$true)][string]$PublisherDisplayName,
+  [string]$Name = "CouriersUnited.CouriersUnitedOverlay",
+  [string]$Publisher = "CN=FCFA30AF-2CE7-4C4A-8679-BDB9CB3FFD4F",
+  [string]$PublisherDisplayName = "Couriers United",
   [string]$Version = "0.5.5.0"
 )
 $ErrorActionPreference = "Stop"
@@ -17,18 +16,35 @@ Set-Location $here
 if (-not (Test-Path ".\CouriersUnitedOverlay.exe")) { throw "CouriersUnitedOverlay.exe doit etre dans ce dossier." }
 if ($Version -notmatch '^\d+\.\d+\.\d+\.0$') { throw "Version au format x.y.z.0 (le Store exige 0 en dernier)." }
 
-# 1) makeappx.exe : outil officiel Microsoft (paquet NuGet Microsoft.Windows.SDK.BuildTools), rien a installer
-$tools = Join-Path $env:TEMP "cu-sdk-buildtools"
-$mk = Get-ChildItem $tools -Recurse -Filter makeappx.exe -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match '\\x64\\' } | Select-Object -First 1
-if (-not $mk) {
-  Write-Host "Telechargement des outils Microsoft (nuget.org)..."
-  New-Item -ItemType Directory -Force $tools | Out-Null
-  $zip = Join-Path $tools "buildtools.zip"
-  Invoke-WebRequest "https://www.nuget.org/api/v2/package/Microsoft.Windows.SDK.BuildTools" -OutFile $zip -UseBasicParsing
-  Expand-Archive $zip -DestinationPath $tools -Force
-  $mk = Get-ChildItem $tools -Recurse -Filter makeappx.exe | Where-Object { $_.FullName -match '\\x64\\' } | Select-Object -First 1
+# 1) makeappx.exe (outil officiel Microsoft). On essaie dans l'ordre :
+#    le SDK Windows s'il est installe, puis le paquet NuGet Microsoft.Windows.SDK.BuildTools (plusieurs versions) ;
+#    on garde le premier qui demarre vraiment (certaines versions refusent de se lancer : « configuration cote-a-cote incorrecte »).
+function Test-Makeappx($path) {
+  try { $null = & $path /? 2>&1; return $true } catch { return $false }
 }
-if (-not $mk) { throw "makeappx.exe introuvable." }
+function Find-X64($root) {
+  Get-ChildItem $root -Recurse -Filter makeappx.exe -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -match '\\x64\\' -and $_.FullName -notmatch 'arm' } | Sort-Object FullName -Descending
+}
+$mk = $null
+$kits = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10\bin"
+if (Test-Path $kits) { foreach ($c in (Find-X64 $kits)) { if (Test-Makeappx $c.FullName) { $mk = $c; break } } }
+if (-not $mk) {
+  foreach ($v in @("10.0.22621.3233", "10.0.22621.756", "10.0.22000.194", "")) {
+    $tools = Join-Path $env:TEMP ("cu-sdk-buildtools-" + $(if ($v) { $v } else { "latest" }))
+    if (-not (Find-X64 $tools)) {
+      Write-Host ("Telechargement des outils Microsoft (nuget.org) " + $v + "...")
+      New-Item -ItemType Directory -Force $tools | Out-Null
+      $zip = Join-Path $tools "buildtools.zip"
+      $url = "https://www.nuget.org/api/v2/package/Microsoft.Windows.SDK.BuildTools" + $(if ($v) { "/" + $v } else { "" })
+      try { Invoke-WebRequest $url -OutFile $zip -UseBasicParsing; Expand-Archive $zip -DestinationPath $tools -Force } catch { Write-Host ("  indisponible : " + $_.Exception.Message); continue }
+    }
+    foreach ($c in (Find-X64 $tools)) { if (Test-Makeappx $c.FullName) { $mk = $c; break } }
+    if ($mk) { break } else { Write-Host "  cette version ne demarre pas sur ce PC, on essaie la suivante." }
+  }
+}
+if (-not $mk) { throw "Aucun makeappx.exe utilisable. Installe le SDK Windows (gratuit) : https://developer.microsoft.com/windows/downloads/windows-sdk/ puis relance ce script." }
+Write-Host ("Outil : " + $mk.FullName)
 
 # 2) dossier du paquet
 $stage = Join-Path $here "_stage"

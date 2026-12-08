@@ -31,6 +31,6 @@
   <Capabilities>
     <Capability Name="internetClient"/>
     <rescap:Capability Name="runFullTrust"/>
-    <!-- pas de allowElevation : refusé par le Store (rapport du 08/12/2026), l'overlay tourne avec les droits normaux -->
+    <!-- droits normaux uniquement : la capacité d élévation a été refusée par le Store (rapport du 08/12/2026) -->
   </Capabilities>
 </Package>

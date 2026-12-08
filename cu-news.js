@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-08-chess', at:'2026-12-08', desktop:true,
+    fr:{ t:'Échecs Drake Interplanetary', s:'Nouveau dans l\'arcade : un échiquier en 3D aux couleurs de Drake, avec une vue de dessus. Défie un joueur et jouez chacun à votre rythme : la partie reste ouverte des heures ou des jours, ton adversaire est prévenu à chaque coup.' },
+    en:{ t:'Drake Interplanetary chess', s:'New in the arcade: a 3D chessboard in Drake colours, with a top view. Challenge a player and you each play at your own pace: the game stays open for hours or days, and your opponent is notified on every move.' },
+    site:['chess'], overlay:['chess'] },
   { id:'2026-12-08-ms-store', at:'2026-12-08', desktop:true,
     fr:{ t:'L\'overlay est sur le Microsoft Store', s:'Couriers United Overlay s\'installe maintenant depuis le Microsoft Store : app vérifiée par Microsoft, plus d\'avertissement Windows, et mises à jour automatiques. Lien direct dans la page Overlay du menu.' },
     en:{ t:'The overlay is on Microsoft Store', s:'Couriers United Overlay now installs from Microsoft Store: an app checked by Microsoft, no more Windows warning, and automatic updates. Direct link on the Overlay page in the menu.' },

@@ -1833,6 +1833,8 @@ if(API){
   API.on('cu:close', function(){ showTerminal(false); });
   API.on('cu:msg', function(){ setTimeout(function(){ if(commsVisible()){ renderComms(true); var q = $('cin') || $('cq'); if(q) q.focus(); } else { S.view = 'msg'; S.detail = null; renderAll(); } }, 60); });
   API.on('cu:take', function(){ if(S.lastJob) takeJob(S.lastJob); });
+  // l'app (droits normaux) a vu Star Citizen tourner en administrateur : Windows bloque alors Alt+M et Alt+J (Alt+F6 marche)
+  API.on('cu:elev', function(){ show({ kind:'alert', small:true, text:CFG.lang === 'en' ? 'Star Citizen is running as administrator: Windows blocks Alt+M and Alt+J for the overlay. Alt+F6 still works. To get everything back, start the game normally (without administrator rights).' : 'Star Citizen tourne en administrateur : Windows bloque alors Alt+M et Alt+J pour l\'overlay. Alt+F6 marche toujours. Pour tout retrouver, lance le jeu normalement (sans les droits administrateur).', ms:12000, inLive:true }); });
 }else{ $('webnote').textContent = t().webnote; }
 
 setInterval(function(){

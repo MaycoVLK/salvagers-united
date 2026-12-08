@@ -6,7 +6,7 @@
 (function(){
   'use strict';
   var d = document;
-  var DL = '/download/CouriersUnitedOverlay.exe', VER = '0.5.4';
+  var DL = '/download/CouriersUnitedOverlay.exe', VER = '0.5.5';
   var TXT = {
     fr:{
       k:'Overlay en jeu · Windows 10/11', a:'Le site,', b:'sans quitter le jeu.',

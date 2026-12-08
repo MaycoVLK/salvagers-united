@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version = "0.5.4"
+	version = "0.5.5"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -65,6 +65,7 @@ var (
 	pLoadImageW               = user32.NewProc("LoadImageW")
 	pIsWindow                 = user32.NewProc("IsWindow")
 	pSetFocus                 = user32.NewProc("SetFocus")
+	pRegisterHotKey           = user32.NewProc("RegisterHotKey")
 	pCreateRectRgn            = gdi32.NewProc("CreateRectRgn")
 	pCombineRgn               = gdi32.NewProc("CombineRgn")
 	pDeleteObject             = gdi32.NewProc("DeleteObject")
@@ -98,13 +99,17 @@ const (
 	swpNoActivate   = 0x0010
 	hwndTopmost     = ^uintptr(0) // -1
 
-	msgPanel   = wmApp + 1
-	msgMsg     = wmApp + 2
-	msgTake    = wmApp + 3
-	msgBlur    = wmApp + 4
-	msgOffline = wmApp + 5
-	msgTopmost = wmApp + 6
-	msgLogin   = wmApp + 7
+	msgPanel    = wmApp + 1
+	msgMsg      = wmApp + 2
+	msgTake     = wmApp + 3
+	msgBlur     = wmApp + 4
+	msgOffline  = wmApp + 5
+	msgTopmost  = wmApp + 6
+	msgLogin    = wmApp + 7
+	msgElev     = wmApp + 8
+	wmHotkey    = 0x0312
+	modAlt      = 0x0001
+	modNoRepeat = 0x4000
 )
 
 type wndClassExW struct {
@@ -336,6 +341,12 @@ func keyLoop() {
 		if tick%170 == 0 { // ~5 s : on reste au-dessus du jeu
 			pPostMessageW.Call(hwnd, msgTopmost, 0, 0)
 		}
+		if tick%67 == 0 && !elevWarned && !selfElevated { // ~2 s : le jeu au premier plan tourne-t-il en administrateur ?
+			if fg := foreground(); fg != 0 && fg != hwnd && elevatedWindow(fg) {
+				elevWarned = true
+				pPostMessageW.Call(hwnd, msgElev, 0, 0)
+			}
+		}
 		alt, _, _ := pGetAsyncKeyState.Call(0x12)
 		altDown := alt&0x8000 != 0
 		for vk, msg := range keys {
@@ -348,6 +359,51 @@ func keyLoop() {
 			was[vk] = down
 		}
 	}
+}
+
+/*
+------------------------------------------------------------------ jeu lancé en administrateur
+
+	L'overlay tourne avec les droits normaux (le Store refuse les droits administrateur). Si le joueur lance Star Citizen
+	en administrateur, Windows empêche une appli normale de lire le clavier quand le jeu est au premier plan : Alt+M et Alt+J
+	ne passent plus. Alt+F6 reste disponible (raccourci système enregistré auprès de Windows, voir hotkeys).
+*/
+var elevWarned, selfElevated bool
+
+func elevatedWindow(h uintptr) bool {
+	var pid uint32
+	pGetWindowThreadProcessId.Call(h, uintptr(unsafe.Pointer(&pid)))
+	if pid == 0 {
+		return false
+	}
+	p, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	if err != nil {
+		return false
+	}
+	defer windows.CloseHandle(p)
+	var tok windows.Token
+	if err := windows.OpenProcessToken(p, windows.TOKEN_QUERY, &tok); err != nil {
+		return err == windows.ERROR_ACCESS_DENIED // un processus en administrateur refuse qu'on lise son jeton
+	}
+	defer tok.Close()
+	return tok.IsElevated()
+}
+
+// Alt+F6 : raccourci système (WM_HOTKEY), reçu même quand le jeu au premier plan tourne en administrateur.
+// Alt+M et Alt+J restent lus par keyLoop : un raccourci système « mangerait » la touche, et le jeu ne la recevrait plus.
+func hotkeys() {
+	pRegisterHotKey.Call(hwnd, 1, modAlt|modNoRepeat, 0x75)
+}
+
+// les deux chemins (raccourci système + lecture du clavier) peuvent signaler la même pression : on n'en garde qu'une
+var lastKey = map[uint32]time.Time{}
+
+func fresh(msg uint32) bool {
+	if time.Since(lastKey[msg]) < 300*time.Millisecond {
+		return false
+	}
+	lastKey[msg] = time.Now()
+	return true
 }
 
 /* ------------------------------------------------------------------ fenêtre */
@@ -370,7 +426,18 @@ func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 			setLive(false)
 		}
 		return 0
+	case wmHotkey:
+		if wp == 1 {
+			pPostMessageW.Call(hwnd, msgPanel, 0, 0)
+		}
+		return 0
+	case msgElev:
+		emit("cu:elev")
+		return 0
 	case msgPanel:
+		if !fresh(msgPanel) {
+			return 0
+		}
 		if loginMode { // Alt+F6 pendant la connexion : on annule
 			load()
 			endLogin()
@@ -382,10 +449,16 @@ func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 		startLogin()
 		return 0
 	case msgMsg:
+		if !fresh(msgMsg) {
+			return 0
+		}
 		setLive(true)
 		emit("cu:msg")
 		return 0
 	case msgTake:
+		if !fresh(msgTake) {
+			return 0
+		}
 		emit("cu:take")
 		return 0
 	case msgOffline:
@@ -527,6 +600,8 @@ func main() {
 	view.Init(bridge)
 	load()
 
+	selfElevated = windows.GetCurrentProcessToken().IsElevated()
+	hotkeys()
 	go keyLoop()
 
 	var m msgT

@@ -451,7 +451,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-sell.js?v=5"></script>
 <script src="/cu-news.js?v=15"></script>
 <script src="/cu-music.js?v=7"></script>
-<script src="/cu-arcade.js?v=14"></script>
+<script src="/cu-arcade.js?v=15"></script>
 </head>
 <body>
 <div id="nts" aria-live="polite"></div>
@@ -1645,6 +1645,7 @@ async function renderMain(){
 var ARC_HOST = {
   lang:function(){ return CFG.lang === 'en' ? 'en' : 'fr'; }, client:function(){ return sb; }, me:function(){ return me(); },
   name:function(){ return S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : ''; },
+  admin:function(){ return !!(S.prof && S.prof.role === 'admin'); },
   toast:function(m, bad){ toast(m, bad); },
   show:function(){ if(S.view !== 'arcade' || S.detail){ S.view = 'arcade'; S.detail = null; S.ask = null; lsSet('cuo-view', 'arcade'); } if(siteOpen) closeSite(); if(!live) openTerminal(); else { renderRail(); renderMain(); } }
 };

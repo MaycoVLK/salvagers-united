@@ -15,7 +15,7 @@
   'use strict';
   var d = document, w = window;
   var GAMES = ['soute', 'pyro', 'assaut'];
-  var V = '9';
+  var V = '10';
   var META = {
     soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
       s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',
@@ -91,6 +91,7 @@
   // icône « duel » (deux lames croisées) : la police mono n'a pas le glyphe ⚔
   var SW = '<svg class="cu-arc-sw" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l10 10M20 4L10 14M7 17l-3 3M17 17l3 3M5.5 12.5l6 6M18.5 12.5l-6 6"/></svg>';
   function dur(m){ return typeof m.dur === 'string' ? m.dur : m.dur[L()]; }
+  function isAdmin(){ try{ if(HOST && HOST.admin) return !!HOST.admin(); var p = typeof profile !== 'undefined' ? profile : null; return !!(p && p.role === 'admin'); }catch(e){ return false; } }
   function myName(){ try{ if(HOST && HOST.name) return HOST.name() || ''; var p = typeof profile !== 'undefined' ? profile : null; return (p && (p.rsi_handle || p.discord_username)) || ''; }catch(e){ return ''; } }
 
   /* ---------- semaine (lundi 00:00 UTC) ---------- */
@@ -1287,6 +1288,6 @@
 
   w.CUArcade = { mount:mount, host:function(h){ if(h) HOST = h; }, left:left, duel:duelById, crew:crewFromInvite, crewRoom:newCrewRoom, lobby:function(){ if(page && !run) lobby(); },
     busy:function(){ return !!(run && /^(play|pause|room|count)$/.test(run.state)) || !!(w.CUChess && w.CUChess.busy()); },
-    chess:openChess, ctx:function(){ return { lang:L, client:client, me:me, name:myName, toast:toast, show:showPage }; }, page:function(){ return makePage(); },   // une partie ou une salle de duel est ouverte (pas de mise à jour automatique)
+    chess:openChess, ctx:function(){ return { lang:L, client:client, me:me, name:myName, toast:toast, show:showPage, admin:isAdmin }; }, page:function(){ return makePage(); },   // une partie ou une salle de duel est ouverte (pas de mise à jour automatique)
     ships:SHIPS, desktop:desktop, _run:function(){ return run; }, _open:function(D){ openDuel(D); }, open:function(g){ if(window.CU) window.CU.go('arcade'); if(g) setTimeout(function(){ play(g); }, 200); }, palette:palette, sfx:sfx, invite:openInvite, _au:function(c){ AU = null; LOOPS = {}; return !!au(c); }, _snd:function(){ return Object.keys(SND); } };
 })();

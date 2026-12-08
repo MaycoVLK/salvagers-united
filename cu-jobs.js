@@ -117,7 +117,7 @@
   function esc(s){ return window.CU.esc(s); }
 
   var CATS = ['event','bounty','crew','taxi','escort','cargo','mining','salvage','other'];
-  var FLEET = ['event','mining','crew','salvage','taxi'];   // vaisseaux + date possibles
+  var FLEET = CATS.slice();   // tous les types ont les mêmes options : vaisseaux et places, date et heure, co-organisateur (seul l'event les exige)
   var CAT_IC = {
     event:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="m10 14.5 1.6 1.6 3-3"/>',
     bounty:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',

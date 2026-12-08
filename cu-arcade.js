@@ -15,7 +15,7 @@
   'use strict';
   var d = document, w = window;
   var GAMES = ['soute', 'pyro', 'assaut'];
-  var V = '10';
+  var V = '11';
   var META = {
     soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
       s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',
@@ -39,7 +39,7 @@
       go:'Lancer la partie', ctl:'Commandes', paused:'En pause', over:'Fin de partie', score:'Score', again:'Rejouer', toLobby:'Retour à l\'arcade', newBest:'Nouveau record !',
       rank:'{n}e du classement cette semaine', rank1:'1er du classement cette semaine', rankA:'{n}e de tous les temps', rankA1:'1er de tous les temps', login:'Connecte-toi pour entrer au classement.', saving:'Envoi du score…',
       keys:'Entrée pour lancer · Échap pour la pause', keysO:'Entrée pour lancer · P pour la pause · Échap pour revenir au jeu (la partie se met en pause)', d:'j', hr:'h', mn:'min', score_s:'pts', players:'{n} joueurs', player:'1 joueur', crews:'{n} équipages', crew1:'1 équipage',
-      desk:'L\'arcade se joue sur ordinateur', deskS:'Les jeux demandent une souris et un clavier : ouvre Couriers United sur ton PC pour jouer. Le classement de la semaine reste consultable ici.',
+      desk:'Les jeux d\'action se jouent sur ordinateur', deskS:'Ils demandent une souris et un clavier : ouvre Couriers United sur ton PC pour y jouer. Les échecs se jouent aussi ici, et le classement reste consultable.',
       duel:'Défier un joueur', duelT:'Duel · Soute', duelS:'Vos deux Ironclad face à face, les mêmes caisses à vous disputer, en direct. Ton adversaire reçoit le défi dans sa messagerie.', who:'Qui veux-tu défier ?', whoPh:'Pseudo RSI ou Discord…',
       send:'Envoyer le défi', cancel:'Annuler', noOne:'Aucun joueur trouvé.', needLogin:'Connecte-toi pour défier un joueur.',
       sent:'Défi envoyé à {n}', wait:'Il le reçoit dans sa messagerie. La partie démarre dès qu\'il le relève.', waitHost:'Connexion à la salle de {n}…', hostGone:'{n} n\'est plus dans la salle de duel.',
@@ -51,6 +51,10 @@
       chessT:'Échecs', chessR:'Stratège', chessTag:'1 contre 1 · en différé', chessS:'Un échiquier Drake Interplanetary en 3D. Défie un joueur et jouez chacun à votre rythme : la partie reste ouverte des heures ou des jours, ton adversaire est prévenu à chaque coup.',
       chessOpen:'Mes parties', chessNew:'Nouvelle partie', chessLive:'Parties en cours', chessYour:'À toi de jouer', chessNone:'Aucune', chessTurn:'1 partie', chessTurns:'{n} parties',
       chessInvT:'Défier aux échecs', chessInvS:'Une partie en différé : vous jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire reçoit l\'invitation dans sa messagerie. Couleurs tirées au sort.', chessSend:'Lancer la partie',
+      lead:'Trois jeux d\'action pour les trajets quantum, dont un jusqu\'à 4 dans le même char, et des échecs en différé contre les autres joueurs.',
+      hReset:'Remise à zéro du classement', hRank:'Meilleur rang · semaine', hChess:'Échecs · à toi de jouer', hNoRank:'—',
+      secAct:'Jeux d\'action', secActS:'Parties courtes ou sans fin, en solo, en duel ou en équipage.', secCor:'En différé', secCorS:'Joue ton coup quand tu veux : la partie t\'attend.',
+      wkTop:'N°1 · semaine', chessWait:'À {n}', chessNoGames:'Aucune partie en cours. Défie un joueur : il reçoit l\'invitation dans sa messagerie.', chessMore:'+ {n} autres parties', openG:'Ouvrir',
       msgChessIn:'{n} te défie aux échecs', msgChessOut:'Tu as défié {n} aux échecs', msgChessS:'Échecs Drake Interplanetary · en différé', openChess:'Ouvrir la partie', prevChess:'Défi aux échecs' },
     en:{ k:'Off duty', h:'Onboard', hs:'arcade', l:'Three action games to kill time during quantum travel, one of them for up to 4 players in the same tank, plus correspondence chess against other players. Weekly leaderboard (resets every Monday) and all-time leaderboard.',
       reset:'Resets in {t}', play:'Play', solo:'Solo mode', soloS:'90 s to beat your best', soloC:'Driver and gunner at once', mVs:'Versus mode', mVsS:'Challenge a player, live', best:'Your best', top:'This week\'s #1', none:'Up for grabs', noneMe:'Not played yet',
@@ -59,7 +63,7 @@
       go:'Start the run', ctl:'Controls', paused:'Paused', over:'Game over', score:'Score', again:'Play again', toLobby:'Back to the arcade', newBest:'New record!',
       rank:'#{n} on this week\'s leaderboard', rank1:'#1 on this week\'s leaderboard', rankA:'#{n} all time', rankA1:'#1 all time', login:'Sign in to enter the leaderboard.', saving:'Sending score…',
       keys:'Enter to start · Esc to pause', keysO:'Enter to start · P to pause · Esc to go back to the game (the run pauses)', d:'d', hr:'h', mn:'min', score_s:'pts', players:'{n} players', player:'1 player', crews:'{n} crews', crew1:'1 crew',
-      desk:'The arcade is played on a computer', deskS:'The games need a mouse and keyboard: open Couriers United on your PC to play. You can still check this week\'s leaderboard here.',
+      desk:'Action games are played on a computer', deskS:'They need a mouse and keyboard: open Couriers United on your PC to play them. Chess works here too, and you can still check the leaderboard.',
       duel:'Challenge a player', duelT:'Duel · Cargo Hold', duelS:'Your two Ironclads face to face, the same crates to fight over, live. Your opponent gets the challenge in their messages.', who:'Who do you want to challenge?', whoPh:'RSI or Discord name…',
       send:'Send the challenge', cancel:'Cancel', noOne:'No player found.', needLogin:'Sign in to challenge a player.',
       sent:'Challenge sent to {n}', wait:'They get it in their messages. The match starts as soon as they accept.', waitHost:'Joining {n}\'s room…', hostGone:'{n} is no longer in the duel room.',
@@ -71,6 +75,10 @@
       chessT:'Chess', chessR:'Strategist', chessTag:'1 vs 1 · correspondence', chessS:'A Drake Interplanetary chessboard in 3D. Challenge a player and you each play at your own pace: the game stays open for hours or days, and your opponent is notified on every move.',
       chessOpen:'My games', chessNew:'New game', chessLive:'Games in progress', chessYour:'Your move', chessNone:'None', chessTurn:'1 game', chessTurns:'{n} games',
       chessInvT:'Challenge to chess', chessInvS:'A correspondence game: you each play at your own pace, even over several days. Your opponent gets the invite in their messages. Colours are drawn at random.', chessSend:'Start the game',
+      lead:'Three action games for quantum travel, one of them for up to 4 in the same tank, plus correspondence chess against other players.',
+      hReset:'Leaderboard reset', hRank:'Best rank · week', hChess:'Chess · your move', hNoRank:'—',
+      secAct:'Action games', secActS:'Short or endless runs, solo, head-to-head or as a crew.', secCor:'Correspondence', secCorS:'Play your move whenever you like: the game waits for you.',
+      wkTop:'#1 · this week', chessWait:'{n} to move', chessNoGames:'No game in progress. Challenge a player: they get the invite in their messages.', chessMore:'+ {n} more games', openG:'Open',
       msgChessIn:'{n} challenges you to chess', msgChessOut:'You challenged {n} to chess', msgChessS:'Drake Interplanetary chess · correspondence', openChess:'Open the game', prevChess:'Chess challenge' }
   };
   /* hôte : le site (CU, sb, session, profile, toastShow) par défaut ; l'overlay en jeu passe le sien à CUArcade.mount(el, hôte)
@@ -640,16 +648,25 @@
   // carte « Échecs » de l'accueil : parties où c'est ton tour (un seul appel, la liste est relue à l'ouverture de l'écran)
   var CHESS_N = null;
   async function chessCount(){
-    var cl = client(), my = me(), el = page && page.querySelector('[data-chess-n]'); if(!cl || !my || !el) return;
-    var r = null; try{ r = await cl.rpc('chess_list'); }catch(e){ r = { error:e }; }
-    if(!r || r.error){ el.closest('.cu-arc-st').hidden = true; return; }
-    var l = r.data || [], act = l.filter(function(g){ return g.status === 'active'; }), turn = act.filter(function(g){ return (g.ply % 2 === 0 ? g.white : g.black) === my; }).length;
+    var cl = client(), my = me(), box = page && page.querySelector('[data-chess-list]'), hero = page && page.querySelector('[data-hero="chess"]'); if(!cl || !my || !box) return;
+    var t = T(), r = null; try{ r = await cl.rpc('chess_list'); }catch(e){ r = { error:e }; }
+    if(!r || r.error){ box.innerHTML = '<p class="cu-arc-cgn">' + esc(t.chessNoGames) + '</p>'; return; }
+    var act = (r.data || []).filter(function(g){ return g.status === 'active'; });
+    function mine(g){ return (g.ply % 2 === 0 ? g.white : g.black) === my; }
+    act.sort(function(a, b){ return (mine(b) ? 1 : 0) - (mine(a) ? 1 : 0) || new Date(b.updated_at) - new Date(a.updated_at); });
+    var turn = act.filter(mine).length;
     CHESS_N = { act:act.length, turn:turn };
-    var t = T(), tu = page.querySelector('[data-chess-t]');
-    el.innerHTML = act.length ? '<b>' + act.length + '</b>' : '<span class="muted">' + esc(t.chessNone) + '</span>';
-    if(tu) tu.innerHTML = turn ? '<span class="cu-chs-pill is-turn"><i class="ds-live"></i>' + esc(turn > 1 ? t.chessTurns.replace('{n}', turn) : t.chessTurn) + '</span>' : '<span class="muted">—</span>';
+    if(hero){ hero.textContent = String(turn); hero.className = turn ? '' : 'ok'; }
     var card = page.querySelector('.cu-arc-gc.is-chess'); if(card) card.classList.toggle('has-turn', turn > 0);
+    if(!act.length){ box.innerHTML = '<p class="cu-arc-cgn">' + esc(t.chessNoGames) + '</p>'; return; }
+    box.innerHTML = '<ul class="cu-arc-cgl">' + act.slice(0, 3).map(function(g, i){
+      var self = g.white === g.black, n = self ? (L() === 'en' ? 'Test game' : 'Partie de test') : (g.opp_name || '?'), you = mine(g);
+      return '<li style="--i:' + i + '"><button type="button" data-arc="chessGame" data-id="' + esc(g.id) + '"><span class="av">' + (g.opp_avatar && !self ? '<img src="' + esc(g.opp_avatar) + '" alt="" loading="lazy">' : esc(n.charAt(0).toUpperCase())) + '</span>' +
+        '<b title="' + esc(n) + '">' + esc(n) + '</b>' + (you ? '<span class="cu-chs-pill is-turn"><i class="ds-live"></i>' + esc(t.chessYour) + '</span>' : '<span class="cu-chs-pill">' + esc(t.chessWait.replace('{n}', n)) + '</span>') +
+        '<span class="cu-arc-cgo">' + esc(t.openG) + ' ›</span></button></li>';
+    }).join('') + '</ul>' + (act.length > 3 ? '<button type="button" class="mk-link cu-arc-cgm" data-arc="chess">' + esc(t.chessMore.replace('{n}', act.length - 3)) + '</button>' : '');
   }
+
 
   /* ---------- radio de bord en fond de partie (CUMusic.game) ---------- */
   function music(on){ try{ if(w.CUMusic && w.CUMusic.game) w.CUMusic.game(on); }catch(e){} }
@@ -971,7 +988,7 @@
   var deepTried = false;
   async function deepLink(){
     if(deepTried) return; var id = null, cid = null; try{ var sp = new URLSearchParams(w.location.search); id = sp.get('duel'); cid = sp.get('chess'); }catch(e){}
-    if(cid && !id){ if(!client() || !me()) return; deepTried = true; try{ var u0 = new URL(w.location.href); u0.searchParams.delete('chess'); w.history.replaceState(w.history.state, '', u0.pathname + u0.search + u0.hash); }catch(e){} if(desktop()) openChess(cid); return; }
+    if(cid && !id){ if(!client() || !me()) return; deepTried = true; try{ var u0 = new URL(w.location.href); u0.searchParams.delete('chess'); w.history.replaceState(w.history.state, '', u0.pathname + u0.search + u0.hash); }catch(e){} openChess(cid); return; }
     if(!id){ deepTried = true; return; }
     var cl = client(), my = me(); if(!cl || !my) return;   // pas encore connecté : on réessaie au prochain passage
     deepTried = true;
@@ -1046,7 +1063,7 @@
   function chessBubble(j, isMine){
     var t = T(), n = nameOf();
     return '<div class="cu-jmsg cu-duel is-chess"><div class="cu-jmsg-h"><span class="cu-jmsg-ic">' + KN_IC + '</span><div><b class="cu-duel-t">' + esc((isMine ? t.msgChessOut : t.msgChessIn).replace('{n}', n)) + '</b><small>' + esc(t.msgChessS) + '</small></div></div>' +
-      (desktop() ? '<div class="cu-jmsg-rva"><button type="button" class="btn-primary btn-sm" data-chess-g="' + esc(j.id) + '">' + KN_IC + ' ' + esc(t.openChess) + '</button></div>' : '<div class="cu-jmsg-rvst">' + esc(t.stDesk) + '</div>') + '</div>';
+      '<div class="cu-jmsg-rva"><button type="button" class="btn-primary btn-sm" data-chess-g="' + esc(j.id) + '">' + KN_IC + ' ' + esc(t.openChess) + '</button></div></div>';   // échecs : aussi sur téléphone
   }
   var CREW_TTL = 2 * 3600000;   // une invitation d'équipage reste valable 2 h (la salle n'existe que tant que l'hôte y est)
   function parse(c, mark){ if(!c || c.indexOf(mark) !== 0) return null; try{ return JSON.parse(c.slice(mark.length)); }catch(e){ return null; } }
@@ -1151,43 +1168,57 @@
   function lobby(){
     stopRun(); closeInvite(); chessStop();
     if(!page) return;
-    var t = T(), lang = L(), desk = desktop();
+    var t = T(), lang = L(), desk = desktop(), tag = function(x, tone){ return w.CUKit && w.CUKit.tag ? w.CUKit.tag(x, tone) : '<span class="ds-tag">' + x + '</span>'; };
     page.innerHTML =
-      '<header class="cu-arc-head"><div class="cu-arc-hc"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div><h1 class="cu-arc-h1">' + esc(t.h) + ' <span>' + esc(t.hs) + '</span></h1><p>' + esc(t.l) + '</p></div>' +
-        '<div class="cu-arc-wk"><small>' + esc(t.board) + '</small><b>' + esc(t.reset.replace('{t}', resetIn())) + '</b></div></header>' +
-      (desk ? '<div class="cu-arc-grid">' + GAMES.map(function(g, i){
-        var m = META[g];
-        return '<article class="cu-arc-gc" data-g="' + g + '" style="--i:' + i + '">' +
-          '<button type="button" class="cu-arc-vis" data-arc="' + (m.duel || m.crew ? 'mode' : 'play') + '" data-g="' + g + '" aria-label="' + esc(t.play + ' · ' + m.t[lang]) + '">' + VIS[g] + '<span class="cu-arc-play" aria-hidden="true">▶</span></button>' +
-          '<div class="cu-arc-gb"><div class="cu-arc-tg"><span class="cu-arc-role">' + esc(m.role[lang]) + '</span>' + (m.duel ? '<span class="cu-arc-duel-tag">' + SW + ' ' + esc(lang === 'en' ? 'Duel' : 'Duel') + '</span>' : m.crew ? '<span class="cu-arc-duel-tag">' + CREW_IC + ' 1 – 4</span>' : '') + '<span class="cu-arc-dur">' + esc(dur(m)) + '</span></div>' +
-            '<h2>' + esc(m.t[lang]) + '</h2><p>' + esc(m.s[lang]) + '</p>' +
+      // en-tête : titre + bandeau de chiffres du DS (remise à zéro, ton meilleur rang, échecs à jouer)
+      '<header class="cu-arc-head"><div class="cu-arc-hc"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div><h1 class="cu-arc-h1">' + esc(t.h) + ' <span>' + esc(t.hs) + '</span></h1><p>' + esc(t.lead) + '</p></div>' +
+        '<dl class="cu-strip n3 cu-arc-strip"><div><dt>' + esc(resetIn()) + '</dt><dd>' + esc(t.hReset) + '</dd></div>' +
+          '<div><dt class="ok" data-hero="rank">' + esc(t.hNoRank) + '</dt><dd>' + esc(t.hRank) + '</dd></div>' +
+          '<div><dt data-hero="chess">—</dt><dd>' + esc(t.hChess) + '</dd></div></dl></header>' +
+      (desk ? '<section class="cu-arc-sec"><header class="cu-arc-sech"><h2 class="ds-h">' + esc(t.secAct) + '</h2><p>' + esc(t.secActS) + '</p></header><div class="cu-arc-grid">' + GAMES.map(function(g, i){
+        var m = META[g], multi = m.duel || m.crew;
+        return '<article class="ds-tile cu-arc-gc" data-g="' + g + '" style="--i:' + i + '">' +
+          '<button type="button" class="cu-arc-vis" data-arc="' + (multi ? 'mode' : 'play') + '" data-g="' + g + '" aria-label="' + esc(t.play + ' · ' + m.t[lang]) + '">' + VIS[g] +
+            '<span class="cu-arc-vtags">' + tag(esc(m.role[lang]), 'accent') + (m.duel ? tag(SW + ' Duel', 'ok') : m.crew ? tag(CREW_IC + ' 1 – 4', 'ok') : '') + '</span>' +
+            '<span class="cu-arc-vdur">' + tag(esc(dur(m))) + '</span><span class="cu-arc-play" aria-hidden="true">▶</span></button>' +
+          '<div class="cu-arc-gb"><h3 class="cu-arc-gt">' + esc(m.t[lang]) + '</h3><p title="' + esc(m.s[lang]) + '">' + esc(m.s[lang]) + '</p>' +
             '<dl class="cu-arc-st"><div><dt>' + esc(t.best) + '</dt><dd data-best="' + g + '">' + (bestOf(g) ? fmt(bestOf(g)) : '<span class="muted">' + esc(t.noneMe) + '</span>') + '</dd></div>' +
-              '<div><dt>' + esc(t.top) + '</dt><dd data-top="' + g + '"><span class="muted">—</span></dd></div></dl>' +
-            // un seul bouton Jouer ; pour un jeu à duel, il ouvre le menu du DS (CUKit.menu) : Mode solo / Mode versus
-            '<div class="cu-arc-btns"><button type="button" class="btn-primary btn-sm cu-arc-go" data-arc="' + (m.duel || m.crew ? 'mode' : 'play') + '" data-g="' + g + '">' + esc(t.play) + ' ' + (m.duel || m.crew ? '▾' : '›') + '</button></div></div></article>';
-      }).join('') + chessCard() + '</div>' : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') +
-      '<section class="cu-arc-board"><header class="cu-arc-bh"><div><h2>' + esc(t.boardT) + '</h2><p id="cuArcBS">' + esc(per === 'all' ? t.boardSA : t.boardS) + '</p></div>' +
+              '<div><dt>' + esc(t.wkTop) + '</dt><dd data-top="' + g + '"><span class="muted">—</span></dd></div></dl>' +
+            // un seul bouton Jouer ; pour un jeu à duel / équipage, il ouvre le menu du DS (CUKit.menu) : solo / versus / équipage
+            '<button type="button" class="btn-primary cu-arc-go" data-arc="' + (multi ? 'mode' : 'play') + '" data-g="' + g + '">' + esc(t.play) + ' ' + (multi ? '▾' : '›') + '</button></div></article>';
+      }).join('') + '</div></section>'
+      : '<div class="cu-arc-desk"><span class="cu-arc-desk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg></span><div><b>' + esc(t.desk) + '</b><p>' + esc(t.deskS) + '</p></div></div>') + chessCard() +
+      '<section class="cu-arc-board"><header class="cu-arc-bh"><div><h2 class="ds-h">' + esc(t.boardT) + '</h2><p id="cuArcBS">' + esc(per === 'all' ? t.boardSA : t.boardS) + '</p></div>' +
         '<div class="cu-arc-segs">' + segHtml('tab', GAMES.map(function(g){ return [g, META[g].t[lang]]; }), tab) + segHtml('per', [['week', t.perW], ['all', t.perA]], per) + '<span class="cu-arc-csz"' + (META[tab] && META[tab].crew ? '' : ' hidden') + '>' + segHtml('csz', [['1', t.size[0]], ['2', t.size[1]], ['3', t.size[2]], ['4', t.size[3]]], String(csz)) + '</span></div></header>' +
         '<div class="cu-arc-list" id="cuArcList"><div class="cu-arc-load"><i></i><i></i><i></i></div></div></section>';
     GAMES.forEach(function(g){ loadBoard(g).then(function(v){ paintCard(g, v); if(g === tab) paintBoard(); }); });
-    if(desk) chessCount();
+    chessCount();
   }
+  // échecs : carte large (aperçu + tes parties en cours, cliquables) dans la section « En différé »
   function chessCard(){
-    var t = T();
-    return '<article class="cu-arc-gc is-chess" data-g="chess" style="--i:3">' +
-      '<button type="button" class="cu-arc-vis" data-arc="chess" aria-label="' + esc(t.chessT) + '">' + VIS_CHESS + '<span class="cu-arc-play" aria-hidden="true">▶</span></button>' +
-      '<div class="cu-arc-gb"><div class="cu-arc-tg"><span class="cu-arc-role">' + esc(t.chessR) + '</span><span class="cu-arc-duel-tag">' + KN_IC + ' 1 v 1</span><span class="cu-arc-dur">' + esc(t.chessTag) + '</span></div>' +
-        '<h2>' + esc(t.chessT) + ' <span class="cu-arc-sub">Drake Interplanetary</span></h2><p>' + esc(t.chessS) + '</p>' +
-        '<dl class="cu-arc-st"><div><dt>' + esc(t.chessLive) + '</dt><dd data-chess-n><span class="muted">—</span></dd></div><div><dt>' + esc(t.chessYour) + '</dt><dd data-chess-t><span class="muted">—</span></dd></div></dl>' +
-        '<div class="cu-arc-btns"><button type="button" class="btn-primary btn-sm" data-arc="chess">' + esc(t.chessOpen) + ' ›</button><button type="button" class="btn-secondary btn-sm" data-arc="chessNew">' + KN_IC + ' ' + esc(t.chessNew) + '</button></div></div></article>';
+    var t = T(), tag = function(x, tone){ return w.CUKit && w.CUKit.tag ? w.CUKit.tag(x, tone) : '<span class="ds-tag">' + x + '</span>'; };
+    return '<section class="cu-arc-sec"><header class="cu-arc-sech"><h2 class="ds-h">' + esc(t.secCor) + '</h2><p>' + esc(t.secCorS) + '</p></header>' +
+      '<article class="ds-tile cu-arc-gc is-chess" data-g="chess" style="--i:3">' +
+      '<button type="button" class="cu-arc-vis" data-arc="chess" aria-label="' + esc(t.chessT) + '">' + VIS_CHESS +
+        '<span class="cu-arc-vtags">' + tag(esc(t.chessR), 'accent') + tag(KN_IC + ' 1 v 1', 'ok') + '</span><span class="cu-arc-vdur">' + tag(esc(t.chessTag)) + '</span><span class="cu-arc-play" aria-hidden="true">▶</span></button>' +
+      '<div class="cu-arc-gb"><h3 class="cu-arc-gt">' + esc(t.chessT) + ' <span class="cu-arc-sub">Drake Interplanetary</span></h3><p>' + esc(t.chessS) + '</p>' +
+        '<div class="cu-arc-cg" data-chess-list><div class="cu-arc-load"><i></i><i></i><i></i></div></div>' +
+        '<div class="cu-arc-btns"><button type="button" class="btn-primary" data-arc="chess">' + esc(t.chessOpen) + ' ›</button><button type="button" class="btn-secondary" data-arc="chessNew">' + KN_IC + ' ' + esc(t.chessNew) + '</button></div></div></article></section>';
+  }
+  // en-tête : ton meilleur rang de la semaine, tous jeux confondus
+  function paintHero(){
+    if(!page) return; var el = page.querySelector('[data-hero="rank"]'); if(!el) return;
+    var best = null; GAMES.forEach(function(g){ var c = BOARD[g], v = c && c.v, r = v && v.me && v.me.rank; if(r && (best == null || r < best)) best = r; });
+    el.textContent = best ? '#' + best : T().hNoRank;
   }
   function paintCard(g, v){
     if(!page) return; var t = T();
     var top = v && v.top && v.top[0], el = page.querySelector('[data-top="' + g + '"]'), be = page.querySelector('[data-best="' + g + '"]');
-    if(el) el.innerHTML = top ? esc(top.name) + ' <b>' + fmt(top.score) + '</b>' : '<span class="muted">' + esc(v ? t.none : '—') + '</span>';
+    paintHero();
+    if(el) el.innerHTML = top ? '<span class="n" title="' + esc(top.name) + '">' + esc(top.name) + '</span><b>' + fmt(top.score) + '</b>' : '<span class="muted">' + esc(v ? t.none : '—') + '</span>';
     var raw = BOARD[g] && BOARD[g].raw;
     if(raw){ var bt = null, bm = null; [1, 2, 3, 4].forEach(function(n){ var x = raw['s' + n] || {}; var tp = x.week && x.week.top && x.week.top[0]; if(tp && (!bt || tp.score > bt.score)) bt = tp; var am = x.all && x.all.me; if(am && (!bm || am.score > bm.score)) bm = am; });
-      if(el) el.innerHTML = bt ? esc(bt.name) + ' <b>' + fmt(bt.score) + '</b>' : '<span class="muted">' + esc(t.none) + '</span>';
+      if(el) el.innerHTML = bt ? '<span class="n" title="' + esc(bt.name) + '">' + esc(bt.name) + '</span><b>' + fmt(bt.score) + '</b>' : '<span class="muted">' + esc(t.none) + '</span>';
       var mineC = Math.max(bestOf(g), (bm && bm.score) || 0); if(be && mineC) be.innerHTML = fmt(mineC); return; }
     var al = v && v.all && v.all.me, mine = Math.max(bestOf(g), (v && v.me && v.me.score) || 0, (al && al.score) || 0);   // ton record de tous les temps
     if(be && mine) be.innerHTML = fmt(mine) + (al ? ' <small>#' + al.rank + '</small>' : v && v.me ? ' <small>#' + v.me.rank + '</small>' : '');
@@ -1218,6 +1249,7 @@
     if(a === 'duel'){ openInvite(); return; }
     if(a === 'chess'){ openChess(); return; }
     if(a === 'chessNew'){ openInvite('chess'); return; }
+    if(a === 'chessGame'){ openChess(b.getAttribute('data-id')); return; }
     if(a === 'mode'){ modes(g, page.querySelector('.cu-arc-go[data-g="' + g + '"]') || b); return; }
     if(a === 'tab'){ tab = g; lsSet('cu-arc-tab', g); setSeg('tab', g); paintBoard(); loadBoard(g).then(paintBoard); return; }
     if(a === 'per'){ per = g; lsSet('cu-arc-per', g); setSeg('per', g); paintBoard(); return; }

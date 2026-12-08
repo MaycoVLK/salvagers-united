@@ -609,17 +609,8 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-arc-h1{ margin:12px 0 8px; font-family:var(--f-hud); font-weight:700; font-size:clamp(1.7rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing:.06em; text-transform:uppercase; line-height:1.05; color:var(--text); }
 .cu-arc-h1 span{ color:var(--accent); }
 .cu-arc-hc p{ margin:0; color:var(--text-2); font-size:var(--fs-sm, .92rem); max-width:56ch; }
-.cu-arc-wk{ display:flex; flex-direction:column; gap:4px; padding:10px 14px; border:1px solid var(--line); border-left:2px solid var(--accent); font-family:var(--f-mono); }
-.cu-arc-wk small{ font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
-.cu-arc-wk b{ font-size:.85rem; font-weight:600; color:var(--text); }
 
-.cu-arc-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:var(--s4); }   /* 3 bornes côte à côte dès que la place le permet */
-.cu-arc-gc{ position:relative; display:flex; flex-direction:column; min-width:0; border:1px solid var(--line); background:color-mix(in srgb, var(--bg2) 80%, transparent);
-  clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); transition:border-color .25s var(--ease), transform .25s var(--ease);
-  animation:cuArcIn .5s var(--ease) both; animation-delay:calc(var(--i, 0) * 70ms); }
 @keyframes cuArcIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
-.cu-arc-gc:hover{ border-color:var(--line-2); }
-.cu-arc-gc::after{ content:""; position:absolute; right:0; top:0; width:20px; height:1px; background:var(--accent); transform:rotate(45deg); transform-origin:right top; opacity:.7; }
 .cu-arc-vis{ all:unset; box-sizing:border-box; position:relative; display:block; aspect-ratio:32 / 15; cursor:pointer; overflow:hidden; border-bottom:1px solid var(--line);
   background:radial-gradient(120% 90% at 70% 40%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%), var(--bg); }
 .cu-arc-vis:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
@@ -627,17 +618,7 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-arc-play{ position:absolute; right:12px; bottom:12px; display:grid; place-items:center; width:38px; height:38px; background:var(--accent); color:var(--on-accent); font-size:.8rem;
   clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); opacity:0; transform:translateY(6px); transition:opacity .2s var(--ease), transform .2s var(--ease); }
 .cu-arc-gc:hover .cu-arc-play, .cu-arc-vis:focus-visible .cu-arc-play{ opacity:1; transform:none; }
-.cu-arc-gb{ display:flex; flex-direction:column; gap:8px; padding:var(--s4) var(--s5) var(--s5); flex:1; }
-.cu-arc-tg{ display:flex; align-items:center; gap:8px; }
 .cu-arc-role{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
-.cu-arc-dur{ margin-left:auto; font-family:var(--f-mono); font-size:.66rem; color:var(--muted); border:1px solid var(--line); padding:1px 6px; }
-.cu-arc-gb h2{ margin:2px 0 0; font-family:var(--f-hud); font-size:1.2rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
-.cu-arc-gb p{ margin:0; color:var(--text-2); font-size:.88rem; line-height:1.5; flex:1; }
-.cu-arc-st{ display:grid; grid-template-columns:1fr 1fr; gap:1px; margin:6px 0 4px; background:var(--line); border:1px solid var(--line); }
-.cu-arc-st > div{ background:var(--bg2); padding:8px 10px; min-width:0; }
-.cu-arc-st dt{ font-family:var(--f-mono); font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-.cu-arc-st dd{ margin:3px 0 0; font-family:var(--f-mono); font-size:.86rem; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.cu-arc-st dd b{ color:var(--accent); font-weight:600; } .cu-arc-st dd small{ color:var(--ok); margin-left:4px; }
 .cu-arc-go{ align-self:flex-start; }
 
 /* Soute et Embuscade dans Pyro : mêmes matières que les jeux (dégradés du thème, lueurs, coques ombrées) */
@@ -821,7 +802,6 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 
 /* Arcade · boutons des bornes */
 .cu-arc-btns{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-.cu-arc-duel-tag{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.08em; color:var(--ok); border:1px solid color-mix(in srgb, var(--ok) 45%, var(--line)); padding:1px 6px; }
 
 /* Arcade · sur téléphone : message à la place des bornes */
 .cu-arc-desk{ display:flex; align-items:center; gap:16px; padding:18px 20px; border:1px dashed var(--line-2); background:color-mix(in srgb, var(--accent) 4%, transparent); }
@@ -872,13 +852,7 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 /* =====================================================================
    ARCADE · ÉCHECS DRAKE INTERPLANETARY (cu-chess.js) — borne pleine largeur, « Mes parties », échiquier 3D
    ===================================================================== */
-.cu-arc-gc.is-chess{ grid-column:1 / -1; flex-direction:row; }
-.cu-arc-gc.is-chess .cu-arc-vis{ flex:0 0 min(52%, 560px); border-bottom:0; border-right:1px solid var(--line); }
-.cu-arc-gc.is-chess .cu-arc-gb{ justify-content:center; }
-.cu-arc-gc.is-chess.has-turn{ border-color:color-mix(in srgb, var(--accent) 55%, var(--line)); }
-.cu-arc-sub{ font-family:var(--f-mono); font-size:.68rem; letter-spacing:.14em; color:var(--muted); margin-left:6px; vertical-align:2px; }
 .cu-arc-kn{ fill:currentColor; stroke:none; width:14px; height:14px; }
-@media (max-width:1100px){ .cu-arc-gc.is-chess{ flex-direction:column; } .cu-arc-gc.is-chess .cu-arc-vis{ flex:none; border-right:0; border-bottom:1px solid var(--line); } }
 /* aperçu vectoriel de la borne */
 .cu-arc-vis .c-scene{ stroke-width:1; }
 .cu-arc-vis .c-frame{ fill:#1b1c1f; stroke:var(--line-2); }
@@ -914,7 +888,7 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-chs-h{ margin:0 0 var(--s3); font-family:var(--f-hud); font-size:.85rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); }
 .cu-chs-h::before{ content:""; display:inline-block; width:7px; height:7px; margin-right:10px; background:var(--accent); vertical-align:1px; }
 .cu-chs-h span{ font-family:var(--f-mono); font-size:.72rem; color:var(--muted); margin-left:6px; }
-.cu-chs-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:var(--s3); }
+.cu-chs-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap:var(--s3); }
 .cu-chs-card{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:flex; gap:14px; align-items:center; padding:12px; min-width:0; border:1px solid var(--line); background:color-mix(in srgb, var(--bg2) 85%, transparent);
   clip-path:polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); transition:border-color .2s var(--ease), background .2s var(--ease); animation:cuArcIn .35s var(--ease) both; animation-delay:calc(var(--i, 0) * 40ms); }
 .cu-chs-card:hover{ border-color:var(--line-2); background:color-mix(in srgb, var(--accent) 4%, var(--bg2)); }
@@ -1015,3 +989,95 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-chs-card.is-turn::after{ background:var(--accent); }
 .cu-chs-card::after{ width:12px; height:12px; transform:none; background:linear-gradient(to top right, transparent calc(50% - 1px), var(--line-2) 50%, transparent calc(50% + 1px)); }
 .cu-chs-card.is-turn::after{ background:linear-gradient(to top right, transparent calc(50% - 1px), var(--accent) 50%, transparent calc(50% + 1px)); }
+
+/* =====================================================================
+   ARCADE · accueil (2026-12) : en-tête + bandeau de chiffres (.cu-strip), sections titrées (.ds-h), bornes = tuiles du DS (.ds-tile)
+   étiquettes sur le visuel (.ds-tag), statistiques alignées d'une borne à l'autre, bouton Jouer en pied de carte
+   ===================================================================== */
+.cu-arc{ container:arc / inline-size; }
+.cu-arc-head{ align-items:center; }
+.cu-arc-hc p{ max-width:60ch; }
+.cu-arc-strip{ grid-template-columns:repeat(3, minmax(0, 1fr)); min-width:min(100%, 520px); flex:0 1 560px; background:color-mix(in srgb, var(--panel) 85%, transparent); clip-path:var(--clip-sm); }
+.cu-arc-strip > div{ padding:14px 18px; }
+.cu-arc-strip dt{ font-size:1.35rem; }
+.cu-arc-sec{ display:flex; flex-direction:column; gap:var(--s4); }
+.cu-arc-sech{ display:flex; align-items:baseline; gap:var(--s4); flex-wrap:wrap; }
+.cu-arc-sech p{ margin:0; color:var(--muted); font-size:.84rem; }
+.cu-arc-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--s4); }
+/* borne : tuile du DS sans marge intérieure (le visuel va jusqu'aux bords) */
+.cu-arc-gc.ds-tile{ padding:0; animation:cuArcIn .5s var(--ease) both; animation-delay:calc(var(--i, 0) * 70ms); }
+.cu-arc-gc.ds-tile:hover{ transform:translateY(-2px); }
+.cu-arc-gc .cu-arc-vis{ border-bottom:1px solid var(--line); }
+.cu-arc-gc .cu-arc-vis svg{ transition:transform .6s var(--ease); }
+.cu-arc-gc:hover .cu-arc-vis svg{ transform:scale(1.035); }
+.cu-arc-vis::after{ content:""; position:absolute; inset:auto 0 0 0; height:42%; background:linear-gradient(to top, color-mix(in srgb, var(--bg) 70%, transparent), transparent); pointer-events:none; }
+.cu-arc-vtags{ position:absolute; left:12px; top:12px; display:flex; gap:6px; z-index:1; }
+.cu-arc-vdur{ position:absolute; right:12px; top:12px; z-index:1; }
+.cu-arc-vis .ds-tag svg{ position:static; inset:auto; width:12px; height:12px; margin-right:5px; stroke-width:2; }
+.cu-arc-vtags .cu-arc-sw{ fill:none; stroke:currentColor; }
+.cu-arc-vtags .cu-arc-kn{ fill:currentColor; stroke:none; }
+.cu-arc-play{ z-index:1; }
+.cu-arc-gb{ display:flex; flex-direction:column; gap:10px; padding:var(--s4) var(--s5) var(--s5); flex:1; min-width:0; }
+.cu-arc-gt{ margin:0; font-family:var(--f-hud); font-size:1.15rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--text); }
+.cu-arc-gb > p{ margin:0; color:var(--text-2); font-size:.88rem; line-height:1.5; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+/* statistiques : libellé à gauche, valeur à droite ; le nom se coupe, jamais le score */
+.cu-arc-st{ display:flex; flex-direction:column; margin:auto 0 0; border-top:1px solid var(--line); }
+.cu-arc-st > div{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); min-width:0; }
+.cu-arc-st dt{ flex:none; font-family:var(--f-mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.cu-arc-st dd{ margin:0; display:flex; align-items:baseline; gap:8px; min-width:0; font-family:var(--f-mono); font-size:.86rem; color:var(--text); font-variant-numeric:tabular-nums; }
+.cu-arc-st dd .n{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-2); min-width:0; }
+.cu-arc-st dd b{ flex:none; color:var(--accent); font-weight:600; }
+.cu-arc-st dd small{ color:var(--ok); }
+.cu-arc-go{ width:100%; justify-content:center; margin-top:4px; }
+/* échecs : tuile large, aperçu à gauche, tes parties à droite */
+.cu-arc-gc.is-chess{ display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); }
+.cu-arc-gc.is-chess .cu-arc-vis{ aspect-ratio:auto; min-height:260px; border-bottom:0; border-right:1px solid var(--line); }
+.cu-arc-gc.is-chess.has-turn{ border-color:color-mix(in srgb, var(--accent) 55%, var(--line)) !important; }
+.cu-arc-sub{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; color:var(--muted); margin-left:6px; vertical-align:2px; font-weight:500; }
+.cu-arc-cg{ display:flex; flex-direction:column; gap:6px; min-height:60px; }
+.cu-arc-cg .cu-arc-load{ padding:16px 0; }
+.cu-arc-cgn{ margin:0; padding:12px 14px; border:1px dashed var(--line-2); color:var(--muted); font-size:.84rem; }
+.cu-arc-cgl{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.cu-arc-cgl li{ animation:cuArcIn .35s var(--ease) both; animation-delay:calc(var(--i, 0) * 50ms); }
+.cu-arc-cgl button{ all:unset; box-sizing:border-box; cursor:pointer; width:100%; display:grid; grid-template-columns:28px minmax(0, 1fr) auto auto; align-items:center; gap:10px; padding:7px 10px;
+  border:1px solid var(--line); background:color-mix(in srgb, var(--bg2) 80%, transparent); transition:border-color .2s var(--ease), background .2s var(--ease); }
+.cu-arc-cgl button:hover{ border-color:var(--line-2); background:color-mix(in srgb, var(--accent) 5%, var(--bg2)); }
+.cu-arc-cgl button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.cu-arc-cgl .av{ display:grid; place-items:center; width:28px; height:28px; overflow:hidden; border:1px solid var(--line-2); font-family:var(--f-hud); font-size:.78rem; color:var(--accent); background:var(--bg); }
+.cu-arc-cgl .av img{ width:100%; height:100%; object-fit:cover; }
+.cu-arc-cgl b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; font-size:.9rem; color:var(--text); }
+.cu-arc-cgo{ font-family:var(--f-hud); font-size:.68rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.cu-arc-cgl button:hover .cu-arc-cgo{ color:var(--accent); }
+.cu-arc-cgm{ align-self:flex-start; font-size:.78rem; }
+.cu-arc-btns{ display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; }
+.cu-arc-gc.is-chess .cu-arc-gb{ gap:12px; }
+.cu-arc-gc.is-chess .cu-arc-gb > p{ -webkit-line-clamp:2; }
+/* classement : titre du DS */
+.cu-arc-bh h2.ds-h::before{ margin-right:0; vertical-align:0; }
+/* place disponible (site, overlay élargi) */
+/* 3 bornes de front tant que possible (jamais une borne orpheline sur une 2e ligne), puis une colonne de bornes horizontales */
+@container arc (max-width: 980px){ .cu-arc-st > div{ flex-direction:column; align-items:flex-start; gap:3px; } .cu-arc-st dd{ max-width:100%; white-space:nowrap; } .cu-arc-gb{ padding:var(--s3) var(--s4) var(--s4); } .cu-arc-gt{ font-size:1rem; } .cu-arc-gb > p{ font-size:.84rem; } .cu-arc-vdur{ display:none; }
+  .cu-arc-strip{ flex-basis:100%; } }
+@container arc (max-width: 720px){
+  .cu-arc-grid{ grid-template-columns:1fr; }
+  .cu-arc-gc.ds-tile:not(.is-chess){ display:grid; grid-template-columns:minmax(0, 42%) minmax(0, 1fr); }
+  .cu-arc-gc:not(.is-chess) .cu-arc-vis{ aspect-ratio:auto; min-height:100%; border-bottom:0; border-right:1px solid var(--line); }
+  .cu-arc-gc.is-chess{ grid-template-columns:1fr; } .cu-arc-gc.is-chess .cu-arc-vis{ min-height:0; aspect-ratio:32 / 13; border-right:0; border-bottom:1px solid var(--line); }
+  .cu-arc-strip > div{ padding:10px 12px; } .cu-arc-strip dt{ font-size:1.05rem; } }
+@container arc (max-width: 480px){ .cu-arc-gc.ds-tile:not(.is-chess){ display:flex; } .cu-arc-gc:not(.is-chess) .cu-arc-vis{ aspect-ratio:32 / 15; min-height:0; border-right:0; border-bottom:1px solid var(--line); } }
+@media (prefers-reduced-motion:reduce){ .cu-arc-gc.ds-tile, .cu-arc-cgl li{ animation:none; } .cu-arc-gc.ds-tile:hover, .cu-arc-gc:hover .cu-arc-vis svg{ transform:none; } }
+
+/* échecs sur téléphone : barre sur deux lignes si besoin, plateau carré, gestes tactiles sans défilement parasite */
+.cu-chs-bar{ flex-wrap:wrap; row-gap:8px; }
+@container chs (max-width: 560px){
+  .cu-chs-bar .cu-chs-sub{ display:none; }
+  .cu-chs-bar .cu-arc-hud{ margin-left:auto; }
+  .cu-chs-stage{ height:auto; aspect-ratio:1 / 1.08; max-height:78vh; clip-path:none; }
+  .cu-chs-side{ grid-template-columns:1fr 1fr; gap:8px; }
+  .cu-chs-pl{ padding:8px 10px; }
+  .cu-chs-pln b{ font-size:.84rem; }
+  .cu-chs-pln small{ white-space:nowrap; overflow:hidden; } .cu-chs-plh .cu-chs-turn:not(.is-me){ display:none; }
+  .cu-chs-card{ gap:10px; padding:10px; } .cu-chs-mini{ width:76px; height:76px; } .cu-chs-mini canvas{ width:76px !important; height:76px !important; }
+  .cu-chs-lead{ font-size:.84rem; }
+}
+.cu-chs-cv{ -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }

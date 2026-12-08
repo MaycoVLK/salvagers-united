@@ -33,6 +33,7 @@
       stale:'Ton adversaire a joué entre-temps : la partie est à jour.', loadErr:'Impossible d\'ouvrir cette partie.', bad:'Un coup invalide a été trouvé dans cette partie : elle s\'arrête au coup {n}.',
       noSql:'Les échecs arrivent bientôt.', loading:'Préparation de l\'échiquier…', webgl:'Ton navigateur n\'affiche pas la 3D : vue de dessus seulement.',
       hint:'Clique une pièce puis sa case, ou glisse-la. Clic droit maintenu : tourner autour du plateau. Molette : zoom.', hintTop:'Clique une pièce puis sa case, ou glisse-la.',
+      hintTouch:'Touche une pièce puis sa case, ou fais-la glisser. En 3D, deux doigts : tourner autour du plateau et zoomer.', hintTouchTop:'Touche une pièce puis sa case, ou fais-la glisser.',
       keys:'← → revoir les coups · V changer de vue', challenge:'Défier aux échecs', challengeS:'Une partie en différé : vous jouez chacun à votre rythme. Ton adversaire reçoit l\'invitation dans sa messagerie et sur l\'overlay.',
       started:'Partie lancée contre {n}', errors:{ too_many:'Trop de parties créées : attends quelques minutes.', too_many_games:'Tu as déjà 30 parties en cours.', blocked:'Impossible de défier ce joueur.', generic:'La partie n\'a pas pu être créée.' },
       msgIn:'{n} te défie aux échecs', msgOut:'Tu as défié {n} aux échecs', msgS:'Arcade · Échecs Drake Interplanetary, en différé', prev:'Défi aux échecs', notifT:'Échecs', notifS:'{n} a joué. À toi !', notifG:'Du nouveau dans une partie d\'échecs.',
@@ -53,6 +54,7 @@
       stale:'Your opponent played in the meantime: the game is up to date.', loadErr:'This game could not be opened.', bad:'An invalid move was found in this game: it stops at move {n}.',
       noSql:'Chess is coming soon.', loading:'Setting up the board…', webgl:'Your browser can\'t show 3D: top view only.',
       hint:'Click a piece then its square, or drag it. Hold right click: orbit the board. Wheel: zoom.', hintTop:'Click a piece then its square, or drag it.',
+      hintTouch:'Tap a piece then its square, or drag it. In 3D, two fingers: orbit the board and zoom.', hintTouchTop:'Tap a piece then its square, or drag it.',
       keys:'← → step through moves · V switch view', challenge:'Challenge to chess', challengeS:'A correspondence game: you each play at your own pace. Your opponent gets the invite in their messages and on the overlay.',
       started:'Game started against {n}', errors:{ too_many:'Too many games created: wait a few minutes.', too_many_games:'You already have 30 games in progress.', blocked:'You can\'t challenge this player.', generic:'The game could not be created.' },
       msgIn:'{n} challenges you to chess', msgOut:'You challenged {n} to chess', msgS:'Arcade · Drake Interplanetary chess, correspondence', prev:'Chess challenge', notifT:'Chess', notifS:'{n} played. Your move!', notifG:'News in one of your chess games.',
@@ -70,6 +72,9 @@
   function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v == null ? def : v; }catch(e){ return def; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   var reduced = false; try{ reduced = w.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  // téléphone / tablette : écran tactile sans souris → vue de dessus par défaut, rendu allégé, consignes tactiles
+  function touch(){ try{ return !w.matchMedia('(any-pointer: fine)').matches; }catch(e){ return false; } }
+  function small(){ return w.innerWidth < 700; }
   function ago(ts){ var t = T(), s = (Date.now() - new Date(ts).getTime()) / 1000; if(!(s >= 0) || s < 60) return t.now;
     var v = s < 3600 ? Math.floor(s / 60) + ' ' + t.mn : s < 86400 ? Math.floor(s / 3600) + ' ' + t.h : Math.floor(s / 86400) + ' ' + t.d; return t.ago.replace('{t}', v); }
   function errMsg(e){ var t = T(), m = String((e && (e.message || e.details)) || ''); for(var k in t.errors) if(m.indexOf(k) >= 0) return t.errors[k]; return t.errors.generic; }
@@ -326,7 +331,7 @@
   function mark(id){ var cl = client(), my = me(); if(!cl || !my) return; try{ cl.from('notifications').update({ read:true }).eq('user_id', my).eq('category', 'chess').eq('ref_id', id).eq('read', false).then(function(){}, function(){}); }catch(e){} }
 
   function layout(){
-    var t = T(), view = VIEW || lsGet('cu-chs-view', '3d');
+    var t = T(), view = VIEW || lsGet('cu-chs-view', touch() && small() ? 'top' : '3d');
     VIEW = view;
     var segs = '<div class="lb-seg cu-chs-seg" role="tablist" aria-label="' + esc(t.viewL) + '">' + [['3d', t.view3d], ['top', t.viewTop]].map(function(v){ return '<button type="button" role="tab" data-chs="view" data-v="' + v[0] + '" aria-selected="' + (v[0] === view) + '"' + (v[0] === view ? ' class="on"' : '') + '>' + esc(v[1]) + '</button>'; }).join('') + '</div>';
     PAGE.innerHTML = '<div class="cu-chs cu-chs-game">' +
@@ -340,10 +345,11 @@
           '<div class="cu-chs-mv"><div class="cu-chs-mvh"><h3>' + esc(t.moveList) + '</h3><span class="cu-chs-rev" id="cuChsRev"></span></div><ol class="cu-chs-ml" id="cuChsMl"></ol>' +
             '<div class="cu-chs-nav"><button type="button" class="cu-arc-ib" data-chs="nav" data-k="first" aria-label="«">«</button><button type="button" class="cu-arc-ib" data-chs="nav" data-k="prev" aria-label="‹">‹</button><button type="button" class="cu-arc-ib" data-chs="nav" data-k="next" aria-label="›">›</button><button type="button" class="cu-arc-ib" data-chs="nav" data-k="last" aria-label="»">»</button></div></div>' +
           '<div class="cu-chs-pl is-me" id="cuChsMe"></div>' +
-          '<p class="cu-chs-hint">' + esc(view === 'top' ? t.hintTop : t.hint) + '<br><span>' + esc(t.keys) + '</span></p>' +
+          '<p class="cu-chs-hint">' + hintHtml(view) + '</p>' +
         '</aside></div></div>';
     bind(); panel();
   }
+  function hintHtml(v){ var t = T(); return touch() ? esc(v === 'top' ? t.hintTouchTop : t.hintTouch) : esc(v === 'top' ? t.hintTop : t.hint) + '<br><span>' + esc(t.keys) + '</span>'; }
   function muteIc(){ return muted ? '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'; }
   // valeur du matériel pris (avantage affiché « +3 »)
   var VAL = { p:1, n:3, b:3, r:5, q:9, k:0 };
@@ -574,7 +580,7 @@
   function setView(v){
     if(!G || v === VIEW) return; VIEW = v; lsSet('cu-chs-view', v);
     PAGE.querySelectorAll('[data-chs="view"]').forEach(function(b){ var on = b.getAttribute('data-v') === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    var h = PAGE.querySelector('.cu-chs-hint'); if(h) h.innerHTML = esc(v === 'top' ? T().hintTop : T().hint) + '<br><span>' + esc(T().keys) + '</span>';
+    var h = PAGE.querySelector('.cu-chs-hint'); if(h) h.innerHTML = hintHtml(v);
     if(B3) B3.view(v); sfx('view');
   }
 
@@ -635,8 +641,8 @@
     var BS = 11, flip = !!o.flip, view = o.view === 'top' ? 'top' : '3d';
     var wrap = d.createElement('div'); wrap.className = 'cu-chs-cvw'; host.insertBefore(wrap, host.firstChild);
     var R = new TH.WebGLRenderer({ antialias:true, alpha:true, powerPreference:'high-performance' });
-    var inOverlay = !!d.querySelector('html.arc, .cuo, #rail');
-    R.setPixelRatio(w.CU_CHS_PR || Math.min(w.devicePixelRatio || 1, inOverlay ? 1.25 : 2));
+    var inOverlay = !!d.querySelector('html.arc, .cuo, #rail'), lite = inOverlay || touch();
+    R.setPixelRatio(w.CU_CHS_PR || Math.min(w.devicePixelRatio || 1, inOverlay ? 1.25 : touch() ? 1.75 : 2));
     R.outputColorSpace = TH.SRGBColorSpace; R.toneMapping = TH.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     R.shadowMap.enabled = true; R.shadowMap.type = TH.PCFSoftShadowMap;
     R.domElement.className = 'cu-chs-cv'; R.domElement.tabIndex = 0; wrap.appendChild(R.domElement);
@@ -656,7 +662,7 @@
     /* --- lumières : clé chaude avec ombres, contre-jour à la couleur d'accent, ambiance froide --- */
     S.add(new TH.HemisphereLight(0x9fb0c8, 0x1b130c, .55));
     var key = new TH.DirectionalLight(0xffe4c4, 2.6); key.position.set(-5, 13, 7); key.castShadow = true;
-    key.shadow.mapSize.set(inOverlay ? 1024 : 2048, inOverlay ? 1024 : 2048); var sc = key.shadow.camera; sc.left = -7; sc.right = 7; sc.top = 7; sc.bottom = -7; sc.near = 2; sc.far = 30; key.shadow.bias = -.0004; key.shadow.normalBias = .025; key.shadow.radius = 3;
+    key.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048); var sc = key.shadow.camera; sc.left = -7; sc.right = 7; sc.top = 7; sc.bottom = -7; sc.near = 2; sc.far = 30; key.shadow.bias = -.0004; key.shadow.normalBias = .025; key.shadow.radius = 3;
     S.add(key);
     var rim = new TH.DirectionalLight(new TH.Color(rgbS(acc)), 1.3); rim.position.set(6, 4, -10); S.add(rim);
     var fill = new TH.DirectionalLight(0x9ab4ff, .35); fill.position.set(8, 6, 8); S.add(fill);
@@ -899,6 +905,33 @@
     async function tryMove(from, to){ var ok = await o.onPick(from, to); if(!ok){ var pc = at(from); if(pc){ place(pc, from); pc.g.position.y = 0; } deselect(); } return ok; }
     var cv = R.domElement;
     cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    // tactile : deux doigts = tourner autour du plateau (3D) et zoomer (les deux vues) ; un doigt = jouer comme à la souris
+    var TP = {}, GEST = null, MUTE_T = false;
+    function tpN(){ return Object.keys(TP).length; }
+    function tpGeo(){ var k = Object.keys(TP), a = TP[k[0]], b = TP[k[1]]; return { x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, d:Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; }
+    cv.addEventListener('pointerdown', function(e){
+      if(e.pointerType !== 'touch') return;
+      TP[e.pointerId] = { x:e.clientX, y:e.clientY };
+      if(tpN() === 2){
+        if(DRAG){ var dg = DRAG; DRAG = null; var p0 = sqPos(dg.from); dg.pc.g.position.set(p0.x, .32, p0.z); }
+        var g0 = tpGeo(); GEST = { x:g0.x, y:g0.y, d:g0.d, az:camT.az, pol:camT.pol, zoom:camT.zoom }; MUTE_T = true; MK.hov.visible = false;
+        e.stopImmediatePropagation(); return;
+      }
+      if(tpN() > 2 || MUTE_T) e.stopImmediatePropagation();
+    });
+    cv.addEventListener('pointermove', function(e){
+      if(e.pointerType !== 'touch' || !TP[e.pointerId]) return;
+      TP[e.pointerId] = { x:e.clientX, y:e.clientY };
+      if(!GEST){ if(MUTE_T) e.stopImmediatePropagation(); return; }
+      e.stopImmediatePropagation();
+      if(tpN() < 2) return;
+      var g = tpGeo();
+      camT.zoom = Math.max(.85, Math.min(1.8, GEST.zoom * g.d / GEST.d));
+      if(view !== 'top'){ var base = flip ? Math.PI : 0; camT.az = Math.max(base - .9, Math.min(base + .9, GEST.az - (g.x - GEST.x) * .008)); camT.pol = Math.max(.35, Math.min(1.2, GEST.pol - (g.y - GEST.y) * .005)); }
+      wake();
+    });
+    function tpUp(e){ if(e.pointerType !== 'touch') return; delete TP[e.pointerId]; if(GEST || MUTE_T){ e.stopImmediatePropagation(); if(tpN() < 2) GEST = null; if(!tpN()) MUTE_T = false; } }
+    cv.addEventListener('pointerup', tpUp); cv.addEventListener('pointercancel', tpUp);
     cv.addEventListener('pointerdown', function(e){
       if(au()) try{ AU.c.resume(); }catch(er){}
       cv.focus({ preventScroll:true });

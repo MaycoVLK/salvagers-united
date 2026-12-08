@@ -36,6 +36,7 @@
       keys:'← → revoir les coups · V changer de vue', challenge:'Défier aux échecs', challengeS:'Une partie en différé : vous jouez chacun à votre rythme. Ton adversaire reçoit l\'invitation dans sa messagerie et sur l\'overlay.',
       started:'Partie lancée contre {n}', errors:{ too_many:'Trop de parties créées : attends quelques minutes.', too_many_games:'Tu as déjà 30 parties en cours.', blocked:'Impossible de défier ce joueur.', generic:'La partie n\'a pas pu être créée.' },
       msgIn:'{n} te défie aux échecs', msgOut:'Tu as défié {n} aux échecs', msgS:'Arcade · Échecs Drake Interplanetary, en différé', prev:'Défi aux échecs', notifT:'Échecs', notifS:'{n} a joué. À toi !', notifG:'Du nouveau dans une partie d\'échecs.',
+      winW:'Les blancs gagnent', winB:'Les noirs gagnent', test:'Partie de test', testS:'Admin : une partie contre toi-même, tu joues les deux couleurs (base, coups, fin de partie, sons, vues).', testN:'Partie de test (contre toi-même)',
       captured:'Prises', adv:'+{n}', turnN:'Coup {n}', capT:'Pièces prises', gameN:'Partie contre {n}', liveTag:'En direct' },
     en:{ title:'Chess', sub:'Drake Interplanetary', back:'Arcade', hubL:'Correspondence games against other players: play your move whenever you like, your opponent is notified and answers when they can, even days later.',
       newG:'New game', mine:'My games', live:'Ongoing', done:'Finished', none:'No game in progress. Challenge a player: they get the invite in their messages.',
@@ -55,6 +56,7 @@
       keys:'← → step through moves · V switch view', challenge:'Challenge to chess', challengeS:'A correspondence game: you each play at your own pace. Your opponent gets the invite in their messages and on the overlay.',
       started:'Game started against {n}', errors:{ too_many:'Too many games created: wait a few minutes.', too_many_games:'You already have 30 games in progress.', blocked:'You can\'t challenge this player.', generic:'The game could not be created.' },
       msgIn:'{n} challenges you to chess', msgOut:'You challenged {n} to chess', msgS:'Arcade · Drake Interplanetary chess, correspondence', prev:'Chess challenge', notifT:'Chess', notifS:'{n} played. Your move!', notifG:'News in one of your chess games.',
+      winW:'White wins', winB:'Black wins', test:'Test game', testS:'Admin: a game against yourself, you play both colours (database, moves, game end, sounds, views).', testN:'Test game (against yourself)',
       captured:'Captured', adv:'+{n}', turnN:'Move {n}', capT:'Captured pieces', gameN:'Game against {n}', liveTag:'Live' }
   };
   // contexte partagé avec l'arcade (site ou overlay) : langue, client Supabase, joueur, notifications
@@ -227,7 +229,9 @@
     sqlOff = false; LIST = (r && r.data) || []; LIST_AT = Date.now(); return LIST;
   }
   function nMoves(ply){ var n = Math.ceil(ply / 2), t = T(); return n === 1 ? t.move1 : t.moves.replace('{n}', n); }
-  function myColor(g){ return g.white === me() ? 'w' : 'b'; }
+  function selfGame(g){ return !!g && g.white === g.black; }   // partie de test (admin) : on joue les deux camps
+  function myColor(g){ return selfGame(g) ? toMove(g) : g.white === me() ? 'w' : 'b'; }
+  function isAdmin(){ try{ return !!(X().admin && X().admin()); }catch(e){ return false; } }
   function toMove(g){ return g.ply % 2 === 0 ? 'w' : 'b'; }
   function myTurn(g){ return g.status === 'active' && toMove(g) === myColor(g); }
   function outcome(g){ if(g.status === 'declined') return 'declined'; if(!g.result) return null; if(g.result === '1/2') return 'draw'; return (g.result === '1-0') === (myColor(g) === 'w') ? 'win' : 'lose'; }
@@ -246,7 +250,8 @@
     stop(); PAGE = page || PAGE; if(!PAGE) return;
     var t = T();
     PAGE.innerHTML = '<div class="cu-chs cu-chs-hub">' + bar(esc(t.title) + ' <span class="cu-chs-sub">' + esc(t.sub) + '</span>',
-        '<div class="cu-arc-hud"><button type="button" class="btn-primary btn-sm" data-chs="new">' + KNIGHT_IC + ' ' + esc(t.newG) + '</button></div>') +
+        '<div class="cu-arc-hud">' + (isAdmin() ? '<button type="button" class="btn-secondary btn-sm" data-chs="test" title="' + esc(t.testS) + '">' + esc(t.test) + '</button>' : '') +
+        '<button type="button" class="btn-primary btn-sm" data-chs="new">' + KNIGHT_IC + ' ' + esc(t.newG) + '</button></div>') +
       '<p class="cu-chs-lead">' + esc(t.hubL) + '</p><div class="cu-chs-lists" id="cuChsLists"><div class="cu-arc-load"><i></i><i></i><i></i></div></div></div>';
     bind();
     var l = await list(true); if(!PAGE || !PAGE.querySelector('#cuChsLists') || G) return;
@@ -266,11 +271,11 @@
     });
   }
   function cardHtml(g, i){
-    var t = T(), mine = myTurn(g), oc = outcome(g), n = g.opp_name || '?', col = myColor(g);
+    var t = T(), mine = myTurn(g), oc = outcome(g), n = selfGame(g) ? t.testN : (g.opp_name || '?'), col = myColor(g);
     var st = g.status === 'active'
       ? (mine ? '<span class="cu-chs-pill is-turn"><i class="ds-live"></i>' + esc(t.yourTurn) + '</span>' : '<span class="cu-chs-pill">' + esc(g.ply === 0 || (g.ply === 1 && col === 'w') ? t.waitAcc.replace('{n}', n) : t.theirTurn.replace('{n}', n)) + '</span>') +
         (g.draw_by && g.draw_by !== me() ? '<span class="cu-chs-pill is-warn">½ ' + esc(t.theyOffer.replace('{n}', n)) + '</span>' : '')
-      : '<span class="cu-chs-pill is-' + oc + '">' + esc(oc === 'declined' ? t.declined : t[oc]) + (g.reason && oc !== 'declined' ? ' · ' + esc(t.reason[g.reason] || '') : '') + '</span>';
+      : '<span class="cu-chs-pill is-' + (selfGame(g) && oc !== 'draw' ? 'draw' : oc) + '">' + esc(oc === 'declined' ? t.declined : selfGame(g) && oc !== 'draw' ? (g.result === '1-0' ? t.winW : t.winB) : t[oc]) + (g.reason && oc !== 'declined' ? ' · ' + esc(t.reason[g.reason] || '') : '') + '</span>';
     return '<button type="button" class="cu-chs-card' + (mine ? ' is-turn' : '') + '" data-chs="open" data-id="' + esc(g.id) + '" style="--i:' + i + '">' +
       '<span class="cu-chs-mini" data-mini="' + esc(g.id) + '"></span>' +
       '<span class="cu-chs-cb"><span class="cu-chs-opp"><span class="av">' + (g.opp_avatar ? '<img src="' + esc(g.opp_avatar) + '" alt="" loading="lazy">' : esc(n.charAt(0).toUpperCase())) + '</span><b title="' + esc(n) + '">' + esc(n) + '</b></span>' +
@@ -300,7 +305,7 @@
     layout();
     mark(id);
     // le dernier coup de l'adversaire, pas encore vu sur cet appareil : on le rejoue en animation
-    var replayLast = G.ply > 0 && seen >= 0 && seen < G.ply && G.pos.hist.length === G.ply && G.pos.hist[G.ply - 1].color !== myColor(G);
+    var replayLast = !selfGame(G) && G.ply > 0 && seen >= 0 && seen < G.ply && G.pos.hist.length === G.ply && G.pos.hist[G.ply - 1].color !== myColor(G);
     await boardUp(replayLast);
     if(G !== g0) return;
     lsSet('cu-chs-seen-' + id, String(G.ply));
@@ -325,7 +330,7 @@
     VIEW = view;
     var segs = '<div class="lb-seg cu-chs-seg" role="tablist" aria-label="' + esc(t.viewL) + '">' + [['3d', t.view3d], ['top', t.viewTop]].map(function(v){ return '<button type="button" role="tab" data-chs="view" data-v="' + v[0] + '" aria-selected="' + (v[0] === view) + '"' + (v[0] === view ? ' class="on"' : '') + '>' + esc(v[1]) + '</button>'; }).join('') + '</div>';
     PAGE.innerHTML = '<div class="cu-chs cu-chs-game">' +
-      bar('<span class="cu-chs-vs">' + esc(t.title) + ' <span class="cu-chs-sub">' + esc(t.gameN.replace('{n}', G.opp.name)) + '</span></span>',
+      bar('<span class="cu-chs-vs">' + esc(t.title) + ' <span class="cu-chs-sub">' + esc(selfGame(G) ? t.testN : t.gameN.replace('{n}', G.opp.name)) + '</span></span>',
         '<div class="cu-arc-hud">' + segs + '<button type="button" class="cu-arc-ib" data-chs="mute" aria-label="' + esc(muted ? t.unmute : t.mute) + '" title="' + esc(muted ? t.unmute : t.mute) + '">' + muteIc() + '</button>' +
           '<button type="button" class="cu-arc-ib" data-chs="more" aria-label="' + esc(t.more) + '" title="' + esc(t.more) + '"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div>') +
       '<div class="cu-chs-main"><div class="cu-chs-stage" id="cuChsStage"><div class="cu-chs-boot"><i></i><span>' + esc(t.loading) + '</span></div><div class="cu-chs-banner" id="cuChsBan" hidden></div><div class="cu-chs-scr" id="cuChsScr" hidden></div></div>' +
@@ -353,7 +358,7 @@
       var on = !isMe && G.online, act = turn === col;
       return '<div class="cu-chs-plh"><span class="av">' + (av ? '<img src="' + esc(av) + '" alt="" loading="lazy">' : esc((name || '?').charAt(0).toUpperCase())) + '</span>' +
         '<div class="cu-chs-pln"><b title="' + esc(name) + '">' + esc(name) + (isMe ? ' <em>' + esc(t.you) + '</em>' : '') + '</b>' +
-          '<small><span class="cu-chs-col is-' + col + '"></span>' + esc(col === 'w' ? t.white : t.black) + (isMe ? '' : ' · <span class="cu-chs-on' + (on ? ' is-on' : '') + '">' + esc(on ? t.online : t.offline) + '</span>') + '</small></div>' +
+          '<small><span class="cu-chs-col is-' + col + '"></span>' + esc(col === 'w' ? t.white : t.black) + (isMe || selfGame(G) ? '' : ' · <span class="cu-chs-on' + (on ? ' is-on' : '') + '">' + esc(on ? t.online : t.offline) + '</span>') + '</small></div>' +
         (act ? '<span class="cu-chs-turn' + (isMe ? ' is-me' : '') + '"><i class="ds-live"></i>' + esc(isMe ? t.yourTurn : '…') + '</span>' : '') + '</div>' +
         '<div class="cu-chs-caps" aria-label="' + esc(t.capT) + '">' + cp[col].slice().sort(function(a, b){ return VAL[b.toLowerCase()] - VAL[a.toLowerCase()]; }).map(function(p){ return glyphSvg(p); }).join('') +
           ((isMe ? adv : -adv) > 0 ? '<b>' + esc(t.adv.replace('{n}', isMe ? adv : -adv)) + '</b>' : '') + '</div>';
@@ -393,7 +398,7 @@
     if(!TH){ if(bt) bt.querySelector('span').textContent = T().webgl; return; }
     try{
       if(d.fonts && d.fonts.load) await Promise.all([d.fonts.load('700 64px Oxanium'), d.fonts.load('600 40px Oxanium')]).catch(function(){});
-      B3 = Board3D(TH, stage, { flip:myColor(G) === 'b', view:VIEW, onPick:onPick, canMove:canMove, legalFrom:legalFrom, sfx:sfx });
+      B3 = Board3D(TH, stage, { flip:!selfGame(G) && myColor(G) === 'b', view:VIEW, onPick:onPick, canMove:canMove, legalFrom:legalFrom, sfx:sfx });
     }catch(e){ console.error('[chess] 3D', e); if(bt) bt.querySelector('span').textContent = T().webgl; return; }
     if(bt) bt.remove();
     if(replayLast){
@@ -488,11 +493,11 @@
       if(G.reason === 'mate'){ sfx('mate'); if(B3) B3.topple(G.pos.king(G.pos.turn)); setTimeout(function(){ sfx(oc === 'win' ? 'win' : 'lose'); }, 1300); }
       else sfx(oc === 'win' ? 'win' : oc === 'draw' ? 'drawn' : 'lose');
     } else if(G.reason === 'mate' && B3) B3.topple(G.pos.king(G.pos.turn), true);
-    var title = oc === 'declined' ? t.declined : t[oc], why = oc === 'declined' ? t.declinedBy.replace('{n}', G.opp.name) : (t.reason[G.reason] || '');
+    var title = oc === 'declined' ? t.declined : selfGame(G) && oc !== 'draw' ? (G.result === '1-0' ? t.winW : t.winB) : t[oc], why = oc === 'declined' ? t.declinedBy.replace('{n}', G.opp.name) : (t.reason[G.reason] || '');
     setTimeout(function(){
       if(!G || !scr.isConnected) return;
       scr.hidden = false; scr.classList.add('is-end');
-      scr.innerHTML = '<div class="cu-arc-card-s cu-chs-end"><span class="cu-arc-role">' + esc(t.title + ' · ' + t.sub) + '</span><h2 class="cu-arc-verdict is-' + (oc === 'win' ? 'win' : oc === 'lose' ? 'lose' : 'draw') + '">' + esc(title) + '</h2>' +
+      scr.innerHTML = '<div class="cu-arc-card-s cu-chs-end"><span class="cu-arc-role">' + esc(t.title + ' · ' + t.sub) + '</span><h2 class="cu-arc-verdict is-' + (selfGame(G) ? 'draw' : oc === 'win' ? 'win' : oc === 'lose' ? 'lose' : 'draw') + '">' + esc(title) + '</h2>' +
         '<p>' + esc(why.charAt(0).toUpperCase() + why.slice(1)) + (G.ply ? ' · ' + esc(nMoves(G.ply)) : '') + '</p>' +
         '<div class="cu-arc-acts"><button type="button" class="btn-primary" data-chs="rematch">' + KNIGHT_IC + ' ' + esc(t.rematch) + '</button><button type="button" class="btn-secondary" data-chs="hub">' + esc(t.toHub) + '</button><button type="button" class="mk-link" data-chs="closeEnd">' + esc(t.moveList) + ' ›</button></div></div>';
     }, fresh ? (G.reason === 'mate' ? 2200 : 900) : 0);
@@ -551,7 +556,7 @@
     var t = T(); if(!G || !w.CUKit || !w.CUKit.menu) return;
     var live = G.status === 'active', guestNoMove = G.created_by !== me() && ((myColor(G) === 'w' && G.ply === 0) || (myColor(G) === 'b' && G.ply <= 1));
     var items = [];
-    if(live && G.ply >= 2 && !G.draw_by) items.push({ k:'offer', label:t.offer, icon:'<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" transform="rotate(45 12 12)"/></svg>' });
+    if(live && G.ply >= 2 && !G.draw_by && !selfGame(G)) items.push({ k:'offer', label:t.offer, icon:'<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" transform="rotate(45 12 12)"/></svg>' });
     if(live) items.push({ k:'resign', label:guestNoMove ? t.decline : t.resign, danger:true, icon:'<svg viewBox="0 0 24 24"><path d="M6 21V4h11l-2 4 2 4H6"/></svg>' });
     items.push({ k:'hub', label:t.toHub, icon:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>' });
     w.CUKit.menu(anchor, items, { align:'right', onPick:function(k){ if(k === 'offer') draw('offer'); else if(k === 'resign') resign(); else if(k === 'hub') hub(); } });
@@ -581,6 +586,7 @@
       var a = b.getAttribute('data-chs');
       if(a === 'back'){ e.stopPropagation(); if(G) hub(); else { stop(); if(w.CUArcade) w.CUArcade.lobby(true); } return; }
       if(a === 'hub'){ hub(); return; }
+      if(a === 'test'){ var my = me(); if(my) challenge(my, T().testN, 'white'); return; }
       if(a === 'new'){ if(w.CUArcade && w.CUArcade.invite) w.CUArcade.invite('chess'); return; }
       if(a === 'open'){ open(b.getAttribute('data-id')); return; }
       if(a === 'view'){ setView(b.getAttribute('data-v')); return; }

@@ -132,8 +132,8 @@
     var t = T(), own = id === me(), shop = c.shop || null, p = c.prof || null;
     var pname = p ? (p.rsi_handle || p.discord_username || '') : '';
     var name = (shop && shop.shop_name) || pname || '—';
-    var logo = shop && shop.logo_url ? '<img src="' + esc(shop.logo_url) + '" alt="">' :
-      (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : '<span>' + esc((name || '?').charAt(0).toUpperCase()) + '</span>');
+    var logo = shop && shop.logo_url ? '<img loading="lazy" decoding="async" src="' + esc(shop.logo_url) + '" alt="">' :
+      (p && p.avatar_url ? '<img loading="lazy" decoding="async" src="' + esc(p.avatar_url) + '" alt="">' : '<span>' + esc((name || '?').charAt(0).toUpperCase()) + '</span>');
     var loc = shop && shop.location_system ? (shop.location_name ? shop.location_name + ' · ' : '') + shop.location_system : '';
     var since = '', created = (shop && shop.created_at) || (p && p.created_at);
     if(created){ try{ since = new Date(created).toLocaleDateString(L() === 'en' ? 'en-GB' : 'fr-FR', { month:'short', year:'numeric' }); }catch(e){} }

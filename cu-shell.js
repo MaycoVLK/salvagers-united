@@ -319,7 +319,7 @@
     var t = T().co, cur = coCurrent() || 'shop'; coSub = cur;
     var p = null; try{ p = profile; }catch(e){}
     var name = p ? (p.rsi_handle || p.discord_username || '') : '';
-    var av = p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : '<span>' + esc((name || '?').charAt(0).toUpperCase()) + '</span>';
+    var av = p && p.avatar_url ? '<img loading="lazy" decoding="async" src="' + esc(p.avatar_url) + '" alt="">' : '<span>' + esc((name || '?').charAt(0).toUpperCase()) + '</span>';
     var dotFor = { shop: dotOn('dotNavSeller'), courier: dotOn('dotTabPending'), profile:false };
     var html = '<div class="cu-cobar-id"><span class="cu-cobar-av">' + av + '</span><div class="cu-cobar-tt"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div>' +
       '<h1>' + esc(name || t.k) + '</h1><p>' + esc(t.lead) + '</p></div></div>' +

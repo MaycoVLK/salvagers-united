@@ -81,8 +81,9 @@
     if(C.loading || !me()) return;
     if(window.CU && window.CU.quiet && window.CU.quiet()) return;
     var now = Date.now(), jobs = [];
-    if(force || !C.market || now - C.marketAt > 180000) jobs.push(loadMarket());
-    if(force || !C.career || now - C.careerAt > 180000) jobs.push(loadCareer());
+    // marché et carrière bougent peu : 5 min suffisent (chaque requête = une ligne de log Supabase)
+    if(force || !C.market || now - C.marketAt > 300000) jobs.push(loadMarket());
+    if(force || !C.career || now - C.careerAt > 300000) jobs.push(loadCareer());
     if(!jobs.length) return;
     C.loading = true;
     try{ await Promise.all(jobs); }finally{ C.loading = false; }

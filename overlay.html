@@ -446,7 +446,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=2"></script>
-<script src="/cu-crew.js?v=6"></script>
+<script src="/cu-crew.js?v=7"></script>
 <script src="/cu-career.js?v=12"></script>
 <script src="/cu-sell.js?v=5"></script>
 <script src="/cu-news.js?v=15"></script>
@@ -1040,11 +1040,11 @@ function subscribe(){
       // abonné (session expirée au réveil du PC…) se réabonnait toutes les 2 s, avec une synchro des messages à chaque fois
       if(st === 'SUBSCRIBED'){ setOnline(true); if(resubN && Date.now() - resubSync > 30000){ resubSync = Date.now(); syncMsgs(); }
         clearTimeout(stableT); stableT = setTimeout(function(){ if(c === chan) resubN = 0; }, 60000); return; }
-      if(st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED'){ clearTimeout(stableT); setOnline(false); if(resubN >= 2) sb.auth.refreshSession().catch(function(){}); resubLater(); }
+      if(st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED'){ clearTimeout(stableT); setOnline(false); if(resubN >= 2 && Date.now() - lastTokRef > 600000){ lastTokRef = Date.now(); sb.auth.refreshSession().catch(function(){}); } resubLater(); }
     });
 }
-var resubT = null, resubN = 0, stableT = null, resubSync = 0;   // resubSync : au plus une synchro des messages par 30 s pendant les réabonnements
-function resubLater(){ if(resubT || !me()) return; resubN++; resubT = setTimeout(function(){ resubT = null; subscribe(); }, Math.min(30000, 2000 * resubN)); }
+var resubT = null, resubN = 0, stableT = null, resubSync = 0, lastTokRef = 0;   // lastTokRef : jeton rafraîchi au plus une fois par 10 min pendant une coupure   // resubSync : au plus une synchro des messages par 30 s pendant les réabonnements
+function resubLater(){ if(resubT || !me()) return; resubN++; resubT = setTimeout(function(){ resubT = null; subscribe(); }, Math.min(60000, 2000 * resubN)); }
 function ensureLive(){ if(!me()) return; if(!chan || chan.state !== 'joined'){ clearTimeout(resubT); resubT = null; resubN = resubN || 1; subscribe(); } if(!pres || pres.state !== 'joined') subscribePresence(); }
 window.addEventListener('online', function(){ ensureLive(); syncMsgs(); });
 async function onNotif(n){
@@ -1376,7 +1376,7 @@ function companyHtml(){
   var x = t(), c = x.co, keys = ['shop'].concat(isCourier() ? ['courier'] : []);
   if(keys.indexOf(S.coTab) === -1) S.coTab = 'shop';
   var name = S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : '';
-  var av = S.prof && S.prof.avatar_url ? '<img src="' + esc(S.prof.avatar_url) + '" alt="">' : esc((name || '?').charAt(0).toUpperCase());
+  var av = S.prof && S.prof.avatar_url ? '<img loading="lazy" decoding="async" src="' + esc(S.prof.avatar_url) + '" alt="">' : esc((name || '?').charAt(0).toUpperCase());
   var out = '<div class="hello"><div style="display:flex;align-items:center;gap:16px;min-width:0"><span class="av" style="width:56px;height:56px;font-size:1.1rem">' + av + '</span><div style="min-width:0"><div class="kick">' + esc(c.k) + '</div><h1 style="font-size:1.5rem !important">' + esc(name || c.k) + '</h1><p>' + esc(c.lead) + '</p></div></div>' +
     '<div class="row"><button type="button" class="btn-secondary btn-sm" data-a="siteProfile">' + ic('profile') + esc(c.profile) + '</button></div></div>';
   out += '<section>' + tabsHtml('coTab', S.coTab, keys, c, null);
@@ -1445,7 +1445,7 @@ async function detailHtml(id){
 /* ------------------------------------------------------------------ messagerie (colonne Comms) */
 function commsVisible(){ var c = $('comms'); return live && !!c && c.offsetWidth > 0; }
 function commsBox(){ return commsVisible() ? $('comms') : (S.view === 'msg' ? $('main') : null); }
-function avHtml(id, pres){ var p = S.people[id], n = nameOf(id); var a = '<span class="av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(n.slice(0, 2).toUpperCase())) + '</span>';
+function avHtml(id, pres){ var p = S.people[id], n = nameOf(id); var a = '<span class="av">' + (p && p.avatar_url ? '<img loading="lazy" decoding="async" src="' + esc(p.avatar_url) + '" alt="">' : esc(n.slice(0, 2).toUpperCase())) + '</span>';
   return pres ? '<span class="avw" data-pid="' + esc(id) + '">' + a + '<i class="pres' + (onlineIds[id] ? ' on' : '') + '" aria-hidden="true"></i></span>' : a; }
 /* présence : vert = connecté maintenant sur le site ou l'overlay (même canal que le site), gris = hors ligne */
 var pres = null, onlineIds = {};

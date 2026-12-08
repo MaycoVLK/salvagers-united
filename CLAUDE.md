@@ -38,7 +38,13 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Navigateur de Victor : naviguer et lire seulement, dans des onglets séparés refermés ensuite. Ne jamais saisir d'identifiants, ne jamais publier à sa place.
 
 ## Routines
-- Audit quotidien des logs Supabase (Logs Explorer) : erreurs, requêtes lentes, boucles, trafic.
+- Audit quotidien de Supabase : erreurs, requêtes lentes, boucles, trafic.
+  - Partir de la page **Usage** de l'organisation et de l'**éditeur SQL** (`pg_stat_statements`, tailles des tables et du stockage) : ils ne consomment rien.
+  - **Éviter le Logs Explorer** : chaque requête y relit les logs et consomme le quota « Log Query » (100 Go/mois en gratuit, dépassé le 7/12/2026 à cause d'audits trop larges). Si un log précis est indispensable : une seule source, une fenêtre d'une heure, un `LIMIT`.
+
+## Images
+- Toute image envoyée par un joueur passe par `CUImg.shrink` / `CUImg.fromCanvas` (`cu-img.js`) : WebP, 1280-1600 px max. Les GIF animés (logos) sont limités à 1 Mo.
+- Les photos déjà en ligne trop lourdes se recompressent depuis la console admin (tâche « Photos trop lourdes »).
 
 ## Overlay Windows (`overlay-win/`)
 - App Go + WebView2. Version actuelle 0.5.5. Pas de droits administrateur (exigence du Microsoft Store).

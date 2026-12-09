@@ -91,7 +91,7 @@
 
     /* ---------- rendu */
     function name(id){ var p = S.people[id]; return p ? (p.rsi_handle || p.discord_username || '—') : '—'; }
-    function av(id){ var p = S.people[id], n = name(id); return '<span class="cu-crew-av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(n.charAt(0).toUpperCase())) + '</span>'; }
+    function av(id){ var p = S.people[id], n = name(id); return '<span class="cu-crew-av">' + (p && p.avatar_url ? '<img loading="lazy" decoding="async" src="' + esc(p.avatar_url) + '" alt="">' : esc(n.charAt(0).toUpperCase())) + '</span>'; }
     function switchHtml(){
       var t = L(), on = !!S.mine;
       return '<button type="button" class="cu-duty' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-crew="toggle" aria-label="' + esc(t.me) + '">' +

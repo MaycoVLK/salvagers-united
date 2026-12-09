@@ -374,7 +374,7 @@
     var img = $('shopLogoPreviewImg'), logo = pv.querySelector('.cu-ph-logo');
     var src = img && !img.hidden ? img.src : '';
     var nm = pv.querySelector('.cu-ph-name').textContent || '?';
-    var want = src ? '<img src="' + src.replace(/"/g, '&quot;') + '" alt="">' : '<span>' + nm.charAt(0).toUpperCase().replace(/[<>&]/g, '') + '</span>';
+    var want = src ? '<img loading="lazy" decoding="async" src="' + src.replace(/"/g, '&quot;') + '" alt="">' : '<span>' + nm.charAt(0).toUpperCase().replace(/[<>&]/g, '') + '</span>';
     if(logo.__h !== want){ logo.innerHTML = want; logo.__h = want; }
   }
 

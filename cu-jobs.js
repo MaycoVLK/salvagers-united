@@ -489,7 +489,7 @@
     var mission = '';
     if(!mine && take && ['accepted','submitted','rejected','approved','validated'].indexOf(take.status) !== -1){   // (l'organisateur à bord n'a pas de preuve à envoyer)
       mission = '<section class="cu-jsec"><h4>' + esc(t.yourMission) + ' <span class="cu-jstatus s-t-' + take.status + '">' + esc(stName(j, take.status)) + '</span></h4>' + (isGroup(j) && take.status === 'rejected' && j.status === 'open' ? '<p class="ds-note tone-warn">' + esc(t.rejHint) + '</p>' : '') +
-        (take.proof_url ? '<a class="cu-proof" href="' + esc(take.proof_url) + '" target="_blank" rel="noopener"><img src="' + esc(take.proof_url) + '" alt=""></a>' : '') +
+        (take.proof_url ? '<a class="cu-proof" href="' + esc(take.proof_url) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + esc(take.proof_url) + '" alt=""></a>' : '') +
         (isGroup(j) ? (['accepted','approved'].indexOf(take.status) !== -1 && (j.status === 'open' || j.status === 'full') ? '<div class="cu-jact"><button type="button" class="btn-cancel" data-j="abandon" data-id="' + id + '">' + esc(t.leave) + '</button></div>' : '') :
         take.status === 'accepted' || take.status === 'rejected' ? '<p class="cu-jhint">' + esc(t.proofHint) + '</p>' +
           '<form class="cu-jproof" data-id="' + id + '"><label>' + esc(t.file) + '<input type="file" accept="image/*" name="f"></label>' +
@@ -503,7 +503,7 @@
       takersHtml = '<section class="cu-jsec"><h4>' + esc(t.takers) + '</h4>' + (takers.length ? takers.map(function(x){
         return '<div class="cu-taker"><div class="cu-taker-h"><button type="button" class="cu-taker-n" data-j="profile" data-u="' + x.taker_id + '">' + esc(nameOf(x.taker_id)) + '</button>' +
           '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span></div>' +
-          (x.proof_url ? '<a class="cu-proof" href="' + esc(x.proof_url) + '" target="_blank" rel="noopener"><img src="' + esc(x.proof_url) + '" alt=""></a>' : (j.proof_required ? '<p class="cu-jhint">' + esc(t.noProof) + '</p>' : '')) +
+          (x.proof_url ? '<a class="cu-proof" href="' + esc(x.proof_url) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + esc(x.proof_url) + '" alt=""></a>' : (j.proof_required ? '<p class="cu-jhint">' + esc(t.noProof) + '</p>' : '')) +
           (x.proof_note ? '<p class="cu-jnote">' + esc(x.proof_note) + '</p>' : '') +
           '<div class="cu-jact">' + (x.status === 'submitted' || x.status === 'accepted' ? '<button type="button" class="btn-primary" data-j="ok" data-id="' + id + '" data-u="' + x.taker_id + '">' + esc(isGroup(j) ? t.approve : t.validate) + '</button>' : '') +
           (x.status === 'submitted' ? '<button type="button" class="btn-cancel" data-j="ko" data-id="' + id + '" data-u="' + x.taker_id + '">' + esc(t.reject) + '</button>' : '') +
@@ -615,7 +615,7 @@
     var photo = null, prev = f.querySelector('.cu-jphoto-prev'), delB = f.querySelector('.cu-jphoto-del'), pIn = f.querySelector('input[name=photo]');
     var showPrev = function(){
       var c = f.querySelector('input[name=cat]:checked').value;
-      if(photo){ var u = URL.createObjectURL(photo); prev.innerHTML = '<img src="' + u + '" alt="">'; prev.classList.add('has-photo'); }
+      if(photo){ var u = URL.createObjectURL(photo); prev.innerHTML = '<img loading="lazy" decoding="async" src="' + u + '" alt="">'; prev.classList.add('has-photo'); }
       else { prev.innerHTML = artHtml(c); prev.classList.remove('has-photo'); }
       delB.hidden = !photo;
     };
@@ -687,7 +687,7 @@
       if(edit.is_pirate){ pirate = true; f.classList.add('is-pirate'); f.querySelectorAll('.cu-jmode-f button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-m') === '1'); }); }
     }
     var showPrev0 = showPrev;
-    showPrev = function(){ showPrev0(); if(!photo && keepPhoto){ prev.innerHTML = '<img src="' + esc(keepPhoto) + '" alt="">'; prev.classList.add('has-photo'); delB.hidden = false; } };
+    showPrev = function(){ showPrev0(); if(!photo && keepPhoto){ prev.innerHTML = '<img loading="lazy" decoding="async" src="' + esc(keepPhoto) + '" alt="">'; prev.classList.add('has-photo'); delB.hidden = false; } };
     syncCat();
     if(edit){ f.querySelector('input[name=proof]').checked = !!edit.proof_required; showPrev(); }
     // langue du vocal : celle du job édité, sinon celle du site
@@ -788,9 +788,9 @@
       }
       var btn = f.querySelector('button[type=submit]'); btn.disabled = true;
       if(photo){
+        if(window.CUImg) photo = await window.CUImg.shrink(photo, { max:1280, q:.8 });   // cu-img.js : WebP ~150 Ko (site et overlay)
         var ext = ((photo.name || 'png').split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
         var path = me() + '/jobs/cover-' + Date.now() + '.' + ext;
-        if(typeof window.downscaleImageToJpeg === 'function'){ photo = await window.downscaleImageToJpeg(photo, 1600, .85); ext = /jpe?g$/i.test(photo.name || '') ? 'jpg' : ext; path = me() + '/jobs/cover-' + Date.now() + '.' + ext; }   // même réduction que les photos d'annonces
         var up = await sb.storage.from('marketplace-photos').upload(path, photo, { upsert:true, cacheControl:'31536000' });
         if(up.error){ btn.disabled = false; toast(t.errGeneric + errMsg(up.error), true); return; }
         row.photo_url = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl;
@@ -849,9 +849,9 @@
     var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
     var url = '';
     if(file){
+      if(window.CUImg) file = await window.CUImg.shrink(file, { max:1600, q:.82 });   // preuve : un peu plus de détail lisible
       var ext = ((file.name || 'png').split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
       var path = me() + '/jobs/' + id + '-' + Date.now() + '.' + ext;
-      if(typeof window.downscaleImageToJpeg === 'function'){ file = await window.downscaleImageToJpeg(file, 1600, .85); if(/\.jpg$/i.test(file.name || '')) path = me() + '/jobs/' + id + '-' + Date.now() + '.jpg'; }
       var up = await sb.storage.from('marketplace-photos').upload(path, file, { upsert:true, cacheControl:'31536000' });
       if(up.error){ btn.disabled = false; toast(t.errGeneric + errMsg(up.error), true); return; }
       url = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl;
@@ -974,7 +974,7 @@
     if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); var s = $('cuD-jobs'); if(s) s.__h = null; var ev = $('cuD-events'); if(ev) ev.__h = null; dashBox(); eventsBox(); return r; };
     setTimeout(loadAll, 600);
     var bgN = 0;   // page Jobs affichée : 90 s ; ailleurs (encadré du dashboard, pastille) : 3 min — chaque requête compte dans les logs Supabase
-    setInterval(function(){ if(window.CU.quiet()) return; bgN++; if(!el.hidden) loadAll(); else if(bgN % 2) return; else if($('clientTabDeliveries') && !$('clientTabDeliveries').hidden) loadAll(); else dot(); }, 90000);
+    setInterval(function(){ if(window.CU.quiet()) return; bgN++; if(!el.hidden) loadAll(); else if(bgN % 2) return; else if($('clientTabDeliveries') && !$('clientTabDeliveries').hidden) loadAll(); else dot(); }, 180000);   // les nouveaux jobs arrivent aussi en temps réel : 3 min suffisent en fond
     window.CU.onWake(function(){ if(!el.hidden) loadAll(); else dot(); });
     window.CUJobs = { state:function(){ return S; }, mine:function(){ return S.ready ? myItems() : []; }, open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c, prefill){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c, null, prefill); },
       tab:function(){ return S.tab; },

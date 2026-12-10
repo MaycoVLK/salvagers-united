@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-10-player-radios', at:'2026-12-10',
+    fr:{ t:'Crée ta propre radio', s:'Le lecteur accueille maintenant les radios des joueurs. Crée ta station (pochette, nom, jusqu\'à 10 morceaux, tes créations ou Suno), un admin l\'écoute, puis elle passe à l\'antenne pour tout le monde, sur le site et dans l\'overlay.' },
+    en:{ t:'Create your own radio', s:'The player now hosts player radios. Create your station (cover, name, up to 10 tracks, your own music or Suno), an admin listens to it, then it goes on air for everyone, on the site and in the overlay.' },
+    site:['myradio'], overlay:['myradio'] },
   { id:'2026-12-08-chess', at:'2026-12-08', desktop:true,
     fr:{ t:'Échecs Drake Interplanetary', s:'Nouveau dans l\'arcade : un échiquier en 3D aux couleurs de Drake, avec une vue de dessus. Défie un joueur et jouez chacun à votre rythme : la partie reste ouverte des heures ou des jours, ton adversaire est prévenu à chaque coup.' },
     en:{ t:'Drake Interplanetary chess', s:'New in the arcade: a 3D chessboard in Drake colours, with a top view. Challenge a player and you each play at your own pace: the game stays open for hours or days, and your opponent is notified on every move.' },

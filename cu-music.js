@@ -8,6 +8,8 @@
    - égaliseur piloté par timeupdate (~4 fois / s), pas d'animation CSS en boucle (règle de l'overlay en jeu) ;
    - mini lecteur (pill) : site = quand le lecteur n'est pas à l'écran, overlay = sous la pastille réduite ;
    - touches multimédia du clavier / du système (Media Session) ; un seul onglet du site joue à la fois.
+   - radios des joueurs (cu-radio.js) : addStations(liste) ajoute des stations « joueur » (fichiers sur Cloudflare R2, adresses absolues),
+     dans la même liste que les stations officielles, sans distinction ; hooks({ create, report, mine }) branche « Créer ma radio », « Signaler » et l'état de la radio du joueur.
    API : mount(host, { lang }) · pill(host, { lang, always, onOpen }) · panel(true|false, { lang, onClose }) · refresh() · toggle() · next() · prev() · play(i)
          preview(true|false) (visite guidée : lance un extrait en fondu, puis remet tout comme avant) · game(true|false) · title(lang) · stations
    ===================================================================== */
@@ -38,11 +40,14 @@
     ] }
   ];
   var SID = {}; STATIONS.forEach(function(st){ SID[st.id] = st; });
+  var OFFICIAL = STATIONS.length, HK = {};   // stations officielles d'abord ; HK = branchements de cu-radio.js
   var TX = {
     fr:{ k:'Radio', sts:'Stations', pick:'Choisis ta station', back:'Toutes les stations', openSt:'Ouvrir la station', playSt:'Écouter cette station', now:'En ce moment', tr:'Piste', air:'À l\'antenne', off:'En pause', ready:'Prêt à jouer', play:'Lecture', pause:'Pause', prev:'Titre précédent', next:'Titre suivant',
-      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', up:'À suivre', track:'Titre', playT:'Écouter', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres' },
+      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', up:'À suivre', track:'Titre', playT:'Écouter', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres',
+      mk:'Crée ta radio', mkS:'Ta pochette, tes morceaux (Suno…), jusqu\'à 10 titres. Validée par un admin avant d\'être à l\'antenne.', mine:'Ma radio', report:'Signaler cette radio', mkK:'Ta station', st1:'station', n1:'1 titre' },
     en:{ k:'Radio', sts:'Stations', pick:'Pick your station', back:'All stations', openSt:'Open the station', playSt:'Play this station', now:'Now playing', tr:'Track', air:'On air', off:'Paused', ready:'Ready to play', play:'Play', pause:'Pause', prev:'Previous track', next:'Next track',
-      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', up:'Up next', track:'Track', playT:'Play', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks' }
+      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', up:'Up next', track:'Track', playT:'Play', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks',
+      mk:'Create your radio', mkS:'Your cover, your tracks (Suno…), up to 10 songs. Checked by an admin before going on air.', mine:'My radio', report:'Report this radio', mkK:'Your station', st1:'station', n1:'1 track' }
   };
   var IC = {
     play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
@@ -60,7 +65,7 @@
   var S = { st:'sr', i:0, vol:.6, muted:false, pos:0, started:false, mem:{} };   // mem[station] = { i, p } : titre et position gardés par station
   try{ var sv = JSON.parse(localStorage.getItem('cu-music') || '{}');
     if(sv.mem && typeof sv.mem === 'object') Object.keys(sv.mem).forEach(function(k){ var m = sv.mem[k]; if(SID[k] && m && m.i >= 0 && m.i < SID[k].tracks.length) S.mem[k] = { i:m.i | 0, p:m.p > 0 ? m.p : 0 }; });
-    if(sv.st && SID[sv.st]) S.st = sv.st;
+    if(sv.st && SID[sv.st]) S.st = sv.st; else if(sv.st && /^p-/.test(sv.st)) S.want = { st:sv.st, i:sv.i | 0, p:sv.p > 0 ? sv.p : 0, mem:sv.mem && sv.mem[sv.st] };   // radio de joueur : rétablie quand la liste arrive
     if(sv.i >= 0 && sv.i < SID[S.st].tracks.length) S.i = sv.i; if(typeof sv.v === 'number') S.vol = Math.min(1, Math.max(0, sv.v)); S.muted = !!sv.m; if(sv.p > 0) S.pos = sv.p; }catch(e){}
   var a = null, views = [], pills = [], pv = null, fadeT = null, lastSave = 0, durs = {};
   function ST(){ return SID[S.st]; }
@@ -69,7 +74,8 @@
   function save(){ try{ S.mem[S.st] = { i:S.i, p:a ? Math.floor(a.currentTime) : S.pos }; localStorage.setItem('cu-music', JSON.stringify({ st:S.st, i:S.i, v:Math.round(S.vol * 100) / 100, m:S.muted, p:a ? Math.floor(a.currentTime) : S.pos, mem:S.mem })); }catch(e){} }
   function playing(){ return !!a && !a.paused && !a.ended; }
   function cur(){ return TR()[S.i]; }
-  function cov(st, t){ return BASE + st.dir + (t && t.c || st.cover || st.tracks[0].c); }
+  function cov(st, t){ if(st.abs) return (t && t.c) || st.cover || ''; return BASE + st.dir + (t && t.c || st.cover || st.tracks[0].c); }
+  function src(st, t){ return st.abs ? t.f : BASE + st.dir + t.f; }
   function dur(i, st){ st = st || ST(); return durs[st.id + i] || st.tracks[i].d; }
   function mmss(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
@@ -91,7 +97,7 @@
   }
   function load(i, at){
     S.i = (i + TR().length) % TR().length; S.pos = at || 0;
-    if(a){ a.src = BASE + ST().dir + cur().f; if(S.pos){ var p = S.pos; a.addEventListener('loadedmetadata', function f(){ a.removeEventListener('loadedmetadata', f); try{ a.currentTime = p; }catch(e){} }); } }
+    if(a){ a.src = src(ST(), cur()); if(S.pos){ var p = S.pos; a.addEventListener('loadedmetadata', function f(){ a.removeEventListener('loadedmetadata', f); try{ a.currentTime = p; }catch(e){} }); } }
     save(); paint(); session();
   }
   function tune(id){ if(!SID[id] || id === S.st) return; save(); S.st = id; var m = S.mem[id] || { i:0, p:0 }; S.i = m.i; S.pos = m.p; if(a) load(S.i, S.pos); else { save(); paint(); } }
@@ -141,7 +147,7 @@
     var ms = navigator.mediaSession; if(!ms || !w.MediaMetadata) return;
     try{
       var t = cur();
-      ms.metadata = new MediaMetadata({ title:t.t, artist:ST().artist, album:ST().name, artwork:[{ src:location.origin + cov(ST(), t), sizes:'320x320', type:'image/webp' }] });
+      var cv = cov(ST(), t); ms.metadata = new MediaMetadata({ title:t.t, artist:ST().artist, album:ST().name, artwork:cv ? [{ src:/^https?:/.test(cv) ? cv : location.origin + cv, sizes:'320x320' }] : [] });
       ms.playbackState = playing() ? 'playing' : 'paused';
       if(!session.on){ session.on = 1;
         ms.setActionHandler('play', function(){ own(); go(); }); ms.setActionHandler('pause', function(){ own(); stop(); });
@@ -151,48 +157,65 @@
 
   /* ---------- vues ---------- */
   function eq(){ return '<span class="cu-mp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'; }
+  function cnt(x, n){ return n === 1 ? x.n1 : x.n.replace('{n}', n); }
+  function nst(x, n){ return n + ' ' + (n === 1 ? x.st1 : x.sts.toLowerCase()); }
   function n2(k){ return String(k + 1).padStart(2, '0'); }
   function total(st){ var t = 0; st.tracks.forEach(function(tr, k){ t += dur(k, st); }); return Math.round(t / 60); }
   function lg(v){ return L(v.o) === TX.en ? 'en' : 'fr'; }
   // où en était le joueur (choix de la station ou détail d'un album) : partagé par toutes les vues de la page
   var NAV = null;
   function nav(){ return NAV || (NAV = { view:S.started ? 'album' : 'stations', st:S.st }); }   // figé au 1er affichage : lancer une station ne change pas d'écran
+  // pochette générée (radio de joueur sans image) : initiale sur un dégradé dérivé du nom
+  function gen(st, cls){ var h = 0; for(var k = 0; k < st.name.length; k++) h = (h * 31 + st.name.charCodeAt(k)) % 360;
+    return '<span class="' + cls + ' is-gen" style="--h:' + h + '"><b>' + esc((st.name.trim()[0] || '?').toUpperCase()) + '</b></span>'; }
+  function img(st, t, lazy){ var c = cov(st, t); return c ? '<img src="' + esc(c) + '" alt="" width="320" height="320"' + (lazy ? ' loading="lazy"' : '') + ' decoding="async">' : ''; }
   function art(st, cls){
+    if(!cov(st)) return gen(st, cls);
     if(st.mosaic) return '<span class="' + cls + ' is-mosaic">' + st.mosaic.map(function(c){ return '<img src="' + BASE + st.dir + c + '" alt="" width="320" height="320" loading="lazy" decoding="async">'; }).join('') + '</span>';
-    return '<span class="' + cls + '"><img src="' + cov(st) + '" alt="" width="320" height="320" loading="lazy" decoding="async"></span>';
+    return '<span class="' + cls + '">' + img(st, null, true) + '</span>';
   }
   // écran 1 : les stations (pochette, nom, artiste, genre, nombre de titres ; « en ce moment » sur la station à l'antenne)
   function stationsHtml(v, x){
-    var on = playing(), L2 = lg(v);
-    return '<div class="cu-mp-sh"><b>' + esc(x.pick) + '</b><span>' + STATIONS.length + ' ' + esc(x.sts.toLowerCase()) + '</span></div>' +
-      '<ul class="cu-mp-sts">' + STATIONS.map(function(st){
-        var live = st.id === S.st && S.started, act = live && on, m = memOf(st.id), t = st.tracks[m.i];
-        return '<li class="cu-mp-sc' + (live ? ' is-live' : '') + (act ? ' is-act' : '') + '">' +
+    var on = playing(), L2 = lg(v), mk = HK.create && v.kind === 'player';
+    function card(st){
+      var live = st.id === S.st && S.started, act = live && on, m = memOf(st.id), t = st.tracks[m.i] || st.tracks[0];
+      return '<li class="cu-mp-sc' + (live ? ' is-live' : '') + (act ? ' is-act' : '') + '">' +
           '<button type="button" class="cu-mp-so" data-mp="st" data-s="' + st.id + '" aria-label="' + esc(x.openSt + ' ' + st.name) + '">' +
-            '<span class="cu-mp-samb" aria-hidden="true"><img src="' + cov(st, st.mosaic ? st.tracks[st.tracks.length - 1] : null) + '" alt="" width="320" height="320" loading="lazy" decoding="async"></span>' +
+            '<span class="cu-mp-samb" aria-hidden="true">' + img(st, st.mosaic ? st.tracks[st.tracks.length - 1] : null, true) + '</span>' +
             art(st, 'cu-mp-sa') +
             '<span class="cu-mp-si">' +
-              '<span class="cu-mp-sk">' + (live ? '<i class="cu-mp-dot"></i>' + esc(act ? x.air : x.off) : esc(st.g[L2])) + '</span>' +
+              '<span class="cu-mp-sk">' + (live ? '<i class="cu-mp-dot"></i>' + esc(act ? x.air : x.off) : esc(st.g[L2] || st.g.fr || '')) + '</span>' +
               '<b>' + esc(st.name) + '</b>' +
-              '<small>' + esc(st.artist !== st.name ? st.artist + ' · ' : '') + esc(x.n.replace('{n}', st.tracks.length)) + ' · ' + total(st) + ' min</small>' +
+              '<small>' + esc(st.artist !== st.name ? st.artist + ' · ' : '') + esc(cnt(x, st.tracks.length)) + ' · ' + total(st) + ' min</small>' +
               (live ? '<span class="cu-mp-sn">' + (act ? eq() : '') + '<span>' + esc(x.now) + ' : <em>' + esc(t.t) + '</em></span></span>' : '') +
             '</span>' +
             '<span class="cu-mp-sg" aria-hidden="true">' + IC.go + '</span>' +
           '</button>' +
           '<button type="button" class="cu-mp-b cu-mp-play cu-mp-sp" data-mp="stplay" data-s="' + st.id + '" aria-label="' + esc(act ? x.pause : x.playSt + ' · ' + st.name) + '" title="' + esc(act ? x.pause : x.playSt) + '">' + (act ? IC.pause : IC.play) + '</button>' +
         '</li>';
-      }).join('') + '</ul>';
+    }
+    // carte « Crée ta radio » / « Ma radio » (état fourni par cu-radio.js : brouillon, en attente, refusée, à l'antenne)
+    var mi = HK.mine && HK.mine(L2);
+    var mkc = mk ? '<li class="cu-mp-sc cu-mp-mk"><button type="button" class="cu-mp-so" data-mp="create">' +
+        (mi && mi.c ? '<span class="cu-mp-sa" aria-hidden="true"><img src="' + esc(mi.c) + '" alt="" width="320" height="320" loading="lazy" decoding="async"></span>'
+          : mi ? gen({ name:mi.n || '?' }, 'cu-mp-sa') : '<span class="cu-mp-sa is-mk" aria-hidden="true"><b>+</b></span>') +
+        '<span class="cu-mp-si"><span class="cu-mp-sk">' + esc(mi ? mi.k : x.mkK) + '</span><b>' + esc(mi ? x.mine : x.mk) + '</b><small>' + esc(mi ? mi.s : x.mkS) + '</small></span>' +
+        '<span class="cu-mp-sg" aria-hidden="true">' + IC.go + '</span></button></li>' : '';
+    // une seule liste : stations officielles puis radios des joueurs, sans distinction ; « Crée ta radio » en dernier
+    return '<div class="cu-mp-sh"><b>' + esc(x.pick) + '</b><span>' + esc(nst(x, STATIONS.length)) + '</span></div>' +
+      '<ul class="cu-mp-sts">' + STATIONS.map(card).join('') + mkc + '</ul>';
   }
   // écran 2 : l'album d'une station. Station à l'antenne : lecteur en direct ; autre station : son titre mémorisé, prêt à jouer
   function albumHtml(v, x){
     var st = SID[nav().st] || ST(), live = st.id === S.st, m = memOf(st.id), i = m.i, t = st.tracks[i], on = live && playing(), N = st.tracks.length, nx = (i + 1) % N, L2 = lg(v);
     var du = dur(i, st), pos = live ? (a ? a.currentTime : S.pos) : m.p;
-    var one = !st.tracks.some(function(tr){ return tr.c; });   // une seule pochette pour tout l'album : pas de vignette répétée dans la liste
-    return '<div class="cu-mp-nav"><button type="button" class="cu-mp-bk" data-mp="back">' + IC.back + '<span>' + esc(x.back) + '</span></button><span class="cu-mp-ng">' + esc(st.g[L2]) + '</span></div>' +
+    var one = st.abs || !st.tracks.some(function(tr){ return tr.c; });   // une seule pochette pour tout l'album : pas de vignette répétée dans la liste
+    return '<div class="cu-mp-nav"><button type="button" class="cu-mp-bk" data-mp="back">' + IC.back + '<span>' + esc(x.back) + '</span></button><span class="cu-mp-ng">' + esc(st.g[L2] || st.g.fr || '') + '</span>' +
+        (st.abs && HK.report && !st.mine ? '<button type="button" class="cu-sf-btn cu-mp-rep" data-mp="report" aria-label="' + esc(x.report) + '" title="' + esc(x.report) + '">⋯</button>' : '') + '</div>' +
       '<div class="cu-mp-g">' +
       '<div class="cu-mp-main' + (live ? ' is-live' : '') + '">' +
-        '<div class="cu-mp-amb" aria-hidden="true"><img src="' + cov(st, t) + '" alt="" width="320" height="320" decoding="async"></div>' +
-        '<div class="cu-mp-art"><img src="' + cov(st, t) + '" alt="" width="320" height="320" decoding="async">' + eq() + '</div>' +
+        '<div class="cu-mp-amb" aria-hidden="true">' + img(st, t) + '</div>' +
+        (cov(st, t) ? '<div class="cu-mp-art">' + img(st, t) + eq() + '</div>' : gen(st, 'cu-mp-art').replace('</span>', eq() + '</span>')) +
         '<div class="cu-mp-info">' +
           '<div class="cu-mp-k"><i class="cu-mp-dot"></i><span class="cu-mp-st">' + esc(on ? x.air : live && S.started ? x.off : x.ready) + '</span><span class="cu-mp-vn">' + n2(i) + '<span>/' + n2(N - 1) + '</span></span></div>' +
           '<div class="cu-mp-t" title="' + esc(t.t) + '">' + esc(t.t) + '</div>' +
@@ -210,12 +233,12 @@
         '</div>' +
       '</div>' +
       '<div class="cu-mp-side">' +
-        '<div class="cu-mp-lh"><b>' + esc(st.name) + '</b><span>' + esc(x.n.replace('{n}', N)) + ' · ' + total(st) + ' min</span></div>' +
+        '<div class="cu-mp-lh"><b>' + esc(st.name) + '</b><span>' + esc(cnt(x, N)) + ' · ' + total(st) + ' min</span></div>' +
         '<ol class="cu-mp-list' + (one ? ' is-one' : '') + '" aria-label="' + esc(x.list) + '">' + st.tracks.map(function(tr, k){
           var c = k === i, up = k === nx && on;
           return '<li><button type="button" class="cu-mp-row' + (c ? ' is-cur' : '') + (up ? ' is-next' : '') + '" data-mp="pick" data-i="' + k + '"' + (c ? ' aria-current="true"' : '') + '>' +
             '<span class="cu-mp-rn">' + (c && live ? eq() : '<em>' + n2(k) + '</em>' + IC.play) + '</span>' +
-            (one ? '' : '<img src="' + cov(st, tr) + '" alt="" width="320" height="320" loading="lazy" decoding="async">') +
+            (one ? '' : img(st, tr, true)) +
             '<span class="cu-mp-rt"><b>' + esc(tr.t) + '</b>' + (tr.v || up ? '<small>' + (tr.v ? 'Vol.' + tr.v : '') + (up ? (tr.v ? ' · ' : '') + '<i>' + esc(x.up) + '</i>' : '') + '</small>' : '') + '</span>' +
             '<span class="cu-mp-rd">' + mmss(dur(k, st)) + '</span></button></li>';
         }).join('') + '</ol>' +
@@ -223,7 +246,7 @@
   }
   function pillHtml(x){
     var t = cur(), on = playing();
-    return '<button type="button" class="cu-mp-po" data-mp="open" aria-label="' + esc(x.open) + '" title="' + esc(x.open) + '"><span class="cu-mp-pa"><img src="' + cov(ST(), t) + '" alt="" width="320" height="320">' + eq() + '</span>' +
+    return '<button type="button" class="cu-mp-po" data-mp="open" aria-label="' + esc(x.open) + '" title="' + esc(x.open) + '"><span class="cu-mp-pa">' + (cov(ST(), t) ? img(ST(), t) : gen(ST(), 'cu-mp-pg')) + eq() + '</span>' +
         '<span class="cu-mp-pt"><b>' + esc(t.t) + '</b><small>' + esc(on ? x.air : x.off) + ' · ' + esc(ST().name) + '</small></span><i class="cu-mp-pbar"></i></button>' +
       '<button type="button" class="cu-mp-b" data-mp="toggle" aria-label="' + esc(on ? x.pause : x.play) + '">' + (on ? IC.pause : IC.play) + '</button>' +
       '<button type="button" class="cu-mp-b" data-mp="next" aria-label="' + esc(x.next) + '">' + IC.next + '</button>' +
@@ -239,6 +262,8 @@
     if(k === 'st'){ v.focus = true; go2('album', b.getAttribute('data-s')); return; }
     if(k === 'back'){ v.focus = true; go2('stations'); return; }
     if(k === 'stplay'){ playSt(b.getAttribute('data-s')); return; }
+    if(k === 'create'){ if(HK.create) HK.create(); return; }
+    if(k === 'report'){ var rs = SID[nav().st]; if(rs && HK.report) HK.report(rs, b); return; }
     // dans l'album d'une station qui n'est pas à l'antenne : on choisit le titre, « Lecture » la met à l'antenne
     var vs = v.kind === 'player' ? nav().st : S.st;
     if(vs !== S.st){
@@ -255,7 +280,8 @@
     if(t.classList.contains('cu-mp-bar')){ own(); seek(t.value / 1000); }
     else if(t.classList.contains('cu-mp-vr')){ setVol(t.value / 100); }
   }
-  function sig(v){ var n = nav(), m = memOf(n.st); return [v.kind, S.st, S.i, playing(), S.started, S.muted || !S.vol, L(v.o) === TX.en, dur(S.i) | 0, v.kind === 'player' ? n.view + n.st + m.i : ''].join('|'); }
+  var gen0 = 0;   // incrémenté quand la liste des stations ou l'état « Ma radio » change
+  function sig(v){ var n = nav(), m = memOf(n.st); return [gen0, v.kind, S.st, S.i, playing(), S.started, S.muted || !S.vol, L(v.o) === TX.en, dur(S.i) | 0, v.kind === 'player' ? n.view + n.st + m.i : ''].join('|'); }
   function paint(){
     // une vue hors de la page (overlay : replacée à chaque rendu) reste inscrite jusqu'à destroy()
     views.concat(pills).forEach(function(v){
@@ -360,6 +386,22 @@
   }
   function panelOpen(){ return !!(pop && !pop.hidden); }
 
-  w.CUMusic = { stations:STATIONS, tracks:SID.sr.tracks, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview, game:game,
+  /* ---------- radios des joueurs ---------- */
+  // liste = [{ id:'p-…', name, artist, g:{fr,en}, cover, abs:true, mine, tracks:[{ f:url, t, d }] }] : remplace les stations « joueur » précédentes
+  function addStations(list){
+    var keep = STATIONS.slice(0, OFFICIAL);
+    (list || []).forEach(function(st){ if(st && st.id && st.tracks && st.tracks.length) keep.push(st); });
+    STATIONS.length = 0; Array.prototype.push.apply(STATIONS, keep);
+    SID = {}; STATIONS.forEach(function(st){ SID[st.id] = st; });
+    Object.keys(S.mem).forEach(function(k){ var st = SID[k]; if(!st || S.mem[k].i >= st.tracks.length) delete S.mem[k]; });
+    if(S.want && SID[S.want.st] && !S.started){ var wt = S.want; S.want = null; S.st = wt.st; S.i = Math.min(wt.i, SID[wt.st].tracks.length - 1); S.pos = wt.p; if(wt.mem) S.mem[wt.st] = wt.mem; if(a) load(S.i, S.pos); }
+    if(!SID[S.st]){ if(a && playing()) a.pause(); S.st = 'sr'; S.i = 0; S.pos = 0; if(a) load(0, 0); }   // la radio écoutée a été retirée
+    else if(S.i >= TR().length){ S.i = 0; S.pos = 0; }
+    if(NAV && !SID[NAV.st]) NAV = { view:'stations', st:S.st };
+    gen0++; paint();
+  }
+  function hooks(o){ HK = o || {}; gen0++; paint(); }
+
+  w.CUMusic = { stations:STATIONS, addStations:addStations, hooks:hooks, tracks:SID.sr.tracks, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview, game:game,
     refresh:paint, playing:playing, started:function(){ return S.started; }, title:function(lang){ var x = TX[lang === 'en' ? 'en' : 'fr']; return x.k; } };
 })();

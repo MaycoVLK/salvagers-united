@@ -27,18 +27,18 @@ create table if not exists public.player_radios (
 );
 create index if not exists player_radios_status_idx on public.player_radios (status, reviewed_at desc);
 
-alter table public.player_radios enable row level security;
-drop policy if exists "radios: approved, own or admin" on public.player_radios;
-create policy "radios: approved, own or admin" on public.player_radios for select
-  using (status = 'approved' or owner_id = auth.uid()
-         or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
--- aucune écriture directe : tout passe par les fonctions ci-dessous
-grant select on public.player_radios to anon, authenticated;
-
 create or replace function public.cu_is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
 $$;
+
+alter table public.player_radios enable row level security;
+drop policy if exists "radios: approved, own or admin" on public.player_radios;
+-- cu_is_admin() (security definer) : les visiteurs non connectés n'ont pas le droit de lire profiles
+create policy "radios: approved, own or admin" on public.player_radios for select
+  using (status = 'approved' or owner_id = auth.uid() or public.cu_is_admin());
+-- aucune écriture directe : tout passe par les fonctions ci-dessous
+grant select on public.player_radios to anon, authenticated;
 
 -- toutes les clés R2 d'une radio (morceaux + pochette)
 create or replace function public.cu_radio_keys(r public.player_radios) returns text[]
@@ -150,3 +150,4 @@ revoke all on function public.radio_save(text, text, text, jsonb), public.radio_
   public.admin_radio_review(uuid, boolean, text), public.admin_radio_delete(uuid), public.radio_quota(), public.cu_is_admin() from public, anon;
 grant execute on function public.radio_save(text, text, text, jsonb), public.radio_submit(boolean), public.radio_delete_mine(),
   public.admin_radio_review(uuid, boolean, text), public.admin_radio_delete(uuid), public.radio_quota(), public.cu_is_admin() to authenticated;
+grant execute on function public.cu_is_admin() to anon;   -- utilisée par la règle de lecture (renvoie toujours false pour un visiteur)

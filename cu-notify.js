@@ -161,7 +161,7 @@
       chess:['Échecs', 'Du nouveau dans une partie : c\'est peut-être à toi de jouer.'],
       client_order_removed:['Commande retirée', 'Un administrateur a retiré une de tes commandes.'],
       crew_expired:['Ta dispo a expiré', 'Tu joues encore ? Clique ici pour te remettre dispo.'],
-      radio_ok:['Ta radio est à l\'antenne', 'Elle est dans le lecteur de tous les joueurs, sous « Radios des joueurs ».'],
+      radio_ok:['Ta radio est à l\'antenne', 'Elle est dans la liste des stations de tous les joueurs.'],
       radio_ko:['Ta radio a été refusée', 'Ouvre « Ma radio » pour voir le motif et la corriger.'],
       radio_pending:['Radio à valider', 'Un joueur a envoyé sa radio : écoute-la dans la console de gestion.'],
       other:['Notification', 'Du nouveau sur Couriers United.']
@@ -180,7 +180,7 @@
       chess:['Chess', 'News in one of your games: it may be your move.'],
       client_order_removed:['Order removed', 'An administrator removed one of your orders.'],
       crew_expired:['Your availability expired', 'Still playing? Click here to be available again.'],
-      radio_ok:['Your radio is on air', 'It\'s in every player\'s radio, under "Player radios".'],
+      radio_ok:['Your radio is on air', 'It\'s in every player\'s station list.'],
       radio_ko:['Your radio was declined', 'Open "My radio" to see the reason and fix it.'],
       radio_pending:['Radio to review', 'A player sent their radio: listen to it in the admin console.'],
       other:['Notification', 'News on Couriers United.']

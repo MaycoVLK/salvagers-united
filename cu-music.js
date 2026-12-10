@@ -9,7 +9,7 @@
    - mini lecteur (pill) : site = quand le lecteur n'est pas à l'écran, overlay = sous la pastille réduite ;
    - touches multimédia du clavier / du système (Media Session) ; un seul onglet du site joue à la fois.
    - radios des joueurs (cu-radio.js) : addStations(liste) ajoute des stations « joueur » (fichiers sur Cloudflare R2, adresses absolues),
-     rangées sous « Radios des joueurs » ; hooks({ create, report, mine }) branche « Créer ma radio », « Signaler » et l'état de la radio du joueur.
+     dans la même liste que les stations officielles, sans distinction ; hooks({ create, report, mine }) branche « Créer ma radio », « Signaler » et l'état de la radio du joueur.
    API : mount(host, { lang }) · pill(host, { lang, always, onOpen }) · panel(true|false, { lang, onClose }) · refresh() · toggle() · next() · prev() · play(i)
          preview(true|false) (visite guidée : lance un extrait en fondu, puis remet tout comme avant) · game(true|false) · title(lang) · stations
    ===================================================================== */
@@ -44,10 +44,10 @@
   var TX = {
     fr:{ k:'Radio', sts:'Stations', pick:'Choisis ta station', back:'Toutes les stations', openSt:'Ouvrir la station', playSt:'Écouter cette station', now:'En ce moment', tr:'Piste', air:'À l\'antenne', off:'En pause', ready:'Prêt à jouer', play:'Lecture', pause:'Pause', prev:'Titre précédent', next:'Titre suivant',
       vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', up:'À suivre', track:'Titre', playT:'Écouter', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres',
-      off2:'Stations officielles', pl:'Radios des joueurs', by:'par {n}', mk:'Crée ta radio', mkS:'Ta pochette, tes morceaux (Suno…), jusqu\'à 10 titres. Validée par un admin avant d\'être à l\'antenne.', mine:'Ma radio', report:'Signaler cette radio', mkK:'Ta station', st1:'station', n1:'1 titre' },
+      mk:'Crée ta radio', mkS:'Ta pochette, tes morceaux (Suno…), jusqu\'à 10 titres. Validée par un admin avant d\'être à l\'antenne.', mine:'Ma radio', report:'Signaler cette radio', mkK:'Ta station', st1:'station', n1:'1 titre' },
     en:{ k:'Radio', sts:'Stations', pick:'Pick your station', back:'All stations', openSt:'Open the station', playSt:'Play this station', now:'Now playing', tr:'Track', air:'On air', off:'Paused', ready:'Ready to play', play:'Play', pause:'Pause', prev:'Previous track', next:'Next track',
       vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', up:'Up next', track:'Track', playT:'Play', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks',
-      off2:'Official stations', pl:'Player radios', by:'by {n}', mk:'Create your radio', mkS:'Your cover, your tracks (Suno…), up to 10 songs. Checked by an admin before going on air.', mine:'My radio', report:'Report this radio', mkK:'Your station', st1:'station', n1:'1 track' }
+      mk:'Create your radio', mkS:'Your cover, your tracks (Suno…), up to 10 songs. Checked by an admin before going on air.', mine:'My radio', report:'Report this radio', mkK:'Your station', st1:'station', n1:'1 track' }
   };
   var IC = {
     play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
@@ -176,17 +176,17 @@
   }
   // écran 1 : les stations (pochette, nom, artiste, genre, nombre de titres ; « en ce moment » sur la station à l'antenne)
   function stationsHtml(v, x){
-    var on = playing(), L2 = lg(v), off = STATIONS.slice(0, OFFICIAL), pl = STATIONS.slice(OFFICIAL), mk = HK.create && v.kind === 'player';
+    var on = playing(), L2 = lg(v), mk = HK.create && v.kind === 'player';
     function card(st){
       var live = st.id === S.st && S.started, act = live && on, m = memOf(st.id), t = st.tracks[m.i] || st.tracks[0];
-      return '<li class="cu-mp-sc' + (live ? ' is-live' : '') + (act ? ' is-act' : '') + (st.abs ? ' is-pl' : '') + '">' +
+      return '<li class="cu-mp-sc' + (live ? ' is-live' : '') + (act ? ' is-act' : '') + '">' +
           '<button type="button" class="cu-mp-so" data-mp="st" data-s="' + st.id + '" aria-label="' + esc(x.openSt + ' ' + st.name) + '">' +
             '<span class="cu-mp-samb" aria-hidden="true">' + img(st, st.mosaic ? st.tracks[st.tracks.length - 1] : null, true) + '</span>' +
             art(st, 'cu-mp-sa') +
             '<span class="cu-mp-si">' +
               '<span class="cu-mp-sk">' + (live ? '<i class="cu-mp-dot"></i>' + esc(act ? x.air : x.off) : esc(st.g[L2] || st.g.fr || '')) + '</span>' +
               '<b>' + esc(st.name) + '</b>' +
-              '<small>' + esc(st.abs ? x.by.replace('{n}', st.artist) + ' · ' : st.artist !== st.name ? st.artist + ' · ' : '') + esc(cnt(x, st.tracks.length)) + ' · ' + total(st) + ' min</small>' +
+              '<small>' + esc(st.artist !== st.name ? st.artist + ' · ' : '') + esc(cnt(x, st.tracks.length)) + ' · ' + total(st) + ' min</small>' +
               (live ? '<span class="cu-mp-sn">' + (act ? eq() : '') + '<span>' + esc(x.now) + ' : <em>' + esc(t.t) + '</em></span></span>' : '') +
             '</span>' +
             '<span class="cu-mp-sg" aria-hidden="true">' + IC.go + '</span>' +
@@ -201,11 +201,9 @@
           : mi ? gen({ name:mi.n || '?' }, 'cu-mp-sa') : '<span class="cu-mp-sa is-mk" aria-hidden="true"><b>+</b></span>') +
         '<span class="cu-mp-si"><span class="cu-mp-sk">' + esc(mi ? mi.k : x.mkK) + '</span><b>' + esc(mi ? x.mine : x.mk) + '</b><small>' + esc(mi ? mi.s : x.mkS) + '</small></span>' +
         '<span class="cu-mp-sg" aria-hidden="true">' + IC.go + '</span></button></li>' : '';
-    var two = pl.length || mk;
-    return '<div class="cu-mp-sh"><b>' + esc(two ? x.off2 : x.pick) + '</b><span>' + esc(nst(x, off.length)) + '</span></div>' +
-      '<ul class="cu-mp-sts">' + off.map(card).join('') + '</ul>' +
-      (two ? '<div class="cu-mp-sh is-pl"><b>' + esc(x.pl) + '</b><span>' + (pl.length ? esc(nst(x, pl.length)) : '') + '</span></div>' +
-        '<ul class="cu-mp-sts">' + pl.map(card).join('') + mkc + '</ul>' : '');
+    // une seule liste : stations officielles puis radios des joueurs, sans distinction ; « Crée ta radio » en dernier
+    return '<div class="cu-mp-sh"><b>' + esc(x.pick) + '</b><span>' + esc(nst(x, STATIONS.length)) + '</span></div>' +
+      '<ul class="cu-mp-sts">' + STATIONS.map(card).join('') + mkc + '</ul>';
   }
   // écran 2 : l'album d'une station. Station à l'antenne : lecteur en direct ; autre station : son titre mémorisé, prêt à jouer
   function albumHtml(v, x){
@@ -221,7 +219,7 @@
         '<div class="cu-mp-info">' +
           '<div class="cu-mp-k"><i class="cu-mp-dot"></i><span class="cu-mp-st">' + esc(on ? x.air : live && S.started ? x.off : x.ready) + '</span><span class="cu-mp-vn">' + n2(i) + '<span>/' + n2(N - 1) + '</span></span></div>' +
           '<div class="cu-mp-t" title="' + esc(t.t) + '">' + esc(t.t) + '</div>' +
-          '<div class="cu-mp-a">' + esc(st.abs ? x.by.replace('{n}', st.artist) : st.artist) + ' <span>· ' + esc(t.v ? 'Vol.' + t.v : st.name) + '</span></div>' +
+          '<div class="cu-mp-a">' + esc(st.artist) + ' <span>· ' + esc(t.v ? 'Vol.' + t.v : st.name) + '</span></div>' +
         '</div>' +
         '<div class="cu-mp-seek"><span class="cu-mp-ct">' + mmss(pos) + '</span>' +
           '<input type="range" class="cu-mp-bar" min="0" max="1000" step="1" value="' + Math.round(Math.min(1, pos / du) * 1000) + '" style="--p:' + (Math.min(1, pos / du) * 100).toFixed(2) + '%" aria-label="' + esc(x.seek) + '"' + (live ? '' : ' disabled') + '>' +

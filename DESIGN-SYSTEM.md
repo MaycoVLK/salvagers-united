@@ -16,6 +16,7 @@ Vitrine vivante (toutes les briques rendues) : `/ds.html`
 | `cu-career.js` | Composants JS partagés : `CUCareer` (cartes carrière), `CUKit` (places, équipage, compte à rebours). |
 | `cu-dialog.js` | `cuConfirm()` (confirmation) et `cuAlert()` (bandeau d'info). Jamais `confirm()` / `alert()` natifs. |
 | `cu-safety.js` | Menu ⋯ Signaler / Bloquer. |
+| `cu-radio.js` | `CURadio` : radios des joueurs. Éditeur « Ma radio » (fenêtre `.cu-dlg.cu-rd` : pochette, nom, genre, 10 morceaux, droits), validation admin (`.cu-rv`), stations validées ajoutées au lecteur (`CUMusic.addStations`, section « Radios des joueurs » + carte `.cu-mp-mk`). Fichiers sur Cloudflare R2 via `/api/radio` (liens signés), fiche en base `player_radios`. Site : démarrage automatique ; overlay : `CURadio.init({ sb, lang, toast, onCreate })`. |
 | `cu-img.js` | `CUImg` : toute image envoyée par un joueur (`shrink(file, {max, q, alpha})`, `fromCanvas(canvas, nom, opts)`) part en WebP léger ; GIF de logo limité à `CUImg.GIF_MAX` (1 Mo). Chargé avant `cu-app.js`. |
 | `cu-music.js` | `CUMusic` : radio de bord à plusieurs stations (`STATIONS` : Salvage and Riff, Quasi Jazzy Radio…), un seul lecteur audio par page, fichiers `/music/` (un dossier par station). Ajouter une station = une entrée dans `STATIONS` (dossier, artiste, genre FR/EN, pochette ou mosaïque, titres). |
 | `cu-arcade.js` | `CUArcade` : arcade de bord (site), moteur commun des jeux `cu-game-*.js` chargés à la demande. |

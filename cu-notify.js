@@ -71,7 +71,7 @@
   var CAT = {
     direct_message:'comms', client_marketplace:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
     client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job',
-    client_order_removed:'alert', chess:'courier'
+    client_order_removed:'alert', chess:'courier', radio_ok:'courier', radio_ko:'alert', radio_pending:'job'
   };
   // Plusieurs onglets du site ouverts : un seul joue le son (le premier visible), pas tous en même temps.
   function claim(kind){
@@ -161,6 +161,9 @@
       chess:['Échecs', 'Du nouveau dans une partie : c\'est peut-être à toi de jouer.'],
       client_order_removed:['Commande retirée', 'Un administrateur a retiré une de tes commandes.'],
       crew_expired:['Ta dispo a expiré', 'Tu joues encore ? Clique ici pour te remettre dispo.'],
+      radio_ok:['Ta radio est à l\'antenne', 'Elle est dans le lecteur de tous les joueurs, sous « Radios des joueurs ».'],
+      radio_ko:['Ta radio a été refusée', 'Ouvre « Ma radio » pour voir le motif et la corriger.'],
+      radio_pending:['Radio à valider', 'Un joueur a envoyé sa radio : écoute-la dans la console de gestion.'],
       other:['Notification', 'Du nouveau sur Couriers United.']
     },
     en:{
@@ -177,6 +180,9 @@
       chess:['Chess', 'News in one of your games: it may be your move.'],
       client_order_removed:['Order removed', 'An administrator removed one of your orders.'],
       crew_expired:['Your availability expired', 'Still playing? Click here to be available again.'],
+      radio_ok:['Your radio is on air', 'It\'s in every player\'s radio, under "Player radios".'],
+      radio_ko:['Your radio was declined', 'Open "My radio" to see the reason and fix it.'],
+      radio_pending:['Radio to review', 'A player sent their radio: listen to it in the admin console.'],
       other:['Notification', 'News on Couriers United.']
     }
   };
@@ -216,6 +222,8 @@
       kind = 'job'; action = function(){ if(window.CUArcade && window.CUArcade.chess) window.CUArcade.chess(n.ref_id); };
     }
     else if(cat === 'crew_expired'){ kind = 'job'; action = function(){ if(window.CUCrew) window.CUCrew.resume(); }; return show({ kind:kind, title:title, text:text, action:action, ms:300000 }); }
+    else if(cat === 'radio_ok' || cat === 'radio_ko'){ action = function(){ if(window.CURadio) window.CURadio.editor(); }; }
+    else if(cat === 'radio_pending') action = function(){ if(window.CURadio) window.CURadio.review(); };
     else if(cat === 'courier_pending') action = function(){ if(window.CUJobs) window.CUJobs.courier(); };
     else if(cat === 'client_orders' || cat === 'client_order_removed') action = function(){ window.CU.go('orders'); };
     else if(/marketplace|resource_offer|blueprint_request/.test(cat)) action = function(){ try{ if(isMobileMsgUI()) openMobileMessages(); else openMessagesPanel(); }catch(e){} };

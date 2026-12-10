@@ -46,6 +46,12 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Toute image envoyée par un joueur passe par `CUImg.shrink` / `CUImg.fromCanvas` (`cu-img.js`) : WebP, 1280-1600 px max. Les GIF animés (logos) sont limités à 1 Mo.
 - Les photos déjà en ligne trop lourdes se recompressent depuis la console admin (tâche « Photos trop lourdes »).
 
+## Radios des joueurs
+- Fichiers audio et pochettes sur **Cloudflare R2**, jamais sur Supabase (egress). Supabase ne garde que la fiche (`player_radios`).
+- `/api/radio` délivre des liens d'envoi signés (8 Mo par morceau, 10 morceaux, 1 radio par joueur) ; clés R2 uniquement dans les variables Vercel (`R2_*`).
+- Toute radio est validée par un admin (console de gestion) ; toute modification repasse en validation.
+- Vercel Hobby : **12 fonctions `/api` maximum**, on y est. Une nouvelle route = regrouper dans une fonction existante.
+
 ## Overlay Windows (`overlay-win/`)
 - App Go + WebView2. Version actuelle 0.5.5. Pas de droits administrateur (exigence du Microsoft Store).
 - Publiée sur le Microsoft Store : ID `9P38WKDVHFBH`, fiche https://apps.microsoft.com/detail/9P38WKDVHFBH

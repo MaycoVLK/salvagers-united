@@ -26,6 +26,7 @@
         arcade:['L\'arcade de bord','Trois jeux pour les trajets quantum : Soute (en solo ou en duel), Embuscade dans Pyro (escorte sans fin en F7A Hornet Mk II) et Assaut au sol, un char à piloter seul ou jusqu\'à 4 : pilote, anti-aérien, tourelle lourde, AA arrière. Invite ton équipage depuis « Jouer › Mode équipage ». Classements de la semaine et de tous les temps.'],
         chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur avec « Nouvelle partie », puis jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire est prévenu à chaque coup (site et overlay). Deux vues : 3D et dessus.'],
         music:['La radio de bord','Choisis ta station : la synthwave industrielle de Salvage and Riff ou le jazz spatial de Quasi Jazzy Radio. Ouvre-la pour voir l\'album et choisir un titre, ou lance-la d\'un clic. Elle est rangée dans le coin « Hors service », en bas de la barre latérale (menu Plus sur téléphone). Ferme le lecteur : la musique continue, et un mini lecteur te suit en bas de l\'écran.'],
+        myradio:['Crée ta radio','Nouveau dans le lecteur : « Radios des joueurs ». Crée ta station avec ta pochette et jusqu\'à 10 morceaux (tes créations, Suno…). Un admin l\'écoute, puis elle passe à l\'antenne pour tous les joueurs, sur le site et dans l\'overlay.'],
         jobs:['Le tableau des jobs','Primes, escortes, taxi, events… Les contrats publiés par les joueurs. Accepte-en un, joue, l\'organisateur valide ta mission.'],
         crew:['Ma dispo','Un clic pour dire « je suis prêt » : crewman ou coursier, de 1 à 4 h. Tu apparais sur le site, dans l\'overlay et sur Discord, puis ça se coupe tout seul.'],
         create:['Créer','Publie un job, organise un event, recrute un équipage ou mets un objet en vente. Le menu s\'adapte à la page où tu es.'],
@@ -49,6 +50,7 @@
         arcade:['The onboard arcade','Three games for quantum travel: Cargo Hold (solo or head-to-head), Pyro Ambush (endless escort in an F7A Hornet Mk II) and Ground Assault, a tank to drive alone or with up to 4: driver, anti-air, heavy turret, rear AA. Invite your crew from "Play › Crew mode". Weekly and all-time leaderboards.'],
         chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 and by correspondence: challenge a player with "New game", then you each play at your own pace, even over several days. Your opponent is notified on every move (website and overlay). Two views: 3D and top.'],
         music:['The onboard radio','Pick your station: Salvage and Riff\'s industrial synthwave or Quasi Jazzy Radio\'s space jazz. Open one to see the album and pick a track, or start it in one click. It lives in the "Off duty" corner at the bottom of the sidebar (More menu on phones). Close the player: the music keeps going and a mini player follows you at the bottom of the screen.'],
+        myradio:['Create your radio','New in the player: "Player radios". Create your station with your cover and up to 10 tracks (your own music, Suno…). An admin listens to it, then it goes on air for every player, on the site and in the overlay.'],
         jobs:['The job board','Bounties, escorts, taxi, events… Contracts posted by players. Accept one, play, the host approves your mission.'],
         crew:['My availability','One click to say "I\'m ready": crewman or courier, for 1 to 4 h. You show up on the site, in the overlay and on Discord, then it turns itself off.'],
         create:['Create','Post a job, host an event, recruit a crew or sell an item. The menu adapts to the page you\'re on.'],
@@ -69,6 +71,10 @@
     { k:'sell',     sel:['#cuSellP.is-open', '#cuSellP'], prep:function(){ go('orders'); }, tap:['#cuDeck .cu-dk-q.is-where'], afterTap:function(){ peek(true); } },
     { k:'music',    sel:['.cu-mp-pop:not([hidden])', '#cuNav .cu-off-b[data-k="radio"]', '#cuNav .cu-nav-btn[data-k="more"]'], tap:['#cuNav .cu-off-b[data-k="radio"]'],
       tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="radio"]'); return !!(b && b.offsetParent) && !(w.CUMusic && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
+    // radios des joueurs : la carte « Crée ta radio » (ou « Ma radio ») en bas de la liste des stations
+    { k:'myradio',  sel:['.cu-mp-pop:not([hidden]) .cu-mp-mk', '.cu-mp-pop:not([hidden])', '#cuNav .cu-off-b[data-k="radio"]', '#cuNav .cu-nav-btn[data-k="more"]'], tap:['#cuNav .cu-off-b[data-k="radio"]'],
+      prep:function(){ if(w.CUMusic && w.CUMusic.panelOpen()) radioCard(); },
+      tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="radio"]'); return !!(b && b.offsetParent) && !(w.CUMusic && w.CUMusic.panelOpen()); }, afterTap:function(){ radioCard(); } },
     // arcade : sur ordinateur seulement (sur téléphone, le bouton n'existe pas : l'étape est sautée)
     { k:'arcade',   sel:['#cuArcPage:not([hidden]) .cu-arc-grid', '#cuNav .cu-off-b[data-k="arcade"]'], tap:['#cuNav .cu-off-b[data-k="arcade"]'],
       tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="arcade"]'); return !!(b && b.offsetParent); }, afterTap:function(){ if(w.CUArcade && w.CUArcade.desktop()) go('arcade'); } },
@@ -209,6 +215,13 @@
       else{ M.preview(false); if(musicPanel){ musicPanel = false; M.panel(false); } }
     }catch(e){}
   }
+  // panneau radio ouvert sur la liste des stations, carte « Crée ta radio » à l'écran
+  function radioCard(){
+    var M = w.CUMusic; if(!M) return;
+    try{ M.preview(false); if(!M.panelOpen()){ M.panel(true, { lang:function(){ return LANGX(); } }); musicPanel = true; }
+      var bk = d.querySelector('.cu-mp-pop [data-mp="back"]'); if(bk) bk.click();
+      var c = d.querySelector('.cu-mp-pop .cu-mp-mk'); if(c) c.scrollIntoView({ block:'nearest' }); }catch(e){}
+  }
   function LANGX(){ try{ return LANG === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
   function peek(on){ if(on === peeked) return; peeked = on; try{ w.CUDeck && w.CUDeck.sellPeek && w.CUDeck.sellPeek(on); }catch(e){} }
   async function show(n, dir){
@@ -217,7 +230,7 @@
     card.classList.add('out');
     // actions rapides / où vendre : l'outil du joueur est replié pour montrer le clic qui le déroule, même s'il l'avait laissé ouvert
     if(s.k === 'quick' || (s.k === 'sell' && peeked !== true)) peek('shut'); else if(s.k !== 'sell') peek(false);
-    if(s.k !== 'music') music(false);
+    if(s.k !== 'music' && s.k !== 'myradio') music(false); else if(s.k === 'myradio' && w.CUMusic) w.CUMusic.preview(false);
     if(s.prep){ try{ s.prep(); }catch(e){} }
     target = null;
     if(s.tap){

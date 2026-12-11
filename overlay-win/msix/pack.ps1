@@ -8,7 +8,7 @@ param(
   [string]$Name = "CouriersUnited.CouriersUnitedOverlay",
   [string]$Publisher = "CN=FCFA30AF-2CE7-4C4A-8679-BDB9CB3FFD4F",
   [string]$PublisherDisplayName = "Couriers United",
-  [string]$Version = "0.5.5.0"
+  [string]$Version = "0.5.6.0"
 )
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -57,7 +57,18 @@ $esc = { param($s) [System.Security.SecurityElement]::Escape($s) }
 $x = $x.Replace("__NAME__", (& $esc $Name)).Replace("__PUBLISHER__", (& $esc $Publisher)).Replace("__PUBDISPLAY__", (& $esc $PublisherDisplayName)).Replace("__VERSION__", $Version)
 [System.IO.File]::WriteAllText((Join-Path $stage "AppxManifest.xml"), $x, (New-Object System.Text.UTF8Encoding $false))
 
-# 3) paquet
+# 3) index des images (resources.pri) : sans lui, Windows ignore les variantes d'icônes (tailles, sans plaque)
+#    et pose la petite icône sur une plaque de couleur dans la barre des tâches.
+$mp = Join-Path $mk.DirectoryName "makepri.exe"
+if (-not (Test-Path $mp)) { throw "makepri.exe introuvable a cote de makeappx.exe." }
+$cfg = Join-Path $here "_priconfig.xml"
+& $mp createconfig /cf $cfg /dq en-US /pv 10.0.0 /o | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "makepri createconfig a echoue." }
+& $mp new /pr $stage /cf $cfg /mn (Join-Path $stage "AppxManifest.xml") /of (Join-Path $stage "resources.pri") /o | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "makepri new a echoue." }
+Remove-Item $cfg -Force
+
+# 4) paquet
 $out = Join-Path $here ("CouriersUnitedOverlay_" + $Version + "_x64.msix")
 & $mk.FullName pack /d $stage /p $out /o
 if ($LASTEXITCODE -ne 0) { throw "makeappx a echoue." }

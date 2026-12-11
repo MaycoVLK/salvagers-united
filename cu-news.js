@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-11-refinery', at:'2026-12-11',
+    fr:{ t:'Raffinerie : un timer par minerai', s:'Note ce que tu viens de déposer à la raffinerie (lieu, minerai, temps restant) : le compte à rebours s\'affiche dans tes Priorités, et une notification reste à l\'écran, sur le site et dans l\'overlay, quand c\'est prêt. Les actions rapides deviennent : Me rendre dispo, Commerce, Raffinerie.' },
+    en:{ t:'Refinery: a timer per ore', s:'Note what you just dropped off at the refinery (location, ore, time remaining): the countdown shows in your Priorities, and a notification stays on screen, on the site and in the overlay, when it\'s ready. Quick actions are now: Go available, Trade, Refinery.' },
+    site:['quick', 'refinery'], overlay:['quick', 'refinery'] },
   { id:'2026-12-11-create-hub', at:'2026-12-11',
     fr:{ t:'Tout créer au même endroit', s:'Le bouton Créer ouvre maintenant une page avec toutes les créations en tuiles : job, event, équipage, objet à vendre, blueprint, objet recherché, commande… et ta radio, elle aussi en étapes.' },
     en:{ t:'Create everything in one place', s:'The Create button now opens a page with everything as tiles: job, event, crew, item for sale, blueprint, wanted item, order… and your radio, now step by step too.' },

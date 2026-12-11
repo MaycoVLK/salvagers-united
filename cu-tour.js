@@ -14,14 +14,15 @@
   var d = document, w = window;
   var TX = {
     fr:{
-      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'2 minutes · 14 étapes',
+      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'2 minutes · 15 étapes',
       hiT:'Bienvenue à bord', hiS:'Couriers United, c\'est des jobs entre joueurs, des équipages qui se montent en direct, des coursiers qui livrent et des carrières à faire grimper. On te fait le tour en une minute ?',
       byeT:'Paré au décollage', byeS:'Tu connais l\'essentiel. Mets-toi dispo, accepte ton premier job et commence ta carrière. Tu peux revoir cette visite à tout moment depuis tes réglages.',
       byeGo:'Voir les jobs', replay:'Revoir la visite guidée',
       nwK:'Nouveauté', nwHey:'Hey', nwOne:'Nouvelle fonctionnalité sur le site', nwMany:'{n} nouvelles fonctionnalités sur le site', nwSee:'Voir', nwSkip:'Passer', nwEnd:'Terminer',
       steps:{
         nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
-        quick:['Actions rapides','Tes raccourcis depuis le dashboard : commander à un coursier, publier un job, vendre un objet, te mettre dispo… et « Où vendre ? » pour écouler ta cargaison.'],
+        quick:['Actions rapides','Tes 3 raccourcis depuis le dashboard : te mettre dispo pour un équipage, « Commerce » pour l\'achat-revente et ta cargaison, et « Raffinerie » pour suivre tes minerais. Le reste se crée avec le bouton Créer.'],
+        refinery:['Raffinerie','Tu viens de déposer du minerai en jeu ? Note où, quoi et le temps restant : un compte à rebours s\'affiche dans tes Priorités, sur le site et dans l\'overlay. Quand c\'est prêt, une notification reste à l\'écran jusqu\'à ce que tu cliques dessus.'],
         trade:['Commerce','Achat-revente ou cargaison à écouler : choisis ton activité, ton vaisseau ou ta ressource, puis ta position. On compare les terminaux et on te propose les 3 meilleures routes, calculées sur ce que tu peux vraiment charger et vendre. « Partir » en fait ta route en cours, sur le site et dans l\'overlay.'],
         arcade:['L\'arcade de bord','Trois jeux pour les trajets quantum : Soute (en solo ou en duel), Embuscade dans Pyro (escorte sans fin en F7A Hornet Mk II) et Assaut au sol, un char à piloter seul ou jusqu\'à 4 : pilote, anti-aérien, tourelle lourde, AA arrière. Invite ton équipage depuis « Jouer › Mode équipage ». Classements de la semaine et de tous les temps.'],
         chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur avec « Nouvelle partie », puis jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire est prévenu à chaque coup (site et overlay). Deux vues : 3D et dessus.'],
@@ -38,14 +39,15 @@
       }
     },
     en:{
-      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'2 minutes · 14 steps',
+      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'2 minutes · 15 steps',
       hiT:'Welcome aboard', hiS:'Couriers United is player-run jobs, crews that form live, couriers who deliver and careers to climb. Want the one-minute tour?',
       byeT:'Ready for launch', byeS:'You know the essentials. Set yourself available, take your first job and start your career. You can replay this tour any time from your settings.',
       byeGo:'See the jobs', replay:'Replay the guided tour',
       nwK:'What\'s new', nwHey:'Hey', nwOne:'New feature on the site', nwMany:'{n} new features on the site', nwSee:'Show me', nwSkip:'Skip', nwEnd:'Finish',
       steps:{
         nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
-        quick:['Quick actions','Your shortcuts from the dashboard: order from a courier, post a job, list an item, go available… and "Trade" for trading and your cargo.'],
+        quick:['Quick actions','Your 3 shortcuts from the dashboard: go available for a crew, "Trade" for trading and your cargo, and "Refinery" to track your ores. Everything else is under the Create button.'],
+        refinery:['Refinery','Just dropped ore off in game? Note where, what and the time remaining: a countdown shows in your Priorities, on the site and in the overlay. When it\'s ready, a notification stays on screen until you click it.'],
         trade:['Trade','Trading or cargo to offload: pick your activity, your ship or commodity, then your location. We compare terminals and suggest the 3 best routes, based on what you can really load and sell. "Go" makes it your current route, on the site and in the overlay.'],
         arcade:['The onboard arcade','Three games for quantum travel: Cargo Hold (solo or head-to-head), Pyro Ambush (endless escort in an F7A Hornet Mk II) and Ground Assault, a tank to drive alone or with up to 4: driver, anti-air, heavy turret, rear AA. Invite your crew from "Play › Crew mode". Weekly and all-time leaderboards.'],
         chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 and by correspondence: challenge a player with "New game", then you each play at your own pace, even over several days. Your opponent is notified on every move (website and overlay). Two views: 3D and top.'],
@@ -73,6 +75,11 @@
       tapIf:function(){ var b = d.querySelector('#cuNav .cu-nav-btn[data-k="trade"]'), pg = d.getElementById('cuTradePage'); return !!(b && b.offsetParent) && !(pg && !pg.hidden); },
       prep:function(){ var b = d.querySelector('#cuNav .cu-nav-btn[data-k="trade"]'); if(!(b && b.offsetParent)){ go('trade'); peek(true); } },
       afterTap:function(){ go('trade'); peek(true); } },
+    // Raffinerie : on montre le clic sur l'action rapide du dashboard, puis la page du parcours
+    { k:'refinery', sel:['#cuRefPage:not([hidden]) .ds-fn-stage', '#cuDeck .cu-dk-q[data-dk="q-refinery"]'], tap:['#cuDeck .cu-dk-q[data-dk="q-refinery"]'],
+      prep:function(){ var pg = d.getElementById('cuRefPage'); if(!(pg && !pg.hidden)) go('orders'); },
+      tapIf:function(){ var b = d.querySelector('#cuDeck .cu-dk-q[data-dk="q-refinery"]'), pg = d.getElementById('cuRefPage'); return !!(b && b.offsetParent) && !(pg && !pg.hidden); },
+      afterTap:function(){ go('refinery'); } },
     { k:'music',    sel:['.cu-mp-pop:not([hidden])', '#cuNav .cu-off-b[data-k="radio"]', '#cuNav .cu-nav-btn[data-k="more"]'], tap:['#cuNav .cu-off-b[data-k="radio"]'],
       tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="radio"]'); return !!(b && b.offsetParent) && !(w.CUMusic && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
     // radios des joueurs : la carte « Crée ta radio » (ou « Ma radio ») en bas de la liste des stations

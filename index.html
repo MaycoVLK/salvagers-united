@@ -29,9 +29,9 @@
 <link rel="preload" href="/fonts/oxanium-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
-<link rel="stylesheet" href="/cu-app.css?v=7">
-<link rel="stylesheet" href="/cu-ui.css?v=112">
-<link rel="stylesheet" href="/cu-ds.css?v=38">
+<link rel="stylesheet" href="/cu-app.css?v=8">
+<link rel="stylesheet" href="/cu-ui.css?v=113">
+<link rel="stylesheet" href="/cu-ds.css?v=39">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -539,8 +539,8 @@
         <div class="default-loc-row">
           <input id="lieu" type="text" autocomplete="off" data-i18n-ph="phLieu" placeholder="ex: People's Service Station Theta, Orison..." style="flex:1;" data-combo="lieu">
         </div>
-        <button class="btn-secondary" style="width:100%; margin-top:8px; font-size:.82rem;" onclick="saveDefaultLocation()">
-          <span data-i18n="saveDefaultLoc">📍 ENREGISTRER COMME LIEU PAR DÉFAUT</span>
+        <button type="button" class="ds-fn-link" onclick="saveDefaultLocation()">
+          <span data-i18n="saveDefaultLoc">Enregistrer comme lieu par défaut</span>
         </button>
         <label data-i18n="lblDeadline">Date et heure de livraison souhaitée (optionnel)</label>
         <div class="dt-field" id="deadlineField" onclick="openDeadlinePicker()">
@@ -1341,7 +1341,7 @@
 </div>
 
 <script src="/cu-img.js?v=1"></script>
-<script src="/cu-app.js?v=14"></script>
+<script src="/cu-app.js?v=15"></script>
 <script src="/cu-custom.js?v=4"></script>
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=2"></script>

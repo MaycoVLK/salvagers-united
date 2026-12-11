@@ -17,6 +17,8 @@
   function me(){ try{ return session ? session.user.id : null; }catch(e){ return null; } }
   function fmtN(n){ try{ return fmtNum(n || 0); }catch(e){ return String(n || 0); } }
   function toast(m, bad){ try{ toastShow(m, bad); }catch(e){} }
+  // job / event pirate rejoint : le site passe en mode pirate (cu-sell.js)
+  function pirateMode(id){ try{ var j = (S.jobs || []).filter(function(x){ return x.id === id; })[0]; if(window.CUSell && window.CUSell.pirateJob) window.CUSell.pirateJob(j); }catch(e){} }
 
   /* ------------------------------------------------------------------ textes */
   var TXT = {
@@ -841,7 +843,7 @@
       if(r.error){ toast(t.errGeneric + errMsg(r.error), true); return; }
       // l'organisateur prend sa place tout de suite
       var seat = row.ships ? String(fd.get('myseat') || '') : '';
-      if(seat && r.data && r.data.id){ var sr = await sb.rpc('job_accept', { p_job:r.data.id, p_ship:seat }); if(sr && sr.error) toast(t.errGeneric + errMsg(sr.error), true); }
+      if(seat && r.data && r.data.id){ var sr = await sb.rpc('job_accept', { p_job:r.data.id, p_ship:seat }); if(sr && sr.error) toast(t.errGeneric + errMsg(sr.error), true); else if(row.is_pirate && window.CUSell) window.CUSell.pirateJob(row); }
       var co = (row.ships || cat === 'event') ? coGet() : null;
       if(co && r.data && r.data.id){ var cr = await sb.rpc('job_set_cohost', { p_job:r.data.id, p_user:co }); if(cr && cr.error) toast(t.errGeneric + errMsg(cr.error), true); }
       dropDraft(); closeModal(); toast(noCol ? t.errPhoto : t.okPost, noCol);
@@ -894,7 +896,7 @@
     if(a === 'mode'){ S.mode = v; render(); return; }
     if(a === 'profile'){ closeModal(); try{ openPublicProfile(u); }catch(err){} return; }
     if(a === 'msg'){ closeModal(); try{ openMsgThreadWithUser(u); }catch(err){} return; }
-    if(a === 'accept'){ var shp = b.getAttribute('data-ship'); var args = shp ? { p_job:id, p_ship:shp } : { p_job:id }; if(await rpc('job_accept', args, t.okAccept)){ closeModal(); openJob(id); } return; }
+    if(a === 'accept'){ var shp = b.getAttribute('data-ship'); var args = shp ? { p_job:id, p_ship:shp } : { p_job:id }; if(await rpc('job_accept', args, t.okAccept)){ pirateMode(id); closeModal(); openJob(id); } return; }
     if(a === 'abandon'){ if(await rpc('job_abandon', { p_job:id }, t.okAbandon, t.confirmAbandon)) closeModal(); return; }
     if(a === 'ok'){ var gj = S.jobs.find(function(x){ return x.id === id; }); if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:true }, isGroup(gj) ? t.okApprove : t.okValid)){ closeModal(); openJob(id); } return; }
     if(a === 'ko'){ if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:false }, t.okReject)){ closeModal(); openJob(id); } return; }

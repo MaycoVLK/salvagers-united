@@ -116,44 +116,65 @@
     return f;
   }
 
-  /* ---------- formulaire existant en étapes ---------- */
+  /* ---------- formulaire existant en étapes ----------
+     groups : [{ el, label:{ fr, en }, q:{ fr, en } (question, mot clé en <span>), check(), skip(), sum() }]
+     foot   : bloc du bouton final (affiché à la dernière étape) · onStep(i) : appelé à chaque étape */
   function paginate(form, o){
-    if(!form || form.__fn) return form && form.__fn;
+    if(!form) return null;
+    if(form.__fn) return form.__fn;
     var L = function(){ return o.lang && o.lang() === 'en' ? 'en' : 'fr'; };
-    var groups = o.groups.filter(function(g){ return g.el; }), i = 0;
+    var all = o.groups.filter(function(g){ return g.el; }), i = 0;
     form.classList.add('ds-fn', 'ds-fn-form');
     var railEl = d.createElement('nav'); railEl.className = 'ds-fn-rail'; form.insertBefore(railEl, form.firstChild);
     var nav = d.createElement('div'); nav.className = 'ds-fn-nav';
     nav.innerHTML = '<button type="button" class="btn-secondary" data-fn="back"></button><button type="button" class="btn-primary" data-fn="next"></button>';
     var foot = o.foot; if(foot && foot.parentNode) foot.parentNode.insertBefore(nav, foot); else form.appendChild(nav);
-    groups.forEach(function(g){ g.el.classList.add('ds-fn-part'); });
+    all.forEach(function(g){
+      g.el.classList.add('ds-fn-part');
+      if(g.el.tagName === 'DETAILS') g.el.open = true;
+      if(g.q){ g.head = d.createElement('div'); g.head.className = 'ds-fn-head'; g.el.insertBefore(g.head, g.el.firstChild); }
+    });
+    function list(){ return all.filter(function(g){ return !(g.skip && g.skip()); }); }
     function paint(dir){
-      var l = L();
-      railEl.style.setProperty('--n', groups.length);
-      railEl.innerHTML = groups.map(function(g, k){
+      var l = L(), gs = list();
+      if(i >= gs.length) i = gs.length - 1;
+      railEl.style.setProperty('--n', gs.length);
+      railEl.innerHTML = gs.map(function(g, k){
         var st = k < i ? 'is-done' : k === i ? 'is-on' : 'is-todo';
         return '<button type="button" class="ds-fn-seg ' + st + '" data-fn-go="' + k + '" aria-current="' + (k === i ? 'step' : 'false') + '"><i aria-hidden="true"></i><span>' + esc(txt(g.label, l)) + '</span><b>' + esc(g.sum ? g.sum() || '' : '') + '</b></button>';
       }).join('');
-      groups.forEach(function(g, k){
-        var on = k === i; g.el.hidden = !on;
-        if(on){ g.el.classList.remove('is-fwd', 'is-back'); void g.el.offsetWidth; g.el.classList.add(dir < 0 ? 'is-back' : 'is-fwd'); }
+      all.forEach(function(g){ var k = gs.indexOf(g), on = k === i; g.el.hidden = !on;
+        if(g.head) g.head.innerHTML = head(k + 1, txt(g.q, l));
+        if(on && dir){ g.el.classList.remove('is-fwd', 'is-back'); void g.el.offsetWidth; g.el.classList.add(dir < 0 ? 'is-back' : 'is-fwd'); }
       });
-      var last = i === groups.length - 1;
-      nav.querySelector('[data-fn="back"]').textContent = T[l].back;
-      nav.querySelector('[data-fn="back"]').hidden = i === 0;
-      nav.querySelector('[data-fn="next"]').textContent = T[l].next;
-      nav.querySelector('[data-fn="next"]').hidden = last;
-      if(foot) foot.hidden = !last;
+      var last = i === gs.length - 1;
+      var bk = nav.querySelector('[data-fn="back"]'), nx = nav.querySelector('[data-fn="next"]');
+      bk.textContent = '‹ ' + T[l].back; bk.hidden = i === 0;
+      // dernière étape : « Retour » rejoint le bouton final (une seule ligne d'actions)
+      if(last && foot){ if(bk.parentNode !== foot) foot.insertBefore(bk, foot.firstChild); bk.classList.add('ds-fn-back'); }
+      else if(bk.parentNode !== nav){ nav.insertBefore(bk, nx); bk.classList.remove('ds-fn-back'); }
+      nx.textContent = T[l].next + ' ›'; nx.hidden = last;
+      nav.hidden = last && !!foot;
+      if(foot) foot.classList.toggle('ds-fn-off', !last);
       form.setAttribute('data-fn-step', i);
+      if(o.onStep) try{ o.onStep(i, gs[i]); }catch(e){}
     }
-    function go(k){ k = Math.max(0, Math.min(groups.length - 1, k)); if(k > i){ for(var j = i; j < k; j++){ if(groups[j].check && !groups[j].check()){ k = j; break; } } } var dir = k >= i ? 1 : -1; i = k; paint(dir);
-      var top = form.getBoundingClientRect().top; if(top < 0 || top > window.innerHeight * .6) try{ form.scrollIntoView({ behavior:reduced() ? 'auto' : 'smooth', block:'start' }); }catch(e){} }
+    function go(k){
+      var gs = list(); k = Math.max(0, Math.min(gs.length - 1, k));
+      if(k > i){ for(var j = i; j < k; j++){ if(gs[j].check && !gs[j].check()){ k = j; break; } } }
+      if(k === i) return paint(0);
+      var dir = k > i ? 1 : -1; i = k; paint(dir);
+      var top = form.getBoundingClientRect().top; if(top < 0) try{ form.scrollIntoView({ behavior:reduced() ? 'auto' : 'smooth', block:'start' }); }catch(e){}
+      var f0 = gs[i].el.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]), textarea'); if(f0 && dir > 0 && !('ontouchstart' in window)) setTimeout(function(){ try{ f0.focus({ preventScroll:true }); }catch(e){} }, 250);
+    }
     nav.addEventListener('click', function(e){ var b = e.target.closest('[data-fn]'); if(!b) return; go(i + (b.getAttribute('data-fn') === 'next' ? 1 : -1)); });
     railEl.addEventListener('click', function(e){ var b = e.target.closest('[data-fn-go]'); if(b) go(+b.getAttribute('data-fn-go')); });
     // Entrée dans un champ simple : étape suivante (pas de publication par erreur avant la dernière étape)
-    form.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.tagName === 'INPUT' && i < groups.length - 1 && !e.target.closest('.ds-combo-list')){ e.preventDefault(); go(i + 1); } });
-    form.addEventListener('input', function(){ var b = railEl.querySelectorAll('.ds-fn-seg b'); groups.forEach(function(g, k){ if(g.sum && b[k]) b[k].textContent = g.sum() || ''; }); });
-    var api = { go:go, reset:function(){ i = 0; paint(1); }, at:function(){ return i; }, repaint:function(){ paint(1); } };
+    form.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.tagName === 'INPUT' && i < list().length - 1 && !d.querySelector('.ds-combo-list:not([hidden])')){ e.preventDefault(); go(i + 1); } });
+    function sums(){ var b = railEl.querySelectorAll('.ds-fn-seg b'); list().forEach(function(g, k){ if(g.sum && b[k]) b[k].textContent = g.sum() || ''; }); }
+    form.addEventListener('input', function(e){ if(e.target.classList && e.target.classList.contains('is-err')) e.target.classList.remove('is-err'); sums(); });
+    form.addEventListener('change', function(e){ if(e.target.classList && e.target.classList.contains('is-err')) e.target.classList.remove('is-err'); sums(); });
+    var api = { go:go, next:function(){ go(i + 1); }, reset:function(){ i = 0; paint(1); }, at:function(){ return i; }, repaint:function(){ paint(0); } };
     form.__fn = api; paint(1);
     return api;
   }

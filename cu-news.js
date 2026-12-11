@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-11-create-steps', at:'2026-12-11',
+    fr:{ t:'Publier, étape par étape', s:'Jobs, events, annonces, blueprints, objets recherchés et commandes se créent maintenant une question à la fois, avec l\'aperçu de ton annonce en direct à côté.' },
+    en:{ t:'Posting, step by step', s:'Jobs, events, listings, blueprints, wanted items and orders are now created one question at a time, with a live preview of your listing next to it.' },
+    site:['create'], overlay:[] },
   { id:'2026-12-11-trade', at:'2026-12-11',
     fr:{ t:'Commerce : achat-revente et où vendre', s:'Nouvelle page Commerce, une question par écran : choisis ton vaisseau et ta position, on te sort les 3 routes d\'achat-revente les plus rentables, calculées sur ce que tu peux vraiment charger et vendre. « Où vendre ma cargaison ? » est passé au même format.' },
     en:{ t:'Trade: trading and where to sell', s:'New Trade page, one question per screen: pick your ship and location, and get the 3 most profitable trading routes, based on what you can really load and sell. "Where to sell my cargo?" now works the same way.' },

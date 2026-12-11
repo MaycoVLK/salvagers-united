@@ -30,7 +30,8 @@
           ['Et la preuve pour une prime ?','Quand le job demande une preuve, tu envoies une capture d\'écran une fois la mission faite. L\'organisateur la valide ou la refuse.'],
           ['Quand suis-je payé ?','Quand l\'organisateur a validé ta mission, il te paie la récompense en aUEC, dans le jeu.'],
           ['Je publie un job, je fais quoi ensuite ?','Suis-le dans « Mes jobs publiés » : qui l\'a accepté, les preuves à valider, ton co-organisateur éventuel, puis clôture-le quand c\'est fini.'],
-          ['Si j\'abandonne une mission ?','Tu peux te retirer tant qu\'elle n\'est pas validée, mais ça se voit dans ton historique et ça bloque le succès « Parole tenue ».']
+          ['Si j\'abandonne une mission ?','Tu peux te retirer tant qu\'elle n\'est pas validée, mais ça se voit dans ton historique et ça bloque le succès « Parole tenue ».'],
+          ['Comment publier un job ou une annonce ?','Avec « Créer » : job, event, annonce du marché, blueprint, objet recherché ou commande. Une question par écran (le type, l\'essentiel, l\'équipage, les détails…), « Continuer » pour passer à la suite, et l\'aperçu à côté te montre l\'annonce telle que les joueurs la verront. La barre d\'étapes en haut rappelle tes choix : un clic dessus pour revenir en arrière.']
         ]},
         { id:'crew', t:'Ma dispo', s:'Crewman, coursier ou les deux : dis que tu es prêt.', q:[
           ['C\'est quoi « Ma dispo » ?','Un seul bouton, en haut de Jobs (et dans l\'overlay), pour dire « je suis prêt à jouer maintenant ». Tu choisis : crewman (pour rejoindre l\'équipage d\'autres joueurs), coursier (pour prendre des livraisons, si tu as le rôle coursier), ou les deux.'],
@@ -134,6 +135,7 @@
           ['What about proof for a bounty?','When the job requires proof, you upload a screenshot once the mission is done. The host approves or rejects it.'],
           ['When do I get paid?','Once the host approves your mission, they pay the reward in aUEC, in game.'],
           ['I posted a job, now what?','Follow it in "My posted jobs": who accepted, proofs to review, your co-host if any, then close it when it\'s done.'],
+          ['How do I post a job or a listing?','With "Create": job, event, market listing, blueprint, wanted item or order. One question per screen (type, essentials, crew, details…), "Continue" to move on, and the preview next to it shows the listing as players will see it. The step bar at the top recalls your choices: click it to go back.'],
           ['What if I drop a mission?','You can withdraw as long as it isn\'t approved, but it shows in your history and blocks the "Word kept" achievement.']
         ]},
         { id:'crew', t:'My availability', s:'Crewman, courier or both: say you\'re ready.', q:[

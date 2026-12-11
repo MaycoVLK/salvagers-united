@@ -31,7 +31,7 @@
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="stylesheet" href="/cu-app.css?v=6">
 <link rel="stylesheet" href="/cu-ui.css?v=111">
-<link rel="stylesheet" href="/cu-ds.css?v=36">
+<link rel="stylesheet" href="/cu-ds.css?v=37">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -530,7 +530,8 @@
     <section id="view-create" hidden>
       <button class="back" onclick="routeApp()" data-i18n="back">&lt; RETOUR</button>
       <header><h1 data-i18n="newOrder">Nouvelle commande</h1></header>
-      <div class="card">
+      <div class="card" id="orderForm">
+        <div class="ds-fn-grp" data-step="where">
         <div class="note-box"><span data-i18n="classicOrderNote">COMMANDE CLASSIQUE</span><button type="button" onclick="openSellerCreateOption('resource')" data-i18n="classicOrderLink">POSTER UN DESIRED ITEM ▸</button></div>
         <label for="arrivee" data-i18n="lblSystem">Système de livraison souhaité</label>
         <select id="arrivee"><option value="Stanton">Stanton</option><option value="Nyx">Nyx</option><option value="Pyro">Pyro</option></select>
@@ -571,6 +572,8 @@
             <button type="button" class="btn-primary" onclick="dpConfirm()" data-i18n="dtConfirm">VALIDER</button>
           </div>
         </div>
+        </div>
+        <div class="ds-fn-grp" data-step="items">
         <label data-i18n="lblItems">Objets souhaités</label>
         <p class="muted" data-i18n="uexHint" style="margin:-6px 0 8px;">Astuce : tape le nom d'une marchandise, arme ou armure pour voir le prix UEX (le plus bas trouvé) se remplir automatiquement (modifiable ensuite).</p>
         <div id="items"></div>
@@ -584,8 +587,9 @@
           <div class="line"><span data-i18n="commLbl">Commission (déplacement + risque, 15% + 50 000 aUEC garantis)</span><span id="comm">0 aUEC</span></div>
           <div class="line total"><span data-i18n="totalLbl">TOTAL À PAYER</span><span id="total">0 aUEC</span></div>
         </div>
-        <div class="actions">
-          <button class="btn-primary" id="sendBtn" style="width:100%" onmouseenter="pixelSwoosh(this)"><span data-i18n="sendBtn">ENVOYER LA COMMANDE</span></button>
+        </div>
+        <div class="actions ds-fn-end">
+          <button class="btn-primary" id="sendBtn" onmouseenter="pixelSwoosh(this)"><span data-i18n="sendBtn">ENVOYER LA COMMANDE</span></button>
         </div>
       </div>
     </section>
@@ -803,13 +807,16 @@
       <header><h1 id="listingFormTitle" data-i18n="newListingTitle">Ajouter un objet en vente</h1></header>
       <div class="shop-edit-layout">
         <div class="shop-edit-form">
-          <div class="card">
+          <div class="card" id="listingForm">
+            <div class="ds-fn-grp" data-step="item">
             <label for="listingItem" data-i18n="listingItemLbl">Objet</label>
             <input id="listingItem" type="text" data-i18n-ph="phListingItem" placeholder="ex: Laranite brute" oninput="autoPickCategory('listingItem','listingCategory'); updateListingLivePreview()">
             <label for="listingCategory"><span data-i18n="categoryLbl">Catégorie</span> <span class="cat-required">*</span></label>
             <select id="listingCategory" onchange="updateListingLivePreview()"></select>
             <label for="listingDescription" data-i18n="listingDescriptionLbl">Description détaillée (optionnel)</label>
             <textarea id="listingDescription" data-i18n-ph="phListingDescription" placeholder="ex: État, provenance, détails utiles à l'acheteur..." oninput="updateListingLivePreview()"></textarea>
+            </div>
+            <div class="ds-fn-grp" data-step="price">
             <input type="checkbox" id="listingStockMode" hidden checked>
             <div id="listingModeFields">
               <div class="muted" id="listingStockModeHint" style="font-size:.75rem; margin:8px 0 10px;" data-i18n="listingStockModeHint">Le prix sera compté à l'unité et l'acheteur choisira la quantité qu'il veut. Le stock diminue automatiquement à chaque vente.</div>
@@ -826,6 +833,8 @@
               <button type="button" class="tag-toggle-btn" id="tagBtn-900" onclick="toggleListingTag('900')" data-i18n="tagQ900">900+</button>
               <button type="button" class="tag-toggle-btn" id="tagBtn-negotiable" onclick="toggleListingTag('negotiable')" data-i18n="tagNegotiable">NÉGOCIABLE</button>
             </div>
+            </div>
+            <div class="ds-fn-grp" data-step="photo">
             <label data-i18n="listingPhotoLbl">Photo (optionnel)</label>
             <input type="file" id="listingPhotoInput" accept="image/*" hidden onchange="onListingPhotoSelected(this)">
             <button type="button" class="btn-secondary" style="width:100%; margin-top:4px;" onclick="$('listingPhotoInput').click()" id="listingPhotoBtn">
@@ -833,9 +842,12 @@
             </button>
             <div id="listingPhotoPreviewName" class="muted" style="font-size:.75rem; margin-top:4px;"></div>
             <div class="photo-tip" data-i18n="photoTip">Les annonces avec photo sont affichées en premier et se vendent mieux.</div>
-            <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="createListing()">
+            </div>
+            <div class="ds-fn-end">
+            <button class="btn-primary" onclick="createListing()">
               <span id="listingSubmitLabel" data-i18n="addListingBtn">METTRE EN VENTE</span>
             </button>
+            </div>
           </div>
         </div>
         <div class="shop-edit-preview-wrap">
@@ -856,13 +868,16 @@
       <header><h1 id="blueprintFormTitle" data-i18n="newBlueprintTitle">Ajouter un blueprint</h1></header>
       <div class="shop-edit-layout">
         <div class="shop-edit-form">
-          <div class="card">
+          <div class="card" id="blueprintForm">
+            <div class="ds-fn-grp" data-step="item">
             <label for="blueprintItem" data-i18n="bpItemLbl">Objet craftable</label>
             <input id="blueprintItem" type="text" data-i18n-ph="phBpItem" placeholder="ex: Casque d'armure lourde" oninput="autoPickCategory('blueprintItem','blueprintCategory'); updateBlueprintLivePreview()">
             <label for="blueprintCategory"><span data-i18n="categoryLbl">Catégorie</span> <span class="cat-required">*</span></label>
             <select id="blueprintCategory" onchange="updateBlueprintLivePreview()"></select>
             <label for="blueprintDescription" data-i18n="bpDescriptionLbl">Description (optionnel)</label>
             <textarea id="blueprintDescription" data-i18n-ph="phBpDescription" placeholder="ex: Finition mate, craft sur mesure selon tes specs..." oninput="updateBlueprintLivePreview()"></textarea>
+            </div>
+            <div class="ds-fn-grp" data-step="craft">
             <label for="blueprintMaterials" data-i18n="bpMaterialsLbl">Ressources nécessaires</label>
             <textarea id="blueprintMaterials" data-i18n-ph="phBpMaterials" placeholder="ex: 50 Laranite, 20 Titanium, 1h de craft" oninput="updateBlueprintLivePreview()"></textarea>
             <label for="blueprintPriceTurnkey" data-i18n="bpPriceTurnkeyLbl">Prix clé en main (aUEC)</label>
@@ -870,6 +885,8 @@
             <label for="blueprintPriceClientMats" data-i18n="bpPriceClientMatsLbl">Prix si tu fournis les ressources (aUEC)</label>
             <input id="blueprintPriceClientMats" type="number" min="0" step="1" oninput="updateBlueprintLivePreview()">
             <div class="muted" style="font-size:.72rem; margin:4px 0 10px;" data-i18n="bpPriceHint">Renseigne au moins un des deux prix. Laisse l'autre vide si tu ne proposes pas cette option.</div>
+            </div>
+            <div class="ds-fn-grp" data-step="photo">
             <label data-i18n="bpPhotoLbl">Photo (optionnel)</label>
             <input type="file" id="blueprintPhotoInput" accept="image/*" hidden onchange="onBlueprintPhotoSelected(this)">
             <button type="button" class="btn-secondary" style="width:100%; margin-top:4px;" onclick="$('blueprintPhotoInput').click()" id="blueprintPhotoBtn">
@@ -877,9 +894,12 @@
             </button>
             <div id="blueprintPhotoPreviewName" class="muted" style="font-size:.75rem; margin-top:4px;"></div>
             <div class="photo-tip" data-i18n="photoTip">Les annonces avec photo sont affichées en premier et se vendent mieux.</div>
-            <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="createBlueprint()">
+            </div>
+            <div class="ds-fn-end">
+            <button class="btn-primary" onclick="createBlueprint()">
               <span id="blueprintSubmitLabel" data-i18n="addBlueprintBtn">AJOUTER AU CATALOGUE</span>
             </button>
+            </div>
           </div>
         </div>
         <div class="shop-edit-preview-wrap">
@@ -898,19 +918,38 @@
     <section id="view-seller-create-resource" hidden>
       <button class="back" onclick="routeApp()" data-i18n="back">&lt; RETOUR</button>
       <header><h1 data-i18n="requestResourcesTitle">Poster un objet recherché</h1></header>
-      <div class="card">
-        <div class="note-box" data-i18n="desiredIntroNote">DESIRED ITEM</div>
-        <label for="resourceName" data-i18n="resourceNameLbl">Objet recherché</label>
-        <input id="resourceName" type="text" data-i18n-ph="phResourceName" placeholder="ex: Laranite brute, casque d'armure lourde...">
+      <div class="shop-edit-layout">
+        <div class="shop-edit-form">
+          <div class="card" id="resourceForm">
+            <div class="ds-fn-grp" data-step="what">
+            <div class="note-box" data-i18n="desiredIntroNote">DESIRED ITEM</div>
+            <label for="resourceName" data-i18n="resourceNameLbl">Objet recherché</label>
+        <input id="resourceName" type="text" oninput="updateResourceLivePreview()" data-i18n-ph="phResourceName" placeholder="ex: Laranite brute, casque d'armure lourde...">
         <label for="resourceQty" data-i18n="resourceQtyLbl">Quantité souhaitée</label>
-        <input id="resourceQty" type="number" min="1" step="1" value="1">
-        <label for="resourcePrice" data-i18n="resourcePriceLbl">Prix proposé (aUEC, optionnel)</label>
-        <input id="resourcePrice" type="number" min="0" step="1">
+        <input id="resourceQty" type="number" min="1" step="1" value="1" oninput="updateResourceLivePreview()">
+            </div>
+            <div class="ds-fn-grp" data-step="offer">
+            <label for="resourcePrice" data-i18n="resourcePriceLbl">Prix proposé (aUEC, optionnel)</label>
+        <input id="resourcePrice" type="number" min="0" step="1" oninput="updateResourceLivePreview()">
         <label for="resourceNote" data-i18n="resourceNoteLbl">Note (optionnel)</label>
-        <textarea id="resourceNote" data-i18n-ph="phResourceNote" placeholder="ex: Livraison sur Nyx, quantité négociable..."></textarea>
-        <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="createResourceRequest()">
+        <textarea id="resourceNote" oninput="updateResourceLivePreview()" data-i18n-ph="phResourceNote" placeholder="ex: Livraison sur Nyx, quantité négociable..."></textarea>
+            </div>
+            <div class="ds-fn-end">
+            <button class="btn-primary" onclick="createResourceRequest()">
           <span data-i18n="submitResourceRequestBtn">PUBLIER L'ANNONCE</span>
         </button>
+            </div>
+          </div>
+        </div>
+        <div class="shop-edit-preview-wrap">
+          <div class="shop-live-preview-frame">
+            <div class="shop-live-preview-listings-title" data-i18n="livePreviewTitle">Aperçu pour les clients</div>
+            <div class="mkt-live-preview-wrap">
+              <div class="mkt-live-preview-badge" data-i18n="livePreviewBadge">Aperçu</div>
+              <div id="resourceLivePreview"></div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1302,19 +1341,19 @@
 </div>
 
 <script src="/cu-img.js?v=1"></script>
-<script src="/cu-app.js?v=12"></script>
+<script src="/cu-app.js?v=13"></script>
 <script src="/cu-custom.js?v=4"></script>
 <script src="/cu-dialog.js?v=2"></script>
 <script src="/cu-safety.js?v=2"></script>
 <script src="/cu-shell.js?v=72"></script>
-<script src="/cu-faq.js?v=80"></script>
+<script src="/cu-faq.js?v=81"></script>
 <script src="/cu-crew.js?v=7"></script>
-<script src="/cu-jobs.js?v=92"></script>
+<script src="/cu-jobs.js?v=93"></script>
 <script src="/cu-achv.js?v=2"></script>
 <script src="/cu-career.js?v=12"></script>
 <script src="/cu-sell.js?v=6" defer></script>
-<script src="/cu-funnel.js?v=1" defer></script>
-<script src="/cu-trade.js?v=1" defer></script>
+<script src="/cu-funnel.js?v=2" defer></script>
+<script src="/cu-trade.js?v=2" defer></script>
 <script src="/cu-company.js?v=11"></script>
 <script src="/cu-history.js?v=1"></script>
 <script src="/cu-notify.js?v=13"></script>
@@ -1326,7 +1365,7 @@
 <script src="/cu-arcade.js?v=17"></script>
 <script src="/cu-dash.js?v=16"></script>
 <script src="/cu-activity.js?v=4"></script>
-<script src="/cu-news.js?v=18"></script>
-<script src="/cu-tour.js?v=21"></script>
+<script src="/cu-news.js?v=19"></script>
+<script src="/cu-tour.js?v=22"></script>
 </body>
 </html>

@@ -1200,3 +1200,18 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
   .ds-fn-step, .ds-fn-part, .ds-fn-choice, .ds-fn-mc, .ds-fn-row, .ds-fn-scan, .ds-fn-rc, .ds-fn-path path{ animation:none; }
   .ds-fn-radar b{ animation-duration:3s; } .ds-fn-mc img, .ds-fn-choice, .ds-fn-mc{ transition:none; }
 }
+/* formulaire découpé en étapes (CUFunnel.paginate) : une partie à la fois, la question en tête, l'aperçu reste à côté */
+.ds-fn-part[hidden], .ds-fn-off{ display:none !important; }
+.ds-fn-form{ width:100%; box-sizing:border-box; align-self:stretch; }   /* conteneur de requêtes : jamais réduit à son contenu */
+.ds-fn-form .ds-fn-part{ border:0 !important; background:none !important; padding:0 !important; margin:0 !important; clip-path:none !important; box-shadow:none !important; }
+.ds-fn-form .ds-fn-part::before, .ds-fn-form .ds-fn-part::after{ content:none !important; }
+.ds-fn-form .ds-fn-part > header, .ds-fn-form details.ds-fn-part > summary{ display:none !important; }
+.ds-fn-head .ds-fn-q{ font-size:clamp(1.3rem, .9rem + 2.6cqi, 2.2rem); margin-bottom:var(--s5); }
+.ds-fn-nav [data-fn="back"]{ min-width:0; }
+.ds-fn-back{ flex:none; }
+.ds-fn-form :is(input, select, textarea).is-err{ border-color:var(--danger) !important; box-shadow:0 0 0 1px var(--danger) !important; }
+/* créations d'annonces du marché (annonce, blueprint, objet recherché) : la carte du formulaire devient le parcours */
+#listingForm, #blueprintForm, #resourceForm, #orderForm{ padding:var(--s6) !important; }
+.ds-fn-form .ds-fn-end{ display:flex; justify-content:flex-end; align-items:center; gap:var(--s3); margin-top:var(--s6); }
+.ds-fn-form .ds-fn-end > .btn-primary{ min-width:200px; justify-content:center; }
+.shop-edit-form:has(> .ds-fn-form){ align-self:stretch; width:100%; min-width:0; }

@@ -68,7 +68,7 @@
       if(b.textContent !== want) b.textContent = want;
     });
     // logo dessiné en SVG (barre du haut sur téléphone) : l'image du symbole change aussi
-    var im = d.querySelector('#cuLogoStatic image'); if(im){ var want = on ? '/cu-logo-pirate.webp?v=3' : '/cu-logo.png'; if(im.getAttribute('href') !== want) im.setAttribute('href', want); }
+    var im = d.querySelector('#cuLogoStatic image'); if(im){ var want = on ? '/cu-logo-pirate.webp?v=4' : '/cu-logo.png'; if(im.getAttribute('href') !== want) im.setAttribute('href', want); }
     chip();
   }
   function setHot(v){ try{ if(v) localStorage.setItem(HOT_KEY, '1'); else localStorage.removeItem(HOT_KEY); }catch(e){} applyHot(true); try{ window.dispatchEvent(new CustomEvent('cu-hot', { detail:!!v })); }catch(e){} }

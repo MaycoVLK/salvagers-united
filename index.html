@@ -30,8 +30,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="stylesheet" href="/cu-app.css?v=8">
-<link rel="stylesheet" href="/cu-ui.css?v=113">
-<link rel="stylesheet" href="/cu-ds.css?v=49">
+<link rel="stylesheet" href="/cu-ui.css?v=114">
+<link rel="stylesheet" href="/cu-ds.css?v=50">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -229,45 +229,51 @@
               <div class="avatar-fallback" id="chipAvatarFallback">?</div>
             </div>
           </button>
-          <div class="settings-panel" id="settingsPanel" hidden>
-            <div class="settings-panel-profile">
-              <div class="chip-name" id="chipName">—</div>
-              <div class="role-badge">
-                <span id="chipRoleAnimWrap"></span>
-                <span id="chipRoleLabel">—</span>
-              </div>
+          <!-- Menu du joueur (cu-me.js) : carte d'identité, réglages en sous-menus, aide, déconnexion.
+               Les id historiques (chipName, panel-lang-*, panelSound*, themePicker) restent : cu-app.js les met à jour. -->
+          <div class="settings-panel cu-me" id="settingsPanel" role="dialog" aria-modal="false" aria-labelledby="chipName" hidden>
+            <div class="cu-me-views">
+              <section class="cu-me-view is-on" data-view="main">
+                <div class="cu-me-id">
+                  <span class="cu-me-av"><img id="cuMeAvImg" alt="" hidden><b id="cuMeAvTx">?</b></span>
+                  <span class="cu-me-who"><b id="chipName">—</b><small class="role-badge"><span id="chipRoleAnimWrap"></span><span id="chipRoleLabel">—</span></small></span>
+                </div>
+                <div class="cu-me-quick">
+                  <button type="button" data-me="profile"><i class="cu-me-ic" data-ic="profile" aria-hidden="true"></i><span data-t="profile"></span></button>
+                  <button type="button" data-me="company"><i class="cu-me-ic" data-ic="company" aria-hidden="true"></i><span data-t="company"></span></button>
+                </div>
+                <p class="cu-me-k" data-t="kPrefs"></p>
+                <div class="cu-me-row is-static">
+                  <i class="cu-me-ic" data-ic="lang" aria-hidden="true"></i><span class="cu-me-l" data-t="lang"></span>
+                  <span class="cu-me-seg" role="group"><button type="button" class="lang-btn" id="panel-lang-fr" onclick="setLang('fr')">FR</button><button type="button" class="lang-btn" id="panel-lang-en" onclick="setLang('en')">EN</button></span>
+                </div>
+                <button type="button" class="cu-me-row" data-sub="theme"><i class="cu-me-ic" data-ic="theme" aria-hidden="true"></i><span class="cu-me-l" data-t="theme"></span><span class="cu-me-v" data-v="theme"></span><i class="cu-me-go" aria-hidden="true">›</i></button>
+                <button type="button" class="cu-me-row" data-sub="sound"><i class="cu-me-ic" data-ic="sound" aria-hidden="true"></i><span class="cu-me-l" data-t="sound"></span><span class="cu-me-v" data-v="sound"></span><i class="cu-me-go" aria-hidden="true">›</i></button>
+                <p class="cu-me-k" data-t="kHelp"></p>
+                <button type="button" class="cu-me-row cu-tour-replay" data-me="tour"><i class="cu-me-ic" data-ic="tour" aria-hidden="true"></i><span class="cu-me-l"></span><i class="cu-me-go" aria-hidden="true">›</i></button>
+                <button type="button" class="cu-me-row" data-me="news"><i class="cu-me-ic" data-ic="news" aria-hidden="true"></i><span class="cu-me-l" data-t="news"></span><i class="cu-me-go" aria-hidden="true">›</i></button>
+                <button type="button" class="cu-me-row" data-me="faq"><i class="cu-me-ic" data-ic="faq" aria-hidden="true"></i><span class="cu-me-l" data-t="faq"></span><i class="cu-me-go" aria-hidden="true">›</i></button>
+                <button type="button" class="cu-me-row" data-me="overlay"><i class="cu-me-ic" data-ic="overlay" aria-hidden="true"></i><span class="cu-me-l" data-t="overlay"></span><i class="cu-me-go" aria-hidden="true">›</i></button>
+                <button type="button" class="cu-me-row is-out btn-logout" onclick="doLogout()"><i class="cu-me-ic" data-ic="out" aria-hidden="true"></i><span class="cu-me-l" data-i18n="logout">DÉCONNEXION</span></button>
+              </section>
+              <section class="cu-me-view" data-view="theme" hidden>
+                <button type="button" class="cu-me-back" data-back><i aria-hidden="true">‹</i><span data-t="theme"></span></button>
+                <p class="cu-me-k" data-t="kColor"></p>
+                <div class="cu-me-sw" id="cuMeSw"></div>
+                <div class="theme-row" id="themePicker" hidden></div>
+                <p class="cu-me-k" data-t="kMode"></p>
+                <div class="cu-me-hot" id="cuMeHot"></div>
+              </section>
+              <section class="cu-me-view" data-view="sound" hidden>
+                <button type="button" class="cu-me-back" data-back><i aria-hidden="true">‹</i><span data-t="sound"></span></button>
+                <div class="cu-me-snd" id="cuMeSnd"></div>
+                <button class="lang-btn" id="panelSoundToggleBtn" type="button" hidden></button>
+                <label class="cu-me-vol"><span data-t="volume"></span>
+                  <input type="range" id="panelSoundVolumeSlider" min="0" max="100" step="1" value="60" oninput="onSoundVolumeInput(this.value); CUMe && CUMe.paint()">
+                  <output class="sound-volume-val" id="panelSoundVolumeVal">60%</output></label>
+                <button type="button" class="btn-secondary sound-preview-btn" id="panelSoundPreviewBtn" onclick="previewNotifSound()" data-i18n="soundPreviewBtn" hidden>▶ TESTER LE SON</button>
+              </section>
             </div>
-            <div class="nav-row">
-              <button onclick="openProfile()" data-i18n="navProfile">PROFIL</button>
-            </div>
-            <hr>
-            <div>
-              <div class="row-label" data-i18n="languageLabel">Langue</div>
-              <div class="lang-row">
-                <button class="lang-btn" id="panel-lang-fr" onclick="setLang('fr')">FR</button>
-                <button class="lang-btn" id="panel-lang-en" onclick="setLang('en')">EN</button>
-              </div>
-            </div>
-            <div>
-              <div class="row-label" data-i18n="themeLabel">Thème</div>
-              <div class="theme-row" id="themePicker"></div>
-            </div>
-            <hr>
-            <div>
-              <div class="row-label" data-i18n="soundNotifTitle">Sons de notification</div>
-              <button class="lang-btn active" id="panelSoundToggleBtn" style="width:100%; padding:8px;" onclick="toggleNotifSound()"></button>
-              <div class="sound-volume-row">
-                <svg class="icon sound-volume-icon" viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor">
-                  <rect x="1" y="6" width="3" height="4"/><rect x="4" y="4" width="2" height="8"/><rect x="6" y="2" width="2" height="12"/>
-                  <rect x="10" y="5" width="1" height="6"/><rect x="12" y="3" width="1" height="10"/>
-                </g></svg>
-                <input type="range" id="panelSoundVolumeSlider" min="0" max="100" step="1" value="60" oninput="onSoundVolumeInput(this.value)">
-                <span class="sound-volume-val" id="panelSoundVolumeVal">60%</span>
-              </div>
-              <button type="button" class="btn-secondary sound-preview-btn" id="panelSoundPreviewBtn" style="width:100%; margin-top:6px;" onclick="previewNotifSound()" data-i18n="soundPreviewBtn">▶ TESTER LE SON</button>
-            </div>
-            <hr>
-            <button class="btn-logout" onclick="doLogout()" data-i18n="logout">DÉCONNEXION</button>
           </div>
         </div>
       </div>
@@ -1368,5 +1374,6 @@
 <script src="/cu-activity.js?v=4"></script>
 <script src="/cu-news.js?v=24"></script>
 <script src="/cu-tour.js?v=25"></script>
+<script src="/cu-me.js?v=1"></script>
 </body>
 </html>

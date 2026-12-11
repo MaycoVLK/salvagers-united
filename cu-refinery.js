@@ -205,8 +205,10 @@
   }
   function yieldOf(loc, mat){
     var p = (places || []).filter(function(x){ return x.n === loc; })[0]; if(!p || !p.y || !mat) return null;
-    var k = Object.keys(p.y).filter(function(c){ return norm(c) === norm(mat); })[0];
-    return k == null ? null : p.y[k];
+    var ks = Object.keys(p.y); if(!ks.length) return null;   // raffinerie sans aucun relevé : on ne sait pas
+    // UEX ne liste que les ressources avec un bonus ou un malus : une ressource absente = rendement normal (±0 %)
+    var k = ks.filter(function(c){ return norm(c) === norm(mat); })[0];
+    return k == null ? 0 : p.y[k];
   }
   function pctTxt(v){ return (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) + ' %'; }
   function norm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }

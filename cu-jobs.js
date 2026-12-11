@@ -437,6 +437,8 @@
     return m;
   }
   function closeModal(){ var m = $('cuJobModal'); if(m) m.remove(); d.body.classList.remove('cu-modal-open'); }
+  // création / modification d'un job = page pleine (la barre latérale reste visible) : changer de page la ferme (brouillon gardé)
+  d.addEventListener('click', function(e){ var m = $('cuJobModal'); if(m && m.querySelector('.cu-jf') && e.target.closest && e.target.closest('#cuNav .cu-nav-btn')) closeModal(); }, true);
   d.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
 
   async function openJob(id){
@@ -759,7 +761,7 @@
     }
     /* parcours en étapes (CUFunnel.paginate) : une question par écran, l'aperçu en direct reste à côté */
     var catLbl = function(){ var c = f.querySelector('input[name=cat]:checked'); return c ? t.cat[c.value] + (pirate ? ' · ' + t.pirate : '') : ''; };
-    var fn = window.CUFunnel ? window.CUFunnel.paginate(f, { lang:function(){ return window.CU.lang(); }, foot:f.querySelector('.cu-jf-foot'),
+    var fn = window.CUFunnel ? window.CUFunnel.paginate(f, { lang:function(){ return window.CU.lang(); }, foot:f.querySelector('.cu-jf-foot'), rail:{ host:m.querySelector('.cu-jf'), before:m.querySelector('.cu-jf-wrap') },
       groups:[
         { el:f.querySelector('.cu-jf-sec'), label:{ fr:'Type', en:'Type' }, q:{ fr:'Quel <span>type</span> de mission ?', en:'What <span>kind</span> of mission?' }, sum:catLbl },
         { el:f.querySelectorAll('.cu-jf-sec')[1], label:{ fr:'L\'essentiel', en:'Essentials' }, q:{ fr:'Les <span>infos</span> clés', en:'The <span>key</span> details' },

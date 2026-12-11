@@ -118,14 +118,18 @@
 
   /* ---------- formulaire existant en étapes ----------
      groups : [{ el, label:{ fr, en }, q:{ fr, en } (question, mot clé en <span>), check(), skip(), sum() }]
-     foot   : bloc du bouton final (affiché à la dernière étape) · onStep(i) : appelé à chaque étape */
+     foot   : bloc du bouton final (affiché à la dernière étape) · onStep(i) : appelé à chaque étape
+     rail   : { host, before } → la barre d'étapes en tête de la page (page pleine, comme Commerce) */
   function paginate(form, o){
     if(!form) return null;
     if(form.__fn) return form.__fn;
     var L = function(){ return o.lang && o.lang() === 'en' ? 'en' : 'fr'; };
     var all = o.groups.filter(function(g){ return g.el; }), i = 0;
     form.classList.add('ds-fn', 'ds-fn-form');
-    var railEl = d.createElement('nav'); railEl.className = 'ds-fn-rail'; form.insertBefore(railEl, form.firstChild);
+    // barre d'étapes : en tête du formulaire, ou en tête de la page (o.rail = { host, before }) pour couvrir aussi l'aperçu
+    var railEl = d.createElement('nav'); railEl.className = 'ds-fn-rail';
+    if(o.rail && o.rail.host){ o.rail.host.insertBefore(railEl, o.rail.before || o.rail.host.firstChild); o.rail.host.classList.add('ds-fn-page'); }
+    else form.insertBefore(railEl, form.firstChild);
     var nav = d.createElement('div'); nav.className = 'ds-fn-nav';
     nav.innerHTML = '<button type="button" class="btn-secondary" data-fn="back"></button><button type="button" class="btn-primary" data-fn="next"></button>';
     var foot = o.foot; if(foot && foot.parentNode) foot.parentNode.insertBefore(nav, foot); else form.appendChild(nav);
@@ -164,7 +168,7 @@
       if(k > i){ for(var j = i; j < k; j++){ if(gs[j].check && !gs[j].check()){ k = j; break; } } }
       if(k === i) return paint(0);
       var dir = k > i ? 1 : -1; i = k; paint(dir);
-      var top = form.getBoundingClientRect().top; if(top < 0) try{ form.scrollIntoView({ behavior:reduced() ? 'auto' : 'smooth', block:'start' }); }catch(e){}
+      var top = railEl.getBoundingClientRect().top; if(top < 0) try{ railEl.scrollIntoView({ behavior:reduced() ? 'auto' : 'smooth', block:'start' }); }catch(e){}
       var f0 = gs[i].el.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]), textarea'); if(f0 && dir > 0 && !('ontouchstart' in window)) setTimeout(function(){ try{ f0.focus({ preventScroll:true }); }catch(e){} }, 250);
     }
     nav.addEventListener('click', function(e){ var b = e.target.closest('[data-fn]'); if(!b) return; go(i + (b.getAttribute('data-fn') === 'next' ? 1 : -1)); });

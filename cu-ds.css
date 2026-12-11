@@ -1215,3 +1215,45 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .ds-fn-form .ds-fn-end{ display:flex; justify-content:flex-end; align-items:center; gap:var(--s3); margin-top:var(--s6); }
 .ds-fn-form .ds-fn-end > .btn-primary{ min-width:200px; justify-content:center; }
 .shop-edit-form:has(> .ds-fn-form){ align-self:stretch; width:100%; min-width:0; }
+
+/* ---------- PAGES DE PARCOURS : toutes les créations s'ouvrent en page pleine, comme Commerce ----------
+   pas d'encart : la barre d'étapes en tête de page, la question, les champs, l'aperçu à droite */
+.ds-fn-page > .ds-fn-rail{ margin:var(--s2) 0 var(--s8); }
+/* annonce, blueprint, objet recherché, commande : sans carte, sans ancien titre */
+:is(#view-seller-create-listing, #view-seller-create-blueprint, #view-seller-create-resource, #view-create).ds-fn-page > :is(.back, header){ display:none !important; }
+:is(#listingForm, #blueprintForm, #resourceForm, #orderForm).card{ padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; clip-path:none !important; }
+:is(#listingForm, #blueprintForm, #resourceForm, #orderForm).card::before, :is(#listingForm, #blueprintForm, #resourceForm, #orderForm).card::after{ content:none !important; }
+.ds-fn-page .shop-edit-layout{ display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:var(--s8); align-items:start; }
+.ds-fn-page .shop-edit-form{ max-width:none; }
+.ds-fn-page .shop-edit-preview-wrap{ position:sticky; top:var(--s6); width:auto; max-width:none; }
+.ds-fn-page .shop-live-preview-frame{ padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; clip-path:none !important; }
+.ds-fn-page .shop-live-preview-frame::before, .ds-fn-page .shop-live-preview-frame::after{ content:none !important; }
+.ds-fn-page .shop-live-preview-listings-title{ display:flex; align-items:center; gap:var(--s2); margin:0 0 var(--s3) !important; padding:0 !important; border:0 !important;
+  font-family:var(--f-hud) !important; font-weight:600 !important; font-size:var(--fs-xs) !important; letter-spacing:var(--ls-hud) !important; text-transform:uppercase; color:var(--muted) !important; }
+.ds-fn-page .shop-live-preview-listings-title::before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+.ds-fn-page .mkt-live-preview-badge{ display:none; }
+@media (max-width:1100px){ .ds-fn-page .shop-edit-layout{ grid-template-columns:minmax(0, 1fr); } .ds-fn-page .shop-edit-preview-wrap{ position:static; order:2; } }
+
+/* job / event : la fenêtre devient une page pleine à côté de la barre latérale (fond du site, pas de cadre) */
+.cu-jmodal:has(> .cu-jf){ background:var(--bg); -webkit-backdrop-filter:none; backdrop-filter:none; padding:0 28px 56px; display:block; z-index:205; }
+@media (min-width:900px){ .cu-jmodal:has(> .cu-jf){ left:var(--rail-w); } }
+@media (min-width:900px) and (max-width:1199.98px){ .cu-jmodal:has(> .cu-jf){ left:var(--rail-w-c); padding:0 24px 56px; } }
+@media (max-width:899.98px){ .cu-jmodal:has(> .cu-jf){ bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); padding:0 14px 40px; } }
+.cu-jmodal-card.cu-jf{ max-width:1320px; margin:0 auto; padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; animation:dsFnIn .45s var(--ease-out) both; min-height:0; }
+/* en-tête : même ligne que la barre du haut du site (■ TITRE … ✕) */
+.cu-jf > .cu-jd-t{ display:flex; align-items:center; gap:14px; height:var(--top-h); margin:0 0 var(--s6) !important; padding:0 60px 0 0; border-bottom:1px solid var(--line);
+  font-family:var(--f-hud) !important; font-weight:600 !important; font-size:1.05rem !important; letter-spacing:.24em !important; text-transform:uppercase; color:var(--accent) !important; }
+.cu-jf > .cu-jd-t::before{ content:""; width:10px; height:10px; background:var(--accent); box-shadow:var(--glow); flex:none; }
+.cu-jf > .cu-jhint{ margin-top:calc(-1 * var(--s3)); }
+.cu-jf > .modal-close{ top:calc((var(--top-h) - 42px) / 2) !important; right:0 !important; }
+.cu-jf .cu-jf-wrap{ margin-top:0; grid-template-columns:minmax(0, 1fr) 360px; gap:var(--s8); }
+.cu-jf .cu-jf-foot{ position:static; background:none; }
+.cu-jf .cu-jf-pv{ top:var(--s6); }
+@media (max-width:1100px){ .cu-jf .cu-jf-wrap{ grid-template-columns:minmax(0, 1fr); } }
+.ds-fn-page .mkt-live-preview-wrap{ margin:0; max-width:340px; }
+/* étiquettes d'une annonce : mêmes puces que les choix rapides du parcours (.ds-fn-chips) */
+.ds-fn-form .listing-tags-toggle{ display:flex !important; flex-wrap:wrap; gap:var(--s2); border:0 !important; padding:0 !important; background:none !important; box-shadow:none !important; }
+.ds-fn-form .tag-toggle-btn{ flex:none !important; width:auto !important; padding:7px 12px !important; border:1px solid var(--line) !important; border-radius:0 !important; background:none !important;
+  font:500 var(--fs-sm) var(--f-mono) !important; letter-spacing:0 !important; text-transform:none !important; color:var(--text-2) !important; clip-path:none !important; }
+.ds-fn-form .tag-toggle-btn:hover, .ds-fn-form .tag-toggle-btn:focus-visible{ border-color:var(--accent) !important; color:var(--accent) !important; }
+.ds-fn-form .tag-toggle-btn.active{ border-color:var(--accent) !important; color:var(--on-accent) !important; background:var(--accent) !important; }

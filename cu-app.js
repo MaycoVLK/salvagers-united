@@ -1008,7 +1008,8 @@ const SELLER_FN = {
 };
 function sellerFunnel(kind){
   const c = SELLER_FN[kind], form = $(c && c.form); if(!form || !window.CUFunnel) return;
-  const fn = window.CUFunnel.paginate(form, { lang:() => LANG, foot:form.querySelector('.ds-fn-end'),
+  const page = form.closest('section');   // page pleine : la barre d'étapes couvre le formulaire et l'aperçu (comme Commerce)
+  const fn = window.CUFunnel.paginate(form, { lang:() => LANG, foot:form.querySelector('.ds-fn-end'), rail:page ? { host:page, before:page.querySelector('.shop-edit-layout') || form } : null,
     groups:c.steps.map(st => ({ el:form.querySelector('.ds-fn-grp[data-step="' + st[0] + '"]'), label:st[1], q:st[2], check:st[3] || null, sum:st[4] || null })) });
   if(fn){ form.querySelectorAll('.is-err').forEach(x => x.classList.remove('is-err')); fn.reset(); }
 }

@@ -1120,7 +1120,7 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
 .ax-hero > *{ border-radius:0 !important; }
 .ax-icon{ border-radius:0 !important; border:1px solid var(--line-2) !important; width:36px; height:36px; }
 /* formulaires de création / modification */
-#view-create .card, [id^="view-seller-create"] .card, #view-seller-shop-edit .card{ padding:26px !important; }
+#view-seller-shop-edit .card{ padding:26px !important; }
 .item-row{ gap:8px !important; }
 .item-row button{ height:42px; min-height:42px; border-color:var(--line-2) !important; color:var(--muted) !important; }
 .breakdown{ border-top:1px dashed var(--line-2) !important; }

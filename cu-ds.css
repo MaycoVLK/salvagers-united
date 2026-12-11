@@ -1464,7 +1464,8 @@ body > .cu-rf-pill{ position:fixed; right:16px; bottom:calc(16px + env(safe-area
    Le rouge remplace l'accent (toutes les teintes du design system en découlent), logo pirate, petite pastille pour l'arrêter.
    ===================================================================== */
 html.cu-pirate, html.cu-pirate[data-color]{ --accent:#ff3a30; --logo-hue:0deg; }
-html.cu-pirate img[src="/cu-logo.webp"], html.cu-pirate img[src="/cu-logo.png"]{ content:url(/cu-logo-pirate.webp); }
+html.cu-pirate img[src="/cu-logo.webp"], html.cu-pirate img[src="/cu-logo.png"]{ content:url(/cu-logo-pirate.webp?v=3); }
+html.cu-pirate .cu-logo-sh{ -webkit-mask-image:url('/cu-logo-pirate.webp?v=3'); mask-image:url('/cu-logo-pirate.webp?v=3'); }
 /* bascule : un balayage rouge traverse l'écran */
 html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:100000; pointer-events:none;
   background:linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--accent) 30%, transparent) 48%, color-mix(in srgb, var(--accent) 55%, transparent) 50%, transparent 52%, transparent 100%);

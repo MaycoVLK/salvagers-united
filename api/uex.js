@@ -90,7 +90,7 @@ function tradeRows(rows, termById, from) {
     })
     .filter(r => !r.at || now - r.at < 14 * 86400)
     .sort((a, b) => (b.pd - b.po) * Math.max(1, Math.min(b.so || 1, b.sd || 1)) - (a.pd - a.po) * Math.max(1, Math.min(a.so || 1, a.sd || 1)))
-    .slice(0, 120);
+    .slice(0, 200);
 }
 
 module.exports = async (req, res) => {

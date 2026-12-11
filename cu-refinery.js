@@ -20,7 +20,7 @@
       where:'Où <span>raffines-tu</span> ?', wherePh:'Station, ex. ARC-L1, Checkmate…', mat:'Quel <span>minerai</span> ?', matPh:'Quantanium, Gold, Laranite…',
       time:'Temps <span>restant</span> ?', timeL:'Lis-le au terminal de la raffinerie, puis lance le compte à rebours.', h:'h', m:'min',
       readyAt:'Prêt vers {t}', readyAtT:'Prêt demain vers {t}', readyAtD:'Prêt {d} vers {t}', start:'Lancer le compte à rebours', use:'Utiliser « {q} »', useS:'Pas dans la liste',
-      recent:'Récents', all:'Stations de raffinage', ores:'Minerais', none:'Rien trouvé.',
+      recent:'Récents', all:'Raffineries', allY:'Raffineries · rendement {m}', yieldN:'Rendement de cette raffinerie pour ce minerai (UEX)', ores:'Minerais', none:'Rien trouvé.',
       doneQ:'C\'est <span>lancé</span>', doneL:'Tu seras prévenu ici et dans l\'overlay dès que c\'est prêt. La notification reste jusqu\'à ce que tu cliques dessus.',
       again:'+ Un autre minerai ici', fin:'Terminé', board:'En raffinage', ready:'Prêt', readyS:'à récupérer', got:'Récupéré', del:'Retirer',
       nTitle:'Raffinerie · prêt', nText:'{m} est prêt à {l}.', nHint:'Clique pour fermer', pill:'Raffinerie', more:'+{n}',
@@ -29,7 +29,7 @@
       where:'Where are you <span>refining</span>?', wherePh:'Station, e.g. ARC-L1, Checkmate…', mat:'Which <span>material</span>?', matPh:'Quantanium, Gold, Laranite…',
       time:'Time <span>remaining</span>?', timeL:'Read it on the refinery terminal, then start the countdown.', h:'h', m:'min',
       readyAt:'Ready around {t}', readyAtT:'Ready tomorrow around {t}', readyAtD:'Ready {d} around {t}', start:'Start the countdown', use:'Use “{q}”', useS:'Not in the list',
-      recent:'Recent', all:'Refinery stations', ores:'Ores', none:'Nothing found.',
+      recent:'Recent', all:'Refineries', allY:'Refineries · {m} yield', yieldN:'This refinery\'s yield for this ore (UEX)', ores:'Ores', none:'Nothing found.',
       doneQ:'It\'s <span>running</span>', doneL:'You\'ll be notified here and in the overlay as soon as it\'s ready. The notification stays until you click it.',
       again:'+ Another material here', fin:'Done', board:'Refining', ready:'Ready', readyS:'to collect', got:'Collected', del:'Remove',
       nTitle:'Refinery · ready', nText:'{m} is ready at {l}.', nHint:'Click to dismiss', pill:'Refinery', more:'+{n}',
@@ -40,9 +40,11 @@
     ['ARC-L1 Wide Forest Station','Stanton','ArcCorp'], ['ARC-L2 Lively Pathway Station','Stanton','ArcCorp'], ['ARC-L4 Faint Glen Station','Stanton','ArcCorp'],
     ['CRU-L1 Ambitious Dream Station','Stanton','Crusader'], ['HUR-L1 Green Glade Station','Stanton','Hurston'], ['HUR-L2 Faithful Dream Station','Stanton','Hurston'],
     ['MIC-L1 Shallow Frontier Station','Stanton','microTech'], ['MIC-L2 Long Forest Station','Stanton','microTech'], ['MIC-L5 Modern Icarus Station','Stanton','microTech'],
-    ['Checkmate','Pyro',''], ['Orbituary','Pyro',''], ['Ruin Station','Pyro','']
+    ['Pyro Gateway (Stanton)','Stanton',''], ['Nyx Gateway (Stanton)','Stanton',''], ['Terra Gateway (Stanton)','Stanton',''],
+    ['Checkmate','Pyro',''], ['Orbituary','Pyro',''], ['Ruin Station','Pyro',''], ['Stanton Gateway (Pyro)','Pyro',''], ['Nyx Gateway (Pyro)','Pyro',''],
+    ['Levski','Nyx','Delamar'], ['Stanton Gateway (Nyx)','Nyx',''], ['Pyro Gateway (Nyx)','Nyx','']
   ].map(function(r){ return { n:r[0], sys:r[1], ctx:r[2] }; });
-  var ORES = ['Quantanium','Gold','Laranite','Taranite','Bexalite','Agricium','Hephaestanite','Borase','Beryl','Titanium','Tungsten','Copper','Iron','Corundum','Quartz','Aluminum','Diamond','Stileron','Riccite','Lindinium','Savrilium','Ice'];
+  var ORES = ['Agricium','Aluminum','Beryl','Bexalite','Borase','Construction Material Rubble','Construction Material Salvage','Copper','Corundum','Gold','Hephaestanite','Ice','Iron','Laranite','Lindinium','Quantainium','Quartz','Savrilium','Silicon','Taranite','Tin','Titanium','Torite','Tungsten'];
   var SYS_COL = { Stanton:'var(--sys-stanton, #52b6ff)', Pyro:'var(--sys-pyro, #ff7448)', Nyx:'var(--sys-nyx, #b08cff)' };
   var ICON = '<path d="M5 21V10l4 3V9l4 3V7l6 4v10z"/><path d="M15 4c0-1.2 1-2 2-2M19 5c0-1 .6-1.6 1.4-1.8"/><path d="M8 17h2M13 17h2"/>';
 
@@ -178,23 +180,35 @@
   }
 
   /* ---------------------------------------------------------------- listes (lieux, minerais) */
-  var places = null, ores = null;
+  var places = null, ores = null, apiOres = null;
   function getJSON(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }); }
   function loadPlaces(){
     if(places) return Promise.resolve(places);
-    return getJSON('/api/uex?q=refineries').then(function(j){ places = j && j.data && j.data.length ? j.data : FALLBACK; return places; }, function(){ places = FALLBACK; return places; });
+    return getJSON('/api/uex?q=refineries').then(function(j){
+      places = j && j.data && j.data.length ? j.data : FALLBACK;
+      if(j && j.ores && j.ores.length) apiOres = j.ores;   // exactement ce que les raffineries acceptent (minerais, Construction Material…)
+      return places;
+    }, function(){ places = FALLBACK; return places; });
   }
   function loadOres(){
     if(ores) return Promise.resolve(ores);
+    if(apiOres){ ores = apiOres.map(function(n){ return { n:n, c:'' }; }); return Promise.resolve(ores); }
     var base = function(n){ return String(n).replace(/\s*\((ore|raw)\)\s*$/i, '').trim(); };
     var p = w.CUSell && w.CUSell.loadList ? w.CUSell.loadList() : Promise.reject();
     return p.then(function(list){
       var seen = {}, out = [];
       (list || []).filter(function(c){ return c.raw; }).forEach(function(c){ var n = base(c.n); if(!seen[n.toLowerCase()]){ seen[n.toLowerCase()] = 1; out.push({ n:n, c:c.c || '' }); } });
-      if(!out.length) ORES.forEach(function(n){ out.push({ n:n, c:'' }); });   // UEX indisponible : la liste de secours
+      ORES.forEach(function(n){ if(!seen[n.toLowerCase()]){ seen[n.toLowerCase()] = 1; out.push({ n:n, c:'' }); } });   // + ce que la liste UEX des marchandises n'a pas (Construction Material…)
+      out.sort(function(a, b){ return a.n.localeCompare(b.n); });
       ores = out; return ores;
     }, function(){ ores = ORES.map(function(n){ return { n:n, c:'' }; }); return ores; });
   }
+  function yieldOf(loc, mat){
+    var p = (places || []).filter(function(x){ return x.n === loc; })[0]; if(!p || !p.y || !mat) return null;
+    var k = Object.keys(p.y).filter(function(c){ return norm(c) === norm(mat); })[0];
+    return k == null ? null : p.y[k];
+  }
+  function pctTxt(v){ return (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v) + ' %'; }
   function norm(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function filter(list, q, k, max){ if(w.CUKit && w.CUKit.combo && w.CUKit.combo.filter) return w.CUKit.combo.filter(list, q, k, max); q = norm(q); return list.filter(function(x){ return norm(k(x)).indexOf(q) !== -1; }).slice(0, max); }
 
@@ -208,7 +222,7 @@
     el.classList.add('cu-rf');
     el.innerHTML = '<div class="cu-rf-board" hidden></div><div class="cu-rf-fn"></div>';
     var boardEl = el.querySelector('.cu-rf-board'), host = el.querySelector('.cu-rf-fn');
-    function steps(){ return ['where', 'mat', 'time', 'done'].map(function(k){ return { key:k, label:{ fr:TX.fr.s[k], en:TX.en.s[k] } }; }); }
+    function steps(){ return ['mat', 'where', 'time', 'done'].map(function(k){ return { key:k, label:{ fr:TX.fr.s[k], en:TX.en.s[k] } }; }); }
     function mins(){ return (Math.max(0, +S.h || 0) * 60) + Math.max(0, +S.m || 0); }
     function fmtMins(n){ var h = Math.floor(n / 60), m = n % 60; return (h ? h + ' h ' : '') + (m || !h ? m + ' min' : '').trim(); }
     function sums(){ f.sum.where = S.where; f.sum.mat = S.mat; f.sum.time = mins() ? fmtMins(mins()) : ''; }
@@ -221,12 +235,13 @@
       boardEl.innerHTML = '<h3 class="ds-h">' + esc(t.board) + ' <em>' + list.length + '</em></h3><ol class="cu-rf-list">' + list.map(function(j, i){
         var r = isReady(j);
         return '<li class="cu-rf-it' + (r ? ' is-ready' : '') + '" style="--i:' + i + '"><span class="cu-rf-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON + '</svg></span>' +
-          '<span class="cu-rf-tx"><b title="' + esc(j.material) + '">' + esc(j.material) + '</b><small title="' + esc(j.location) + '">' + esc(j.location) + '</small></span>' + cd(j) +
+          '<span class="cu-rf-tx"><b title="' + esc(j.material) + '">' + esc(j.material) + '</b><small title="' + esc(j.location) + '">' + esc(j.location) + yTag(j) + '</small></span>' + cd(j) +
           (r ? '<button type="button" class="btn-primary btn-sm" data-rf-ack="' + esc(j.id) + '">✓ ' + esc(t.got) + '</button>' : '<button type="button" class="cu-rf-x" data-rf-del="' + esc(j.id) + '" aria-label="' + esc(t.del) + '" title="' + esc(t.del) + '">✕</button>') +
           bar(j) + '</li>';
       }).join('') + '</ol>';
     }
 
+    function yTag(j){ var y = yieldOf(j.location, j.material); return y == null ? '' : ' <i class="cu-rf-y' + (y > 0 ? ' is-up' : y < 0 ? ' is-down' : '') + '" title="' + esc(T().yieldN) + '">' + esc(pctTxt(y)) + '</i>'; }
     function render(k, body, fn){
       f = fn; sums();
       var t = T(), n = f.list.map(function(s){ return s.key; }).indexOf(k) + 1;
@@ -248,7 +263,7 @@
       else if(k === 'done'){
         var j = S.last || sorted()[0];
         body.innerHTML = F().head(n, t.doneQ) +
-          (j ? '<div class="cu-rf-big"><small>' + esc(j.material) + ' · ' + esc(j.location) + '</small>' + cd(j) + bar(j) + '</div>' : '') +
+          (j ? '<div class="cu-rf-big"><small>' + esc(j.material) + ' · ' + esc(j.location) + yTag(j) + '</small>' + cd(j) + bar(j) + '</div>' : '') +
           '<p class="ds-fn-lead">' + esc(t.doneL) + '</p>' + (!me ? '<p class="cu-rf-note2">' + esc(t.local) + '</p>' : '') +
           '<div class="cu-rf-acts"><button type="button" class="btn-secondary" data-rf-again>' + esc(t.again) + '</button><button type="button" class="btn-primary" data-rf-fin>' + esc(t.fin) + '</button></div>';
       }
@@ -267,7 +282,7 @@
       var t = T(), box = body.querySelector('[data-list]'), q = S.q.trim(), recentKey = k === 'where' ? 'rWhere' : 'rMat';
       var src = k === 'where' ? places || FALLBACK : ores || [], cur = k === 'where' ? S.where : S.mat;
       var row = k === 'where'
-        ? function(p){ return { k:p.n, t:p.n, s:[p.sys, p.ctx].filter(Boolean).join(' · '), dot:SYS_COL[p.sys], on:p.n === cur }; }
+        ? function(p){ var y = yieldOf(p.n, S.mat); return { k:p.n, t:p.n, s:[p.sys, p.ctx].filter(Boolean).join(' · '), dot:SYS_COL[p.sys], on:p.n === cur, side:y == null ? '' : pctTxt(y), tone:y == null ? '' : y > 0 ? 'up' : y < 0 ? 'down' : 'flat' }; }
         : function(c){ return { k:c.n, t:c.n, s:c.c || '', on:c.n === cur }; };
       var by = function(name){ return src.filter(function(x){ return x.n === name; })[0] || (k === 'where' ? { n:name, sys:'', ctx:'' } : { n:name, c:'' }); };
       var html = '';
@@ -276,8 +291,10 @@
         var exact = m.some(function(x){ return norm(x.n) === norm(q); });
         html = (m.length ? F().rows(m.map(row)) : '') + (!exact ? F().rows([{ k:'=' + q, t:t.use.replace('{q}', q), s:t.useS }]) : '');
       } else {
-        var rec = S[recentKey].map(by), rest = src.filter(function(x){ return S[recentKey].indexOf(x.n) === -1; }).slice(0, k === 'where' ? 12 : 10);
-        html = (rec.length ? F().rows(rec.map(row), t.recent) : '') + F().rows(rest.map(row), k === 'where' ? t.all : t.ores);
+        var rec = S[recentKey].map(by), rest = src.filter(function(x){ return S[recentKey].indexOf(x.n) === -1; });
+        // raffineries : la meilleure pour ce minerai en tête (rendement connu), puis par système
+        if(k === 'where' && S.mat) rest = rest.map(function(x, i){ return { x:x, y:yieldOf(x.n, S.mat), i:i }; }).sort(function(a, b){ return (b.y == null ? -1e9 : b.y) - (a.y == null ? -1e9 : a.y) || a.i - b.i; }).map(function(o){ return o.x; });
+        html = (rec.length ? F().rows(rec.map(row), t.recent) : '') + F().rows(rest.slice(0, 30).map(row), k === 'where' ? (S.mat ? t.allY.replace('{m}', S.mat) : t.all) : t.ores);
       }
       box.innerHTML = html || '<p class="ds-fn-empty">' + esc(t.none) + '</p>';
     }
@@ -287,10 +304,11 @@
       if(k === 'where'){ S.where = v; S.rWhere = bump(S.rWhere, v); } else { S.mat = v; S.rMat = bump(S.rMat, v); }
       ls(PREF, { rWhere:S.rWhere, rMat:S.rMat });
       var b = host.querySelector('[data-fn-pick="' + (w.CSS && CSS.escape ? CSS.escape(v) : v) + '"]'); if(b) b.classList.add('is-on');
-      setTimeout(function(){ f.go(k === 'where' ? 'mat' : 'time'); }, 160);
+      // « + Un autre minerai ici » : la raffinerie est déjà connue, on passe directement au temps
+      setTimeout(function(){ f.go(k === 'mat' && !(S.keep && S.where) ? 'where' : 'time'); S.keep = false; }, 160);
     }
     function launch(){
-      var n = mins(), t = T(); if(!n || S.busy || !S.where || !S.mat){ if(!S.where) f.go('where'); else if(!S.mat) f.go('mat'); return; }
+      var n = mins(), t = T(); if(!n || S.busy || !S.where || !S.mat){ if(!S.mat) f.go('mat'); else if(!S.where) f.go('where'); return; }
       S.busy = true;
       var go = host.querySelector('[data-rf-go]'); if(go) go.disabled = true;
       add({ location:S.where, material:S.mat, mins:n }).then(function(j){
@@ -304,7 +322,7 @@
       var b = e.target.closest('[data-fn-pick]'); if(b && f){ pick(f.at(), b.getAttribute('data-fn-pick')); return; }
       b = e.target.closest('[data-rf-chip]'); if(b){ var v = +b.getAttribute('data-rf-chip'); S.h = String(Math.floor(v / 60)); S.m = String(v % 60); var st = host.querySelector('.ds-fn-step'); st.querySelector('[data-rf-h]').value = S.h; st.querySelector('[data-rf-m]').value = S.m === '0' ? '' : S.m; sums(); f.set('time', fmtMins(v)); timeUi(st); return; }
       if(e.target.closest('[data-rf-go]')){ launch(); return; }
-      if(e.target.closest('[data-rf-again]')){ S.mat = ''; S.h = ''; S.m = ''; S.last = null; f.go('mat'); return; }
+      if(e.target.closest('[data-rf-again]')){ S.mat = ''; S.h = ''; S.m = ''; S.last = null; S.keep = true; f.go('mat'); return; }
       if(e.target.closest('[data-rf-fin]')){ S.mat = ''; S.h = ''; S.m = ''; S.last = null; if(o.onDone) o.onDone(); else f.go('where'); }
     });
     host.addEventListener('input', function(e){
@@ -330,7 +348,7 @@
     w.addEventListener('cu-refinery', onChange);
 
     host.innerHTML = F().scan('');
-    Promise.all([loadPlaces(), loadOres()]).then(function(){
+    loadPlaces().then(loadOres).then(function(){
       f = F().create(host, { lang:lang, steps:steps(), render:render });
       board();
     });

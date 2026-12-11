@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=113">
-<link rel="stylesheet" href="/cu-ds.css?v=42">
+<link rel="stylesheet" href="/cu-ds.css?v=44">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -451,10 +451,10 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-crew.js?v=7"></script>
 <script src="/cu-career.js?v=12"></script>
 <script src="/cu-sell.js?v=7"></script>
-<script src="/cu-funnel.js?v=4"></script>
+<script src="/cu-funnel.js?v=5"></script>
 <script src="/cu-trade.js?v=5"></script>
-<script src="/cu-refinery.js?v=1"></script>
-<script src="/cu-news.js?v=21"></script>
+<script src="/cu-refinery.js?v=2"></script>
+<script src="/cu-news.js?v=22"></script>
 <script src="/cu-music.js?v=10"></script>
 <script src="/cu-radio.js?v=3"></script>
 <script src="/cu-arcade.js?v=17"></script>
@@ -1902,7 +1902,7 @@ var TOUR = {
       ['#main', 'Le centre', 'Les annonces et leurs fiches s\'affichent ici. Accepter un job, publier un event, répondre à une commande : tout se fait sans ouvrir le navigateur.'],
       ['#main .cu-dk-qa', 'Actions rapides', 'Depuis l\'accueil : te mettre dispo pour un équipage, « Commerce » pour l\'achat-revente et ta cargaison, « Raffinerie » pour suivre tes minerais, sans quitter le jeu.', null, 'quick'],
       ['#main .ov-sellp', 'Commerce', 'Un clic sur « Commerce » ouvre le parcours : achat-revente ou cargaison à écouler, puis ton vaisseau ou ta ressource et ta position. On compare les terminaux et on te propose les 3 meilleures routes. « Partir » en fait ta route en cours : elle reste affichée même terminal replié, avec le lieu et le gain.', null, 'sell'],
-      ['#main .ov-rfp', 'Raffinerie', 'Tu viens de déposer du minerai ? Un clic sur « Raffinerie » : le lieu, le minerai, le temps restant, et c\'est lancé. Le compte à rebours s\'affiche dans Priorités et en haut à droite même terminal replié ; quand c\'est prêt, une notification reste jusqu\'à ce que tu cliques dessus.', null, 'refinery'],
+      ['#main .ov-rfp', 'Raffinerie', 'Tu viens de déposer du minerai ? Un clic sur « Raffinerie » : le minerai, la raffinerie (avec son bonus ou malus pour ce minerai), le temps restant, et c\'est lancé. Le compte à rebours s\'affiche dans Priorités et en haut à droite même terminal replié ; quand c\'est prêt, une notification reste jusqu\'à ce que tu cliques dessus.', null, 'refinery'],
       ['#main .ov-mp', 'La radio de bord', 'Les stations créées par les joueurs. Lance-en une d\'un clic, ou ouvre-la pour voir l\'album et choisir un titre. Terminal réduit, un mini lecteur reste sous la pastille pour couper ou changer de titre sans l\'ouvrir.', null, 'music'],
       ['#main .ov-mp .cu-mp-mk', 'Crée ta radio', 'La radio, c\'est vous : crée ta station avec ta pochette et jusqu\'à 10 morceaux (tes créations, Suno…). Un admin l\'écoute, puis elle passe à l\'antenne pour tous les joueurs.', null, 'myradio'],
       ['#main .cu-arc-grid', 'Arcade de bord', 'Soute, Embuscade dans Pyro et Assaut au sol, sans quitter le jeu. Le terminal s\'élargit pour jouer ; Échap te ramène au jeu. Soute se joue en duel, Assaut au sol jusqu\'à 4 dans le même char : invite ton équipage, ils montent à bord même en pleine partie. Classements de la semaine et de tous les temps, les mêmes que sur le site.', null, 'arcade'],
@@ -1922,7 +1922,7 @@ var TOUR = {
       ['#main', 'The center', 'Listings and their details show up here. Take a job, post an event, answer an order: all without opening your browser.'],
       ['#main .cu-dk-qa', 'Quick actions', 'From home: go available for a crew, "Trade" for trading and your cargo, "Refinery" to track your ores, without leaving the game.', null, 'quick'],
       ['#main .ov-sellp', 'Trade', 'Click "Trade" to open the flow: trading or cargo to offload, then your ship or commodity and your location. We compare terminals and suggest the 3 best routes. "Go" makes it your current route: it stays on screen even with the terminal folded, with the place and the earnings.', null, 'sell'],
-      ['#main .ov-rfp', 'Refinery', 'Just dropped ore off? Click "Refinery": location, ore, time remaining, and it\'s running. The countdown shows in Priorities and top right even with the terminal folded; when it\'s ready, a notification stays until you click it.', null, 'refinery'],
+      ['#main .ov-rfp', 'Refinery', 'Just dropped ore off? Click "Refinery": ore, refinery (with its bonus or penalty for that ore), time remaining, and it\'s running. The countdown shows in Priorities and top right even with the terminal folded; when it\'s ready, a notification stays until you click it.', null, 'refinery'],
       ['#main .ov-mp', 'The onboard radio', 'Stations created by players. Start one in a click, or open it to see the album and pick a track. With the terminal folded, a mini player stays under the pill so you can pause or skip without opening it.', null, 'music'],
       ['#main .ov-mp .cu-mp-mk', 'Create your radio', 'The radio is yours: create your station with your cover and up to 10 tracks (your own music, Suno…). An admin listens to it, then it goes on air for every player.', null, 'myradio'],
       ['#main .cu-arc-grid', 'Onboard arcade', 'Cargo Hold, Pyro Ambush and Ground Assault, without leaving the game. The terminal widens to play; Esc takes you back to the game. Cargo Hold plays as a duel, Ground Assault with up to 4 in the same tank: invite your crew, they climb aboard even mid-run. Weekly and all-time leaderboards, the same as on the website.', null, 'arcade'],

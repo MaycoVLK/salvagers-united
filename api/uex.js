@@ -1,7 +1,7 @@
 // « Où vendre ? » : relais vers l'API publique de UEX Corp (prix relevés par la communauté, distances entre terminaux).
 //   /api/uex?q=commodities          → ressources vendables (allégé)
 //   /api/uex?q=places               → lieux où le joueur peut se trouver (stations, villes, avant-postes) (allégé)
-//   /api/uex?q=refineries         → stations où l'on peut raffiner (parcours « Raffinerie »)
+//   /api/uex?q=refineries           → les raffineries, avec le rendement (bonus / malus %) de chaque ressource (parcours « Raffinerie »)
 //   /api/uex?q=vehicles             → vaisseaux avec une soute (nom, SCU, photo UEX) pour « Achat-revente »
 //   /api/uex?q=trade&from=75        → routes d'achat-revente au départ du lieu du joueur (UEX commodities_routes, allégé) ;
 //        le client choisit la quantité (soute, budget, stock au départ, demande à l'arrivée) et classe les routes
@@ -173,14 +173,27 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: true, data: list }, 'public, s-maxage=21600, stale-while-revalidate=86400');
     }
     if (q === 'refineries') {
-      // terminaux de raffinerie de UEX (type « refinery » ou drapeau is_refinery), un par station
-      const by = {};
-      (await terminals()).filter(t => (t.type === 'refinery' || +t.is_refinery) && +t.is_visible && !+t.is_player_owned && t.star_system_name).forEach(t => {
-        const p = placeOf(t), key = t.star_system_name + '|' + p.n;
-        if (!by[key]) by[key] = { n: p.n, sys: t.star_system_name, ctx: [t.planet_name, t.orbit_name].filter((v, i, a) => v && a.indexOf(v) === i && v !== p.n).join(' · ') };
+      // toutes les raffineries du jeu, avec le rendement (bonus / malus en %) de chaque ressource : UEX refineries_yields ;
+      // complété par les terminaux de type raffinerie (au cas où une station n'aurait encore aucun rendement relevé)
+      const base = n => String(n || '').replace(/\s*\((ore|raw)\)\s*$/i, '').trim();
+      const by = {}, ores = {};
+      const add = (n, sys, ctx) => { const key = sys + '|' + n; return by[key] || (by[key] = { n, sys, ctx, y: {} }); };
+      let ys = [];
+      try { ys = await uex('refineries_yields'); } catch (e) { ys = []; }
+      (Array.isArray(ys) ? ys : []).forEach(r => {
+        const n = r.space_station_name || r.city_name || r.outpost_name || r.terminal_name;
+        if (!n || !r.star_system_name) return;
+        const p = add(n, r.star_system_name, [r.planet_name, r.orbit_name].filter((v, i, a) => v && a.indexOf(v) === i && n.indexOf(v) === -1).join(' · '));
+        const c = base(r.commodity_name); if (!c) return;
+        p.y[c] = Math.round(+r.value || 0); ores[c] = 1;
       });
+      try {
+        (await terminals()).filter(t => (t.type === 'refinery' || +t.is_refinery) && +t.is_visible && !+t.is_player_owned && t.star_system_name).forEach(t => {
+          const p = placeOf(t); add(p.n, t.star_system_name, [t.planet_name, t.orbit_name].filter((v, i, a) => v && a.indexOf(v) === i && v !== p.n).join(' · '));
+        });
+      } catch (e) {}
       const list = Object.values(by).sort((a, b) => a.sys.localeCompare(b.sys) || a.n.localeCompare(b.n));
-      return send(res, 200, { ok: true, data: list }, 'public, s-maxage=21600, stale-while-revalidate=86400');
+      return send(res, 200, { ok: true, data: list, ores: Object.keys(ores).sort((a, b) => a.localeCompare(b)) }, 'public, s-maxage=21600, stale-while-revalidate=86400');
     }
     if (q === 'places') {
       return send(res, 200, { ok: true, data: places(await terminals()) }, 'public, s-maxage=21600, stale-while-revalidate=86400');

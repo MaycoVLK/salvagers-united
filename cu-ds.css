@@ -1382,6 +1382,11 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-rf-it.is-ready{ border-color:color-mix(in srgb, var(--ok) 55%, var(--line)); }
 .cu-rf-it.is-ready .cu-rf-ic{ color:var(--ok); border-color:var(--ok); }
 .cu-rf-it.is-ready .cu-rf-cd{ color:var(--ok); text-transform:uppercase; font-family:var(--f-hud); font-weight:700; letter-spacing:var(--ls-hud); font-size:var(--fs-sm); }
+.ds-fn-row em.is-up{ color:var(--ok); } .ds-fn-row em.is-down{ color:var(--danger); } .ds-fn-row em.is-flat{ color:var(--muted); }
+/* téléphone / overlay étroit : le chiffre coloré (rendement) reste visible, le reste de la ligne s'efface */
+@container fn (max-width: 620px){ .ds-fn-row:has(em[class]){ grid-template-columns:10px minmax(0, 1fr) auto 20px; } .ds-fn-row em[class]{ display:block; font-family:var(--f-mono); font-size:var(--fs-xs); } }
+.cu-rf-y{ font-style:normal; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); margin-left:4px; }
+.cu-rf-y.is-up{ color:var(--ok); } .cu-rf-y.is-down{ color:var(--danger); }
 .cu-rf-x{ all:unset; cursor:pointer; width:28px; height:28px; display:grid; place-items:center; color:var(--faint); transition:color .2s; }
 .cu-rf-x:hover, .cu-rf-x:focus-visible{ color:var(--danger); }
 

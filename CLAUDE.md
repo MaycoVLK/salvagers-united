@@ -53,7 +53,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Vercel Hobby : **12 fonctions `/api` maximum**, on y est. Une nouvelle route = regrouper dans une fonction existante.
 
 ## Overlay Windows (`overlay-win/`)
-- App Go + WebView2. Version actuelle 0.5.6. Pas de droits administrateur (exigence du Microsoft Store).
+- App Go + WebView2. Version actuelle 0.5.7. Pas de droits administrateur (exigence du Microsoft Store).
 - Publiée sur le Microsoft Store : ID `9P38WKDVHFBH`, fiche https://apps.microsoft.com/detail/9P38WKDVHFBH
 - Paquet MSIX : `overlay-win/msix/pack.ps1` (ou `Fabriquer-le-paquet.bat`), à lancer sur le PC de Victor.
 - Le `.exe` de secours est dans `download/`.

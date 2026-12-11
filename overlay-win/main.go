@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	version = "0.5.6"
+	version = "0.5.7"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -238,12 +238,22 @@ func emit(ch string) {
 	}
 }
 
+/*
+chargement de la page de l'overlay, avec une page « le site ne répond pas » si elle n'a rien dit au bout de 25 s.
+Le chien de garde ne vaut que pour CE chargement (loadGen) : une connexion Discord lancée entre-temps
+(ready repasse à 0 le temps que le joueur tape son identifiant) ne doit jamais être remplacée par la page hors ligne.
+Avant 0.5.7 : un nouveau joueur qui se connectait dans les 25 s suivant le lancement voyait la page Discord
+remplacée par « ne répond pas » en pleine saisie, puis la même chose après chaque nouvel essai.
+*/
+var loadGen int32
+
 func load() {
 	atomic.StoreInt32(&ready, 0)
+	gen := atomic.AddInt32(&loadGen, 1)
 	view.Navigate(page)
 	go func() {
 		time.Sleep(25 * time.Second)
-		if atomic.LoadInt32(&ready) == 0 {
+		if atomic.LoadInt32(&ready) == 0 && atomic.LoadInt32(&loadGen) == gen {
 			pPostMessageW.Call(hwnd, msgOffline, 0, 0)
 		}
 	}()
@@ -462,7 +472,7 @@ func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 		emit("cu:take")
 		return 0
 	case msgOffline:
-		if atomic.LoadInt32(&ready) == 0 {
+		if atomic.LoadInt32(&ready) == 0 && !loginMode { // jamais pendant la connexion Discord
 			view.NavigateToString(offlineHTML)
 		}
 		return 0
@@ -521,6 +531,7 @@ func startLogin() {
 	pSetFocus.Call(hwnd)
 	view.Focus()
 	atomic.StoreInt32(&ready, 0)
+	atomic.AddInt32(&loadGen, 1) // le chien de garde du chargement précédent ne s'applique plus
 	view.Navigate(loginURL)
 	loginURL = ""
 }

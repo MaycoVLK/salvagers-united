@@ -15,6 +15,14 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-11-create-hub', at:'2026-12-11',
+    fr:{ t:'Tout créer au même endroit', s:'Le bouton Créer ouvre maintenant une page avec toutes les créations en tuiles : job, event, équipage, objet à vendre, blueprint, objet recherché, commande… et ta radio, elle aussi en étapes.' },
+    en:{ t:'Create everything in one place', s:'The Create button now opens a page with everything as tiles: job, event, crew, item for sale, blueprint, wanted item, order… and your radio, now step by step too.' },
+    site:['create'], overlay:[] },
+  { id:'2026-12-11-trade-hop', at:'2026-12-11',
+    fr:{ t:'Commerce : va charger ailleurs', s:'Rien d\'intéressant à acheter là où tu es ? L\'achat-revente te propose aussi d\'aller charger dans un lieu proche, puis de vendre ailleurs : départ → achat → vente, avec le temps total et le gain par heure.' },
+    en:{ t:'Trade: go load up elsewhere', s:'Nothing worth buying where you are? Trading now also suggests loading up at a nearby place, then selling elsewhere: start → buy → sell, with the total time and earnings per hour.' },
+    site:['trade'], overlay:['sell'] },
   { id:'2026-12-11-create-steps', at:'2026-12-11',
     fr:{ t:'Publier, étape par étape', s:'Jobs, events, annonces, blueprints, objets recherchés et commandes se créent maintenant une question à la fois, avec l\'aperçu de ton annonce en direct à côté.' },
     en:{ t:'Posting, step by step', s:'Jobs, events, listings, blueprints, wanted items and orders are now created one question at a time, with a live preview of your listing next to it.' },

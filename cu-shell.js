@@ -17,7 +17,7 @@
   /* ------------------------------------------------------------------ textes */
   var TXT = {
     fr:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', trade:'Commerce', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', trade:'Commerce', create:'Créer', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
       co:{ k:'Mon entreprise', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
       extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
       dash:{ cur:['Commandes en cours','Le suivi en direct de tes livraisons.'], again:['Commander à nouveau','Tes dernières livraisons, en un clic.'],
@@ -66,7 +66,7 @@
       }
     },
     en:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', trade:'Trade', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', trade:'Trade', create:'Create', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
       co:{ k:'My company', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
       extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
       dash:{ cur:['Orders in progress','Live tracking of your deliveries.'], again:['Order again','Your latest deliveries, one click away.'],
@@ -377,6 +377,8 @@
     else if(vis('view-public-profile')) txt = t.extra.pilot;
     else if(vis('view-shops-directory')) txt = t.extra.shops;
     if(CUSTOM[on]) txt = t.nav[on] || '';
+    var fp = d.querySelector('section.ds-fn-page[data-fn-fr]:not([hidden])');   // parcours (annonce, commande…) : son titre
+    if(fp && fp.offsetParent) txt = fp.getAttribute('data-fn-' + lang()) || txt;
     if(isGuest() && on === 'landing') txt = '';
     st.textContent = txt;
     st.hidden = !txt;
@@ -863,37 +865,27 @@
   var CM = {
     fr:{ job:['Publier un job','Prime, transport, escorte…'], event:['Organiser un event','Date, vaisseaux et places à bord'], fleet:['Recruter un équipage','Minage, salvage, crew, taxi'],
          sell:['Vendre un objet','Une annonce dans ton shop'], bp:['Proposer un blueprint','Un objet que tu sais crafter'], want:['Poster un objet recherché','Introuvable en boutique'],
-         order:['Nouvelle commande','Objets vendus en boutique, livrés par un coursier'] },
+         order:['Nouvelle commande','Objets vendus en boutique, livrés par un coursier'], radio:['Créer ma radio','Ta station, tes morceaux, à l\'antenne'], radioEdit:['Modifier ma radio','Pochette, nom, morceaux'],
+         q:'Que veux-tu <span>créer</span> ?', s0:'Créer', s1:'Détails' },
     en:{ job:['Post a job','Bounty, supply, escort…'], event:['Host an event','Date, ships and seats on board'], fleet:['Recruit a crew','Mining, salvage, crew, taxi'],
          sell:['Sell an item','A listing in your shop'], bp:['Offer a blueprint','An item you can craft'], want:['Post a wanted item','Not found in shops'],
-         order:['New order','Shop items, delivered by a courier'] }
+         order:['New order','Shop items, delivered by a courier'], radio:['Create my radio','Your station, your tracks, on air'], radioEdit:['Edit my radio','Cover, name, tracks'],
+         q:'What do you want <span>to create</span>?', s0:'Create', s1:'Details' }
   };
   var CMI = {
     job:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
     event:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
     fleet:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M2.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14 14.6c.8-.4 1.6-.6 2.5-.6 2.3 0 4.2 1.6 4.8 4.5"/>',
     sell:ICONS.seller, bp:'<rect x="4" y="4" width="16" height="16"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3"/>',
-    want:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>', order:ICONS.orders
+    want:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>', order:ICONS.orders,
+    radio:'<rect x="3" y="8" width="18" height="12"/><path d="M7 8l9-5"/><circle cx="15.5" cy="14" r="3"/><path d="M6 12h4M6 16h4"/>'
   };
   function canSell(){ try{ return views().indexOf('seller') !== -1 || (profile && profile.is_seller !== false); }catch(e){ return false; } }
-  function createMenu(){
-    var m = $('clientCreateMenu'); if(!m) return;
-    if(m.__orig == null) m.__orig = m.innerHTML;
-    var on = activeKey(), keys = null;
-    if(on === 'jobs') keys = ['job','event','fleet'];
-    else if(on === 'market') keys = (canSell() ? ['sell','bp'] : []).concat(['want','order']);
-    if(!keys){ if(m.__ctx){ m.innerHTML = m.__orig; m.__ctx = null; } return; }
-    var t = CM[lang()], ctx = on + lang() + keys.join();
-    if(m.__ctx === ctx) return;
-    m.__ctx = ctx;
-    m.innerHTML = keys.map(function(k){
-      return '<button type="button" class="cu-cm" data-cm="' + k + '"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">' + CMI[k] + '</svg><span><b>' + esc(t[k][0]) + '</b><small>' + esc(t[k][1]) + '</small></span></button>';
-    }).join('');
-  }
-  function onCreateMenu(e){
-    var b = e.target.closest('[data-cm]'); if(!b) return;
-    var k = b.getAttribute('data-cm');
-    try{ closeClientCreateMenu(); }catch(err){}
+  /* page « Créer » (bouton Créer) : toutes les créations en tuiles (CUFunnel), puis le parcours de la création choisie.
+     Chaque parcours affiche « Créer · <type> » en tête de sa barre d'étapes (CU.createStep) pour revenir ici. */
+  function createKeys(){ return ['job','event','fleet'].concat(canSell() ? ['sell','bp'] : []).concat(['want','order','radio']); }
+  function createLabel(k){ var t = CM[lang()]; if(k === 'radio' && window.CURadio && window.CURadio.mine && window.CURadio.mine()) return t.radioEdit; return t[k]; }
+  function openCreate(k){
     try{
       if(k === 'job') window.CUJobs && window.CUJobs.form();
       else if(k === 'event') window.CUJobs && window.CUJobs.form('event');
@@ -902,8 +894,28 @@
       else if(k === 'bp') openSellerCreateOption('blueprint');
       else if(k === 'want') openSellerCreateOption('resource');
       else if(k === 'order') openCreateOrder();
+      else if(k === 'radio' && window.CURadio) window.CURadio.editor();
     }catch(err){ console.error(err); }
   }
+  var createEl = null, createLang = null;
+  function createPage(){
+    if(!createEl || !window.CUFunnel) return;
+    createLang = lang();
+    var t = CM[createLang], host = d.createElement('div');
+    createEl.innerHTML = ''; createEl.appendChild(host);
+    window.CUFunnel.create(host, { lang:lang, steps:[{ key:'what', label:{ fr:CM.fr.s0, en:CM.en.s0 } }, { key:'go', label:{ fr:CM.fr.s1, en:CM.en.s1 } }],
+      render:function(key, body){
+        body.innerHTML = window.CUFunnel.head(1, t.q) + window.CUFunnel.choices(createKeys().map(function(k){ var l = createLabel(k); return { k:k, ic:CMI[k], t:l[0], s:l[1] }; }), 'is-grid');
+      } });
+  }
+  function onCreatePick(e){
+    var b = e.target.closest('[data-fn-pick]'); if(!b) return;
+    b.classList.add('is-hov');
+    var k = b.getAttribute('data-fn-pick');
+    setTimeout(function(){ openCreate(k); }, 180);
+  }
+  // segment de tête des parcours de création : « Créer · <type> », un clic revient à la page Créer
+  function createStep(k){ return { label:{ fr:CM.fr.s0, en:CM.en.s0 }, sum:function(){ var l = createLabel(k); return l ? l[0] : ''; }, go:function(){ go('create'); } }; }
 
   /* ------------------------------------------------------------------ branchements */
   function after(name, fn){
@@ -926,10 +938,13 @@
     build();
     // ouvrir une fiche, un shop ou un autre écran quitte la page d'accueil
     ['openListingDetail','openSellerShop','openShopsDirectory','openPublicProfile','openCreateOrder','openProfile','openSellerCreateOption','openSellerShopEdit'].forEach(function(n){ before(n, function(){ landingOn = false; custom = null; closeMore(); }); });
-    ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard','openProfile','openPublicProfile','openShopsDirectory','openSellerShopEdit','openSellerCreateOption','openCreateOrder','openShopAllListings','openShopAllBlueprints','openShopAllResources'].forEach(function(n){ after(n, sync); });
+    ['routeApp','setClientTab','enterGuest','setAdminView','goHome','openSellerShop','openOwnSellerShop','openListingDetail','loadClientDashboard','openProfile','openPublicProfile','openShopsDirectory','openSellerShopEdit','openSellerCreateOption','openCreateOrder','openShopAllListings','openShopAllBlueprints','openShopAllResources','openEditListing','openEditBlueprint'].forEach(function(n){ after(n, sync); });
     after('toggleDot', dots);
-    before('toggleClientCreateMenu', createMenu);
-    var cmn = $('clientCreateMenu'); if(cmn) cmn.addEventListener('click', onCreateMenu);
+    // page « Créer »
+    var anchor = $('view-client-dash');
+    if(anchor){ createEl = d.createElement('div'); createEl.id = 'cuCreatePage'; createEl.className = 'cu-page cu-create-page'; createEl.hidden = true;
+      anchor.parentNode.insertBefore(createEl, anchor); createEl.addEventListener('click', onCreatePick);
+      CUSTOM.create = { el:function(){ return createEl; }, onShow:function(){ createPage(); } }; }
     // messagerie : bouton fermer, texte d'attente, conversation ouverte en surbrillance
     after('openMessagesPanel', msgDecor);
     after('openMsgThread', msgMark);
@@ -942,7 +957,7 @@
   window.CU = {
     register:function(key, opts){ CUSTOM[key] = opts; sync(); },
     go:go, sync:sync, top:top, esc:esc, lang:lang, isGuest:isGuest, sceneHtml:sceneHtml, svg:svg,
-    current:function(){ return activeKey(); },
+    current:function(){ return activeKey(); }, createStep:createStep,
     setDot:function(key, on){ extraDots[key] = !!on; dots(); },
     addScene:function(name, fn){ SCENES[name] = fn; },
     secHead:secHead,

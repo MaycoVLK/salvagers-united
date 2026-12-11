@@ -35,8 +35,8 @@
   /* ---------- morceaux de contenu ---------- */
   function head(n, title){ return '<p class="ds-fn-k">' + (n < 10 ? '0' : '') + n + '</p><h2 class="ds-fn-q">' + title + '</h2>'; }
   function search(ph, v){ return '<label class="ds-fn-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-fn-q placeholder="' + esc(ph) + '" value="' + esc(v || '') + '" autocomplete="off" spellcheck="false" aria-label="' + esc(ph) + '"></label>'; }
-  function choices(list){
-    return '<div class="ds-fn-choices">' + list.map(function(c, i){
+  function choices(list, cls){
+    return '<div class="ds-fn-choices' + (cls ? ' ' + cls : '') + '">' + list.map(function(c, i){
       return '<button type="button" class="ds-fn-choice" data-fn-pick="' + esc(c.k) + '" style="--i:' + i + '">' +
         '<span class="ds-fn-choice-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (c.ic || '') + '</svg></span>' +
         '<b>' + esc(c.t) + '</b><span>' + esc(c.s || '') + '</span><i class="ds-fn-go" aria-hidden="true">→</i></button>';
@@ -119,7 +119,8 @@
   /* ---------- formulaire existant en étapes ----------
      groups : [{ el, label:{ fr, en }, q:{ fr, en } (question, mot clé en <span>), check(), skip(), sum() }]
      foot   : bloc du bouton final (affiché à la dernière étape) · onStep(i) : appelé à chaque étape
-     rail   : { host, before } → la barre d'étapes en tête de la page (page pleine, comme Commerce) */
+     rail   : { host, before } → la barre d'étapes en tête de la page (page pleine, comme Commerce)
+     pre    : { label, sum(), go() } → segment déjà fait en tête de barre (ex. « Créer · Annonce »), un clic appelle go() */
   function paginate(form, o){
     if(!form) return null;
     if(form.__fn) return form.__fn;
@@ -142,13 +143,13 @@
     function paint(dir){
       var l = L(), gs = list();
       if(i >= gs.length) i = gs.length - 1;
-      railEl.style.setProperty('--n', gs.length);
-      railEl.innerHTML = gs.map(function(g, k){
+      railEl.style.setProperty('--n', gs.length + (o.pre ? 1 : 0));
+      railEl.innerHTML = (o.pre ? '<button type="button" class="ds-fn-seg is-done" data-fn-pre><i aria-hidden="true"></i><span>' + esc(txt(o.pre.label, l)) + '</span><b>' + esc(o.pre.sum ? o.pre.sum() || '' : '') + '</b></button>' : '') + gs.map(function(g, k){
         var st = k < i ? 'is-done' : k === i ? 'is-on' : 'is-todo';
         return '<button type="button" class="ds-fn-seg ' + st + '" data-fn-go="' + k + '" aria-current="' + (k === i ? 'step' : 'false') + '"><i aria-hidden="true"></i><span>' + esc(txt(g.label, l)) + '</span><b>' + esc(g.sum ? g.sum() || '' : '') + '</b></button>';
       }).join('');
       all.forEach(function(g){ var k = gs.indexOf(g), on = k === i; g.el.hidden = !on;
-        if(g.head) g.head.innerHTML = head(k + 1, txt(g.q, l));
+        if(g.head) g.head.innerHTML = head(k + 1 + (o.pre ? 1 : 0), txt(g.q, l));
         if(on && dir){ g.el.classList.remove('is-fwd', 'is-back'); void g.el.offsetWidth; g.el.classList.add(dir < 0 ? 'is-back' : 'is-fwd'); }
       });
       var last = i === gs.length - 1;
@@ -172,10 +173,10 @@
       var f0 = gs[i].el.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]), textarea'); if(f0 && dir > 0 && !('ontouchstart' in window)) setTimeout(function(){ try{ f0.focus({ preventScroll:true }); }catch(e){} }, 250);
     }
     nav.addEventListener('click', function(e){ var b = e.target.closest('[data-fn]'); if(!b) return; go(i + (b.getAttribute('data-fn') === 'next' ? 1 : -1)); });
-    railEl.addEventListener('click', function(e){ var b = e.target.closest('[data-fn-go]'); if(b) go(+b.getAttribute('data-fn-go')); });
+    railEl.addEventListener('click', function(e){ if(e.target.closest('[data-fn-pre]') && o.pre && o.pre.go){ o.pre.go(); return; } var b = e.target.closest('[data-fn-go]'); if(b) go(+b.getAttribute('data-fn-go')); });
     // Entrée dans un champ simple : étape suivante (pas de publication par erreur avant la dernière étape)
     form.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.tagName === 'INPUT' && i < list().length - 1 && !d.querySelector('.ds-combo-list:not([hidden])')){ e.preventDefault(); go(i + 1); } });
-    function sums(){ var b = railEl.querySelectorAll('.ds-fn-seg b'); list().forEach(function(g, k){ if(g.sum && b[k]) b[k].textContent = g.sum() || ''; }); }
+    function sums(){ var b = railEl.querySelectorAll('.ds-fn-seg:not([data-fn-pre]) b'); list().forEach(function(g, k){ if(g.sum && b[k]) b[k].textContent = g.sum() || ''; }); }
     form.addEventListener('input', function(e){ if(e.target.classList && e.target.classList.contains('is-err')) e.target.classList.remove('is-err'); sums(); });
     form.addEventListener('change', function(e){ if(e.target.classList && e.target.classList.contains('is-err')) e.target.classList.remove('is-err'); sums(); });
     var api = { go:go, next:function(){ go(i + 1); }, reset:function(){ i = 0; paint(1); }, at:function(){ return i; }, repaint:function(){ paint(0); } };

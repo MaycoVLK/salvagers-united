@@ -26,7 +26,8 @@
       kinds:{ near:'La plus proche', ratio:'La plus rentable', bulk:'Reprend le plus' }, both:'Proche et rentable',
       noRoute:'Aucune route rentable depuis ce lieu avec ce vaisseau pour le moment.', noSell:'Aucun terminal n\'achète cette ressource en ce moment.',
       err:'Les données UEX ne répondent pas pour le moment.', retry:'Réessayer', again:'↺ Recommencer', otherShip:'Changer de vaisseau', otherFrom:'Changer de lieu',
-      src:'Données UEX Corp · prix relevés par la communauté, trajets estimés, à titre indicatif.', min:'min', here0:'Sur place' },
+      src:'Données UEX Corp · prix relevés par la communauté, trajets estimés, à titre indicatif.', min:'min', here0:'Sur place',
+      hopLead:'Peu de choses à acheter ici : on t\'envoie aussi charger dans un lieu proche, puis vendre ailleurs.', hop:'en 2 trajets' },
     en:{ s:{ what:'Activity', ship:'Ship', from:'Location', res:'Commodity', qty:'Cargo', routes:'Routes' },
       what:'What do you want <span>to do</span>?', trade:'Trading', tradeS:'Buy here, sell there. The most profitable routes from where you are.',
       sell:'Where to sell my cargo?', sellS:'Your hold is full: the best places to sell it, closest or at the best price.',
@@ -39,7 +40,8 @@
       kinds:{ near:'Closest', ratio:'Most profitable', bulk:'Takes the most' }, both:'Close and profitable',
       noRoute:'No profitable route from here with this ship right now.', noSell:'No terminal buys this commodity right now.',
       err:'UEX data is not responding right now.', retry:'Retry', again:'↺ Start over', otherShip:'Change ship', otherFrom:'Change location',
-      src:'UEX Corp data · community-reported prices, estimated trips, for guidance only.', min:'min', here0:'Right here' }
+      src:'UEX Corp data · community-reported prices, estimated trips, for guidance only.', min:'min', here0:'Right here',
+      hopLead:'Not much to buy here: we also send you to load up at a nearby place, then sell elsewhere.', hop:'in 2 legs' }
   };
   var IC = {
     trade:'<path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/>',
@@ -56,26 +58,34 @@
   function big(n){ return n >= 1e6 ? (Math.round(n / 1e4) / 100).toLocaleString('fr-FR') + ' M' : n >= 1e4 ? Math.round(n / 1e3) + ' K' : num(n); }
   function ls(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
   function getJSON(u){ return fetch(u).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('uex'); return j; }); }
-  var ships = null, shipsP = null, trades = {};
+  var ships = null, shipsP = null, trades = {}, hopsC = {};
   function loadShips(){ if(ships) return Promise.resolve(ships); return shipsP || (shipsP = getJSON('/api/uex?q=vehicles').then(function(j){ return (ships = j.data); }).catch(function(e){ shipsP = null; throw e; })); }
   function loadTrade(from){
     var c = trades[from]; if(c && Date.now() - c.at < 240000) return Promise.resolve(c.j);
     return getJSON('/api/uex?q=trade&from=' + from).then(function(j){ trades[from] = { at:Date.now(), j:j }; return j; });
   }
+  function loadHop(from){
+    var c = hopsC[from]; if(c && Date.now() - c.at < 540000) return Promise.resolve(c.j);
+    return getJSON('/api/uex?q=hop&from=' + from).then(function(j){ hopsC[from] = { at:Date.now(), j:j }; return j; });
+  }
+  // peu de choses à acheter ici : la meilleure route directe ne remplit pas la moitié de la soute, ou il y en a moins de 3
+  function needHop(direct, scu){ return !direct.length || direct.length < 3 || direct[0].qty < scu * 0.5; }
   function filter(list, q, key, max){ return window.CUKit && window.CUKit.combo && window.CUKit.combo.filter ? window.CUKit.combo.filter(list, q, key, max) : list.filter(function(x){ return key(x).toLowerCase().indexOf(q.toLowerCase()) !== -1; }).slice(0, max); }
 
   /* classement des routes d'achat-revente pour un vaisseau et un budget : 3 au plus, une ressource par route */
-  function rankTrade(routes, scu, budget){
+  function rankTrade(routes, scu, budget, hop){
     var out = [];
-    routes.forEach(function(r){
+    var add = function(r, h){
       var q = scu;
       if(r.so > 0) q = Math.min(q, r.so);
       if(r.sd > 0) q = Math.min(q, r.sd);
       if(budget > 0) q = Math.min(q, Math.floor(budget / r.po));
       if(!(q > 0)) return;
-      var gain = q * (r.pd - r.po), mins = r.min + 4;   // + chargement / déchargement
-      out.push({ r:r, qty:q, gain:gain, inv:q * r.po, mins:mins, ph:gain / (mins / 60) });
-    });
+      var gain = q * (r.pd - r.po), mins = r.min + 4 + (h ? h.min + 4 : 0);   // + chargement / déchargement (+ trajet jusqu'au lieu d'achat)
+      out.push({ r:r, h:h || null, qty:q, gain:gain, inv:q * r.po, mins:mins, ph:gain / (mins / 60) });
+    };
+    routes.forEach(function(r){ add(r); });
+    ((hop && hop.hops) || []).forEach(function(h){ (h.routes || []).forEach(function(r){ add(r, h); }); });
     out.sort(function(a, b){ return b.ph - a.ph; });
     var pick = [], seen = {};
     out.forEach(function(x){ if(pick.length < 3 && !seen[x.r.code]){ seen[x.r.code] = 1; pick.push(x); } });
@@ -192,7 +202,12 @@
       var cnt = body.querySelector('[data-scan]'), target = 120 + Math.round(Math.random() * 140), k0 = performance.now();
       (function tick(now){ if(my !== token || !cnt.isConnected) return; var p = Math.min(1, (now - k0) / 1300); cnt.innerHTML = esc(t.scanT).replace('{n}', '<b>' + Math.round(target * p) + '</b>'); if(p < 1) requestAnimationFrame(tick); })(k0);
       var job = S.demo ? Promise.resolve(S.mode === 'sell' ? null : DEMO.trade)
-        : S.mode === 'sell' ? window.CUSell.loadPlan(S.res, S.from) : loadTrade(S.from);
+        : S.mode === 'sell' ? window.CUSell.loadPlan(S.res, S.from)
+        : loadTrade(S.from).then(function(j){   // peu de choses à acheter ici : on regarde aussi les lieux de départ voisins
+            var sh = shipBy(S.ship), scu = sh ? sh.scu : 0;
+            if(!needHop(rankTrade(j.routes || [], scu, S.budget), scu)) return j;
+            return loadHop(S.from).then(function(h){ j.hop = h; return j; }, function(){ return j; });
+          });
       job.then(function(j){
         var wait = Math.max(0, 1400 - (Date.now() - t0));
         later(wait, function(){ if(my !== token || f.at() !== 'routes') return; S.mode === 'sell' ? paintSell(body, j) : paintTrade(body, j); });
@@ -200,14 +215,17 @@
         later(Math.max(0, 900 - (Date.now() - t0)), function(){ if(my !== token) return; body.innerHTML = '<p class="ds-fn-msg is-err">' + esc(t.err) + '</p><div class="ds-fn-more"><button type="button" data-retry>' + esc(t.retry) + '</button></div>'; });
       });
     }
-    function path(a, b){ return '<div class="ds-fn-path"><span title="' + esc(a) + '">' + esc(a) + '</span><svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5H198"/></svg><span title="' + esc(b) + '">' + esc(b) + '</span></div>'; }
+    function path(a, b, via){
+      var seg = '<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5H198"/></svg>', sp = function(x){ return '<span title="' + esc(x) + '">' + esc(x) + '</span>'; };
+      return via ? '<div class="ds-fn-path is-3">' + sp(a) + seg + '<b title="' + esc(via) + '">' + esc(via) + '</b>' + seg + sp(b) + '</div>' : '<div class="ds-fn-path">' + sp(a) + seg + sp(b) + '</div>';
+    }
     function isOn(info){ var a = window.CUSell && window.CUSell.active(); return !!(a && info && a.code === info.code && a.place === info.place && a.from === info.from); }
     var cur = [];
     function card(i, title, small, a, b, gain, facts, info, cta){
       var t = L(), on = isOn(info);
       return '<article class="ds-fn-rc' + (i === 0 ? ' is-best' : '') + (on ? ' is-on' : '') + '" style="--i:' + i + '">' +
         '<header><span class="ds-fn-rank">0' + (i + 1) + '</span><b title="' + esc(title) + '">' + esc(title) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</header>' +
-        path(a, b) +
+        path(a, b, info && info.via) +
         '<div class="ds-fn-gain"><b>+<span data-fn-n="' + Math.round(gain) + '">0</span></b><small>aUEC</small></div>' +
         '<dl class="ds-fn-facts">' + facts.map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' +
         '<div class="ds-fn-acts"><button type="button" class="' + (on ? 'btn-secondary is-on' : i === 0 ? 'btn-primary' : 'btn-secondary') + '" data-take="' + i + '" aria-pressed="' + on + '">' + esc(on ? t.on : cta) + '</button>' +
@@ -215,12 +233,13 @@
     }
     function paintTrade(body, j){
       var t = L(), sh = shipBy(S.ship), n = f.list.length;
-      var list = rankTrade(j.routes || [], sh ? sh.scu : 0, S.budget);
-      var head = F().head(n, t.best3) + '<div class="ds-fn-bar"><label>' + esc(t.budget) + ' <input type="text" inputmode="numeric" data-budget value="' + (S.budget ? num(S.budget) : '') + '" placeholder="' + esc(t.budgetPh) + '"' + (S.demo ? ' readonly tabindex="-1"' : '') + '> aUEC</label></div>';
-      cur = list.map(function(x){ var r = x.r; return { kind:'trade', tid:r.tid, terminal:r.t, place:r.to, loc:r.loc, sys:r.sys, min:r.min, gm:r.gm, price:r.pd, buy:r.po, qty:x.qty, total:x.gain, crates:null, commodity:r.c, code:r.code, from:j.from.n, at:Date.now() }; });
+      var list = rankTrade(j.routes || [], sh ? sh.scu : 0, S.budget, j.hop);
+      var hopped = list.some(function(x){ return x.h; });
+      var head = F().head(n, t.best3) + (hopped ? '<p class="ds-fn-lead">' + esc(t.hopLead) + '</p>' : '') + '<div class="ds-fn-bar"><label>' + esc(t.budget) + ' <input type="text" inputmode="numeric" data-budget value="' + (S.budget ? num(S.budget) : '') + '" placeholder="' + esc(t.budgetPh) + '"' + (S.demo ? ' readonly tabindex="-1"' : '') + '> aUEC</label></div>';
+      cur = list.map(function(x){ var r = x.r; return { kind:'trade', tid:r.tid, terminal:r.t, place:r.to, loc:r.loc, sys:r.sys, min:x.mins, gm:r.gm, price:r.pd, buy:r.po, qty:x.qty, total:x.gain, crates:null, commodity:r.c, code:r.code, from:j.from.n, via:x.h ? x.h.via : null, at:Date.now() }; });
       if(!list.length){ body.innerHTML = head + '<p class="ds-fn-msg">' + esc(t.noRoute) + '</p>' + more(); return; }
       body.innerHTML = head + '<div class="ds-fn-res">' + list.map(function(x, i){
-        return card(i, x.r.c, num(x.qty) + ' SCU', j.from.n, x.r.to, x.gain, [[t.dur, '≈ ' + x.mins + ' ' + t.min], [t.perH, big(x.ph)]], cur[i], t.go1);
+        return card(i, x.r.c, num(x.qty) + ' SCU' + (x.h ? ' · ' + t.hop : ''), j.from.n, x.r.to, x.gain, [[t.dur, '≈ ' + x.mins + ' ' + t.min], [t.perH, big(x.ph)]], cur[i], t.go1);
       }).join('') + '</div>' + more();
       F().count(body);
     }
@@ -264,7 +283,7 @@
       else if(tg.hasAttribute('data-qty')){ S.qty = Math.max(0, Math.min(100000, parseInt(tg.value, 10) || 0)); save(); f.set('qty', S.qty ? num(S.qty) + ' SCU' : ''); var go = el.querySelector('[data-go]'); if(go) go.disabled = !(S.qty > 0); el.querySelectorAll('[data-chip]').forEach(function(b){ b.classList.toggle('on', +b.getAttribute('data-chip') === S.qty); }); }
       else if(tg.hasAttribute('data-budget')){
         var v = tg.value.replace(/[^\d]/g, '').slice(0, 11); S.budget = +v || 0; save();
-        clearTimeout(tg.__t); tg.__t = setTimeout(function(){ var j = trades[S.from]; if(j && f.at() === 'routes'){ var body = tg.closest('.ds-fn-step'); paintTrade(body, j.j); var nb = body.querySelector('[data-budget]'); if(nb){ nb.focus(); nb.setSelectionRange(nb.value.length, nb.value.length); } } }, 500);
+        clearTimeout(tg.__t); tg.__t = setTimeout(function(){ var j = trades[S.from]; if(j && f.at() === 'routes'){ var body = tg.closest('.ds-fn-step'); var hc = hopsC[S.from]; if(hc && !j.j.hop) j.j.hop = hc.j; paintTrade(body, j.j); var nb = body.querySelector('[data-budget]'); if(nb){ nb.focus(); nb.setSelectionRange(nb.value.length, nb.value.length); } } }, 500);
       }
     });
     el.addEventListener('keydown', function(e){

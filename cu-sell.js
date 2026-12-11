@@ -34,7 +34,7 @@
      withDone : bouton « Terminer » (data-sell="done", géré par l'outil ou par CUSell.bindDone) */
   function nowHtml(r, t, withDone){
     return '<span class="cu-sell-now-k"><i class="ds-live"></i>' + esc(t.now) + '</span>' +
-      '<b class="cu-sell-now-to" title="' + esc(r.terminal) + '">→ ' + esc(r.place) + '</b>' +
+      '<b class="cu-sell-now-to" title="' + esc(r.terminal) + '">→ ' + (r.via ? esc(r.via) + ' → ' : '') + esc(r.place) + '</b>' +
       '<span class="cu-sell-now-s">' + esc((r.crates && r.crates.length ? r.crates.map(function(x){ return x.n + ' × ' + x.s; }).join(' + ') : r.qty) + ' SCU ' + r.code) + ' · ≈ ' + r.min + ' ' + esc(t.min) + '</span>' +
       '<span class="cu-sell-now-g">+' + num(r.total) + ' <small>aUEC</small></span>' +
       (withDone ? '<button type="button" class="mk-link" data-sell="done">' + esc(t.done) + '</button>' : '');

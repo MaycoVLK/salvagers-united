@@ -762,6 +762,7 @@
     /* parcours en étapes (CUFunnel.paginate) : une question par écran, l'aperçu en direct reste à côté */
     var catLbl = function(){ var c = f.querySelector('input[name=cat]:checked'); return c ? t.cat[c.value] + (pirate ? ' · ' + t.pirate : '') : ''; };
     var fn = window.CUFunnel ? window.CUFunnel.paginate(f, { lang:function(){ return window.CU.lang(); }, foot:f.querySelector('.cu-jf-foot'), rail:{ host:m.querySelector('.cu-jf'), before:m.querySelector('.cu-jf-wrap') },
+      pre:!edit && window.CU.createStep ? Object.assign(window.CU.createStep(preset === 'event' ? 'event' : preset === 'mining' ? 'fleet' : 'job'), { go:function(){ closeModal(); window.CU.go('create'); } }) : null,
       groups:[
         { el:f.querySelector('.cu-jf-sec'), label:{ fr:'Type', en:'Type' }, q:{ fr:'Quel <span>type</span> de mission ?', en:'What <span>kind</span> of mission?' }, sum:catLbl },
         { el:f.querySelectorAll('.cu-jf-sec')[1], label:{ fr:'L\'essentiel', en:'Essentials' }, q:{ fr:'Les <span>infos</span> clés', en:'The <span>key</span> details' },

@@ -61,8 +61,14 @@
     var on = hot(), h = d.documentElement;
     if(h.classList.contains('cu-pirate') !== on && fx){ h.classList.remove('cu-pirate-fx'); void h.offsetWidth; h.classList.add('cu-pirate-fx'); setTimeout(function(){ h.classList.remove('cu-pirate-fx'); }, 900); }
     h.classList.toggle('cu-pirate', on);
+    // nom : COURIERS UNITED → RAVAGERS UNITED (barre latérale du site, en-tête de l'overlay)
+    [].forEach.call(d.querySelectorAll('.cu-wm b, #ov .top-t b'), function(b){
+      if(b.__cu == null) b.__cu = b.textContent;
+      var want = on ? b.__cu.replace(/Couriers/i, function(m){ return m === 'COURIERS' ? 'RAVAGERS' : 'Ravagers'; }) : b.__cu;
+      if(b.textContent !== want) b.textContent = want;
+    });
     // logo dessiné en SVG (barre du haut sur téléphone) : l'image du symbole change aussi
-    var im = d.querySelector('#cuLogoStatic image'); if(im){ var want = on ? '/cu-logo-pirate.webp' : '/cu-logo.png'; if(im.getAttribute('href') !== want) im.setAttribute('href', want); }
+    var im = d.querySelector('#cuLogoStatic image'); if(im){ var want = on ? '/cu-logo-pirate.webp?v=3' : '/cu-logo.png'; if(im.getAttribute('href') !== want) im.setAttribute('href', want); }
     chip();
   }
   function setHot(v){ try{ if(v) localStorage.setItem(HOT_KEY, '1'); else localStorage.removeItem(HOT_KEY); }catch(e){} applyHot(true); try{ window.dispatchEvent(new CustomEvent('cu-hot', { detail:!!v })); }catch(e){} }

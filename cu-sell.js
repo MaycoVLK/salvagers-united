@@ -1,15 +1,16 @@
 /* =====================================================================
    COURIERS UNITED · « Où vendre ? » : données et route en cours (partagé site + overlay)
    L'interface est le parcours « Commerce » (cu-trade.js, CUTrade) ; ce fichier garde :
-     CUSell.loadList() / loadPlaces() / loadPlan(idRessource, idLieu) → données UEX via /api/uex (cache serveur + mémoire)
+     CUSell.loadList() / loadPlaces() / loadPlan(idRessource, idLieu, volée) → données UEX via /api/uex (cache serveur + mémoire)
      CUSell.active() → route en cours (ou null) · CUSell.setActive(info | null) · CUSell.clear() · évènement window « cu-sell-route »
      CUSell.now(lang, avecTerminer) → bandeau « Route en cours » (.cu-sell-now) · CUSell.range(valeur, lang) → fourchette publique
+     CUSell.hot() / setHot(vrai|faux) → « Marchandises volées » (mode pirate du site et de l'overlay, html.cu-pirate)
    ===================================================================== */
 (function(){
   'use strict';
   var TX = {
-    fr:{ now:'Route en cours', done:'Terminer', min:'min' },
-    en:{ now:'Current route', done:'Done', min:'min' }
+    fr:{ now:'Route en cours', done:'Terminer', min:'min', hot:'Marchandises volées', hotOff:'Désactiver' },
+    en:{ now:'Current route', done:'Done', min:'min', hot:'Stolen goods', hotOff:'Turn off' }
   };
   var ROUTE_KEY = 'cu-sell-route', ROUTE_TTL = 4 * 3600e3;
   var list = null, listP = null, places = null, placesP = null, plans = {};
@@ -19,10 +20,10 @@
   function getJSON(u){ return fetch(u).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('uex'); return j; }); }
   function loadList(){ if(list) return Promise.resolve(list); return listP || (listP = getJSON('/api/uex?q=commodities').then(function(j){ return (list = j.data); }).catch(function(e){ listP = null; throw e; })); }
   function loadPlaces(){ if(places) return Promise.resolve(places); return placesP || (placesP = getJSON('/api/uex?q=places').then(function(j){ return (places = j.data); }).catch(function(e){ placesP = null; throw e; })); }
-  function loadPlan(id, from){
-    var k = id + ':' + from, c = plans[k];
+  function loadPlan(id, from, hot){
+    var k = id + ':' + from + (hot ? ':hot' : ''), c = plans[k];
     if(c && Date.now() - c.at < 240000) return Promise.resolve(c.j);
-    return getJSON('/api/uex?q=plan&id=' + id + '&from=' + from).then(function(j){ plans[k] = { at:Date.now(), j:j }; return j; });
+    return getJSON('/api/uex?q=plan&id=' + id + '&from=' + from + (hot ? '&hot=1' : '')).then(function(j){ plans[k] = { at:Date.now(), j:j }; return j; });
   }
 
   // route choisie : partagée par tous les écrans (site, overlay, overlay réduit)
@@ -50,5 +51,37 @@
     return en ? 'over 100M aUEC' : 'plus de 100 M aUEC';
   }
 
-  window.CUSell = { loadList:loadList, loadPlaces:loadPlaces, loadPlan:loadPlan, range:range, active:active, setActive:setActive, clear:function(){ setActive(null); }, now:now };
+  /* « Marchandises volées » (mode pirate) : un seul réglage pour tout le site et l'overlay (même domaine, même localStorage).
+     Activé : « Où vendre » ne propose que les terminaux sans questions, et tout passe en rouge (html.cu-pirate, logo pirate).
+     Évènement window « cu-hot » à chaque changement (ici ou dans une autre fenêtre). */
+  var HOT_KEY = 'cu-hot', d = document;
+  function hot(){ try{ return localStorage.getItem(HOT_KEY) === '1'; }catch(e){ return false; } }
+  function L(){ var l = 'fr'; try{ l = (window.CU && window.CU.lang && window.CU.lang()) || localStorage.getItem('su-lang') || 'fr'; }catch(e){} return TX[l === 'en' ? 'en' : 'fr']; }
+  function applyHot(fx){
+    var on = hot(), h = d.documentElement;
+    if(h.classList.contains('cu-pirate') !== on && fx){ h.classList.remove('cu-pirate-fx'); void h.offsetWidth; h.classList.add('cu-pirate-fx'); setTimeout(function(){ h.classList.remove('cu-pirate-fx'); }, 900); }
+    h.classList.toggle('cu-pirate', on);
+    // logo dessiné en SVG (barre du haut sur téléphone) : l'image du symbole change aussi
+    var im = d.querySelector('#cuLogoStatic image'); if(im){ var want = on ? '/cu-logo-pirate.webp' : '/cu-logo.png'; if(im.getAttribute('href') !== want) im.setAttribute('href', want); }
+    chip();
+  }
+  function setHot(v){ try{ if(v) localStorage.setItem(HOT_KEY, '1'); else localStorage.removeItem(HOT_KEY); }catch(e){} applyHot(true); try{ window.dispatchEvent(new CustomEvent('cu-hot', { detail:!!v })); }catch(e){} }
+  // site : une petite pastille rappelle le mode pirate partout, avec de quoi l'arrêter (l'overlay a son propre panneau Commerce)
+  var chipEl = null;
+  function chip(){
+    if(/overlay/.test(location.pathname) || !d.body) return;
+    var on = hot();
+    if(!on){ if(chipEl) chipEl.hidden = true; return; }
+    if(!chipEl){ chipEl = d.createElement('button'); chipEl.type = 'button'; chipEl.className = 'cu-pirate-chip'; chipEl.addEventListener('click', function(){ setHot(false); }); }
+    if(chipEl.parentNode !== d.body) d.body.appendChild(chipEl);
+    var t = L(); chipEl.hidden = false; chipEl.setAttribute('aria-label', t.hot + ' · ' + t.hotOff);
+    chipEl.innerHTML = '<i aria-hidden="true">☠</i><b>' + esc(t.hot) + '</b><span>' + esc(t.hotOff) + ' ✕</span>';
+  }
+  window.addEventListener('storage', function(e){ if(e.key === HOT_KEY){ applyHot(true); try{ window.dispatchEvent(new CustomEvent('cu-hot', { detail:hot() })); }catch(err){} } });
+  applyHot(false);
+  function boot(){ applyHot(false); var sl = window.setLang; if(typeof sl === 'function' && !sl.__hot){ window.setLang = function(){ var r = sl.apply(this, arguments); setTimeout(chip, 0); return r; }; window.setLang.__hot = 1; } }
+  if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+
+  window.CUSell = { loadList:loadList, loadPlaces:loadPlaces, loadPlan:loadPlan, range:range, active:active, setActive:setActive, clear:function(){ setActive(null); }, now:now,
+    hot:hot, setHot:setHot, chip:chip };
 })();

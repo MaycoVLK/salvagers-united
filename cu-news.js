@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-12-hot-cargo', at:'2026-12-12',
+    fr:{ t:'Où vendre : cargaison volée', s:'Cargo piraté ? Dans « Où vendre ma cargaison », active « Marchandises volées » : seuls les terminaux qui ne posent pas de questions (comme Devlin Scrap & Salvage) sont proposés, et tout le site passe en mode pirate.' },
+    en:{ t:'Where to sell: stolen cargo', s:'Pirated cargo? In "Where to sell my cargo", turn on "Stolen goods": only terminals that ask no questions (like Devlin Scrap & Salvage) are suggested, and the whole site goes pirate mode.' },
+    site:['trade'], overlay:['sell'] },
   { id:'2026-12-11-refinery', at:'2026-12-11',
     fr:{ t:'Raffinerie : un timer par minerai', s:'Note ce que tu viens de déposer à la raffinerie (minerai, raffinerie avec son bonus ou malus pour ce minerai, temps restant) : le compte à rebours s\'affiche dans tes Priorités, et une notification reste à l\'écran, sur le site et dans l\'overlay, quand c\'est prêt. Les actions rapides deviennent : Me rendre dispo, Commerce, Raffinerie.' },
     en:{ t:'Refinery: a timer per ore', s:'Note what you just dropped off at the refinery (ore, refinery with its bonus or penalty for that ore, time remaining): the countdown shows in your Priorities, and a notification stays on screen, on the site and in the overlay, when it\'s ready. Quick actions are now: Go available, Trade, Refinery.' },

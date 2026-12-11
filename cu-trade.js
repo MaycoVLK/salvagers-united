@@ -30,7 +30,11 @@
       hopLead:'Peu de choses à acheter ici : on t\'envoie aussi charger dans un lieu proche, puis vendre ailleurs.', hop:'en 2 trajets',
       det:'Voir les détails', detX:'Masquer les détails', inv:'Investissement', buy:'Achat', sell:'Vente', stock:'stock', demand:'demande', leg1:'Aller à {p}', leg2:'Puis vente', trip:'Trajet',
       atO:'Au départ', atD:'À l\'arrivée', fac:{ l:'Quai de chargement (chargement auto)', e:'Monte-charge', c:'Centre de fret', d:'Port d\'amarrage' }, cs:'Caisses acceptées', mon:'Espace surveillé', yes:'oui', no:'non',
-      tStock:'Stock du terminal', lv:['', 'vide', 'très bas', 'bas', 'moyen', 'élevé', 'très élevé', 'plein'], seen:'Prix relevé', ago:{ m:'il y a {n} min', h:'il y a {n} h', d:'il y a {n} j' }, term:'Terminal', dist:'Distance' },
+      tStock:'Stock du terminal', lv:['', 'vide', 'très bas', 'bas', 'moyen', 'élevé', 'très élevé', 'plein'], seen:'Prix relevé', ago:{ m:'il y a {n} min', h:'il y a {n} h', d:'il y a {n} j' }, term:'Terminal', dist:'Distance',
+      hotSw:'Marchandises volées', hotOn:'Activé · mode pirate', hotOffS:'Désactivé', hotS:'volée',
+      hotHint0:'Cargo volé à un autre joueur ? Active-le : seuls les terminaux qui acceptent la marchandise volée seront proposés.', best3h:'Où vendre ta cargaison <span>volée</span>',
+      hotHint:'Une marchandise volée ne se vend pas dans les terminaux normaux : on ne te propose que ceux qui ne posent pas de questions (ex. Devlin Scrap & Salvage).',
+      noHot:'Aucun terminal « sans questions » n\'a de prix relevé pour cette ressource. Ces lieux reprennent la marchandise volée :', hotD:'Marchandise volée', hotOk:'acceptée ici' },
     en:{ s:{ what:'Activity', ship:'Ship', from:'Location', res:'Commodity', qty:'Cargo', routes:'Routes' },
       what:'What do you want <span>to do</span>?', trade:'Trading', tradeS:'Buy here, sell there. The most profitable routes from where you are.',
       sell:'Where to sell my cargo?', sellS:'Your hold is full: the best places to sell it, closest or at the best price.',
@@ -47,7 +51,11 @@
       hopLead:'Not much to buy here: we also send you to load up at a nearby place, then sell elsewhere.', hop:'in 2 legs',
       det:'See details', detX:'Hide details', inv:'Investment', buy:'Buy', sell:'Sell', stock:'stock', demand:'demand', leg1:'Go to {p}', leg2:'Then sell', trip:'Trip',
       atO:'At departure', atD:'At arrival', fac:{ l:'Loading dock (auto load)', e:'Freight elevator', c:'Cargo center', d:'Docking port' }, cs:'Crate sizes', mon:'Monitored space', yes:'yes', no:'no',
-      tStock:'Terminal stock', lv:['', 'empty', 'very low', 'low', 'medium', 'high', 'very high', 'full'], seen:'Price reported', ago:{ m:'{n} min ago', h:'{n} h ago', d:'{n} d ago' }, term:'Terminal', dist:'Distance' }
+      tStock:'Terminal stock', lv:['', 'empty', 'very low', 'low', 'medium', 'high', 'very high', 'full'], seen:'Price reported', ago:{ m:'{n} min ago', h:'{n} h ago', d:'{n} d ago' }, term:'Terminal', dist:'Distance',
+      hotSw:'Stolen goods', hotOn:'On · pirate mode', hotOffS:'Off', hotS:'stolen',
+      hotHint0:'Cargo stolen from another player? Turn it on: only terminals that accept stolen goods will be suggested.', best3h:'Where to sell your <span>stolen</span> cargo',
+      hotHint:'Stolen goods can\'t be sold at regular terminals: we only suggest the ones that ask no questions (e.g. Devlin Scrap & Salvage).',
+      noHot:'No "no questions asked" terminal has a reported price for this commodity. These places take stolen goods:', hotD:'Stolen goods', hotOk:'accepted here' }
   };
   var IC = {
     trade:'<path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/>',
@@ -127,6 +135,7 @@
       rShip:st.rShip || [], rFrom:st.rFrom || [], rRes:st.rRes || [], q:'', demo:false };
     var places = null, comms = null, timers = [];
     function save(){ if(S.demo) return; ls(KEY, { mode:S.mode, ship:S.ship, from:S.from, budget:S.budget, res:S.res, qty:S.qty, rShip:S.rShip, rFrom:S.rFrom, rRes:S.rRes }); }
+    function isHot(){ return !S.demo && !!(window.CUSell && window.CUSell.hot && window.CUSell.hot()); }
     function bump(list, v, n){ return [v].concat(list.filter(function(x){ return x !== v; })).slice(0, n); }
     function shipList(){ return S.demo ? DEMO.ships : ships || []; }
     function placeList(){ return S.demo ? DEMO.places : places || []; }
@@ -135,8 +144,16 @@
     function resBy(id){ return (comms || []).filter(function(x){ return x.id === +id; })[0]; }
 
     el.classList.add('cu-trade');
-    el.innerHTML = '<div class="cu-sell-now cu-trade-now" hidden></div><div class="cu-trade-fn"></div><p class="cu-sell-src">' + esc(L().src) + ' <a href="https://uexcorp.space" target="_blank" rel="noopener">uexcorp.space ↗</a></p>';
-    var nowEl = el.querySelector('.cu-trade-now'), host = el.querySelector('.cu-trade-fn');
+    el.innerHTML = '<div class="cu-sell-now cu-trade-now" hidden></div><div class="cu-trade-hot" hidden></div><div class="cu-trade-fn"></div><p class="cu-sell-src">' + esc(L().src) + ' <a href="https://uexcorp.space" target="_blank" rel="noopener">uexcorp.space ↗</a></p>';
+    var nowEl = el.querySelector('.cu-trade-now'), host = el.querySelector('.cu-trade-fn'), hotEl = el.querySelector('.cu-trade-hot');
+    // « Marchandises volées » : un interrupteur (composant .cu-duty) visible pendant tout « Où vendre » ; il change les terminaux proposés
+    function paintHot(){
+      var t = L(), on = isHot(), show = S.mode === 'sell' && !S.demo;
+      hotEl.hidden = !show; if(!show) return;
+      hotEl.innerHTML = '<button type="button" class="cu-duty cu-hot-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-hot-sw>' +
+        '<span class="cu-duty-led" aria-hidden="true"></span><span class="cu-duty-tx"><small>' + esc(t.hotSw) + '</small><b>' + esc(on ? t.hotOn : t.hotOffS) + '</b></span><span class="cu-duty-sw" aria-hidden="true"><i></i></span></button>' +
+        '<p class="cu-hot-hint">' + esc(on ? t.hotHint : t.hotHint0) + '</p>';
+    }
     function paintNow(){ var h = window.CUSell ? window.CUSell.now(lang(), true) : ''; nowEl.hidden = !h; nowEl.innerHTML = h; }
 
     function stepsFor(mode){
@@ -150,7 +167,7 @@
       f.sum.ship = sh ? sh.n + ' · ' + sh.scu + ' SCU' : '';
       f.sum.from = pl ? pl.n : '';
       f.sum.res = rs ? rs.n : '';
-      f.sum.qty = S.qty ? num(S.qty) + ' SCU' : '';
+      f.sum.qty = S.qty ? num(S.qty) + ' SCU' + (isHot() ? ' · ' + L().hotS : '') : '';
     }
     var f = null;
     function later(ms, fn){ timers.push(setTimeout(fn, ms)); }
@@ -159,6 +176,7 @@
     /* ----- rendu d'une étape ----- */
     function render(key, body, fn){
       f = fn;   // (premier rendu : appelé pendant CUFunnel.create, avant que create ne rende la main)
+      paintHot();
       var t = L(), n = f.list.map(function(s){ return s.key; }).indexOf(key) + 1;
       summary();
       if(key === 'what'){
@@ -211,7 +229,7 @@
       var cnt = body.querySelector('[data-scan]'), target = 120 + Math.round(Math.random() * 140), k0 = performance.now();
       (function tick(now){ if(my !== token || !cnt.isConnected) return; var p = Math.min(1, (now - k0) / 1300); cnt.innerHTML = esc(t.scanT).replace('{n}', '<b>' + Math.round(target * p) + '</b>'); if(p < 1) requestAnimationFrame(tick); })(k0);
       var job = S.demo ? Promise.resolve(S.mode === 'sell' ? null : DEMO.trade)
-        : S.mode === 'sell' ? window.CUSell.loadPlan(S.res, S.from)
+        : S.mode === 'sell' ? window.CUSell.loadPlan(S.res, S.from, isHot())
         : loadTrade(S.from).then(function(j){   // peu de choses à acheter ici : on regarde aussi les lieux de départ voisins
             var sh = shipBy(S.ship), scu = sh ? sh.scu : 0;
             if(!needHop(rankTrade(j.routes || [], scu, S.budget), scu)) return j;
@@ -249,6 +267,7 @@
     function detSell(r){
       var t = L();
       return dl([
+        r.nqa ? [t.hotD, '<span class="cu-hot-ok">✓ ' + esc(t.hotOk) + '</span>'] : null,
         [t.term, esc(r.t || r.place)],
         [t.perScu, num(r.p) + ' aUEC'],
         r.st ? [t.tStock, esc(t.lv[r.st] || '—')] : null,
@@ -282,9 +301,13 @@
     }
     function paintSell(body, j){
       var t = L(), n = f.list.length, R = j && j.routes || {}, keys = ['ratio', 'near', 'bulk'].filter(function(k){ return R[k]; });
-      var head = F().head(n, t.best3s);
+      var head = F().head(n, isHot() ? t.best3h : t.best3s);
       cur = keys.map(function(k){ var r = R[k]; return { kind:k, tid:r.tid, terminal:r.t, place:r.place, loc:r.loc, sys:r.sys, min:r.min, gm:r.gm, price:r.p, qty:S.qty, total:r.p * S.qty, crates:null, commodity:j.commodity.n, code:j.commodity.c, from:j.from.n, at:Date.now() }; });
-      if(!keys.length){ body.innerHTML = head + '<p class="ds-fn-msg">' + esc(t.noSell) + '</p>' + more(); return; }
+      if(!keys.length){
+        // volé, aucun prix relevé : où aller quand même (lieux « sans questions », ton système d'abord)
+        var np = isHot() && j.nqa && j.nqa.length ? dl(Object.keys(j.nqa.reduce(function(a, p){ (a[p.sys] = a[p.sys] || []).push(p.n); return a; }, {})).map(function(sy){ return [sy, esc(j.nqa.filter(function(p){ return p.sys === sy; }).map(function(p){ return p.n; }).join(' · '))]; })) : '';
+        body.innerHTML = head + '<p class="ds-fn-msg">' + esc(isHot() ? t.noHot : t.noSell) + '</p>' + np + more(); return;
+      }
       body.innerHTML = head + '<div class="ds-fn-res">' + keys.map(function(k, i){
         var r = R[k], here = r.min <= 2 && !r.gm;
         return card(i, r.place, r.both ? t.both : t.kinds[k], j.from.n, r.place, r.p * S.qty, [[t.dur, here ? t.here0 : '≈ ' + r.min + ' ' + t.min], [t.perScu, num(r.p)]], cur[i], t.goSell, detSell(r));
@@ -306,6 +329,7 @@
     el.addEventListener('click', function(e){
       if(S.demo && e.isTrusted) stopDemo();
       var p = e.target.closest('[data-fn-pick]'); if(p && el.contains(p)){ pick(f.at(), p.getAttribute('data-fn-pick')); return; }
+      if(e.target.closest('[data-hot-sw]')){ if(window.CUSell) window.CUSell.setHot(!isHot()); return; }
       var c = e.target.closest('[data-chip]'); if(c){ S.qty = +c.getAttribute('data-chip'); save(); summary(); f.repaint(); return; }
       if(e.target.closest('[data-go]')){ if(S.qty > 0) f.next(); return; }
       var g = e.target.closest('[data-goto]'); if(g){ var k = g.getAttribute('data-goto'); if(k === 'what'){ S.mode = ''; save(); f.steps(stepsFor('')); } f.go(k); return; }
@@ -331,6 +355,8 @@
     });
     var onRoute = function(){ paintNow(); el.querySelectorAll('[data-take]').forEach(function(b){ var info = cur[+b.getAttribute('data-take')], on = isOn(info), t = L(); b.className = on ? 'btn-secondary is-on' : +b.getAttribute('data-take') === 0 ? 'btn-primary' : 'btn-secondary'; b.setAttribute('aria-pressed', on); b.textContent = on ? t.on : (S.mode === 'sell' ? t.goSell : t.go1); var c = b.closest('.ds-fn-rc'); if(c) c.classList.toggle('is-on', on); }); };
     window.addEventListener('cu-sell-route', onRoute);
+    var onHot = function(){ if(!el.isConnected) return; paintHot(); if(f && S.mode === 'sell'){ summary(); f.set('qty', f.sum.qty); if(f.at() === 'routes') f.repaint(); } };
+    window.addEventListener('cu-hot', onHot);
 
     /* ----- démarrage ----- */
     function start(){
@@ -367,7 +393,7 @@
       else if(!on && real){ clearTimers(); S = real; real = null; start(); }
     }
     insts.push(setDemo);
-    return { destroy:function(){ clearTimers(); window.removeEventListener('cu-sell-route', onRoute); insts = insts.filter(function(x){ return x !== setDemo; }); el.innerHTML = ''; }, go:function(k){ if(f) f.go(k); } };
+    return { destroy:function(){ clearTimers(); window.removeEventListener('cu-sell-route', onRoute); window.removeEventListener('cu-hot', onHot); insts = insts.filter(function(x){ return x !== setDemo; }); el.innerHTML = ''; }, go:function(k){ if(f) f.go(k); } };
   }
 
   /* ---------- page « Commerce » du site ---------- */

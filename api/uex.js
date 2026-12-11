@@ -7,7 +7,7 @@
 //        le client choisit la quantité (soute, budget, stock au départ, demande à l'arrivée) et classe les routes
 //   /api/uex?q=hop&from=75          → peu de choses à acheter ici ? les meilleurs lieux de départ autour (même planète / orbite),
 //        avec le trajet pour y aller et leurs routes : aller là-bas → acheter → vendre ailleurs
-//   /api/uex?q=plan&id=63&from=75   → 3 routes de vente depuis le lieu du joueur :
+//   /api/uex?q=plan&id=63&from=75   → 3 routes de vente depuis le lieu du joueur (&hot=1 : cargaison volée, terminaux « no questions asked » seulement) :
 //        near  = la plus proche · ratio = le meilleur rapport gain / temps de trajet · bulk = celle qui reprend le plus, au meilleur prix
 // Pourquoi passer par ici : les réponses brutes de UEX sont lourdes (~190 Ko par ressource) et le calcul des routes
 // demande une distance par terminal ; on ne renvoie que l'essentiel et Vercel garde le résultat en cache pour tous les joueurs.
@@ -199,15 +199,19 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: true, data: places(await terminals()) }, 'public, s-maxage=21600, stale-while-revalidate=86400');
     }
     if (q === 'plan') {
-      const id = parseInt(req.query.id, 10), from = parseInt(req.query.from, 10);
+      const id = parseInt(req.query.id, 10), from = parseInt(req.query.from, 10), hot = req.query.hot === '1';
       if (!(id > 0) || !(from > 0)) return send(res, 400, { ok: false, error: 'bad_params' });
       const [prices, terms] = await Promise.all([uex('commodities_prices?id_commodity=' + id), terminals()]);
       const o = terms.find(t => +t.id === from);
       if (!o) return send(res, 404, { ok: false, error: 'unknown_place' });
       const op = placeOf(o), osys = o.star_system_name || '';
       const c = prices[0] || {};
+      // cargaison volée (hot=1) : seuls les terminaux « no questions asked » de UEX (is_nqa) la reprennent ;
+      // ils sont rarement relevés, on accepte des prix plus anciens (60 jours au lieu de 14)
+      const nqa = new Set(terms.filter(t => +t.is_nqa).map(t => +t.id));
       // terminaux retenus : relevé de moins de 14 jours, pas plein ; les meilleurs prix + les meilleurs de ton système
-      let rows = sellRows(prices).filter(r => r.age < 14 * 86400 && r.st !== 7);
+      let rows = sellRows(prices).filter(r => r.age < (hot ? 60 : 14) * 86400 && r.st !== 7 && (!hot || nqa.has(r.tid)));
+      rows.forEach(r => { if (nqa.has(r.tid)) r.nqa = 1; });
       const byP = rows.slice().sort((a, b) => b.p - a.p);
       const pick = byP.slice(0, 12).concat(byP.filter(r => r.sys === osys).slice(0, 8));
       rows = pick.filter((r, i) => pick.findIndex(x => x.tid === r.tid) === i);
@@ -221,7 +225,10 @@ module.exports = async (req, res) => {
         r.rate = r.p / Math.max(r.min, 2);   // aUEC par SCU et par minute de trajet (le classement ne dépend pas de la quantité)
         delete r.age;
       });
-      if (!rows.length) return send(res, 200, { ok: true, commodity: { id, n: c.commodity_name || '', c: c.commodity_code || '', s: c.commodity_slug || '' }, from: { id: from, n: op.n, sys: osys }, routes: {}, fetched: Math.floor(Date.now() / 1000) }, 'public, s-maxage=300, stale-while-revalidate=900');
+      // volé et aucun prix relevé : au moins les lieux qui acceptent le volé (ton système d'abord)
+      const nqaPlaces = () => { const seen = {}; return terms.filter(t => nqa.has(+t.id) && +t.is_available_live && +t.is_visible).map(t => ({ n: placeOf(t).n, sys: t.star_system_name || '' }))
+        .filter(p => !seen[p.sys + p.n] && (seen[p.sys + p.n] = 1)).sort((a, b) => (b.sys === osys) - (a.sys === osys) || a.sys.localeCompare(b.sys) || a.n.localeCompare(b.n)).slice(0, 12); };
+      if (!rows.length) return send(res, 200, { ok: true, hot, nqa: hot ? nqaPlaces() : undefined, commodity: { id, n: c.commodity_name || '', c: c.commodity_code || '', s: c.commodity_slug || '' }, from: { id: from, n: op.n, sys: osys }, routes: {}, fetched: Math.floor(Date.now() / 1000) }, 'public, s-maxage=300, stale-while-revalidate=900');
       const used = new Set();
       const best = (list) => { const x = list.find(r => !used.has(r.tid)) || list[0]; used.add(x.tid); return x; };
       const near = best(rows.slice().sort((a, b) => a.min - b.min || b.p - a.p));
@@ -232,7 +239,7 @@ module.exports = async (req, res) => {
       // « reprend le plus » : le stock du terminal le plus bas (il peut racheter davantage), puis le meilleur prix
       const bulk = best(rows.slice().sort((a, b) => (a.st || 4) - (b.st || 4) || b.p - a.p));
       return send(res, 200, {
-        ok: true,
+        ok: true, hot,
         commodity: { id, n: c.commodity_name || '', c: c.commodity_code || '', s: c.commodity_slug || '' },
         from: { id: from, n: op.n, sys: osys },
         routes: ratio ? { near, ratio, bulk } : { near, bulk },

@@ -2586,8 +2586,6 @@ button:disabled, button[aria-disabled="true"]{ opacity:.4 !important; cursor:not
 .cu-tour.is-modal .cu-tour-skip{ visibility:hidden; pointer-events:none; }   /* l'accueil et la fin ont déjà le bouton */
 
 /* bouton « Revoir la visite » dans les réglages */
-.cu-tour-replay{ width:100%; display:flex !important; align-items:center; justify-content:center; gap:8px; margin:6px 0 10px; }
-.cu-tour-replay svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.6; }
 
 @media (max-width:699.98px){
   .cu-tour-card:not(.is-modal){ left:12px !important; right:12px; width:auto; transform:none; }

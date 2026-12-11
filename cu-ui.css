@@ -242,20 +242,7 @@ button:disabled{ opacity:.35; cursor:not-allowed; }
 }
 .tab-btn .icon, .tab-icon{ display:none !important; }
 
-/* ---------- Champs ---------- */
-input, select, textarea{
-  font-family:var(--f-body); font-size:.95rem; color:var(--text); background:var(--bg2); border:1px solid var(--line); border-radius:0 !important;
-  padding:10px 12px; min-height:42px; transition:border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
-}
-input:hover, select:hover, textarea:hover{ border-color:var(--line-2); }
-input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 1px var(--accent), 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent); }
-input::placeholder, textarea::placeholder{ color:var(--faint); }
-input[type=range]{ min-height:0; padding:0; border:0; background:transparent; box-shadow:none; accent-color:var(--accent); }
-input[type=checkbox], input[type=radio]{ min-height:0; width:auto; accent-color:var(--accent); }
-select{ appearance:none; -webkit-appearance:none; padding-right:34px;
-  background-image:linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%);
-  background-position:calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; }
-.mkt-search-input{ font-family:var(--f-mono) !important; font-size:.88rem !important; }
+/* ---------- Champs : définis par le design system (cu-ds.css, « CHAMPS ») ---------- */
 
 /* ---------- Chiffres : police mono ---------- */
 .mk-stat-v, .lb-val, .tt-facts b, .career-stat .val, .mk-again-row .pr, .tt-row .p, .line.total, .line.margin-line,
@@ -1120,7 +1107,7 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
 .ax-hero > *{ border-radius:0 !important; }
 .ax-icon{ border-radius:0 !important; border:1px solid var(--line-2) !important; width:36px; height:36px; }
 /* formulaires de création / modification */
-#view-create .card, [id^="view-seller-create"] .card, #view-seller-shop-edit .card{ padding:26px !important; }
+#view-seller-shop-edit .card{ padding:26px !important; }
 .item-row{ gap:8px !important; }
 .item-row button{ height:42px; min-height:42px; border-color:var(--line-2) !important; color:var(--muted) !important; }
 .breakdown{ border-top:1px dashed var(--line-2) !important; }
@@ -3366,7 +3353,7 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-jf-row .lb-seg{ width:100%; } .cu-jf-row .lb-seg button{ flex:1; }
 .cu-jf-f{ position:relative; }
 .cu-jf-f .req{ font-style:normal; color:var(--accent); }
-.cu-jf-cnt{ position:absolute; right:10px; top:32px; font-family:var(--f-mono); font-size:.7rem; color:var(--muted); pointer-events:none; }
+.cu-jf-cnt{ position:absolute; right:0; top:2px; font-family:var(--f-mono); font-size:.7rem; color:var(--muted); pointer-events:none; }
 .cu-jform input.is-err{ border-color:var(--danger) !important; box-shadow:0 0 0 1px var(--danger); }
 .cu-jf-err{ margin:6px 0 0; font-size:.82rem; color:var(--danger); }
 .cu-jf-unit{ position:relative; } .cu-jf-unit input{ padding-right:56px !important; font-family:var(--f-mono); font-weight:600; }

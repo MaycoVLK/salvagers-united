@@ -156,15 +156,15 @@
     var prev = d.activeElement;
     var dl = d.createElement('div'); dl.className = 'cu-dlg cu-rd';
     dl.innerHTML = '<form class="cu-dlg-box" role="dialog" aria-modal="true" aria-labelledby="cuRdT" novalidate>' +
-      '<header><i aria-hidden="true"></i><h2 id="cuRdT">' + esc(t.title) + '</h2><span class="cu-rd-st"></span></header>' +
-      '<div class="cu-dlg-m"><p class="cu-rd-sub">' + esc(t.sub) + '</p><div class="cu-rd-note" hidden></div>' +
-        '<div class="cu-rd-top"><button type="button" class="cu-rd-cv" data-rd="cover" aria-label="' + esc(t.cover) + '"></button>' +
+      '<header><i aria-hidden="true"></i><h2 id="cuRdT">' + esc(t.title) + '</h2><span class="cu-rd-st"></span><button type="button" class="gear-btn cu-rd-x" data-rd="x" aria-label="✕">✕</button></header>' +
+      '<div class="cu-dlg-m"><div class="cu-rd-note" hidden></div>' +
+        '<div class="ds-fn-grp" data-step="id"><p class="cu-rd-sub">' + esc(t.sub) + '</p><div class="cu-rd-top"><button type="button" class="cu-rd-cv" data-rd="cover" aria-label="' + esc(t.cover) + '"></button>' +
           '<div class="cu-rd-f"><label class="cu-rep-l" for="cuRdN">' + esc(t.name) + '</label><input id="cuRdN" type="text" maxlength="40" autocomplete="off" placeholder="' + esc(t.namePh) + '">' +
           '<label class="cu-rep-l" for="cuRdG">' + esc(t.genre) + '</label><input id="cuRdG" type="text" maxlength="30" autocomplete="off" placeholder="' + esc(t.genrePh) + '">' +
-          '<small class="cu-rd-hint">' + esc(t.coverHint) + '</small></div></div>' +
-        '<div class="cu-rd-th"><span class="cu-rep-l">' + esc(t.tracks) + ' <em class="cu-rd-n"></em></span><button type="button" class="btn-secondary btn-sm" data-rd="add">+ ' + esc(t.add) + '</button></div>' +
-        '<ol class="cu-rd-list"></ol><small class="cu-rd-hint">' + esc(t.addHint) + '</small>' +
-        '<label class="cu-rd-rights"><input type="checkbox" data-rd="rights"><span>' + esc(t.rights) + '<small>' + esc(t.rightsSuno) + '</small></span></label>' +
+          '<small class="cu-rd-hint">' + esc(t.coverHint) + '</small></div></div></div>' +
+        '<div class="ds-fn-grp" data-step="tracks"><div class="cu-rd-th"><span class="cu-rep-l">' + esc(t.tracks) + ' <em class="cu-rd-n"></em></span><button type="button" class="btn-secondary btn-sm" data-rd="add">+ ' + esc(t.add) + '</button></div>' +
+        '<ol class="cu-rd-list"></ol><small class="cu-rd-hint">' + esc(t.addHint) + '</small></div>' +
+        '<div class="ds-fn-grp" data-step="send"><label class="cu-rd-rights"><input type="checkbox" data-rd="rights"><span>' + esc(t.rights) + '<small>' + esc(t.rightsSuno) + '</small></span></label></div>' +
         '<input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,.mp3,.m4a,.aac,.ogg" multiple hidden data-rd="files">' +
         '<input type="file" accept="image/*" hidden data-rd="img">' +
       '</div>' +
@@ -173,10 +173,26 @@
     d.body.appendChild(dl); E.el = dl;
     dl.querySelector('#cuRdN').value = E.name; dl.querySelector('#cuRdG').value = E.genre;
     paintEd();
+    // parcours en étapes (CUFunnel) : ta station → tes morceaux → droits et envoi ; sur le site, page pleine comme les autres créations
+    if(w.CUFunnel){
+      var fm = dl.querySelector('form');
+      if(w.CU && w.CU.createStep) dl.classList.add('is-page');
+      w.CUFunnel.paginate(fm, { lang:function(){ return lang(); }, foot:fm.querySelector('footer'), rail:{ host:fm, before:fm.querySelector('.cu-dlg-m') },
+        pre:w.CU && w.CU.createStep ? Object.assign(w.CU.createStep('radio'), { go:function(){ close(); w.CU.go('create'); } }) : null,
+        groups:[
+          { el:fm.querySelector('[data-step="id"]'), label:{ fr:'Ta station', en:'Your station' }, q:{ fr:'Ta <span>station</span>', en:'Your <span>station</span>' },
+            check:function(){ var ok = (E.name || '').trim().length >= 2; var i = fm.querySelector('#cuRdN'); if(!ok){ i.classList.add('is-err'); i.focus(); } return ok; }, sum:function(){ return (E.name || '').trim(); } },
+          { el:fm.querySelector('[data-step="tracks"]'), label:{ fr:'Morceaux', en:'Tracks' }, q:{ fr:'Tes <span>morceaux</span>', en:'Your <span>tracks</span>' }, sum:function(){ return E.tracks.length ? E.tracks.length + '/' + MAX_TRACKS : ''; } },
+          { el:fm.querySelector('[data-step="send"]'), label:{ fr:'Envoi', en:'Submit' }, q:{ fr:'Droits et <span>envoi</span>', en:'Rights and <span>submit</span>' } }
+        ] });
+    }
     requestAnimationFrame(function(){ dl.classList.add('in'); dl.querySelector('#cuRdN').focus(); });
     function close(){ if(busy) return; d.removeEventListener('keydown', key, true); dl.classList.remove('in'); setTimeout(function(){ dl.remove(); }, 220); E = null; try{ if(prev && prev.focus) prev.focus(); }catch(e){} }
     function key(e){ if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); } }
     d.addEventListener('keydown', key, true);
+    // page pleine du site : changer de page dans le menu la ferme
+    function navX(e){ if(!E){ d.removeEventListener('click', navX, true); return; } if(e.target.closest && e.target.closest('#cuNav .cu-nav-btn')){ d.removeEventListener('click', navX, true); close(); } }
+    if(dl.classList.contains('is-page')) d.addEventListener('click', navX, true);
     dl.addEventListener('click', function(e){
       if(e.target === dl){ close(); return; }
       var b = e.target.closest('[data-rd]'); if(!b || busy) return;
@@ -328,6 +344,9 @@
     function close(){ d.removeEventListener('keydown', key, true); [].forEach.call(dl.querySelectorAll('audio'), function(a){ a.pause(); }); dl.classList.remove('in'); setTimeout(function(){ dl.remove(); }, 220); try{ if(prev && prev.focus) prev.focus(); }catch(e){} try{ if(typeof loadAdminStats === "function") loadAdminStats(); }catch(e){} }
     function key(e){ if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); } }
     d.addEventListener('keydown', key, true);
+    // page pleine du site : changer de page dans le menu la ferme
+    function navX(e){ if(!E){ d.removeEventListener('click', navX, true); return; } if(e.target.closest && e.target.closest('#cuNav .cu-nav-btn')){ d.removeEventListener('click', navX, true); close(); } }
+    if(dl.classList.contains('is-page')) d.addEventListener('click', navX, true);
     dl.addEventListener('click', async function(e){
       if(e.target === dl){ close(); return; }
       var b = e.target.closest('[data-rv]'); if(!b || b.disabled) return;

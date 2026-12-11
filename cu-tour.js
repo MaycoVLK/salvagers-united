@@ -22,14 +22,14 @@
       steps:{
         nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
         quick:['Actions rapides','Tes raccourcis depuis le dashboard : commander à un coursier, publier un job, vendre un objet, te mettre dispo… et « Où vendre ? » pour écouler ta cargaison.'],
-        sell:['Où vendre ?','Un clic sur « Où vendre ? » déroule le formulaire. Exemple : 12 caisses de 8 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu (des suggestions s\'affichent), puis tes caisses : nombre × taille, ou directement le total en SCU. 3 routes sortent : la plus proche, la plus rentable et celle qui reprend le plus. « Prendre cette route » la garde affichée, même dans l\'overlay réduit ; « Escorte » publie un job pour te faire couvrir.'],
+        trade:['Commerce','Achat-revente ou cargaison à écouler : choisis ton activité, ton vaisseau ou ta ressource, puis ta position. On compare les terminaux et on te propose les 3 meilleures routes, calculées sur ce que tu peux vraiment charger et vendre. « Partir » en fait ta route en cours, sur le site et dans l\'overlay.'],
         arcade:['L\'arcade de bord','Trois jeux pour les trajets quantum : Soute (en solo ou en duel), Embuscade dans Pyro (escorte sans fin en F7A Hornet Mk II) et Assaut au sol, un char à piloter seul ou jusqu\'à 4 : pilote, anti-aérien, tourelle lourde, AA arrière. Invite ton équipage depuis « Jouer › Mode équipage ». Classements de la semaine et de tous les temps.'],
         chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur avec « Nouvelle partie », puis jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire est prévenu à chaque coup (site et overlay). Deux vues : 3D et dessus.'],
         music:['La radio de bord','Les stations créées par les joueurs. Ouvre-en une pour voir l\'album et choisir un titre, ou lance-la d\'un clic. Elle est rangée dans le coin « Hors service », en bas de la barre latérale (menu Plus sur téléphone). Ferme le lecteur : la musique continue, et un mini lecteur te suit en bas de l\'écran.'],
         myradio:['Crée ta radio','La radio, c\'est vous : crée ta station avec ta pochette et jusqu\'à 10 morceaux (tes créations, Suno…). Un admin l\'écoute, puis elle passe à l\'antenne pour tous les joueurs, sur le site et dans l\'overlay.'],
         jobs:['Le tableau des jobs','Primes, escortes, taxi, events… Les contrats publiés par les joueurs. Accepte-en un, joue, l\'organisateur valide ta mission.'],
         crew:['Ma dispo','Un clic pour dire « je suis prêt » : crewman ou coursier, de 1 à 4 h. Tu apparais sur le site, dans l\'overlay et sur Discord, puis ça se coupe tout seul.'],
-        create:['Créer','Publie un job, organise un event, recrute un équipage ou mets un objet en vente. Le menu s\'adapte à la page où tu es.'],
+        create:['Créer','Toutes les créations au même endroit, en tuiles : job, event, équipage, objet à vendre, blueprint, objet recherché, commande et ta radio. Puis une question par écran, avec l\'aperçu de ton annonce en direct.'],
         company:['Mon entreprise','Ton profil de pilote : rangs jobber, coursier et vendeur, succès débloqués, cadres animés et ton shop.'],
         online:['Joueurs en ligne','Qui est connecté maintenant, qui est dispo en crew ou en coursier. Un clic sur la bulle pour leur écrire.'],
         msgs:['Messagerie','Tes conversations, les demandes de participation à tes jobs (à approuver d\'un clic) et les échanges avec les vendeurs.'],
@@ -45,15 +45,15 @@
       nwK:'What\'s new', nwHey:'Hey', nwOne:'New feature on the site', nwMany:'{n} new features on the site', nwSee:'Show me', nwSkip:'Skip', nwEnd:'Finish',
       steps:{
         nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
-        quick:['Quick actions','Your shortcuts from the dashboard: order from a courier, post a job, list an item, go available… and "Where to sell?" to offload your cargo.'],
-        sell:['Where to sell?','Click "Where to sell?" to open the form. Example: 12 crates of 8 SCU of RMC at Port Tressler. Type your commodity and location (suggestions pop up), then your crates: count × size, or the total SCU directly. You get 3 routes: the closest, the most profitable and the one that takes the most. "Take this route" keeps it on screen, even in the reduced overlay; "Escort" posts a job to get you covered.'],
+        quick:['Quick actions','Your shortcuts from the dashboard: order from a courier, post a job, list an item, go available… and "Trade" for trading and your cargo.'],
+        trade:['Trade','Trading or cargo to offload: pick your activity, your ship or commodity, then your location. We compare terminals and suggest the 3 best routes, based on what you can really load and sell. "Go" makes it your current route, on the site and in the overlay.'],
         arcade:['The onboard arcade','Three games for quantum travel: Cargo Hold (solo or head-to-head), Pyro Ambush (endless escort in an F7A Hornet Mk II) and Ground Assault, a tank to drive alone or with up to 4: driver, anti-air, heavy turret, rear AA. Invite your crew from "Play › Crew mode". Weekly and all-time leaderboards.'],
         chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 and by correspondence: challenge a player with "New game", then you each play at your own pace, even over several days. Your opponent is notified on every move (website and overlay). Two views: 3D and top.'],
         music:['The onboard radio','Stations created by players. Open one to see the album and pick a track, or start it in one click. It lives in the "Off duty" corner at the bottom of the sidebar (More menu on phones). Close the player: the music keeps going and a mini player follows you at the bottom of the screen.'],
         myradio:['Create your radio','The radio is yours: create your station with your cover and up to 10 tracks (your own music, Suno…). An admin listens to it, then it goes on air for every player, on the site and in the overlay.'],
         jobs:['The job board','Bounties, escorts, taxi, events… Contracts posted by players. Accept one, play, the host approves your mission.'],
         crew:['My availability','One click to say "I\'m ready": crewman or courier, for 1 to 4 h. You show up on the site, in the overlay and on Discord, then it turns itself off.'],
-        create:['Create','Post a job, host an event, recruit a crew or sell an item. The menu adapts to the page you\'re on.'],
+        create:['Create','Everything you can create, in one place as tiles: job, event, crew, item for sale, blueprint, wanted item, order and your radio. Then one question per screen, with a live preview of your listing.'],
         company:['My company','Your pilot file: jobber, courier and seller ranks, unlocked achievements, animated frames and your shop.'],
         online:['Players online','Who\'s connected now, who\'s available as crew or courier. Click the bubble to message them.'],
         msgs:['Messages','Your conversations, join requests on your jobs (approve in one click) and chats with sellers.'],
@@ -68,7 +68,11 @@
     { k:'nav',      sel:['#cuNav'], prep:function(){ go('orders'); } },
     { k:'quick',    sel:['#cuDeck .cu-dk-qa', '.cu-dk-qa'], prep:function(){ go('orders'); } },
     // tap : un curseur clique d'abord le bouton (on comprend comment ouvrir l'outil), puis afterTap le déplie
-    { k:'sell',     sel:['#cuSellP.is-open', '#cuSellP'], prep:function(){ go('orders'); }, tap:['#cuDeck .cu-dk-q.is-where'], afterTap:function(){ peek(true); } },
+    // Commerce : on montre le clic sur « Commerce » dans le menu, puis le parcours se joue tout seul (CUTrade.demo)
+    { k:'trade',    sel:['#cuTradePage:not([hidden]) .ds-fn-stage', '#cuNav .cu-nav-btn[data-k="trade"]'], tap:['#cuNav .cu-nav-btn[data-k="trade"]'],
+      tapIf:function(){ var b = d.querySelector('#cuNav .cu-nav-btn[data-k="trade"]'), pg = d.getElementById('cuTradePage'); return !!(b && b.offsetParent) && !(pg && !pg.hidden); },
+      prep:function(){ var b = d.querySelector('#cuNav .cu-nav-btn[data-k="trade"]'); if(!(b && b.offsetParent)){ go('trade'); peek(true); } },
+      afterTap:function(){ go('trade'); peek(true); } },
     { k:'music',    sel:['.cu-mp-pop:not([hidden])', '#cuNav .cu-off-b[data-k="radio"]', '#cuNav .cu-nav-btn[data-k="more"]'], tap:['#cuNav .cu-off-b[data-k="radio"]'],
       tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="radio"]'); return !!(b && b.offsetParent) && !(w.CUMusic && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
     // radios des joueurs : la carte « Crée ta radio » (ou « Ma radio ») en bas de la liste des stations
@@ -203,7 +207,7 @@
   }
   function loop(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(function(){ place(); }); }
 
-  // « Où vendre ? » déplié avec un exemple le temps de son étape (cu-dash.js / cu-sell.js), puis remis comme avant
+  // Commerce : le parcours se joue tout seul le temps de son étape (CUTrade.demo), puis redevient celui du joueur
   var peeked = false;
   // radio : un extrait en fondu pendant l'étape, puis la radio redevient comme le joueur l'avait laissée
   // (le panneau radio s'ouvre depuis « Hors service » ; on le referme seulement si c'est la visite qui l'a ouvert)
@@ -223,19 +227,17 @@
       var c = d.querySelector('.cu-mp-pop .cu-mp-mk'); if(c) c.scrollIntoView({ block:'nearest' }); }catch(e){}
   }
   function LANGX(){ try{ return LANG === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
-  function peek(on){ if(on === peeked) return; peeked = on; try{ w.CUDeck && w.CUDeck.sellPeek && w.CUDeck.sellPeek(on); }catch(e){} }
+  function peek(on){ if(on === peeked) return; peeked = on; try{ w.CUTrade && w.CUTrade.demo(on); }catch(e){} }
   async function show(n, dir){
     if(busy) return; busy = true;
     i = n; var s = STEPS[i];
     card.classList.add('out');
-    // actions rapides / où vendre : l'outil du joueur est replié pour montrer le clic qui le déroule, même s'il l'avait laissé ouvert
-    if(s.k === 'quick' || (s.k === 'sell' && peeked !== true)) peek('shut'); else if(s.k !== 'sell') peek(false);
+    if(s.k !== 'trade') peek(false);
     if(s.k !== 'music' && s.k !== 'myradio') music(false); else if(s.k === 'myradio' && w.CUMusic) w.CUMusic.preview(false);
     if(s.prep){ try{ s.prep(); }catch(e){} }
     target = null;
     if(s.tap){
-      var tp = null, open = s.tapIf ? !s.tapIf() : !!d.querySelector('#cuSellP.is-open');   // (« Où vendre ? » replié juste avant par peek('shut'))
-      if(open && !s.tapIf){ await wait(60); open = d.querySelector('#cuSellP.is-open'); }
+      var tp = null, open = s.tapIf ? !s.tapIf() : false;
       for(var k0 = 0; k0 < 20 && !tp; k0++){ tp = find(s.tap); if(!tp) await wait(100); }
       if(tp && !open && w.CUKit && w.CUKit.tap){
         // 1) projecteur + explication sur le bouton, 2) le curseur clique, 3) l'outil se déplie et le projecteur le suit

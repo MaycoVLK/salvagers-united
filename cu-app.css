@@ -39,8 +39,6 @@
   .card::after{bottom:-1px; right:-1px; border-left:none; border-top:none;}
   label{display:block; font-weight:700; margin:14px 0 6px; font-size:.82rem; color:var(--accent); text-transform:uppercase; letter-spacing:1px;}
   label:first-child{margin-top:0;}
-  input,select,textarea{width:100%; padding:10px 12px; border-radius:2px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-family:inherit; font-size:1rem;}
-  textarea{min-height:80px; resize:vertical;}
   input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent); box-shadow:0 0 8px var(--accent-dim);}
   .breakdown{margin-top:18px; border-top:1px dashed var(--border); padding-top:14px;}
   .line{display:flex; justify-content:space-between; padding:5px 0; font-size:.95rem;}
@@ -619,9 +617,6 @@
   .listing-tags-toggle{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:4px;}
   .tag-toggle-btn{width:auto; flex:1 1 auto; padding:13px 10px; font-size:1rem; text-transform:uppercase; letter-spacing:.5px; border:1px solid var(--border); border-radius:3px; background:var(--bg2); color:var(--muted); cursor:pointer; font-family:var(--f-legacy); transition:border-color .15s, color .15s, background .15s;}
   .tag-toggle-btn.active{border-color:var(--accent); color:var(--accent); background:var(--accent-dim);}
-  /* Formulaire "Créer/Modifier une annonce" : encadré compact centré sur desktop (au lieu d'étirer
-     champs et boutons sur toute la largeur de la page), pleine largeur naturellement sur mobile. */
-  #view-seller-create-listing .card{max-width:460px; margin:0 auto;}
   @media (max-width:480px){
     /* Grille 2x2 compacte sur mobile : on resserre le texte et les marges pour que tout reste lisible. */
     .marketplace-grid{gap:8px;}

@@ -365,7 +365,7 @@ function setClientTab(tab){
   else if(tab === 'blueprints'){ loadBlueprintsFeed(); }
   else { loadMyDesiredItems(); loadResourceRequestsFeed(); }
 }
-// « Où vendre ? » (cu-sell.js, dashboard › actions rapides) : « Escorte » ouvre un job Escorte pré-rempli (aussi appelé par l'overlay)
+// Commerce (cu-trade.js, page Commerce et overlay) : « Demander une escorte » ouvre un job Escorte pré-rempli
 function requestEscort(x){
   if(!session){ try{ needLogin('generic'); }catch(e){} return; }
   const en = LANG === 'en', range = window.CUSell.range(x.total, LANG);
@@ -397,7 +397,7 @@ const T = {
     dashClient:"Mes commandes", dashCourier:"Espace Coursier", dashAdmin:"Gestion", dashSeller:"Espace Vendeur",
     createOrder:"CRÉER", back:"< RETOUR", newOrder:"Nouvelle commande",
     lblSystem:"Système de livraison souhaité", lblLieu:"Lieu exact de livraison", comboNone:"Aucun lieu connu ne correspond", phLieu:"ex: People's Service Station Theta, Orison...", invalidLocationAlert:"Merci de choisir un lieu de livraison valide dans la liste (station, avant-poste ou ville).", noItemsAlert:"Ajoute au moins un objet à la commande avant de l'envoyer.",
-    saveDefaultLoc:"📍 ENREGISTRER COMME LIEU PAR DÉFAUT", savedDefaultLoc:"LIEU PAR DÉFAUT ENREGISTRÉ !",
+    saveDefaultLoc:"Enregistrer comme lieu par défaut", savedDefaultLoc:"LIEU PAR DÉFAUT ENREGISTRÉ !",
     rsiRequiredNote:"Merci de renseigner ton pseudo RSI ci-dessous avant d'accéder au reste du site.",
     lblItems:"Objets souhaités", uexHint:"Astuce : tape le nom d'une marchandise, arme, armure ou pièce/composant de vaisseau pour voir le prix UEX (le plus bas trouvé) se remplir automatiquement (modifiable ensuite).",
     addItem:"AJOUTER UN OBJET", itemNamePh:"Nom de l'objet", itemPricePh:"Prix unit.",
@@ -573,7 +573,7 @@ const T = {
     dashClient:"My orders", dashCourier:"Courier Area", dashAdmin:"Manage", dashSeller:"Seller Area",
     createOrder:"CREATE", back:"< BACK", newOrder:"New order",
     lblSystem:"Delivery system", lblLieu:"Exact delivery location", comboNone:"No known location matches", phLieu:"e.g. People's Service Station Theta, Orison...", invalidLocationAlert:"Please choose a valid delivery location from the list (station, outpost or city).", noItemsAlert:"Add at least one item to the order before sending it.",
-    saveDefaultLoc:"📍 SAVE AS DEFAULT LOCATION", savedDefaultLoc:"DEFAULT LOCATION SAVED!",
+    saveDefaultLoc:"Save as default location", savedDefaultLoc:"DEFAULT LOCATION SAVED!",
     rsiRequiredNote:"Please fill in your RSI handle below before accessing the rest of the site.",
     lblItems:"Requested items", uexHint:"Tip: type a commodity, weapon, armor or ship component name to auto-fill its lowest UEX price (still editable).",
     addItem:"ADD AN ITEM", itemNamePh:"Item name", itemPricePh:"Unit price",
@@ -922,7 +922,8 @@ document.addEventListener('click', (e) => {
 
 // Bouton "CRÉER" du vendeur (topbar) : petit menu avec les deux sous-actions.
 function toggleSellerCreateMenu(){ $('sellerCreateMenu').hidden = !$('sellerCreateMenu').hidden; }
-function toggleClientCreateMenu(){ $('clientCreateMenu').hidden = !$('clientCreateMenu').hidden; }
+// bouton « Créer » : la page « Créer » (cu-shell.js) liste toutes les créations en tuiles, puis ouvre le parcours choisi
+function toggleClientCreateMenu(){ closeClientCreateMenu(); if(window.CU) window.CU.go('create'); }
 function closeClientCreateMenu(){ const m = $('clientCreateMenu'); if(m) m.hidden = true; }
 document.addEventListener('click', (e) => {
   const menu = $('clientCreateMenu');
@@ -949,6 +950,7 @@ function openSellerCreateOption(kind){
     const btnEl = $('listingSubmitLabel');
     if(btnEl){ btnEl.dataset.i18n = 'addListingBtn'; btnEl.textContent = d.addListingBtn; }
     $('view-seller-create-listing').hidden = false;
+    sellerFunnel('listing');
     { const b = $('listingLivePreview'); if(b) b.dataset.had = ''; }
     ensurePreviewShopName();
     updateListingLivePreview();
@@ -961,12 +963,71 @@ function openSellerCreateOption(kind){
     const btnEl = $('blueprintSubmitLabel');
     if(btnEl){ btnEl.dataset.i18n = 'addBlueprintBtn'; btnEl.textContent = d.addBlueprintBtn; }
     $('view-seller-create-blueprint').hidden = false;
+    sellerFunnel('blueprint');
     ensurePreviewShopName();
     { const b = $('blueprintLivePreview'); if(b) b.dataset.had = ''; }
     updateBlueprintLivePreview();
   } else {
     $('view-seller-create-resource').hidden = false;
+    sellerFunnel('resource');
+    ensurePreviewShopName();
+    { const b = $('resourceLivePreview'); if(b) b.dataset.had = ''; }
+    updateResourceLivePreview();
   }
+}
+/* créations d'annonces en étapes (CUFunnel.paginate, cu-funnel.js) : une question par écran, l'aperçu en direct reste à côté */
+function fnFilled(id, ok){
+  const el = $(id); if(!el) return true;
+  if(ok === undefined) ok = !!String(el.value || '').trim();
+  el.classList.toggle('is-err', !ok);
+  if(!ok) try{ el.focus(); }catch(e){}
+  return ok;
+}
+function fnMoney(id){ const v = parseFloat(($(id) || {}).value) || 0; return v > 0 ? Number(v).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ') + ' aUEC' : ''; }
+const SELLER_FN = {
+  listing:{ form:'listingForm', key:'sell', title:() => editingListingId ? { fr:'Modifier l\'annonce', en:'Edit listing' } : { fr:'Vendre un objet', en:'Sell an item' }, steps:[
+    ['item', { fr:'L\'objet', en:'Item' }, { fr:'Que <span>vends</span>-tu ?', en:'What are you <span>selling</span>?' },
+      () => fnFilled('listingItem') && fnFilled('listingCategory', !!ITEM_CATEGORY_BY_ID[parseInt($('listingCategory').value, 10)]), () => $('listingItem').value.trim()],
+    ['price', { fr:'Prix', en:'Price' }, { fr:'À quel <span>prix</span> ?', en:'At what <span>price</span>?' }, () => fnFilled('listingPrice', (parseFloat($('listingPrice').value) || 0) > 0), () => fnMoney('listingPrice')],
+    ['photo', { fr:'Photo', en:'Photo' }, { fr:'Une <span>photo</span> ?', en:'A <span>photo</span>?' }]
+  ]},
+  blueprint:{ form:'blueprintForm', key:'bp', title:() => editingBlueprintId ? { fr:'Modifier le blueprint', en:'Edit blueprint' } : { fr:'Proposer un blueprint', en:'Offer a blueprint' }, steps:[
+    ['item', { fr:'L\'objet', en:'Item' }, { fr:'Que <span>craftes</span>-tu ?', en:'What do you <span>craft</span>?' },
+      () => fnFilled('blueprintItem') && fnFilled('blueprintCategory', !!ITEM_CATEGORY_BY_ID[parseInt($('blueprintCategory').value, 10)]), () => $('blueprintItem').value.trim()],
+    ['craft', { fr:'Prix', en:'Price' }, { fr:'Ressources et <span>prix</span>', en:'Materials and <span>price</span>' },
+      () => fnFilled('blueprintPriceTurnkey', (parseFloat($('blueprintPriceTurnkey').value) || 0) > 0 || (parseFloat($('blueprintPriceClientMats').value) || 0) > 0), () => fnMoney('blueprintPriceTurnkey') || fnMoney('blueprintPriceClientMats')],
+    ['photo', { fr:'Photo', en:'Photo' }, { fr:'Une <span>photo</span> ?', en:'A <span>photo</span>?' }]
+  ]},
+  order:{ form:'orderForm', key:'order', title:() => ({ fr:'Nouvelle commande', en:'New order' }), steps:[
+    ['where', { fr:'Livraison', en:'Delivery' }, { fr:'Où te <span>livrer</span> ?', en:'Where should we <span>deliver</span>?' }, () => fnFilled('lieu'), () => [$('arrivee').value, $('lieu').value.trim()].filter(Boolean).join(' · ')],
+    ['items', { fr:'Objets', en:'Items' }, { fr:'Que veux-tu <span>recevoir</span> ?', en:'What do you <span>want</span>?' }, null, () => { const t = $('total'); return t && !/^0\b/.test(t.textContent) ? t.textContent : ''; }]
+  ]},
+  resource:{ form:'resourceForm', key:'want', title:() => ({ fr:'Objet recherché', en:'Wanted item' }), steps:[
+    ['what', { fr:'L\'objet', en:'Item' }, { fr:'Que <span>cherches</span>-tu ?', en:'What are you <span>looking for</span>?' }, () => fnFilled('resourceName'), () => $('resourceName').value.trim()],
+    ['offer', { fr:'Ton offre', en:'Your offer' }, { fr:'Ton <span>offre</span>', en:'Your <span>offer</span>' }, null, () => fnMoney('resourcePrice')]
+  ]}
+};
+function sellerFunnel(kind){
+  const c = SELLER_FN[kind], form = $(c && c.form); if(!form || !window.CUFunnel) return;
+  const page = form.closest('section');   // page pleine : la barre d'étapes couvre le formulaire et l'aperçu (comme Commerce)
+  if(page && c.title){ const tt = c.title(); page.setAttribute('data-fn-fr', tt.fr); page.setAttribute('data-fn-en', tt.en); }   // titre de la barre du haut (cu-shell.js)
+  const fn = window.CUFunnel.paginate(form, { lang:() => LANG, foot:form.querySelector('.ds-fn-end'), rail:page ? { host:page, before:page.querySelector('.shop-edit-layout') || form } : null,
+    pre:window.CU && window.CU.createStep ? window.CU.createStep(c.key) : null,
+    groups:c.steps.map(st => ({ el:form.querySelector('.ds-fn-grp[data-step="' + st[0] + '"]'), label:st[1], q:st[2], check:st[3] || null, sum:st[4] || null })) });
+  if(fn){ form.querySelectorAll('.is-err').forEach(x => x.classList.remove('is-err')); fn.reset(); }
+}
+// aperçu en direct d'un objet recherché : la même carte que dans le marché
+function updateResourceLivePreview(){
+  const box = $('resourceLivePreview'); if(!box || !session) return;
+  const d = T[LANG], name = $('resourceName').value.trim();
+  if(!name){ box.innerHTML = `<div class="mkt-live-preview-empty">${d.livePreviewEmptyHint}</div>`; box.dataset.had = ''; return; }
+  const had = box.dataset.had === '1'; box.dataset.had = '1';
+  const r = { id:'preview', seller_id:session.user.id, item_name:name, quantity:parseInt($('resourceQty').value, 10) || 1,
+    price:parseFloat($('resourcePrice').value) || null, note:$('resourceNote').value.trim() };
+  const who = (previewSellerMap() || {})[session.user.id] || {};
+  box.innerHTML = wantedCardHtml(r, { by:cardByHtml(session.user.id, who, d.ttBy) });
+  disablePreviewCardInteractions(box);
+  if(had) previewTick(box); else previewFx(box, true);
 }
 
 // --- MODE INVITÉ : on peut tout parcourir sans compte, la connexion n'est demandée qu'au moment d'agir ---
@@ -1850,6 +1911,7 @@ function openCreateOrder(){
   if(profile?.default_location) $('lieu').value = profile.default_location;
   resetDeadlinePicker();
   loadUexCatalog();
+  sellerFunnel('order');
 }
 // Affiche une deadline stockée (UTC) dans le fuseau horaire du navigateur de la personne qui regarde, toujours en format AM/PM.
 function formatDeadline(iso){
@@ -5892,6 +5954,7 @@ function openEditListing(id){
   $('createOrderBtn').hidden = true;
   $('sellerCreateWrap').hidden = true;
   $('view-seller-create-listing').hidden = false;
+  sellerFunnel('listing');
   $('listingItem').value = l.item_name;
   $('listingCategory').value = l.category_id ? String(l.category_id) : '';
   $('listingDescription').value = l.description || '';
@@ -6479,6 +6542,7 @@ function openEditBlueprint(id){
   $('createOrderBtn').hidden = true;
   $('sellerCreateWrap').hidden = true;
   $('view-seller-create-blueprint').hidden = false;
+  sellerFunnel('blueprint');
   $('blueprintItem').value = bp.item_name;
   $('blueprintCategory').value = bp.category_id ? String(bp.category_id) : '';
   $('blueprintDescription').value = bp.description || '';

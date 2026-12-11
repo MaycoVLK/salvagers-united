@@ -1,6 +1,11 @@
 // « Où vendre ? » : relais vers l'API publique de UEX Corp (prix relevés par la communauté, distances entre terminaux).
 //   /api/uex?q=commodities          → ressources vendables (allégé)
 //   /api/uex?q=places               → lieux où le joueur peut se trouver (stations, villes, avant-postes) (allégé)
+//   /api/uex?q=vehicles             → vaisseaux avec une soute (nom, SCU, photo UEX) pour « Achat-revente »
+//   /api/uex?q=trade&from=75        → routes d'achat-revente au départ du lieu du joueur (UEX commodities_routes, allégé) ;
+//        le client choisit la quantité (soute, budget, stock au départ, demande à l'arrivée) et classe les routes
+//   /api/uex?q=hop&from=75          → peu de choses à acheter ici ? les meilleurs lieux de départ autour (même planète / orbite),
+//        avec le trajet pour y aller et leurs routes : aller là-bas → acheter → vendre ailleurs
 //   /api/uex?q=plan&id=63&from=75   → 3 routes de vente depuis le lieu du joueur :
 //        near  = la plus proche · ratio = le meilleur rapport gain / temps de trajet · bulk = celle qui reprend le plus, au meilleur prix
 // Pourquoi passer par ici : les réponses brutes de UEX sont lourdes (~190 Ko par ressource) et le calcul des routes
@@ -65,9 +70,78 @@ function sellRows(rows) {
     });
 }
 
+// --- achat-revente : routes UEX au départ d'un terminal, réduites à l'essentiel (le client calcule la quantité et le classement)
+function tradeRows(rows, termById, from) {
+  const o = termById[from], op = o ? placeOf(o) : { n: '', k: 'other' }, osys = o ? o.star_system_name || '' : '';
+  const now = Date.now() / 1000;
+  return rows
+    .filter(r => +r.price_origin > 0 && +r.price_destination > +r.price_origin && !+r.destination_terminal_is_player_owned && !+r.origin_terminal_is_player_owned)
+    .map(r => {
+      const t = termById[+r.id_terminal_destination], dp = t ? placeOf(t) : { n: r.destination_terminal_name, k: +r.is_on_ground_destination ? 'city' : 'station' };
+      const dsys = r.destination_star_system_name || '', same = dsys === osys, samePlace = same && dp.n === op.n;
+      const gm = Math.round((+r.distance || 0) * 10) / 10;
+      return {
+        c: r.commodity_name, code: r.commodity_code, slug: r.commodity_slug,
+        tid: +r.id_terminal_destination, t: r.destination_terminal_name, to: dp.n, sys: dsys,
+        loc: t ? [t.planet_name, t.moon_name].filter((v, i, a) => v && a.indexOf(v) === i && v !== dp.n).join(' · ') : (r.destination_planet_name || ''),
+        po: +r.price_origin, pd: +r.price_destination, so: +r.scu_origin || 0, sd: +r.scu_destination || 0,
+        gm, min: travelMin(gm, op.k, dp.k, same, samePlace),
+        ld: +r.has_loading_dock_destination ? 1 : 0, mon: (+r.is_monitored_origin && +r.is_monitored_destination) ? 1 : 0,
+        at: +r.date_added || 0
+      };
+    })
+    .filter(r => !r.at || now - r.at < 14 * 86400)
+    .sort((a, b) => (b.pd - b.po) * Math.max(1, Math.min(b.so || 1, b.sd || 1)) - (a.pd - a.po) * Math.max(1, Math.min(a.so || 1, a.sd || 1)))
+    .slice(0, 200);
+}
+
 module.exports = async (req, res) => {
   const q = String(req.query.q || '');
   try {
+    if (q === 'vehicles') {
+      const rows = await uex('vehicles');
+      const list = rows
+        .filter(v => +v.scu > 0 && +v.is_spaceship && !+v.is_concept && !+v.is_ground_vehicle)
+        .map(v => ({ id: +v.id, n: v.name, m: v.company_name || '', scu: +v.scu, ph: v.url_photo || '', pad: v.pad_type || '' }))
+        .sort((a, b) => a.scu - b.scu || a.n.localeCompare(b.n));
+      return send(res, 200, { ok: true, data: list }, 'public, s-maxage=86400, stale-while-revalidate=604800');
+    }
+    if (q === 'hop') {
+      const from = parseInt(req.query.from, 10);
+      if (!(from > 0)) return send(res, 400, { ok: false, error: 'bad_params' });
+      const terms = await terminals(); const byId = {}; terms.forEach(t => { byId[+t.id] = t; });
+      const o = byId[from]; if (!o) return send(res, 404, { ok: false, error: 'unknown_place' });
+      const op = placeOf(o), osys = o.star_system_name || '';
+      // routes au départ de tous les terminaux de la même planète (ou de la même orbite), regroupées par terminal de départ
+      const scope = +o.id_planet ? 'id_planet_origin=' + o.id_planet : +o.id_orbit ? 'id_orbit_origin=' + o.id_orbit : '';
+      if (!scope) return send(res, 200, { ok: true, from: { id: from, n: op.n, sys: osys }, hops: [] }, 'public, s-maxage=600');
+      const rows = await uex('commodities_routes?' + scope, 12000);
+      const groups = {};
+      (Array.isArray(rows) ? rows : []).forEach(r => {
+        const id = +r.id_terminal_origin, t = byId[id];
+        if (!t || id === from || placeOf(t).n === op.n || +t.is_player_owned) return;
+        (groups[id] = groups[id] || []).push(r);
+      });
+      // les 6 lieux les plus prometteurs (marge × quantité disponible), puis la distance depuis le joueur
+      const best = Object.keys(groups).map(id => ({ id: +id, pot: Math.max.apply(null, groups[id].map(r => (+r.price_destination - +r.price_origin) * Math.min(+r.scu_origin || 0, +r.scu_destination || 0, 1000))) }))
+        .filter(x => x.pot > 0).sort((a, b) => b.pot - a.pot).slice(0, 6);
+      const dist = await Promise.all(best.map(x => uex('terminals_distances?id_terminal_origin=' + from + '&id_terminal_destination=' + x.id, 6000).then(d => +(Array.isArray(d) ? (d[0] || {}).distance : d.distance) || 0).catch(() => 0)));
+      const hops = best.map((x, i) => {
+        const t = byId[x.id], vp = placeOf(t), gm = Math.round(dist[i] * 10) / 10;
+        return { id: x.id, via: vp.n, sys: t.star_system_name || '', loc: [t.planet_name, t.moon_name].filter((v, k, a) => v && a.indexOf(v) === k && v !== vp.n).join(' · '),
+          gm, min: travelMin(gm, op.k, vp.k, (t.star_system_name || '') === osys, false), routes: tradeRows(groups[x.id], byId, x.id).slice(0, 40) };
+      });
+      return send(res, 200, { ok: true, from: { id: from, n: op.n, sys: osys }, hops, fetched: Math.floor(Date.now() / 1000) }, 'public, s-maxage=600, stale-while-revalidate=1800');
+    }
+    if (q === 'trade') {
+      const from = parseInt(req.query.from, 10);
+      if (!(from > 0)) return send(res, 400, { ok: false, error: 'bad_params' });
+      const [rows, terms] = await Promise.all([uex('commodities_routes?id_terminal_origin=' + from, 12000), terminals()]);
+      const byId = {}; terms.forEach(t => { byId[+t.id] = t; });
+      if (!byId[from]) return send(res, 404, { ok: false, error: 'unknown_place' });
+      const o = byId[from];
+      return send(res, 200, { ok: true, from: { id: from, n: placeOf(o).n, sys: o.star_system_name || '' }, routes: tradeRows(Array.isArray(rows) ? rows : [], byId, from), fetched: Math.floor(Date.now() / 1000) }, 'public, s-maxage=300, stale-while-revalidate=900');
+    }
     if (q === 'commodities') {
       const rows = await uex('commodities');
       const list = rows

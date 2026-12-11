@@ -30,7 +30,7 @@
       ost:{ pending:'en attente d\'un coursier', accepted:'coursier en route vers l\'achat', purchased:'achetée, livraison à venir', in_transit:'en transit vers toi', ready:'prête à être remise' },
       next:'Prochain event', noEv:'Aucun event prévu', noEvS:'Rassemble un équipage : publie le premier.', newEv:'+ Créer un event', open:'Voir l\'event', crewOn:'à bord', started:'En cours',
       career:'Carrière', careerGo:'Mon entreprise ›', kinds:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur' }, units:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, unit1:{ jobber:'mission', courier:'livraison', seller:'vente' }, toNext:'{n} pour {r}', max:'Rang maximum',
-      quick:'Actions rapides', qa:[['buy','Commander','Un coursier achète et livre'],['jobs','Publier un job','Prime, équipage, escorte…'],['sell','Vendre','Mets un objet en vente'],['crew','Me rendre dispo','Rejoins un équipage'],['where','Où vendre ?','3 routes depuis ta position']],
+      quick:'Actions rapides', qa:[['buy','Commander','Un coursier achète et livre'],['jobs','Publier un job','Prime, équipage, escorte…'],['sell','Vendre','Mets un objet en vente'],['crew','Me rendre dispo','Rejoins un équipage'],['where','Commerce','Achat-revente · Où vendre']],
       market:'Nouveautés du marché', marketGo:'Tout le marché ›', mEmpty:'Pas encore d\'annonce aujourd\'hui.'
     },
     en:{
@@ -42,7 +42,7 @@
       ost:{ pending:'waiting for a courier', accepted:'courier heading to buy', purchased:'bought, delivery coming', in_transit:'in transit to you', ready:'ready for handover' },
       next:'Next event', noEv:'No event planned', noEvS:'Gather a crew: post the first one.', newEv:'+ Create an event', open:'View event', crewOn:'aboard', started:'Live now',
       career:'Career', careerGo:'My company ›', kinds:{ jobber:'Jobber', courier:'Courier', seller:'Seller' }, units:{ jobber:'missions', courier:'deliveries', seller:'sales' }, unit1:{ jobber:'mission', courier:'delivery', seller:'sale' }, toNext:'{n} to {r}', max:'Top rank',
-      quick:'Quick actions', qa:[['buy','Order','A courier buys and delivers'],['jobs','Post a job','Bounty, crew, escort…'],['sell','Sell','List an item'],['crew','Go available','Join a crew'],['where','Where to sell?','3 routes from your location']],
+      quick:'Quick actions', qa:[['buy','Order','A courier buys and delivers'],['jobs','Post a job','Bounty, crew, escort…'],['sell','Sell','List an item'],['crew','Go available','Join a crew'],['where','Trade','Trading · Where to sell']],
       market:'New on the market', marketGo:'Whole market ›', mEmpty:'No listing yet today.'
     }
   };
@@ -171,29 +171,19 @@
   function quickHtml(){
     var t = T();
     return '<section class="cu-dk-t cu-dk-qa" style="--i:4"><header><h3>' + esc(t.quick) + '</h3></header><div class="cu-dk-qg">' +
-      t.qa.map(function(q, i){ return '<button type="button" class="cu-dk-q' + (q[0] === 'where' ? ' is-where' : '') + '" data-dk="q-' + q[0] + '" style="--i:' + i + '"' + (q[0] === 'where' ? ' aria-controls="cuSellP" aria-expanded="false"' : '') + '><span class="ic">' + (q[0] === 'where' ? WHERE_IC : svg(q[0])) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') +
+      t.qa.map(function(q, i){ return '<button type="button" class="cu-dk-q' + (q[0] === 'where' ? ' is-where' : '') + '" data-dk="q-' + q[0] + '" style="--i:' + i + '"' + '><span class="ic">' + (q[0] === 'where' ? WHERE_IC : svg(q[0])) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') +
       '</div></section>';
   }
 
-  /* « Où vendre ? » (cu-sell.js) : panneau déroulé sous les actions rapides. Son HTML ne change jamais (pas redessiné par le
-     rendu tuile par tuile) ; on l'ouvre / le ferme en JS et l'outil n'est monté qu'à la première ouverture. */
-  var WHERE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M8.5 17H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/></svg>';
-  var sellUi = null, sellLang = null, sellPeek = false;   // sellPeek : ouvert par la visite guidée, sans toucher au choix du joueur
-  function sellPanelHtml(){ return '<section class="cu-dk-sellp" id="cuSellP" style="--i:5"><div class="cu-sell-now cu-dk-sell-now" hidden></div><div class="cu-dk-sell-b"><div class="cu-dk-sell-in" id="cuSellHost"></div></div></section>'; }
-  function sellOpen(){ if(sellPeek === 'shut') return false; if(sellPeek) return true; try{ return localStorage.getItem('cu-sell-open') === '1'; }catch(e){ return false; } }
+  /* Commerce (cu-trade.js) : l'action rapide ouvre la page Commerce ; la route choisie s'affiche ici en bandeau (CUSell.now) */
+  var WHERE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></svg>';
+  function sellPanelHtml(){ return '<section class="cu-dk-sellp" id="cuSellP" style="--i:5"><div class="cu-sell-now cu-dk-sell-now" hidden></div></section>'; }
   function syncSell(){
     var p = $('cuSellP'); if(!p) return;
-    var open = sellOpen(), q = deck && deck.querySelector('.cu-dk-q.is-where');
-    p.classList.toggle('is-open', open); if(q){ q.setAttribute('aria-expanded', String(open)); q.classList.toggle('on', open); }
-    if(open && window.CUSell){
-      var host = $('cuSellHost');
-      if(host && (!host.firstChild || sellLang !== LANG)){ if(sellUi) sellUi.destroy(); sellLang = LANG; sellUi = window.CUSell.mount(host, { lang:function(){ return LANG; }, onEscort:function(x){ try{ requestEscort(x); }catch(e){} } }); }
-    }
-    var nb = p.querySelector('.cu-dk-sell-now'), html = !open && window.CUSell ? window.CUSell.now(LANG, true) : '';
+    var nb = p.querySelector('.cu-dk-sell-now'), html = window.CUSell ? window.CUSell.now(LANG, true) : '';
     if(nb.getAttribute('data-h') !== html){ nb.setAttribute('data-h', html); nb.innerHTML = html; }   // pas de ré-animation à chaque passage
     nb.hidden = !html; p.classList.toggle('has-now', !!html);
   }
-  function toggleSell(){ sellPeek = false; try{ localStorage.setItem('cu-sell-open', sellOpen() ? '0' : '1'); }catch(e){} syncSell(); if(sellOpen()){ var p = $('cuSellP'); if(p) setTimeout(function(){ p.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 120); } }
   window.addEventListener('cu-sell-route', function(){ syncSell(); });
 
   function marketHtml(){
@@ -261,7 +251,7 @@
       else if(a === 'q-buy') openCreateOrder();
       else if(a === 'q-jobs'){ if(window.CUJobs) window.CUJobs.form(); }
       else if(a === 'q-sell') openSellerCreateOption('listing');
-      else if(a === 'q-where') toggleSell();
+      else if(a === 'q-where'){ if(window.CUTrade && window.CUTrade.open) window.CUTrade.open(); else window.CU.go('trade'); }
       else if(a === 'q-crew'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('board'); var c = $('cuCrew'); if(c){ c.scrollIntoView({ behavior:'smooth', block:'center' }); var btn = c.querySelector('button'); if(btn) btn.click(); } }catch(err){} }, 350); }
     }catch(err){ console.error(err); }
   }
@@ -276,10 +266,11 @@
     if(deck && window.CUKit) [].forEach.call(deck.querySelectorAll('[data-cdr]'), function(el){ el.innerHTML = '<!--cd-->' + window.CUKit.cd(el.getAttribute('data-cdr'), L()) + '<!--/cd-->'; });
   }
   function ready(fn){ if(window.CU && window.CU.register && typeof sb !== 'undefined' && $('clientTabDeliveries')) fn(); else setTimeout(function(){ ready(fn); }, 80); }
-  // lien depuis une page publique /sell/<ressource> (?sell=<id UEX>) : l'outil s'ouvre avec la ressource choisie
+  // lien depuis une page publique /sell/<ressource> (?sell=<id UEX>) : le parcours « Où vendre ? » s'ouvre avec la ressource choisie
+  var sellLink = 0;
   try{
-    var sp = +new URLSearchParams(location.search).get('sell');
-    if(sp > 0){ var st = JSON.parse(localStorage.getItem('cu-sell') || '{}') || {}; st.id = sp; localStorage.setItem('cu-sell', JSON.stringify(st)); localStorage.setItem('cu-sell-open', '1'); }
+    sellLink = +new URLSearchParams(location.search).get('sell') || 0;
+    if(sellLink > 0){ var st = JSON.parse(localStorage.getItem('cu-trade') || '{}') || {}; st.res = sellLink; st.mode = 'sell'; localStorage.setItem('cu-trade', JSON.stringify(st)); }
   }catch(e){}
   ready(function(){
     tick = setInterval(loop, 1000);
@@ -288,9 +279,7 @@
     d.addEventListener('cu:jobs', function(){ if(visible()) render(true); });
     var oSL = window.setLang;
     if(typeof oSL === 'function') window.setLang = function(){ var r = oSL.apply(this, arguments); shownSig = ''; if(visible()) render(true); return r; };
-    window.CUDeck = { refresh:function(){ shownSig = ''; refreshData(true); },
-      // visite guidée : déplie « Où vendre ? » avec un exemple, puis remet tout comme avant
-      // on = true : déplié avec l'exemple · 'shut' : replié (même si le joueur l'a laissé ouvert) · false : comme le joueur l'a laissé
-      sellPeek:function(on){ sellPeek = on === 'shut' ? 'shut' : !!on; syncSell(); if(window.CUSell) window.CUSell.demo(sellPeek === true); } };
+    window.CUDeck = { refresh:function(){ shownSig = ''; refreshData(true); } };
+    if(sellLink > 0) setTimeout(function(){ if(window.CUTrade && window.CUTrade.open) window.CUTrade.open('sell'); }, 400);
   });
 })();

@@ -437,6 +437,8 @@
     return m;
   }
   function closeModal(){ var m = $('cuJobModal'); if(m) m.remove(); d.body.classList.remove('cu-modal-open'); }
+  // création / modification d'un job = page pleine (la barre latérale reste visible) : changer de page la ferme (brouillon gardé)
+  d.addEventListener('click', function(e){ var m = $('cuJobModal'); if(m && m.querySelector('.cu-jf') && e.target.closest && e.target.closest('#cuNav .cu-nav-btn')) closeModal(); }, true);
   d.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
 
   async function openJob(id){
@@ -757,6 +759,19 @@
         bar.querySelector('button').onclick = function(){ dropDraft(); openForm(preset); };
       }
     }
+    /* parcours en étapes (CUFunnel.paginate) : une question par écran, l'aperçu en direct reste à côté */
+    var catLbl = function(){ var c = f.querySelector('input[name=cat]:checked'); return c ? t.cat[c.value] + (pirate ? ' · ' + t.pirate : '') : ''; };
+    var fn = window.CUFunnel ? window.CUFunnel.paginate(f, { lang:function(){ return window.CU.lang(); }, foot:f.querySelector('.cu-jf-foot'), rail:{ host:m.querySelector('.cu-jf'), before:m.querySelector('.cu-jf-wrap') },
+      pre:!edit && window.CU.createStep ? Object.assign(window.CU.createStep(preset === 'event' ? 'event' : preset === 'mining' ? 'fleet' : 'job'), { go:function(){ closeModal(); window.CU.go('create'); } }) : null,
+      groups:[
+        { el:f.querySelector('.cu-jf-sec'), label:{ fr:'Type', en:'Type' }, q:{ fr:'Quel <span>type</span> de mission ?', en:'What <span>kind</span> of mission?' }, sum:catLbl },
+        { el:f.querySelectorAll('.cu-jf-sec')[1], label:{ fr:'L\'essentiel', en:'Essentials' }, q:{ fr:'Les <span>infos</span> clés', en:'The <span>key</span> details' },
+          check:function(){ var ok = checkTitle(true); if(!ok) try{ tIn.focus(); }catch(e){} return ok; }, sum:function(){ return tIn.value.trim().slice(0, 28); } },
+        { el:f.querySelector('.cu-jfleet'), label:{ fr:'Équipage', en:'Crew' }, q:{ fr:'Ton <span>équipage</span> et l\'horaire', en:'Your <span>crew</span> and time' },
+          skip:function(){ return !f.classList.contains('is-fleet'); }, sum:function(){ var n = shipBox.querySelectorAll('.cu-jshipr').length; return n ? n + ' ' + (n > 1 ? t.ships.toLowerCase() : t.fShip1) : ''; } },
+        { el:f.querySelector('.cu-jf-more'), label:{ fr:'Détails', en:'Details' }, q:{ fr:'Les <span>détails</span>', en:'The <span>details</span>' } }
+      ] }) : null;
+    if(fn){ f.querySelector('.cu-jmode-f').addEventListener('click', function(){ setTimeout(fn.repaint, 0); }); f.addEventListener('change', function(e){ if(e.target.name === 'cat') fn.repaint(); }); }
     f.addEventListener('input', function(){ renderPv(); saveDraft(); });
     f.addEventListener('change', function(){ renderPv(); saveDraft(); });
     f.addEventListener('click', function(e){ if(e.target.closest('[data-fs], .cu-jmode-f button, .cu-jvoice-f button')) setTimeout(function(){ renderPv(); saveDraft(); }, 0); });
@@ -832,7 +847,7 @@
       dropDraft(); closeModal(); toast(noCol ? t.errPhoto : t.okPost, noCol);
       S.tab = 'mine'; S.mf = 'host'; await loadAll();
     });
-    setTimeout(function(){ var i = $('cuJfT'); if(i) i.focus(); }, 60);
+    if(!fn) setTimeout(function(){ var i = $('cuJfT'); if(i) i.focus(); }, 60);
   }
 
   async function rpc(name, args, okMsg, confirmMsg){

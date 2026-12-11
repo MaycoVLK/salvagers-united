@@ -1,6 +1,7 @@
 // « Où vendre ? » : relais vers l'API publique de UEX Corp (prix relevés par la communauté, distances entre terminaux).
 //   /api/uex?q=commodities          → ressources vendables (allégé)
 //   /api/uex?q=places               → lieux où le joueur peut se trouver (stations, villes, avant-postes) (allégé)
+//   /api/uex?q=refineries         → stations où l'on peut raffiner (parcours « Raffinerie »)
 //   /api/uex?q=vehicles             → vaisseaux avec une soute (nom, SCU, photo UEX) pour « Achat-revente »
 //   /api/uex?q=trade&from=75        → routes d'achat-revente au départ du lieu du joueur (UEX commodities_routes, allégé) ;
 //        le client choisit la quantité (soute, budget, stock au départ, demande à l'arrivée) et classe les routes
@@ -169,6 +170,16 @@ module.exports = async (req, res) => {
         .filter(c => +c.is_sellable && +c.is_visible && +c.is_available_live && !+c.is_temporary)
         .map(c => ({ id: +c.id, n: c.name, c: c.code, s: c.slug, k: c.kind, raw: +c.is_raw ? 1 : 0, ref: +c.is_refined ? 1 : 0, min: +c.is_mineral ? 1 : 0, ill: +c.is_illegal ? 1 : 0 }))
         .sort((a, b) => a.n.localeCompare(b.n));
+      return send(res, 200, { ok: true, data: list }, 'public, s-maxage=21600, stale-while-revalidate=86400');
+    }
+    if (q === 'refineries') {
+      // terminaux de raffinerie de UEX (type « refinery » ou drapeau is_refinery), un par station
+      const by = {};
+      (await terminals()).filter(t => (t.type === 'refinery' || +t.is_refinery) && +t.is_visible && !+t.is_player_owned && t.star_system_name).forEach(t => {
+        const p = placeOf(t), key = t.star_system_name + '|' + p.n;
+        if (!by[key]) by[key] = { n: p.n, sys: t.star_system_name, ctx: [t.planet_name, t.orbit_name].filter((v, i, a) => v && a.indexOf(v) === i && v !== p.n).join(' · ') };
+      });
+      const list = Object.values(by).sort((a, b) => a.sys.localeCompare(b.sys) || a.n.localeCompare(b.n));
       return send(res, 200, { ok: true, data: list }, 'public, s-maxage=21600, stale-while-revalidate=86400');
     }
     if (q === 'places') {

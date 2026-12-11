@@ -58,6 +58,14 @@
           ['Et une fois ma route choisie ?','« Partir » (ou « Vendre ici ») en fait ta route en cours : un bandeau rappelle la destination et le gain sur la page Commerce, le Dashboard et l\'overlay, même replié. « Terminer » l\'enlève ; sinon elle disparaît seule au bout de 4 h.'],
           ['Je transporte une grosse cargaison, je peux me faire escorter ?','Oui : « Demander une escorte » ouvre un job d\'escorte pré-rempli (départ, destination, durée du trajet, récompense proposée). L\'annonce publique n\'affiche qu\'une fourchette de valeur, jamais le montant exact de ta cargaison.']
         ]},
+        { id:'refinery', t:'Raffinerie', s:'Un compte à rebours par minerai déposé.', q:[
+          ['À quoi sert « Raffinerie » ?','À ne plus oublier tes minerais. Quand tu déposes une cargaison à raffiner en jeu, note-la sur le site ou dans l\'overlay : le lieu, le minerai et le temps restant affiché au terminal. Un compte à rebours se lance pour chaque ressource.'],
+          ['Où je l\'ouvre ?','Avec le bouton « Raffinerie » des actions rapides (Dashboard du site et accueil de l\'overlay), ou depuis le bouton Créer › Timer de raffinerie.'],
+          ['Où je vois mes comptes à rebours ?','Dans l\'encart « Priorités » du Dashboard et de l\'overlay (une ligne par ressource, avec le lieu et une barre de progression), en tête de la page Raffinerie, et dans une petite pastille en bas à droite du site (en haut à droite de l\'overlay, même terminal replié).'],
+          ['Et quand c\'est prêt ?','Une notification apparaît sur le site et dans l\'overlay et reste à l\'écran jusqu\'à ce que tu cliques dessus. Un clic la ferme partout (site, overlay, autres appareils) et marque la ressource comme récupérée.'],
+          ['Je me suis trompé, je peux retirer un timer ?','Oui : sur la page Raffinerie, la croix à droite d\'une ressource en cours la retire.'],
+          ['Faut-il être connecté ?','Non, mais sans compte tes timers restent sur cet appareil seulement. Connecté, ils te suivent sur l\'overlay et tes autres appareils (30 ressources en cours au maximum, 14 jours maximum chacune).']
+        ]},
         { id:'radio', t:'Radio', s:'Les stations des joueurs, en jouant.', q:[
           ['C\'est quoi la radio ?','Un lecteur rangé dans le coin « Hors service » en bas de la barre latérale du site (menu Plus sur téléphone) et sur l\'accueil de l\'overlay. Toutes les stations sont créées par les joueurs et validées par un admin. Le ▶ d\'une station la lance directement ; un clic sur la station ouvre son album : lecture, titre précédent ou suivant, position, volume, et la liste des titres (le suivant est marqué « À suivre »).'],
           ['Elle se lance toute seule ?','Jamais. Elle démarre quand tu appuies sur Lecture et enchaîne les titres de la station en boucle. Elle retient ta station, le titre et la position de chaque station, et le volume : changer de station puis revenir reprend là où tu en étais.'],
@@ -164,6 +172,14 @@
           ['Where do the prices and photos come from?','From UEX Corp: community-reported prices, refreshed every 5 minutes, and the ship photos (made lighter before display). Only reports under 14 days old are kept. Trips are estimated (quantum jump, takeoff, landing): treat them as guidance.'],
           ['What happens once I pick a route?','"Go" (or "Sell here") makes it your current route: a banner shows the destination and the earnings on the Trade page, the Dashboard and in the overlay, even folded. "Done" removes it; otherwise it clears itself after 4 h.'],
           ['I\'m hauling a big load, can I get an escort?','Yes: "Request an escort" opens a pre-filled escort job (departure, destination, trip time, suggested reward). The public listing only shows a value range, never the exact value of your cargo.']
+        ]},
+        { id:'refinery', t:'Refinery', s:'A countdown for each ore you drop off.', q:[
+          ['What is "Refinery" for?','So you never forget your ores. When you drop a load off for refining in game, note it on the site or in the overlay: the location, the ore and the time remaining shown on the terminal. A countdown starts for each one.'],
+          ['Where do I open it?','With the "Refinery" button in the quick actions (site Dashboard and overlay home), or from the Create button › Refinery timer.'],
+          ['Where do I see my countdowns?','In the "Priorities" box of the Dashboard and the overlay (one line per ore, with the location and a progress bar), at the top of the Refinery page, and in a small pill at the bottom right of the site (top right of the overlay, even with the terminal folded).'],
+          ['And when it\'s ready?','A notification shows on the site and in the overlay and stays on screen until you click it. One click dismisses it everywhere (site, overlay, other devices) and marks the ore as collected.'],
+          ['I made a mistake, can I remove a timer?','Yes: on the Refinery page, the cross on the right of a running job removes it.'],
+          ['Do I need to sign in?','No, but without an account your timers stay on this device only. Signed in, they follow you to the overlay and your other devices (30 running jobs at most, 14 days max each).']
         ]},
         { id:'radio', t:'Radio', s:'Player stations while you play.', q:[
           ['What is the radio?','A player tucked in the "Off duty" corner at the bottom of the site sidebar (More menu on phones) and on the overlay home. Every station is created by players and checked by an admin. A station\'s ▶ starts it right away; clicking the station opens its album: play, previous or next track, position, volume, and the track list (the next one is marked "Up next").'],

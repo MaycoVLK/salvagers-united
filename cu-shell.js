@@ -17,7 +17,7 @@
   /* ------------------------------------------------------------------ textes */
   var TXT = {
     fr:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', trade:'Commerce', create:'Créer', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', trade:'Commerce', refinery:'Raffinerie', create:'Créer', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
       co:{ k:'Mon entreprise', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
       extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
       dash:{ cur:['Commandes en cours','Le suivi en direct de tes livraisons.'], again:['Commander à nouveau','Tes dernières livraisons, en un clic.'],
@@ -66,7 +66,7 @@
       }
     },
     en:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', trade:'Trade', create:'Create', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', trade:'Trade', refinery:'Refinery', create:'Create', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
       co:{ k:'My company', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
       extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
       dash:{ cur:['Orders in progress','Live tracking of your deliveries.'], again:['Order again','Your latest deliveries, one click away.'],
@@ -865,11 +865,11 @@
   var CM = {
     fr:{ job:['Publier un job','Prime, transport, escorte…'], event:['Organiser un event','Date, vaisseaux et places à bord'], fleet:['Recruter un équipage','Minage, salvage, crew, taxi'],
          sell:['Vendre un objet','Une annonce dans ton shop'], bp:['Proposer un blueprint','Un objet que tu sais crafter'], want:['Poster un objet recherché','Introuvable en boutique'],
-         order:['Nouvelle commande','Objets vendus en boutique, livrés par un coursier'], radio:['Créer ma radio','Ta station, tes morceaux, à l\'antenne'], radioEdit:['Modifier ma radio','Pochette, nom, morceaux'],
+         order:['Nouvelle commande','Objets vendus en boutique, livrés par un coursier'], radio:['Créer ma radio','Ta station, tes morceaux, à l\'antenne'], refinery:['Timer de raffinerie','Où, quel minerai, temps restant'], radioEdit:['Modifier ma radio','Pochette, nom, morceaux'],
          q:'Que veux-tu <span>créer</span> ?', s0:'Créer', s1:'Détails' },
     en:{ job:['Post a job','Bounty, supply, escort…'], event:['Host an event','Date, ships and seats on board'], fleet:['Recruit a crew','Mining, salvage, crew, taxi'],
          sell:['Sell an item','A listing in your shop'], bp:['Offer a blueprint','An item you can craft'], want:['Post a wanted item','Not found in shops'],
-         order:['New order','Shop items, delivered by a courier'], radio:['Create my radio','Your station, your tracks, on air'], radioEdit:['Edit my radio','Cover, name, tracks'],
+         order:['New order','Shop items, delivered by a courier'], radio:['Create my radio','Your station, your tracks, on air'], refinery:['Refinery timer','Where, which ore, time remaining'], radioEdit:['Edit my radio','Cover, name, tracks'],
          q:'What do you want <span>to create</span>?', s0:'Create', s1:'Details' }
   };
   var CMI = {
@@ -883,7 +883,7 @@
   function canSell(){ try{ return views().indexOf('seller') !== -1 || (profile && profile.is_seller !== false); }catch(e){ return false; } }
   /* page « Créer » (bouton Créer) : toutes les créations en tuiles (CUFunnel), puis le parcours de la création choisie.
      Chaque parcours affiche « Créer · <type> » en tête de sa barre d'étapes (CU.createStep) pour revenir ici. */
-  function createKeys(){ return ['job','event','fleet'].concat(canSell() ? ['sell','bp'] : []).concat(['want','order','radio']); }
+  function createKeys(){ return ['job','event','fleet'].concat(canSell() ? ['sell','bp'] : []).concat(['want','order','refinery','radio']); }
   function createLabel(k){ var t = CM[lang()]; if(k === 'radio' && window.CURadio && window.CURadio.mine && window.CURadio.mine()) return t.radioEdit; return t[k]; }
   function openCreate(k){
     try{
@@ -895,9 +895,11 @@
       else if(k === 'want') openSellerCreateOption('resource');
       else if(k === 'order') openCreateOrder();
       else if(k === 'radio' && window.CURadio) window.CURadio.editor();
+      else if(k === 'refinery' && window.CURefinery) window.CURefinery.open();
     }catch(err){ console.error(err); }
   }
   var createEl = null, createLang = null;
+  function cmIcon(k){ return k === 'refinery' ? (window.CURefinery ? window.CURefinery.icon : '') : CMI[k]; }
   function createPage(){
     if(!createEl || !window.CUFunnel) return;
     createLang = lang();
@@ -905,7 +907,7 @@
     createEl.innerHTML = ''; createEl.appendChild(host);
     window.CUFunnel.create(host, { lang:lang, steps:[{ key:'what', label:{ fr:CM.fr.s0, en:CM.en.s0 } }, { key:'go', label:{ fr:CM.fr.s1, en:CM.en.s1 } }],
       render:function(key, body){
-        body.innerHTML = window.CUFunnel.head(1, t.q) + window.CUFunnel.choices(createKeys().map(function(k){ var l = createLabel(k); return { k:k, ic:CMI[k], t:l[0], s:l[1] }; }), 'is-grid');
+        body.innerHTML = window.CUFunnel.head(1, t.q) + window.CUFunnel.choices(createKeys().map(function(k){ var l = createLabel(k); return { k:k, ic:cmIcon(k), t:l[0], s:l[1] }; }), 'is-grid');
       } });
   }
   function onCreatePick(e){

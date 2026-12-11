@@ -30,7 +30,7 @@
       ost:{ pending:'en attente d\'un coursier', accepted:'coursier en route vers l\'achat', purchased:'achetée, livraison à venir', in_transit:'en transit vers toi', ready:'prête à être remise' },
       next:'Prochain event', noEv:'Aucun event prévu', noEvS:'Rassemble un équipage : publie le premier.', newEv:'+ Créer un event', open:'Voir l\'event', crewOn:'à bord', started:'En cours',
       career:'Carrière', careerGo:'Mon entreprise ›', kinds:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur' }, units:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, unit1:{ jobber:'mission', courier:'livraison', seller:'vente' }, toNext:'{n} pour {r}', max:'Rang maximum',
-      quick:'Actions rapides', qa:[['buy','Commander','Un coursier achète et livre'],['jobs','Publier un job','Prime, équipage, escorte…'],['sell','Vendre','Mets un objet en vente'],['crew','Me rendre dispo','Rejoins un équipage'],['where','Commerce','Achat-revente · Où vendre']],
+      quick:'Actions rapides', qa:[['crew','Me rendre dispo','Rejoins un équipage'],['where','Commerce','Achat-revente · Où vendre'],['refinery','Raffinerie','Un timer par minerai déposé']],
       market:'Nouveautés du marché', marketGo:'Tout le marché ›', mEmpty:'Pas encore d\'annonce aujourd\'hui.'
     },
     en:{
@@ -42,7 +42,7 @@
       ost:{ pending:'waiting for a courier', accepted:'courier heading to buy', purchased:'bought, delivery coming', in_transit:'in transit to you', ready:'ready for handover' },
       next:'Next event', noEv:'No event planned', noEvS:'Gather a crew: post the first one.', newEv:'+ Create an event', open:'View event', crewOn:'aboard', started:'Live now',
       career:'Career', careerGo:'My company ›', kinds:{ jobber:'Jobber', courier:'Courier', seller:'Seller' }, units:{ jobber:'missions', courier:'deliveries', seller:'sales' }, unit1:{ jobber:'mission', courier:'delivery', seller:'sale' }, toNext:'{n} to {r}', max:'Top rank',
-      quick:'Quick actions', qa:[['buy','Order','A courier buys and delivers'],['jobs','Post a job','Bounty, crew, escort…'],['sell','Sell','List an item'],['crew','Go available','Join a crew'],['where','Trade','Trading · Where to sell']],
+      quick:'Quick actions', qa:[['crew','Go available','Join a crew'],['where','Trade','Trading · Where to sell'],['refinery','Refinery','A timer for each ore you drop off']],
       market:'New on the market', marketGo:'Whole market ›', mEmpty:'No listing yet today.'
     }
   };
@@ -119,11 +119,15 @@
         (j.poster_id === uid || j.cohost_id === uid || (js.myTakes && js.myTakes[j.id] && js.myTakes[j.id].status !== 'abandoned')); })
         .forEach(function(j){ out.push({ k:'job', id:j.id, ic:'event', w:2, t:j.title, s:t.pr.evSoon.replace('{t}', short(j.starts_at)) + (j.poster_id === uid ? ' · ' + t.pr.host : '') }); });
     }
-    return out.sort(function(a, b){ return b.w - a.w; }).slice(0, 5);
+    // raffinerie (cu-refinery.js) : prêt = en tête, en vert ; en cours = compte à rebours
+    if(window.CURefinery) window.CURefinery.prio(L()).forEach(function(r){ out.push({ k:'rf', id:r.id, ic:'rf', w:r.w, t:r.t, s:r.loc, rf:r }); });
+    return out.sort(function(a, b){ return b.w - a.w; }).slice(0, 6);
   }
   function prioHtml(){
     var t = T(), items = prioItems();
     var body = items.length ? '<ol class="cu-dk-pl">' + items.map(function(it, i){
+      if(it.rf) return '<li style="--i:' + i + '"><button type="button" class="cu-dk-pi is-rf' + (it.rf.ready ? ' is-rf-ok' : '') + '" data-dk="rf" data-id="' + esc(it.id) + '">' +
+        '<span class="ic">' + RF_IC() + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' + window.CURefinery.cd(it.rf.job) + '<span class="go">›</span>' + (it.rf.ready ? '' : window.CURefinery.bar(it.rf.job).replace(/ style="--p:[^"]*"/, '')) + '</button></li>';
       return '<li style="--i:' + i + '"><button type="button" class="cu-dk-pi' + (it.hot ? ' hot' : '') + '" data-dk="' + it.k + '" data-id="' + esc(it.id) + '">' +
         '<span class="ic">' + svg(it.ic === 'event' ? 'jobs' : it.ic) + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span><span class="go">›</span></button></li>'; }).join('') + '</ol>' :
       '<div class="cu-dk-calm"><div class="cu-dk-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div><b>' + esc(t.calm) + '</b><p>' + esc(t.calmS) + '</p></div>';
@@ -171,12 +175,13 @@
   function quickHtml(){
     var t = T();
     return '<section class="cu-dk-t cu-dk-qa" style="--i:4"><header><h3>' + esc(t.quick) + '</h3></header><div class="cu-dk-qg">' +
-      t.qa.map(function(q, i){ return '<button type="button" class="cu-dk-q' + (q[0] === 'where' ? ' is-where' : '') + '" data-dk="q-' + q[0] + '" style="--i:' + i + '"' + '><span class="ic">' + (q[0] === 'where' ? WHERE_IC : svg(q[0])) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') +
+      t.qa.map(function(q, i){ return '<button type="button" class="cu-dk-q' + (q[0] === 'where' ? ' is-where' : '') + '" data-dk="q-' + q[0] + '" style="--i:' + i + '"' + '><span class="ic">' + (q[0] === 'where' ? WHERE_IC : q[0] === 'refinery' ? RF_IC() : svg(q[0])) + '</span><b>' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small><span class="ar">↗</span></button>'; }).join('') +
       '</div></section>';
   }
 
   /* Commerce (cu-trade.js) : l'action rapide ouvre la page Commerce ; la route choisie s'affiche ici en bandeau (CUSell.now) */
   var WHERE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></svg>';
+  function RF_IC(){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (window.CURefinery ? window.CURefinery.icon : '') + '</svg>'; }
   function sellPanelHtml(){ return '<section class="cu-dk-sellp" id="cuSellP" style="--i:5"><div class="cu-sell-now cu-dk-sell-now" hidden></div></section>'; }
   function syncSell(){
     var p = $('cuSellP'); if(!p) return;
@@ -248,13 +253,19 @@
       else if(a === 'company') window.CU.go('company');
       else if(a === 'cta'){ var k = b.getAttribute('data-v'); if(k === 'courier'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('courier'); }catch(err){} }, 300); } else if(k === 'jobber') window.CU.go('jobs'); else window.CU.go('company'); }
       else if(a === 'market') window.CU.go('market');
-      else if(a === 'q-buy') openCreateOrder();
-      else if(a === 'q-jobs'){ if(window.CUJobs) window.CUJobs.form(); }
-      else if(a === 'q-sell') openSellerCreateOption('listing');
+      else if(a === 'rf' || a === 'q-refinery'){ if(window.CURefinery) window.CURefinery.open(); }
       else if(a === 'q-where'){ if(window.CUTrade && window.CUTrade.open) window.CUTrade.open(); else window.CU.go('trade'); }
-      else if(a === 'q-crew'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('board'); var c = $('cuCrew'); if(c){ c.scrollIntoView({ behavior:'smooth', block:'center' }); var btn = c.querySelector('button'); if(btn) btn.click(); } }catch(err){} }, 350); }
+      else if(a === 'q-crew') goAvailable();
     }catch(err){ console.error(err); }
   }
+
+  // « Me rendre dispo » : le formulaire de dispo (cu-crew.js) s'ouvre sur place, rempli avec la dispo en cours s'il y en a une
+  function goAvailable(){
+    var k = window.CUCrew;
+    if(k && k.openForm){ var st = k.state ? k.state() : null; Promise.resolve(st && st.ready ? 0 : k.load && k.load()).then(function(){ k.openForm(); }, function(){ k.openForm(); }); return; }
+    window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('board'); var c = $('cuCrew'); if(c){ c.scrollIntoView({ behavior:'smooth', block:'center' }); var btn = c.querySelector('button'); if(btn) btn.click(); } }catch(err){} }, 350);
+  }
+  window.goAvailable = goAvailable;
 
   /* ------------------------------------------------------------------ cycle */
   function visible(){ var v = $('view-client-dash'), t = $('clientTabDeliveries'); return !!(v && !v.hidden && t && !t.hidden && me()); }
@@ -277,6 +288,7 @@
     // mini lecteur flottant : visible partout sur le site quand la radio tourne et que le lecteur du dashboard n'est pas à l'écran
     if(window.CUMusic) window.CUMusic.pill(d.body, { lang:function(){ return LANG; }, onOpen:function(){ window.CUMusic.panel(true, { lang:function(){ return LANG; } }); } });
     d.addEventListener('cu:jobs', function(){ if(visible()) render(true); });
+    window.addEventListener('cu-refinery', function(){ if(visible()) render(false); });
     var oSL = window.setLang;
     if(typeof oSL === 'function') window.setLang = function(){ var r = oSL.apply(this, arguments); shownSig = ''; if(visible()) render(true); return r; };
     window.CUDeck = { refresh:function(){ shownSig = ''; refreshData(true); } };

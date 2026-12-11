@@ -70,7 +70,20 @@ function sellRows(rows) {
     });
 }
 
+const orbitMemo = new Map();
+async function orbitRoutes(id) {
+  const m = orbitMemo.get(id); if (m && Date.now() - m.at < 600e3) return m.rows;
+  const rows = await uex('commodities_routes?id_orbit_origin=' + id, 12000);
+  const list = Array.isArray(rows) ? rows : [];
+  orbitMemo.set(id, { at: Date.now(), rows: list });
+  return list;
+}
 // --- achat-revente : routes UEX au départ d'un terminal, réduites à l'essentiel (le client calcule la quantité et le classement)
+// équipements d'un terminal d'après UEX : l = quai de chargement, e = monte-charge, d = port d'amarrage, c = centre de fret, r = ravitaillement
+function fac(r, side) {
+  return (+r['has_loading_dock_' + side] ? 'l' : '') + (+r['has_freight_elevator_' + side] ? 'e' : '') + (+r['has_docking_port_' + side] ? 'd' : '') +
+    (+r['has_cargo_center_' + side] ? 'c' : '') + (+r['has_refuel_' + side] ? 'r' : '');
+}
 function tradeRows(rows, termById, from) {
   const o = termById[from], op = o ? placeOf(o) : { n: '', k: 'other' }, osys = o ? o.star_system_name || '' : '';
   const now = Date.now() / 1000;
@@ -87,6 +100,11 @@ function tradeRows(rows, termById, from) {
         po: +r.price_origin, pd: +r.price_destination, so: +r.scu_origin || 0, sd: +r.scu_destination || 0,
         gm, min: travelMin(gm, op.k, dp.k, same, samePlace),
         ld: +r.has_loading_dock_destination ? 1 : 0, mon: (+r.is_monitored_origin && +r.is_monitored_destination) ? 1 : 0,
+        // détails (« Voir les détails ») : terminal de départ, équipements des deux côtés, tailles de caisses, surveillance
+        ft: r.origin_terminal_name || '',
+        fo: fac(r, 'origin'), fd: fac(r, 'destination'),
+        cso: r.container_sizes_origin || '', csd: r.container_sizes_destination || '',
+        mo: +r.is_monitored_origin ? 1 : 0, md: +r.is_monitored_destination ? 1 : 0,
         at: +r.date_added || 0
       };
     })
@@ -112,26 +130,29 @@ module.exports = async (req, res) => {
       const terms = await terminals(); const byId = {}; terms.forEach(t => { byId[+t.id] = t; });
       const o = byId[from]; if (!o) return send(res, 404, { ok: false, error: 'unknown_place' });
       const op = placeOf(o), osys = o.star_system_name || '';
-      // routes au départ de tous les terminaux de la même planète (ou de la même orbite), regroupées par terminal de départ
-      const scope = +o.id_planet ? 'id_planet_origin=' + o.id_planet : +o.id_orbit ? 'id_orbit_origin=' + o.id_orbit : '';
-      if (!scope) return send(res, 200, { ok: true, from: { id: from, n: op.n, sys: osys }, hops: [] }, 'public, s-maxage=600');
-      const rows = await uex('commodities_routes?' + scope, 12000);
-      const groups = {};
-      (Array.isArray(rows) ? rows : []).forEach(r => {
-        const id = +r.id_terminal_origin, t = byId[id];
-        if (!t || id === from || placeOf(t).n === op.n || +t.is_player_owned) return;
-        (groups[id] = groups[id] || []).push(r);
-      });
+      // lieux de départ voisins, du plus proche au plus loin, jusqu'à avoir de quoi proposer : la même orbite (planète, lunes, stations),
+      // puis les autres orbites du système, puis les autres systèmes. Les routes d'une orbite sont gardées 10 min en mémoire.
+      const orbitsOf = sys => { const c = {}; terms.forEach(t => { if (t.star_system_name === sys && t.type === 'commodity' && +t.is_available_live && !+t.is_player_owned && +t.id_orbit) c[+t.id_orbit] = (c[+t.id_orbit] || 0) + 1; });
+        return Object.keys(c).map(Number).sort((x, y) => c[y] - c[x]); };
+      const groups = {}; let tried = 0;
+      const addOrbit = async id => { tried++; const rows = await orbitRoutes(id).catch(() => []);
+        rows.forEach(r => { const tid = +r.id_terminal_origin, t = byId[tid]; if (!t || tid === from || placeOf(t).n === op.n || +t.is_player_owned) return; (groups[tid] = groups[tid] || []).push(r); }); };
+      const enough = () => Object.keys(groups).length >= 3;
+      if (+o.id_orbit) await addOrbit(+o.id_orbit);
+      if (!enough()) await Promise.all(orbitsOf(osys).filter(id => id !== +o.id_orbit).slice(0, 10).map(addOrbit));
+      if (!enough()) { const others = [...new Set(terms.map(t => t.star_system_name).filter(x => x && x !== osys))];
+        await Promise.all(others.map(sys => orbitsOf(sys).slice(0, 3)).flat().slice(0, 9).map(addOrbit)); }
       // les 6 lieux les plus prometteurs (marge × quantité disponible), puis la distance depuis le joueur
-      const best = Object.keys(groups).map(id => ({ id: +id, pot: Math.max.apply(null, groups[id].map(r => (+r.price_destination - +r.price_origin) * Math.min(+r.scu_origin || 0, +r.scu_destination || 0, 1000))) }))
-        .filter(x => x.pot > 0).sort((a, b) => b.pot - a.pot).slice(0, 6);
+      const best = Object.keys(groups).map(id => ({ id: +id, same: (byId[id].star_system_name || '') === osys ? 1 : 0, orb: +byId[id].id_orbit === +o.id_orbit ? 1 : 0,
+          pot: Math.max.apply(null, groups[id].map(r => (+r.price_destination - +r.price_origin) * Math.min(+r.scu_origin || 0, +r.scu_destination || 0, 1000))) }))
+        .filter(x => x.pot > 0).sort((a, b) => b.same - a.same || b.orb - a.orb || b.pot - a.pot).slice(0, 8);
       const dist = await Promise.all(best.map(x => uex('terminals_distances?id_terminal_origin=' + from + '&id_terminal_destination=' + x.id, 6000).then(d => +(Array.isArray(d) ? (d[0] || {}).distance : d.distance) || 0).catch(() => 0)));
       const hops = best.map((x, i) => {
         const t = byId[x.id], vp = placeOf(t), gm = Math.round(dist[i] * 10) / 10;
         return { id: x.id, via: vp.n, sys: t.star_system_name || '', loc: [t.planet_name, t.moon_name].filter((v, k, a) => v && a.indexOf(v) === k && v !== vp.n).join(' · '),
           gm, min: travelMin(gm, op.k, vp.k, (t.star_system_name || '') === osys, false), routes: tradeRows(groups[x.id], byId, x.id).slice(0, 40) };
       });
-      return send(res, 200, { ok: true, from: { id: from, n: op.n, sys: osys }, hops, fetched: Math.floor(Date.now() / 1000) }, 'public, s-maxage=600, stale-while-revalidate=1800');
+      return send(res, 200, { ok: true, from: { id: from, n: op.n, sys: osys }, hops, scanned: tried, fetched: Math.floor(Date.now() / 1000) }, 'public, s-maxage=600, stale-while-revalidate=1800');
     }
     if (q === 'trade') {
       const from = parseInt(req.query.from, 10);

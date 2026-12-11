@@ -15,7 +15,7 @@
      CUFunnel.search(ph, valeur)       → champ de recherche (.ds-fn-search)
      CUFunnel.choices([{ k, ic, t, s }]) → grandes cartes de choix (.ds-fn-choice)
      CUFunnel.media([{ k, img, t, s, on }]) → cartes photo (.ds-fn-mc), image allégée via CUFunnel.img(url, largeur)
-     CUFunnel.rows([{ k, t, s, dot, side, on }]) → liste (.ds-fn-row)
+     CUFunnel.rows([{ k, t, s, dot, side, tone:'up'|'down', on }]) → liste (.ds-fn-row ; tone colore le chiffre de droite)
      CUFunnel.scan(texte)              → radar d'attente (.ds-fn-scan)
      CUFunnel.count(el)                → fait défiler les nombres [data-fn-n] jusqu'à leur valeur
    ===================================================================== */
@@ -55,7 +55,7 @@
     if(!list.length) return '';
     return (head ? '<p class="ds-fn-rh">' + esc(head) + '</p>' : '') + '<div class="ds-fn-rows">' + list.map(function(r, i){
       return '<button type="button" class="ds-fn-row' + (r.on ? ' is-on' : '') + '" data-fn-pick="' + esc(r.k) + '" style="--i:' + i + (r.dot ? ';--dot:' + r.dot : '') + '">' +
-        '<i class="ds-fn-dot" aria-hidden="true"></i><b>' + esc(r.t) + '</b><span>' + esc(r.s || '') + '</span>' + (r.side ? '<em>' + esc(r.side) + '</em>' : '') + '<i class="ds-fn-go" aria-hidden="true">›</i></button>';
+        '<i class="ds-fn-dot" aria-hidden="true"></i><b>' + esc(r.t) + '</b><span>' + esc(r.s || '') + '</span>' + (r.side ? '<em' + (r.tone ? ' class="is-' + esc(r.tone) + '"' : '') + '>' + esc(r.side) + '</em>' : '') + '<i class="ds-fn-go" aria-hidden="true">›</i></button>';
     }).join('') + '</div>';
   }
   function scan(t){ return '<div class="ds-fn-scan" role="status"><div class="ds-fn-radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><p>' + t + '</p></div>'; }

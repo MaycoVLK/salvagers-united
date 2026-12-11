@@ -59,10 +59,11 @@
           ['Je transporte une grosse cargaison, je peux me faire escorter ?','Oui : « Demander une escorte » ouvre un job d\'escorte pré-rempli (départ, destination, durée du trajet, récompense proposée). L\'annonce publique n\'affiche qu\'une fourchette de valeur, jamais le montant exact de ta cargaison.']
         ]},
         { id:'refinery', t:'Raffinerie', s:'Un compte à rebours par minerai déposé.', q:[
-          ['À quoi sert « Raffinerie » ?','À ne plus oublier tes minerais. Quand tu déposes une cargaison à raffiner en jeu, note-la sur le site ou dans l\'overlay : le lieu, le minerai et le temps restant affiché au terminal. Un compte à rebours se lance pour chaque ressource.'],
+          ['À quoi sert « Raffinerie » ?','À ne plus oublier tes minerais. Quand tu déposes une cargaison à raffiner en jeu, note-la sur le site ou dans l\'overlay : le minerai (Construction Material compris), la raffinerie et le temps restant affiché au terminal. Un compte à rebours se lance pour chaque ressource.'],
           ['Où je l\'ouvre ?','Avec le bouton « Raffinerie » des actions rapides (Dashboard du site et accueil de l\'overlay), ou depuis le bouton Créer › Timer de raffinerie.'],
           ['Où je vois mes comptes à rebours ?','Dans l\'encart « Priorités » du Dashboard et de l\'overlay (une ligne par ressource, avec le lieu et une barre de progression), en tête de la page Raffinerie, et dans une petite pastille en bas à droite du site (en haut à droite de l\'overlay, même terminal replié).'],
           ['Et quand c\'est prêt ?','Une notification apparaît sur le site et dans l\'overlay et reste à l\'écran jusqu\'à ce que tu cliques dessus. Un clic la ferme partout (site, overlay, autres appareils) et marque la ressource comme récupérée.'],
+          ['C\'est quoi le % à côté des raffineries ?','Le rendement de chaque raffinerie pour le minerai choisi (bonus en vert, malus en rouge), relevé par la communauté sur UEX Corp. Les raffineries sont classées de la meilleure à la moins bonne pour ce minerai, et le rendement est rappelé à côté de chaque timer.'],
           ['Je me suis trompé, je peux retirer un timer ?','Oui : sur la page Raffinerie, la croix à droite d\'une ressource en cours la retire.'],
           ['Faut-il être connecté ?','Non, mais sans compte tes timers restent sur cet appareil seulement. Connecté, ils te suivent sur l\'overlay et tes autres appareils (30 ressources en cours au maximum, 14 jours maximum chacune).']
         ]},
@@ -174,10 +175,11 @@
           ['I\'m hauling a big load, can I get an escort?','Yes: "Request an escort" opens a pre-filled escort job (departure, destination, trip time, suggested reward). The public listing only shows a value range, never the exact value of your cargo.']
         ]},
         { id:'refinery', t:'Refinery', s:'A countdown for each ore you drop off.', q:[
-          ['What is "Refinery" for?','So you never forget your ores. When you drop a load off for refining in game, note it on the site or in the overlay: the location, the ore and the time remaining shown on the terminal. A countdown starts for each one.'],
+          ['What is "Refinery" for?','So you never forget your ores. When you drop a load off for refining in game, note it on the site or in the overlay: the ore (Construction Material included), the refinery and the time remaining shown on the terminal. A countdown starts for each one.'],
           ['Where do I open it?','With the "Refinery" button in the quick actions (site Dashboard and overlay home), or from the Create button › Refinery timer.'],
           ['Where do I see my countdowns?','In the "Priorities" box of the Dashboard and the overlay (one line per ore, with the location and a progress bar), at the top of the Refinery page, and in a small pill at the bottom right of the site (top right of the overlay, even with the terminal folded).'],
           ['And when it\'s ready?','A notification shows on the site and in the overlay and stays on screen until you click it. One click dismisses it everywhere (site, overlay, other devices) and marks the ore as collected.'],
+          ['What is the % next to the refineries?','Each refinery\'s yield for the chosen ore (bonus in green, penalty in red), reported by the community on UEX Corp. Refineries are sorted from best to worst for that ore, and the yield is shown next to each timer.'],
           ['I made a mistake, can I remove a timer?','Yes: on the Refinery page, the cross on the right of a running job removes it.'],
           ['Do I need to sign in?','No, but without an account your timers stay on this device only. Signed in, they follow you to the overlay and your other devices (30 running jobs at most, 14 days max each).']
         ]},

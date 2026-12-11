@@ -1202,6 +1202,17 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .ds-fn-chips{ display:flex; flex-wrap:wrap; gap:var(--s2); margin:var(--s4) 0 var(--s6); }
 .ds-fn-chips button{ all:unset; cursor:pointer; padding:7px 12px; border:1px solid var(--line); font-family:var(--f-mono); font-size:var(--fs-sm); color:var(--text-2); transition:border-color .2s, color .2s; }
 .ds-fn-chips button:hover, .ds-fn-chips button:focus-visible, .ds-fn-chips button.on{ border-color:var(--accent); color:var(--accent); }
+/* Où vendre : interrupteur « Marchandises volées » (même composant que « Ma dispo », .cu-duty), au-dessus du parcours */
+.cu-trade-hot{ display:flex; align-items:center; flex-wrap:wrap; gap:var(--s3) var(--s5); margin:0 0 var(--s6); }
+.cu-trade-hot[hidden]{ display:none; }
+.cu-hot-sw.on{ border-color:color-mix(in srgb, var(--danger) 60%, transparent); }
+.cu-hot-sw.on .cu-duty-led{ border-color:var(--danger); background:var(--danger); box-shadow:0 0 8px var(--danger); }
+.cu-hot-sw.on .cu-duty-tx b{ color:var(--danger); }
+.cu-hot-sw.on .cu-duty-sw{ border-color:color-mix(in srgb, var(--danger) 70%, transparent); background:color-mix(in srgb, var(--danger) 18%, transparent); }
+.cu-hot-sw.on .cu-duty-sw i{ background:var(--danger); box-shadow:0 0 6px var(--danger); }
+.cu-hot-sw.on::after{ background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--danger) 32%, transparent), transparent); }
+.cu-hot-hint{ flex:1 1 280px; margin:0; max-width:62ch; font-size:var(--fs-sm); line-height:1.5; color:var(--text-2); }
+.cu-hot-ok{ color:var(--ok); }
 
 /* navigation d'un formulaire découpé en étapes (CUFunnel.paginate) */
 .ds-fn-nav{ display:flex; justify-content:space-between; gap:var(--s3); margin-top:var(--s6); }
@@ -1446,3 +1457,27 @@ body > .cu-rf-pill{ position:fixed; right:16px; bottom:calc(16px + env(safe-area
 .cu-dk-pi.is-rf-ok .cu-rf-cd{ color:var(--ok); font-family:var(--f-hud); font-weight:700; letter-spacing:var(--ls-hud); text-transform:uppercase; }
 .cu-dk-pi.is-rf-ok .ic{ color:var(--ok); }
 @media (prefers-reduced-motion:reduce){ .cu-rf-it, .cu-rf-pill{ animation:none; } .cu-rf-note > i{ animation:none; } .cu-rf-bar i{ transition:none; } }
+
+
+/* =====================================================================
+   MODE PIRATE (« Marchandises volées » activé, CUSell.setHot) : tout le site et l'overlay passent au rouge.
+   Le rouge remplace l'accent (toutes les teintes du design system en découlent), logo pirate, petite pastille pour l'arrêter.
+   ===================================================================== */
+html.cu-pirate, html.cu-pirate[data-color]{ --accent:#ff3a30; --logo-hue:0deg; }
+html.cu-pirate img[src="/cu-logo.webp"], html.cu-pirate img[src="/cu-logo.png"]{ content:url(/cu-logo-pirate.webp); }
+/* bascule : un balayage rouge traverse l'écran */
+html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:100000; pointer-events:none;
+  background:linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--accent) 30%, transparent) 48%, color-mix(in srgb, var(--accent) 55%, transparent) 50%, transparent 52%, transparent 100%);
+  background-size:100% 260%; animation:cuPirateSweep .85s cubic-bezier(.5,.1,.3,1) both; }
+@keyframes cuPirateSweep{ from{ background-position:0 100%; opacity:1; } to{ background-position:0 0; opacity:.2; } }
+.cu-pirate-chip{ all:unset; box-sizing:border-box; cursor:pointer; position:fixed; z-index:81; left:50%; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+  display:flex; align-items:center; gap:10px; padding:8px 14px; border:1px solid var(--danger); background:var(--pop-bg); clip-path:var(--clip-sm);
+  box-shadow:0 14px 32px rgba(0,0,0,.5), 0 0 18px color-mix(in srgb, var(--danger) 30%, transparent); animation:cuMpIn .35s var(--ease-out) both; }
+.cu-pirate-chip[hidden]{ display:none; }
+.cu-pirate-chip i{ font-style:normal; color:var(--danger); font-size:1rem; line-height:1; }
+.cu-pirate-chip b{ font-family:var(--f-hud); font-weight:700; font-size:var(--fs-xs); letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--text); white-space:nowrap; }
+.cu-pirate-chip span{ font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); white-space:nowrap; transition:color .2s; }
+.cu-pirate-chip:hover span, .cu-pirate-chip:focus-visible span{ color:var(--danger); }
+@media (max-width:899.98px){ .cu-pirate-chip{ left:8px; right:8px; transform:none; justify-content:center; bottom:calc(var(--tabbar-h, 62px) + 8px + env(safe-area-inset-bottom, 0px)); z-index:45; }
+  body.cu-mp-pill-on .cu-pirate-chip{ bottom:calc(var(--tabbar-h, 62px) + 72px + env(safe-area-inset-bottom, 0px)); } }
+@media (prefers-reduced-motion:reduce){ html.cu-pirate-fx body::after{ display:none; } .cu-pirate-chip{ animation:none; } }

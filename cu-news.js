@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-11-trade', at:'2026-12-11',
+    fr:{ t:'Commerce : achat-revente et où vendre', s:'Nouvelle page Commerce, une question par écran : choisis ton vaisseau et ta position, on te sort les 3 routes d\'achat-revente les plus rentables, calculées sur ce que tu peux vraiment charger et vendre. « Où vendre ma cargaison ? » est passé au même format.' },
+    en:{ t:'Trade: trading and where to sell', s:'New Trade page, one question per screen: pick your ship and location, and get the 3 most profitable trading routes, based on what you can really load and sell. "Where to sell my cargo?" now works the same way.' },
+    site:['trade'], overlay:['quick', 'sell'] },
   { id:'2026-12-10-player-radios', at:'2026-12-10',
     fr:{ t:'Crée ta propre radio', s:'La radio est maintenant 100 % joueurs. Crée ta station (pochette, nom, jusqu\'à 10 morceaux, tes créations ou Suno), un admin l\'écoute, puis elle passe à l\'antenne pour tout le monde, sur le site et dans l\'overlay.' },
     en:{ t:'Create your own radio', s:'The radio is now 100% players. Create your station (cover, name, up to 10 tracks, your own music or Suno), an admin listens to it, then it goes on air for everyone, on the site and in the overlay.' },
@@ -46,7 +50,7 @@ window.CU_NEWS = [
   { id:'2026-12-04-where-to-sell', at:'2026-12-04',
     fr:{ t:'Où vendre ?', s:'Indique ta ressource, où tu es et tes caisses : 3 routes de vente sortent, la plus proche, la plus rentable et celle qui reprend le plus.' },
     en:{ t:'Where to sell?', s:'Enter your commodity, location and crates: you get 3 selling routes, the closest, the most profitable and the one that takes the most.' },
-    site:['quick', 'sell'], overlay:['quick', 'sell'] }
+    site:['quick', 'trade'], overlay:['quick', 'sell'] }
 ];
 /* nouveautés pas encore vues par ce joueur (la plus récente d'abord). seen = id de la dernière vue (profil ou appareil) */
 window.CU_NEWS_PENDING = function(seen){

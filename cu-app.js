@@ -365,7 +365,7 @@ function setClientTab(tab){
   else if(tab === 'blueprints'){ loadBlueprintsFeed(); }
   else { loadMyDesiredItems(); loadResourceRequestsFeed(); }
 }
-// « Où vendre ? » (cu-sell.js, dashboard › actions rapides) : « Escorte » ouvre un job Escorte pré-rempli (aussi appelé par l'overlay)
+// Commerce (cu-trade.js, page Commerce et overlay) : « Demander une escorte » ouvre un job Escorte pré-rempli
 function requestEscort(x){
   if(!session){ try{ needLogin('generic'); }catch(e){} return; }
   const en = LANG === 'en', range = window.CUSell.range(x.total, LANG);

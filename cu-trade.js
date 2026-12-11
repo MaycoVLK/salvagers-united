@@ -1,0 +1,338 @@
+/* =====================================================================
+   COURIERS UNITED · Commerce  (site : page « Commerce » ; overlay : panneau du terminal)
+   Un parcours en étapes (CUFunnel) qui commence par le choix de l'activité :
+     · Achat-revente : vaisseau → position → 3 routes au plus (achat ici, revente là-bas)
+     · Où vendre ma cargaison ? : ressource → position → quantité → 3 routes de vente
+   Les gains tiennent compte de ce qu'on peut vraiment charger et vendre : soute, budget, stock au départ, demande à l'arrivée.
+   Données UEX Corp via /api/uex (vehicles, places, commodities, trade, plan) ; photos des vaisseaux allégées par CUFunnel.img.
+   La route choisie devient la « route en cours » partagée (CUSell.active / .now), affichée sur le site et dans l'overlay.
+     CUTrade.mount(el, { lang:function(){ return 'fr'|'en'; }, onEscort:function(info){}, start:'trade'|'sell' }) → { destroy }
+     CUTrade.demo(true|false) → exemple joué tout seul (visites guidées, nouveautés), sans réseau ni enregistrement
+   Styles : cu-ds.css, sections « FUNNEL » et « OÙ VENDRE » (bandeau de route en cours).
+   ===================================================================== */
+(function(){
+  'use strict';
+  var d = document, F = function(){ return window.CUFunnel; };
+  var TX = {
+    fr:{ s:{ what:'Activité', ship:'Vaisseau', from:'Position', res:'Ressource', qty:'Cargaison', routes:'Routes' },
+      what:'Que veux-tu <span>faire</span> ?', trade:'Achat-revente', tradeS:'Achète ici, revends là-bas. Les routes les plus rentables depuis l\'endroit où tu es.',
+      sell:'Où vendre ma cargaison ?', sellS:'Ta soute est pleine : les meilleurs endroits pour la vendre, au plus près ou au meilleur prix.',
+      ship:'Avec quel <span>vaisseau</span> ?', shipPh:'Chercher un vaisseau', from:'Tu es <span>où</span> ?', fromPh:'Station, ville, avant-poste…',
+      res:'Quelle <span>ressource</span> ?', resPh:'RMC, Quantainium, Laranite…', qty:'Combien de <span>SCU</span> ?', go:'Voir les routes',
+      recent:'Récents', popular:'Les plus utilisés', here:'dernière position', none:'Aucun résultat',
+      scanT:'On compare {n} terminaux', scanS:'On cherche les meilleurs acheteurs',
+      best3:'Tes <span>meilleures</span> routes', best3s:'Où <span>vendre</span>', budget:'Budget', budgetPh:'illimité',
+      dur:'Durée', perH:'Par heure', perScu:'Prix / SCU', go1:'Partir', goSell:'Vendre ici', on:'✓ Route en cours', escort:'Demander une escorte',
+      kinds:{ near:'La plus proche', ratio:'La plus rentable', bulk:'Reprend le plus' }, both:'Proche et rentable',
+      noRoute:'Aucune route rentable depuis ce lieu avec ce vaisseau pour le moment.', noSell:'Aucun terminal n\'achète cette ressource en ce moment.',
+      err:'Les données UEX ne répondent pas pour le moment.', retry:'Réessayer', again:'↺ Recommencer', otherShip:'Changer de vaisseau', otherFrom:'Changer de lieu',
+      src:'Données UEX Corp · prix relevés par la communauté, trajets estimés, à titre indicatif.', min:'min', here0:'Sur place' },
+    en:{ s:{ what:'Activity', ship:'Ship', from:'Location', res:'Commodity', qty:'Cargo', routes:'Routes' },
+      what:'What do you want <span>to do</span>?', trade:'Trading', tradeS:'Buy here, sell there. The most profitable routes from where you are.',
+      sell:'Where to sell my cargo?', sellS:'Your hold is full: the best places to sell it, closest or at the best price.',
+      ship:'Which <span>ship</span>?', shipPh:'Search a ship', from:'Where <span>are you</span>?', fromPh:'Station, city, outpost…',
+      res:'Which <span>commodity</span>?', resPh:'RMC, Quantainium, Laranite…', qty:'How many <span>SCU</span>?', go:'See routes',
+      recent:'Recent', popular:'Most used', here:'last location', none:'No match',
+      scanT:'Comparing {n} terminals', scanS:'Looking for the best buyers',
+      best3:'Your <span>best</span> routes', best3s:'Where <span>to sell</span>', budget:'Budget', budgetPh:'unlimited',
+      dur:'Time', perH:'Per hour', perScu:'Price / SCU', go1:'Go', goSell:'Sell here', on:'✓ Current route', escort:'Request an escort',
+      kinds:{ near:'Closest', ratio:'Most profitable', bulk:'Takes the most' }, both:'Close and profitable',
+      noRoute:'No profitable route from here with this ship right now.', noSell:'No terminal buys this commodity right now.',
+      err:'UEX data is not responding right now.', retry:'Retry', again:'↺ Start over', otherShip:'Change ship', otherFrom:'Change location',
+      src:'UEX Corp data · community-reported prices, estimated trips, for guidance only.', min:'min', here0:'Right here' }
+  };
+  var IC = {
+    trade:'<path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/>',
+    sell:'<path d="M4 8l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>'
+  };
+  var SYS_COL = { Stanton:'var(--sys-stanton, #52b6ff)', Pyro:'var(--sys-pyro, #ff7448)', Nyx:'var(--sys-nyx, #b08cff)' };
+  var POP_SHIPS = ['Cutlass Black', 'Freelancer MAX', 'Constellation Taurus', 'Corsair', 'RAFT', 'Caterpillar', 'Hull C', 'C2 Hercules Starlifter', 'Zeus Mk II CL'];
+  var POP_PLACES = ['Port Tressler', 'Baijini Point', 'Everus Harbor', 'Seraphim Station', 'Area18', 'Lorville', 'New Babbage', 'Orison', 'Ruin Station', 'Levski'];
+  var POP_RES = ['RMC', 'CMAT', 'QUAN', 'LARA', 'TARA', 'BEXA', 'AGRI', 'GOLD'];
+  var KEY = 'cu-trade';
+
+  function esc(s){ return F().esc(s); }
+  function num(n){ return F().num(n); }
+  function big(n){ return n >= 1e6 ? (Math.round(n / 1e4) / 100).toLocaleString('fr-FR') + ' M' : n >= 1e4 ? Math.round(n / 1e3) + ' K' : num(n); }
+  function ls(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+  function getJSON(u){ return fetch(u).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('uex'); return j; }); }
+  var ships = null, shipsP = null, trades = {};
+  function loadShips(){ if(ships) return Promise.resolve(ships); return shipsP || (shipsP = getJSON('/api/uex?q=vehicles').then(function(j){ return (ships = j.data); }).catch(function(e){ shipsP = null; throw e; })); }
+  function loadTrade(from){
+    var c = trades[from]; if(c && Date.now() - c.at < 240000) return Promise.resolve(c.j);
+    return getJSON('/api/uex?q=trade&from=' + from).then(function(j){ trades[from] = { at:Date.now(), j:j }; return j; });
+  }
+  function filter(list, q, key, max){ return window.CUKit && window.CUKit.combo && window.CUKit.combo.filter ? window.CUKit.combo.filter(list, q, key, max) : list.filter(function(x){ return key(x).toLowerCase().indexOf(q.toLowerCase()) !== -1; }).slice(0, max); }
+
+  /* classement des routes d'achat-revente pour un vaisseau et un budget : 3 au plus, une ressource par route */
+  function rankTrade(routes, scu, budget){
+    var out = [];
+    routes.forEach(function(r){
+      var q = scu;
+      if(r.so > 0) q = Math.min(q, r.so);
+      if(r.sd > 0) q = Math.min(q, r.sd);
+      if(budget > 0) q = Math.min(q, Math.floor(budget / r.po));
+      if(!(q > 0)) return;
+      var gain = q * (r.pd - r.po), mins = r.min + 4;   // + chargement / déchargement
+      out.push({ r:r, qty:q, gain:gain, inv:q * r.po, mins:mins, ph:gain / (mins / 60) });
+    });
+    out.sort(function(a, b){ return b.ph - a.ph; });
+    var pick = [], seen = {};
+    out.forEach(function(x){ if(pick.length < 3 && !seen[x.r.code]){ seen[x.r.code] = 1; pick.push(x); } });
+    return pick;
+  }
+
+  /* ---------- exemple joué (visites guidées) ---------- */
+  var demoOn = false, insts = [];
+  var DEMO = {
+    ships:[ { id:52, n:'Cutlass Black', m:'Drake', scu:46, ph:'https://assets.uexcorp.space/img/vehicles/52/images/9b0974527f8d53e7d83559465873a50a8d5bc845.jpg' },
+      { id:50, n:'Corsair', m:'Drake', scu:72, ph:'https://assets.uexcorp.space/img/vehicles/50/images/9523d8ee9760041b070e6e1be75abe9f9f822344.jpg' },
+      { id:82, n:'Freelancer MAX', m:'MISC', scu:120, ph:'https://assets.uexcorp.space/img/vehicles/82/images/feee325bffabd18945c5b9705839003837cc14cc.jpg' },
+      { id:207, n:'Zeus Mk II CL', m:'RSI', scu:128, ph:'https://assets.uexcorp.space/img/vehicles/207/images/4529096b3aaeec38d1905981633e52cfc2d49413.jpg' },
+      { id:151, n:'RAFT', m:'Argo', scu:192, ph:'https://assets.uexcorp.space/img/vehicles/151/images/a65f70d2d0ca6dbc3e610b06847130ef434bb5d2.jpg' },
+      { id:41, n:'Caterpillar', m:'Drake', scu:576, ph:'https://assets.uexcorp.space/img/vehicles/41/images/044f906c0b0581b8088ce4a54cc3efcb2a8ce355.jpg' } ],
+    places:[ { id:-1, n:'Baijini Point', sys:'Stanton', ctx:'ArcCorp' }, { id:-2, n:'Area18', sys:'Stanton', ctx:'ArcCorp' }, { id:-3, n:'Port Tressler', sys:'Stanton', ctx:'microTech' },
+      { id:-4, n:'Ruin Station', sys:'Pyro', ctx:'' }, { id:-5, n:'Levski', sys:'Nyx', ctx:'Delamar' } ],
+    trade:{ from:{ id:-1, n:'Baijini Point', sys:'Stanton' }, routes:[
+      { c:'Laranite', code:'LARA', tid:0, t:'TDD - Area 18', to:'Area18', sys:'Stanton', loc:'ArcCorp', po:2800, pd:3720, so:1900, sd:300, gm:38, min:20 },
+      { c:'Medical Supplies', code:'MEDS', tid:0, t:'Ruin Station', to:'Ruin Station', sys:'Pyro', loc:'', po:1520, pd:2990, so:2400, sd:900, gm:0, min:44 },
+      { c:'Titanium', code:'TITA', tid:0, t:'Seraphim Station', to:'Seraphim', sys:'Stanton', loc:'Crusader', po:820, pd:1557, so:310, sd:1200, gm:42, min:14 } ] }
+  };
+  function demo(on){ demoOn = !!on; insts.forEach(function(f){ f(demoOn); }); }
+
+  function mount(el, opts){
+    opts = opts || {};
+    var lang = function(){ return opts.lang && opts.lang() === 'en' ? 'en' : 'fr'; }, L = function(){ return TX[lang()]; };
+    var st = ls(KEY) || {};
+    var S = { mode:st.mode || '', ship:st.ship || 0, from:st.from || 0, budget:st.budget || 0, res:st.res || 0, qty:st.qty > 0 ? st.qty : 0,
+      rShip:st.rShip || [], rFrom:st.rFrom || [], rRes:st.rRes || [], q:'', demo:false };
+    var places = null, comms = null, timers = [];
+    function save(){ if(S.demo) return; ls(KEY, { mode:S.mode, ship:S.ship, from:S.from, budget:S.budget, res:S.res, qty:S.qty, rShip:S.rShip, rFrom:S.rFrom, rRes:S.rRes }); }
+    function bump(list, v, n){ return [v].concat(list.filter(function(x){ return x !== v; })).slice(0, n); }
+    function shipList(){ return S.demo ? DEMO.ships : ships || []; }
+    function placeList(){ return S.demo ? DEMO.places : places || []; }
+    function shipBy(id){ return shipList().filter(function(x){ return x.id === +id; })[0]; }
+    function placeBy(id){ return placeList().filter(function(x){ return x.id === +id; })[0]; }
+    function resBy(id){ return (comms || []).filter(function(x){ return x.id === +id; })[0]; }
+
+    el.classList.add('cu-trade');
+    el.innerHTML = '<div class="cu-sell-now cu-trade-now" hidden></div><div class="cu-trade-fn"></div><p class="cu-sell-src">' + esc(L().src) + ' <a href="https://uexcorp.space" target="_blank" rel="noopener">uexcorp.space ↗</a></p>';
+    var nowEl = el.querySelector('.cu-trade-now'), host = el.querySelector('.cu-trade-fn');
+    function paintNow(){ var h = window.CUSell ? window.CUSell.now(lang(), true) : ''; nowEl.hidden = !h; nowEl.innerHTML = h; }
+
+    function stepsFor(mode){
+      var k = function(key){ return { key:key, label:{ fr:TX.fr.s[key], en:TX.en.s[key] } }; };
+      if(mode === 'sell') return [k('what'), k('res'), k('from'), k('qty'), k('routes')];
+      return [k('what'), k('ship'), k('from'), k('routes')];
+    }
+    function summary(){
+      var t = L(), sh = shipBy(S.ship), pl = placeBy(S.from), rs = resBy(S.res);
+      f.sum.what = S.mode === 'sell' ? t.sell.replace(' ?', '').replace('?', '') : S.mode ? t.trade : '';
+      f.sum.ship = sh ? sh.n + ' · ' + sh.scu + ' SCU' : '';
+      f.sum.from = pl ? pl.n : '';
+      f.sum.res = rs ? rs.n : '';
+      f.sum.qty = S.qty ? num(S.qty) + ' SCU' : '';
+    }
+    var f = null;
+    function later(ms, fn){ timers.push(setTimeout(fn, ms)); }
+    function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+    /* ----- rendu d'une étape ----- */
+    function render(key, body, fn){
+      f = fn;   // (premier rendu : appelé pendant CUFunnel.create, avant que create ne rende la main)
+      var t = L(), n = f.list.map(function(s){ return s.key; }).indexOf(key) + 1;
+      summary();
+      if(key === 'what'){
+        body.innerHTML = F().head(n, t.what) + F().choices([{ k:'trade', ic:IC.trade, t:t.trade, s:t.tradeS }, { k:'sell', ic:IC.sell, t:t.sell, s:t.sellS }]);
+      }
+      else if(key === 'ship'){ body.innerHTML = F().head(n, t.ship) + F().search(t.shipPh) + '<div data-list></div>'; paintShips(body); }
+      else if(key === 'from'){ body.innerHTML = F().head(n, t.from) + F().search(t.fromPh) + '<div data-list></div>'; paintPlaces(body); }
+      else if(key === 'res'){ body.innerHTML = F().head(n, t.res) + F().search(t.resPh) + '<div data-list></div>'; paintRes(body); }
+      else if(key === 'qty'){
+        body.innerHTML = F().head(n, t.qty) +
+          '<label class="ds-fn-qty"><input type="number" min="1" max="100000" inputmode="numeric" data-qty value="' + (S.qty || '') + '" placeholder="0" aria-label="SCU"><em>SCU</em></label>' +
+          '<div class="ds-fn-chips">' + [32, 64, 96, 128, 256, 576].map(function(v){ return '<button type="button" data-chip="' + v + '"' + (S.qty === v ? ' class="on"' : '') + '>' + v + '</button>'; }).join('') + '</div>' +
+          '<button type="button" class="btn-primary" data-go' + (S.qty > 0 ? '' : ' disabled') + '>' + esc(t.go) + '</button>';
+        if(!S.demo) setTimeout(function(){ var i = body.querySelector('[data-qty]'); if(i) try{ i.focus(); }catch(e){} }, 300);
+      }
+      else if(key === 'routes') routes(body);
+    }
+    function shipCard(s){ return { k:s.id, img:s.ph, t:s.n, s:'<b>' + num(s.scu) + '</b> SCU', on:s.id === S.ship }; }
+    function paintShips(body){
+      var t = L(), box = body.querySelector('[data-list]'), q = S.q.trim(), list = shipList(), out;
+      if(q) out = filter(list, q, function(s){ return s.n + ' ' + s.m; }, 9);
+      else {
+        var rec = S.rShip.map(shipBy).filter(Boolean), pop = POP_SHIPS.map(function(n){ return list.filter(function(s){ return s.n === n; })[0]; }).filter(function(s){ return s && rec.indexOf(s) < 0; });
+        out = rec.concat(pop).slice(0, S.demo ? 6 : 9);
+      }
+      box.innerHTML = out.length ? F().media(out.map(shipCard)) : '<p class="ds-fn-empty">' + esc(t.none) + '</p>';
+    }
+    function placeRow(p, i0){ return { k:p.id, t:p.n, s:[p.sys, p.ctx].filter(Boolean).join(' · '), dot:SYS_COL[p.sys], side:i0 === 0 && S.rFrom[0] === p.id ? L().here : '', on:p.id === S.from }; }
+    function paintPlaces(body){
+      var t = L(), box = body.querySelector('[data-list]'), q = S.q.trim(), list = placeList();
+      if(q){ var m = filter(list, q, function(p){ return p.n + ' ' + p.sys + ' ' + (p.ctx || ''); }, 8); box.innerHTML = m.length ? F().rows(m.map(function(p){ return placeRow(p, 1); })) : '<p class="ds-fn-empty">' + esc(t.none) + '</p>'; return; }
+      var rec = S.demo ? [] : S.rFrom.map(placeBy).filter(Boolean), pop = POP_PLACES.map(function(n){ return list.filter(function(p){ return p.n === n; })[0]; }).filter(function(p){ return p && rec.indexOf(p) < 0; });
+      if(S.demo) pop = list;
+      else if(pop.length < 6) pop = pop.concat(list.filter(function(p){ return pop.indexOf(p) < 0 && rec.indexOf(p) < 0; }).slice(0, 8 - pop.length));
+      box.innerHTML = (rec.length ? F().rows(rec.map(placeRow), t.recent) : '') + F().rows(pop.slice(0, rec.length ? 6 : 8).map(function(p){ return placeRow(p, 1); }), rec.length ? t.popular : '');
+    }
+    function paintRes(body){
+      var t = L(), box = body.querySelector('[data-list]'), q = S.q.trim(), list = comms || [];
+      var row = function(c){ return { k:c.id, t:c.n, s:(c.c ? c.c + ' · ' : '') + (c.k || ''), on:c.id === S.res }; };
+      if(q){ var m = filter(list, q, function(c){ return c.n + ' ' + (c.c || ''); }, 8); box.innerHTML = m.length ? F().rows(m.map(row)) : '<p class="ds-fn-empty">' + esc(t.none) + '</p>'; return; }
+      var rec = S.rRes.map(resBy).filter(Boolean), pop = POP_RES.map(function(c){ return list.filter(function(x){ return x.c === c && !x.raw; })[0]; }).filter(function(c){ return c && rec.indexOf(c) < 0; });
+      box.innerHTML = (rec.length ? F().rows(rec.map(row), t.recent) : '') + F().rows(pop.map(row), rec.length ? t.popular : '');
+    }
+
+    /* ----- résultats ----- */
+    var token = 0;
+    function routes(body){
+      var t = L(), my = ++token, t0 = Date.now();
+      body.innerHTML = F().scan('<span data-scan>' + esc(t.scanS) + '</span>');
+      var cnt = body.querySelector('[data-scan]'), target = 120 + Math.round(Math.random() * 140), k0 = performance.now();
+      (function tick(now){ if(my !== token || !cnt.isConnected) return; var p = Math.min(1, (now - k0) / 1300); cnt.innerHTML = esc(t.scanT).replace('{n}', '<b>' + Math.round(target * p) + '</b>'); if(p < 1) requestAnimationFrame(tick); })(k0);
+      var job = S.demo ? Promise.resolve(S.mode === 'sell' ? null : DEMO.trade)
+        : S.mode === 'sell' ? window.CUSell.loadPlan(S.res, S.from) : loadTrade(S.from);
+      job.then(function(j){
+        var wait = Math.max(0, 1400 - (Date.now() - t0));
+        later(wait, function(){ if(my !== token || f.at() !== 'routes') return; S.mode === 'sell' ? paintSell(body, j) : paintTrade(body, j); });
+      }).catch(function(){
+        later(Math.max(0, 900 - (Date.now() - t0)), function(){ if(my !== token) return; body.innerHTML = '<p class="ds-fn-msg is-err">' + esc(t.err) + '</p><div class="ds-fn-more"><button type="button" data-retry>' + esc(t.retry) + '</button></div>'; });
+      });
+    }
+    function path(a, b){ return '<div class="ds-fn-path"><span title="' + esc(a) + '">' + esc(a) + '</span><svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5H198"/></svg><span title="' + esc(b) + '">' + esc(b) + '</span></div>'; }
+    function isOn(info){ var a = window.CUSell && window.CUSell.active(); return !!(a && info && a.code === info.code && a.place === info.place && a.from === info.from); }
+    var cur = [];
+    function card(i, title, small, a, b, gain, facts, info, cta){
+      var t = L(), on = isOn(info);
+      return '<article class="ds-fn-rc' + (i === 0 ? ' is-best' : '') + (on ? ' is-on' : '') + '" style="--i:' + i + '">' +
+        '<header><span class="ds-fn-rank">0' + (i + 1) + '</span><b title="' + esc(title) + '">' + esc(title) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</header>' +
+        path(a, b) +
+        '<div class="ds-fn-gain"><b>+<span data-fn-n="' + Math.round(gain) + '">0</span></b><small>aUEC</small></div>' +
+        '<dl class="ds-fn-facts">' + facts.map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' +
+        '<div class="ds-fn-acts"><button type="button" class="' + (on ? 'btn-secondary is-on' : i === 0 ? 'btn-primary' : 'btn-secondary') + '" data-take="' + i + '" aria-pressed="' + on + '">' + esc(on ? t.on : cta) + '</button>' +
+          (opts.onEscort ? '<button type="button" class="mk-link" data-escort="' + i + '">' + esc(t.escort) + '</button>' : '') + '</div></article>';
+    }
+    function paintTrade(body, j){
+      var t = L(), sh = shipBy(S.ship), n = f.list.length;
+      var list = rankTrade(j.routes || [], sh ? sh.scu : 0, S.budget);
+      var head = F().head(n, t.best3) + '<div class="ds-fn-bar"><label>' + esc(t.budget) + ' <input type="text" inputmode="numeric" data-budget value="' + (S.budget ? num(S.budget) : '') + '" placeholder="' + esc(t.budgetPh) + '"' + (S.demo ? ' readonly tabindex="-1"' : '') + '> aUEC</label></div>';
+      cur = list.map(function(x){ var r = x.r; return { kind:'trade', tid:r.tid, terminal:r.t, place:r.to, loc:r.loc, sys:r.sys, min:r.min, gm:r.gm, price:r.pd, buy:r.po, qty:x.qty, total:x.gain, crates:null, commodity:r.c, code:r.code, from:j.from.n, at:Date.now() }; });
+      if(!list.length){ body.innerHTML = head + '<p class="ds-fn-msg">' + esc(t.noRoute) + '</p>' + more(); return; }
+      body.innerHTML = head + '<div class="ds-fn-res">' + list.map(function(x, i){
+        return card(i, x.r.c, num(x.qty) + ' SCU', j.from.n, x.r.to, x.gain, [[t.dur, '≈ ' + x.mins + ' ' + t.min], [t.perH, big(x.ph)]], cur[i], t.go1);
+      }).join('') + '</div>' + more();
+      F().count(body);
+    }
+    function paintSell(body, j){
+      var t = L(), n = f.list.length, R = j && j.routes || {}, keys = ['ratio', 'near', 'bulk'].filter(function(k){ return R[k]; });
+      var head = F().head(n, t.best3s);
+      cur = keys.map(function(k){ var r = R[k]; return { kind:k, tid:r.tid, terminal:r.t, place:r.place, loc:r.loc, sys:r.sys, min:r.min, gm:r.gm, price:r.p, qty:S.qty, total:r.p * S.qty, crates:null, commodity:j.commodity.n, code:j.commodity.c, from:j.from.n, at:Date.now() }; });
+      if(!keys.length){ body.innerHTML = head + '<p class="ds-fn-msg">' + esc(t.noSell) + '</p>' + more(); return; }
+      body.innerHTML = head + '<div class="ds-fn-res">' + keys.map(function(k, i){
+        var r = R[k], here = r.min <= 2 && !r.gm;
+        return card(i, r.place, r.both ? t.both : t.kinds[k], j.from.n, r.place, r.p * S.qty, [[t.dur, here ? t.here0 : '≈ ' + r.min + ' ' + t.min], [t.perScu, num(r.p)]], cur[i], t.goSell);
+      }).join('') + '</div>' + more();
+      F().count(body);
+    }
+    function more(){ var t = L(); return '<div class="ds-fn-more">' + (S.mode === 'sell' ? '' : '<button type="button" data-goto="ship">' + esc(t.otherShip) + '</button>') + '<button type="button" data-goto="from">' + esc(t.otherFrom) + '</button><button type="button" data-goto="what">' + esc(t.again) + '</button></div>'; }
+
+    /* ----- interactions ----- */
+    function pick(key, v){
+      if(key === 'what'){ S.mode = v; save(); f.steps(stepsFor(v)); summary(); f.next(); return; }
+      if(key === 'ship'){ S.ship = +v; S.rShip = bump(S.rShip, +v, 3); }
+      else if(key === 'from'){ S.from = +v; S.rFrom = bump(S.rFrom, +v, 3); }
+      else if(key === 'res'){ S.res = +v; S.rRes = bump(S.rRes, +v, 4); }
+      S.q = ''; save(); summary();
+      var b = el.querySelector('[data-fn-pick="' + v + '"]'); if(b){ b.classList.add('is-on'); b.setAttribute('aria-pressed', 'true'); }
+      later(F().reduced() ? 0 : 320, function(){ f.next(); });
+    }
+    el.addEventListener('click', function(e){
+      if(S.demo && e.isTrusted) stopDemo();
+      var p = e.target.closest('[data-fn-pick]'); if(p && el.contains(p)){ pick(f.at(), p.getAttribute('data-fn-pick')); return; }
+      var c = e.target.closest('[data-chip]'); if(c){ S.qty = +c.getAttribute('data-chip'); save(); summary(); f.repaint(); return; }
+      if(e.target.closest('[data-go]')){ if(S.qty > 0) f.next(); return; }
+      var g = e.target.closest('[data-goto]'); if(g){ var k = g.getAttribute('data-goto'); if(k === 'what'){ S.mode = ''; save(); f.steps(stepsFor('')); } f.go(k); return; }
+      if(e.target.closest('[data-retry]')){ f.repaint(); return; }
+      var tk = e.target.closest('[data-take]'); if(tk && window.CUSell && !S.demo){ var info = cur[+tk.getAttribute('data-take')]; if(!info) return; window.CUSell.setActive(isOn(info) ? null : info); return; }
+      var es = e.target.closest('[data-escort]'); if(es && opts.onEscort && !S.demo){ var x = cur[+es.getAttribute('data-escort')]; if(x) opts.onEscort(x); return; }
+      var dn = e.target.closest('[data-sell="done"]'); if(dn && window.CUSell) window.CUSell.clear();
+    });
+    el.addEventListener('input', function(e){
+      var tg = e.target;
+      if(tg.hasAttribute('data-fn-q')){ S.q = tg.value; var body = tg.closest('.ds-fn-step'), k = f.at(); if(k === 'ship') paintShips(body); else if(k === 'from') paintPlaces(body); else if(k === 'res') paintRes(body); }
+      else if(tg.hasAttribute('data-qty')){ S.qty = Math.max(0, Math.min(100000, parseInt(tg.value, 10) || 0)); save(); f.set('qty', S.qty ? num(S.qty) + ' SCU' : ''); var go = el.querySelector('[data-go]'); if(go) go.disabled = !(S.qty > 0); el.querySelectorAll('[data-chip]').forEach(function(b){ b.classList.toggle('on', +b.getAttribute('data-chip') === S.qty); }); }
+      else if(tg.hasAttribute('data-budget')){
+        var v = tg.value.replace(/[^\d]/g, '').slice(0, 11); S.budget = +v || 0; save();
+        clearTimeout(tg.__t); tg.__t = setTimeout(function(){ var j = trades[S.from]; if(j && f.at() === 'routes'){ var body = tg.closest('.ds-fn-step'); paintTrade(body, j.j); var nb = body.querySelector('[data-budget]'); if(nb){ nb.focus(); nb.setSelectionRange(nb.value.length, nb.value.length); } } }, 500);
+      }
+    });
+    el.addEventListener('keydown', function(e){
+      if(e.key !== 'Enter') return;
+      if(e.target.hasAttribute('data-qty') && S.qty > 0){ e.preventDefault(); f.next(); }
+      else if(e.target.hasAttribute('data-fn-q')){ var first = el.querySelector('.ds-fn-step [data-fn-pick]'); if(first){ e.preventDefault(); first.click(); } }
+    });
+    var onRoute = function(){ paintNow(); el.querySelectorAll('[data-take]').forEach(function(b){ var info = cur[+b.getAttribute('data-take')], on = isOn(info), t = L(); b.className = on ? 'btn-secondary is-on' : +b.getAttribute('data-take') === 0 ? 'btn-primary' : 'btn-secondary'; b.setAttribute('aria-pressed', on); b.textContent = on ? t.on : (S.mode === 'sell' ? t.goSell : t.go1); var c = b.closest('.ds-fn-rc'); if(c) c.classList.toggle('is-on', on); }); };
+    window.addEventListener('cu-sell-route', onRoute);
+
+    /* ----- démarrage ----- */
+    function start(){
+      clearTimers();
+      var mode = S.demo ? '' : (opts.start || '');
+      if(mode){ S.mode = mode; }
+      f = F().create(host, { lang:lang, steps:stepsFor(mode ? S.mode : ''), render:render });
+      if(mode){ summary(); f.go(1); }
+      paintNow();
+    }
+    host.innerHTML = F().scan('');
+    Promise.all([loadShips().catch(function(){ return []; }), window.CUSell.loadPlaces(), window.CUSell.loadList()]).then(function(a){
+      places = a[1]; comms = a[2];
+      if(S.ship && !shipBy(S.ship)) S.ship = 0;
+      if(demoOn) setDemo(true); else start();
+    }).catch(function(){ if(demoOn) setDemo(true); else host.innerHTML = '<p class="ds-fn-msg is-err">' + esc(L().err) + '</p>'; });
+
+    /* ----- exemple joué ----- */
+    var real = null;
+    function hov(sel, on){ var b = el.querySelector(sel); if(b) b.classList.toggle('is-hov', on); return b; }
+    function playDemo(){
+      clearTimers();
+      later(1200, function(){ hov('[data-fn-pick="trade"]', true);
+      later(700, function(){ pick('what', 'trade');
+      later(1500, function(){ hov('[data-fn-pick="207"]', true);
+      later(600, function(){ hov('[data-fn-pick="207"]', false); hov('[data-fn-pick="41"]', true);
+      later(700, function(){ pick('ship', '41');
+      later(1500, function(){ hov('[data-fn-pick="-1"]', true);
+      later(700, function(){ pick('from', '-1'); }); }); }); }); }); }); });
+    }
+    function stopDemo(){ clearTimers(); }
+    function setDemo(on){
+      if(on && !real){ real = S; S = { mode:'', ship:0, from:0, budget:0, res:0, qty:0, rShip:[], rFrom:[], rRes:[], q:'', demo:true }; start(); playDemo(); }
+      else if(!on && real){ clearTimers(); S = real; real = null; start(); }
+    }
+    insts.push(setDemo);
+    return { destroy:function(){ clearTimers(); window.removeEventListener('cu-sell-route', onRoute); insts = insts.filter(function(x){ return x !== setDemo; }); el.innerHTML = ''; }, go:function(k){ if(f) f.go(k); } };
+  }
+
+  /* ---------- page « Commerce » du site ---------- */
+  function page(n){
+    if(!window.CU || !window.CU.register || !d.getElementById('view-client-dash')){ if((n || 0) < 150) setTimeout(function(){ page((n || 0) + 1); }, 80); return; }
+    var el = d.createElement('div'); el.id = 'cuTradePage'; el.className = 'cu-page cu-trade-page'; el.hidden = true;
+    var anchor = d.getElementById('view-client-dash'); anchor.parentNode.insertBefore(el, anchor);
+    var ui = null, lang = null, want = '';
+    function build(){
+      if(ui) ui.destroy();
+      lang = window.CU.lang();
+      ui = mount(el, { lang:function(){ return window.CU.lang(); }, start:want, onEscort:function(x){ try{ window.requestEscort(x); }catch(e){} } });
+      want = '';
+    }
+    window.CU.register('trade', {
+      el:function(){ return el; },
+      onShow:function(){ if(!ui || lang !== window.CU.lang() || want) build(); }
+    });
+    // ouvrir directement un parcours (« Où vendre ? » du dashboard)
+    window.CUTrade.open = function(mode){ want = mode || ''; if(window.CU.current() === 'trade') build(); else window.CU.go('trade'); };
+  }
+
+  window.CUTrade = { mount:mount, demo:demo, rank:rankTrade };
+  if(!/overlay/.test(location.pathname)) page(0);   // le site (l'overlay monte CUTrade dans son propre panneau)
+})();

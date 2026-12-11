@@ -17,7 +17,7 @@
   /* ------------------------------------------------------------------ textes */
   var TXT = {
     fr:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', trade:'Commerce', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
       co:{ k:'Mon entreprise', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
       extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
       dash:{ cur:['Commandes en cours','Le suivi en direct de tes livraisons.'], again:['Commander à nouveau','Tes dernières livraisons, en un clic.'],
@@ -66,7 +66,7 @@
       }
     },
     en:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', trade:'Trade', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
       co:{ k:'My company', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
       extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
       dash:{ cur:['Orders in progress','Live tracking of your deliveries.'], again:['Order again','Your latest deliveries, one click away.'],
@@ -127,6 +127,7 @@
     landing:'<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-6h4v6"/>',
     jobs:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
     rank:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3"/><path d="M12 13v3M9 20h6M10 16h4v4h-4z"/>',
+    trade:'<path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/>',
     ingame:'<rect x="2.5" y="4" width="19" height="13"/><path d="M8 21h8M12 17v4"/><path d="M5.5 7h5v4h-5z"/><path d="M14 8h4.5M14 11h3"/>',
     faq:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.8-1.1 1.6V14"/><path d="M12 17.4v.2"/>',
     more:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
@@ -145,8 +146,8 @@
     radio:'<rect x="3.5" y="8" width="17" height="11.5"/><path d="M7 8 16 3.5"/><circle cx="15.5" cy="13.75" r="2.6"/><path d="M7 12h3M7 15.5h3"/>',
     arcade:'<path d="M7 9h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.3A3 3 0 0 1 3 14.5V13a4 4 0 0 1 4-4z"/><path d="M8 11.5v3M6.5 13h3"/><path d="M15.5 12.5h.01M17.5 14h.01"/>'
   };
-  var ITEMS = ['landing','orders','market','jobs','company','rank','admin','faq','ingame','more'];
-  var MOBILE_MORE = ['rank','admin','faq','ingame'];
+  var ITEMS = ['landing','orders','market','jobs','trade','company','rank','admin','faq','ingame','more'];
+  var MOBILE_MORE = ['trade','rank','admin','faq','ingame'];
   var coSub = null;   // sous-onglet de « Mon entreprise » : shop | courier | profile
   function svg(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>'; }
 
@@ -338,7 +339,7 @@
     var guest = isGuest(), vs = views(), on = activeKey();
     nav.querySelectorAll('.cu-nav-btn:not(.cu-off-b)').forEach(function(b){
       var k = b.getAttribute('data-k');
-      var show = k === 'landing' ? guest : (k === 'more' || k === 'jobs' || k === 'faq' || k === 'ingame' || k === 'rank' || k === 'market' || k === 'orders' || k === 'company' || (!guest && vs.indexOf(k) !== -1));
+      var show = k === 'landing' ? guest : (k === 'more' || k === 'jobs' || k === 'trade' || k === 'faq' || k === 'ingame' || k === 'rank' || k === 'market' || k === 'orders' || k === 'company' || (!guest && vs.indexOf(k) !== -1));
       b.classList.toggle('cu-m-more', MOBILE_MORE.indexOf(k) !== -1);
       b.hidden = !show;
       b.classList.toggle('locked', guest && (k === 'orders' || k === 'company' || k === 'jobs'));

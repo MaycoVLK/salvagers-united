@@ -115,5 +115,33 @@
     "api/ogimg.js": {
       "includeFiles": "api/_og/**"
     }
+  },
+  "images": {
+    "sizes": [
+      384,
+      640
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "assets.uexcorp.space"
+      },
+      {
+        "protocol": "https",
+        "hostname": "cdn.uexcorp.space"
+      },
+      {
+        "protocol": "https",
+        "hostname": "media.robertsspaceindustries.com"
+      },
+      {
+        "protocol": "https",
+        "hostname": "robertsspaceindustries.com"
+      }
+    ]
   }
 }

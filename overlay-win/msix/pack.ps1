@@ -8,7 +8,7 @@ param(
   [string]$Name = "CouriersUnited.CouriersUnitedOverlay",
   [string]$Publisher = "CN=FCFA30AF-2CE7-4C4A-8679-BDB9CB3FFD4F",
   [string]$PublisherDisplayName = "Couriers United",
-  [string]$Version = "0.5.6.0"
+  [string]$Version = "0.5.7.0"
 )
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

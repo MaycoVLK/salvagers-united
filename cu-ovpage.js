@@ -7,7 +7,7 @@
 (function(){
   'use strict';
   var d = document;
-  var DL = '/download/CouriersUnitedOverlay.exe', VER = '0.5.5';
+  var DL = '/download/CouriersUnitedOverlay.exe', VER = '0.5.7';
   var STORE = 'https://apps.microsoft.com/detail/9P38WKDVHFBH?mode=direct';   // ouvre l'app Microsoft Store sous Windows
   var TXT = {
     fr:{

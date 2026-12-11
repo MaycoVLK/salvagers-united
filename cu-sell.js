@@ -5,6 +5,7 @@
      CUSell.active() → route en cours (ou null) · CUSell.setActive(info | null) · CUSell.clear() · évènement window « cu-sell-route »
      CUSell.now(lang, avecTerminer) → bandeau « Route en cours » (.cu-sell-now) · CUSell.range(valeur, lang) → fourchette publique
      CUSell.hot() / setHot(vrai|faux) → « Marchandises volées » (mode pirate du site et de l'overlay, html.cu-pirate)
+     CUSell.pirateJob(job) → active le mode pirate si le joueur vient de rejoindre un job / event pirate
    ===================================================================== */
 (function(){
   'use strict';
@@ -83,11 +84,13 @@
     var t = L(); chipEl.hidden = false; chipEl.setAttribute('aria-label', t.hot + ' · ' + t.hotOff);
     chipEl.innerHTML = '<i aria-hidden="true">☠</i><b>' + esc(t.hot) + '</b><span>' + esc(t.hotOff) + ' ✕</span>';
   }
+  // inscription à un job / event pirate : le site passe en mode pirate (désactivable depuis la pastille ou le menu du joueur)
+  function pirateJob(j){ if(j && j.is_pirate && !hot()) setHot(true); }
   window.addEventListener('storage', function(e){ if(e.key === HOT_KEY){ applyHot(true); try{ window.dispatchEvent(new CustomEvent('cu-hot', { detail:hot() })); }catch(err){} } });
   applyHot(false);
   function boot(){ applyHot(false); var sl = window.setLang; if(typeof sl === 'function' && !sl.__hot){ window.setLang = function(){ var r = sl.apply(this, arguments); setTimeout(chip, 0); return r; }; window.setLang.__hot = 1; } }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
 
   window.CUSell = { loadList:loadList, loadPlaces:loadPlaces, loadPlan:loadPlan, range:range, active:active, setActive:setActive, clear:function(){ setActive(null); }, now:now,
-    hot:hot, setHot:setHot, chip:chip };
+    hot:hot, setHot:setHot, chip:chip, pirateJob:pirateJob };
 })();

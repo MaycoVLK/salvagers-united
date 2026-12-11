@@ -29,7 +29,7 @@
       src:'Données UEX Corp · prix relevés par la communauté, trajets estimés, à titre indicatif.', min:'min', here0:'Sur place',
       hopLead:'Peu de choses à acheter ici : on t\'envoie aussi charger dans un lieu proche, puis vendre ailleurs.', hop:'en 2 trajets',
       det:'Voir les détails', detX:'Masquer les détails', inv:'Investissement', buy:'Achat', sell:'Vente', stock:'stock', demand:'demande', leg1:'Aller à {p}', leg2:'Puis vente', trip:'Trajet',
-      atO:'Au départ', atD:'À l\'arrivée', fac:{ l:'Quai de chargement', e:'Monte-charge', c:'Centre de fret', d:'Port d\'amarrage' }, cs:'Caisses acceptées', mon:'Espace surveillé', yes:'oui', no:'non',
+      atO:'Au départ', atD:'À l\'arrivée', fac:{ l:'Quai de chargement (chargement auto)', e:'Monte-charge', c:'Centre de fret', d:'Port d\'amarrage' }, cs:'Caisses acceptées', mon:'Espace surveillé', yes:'oui', no:'non',
       tStock:'Stock du terminal', lv:['', 'vide', 'très bas', 'bas', 'moyen', 'élevé', 'très élevé', 'plein'], seen:'Prix relevé', ago:{ m:'il y a {n} min', h:'il y a {n} h', d:'il y a {n} j' }, term:'Terminal', dist:'Distance' },
     en:{ s:{ what:'Activity', ship:'Ship', from:'Location', res:'Commodity', qty:'Cargo', routes:'Routes' },
       what:'What do you want <span>to do</span>?', trade:'Trading', tradeS:'Buy here, sell there. The most profitable routes from where you are.',
@@ -46,7 +46,7 @@
       src:'UEX Corp data · community-reported prices, estimated trips, for guidance only.', min:'min', here0:'Right here',
       hopLead:'Not much to buy here: we also send you to load up at a nearby place, then sell elsewhere.', hop:'in 2 legs',
       det:'See details', detX:'Hide details', inv:'Investment', buy:'Buy', sell:'Sell', stock:'stock', demand:'demand', leg1:'Go to {p}', leg2:'Then sell', trip:'Trip',
-      atO:'At departure', atD:'At arrival', fac:{ l:'Loading dock', e:'Freight elevator', c:'Cargo center', d:'Docking port' }, cs:'Crate sizes', mon:'Monitored space', yes:'yes', no:'no',
+      atO:'At departure', atD:'At arrival', fac:{ l:'Loading dock (auto load)', e:'Freight elevator', c:'Cargo center', d:'Docking port' }, cs:'Crate sizes', mon:'Monitored space', yes:'yes', no:'no',
       tStock:'Terminal stock', lv:['', 'empty', 'very low', 'low', 'medium', 'high', 'very high', 'full'], seen:'Price reported', ago:{ m:'{n} min ago', h:'{n} h ago', d:'{n} d ago' }, term:'Terminal', dist:'Distance' }
   };
   var IC = {
@@ -79,8 +79,10 @@
   function filter(list, q, key, max){ return window.CUKit && window.CUKit.combo && window.CUKit.combo.filter ? window.CUKit.combo.filter(list, q, key, max) : list.filter(function(x){ return key(x).toLowerCase().indexOf(q.toLowerCase()) !== -1; }).slice(0, max); }
 
   /* classement des routes d'achat-revente pour un vaisseau et un budget : 3 au plus, une ressource par route */
+  // 3 routes au plus (toujours 3 dès qu'il y en a 3) : d'abord celles du système où l'on est, une ressource par route,
+  // puis, s'il en manque, d'autres destinations pour la même ressource, puis les autres systèmes
   function rankTrade(routes, scu, budget, hop){
-    var out = [];
+    var out = [], sys = hop && hop.from ? hop.from.sys : '';
     var add = function(r, h){
       var q = scu;
       if(r.so > 0) q = Math.min(q, r.so);
@@ -88,14 +90,15 @@
       if(budget > 0) q = Math.min(q, Math.floor(budget / r.po));
       if(!(q > 0)) return;
       var gain = q * (r.pd - r.po), mins = r.min + 4 + (h ? h.min + 4 : 0);   // + chargement / déchargement (+ trajet jusqu'au lieu d'achat)
-      out.push({ r:r, h:h || null, qty:q, gain:gain, inv:q * r.po, mins:mins, ph:gain / (mins / 60) });
+      out.push({ r:r, h:h || null, qty:q, gain:gain, inv:q * r.po, mins:mins, ph:gain / (mins / 60), far:h && sys && h.sys && h.sys !== sys ? 1 : 0 });
     };
     routes.forEach(function(r){ add(r); });
     ((hop && hop.hops) || []).forEach(function(h){ (h.routes || []).forEach(function(r){ add(r, h); }); });
-    out.sort(function(a, b){ return b.ph - a.ph; });
+    out.sort(function(a, b){ return a.far - b.far || b.ph - a.ph; });
     var pick = [], seen = {};
     out.forEach(function(x){ if(pick.length < 3 && !seen[x.r.code]){ seen[x.r.code] = 1; pick.push(x); } });
-    return pick;
+    out.forEach(function(x){ if(pick.length < 3 && pick.indexOf(x) < 0 && !pick.some(function(p){ return p.r.code === x.r.code && p.r.to === x.r.to && (p.h ? p.h.via : '') === (x.h ? x.h.via : ''); })) pick.push(x); });
+    return pick.sort(function(a, b){ return a.far - b.far || b.ph - a.ph; });
   }
 
   /* ---------- exemple joué (visites guidées) ---------- */

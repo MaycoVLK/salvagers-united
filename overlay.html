@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=111">
-<link rel="stylesheet" href="/cu-ds.css?v=34">
+<link rel="stylesheet" href="/cu-ds.css?v=35">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -449,9 +449,9 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-crew.js?v=7"></script>
 <script src="/cu-career.js?v=12"></script>
 <script src="/cu-sell.js?v=5"></script>
-<script src="/cu-news.js?v=16"></script>
-<script src="/cu-music.js?v=9"></script>
-<script src="/cu-radio.js?v=1"></script>
+<script src="/cu-news.js?v=17"></script>
+<script src="/cu-music.js?v=10"></script>
+<script src="/cu-radio.js?v=2"></script>
 <script src="/cu-arcade.js?v=17"></script>
 </head>
 <body>
@@ -1870,8 +1870,8 @@ var TOUR = {
       ['#main', 'Le centre', 'Les annonces et leurs fiches s\'affichent ici. Accepter un job, publier un event, répondre à une commande : tout se fait sans ouvrir le navigateur.'],
       ['#main .cu-dk-qa', 'Actions rapides', 'Depuis l\'accueil : publier un job, vendre, commander à un coursier… et « Où vendre ? » pour écouler ta cargaison sans quitter le jeu.', null, 'quick'],
       ['#main .ov-sellp', 'Où vendre ?', 'Un clic sur « Où vendre ? » déroule le formulaire. Exemple : 12 caisses de 8 SCU de RMC à Port Tressler. Tape ta ressource et ton lieu, puis tes caisses (nombre × taille, ou le total en SCU) : 3 routes sortent. Prends-en une, elle reste affichée même terminal replié, avec le lieu et le gain.', null, 'sell'],
-      ['#main .ov-mp', 'La radio de bord', 'Deux stations : la synthwave industrielle de Salvage and Riff et le jazz spatial de Quasi Jazzy Radio. Lance-en une d\'un clic, ou ouvre-la pour voir l\'album et choisir un titre. Terminal réduit, un mini lecteur reste sous la pastille pour couper ou changer de titre sans l\'ouvrir.', null, 'music'],
-      ['#main .ov-mp .cu-mp-mk', 'Crée ta radio', 'Nouveau dans le lecteur : les radios des joueurs, à côté des stations officielles. Crée ta station avec ta pochette et jusqu\'à 10 morceaux (tes créations, Suno…). Un admin l\'écoute, puis elle passe à l\'antenne pour tous les joueurs.', null, 'myradio'],
+      ['#main .ov-mp', 'La radio de bord', 'Les stations créées par les joueurs. Lance-en une d\'un clic, ou ouvre-la pour voir l\'album et choisir un titre. Terminal réduit, un mini lecteur reste sous la pastille pour couper ou changer de titre sans l\'ouvrir.', null, 'music'],
+      ['#main .ov-mp .cu-mp-mk', 'Crée ta radio', 'La radio, c\'est vous : crée ta station avec ta pochette et jusqu\'à 10 morceaux (tes créations, Suno…). Un admin l\'écoute, puis elle passe à l\'antenne pour tous les joueurs.', null, 'myradio'],
       ['#main .cu-arc-grid', 'Arcade de bord', 'Soute, Embuscade dans Pyro et Assaut au sol, sans quitter le jeu. Le terminal s\'élargit pour jouer ; Échap te ramène au jeu. Soute se joue en duel, Assaut au sol jusqu\'à 4 dans le même char : invite ton équipage, ils montent à bord même en pleine partie. Classements de la semaine et de tous les temps, les mêmes que sur le site.', null, 'arcade'],
       ['#main .cu-arc-gc.is-chess', 'Échecs Drake Interplanetary', 'Un échiquier en 3D, en 1 contre 1 et en différé : défie un joueur avec « Nouvelle partie », puis jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire est prévenu à chaque coup, ici comme sur le site.', null, 'chess'],
       ['#comms', 'La messagerie', 'Tes conversations avec les autres joueurs. Les nouveaux messages arrivent en direct, même terminal fermé, avec une alerte discrète.'],
@@ -1889,8 +1889,8 @@ var TOUR = {
       ['#main', 'The center', 'Listings and their details show up here. Take a job, post an event, answer an order: all without opening your browser.'],
       ['#main .cu-dk-qa', 'Quick actions', 'From home: post a job, sell, order from a courier… and "Where to sell?" to offload your cargo without leaving the game.', null, 'quick'],
       ['#main .ov-sellp', 'Where to sell?', 'Click "Where to sell?" to open the form. Example: 12 crates of 8 SCU of RMC at Port Tressler. Type your commodity and location, then your crates (count × size, or the total SCU): you get 3 routes. Take one and it stays on screen even with the terminal folded, with the place and the earnings.', null, 'sell'],
-      ['#main .ov-mp', 'The onboard radio', 'Two stations: Salvage and Riff\'s industrial synthwave and Quasi Jazzy Radio\'s space jazz. Start one in a click, or open it to see the album and pick a track. With the terminal folded, a mini player stays under the pill so you can pause or skip without opening it.', null, 'music'],
-      ['#main .ov-mp .cu-mp-mk', 'Create your radio', 'New in the player: player radios, right next to the official stations. Create your station with your cover and up to 10 tracks (your own music, Suno…). An admin listens to it, then it goes on air for every player.', null, 'myradio'],
+      ['#main .ov-mp', 'The onboard radio', 'Stations created by players. Start one in a click, or open it to see the album and pick a track. With the terminal folded, a mini player stays under the pill so you can pause or skip without opening it.', null, 'music'],
+      ['#main .ov-mp .cu-mp-mk', 'Create your radio', 'The radio is yours: create your station with your cover and up to 10 tracks (your own music, Suno…). An admin listens to it, then it goes on air for every player.', null, 'myradio'],
       ['#main .cu-arc-grid', 'Onboard arcade', 'Cargo Hold, Pyro Ambush and Ground Assault, without leaving the game. The terminal widens to play; Esc takes you back to the game. Cargo Hold plays as a duel, Ground Assault with up to 4 in the same tank: invite your crew, they climb aboard even mid-run. Weekly and all-time leaderboards, the same as on the website.', null, 'arcade'],
       ['#main .cu-arc-gc.is-chess', 'Drake Interplanetary chess', 'A 3D chessboard, 1 vs 1 and by correspondence: challenge a player with "New game", then you each play at your own pace, even over several days. Your opponent is notified on every move, here and on the website.', null, 'chess'],
       ['#comms', 'Messages', 'Your conversations with other players. New messages arrive live, even with the terminal closed, with a discreet alert.'],

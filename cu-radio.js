@@ -108,6 +108,9 @@
       if(ids.length){ var p = await c.from('profiles').select('id,rsi_handle,discord_username').in('id', ids); ((p && p.data) || []).forEach(function(x){ names[x.id] = x.rsi_handle || x.discord_username || '—'; }); }
       list = rows.map(function(x){ return toStation(x, names); });
       if(me){ var m = await c.from('player_radios').select('*').eq('owner_id', me).maybeSingle(); mineRow = (m && m.data) || null; } else mineRow = null;
+      // la décision (validée / refusée) est affichée sur la carte « Ma radio » : la notification correspondante est marquée lue une fois
+      if(mineRow && mineRow.reviewed_at && /approved|rejected/.test(mineRow.status)){ var sk = 'cu-radio-seen'; var seen = ''; try{ seen = localStorage.getItem(sk) || ''; }catch(e){}
+        if(seen !== mineRow.reviewed_at){ c.from('notifications').update({ read:true }).eq('user_id', me).in('category', ['radio_ok', 'radio_ko']).eq('read', false).then(function(){ try{ localStorage.setItem(sk, mineRow.reviewed_at); }catch(e){} }, function(){}); } }
     }
     w.CUMusic.addStations(list);
     hooks();

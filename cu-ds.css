@@ -470,8 +470,7 @@ body.cu-shell .cu-mp-samb img{ filter:blur(24px) saturate(1.4); opacity:.5; }
 .cu-mp-so:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
 .cu-mp-sa{ position:relative; display:block; width:92px; aspect-ratio:1; border:1px solid var(--line-2); background:var(--bg); overflow:hidden; }
 .cu-mp-sa img{ display:block; width:100%; height:100%; object-fit:cover; filter:saturate(.85) brightness(.9); transition:filter .3s var(--ease), transform .4s var(--ease-out); }
-.cu-mp-sa.is-mosaic{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line-2); }
-.cu-mp-sc:hover .cu-mp-sa img, .cu-mp-sc.is-act .cu-mp-sa img{ filter:none; } .cu-mp-sc:hover .cu-mp-sa:not(.is-mosaic) img{ transform:scale(1.04); }
+.cu-mp-sc:hover .cu-mp-sa img, .cu-mp-sc.is-act .cu-mp-sa img{ filter:none; } .cu-mp-sc:hover .cu-mp-sa img{ transform:scale(1.04); }
 .cu-mp-si{ display:flex; flex-direction:column; gap:4px; min-width:0; }
 .cu-mp-sk{ display:flex; align-items:center; gap:7px; font-family:var(--f-mono); font-size:var(--fs-xs); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .cu-mp-sc.is-act .cu-mp-sk{ color:var(--ok); } .cu-mp-sc.is-act .cu-mp-dot{ background:var(--ok); box-shadow:0 0 9px var(--ok); }
@@ -503,6 +502,7 @@ body.cu-shell .cu-mp-samb img{ filter:blur(24px) saturate(1.4); opacity:.5; }
 .cu-mp-mk .cu-mp-sk{ color:var(--accent); }
 .cu-mp-nav .cu-mp-rep{ min-width:30px; height:30px; }
 .cu-mp-nav:has(.cu-mp-rep) .cu-mp-ng{ margin-left:auto; }
+.cu-mp-empty{ padding:14px 12px; border:1px dashed var(--line-2); color:var(--text-2); font-size:var(--fs-sm, .88rem); }
 /* « Ma radio » (cu-radio.js) : fenêtre du DS (.cu-dlg) élargie ; pochette + champs, liste des morceaux, droits ; validation admin (.cu-rv) */
 .cu-rd .cu-dlg-box{ width:min(620px, 100%); max-height:calc(100dvh - 32px); display:flex; flex-direction:column; }
 .cu-rd .cu-dlg-m{ overflow:auto; min-height:0; }

@@ -27,7 +27,10 @@
       noRoute:'Aucune route rentable depuis ce lieu avec ce vaisseau pour le moment.', noSell:'Aucun terminal n\'achète cette ressource en ce moment.',
       err:'Les données UEX ne répondent pas pour le moment.', retry:'Réessayer', again:'↺ Recommencer', otherShip:'Changer de vaisseau', otherFrom:'Changer de lieu',
       src:'Données UEX Corp · prix relevés par la communauté, trajets estimés, à titre indicatif.', min:'min', here0:'Sur place',
-      hopLead:'Peu de choses à acheter ici : on t\'envoie aussi charger dans un lieu proche, puis vendre ailleurs.', hop:'en 2 trajets' },
+      hopLead:'Peu de choses à acheter ici : on t\'envoie aussi charger dans un lieu proche, puis vendre ailleurs.', hop:'en 2 trajets',
+      det:'Voir les détails', detX:'Masquer les détails', inv:'Investissement', buy:'Achat', sell:'Vente', stock:'stock', demand:'demande', leg1:'Aller à {p}', leg2:'Puis vente', trip:'Trajet',
+      atO:'Au départ', atD:'À l\'arrivée', fac:{ l:'Quai de chargement (chargement auto)', e:'Monte-charge', c:'Centre de fret', d:'Port d\'amarrage' }, cs:'Caisses acceptées', mon:'Espace surveillé', yes:'oui', no:'non',
+      tStock:'Stock du terminal', lv:['', 'vide', 'très bas', 'bas', 'moyen', 'élevé', 'très élevé', 'plein'], seen:'Prix relevé', ago:{ m:'il y a {n} min', h:'il y a {n} h', d:'il y a {n} j' }, term:'Terminal', dist:'Distance' },
     en:{ s:{ what:'Activity', ship:'Ship', from:'Location', res:'Commodity', qty:'Cargo', routes:'Routes' },
       what:'What do you want <span>to do</span>?', trade:'Trading', tradeS:'Buy here, sell there. The most profitable routes from where you are.',
       sell:'Where to sell my cargo?', sellS:'Your hold is full: the best places to sell it, closest or at the best price.',
@@ -41,7 +44,10 @@
       noRoute:'No profitable route from here with this ship right now.', noSell:'No terminal buys this commodity right now.',
       err:'UEX data is not responding right now.', retry:'Retry', again:'↺ Start over', otherShip:'Change ship', otherFrom:'Change location',
       src:'UEX Corp data · community-reported prices, estimated trips, for guidance only.', min:'min', here0:'Right here',
-      hopLead:'Not much to buy here: we also send you to load up at a nearby place, then sell elsewhere.', hop:'in 2 legs' }
+      hopLead:'Not much to buy here: we also send you to load up at a nearby place, then sell elsewhere.', hop:'in 2 legs',
+      det:'See details', detX:'Hide details', inv:'Investment', buy:'Buy', sell:'Sell', stock:'stock', demand:'demand', leg1:'Go to {p}', leg2:'Then sell', trip:'Trip',
+      atO:'At departure', atD:'At arrival', fac:{ l:'Loading dock (auto load)', e:'Freight elevator', c:'Cargo center', d:'Docking port' }, cs:'Crate sizes', mon:'Monitored space', yes:'yes', no:'no',
+      tStock:'Terminal stock', lv:['', 'empty', 'very low', 'low', 'medium', 'high', 'very high', 'full'], seen:'Price reported', ago:{ m:'{n} min ago', h:'{n} h ago', d:'{n} d ago' }, term:'Terminal', dist:'Distance' }
   };
   var IC = {
     trade:'<path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/>',
@@ -73,8 +79,10 @@
   function filter(list, q, key, max){ return window.CUKit && window.CUKit.combo && window.CUKit.combo.filter ? window.CUKit.combo.filter(list, q, key, max) : list.filter(function(x){ return key(x).toLowerCase().indexOf(q.toLowerCase()) !== -1; }).slice(0, max); }
 
   /* classement des routes d'achat-revente pour un vaisseau et un budget : 3 au plus, une ressource par route */
+  // 3 routes au plus (toujours 3 dès qu'il y en a 3) : d'abord celles du système où l'on est, une ressource par route,
+  // puis, s'il en manque, d'autres destinations pour la même ressource, puis les autres systèmes
   function rankTrade(routes, scu, budget, hop){
-    var out = [];
+    var out = [], sys = hop && hop.from ? hop.from.sys : '';
     var add = function(r, h){
       var q = scu;
       if(r.so > 0) q = Math.min(q, r.so);
@@ -82,14 +90,15 @@
       if(budget > 0) q = Math.min(q, Math.floor(budget / r.po));
       if(!(q > 0)) return;
       var gain = q * (r.pd - r.po), mins = r.min + 4 + (h ? h.min + 4 : 0);   // + chargement / déchargement (+ trajet jusqu'au lieu d'achat)
-      out.push({ r:r, h:h || null, qty:q, gain:gain, inv:q * r.po, mins:mins, ph:gain / (mins / 60) });
+      out.push({ r:r, h:h || null, qty:q, gain:gain, inv:q * r.po, mins:mins, ph:gain / (mins / 60), far:h && sys && h.sys && h.sys !== sys ? 1 : 0 });
     };
     routes.forEach(function(r){ add(r); });
     ((hop && hop.hops) || []).forEach(function(h){ (h.routes || []).forEach(function(r){ add(r, h); }); });
-    out.sort(function(a, b){ return b.ph - a.ph; });
+    out.sort(function(a, b){ return a.far - b.far || b.ph - a.ph; });
     var pick = [], seen = {};
     out.forEach(function(x){ if(pick.length < 3 && !seen[x.r.code]){ seen[x.r.code] = 1; pick.push(x); } });
-    return pick;
+    out.forEach(function(x){ if(pick.length < 3 && pick.indexOf(x) < 0 && !pick.some(function(p){ return p.r.code === x.r.code && p.r.to === x.r.to && (p.h ? p.h.via : '') === (x.h ? x.h.via : ''); })) pick.push(x); });
+    return pick.sort(function(a, b){ return a.far - b.far || b.ph - a.ph; });
   }
 
   /* ---------- exemple joué (visites guidées) ---------- */
@@ -221,13 +230,41 @@
     }
     function isOn(info){ var a = window.CUSell && window.CUSell.active(); return !!(a && info && a.code === info.code && a.place === info.place && a.from === info.from); }
     var cur = [];
-    function card(i, title, small, a, b, gain, facts, info, cta){
+    function ago(at){ var t = L().ago, x = Date.now() / 1000 - at; if(!at) return '—'; if(x < 3600) return t.m.replace('{n}', Math.max(1, Math.round(x / 60))); if(x < 86400) return t.h.replace('{n}', Math.round(x / 3600)); return t.d.replace('{n}', Math.round(x / 86400)); }
+    function facs(code){ var t = L(); return '<span class="ds-fn-fac">' + ['l', 'e', 'c', 'd'].map(function(k){ var on = String(code || '').indexOf(k) !== -1; return '<i class="' + (on ? 'is-ok' : 'is-no') + '">' + (on ? '✓ ' : '✕ ') + esc(t.fac[k]) + '</i>'; }).join('') + '</span>'; }
+    function dl(rows){ return '<dl class="ds-fn-dl">' + rows.filter(Boolean).map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
+    // « Voir les détails » d'une route d'achat-revente : investissement, prix, stock, équipements des deux terminaux…
+    function detTrade(x){
+      var t = L(), r = x.r, h = x.h, cs = function(v){ return v ? esc(String(v).replace(/,/g, ' · ')) + ' SCU' : '—'; };
+      return dl([
+        [t.inv, '<b>' + num(x.inv) + '</b> aUEC <small>(' + num(x.qty) + ' SCU × ' + num(r.po) + ')</small>'],
+        [t.buy, num(r.po) + ' aUEC / SCU · ' + esc(h ? h.via : r.ft || '') + ' <small>' + esc(t.stock) + ' ' + (r.so ? num(r.so) + ' SCU' : '—') + '</small>'],
+        [t.sell, num(r.pd) + ' aUEC / SCU · ' + esc(r.to) + ' <small>' + esc(t.demand) + ' ' + (r.sd ? num(r.sd) + ' SCU' : '—') + '</small>'],
+        h ? [t.trip, esc(t.leg1.replace('{p}', h.via)) + ' ≈ ' + h.min + ' ' + t.min + (h.gm ? ' · ' + h.gm + ' Gm' : '') + '<br>' + esc(t.leg2) + ' ≈ ' + r.min + ' ' + t.min + (r.gm ? ' · ' + r.gm + ' Gm' : '')] : [t.dist, r.gm ? r.gm + ' Gm' : '—'],
+        [t.atO, facs(r.fo) + '<small>' + esc(t.cs) + ' : ' + cs(r.cso) + ' · ' + esc(t.mon) + ' : ' + (r.mo ? t.yes : t.no) + '</small>'],
+        [t.atD, facs(r.fd) + '<small>' + esc(t.cs) + ' : ' + cs(r.csd) + ' · ' + esc(t.mon) + ' : ' + (r.md ? t.yes : t.no) + '</small>'],
+        [t.seen, esc(ago(r.at))]
+      ]);
+    }
+    function detSell(r){
+      var t = L();
+      return dl([
+        [t.term, esc(r.t || r.place)],
+        [t.perScu, num(r.p) + ' aUEC'],
+        r.st ? [t.tStock, esc(t.lv[r.st] || '—')] : null,
+        [t.dist, r.gm ? r.gm + ' Gm' : '—'],
+        [t.cs, r.cs ? esc(String(r.cs).replace(/,/g, ' · ')) + ' SCU' : '—'],
+        [t.seen, esc(ago(r.at))]
+      ]);
+    }
+    function card(i, title, small, a, b, gain, facts, info, cta, det){
       var t = L(), on = isOn(info);
       return '<article class="ds-fn-rc' + (i === 0 ? ' is-best' : '') + (on ? ' is-on' : '') + '" style="--i:' + i + '">' +
         '<header><span class="ds-fn-rank">0' + (i + 1) + '</span><b title="' + esc(title) + '">' + esc(title) + '</b>' + (small ? '<small>' + esc(small) + '</small>' : '') + '</header>' +
         path(a, b, info && info.via) +
         '<div class="ds-fn-gain"><b>+<span data-fn-n="' + Math.round(gain) + '">0</span></b><small>aUEC</small></div>' +
         '<dl class="ds-fn-facts">' + facts.map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>' +
+        (det ? '<button type="button" class="ds-fn-detb" data-det aria-expanded="false">' + esc(t.det) + '</button><div class="ds-fn-det"><div>' + det + '</div></div>' : '') +
         '<div class="ds-fn-acts"><button type="button" class="' + (on ? 'btn-secondary is-on' : i === 0 ? 'btn-primary' : 'btn-secondary') + '" data-take="' + i + '" aria-pressed="' + on + '">' + esc(on ? t.on : cta) + '</button>' +
           (opts.onEscort ? '<button type="button" class="mk-link" data-escort="' + i + '">' + esc(t.escort) + '</button>' : '') + '</div></article>';
     }
@@ -239,7 +276,7 @@
       cur = list.map(function(x){ var r = x.r; return { kind:'trade', tid:r.tid, terminal:r.t, place:r.to, loc:r.loc, sys:r.sys, min:x.mins, gm:r.gm, price:r.pd, buy:r.po, qty:x.qty, total:x.gain, crates:null, commodity:r.c, code:r.code, from:j.from.n, via:x.h ? x.h.via : null, at:Date.now() }; });
       if(!list.length){ body.innerHTML = head + '<p class="ds-fn-msg">' + esc(t.noRoute) + '</p>' + more(); return; }
       body.innerHTML = head + '<div class="ds-fn-res">' + list.map(function(x, i){
-        return card(i, x.r.c, num(x.qty) + ' SCU' + (x.h ? ' · ' + t.hop : ''), j.from.n, x.r.to, x.gain, [[t.dur, '≈ ' + x.mins + ' ' + t.min], [t.perH, big(x.ph)]], cur[i], t.go1);
+        return card(i, x.r.c, num(x.qty) + ' SCU' + (x.h ? ' · ' + t.hop : ''), j.from.n, x.r.to, x.gain, [[t.dur, '≈ ' + x.mins + ' ' + t.min], [t.perH, big(x.ph)]], cur[i], t.go1, detTrade(x));
       }).join('') + '</div>' + more();
       F().count(body);
     }
@@ -250,7 +287,7 @@
       if(!keys.length){ body.innerHTML = head + '<p class="ds-fn-msg">' + esc(t.noSell) + '</p>' + more(); return; }
       body.innerHTML = head + '<div class="ds-fn-res">' + keys.map(function(k, i){
         var r = R[k], here = r.min <= 2 && !r.gm;
-        return card(i, r.place, r.both ? t.both : t.kinds[k], j.from.n, r.place, r.p * S.qty, [[t.dur, here ? t.here0 : '≈ ' + r.min + ' ' + t.min], [t.perScu, num(r.p)]], cur[i], t.goSell);
+        return card(i, r.place, r.both ? t.both : t.kinds[k], j.from.n, r.place, r.p * S.qty, [[t.dur, here ? t.here0 : '≈ ' + r.min + ' ' + t.min], [t.perScu, num(r.p)]], cur[i], t.goSell, detSell(r));
       }).join('') + '</div>' + more();
       F().count(body);
     }
@@ -273,6 +310,7 @@
       if(e.target.closest('[data-go]')){ if(S.qty > 0) f.next(); return; }
       var g = e.target.closest('[data-goto]'); if(g){ var k = g.getAttribute('data-goto'); if(k === 'what'){ S.mode = ''; save(); f.steps(stepsFor('')); } f.go(k); return; }
       if(e.target.closest('[data-retry]')){ f.repaint(); return; }
+      var db = e.target.closest('[data-det]'); if(db){ var rc = db.closest('.ds-fn-rc'), op = !rc.classList.contains('is-open'); rc.classList.toggle('is-open', op); db.setAttribute('aria-expanded', op); db.textContent = op ? L().detX : L().det; return; }
       var tk = e.target.closest('[data-take]'); if(tk && window.CUSell && !S.demo){ var info = cur[+tk.getAttribute('data-take')]; if(!info) return; window.CUSell.setActive(isOn(info) ? null : info); return; }
       var es = e.target.closest('[data-escort]'); if(es && opts.onEscort && !S.demo){ var x = cur[+es.getAttribute('data-escort')]; if(x) opts.onEscort(x); return; }
       var dn = e.target.closest('[data-sell="done"]'); if(dn && window.CUSell) window.CUSell.clear();

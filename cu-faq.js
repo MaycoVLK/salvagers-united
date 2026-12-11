@@ -77,7 +77,7 @@
           ['Ça passe par où, une partie à plusieurs ?','Équipage comme duel : directement entre les ordinateurs des joueurs (connexion directe, comme un appel vidéo) : rien n\'est écrit en base pendant la partie. Si une box ou un pare-feu bloque la connexion directe, le jeu passe par le serveur, un peu moins fluide. Le classement est rangé par taille d\'équipage : solo, duo, à 3 et à 4.'],
           ['Comment marche le classement ?','Deux classements par jeu : la semaine (ton meilleur score du lundi au dimanche, remis à zéro le lundi) et tous les temps (ton meilleur score depuis l\'ouverture de l\'arcade). Il faut être connecté ; ton score n\'est envoyé que s\'il bat ton record de la semaine, et il compte aussi pour tous les temps. Site et overlay partagent les mêmes classements.'],
           ['Et le son ?','Chaque jeu a ses propres effets sonores (canon, flak, explosions, faisceau tracteur, réacteurs), placés à gauche ou à droite selon l\'endroit de l\'écran où ça se passe. Le bouton haut-parleur, dans la barre du jeu, les coupe ou les remet ; ton choix est gardé. Pendant Assaut au sol, la radio de bord passe en fond.'],
-          ['Ça consomme beaucoup ?','Non : les jeux ne sont téléchargés que quand tu en lances un, et se mettent en pause dès que tu changes d\'onglet ou de page, ou que tu replies le terminal en jeu (sauf en duel, où la course continue).']
+          ['Ça consomme beaucoup ?','Non : les jeux ne sont téléchargés que quand tu en lances un, et se mettent en pause dès que tu changes d\'onglet ou de page, ou que tu replies le terminal en jeu (sauf en duel, où la course continue).'],
           ['Comment jouer aux échecs ?','Sur ordinateur comme sur téléphone (menu Plus › Arcade) : dans l\'arcade, borne « Échecs » : « Nouvelle partie », choisis ton adversaire, et la partie démarre (couleurs tirées au sort). Il reçoit l\'invitation dans sa messagerie. Clique une pièce puis sa case, ou fais-la glisser. Deux vues : 3D (clic droit maintenu ou deux doigts pour tourner autour du plateau, molette ou pincer pour zoomer) et dessus. ← → pour revoir les coups, V pour changer de vue.'],
           ['Faut-il jouer en même temps ?','Non, c\'est une partie en différé : chacun joue quand il veut, la partie reste ouverte des heures ou des jours. À chaque coup, ton adversaire reçoit une notification (site et overlay) ; si vous êtes tous les deux sur l\'échiquier, le coup arrive en direct. Sans aucun coup pendant 30 jours, la partie est perdue au temps par celui qui devait jouer.'],
           ['Abandon, nulle, refus ?','Menu ⋯ de la partie : proposer la nulle (ton adversaire accepte ou continue à jouer) ou abandonner. Tant que tu n\'as pas joué ton premier coup, tu peux refuser une partie qu\'on t\'a proposée. Mat, pat, triple répétition, règle des 50 coups et matériel insuffisant sont détectés automatiquement.'],
@@ -181,7 +181,7 @@
           ['How does a multiplayer run connect?','Crew or duel: directly between the players\' computers (a direct connection, like a video call): nothing is written to the database during the run. If a router or firewall blocks it, the game goes through the server, a bit less smooth. The leaderboard is split by crew size: solo, duo, 3 and 4 players.'],
           ['How does the leaderboard work?','Two leaderboards per game: this week (your best score Monday to Sunday, reset on Monday) and all time (your best score since the arcade opened). You need to be signed in; your score is only sent when it beats your weekly record, and it counts for all time too. The website and the overlay share the same leaderboards.'],
           ['What about sound?','Each game has its own sound effects (cannon, flak, explosions, tractor beam, engines), placed left or right depending on where things happen on screen. The speaker button in the game bar mutes or unmutes them; your choice is remembered. During Ground Assault, the onboard radio plays in the background.'],
-          ['Does it use a lot of resources?','No: games are only downloaded when you start one, and pause as soon as you switch tabs or pages, or fold the terminal in game (except in a duel, where the race goes on).']
+          ['Does it use a lot of resources?','No: games are only downloaded when you start one, and pause as soon as you switch tabs or pages, or fold the terminal in game (except in a duel, where the race goes on).'],
           ['How do I play chess?','On a computer or a phone (More menu › Arcade): in the arcade, "Chess" cabinet: "New game", pick your opponent and the game starts (colours drawn at random). They get the invite in their messages. Click a piece then its square, or drag it. Two views: 3D (hold right click or use two fingers to orbit the board, wheel or pinch to zoom) and top. ← → to step through the moves, V to switch view.'],
           ['Do we have to play at the same time?','No, it is a correspondence game: each player moves whenever they like, and the game stays open for hours or days. On every move your opponent gets a notification (website and overlay); if you are both on the board, the move arrives live. With no move for 30 days, the player who had to move loses on time.'],
           ['Resign, draw, decline?','The game\'s ⋯ menu: offer a draw (your opponent accepts or keeps playing) or resign. Until you have played your first move, you can decline a game someone offered you. Checkmate, stalemate, threefold repetition, the 50-move rule and insufficient material are detected automatically.'],
@@ -233,7 +233,7 @@
 
   function build(el){
     var L = window.CU.lang(), t = TXT[L], esc = window.CU.esc;
-    var total = 0; t.sec.forEach(function(s){ total += s.q.length; });
+    var total = 0; t.sec.forEach(function(s){ total += s.q.filter(Boolean).length; });
     var html =
       '<header class="cu-hero cu-faq-hero"><div class="cu-hero-copy"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div>' +
       '<h1 class="cu-hero-t">' + esc(t.a) + ' <span>' + esc(t.b) + '</span></h1>' +
@@ -242,12 +242,12 @@
       '<button type="button" class="btn-secondary cu-faq-tour" data-tour><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span>' + esc(t.tour) + '</span><em>' + esc(t.tourS) + '</em></button>' +
       '</div>' + window.CU.sceneHtml('faqComms', t.cap) + '</header>' +
       '<div class="cu-faq-body"><nav class="cu-faq-nav" aria-label="' + esc(t.cats) + '"><div class="cu-faq-nav-h">' + esc(t.cats) + ' <em>' + esc(t.count.replace('{n}', total)) + '</em></div>' +
-      t.sec.map(function(s, i){ return '<button type="button" data-go="' + s.id + '"><span>0' + (i + 1) + '</span>' + esc(s.t) + '<em>' + s.q.length + '</em></button>'; }).join('') +
+      t.sec.map(function(s, i){ return '<button type="button" data-go="' + s.id + '"><span>0' + (i + 1) + '</span>' + esc(s.t) + '<em>' + s.q.filter(Boolean).length + '</em></button>'; }).join('') +
       '</nav><div class="cu-faq-main">' +
       t.sec.map(function(s, i){
         return '<section class="cu-faq-sec" id="cuFaq-' + s.id + '">' +
           '<header class="cu-sec-h"><span class="cu-sec-k">0' + (i + 1) + '</span><div class="cu-sec-tt"><h2>' + esc(s.t) + '</h2><p>' + esc(s.s) + '</p></div></header>' +
-          '<div class="cu-faq">' + s.q.map(function(q){ return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div></section>';
+          '<div class="cu-faq">' + s.q.filter(Boolean).map(function(q){ return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div></section>';
       }).join('') +
       '<p class="cu-faq-none" id="cuFaqNone" hidden>' + esc(t.none) + '</p></div></div>';
     el.innerHTML = html;

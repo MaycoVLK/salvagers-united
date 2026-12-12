@@ -8,7 +8,7 @@
 <link rel="icon" href="/cu-logo.png">
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=114">
-<link rel="stylesheet" href="/cu-ds.css?v=51">
+<link rel="stylesheet" href="/cu-ds.css?v=52">
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -453,7 +453,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-sell.js?v=13"></script>
 <script src="/cu-funnel.js?v=5"></script>
 <script src="/cu-trade.js?v=7"></script>
-<script src="/cu-refinery.js?v=3"></script>
+<script src="/cu-refinery.js?v=4"></script>
 <script src="/cu-news.js?v=24"></script>
 <script src="/cu-music.js?v=10"></script>
 <script src="/cu-radio.js?v=3"></script>
@@ -1294,7 +1294,8 @@ function ovPrio(k, takes, ev){
   if(window.CURefinery) window.CURefinery.prio(CFG.lang).forEach(function(r){ items.push({ w:r.w, a:'refinery', ic:'refinery', t:r.t, s:r.loc, rf:r }); });
   items.sort(function(a, b){ return b.w - a.w; }); items = items.slice(0, 6);
   var body = items.length ? '<ol class="cu-dk-pl">' + items.map(function(it, i){
-    if(it.rf) return '<li style="--i:' + i + '"><button type="button" class="cu-dk-pi is-rf' + (it.rf.ready ? ' is-rf-ok' : '') + '" data-a="rfOpen"><span class="ic">' + ic('refinery') + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' + window.CURefinery.cd(it.rf.job) + '<span class="go">›</span>' + (it.rf.ready ? '' : window.CURefinery.bar(it.rf.job)) + '</button></li>';
+    if(it.rf){ var rt = window.CURefinery.text(CFG.lang); return '<li style="--i:' + i + '"><button type="button" class="cu-dk-pi is-rf' + (it.rf.ready ? ' is-rf-ok' : '') + '" data-a="' + (it.rf.ready ? 'rfAck' : 'rfOpen') + '" data-id="' + esc(it.rf.id) + '"><span class="ic">' + ic('refinery') + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' +
+      (it.rf.ready ? '<span class="cu-rf-got">✓ ' + esc(rt.got) + '</span>' : window.CURefinery.cd(it.rf.job) + '<span class="go">›</span>' + window.CURefinery.bar(it.rf.job)) + '</button></li>'; }
     return '<li style="--i:' + i + '"><button type="button" class="cu-dk-pi' + (it.hot ? ' hot' : '') + '" data-a="' + it.a + '"' + (it.id ? ' data-id="' + esc(it.id) + '"' : '') + '><span class="ic">' + ic(it.ic) + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span><span class="go">›</span></button></li>'; }).join('') + '</ol>' :
     '<div class="cu-dk-calm"><div class="cu-dk-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div><b>' + esc(k.calm) + '</b><p>' + esc(k.calmS) + '</p></div>';
   return '<section class="cu-dk-t ov-dk-prio" style="--i:0"><header><h3>' + esc(k.prio) + (items.length ? ' <em>' + items.length + '</em>' : '') + '</h3></header>' + body + '</section>';
@@ -1814,6 +1815,7 @@ d.addEventListener('click', async function(e){
   if(a === 'mkTab'){ S.mkTab = v; lsSet('cuo-mktab', v); renderMain(); return; }
   if(a === 'refinery'){ openRf(true); return; }
   if(a === 'rfOpen'){ openRf(false); return; }
+  if(a === 'rfAck'){ if(window.CURefinery) window.CURefinery.ack(b.getAttribute('data-id')); return; }
   if(a === 'goAvail'){ var ck = crewKit(); if(ck){ var cst = ck.state(); Promise.resolve(cst && cst.ready ? 0 : ck.load()).then(function(){ ck.openForm(); }, function(){ ck.openForm(); }); } return; }
   if(a === 'sellWhere'){ if(!S.sellOpen){ S.rfOpen = false; lsSet('cuo-rf', ''); } S.sellOpen = !S.sellOpen; S.sellAt = Date.now(); lsSet('cuo-sell', S.sellOpen ? '1' : ''); if(S.view !== 'home' || S.detail){ S.view = 'home'; S.detail = null; S.ask = null; lsSet('cuo-view', 'home'); renderRail(); } renderMain(); if(S.sellOpen) setTimeout(function(){ var p = $('ovSell'); if(p) p.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 120); return; }
   if(a === 'myTab'){ S.myTab = v; lsSet('cuo-mytab', v); renderMain(); return; }
@@ -1895,7 +1897,7 @@ setInterval(function(){
 /* ------------------------------------------------------------------ visite guidée du terminal (1re ouverture, ou Réglages › Revoir la visite) */
 var TOUR = {
   fr:{ skip:'Passer la visite', next:'Suivant', go:'C\'est parti', done:'Terminer', prev:'Précédent', replay:'Revoir la visite guidée',
-    nw:{ k:'Nouveauté', hey:'Hey', one:'Nouvelle fonctionnalité dans le terminal', many:'{n} nouvelles fonctionnalités dans le terminal', see:'Voir', skip:'Passer' },
+    nw:{ k:'Nouveauté', hey:'Hey', one:'Nouvelle fonctionnalité dans le terminal', many:'{n} nouvelles fonctionnalités dans le terminal', see:'Voir', skip:'Passer', long:'ça fait longtemps !', longS:'{n} nouveautés depuis ta dernière visite. Tu veux les voir ?', longGo:'Voir les nouveautés', later:'Plus tard', more:'+ {n} autres' },
     steps:[
       [null, 'Bienvenue dans le terminal', 'L\'overlay garde Couriers United à portée de main, sans quitter Star Citizen. Petit tour en une minute.'],
       ['#rail', 'Les rubriques', 'Jobs, livraisons, marché, ton entreprise : tout le site, rangé ici. Un clic et la rubrique s\'ouvre au centre.'],
@@ -1915,7 +1917,7 @@ var TOUR = {
     ],
     keys:[['Alt+F6','ouvrir / fermer le terminal'],['Alt+M','la messagerie'],['Alt+J','prendre le dernier job alerté'],['Échap','retour au jeu']] },
   en:{ skip:'Skip the tour', next:'Next', go:'Let\'s go', done:'Finish', prev:'Back', replay:'Replay the guided tour',
-    nw:{ k:'What\'s new', hey:'Hey', one:'New feature in the terminal', many:'{n} new features in the terminal', see:'Show me', skip:'Skip' },
+    nw:{ k:'What\'s new', hey:'Hey', one:'New feature in the terminal', many:'{n} new features in the terminal', see:'Show me', skip:'Skip', long:'long time no see!', longS:'{n} new features since your last visit. Want to see them?', longGo:'Show me what\'s new', later:'Later', more:'+ {n} more' },
     steps:[
       [null, 'Welcome to the terminal', 'The overlay keeps Couriers United at hand without leaving Star Citizen. Quick one-minute tour.'],
       ['#rail', 'Sections', 'Jobs, deliveries, market, your company: the whole site, right here. One click opens the section in the center.'],
@@ -2023,6 +2025,19 @@ function tourRender(){
 /* fenêtre « Hey <joueur>, nouvelle fonctionnalité » : Voir rejoue les étapes de la nouveauté, Passer la marque comme vue */
 function tourNewsCard(c, x, n){
   var w = x.nw, L = CFG.lang === 'en' ? 'en' : 'fr', who = S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : '';
+  if(tourNews.length > 2){
+    // longue absence : une phrase et les titres seulement, puis la visite des seules parties nouvelles
+    var shown = tourNews.slice(0, 5);
+    c.innerHTML = '<div class="th"><span class="tn">' + esc(w.k) + '</span><button type="button" class="tskip" data-t="skip">' + esc(w.later) + ' ✕</button></div>' +
+      '<h3>' + esc(w.hey) + (who ? ' <span class="tnw-who">' + esc(who) + '</span>' : '') + ', ' + esc(w.long) + '</h3><p>' + esc(w.longS.replace('{n}', tourNews.length)) + '</p>' +
+      '<ul class="cu-tour-nwl">' + shown.map(function(x, k){ var t = x[L] || x.fr; return '<li style="--i:' + k + '">' + esc(t.t) + '</li>'; }).join('') +
+        (tourNews.length > shown.length ? '<li class="more">' + esc(w.more.replace('{n}', tourNews.length - shown.length)) + '</li>' : '') + '</ul>' +
+      '<div class="tf"><button type="button" class="btn-secondary btn-sm tnext" data-t="skip" style="flex:1">' + esc(w.later) + '</button>' +
+      '<button type="button" class="btn-primary btn-sm tnext" data-t="next" style="flex:1">' + esc(w.longGo) + ' ›</button></div>';
+    c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+    var nb0 = c.querySelector('.btn-primary'); if(nb0) try{ nb0.focus({ preventScroll:true }); }catch(e){}
+    return;
+  }
   c.innerHTML = '<div class="th"><span class="tn">' + esc(w.k) + '</span><button type="button" class="tskip" data-t="skip">' + esc(w.skip) + ' ✕</button></div>' +
     '<h3>' + esc(w.hey) + (who ? ' <span class="tnw-who">' + esc(who) + '</span>' : '') + ',</h3><p>' + esc(tourNews.length > 1 ? w.many.replace('{n}', tourNews.length) : w.one) + '</p>' +
     tourNews.map(function(x){ var t = x[L] || x.fr; return '<div class="tnw"><b>' + esc(t.t) + '</b><span>' + esc(t.s) + '</span></div>'; }).join('') +

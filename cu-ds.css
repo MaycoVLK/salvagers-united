@@ -1605,3 +1605,18 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
   height:auto !important; min-height:50px !important; padding:0 18px !important; justify-content:initial !important; width:100% !important; }
 .cu-me-quick button{ letter-spacing:.1em; white-space:nowrap; }
 .cu-me-quick button span:last-child{ overflow:hidden; text-overflow:ellipsis; }
+
+/* Nouveautés après une longue absence (cu-tour.js / overlay) : titres seuls, en liste compacte */
+.cu-tour-nwl{ list-style:none; margin:14px 0 4px; padding:0; display:flex; flex-direction:column; gap:6px; }
+.cu-tour-nwl li{ position:relative; padding:0 0 0 16px; font-family:var(--f-hud); font-weight:600; font-size:.86rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; animation:dsFnIn .4s var(--ease-out) both; animation-delay:calc(120ms + var(--i, 0) * 60ms); }
+.cu-tour-nwl li::before{ content:""; position:absolute; left:0; top:50%; width:6px; height:6px; margin-top:-3px; background:var(--ok); box-shadow:0 0 6px var(--ok); }
+.cu-tour-nwl li.more{ font-family:var(--f-mono); font-weight:400; text-transform:none; letter-spacing:.04em; color:var(--muted); }
+.cu-tour-nwl li.more::before{ background:var(--line-2); box-shadow:none; }
+/* filet de sécurité : la fenêtre ne dépasse jamais l'écran (téléphone) */
+.cu-tour-card{ max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; }
+#ovTour .tcard{ max-height:calc(100vh - 24px); overflow-y:auto; }
+.cu-rf-got{ font-family:var(--f-hud); font-weight:700; font-size:var(--fs-xs); letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--ok); white-space:nowrap; padding:4px 8px; border:1px solid color-mix(in srgb, var(--ok) 50%, transparent); }
+.cu-dk-pi.is-rf-ok:hover .cu-rf-got{ background:color-mix(in srgb, var(--ok) 14%, transparent); }
+.cu-dk-pi.is-rf .tx{ min-width:0; }
+.cu-dk-pi.is-rf .tx b, .cu-dk-pi.is-rf .tx small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

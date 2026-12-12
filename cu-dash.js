@@ -126,8 +126,10 @@
   function prioHtml(){
     var t = T(), items = prioItems();
     var body = items.length ? '<ol class="cu-dk-pl">' + items.map(function(it, i){
-      if(it.rf) return '<li style="--i:' + i + '"><button type="button" class="cu-dk-pi is-rf' + (it.rf.ready ? ' is-rf-ok' : '') + '" data-dk="rf" data-id="' + esc(it.id) + '">' +
-        '<span class="ic">' + RF_IC() + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' + window.CURefinery.cd(it.rf.job) + '<span class="go">›</span>' + (it.rf.ready ? '' : window.CURefinery.bar(it.rf.job).replace(/ style="--p:[^"]*"/, '')) + '</button></li>';
+      // raffinerie : en cours → compte à rebours (ouvre la page) ; prêt → « ✓ Récupéré » : un clic ici la retire (sur téléphone, c'est le seul endroit)
+      if(it.rf){ var rt = window.CURefinery.text(L()); return '<li style="--i:' + i + '"><button type="button" class="cu-dk-pi is-rf' + (it.rf.ready ? ' is-rf-ok' : '') + '" data-dk="' + (it.rf.ready ? 'rfAck' : 'rf') + '" data-id="' + esc(it.id) + '"' + (it.rf.ready ? ' title="' + esc(rt.ackT) + '"' : '') + '>' +
+        '<span class="ic">' + RF_IC() + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' +
+        (it.rf.ready ? '<span class="cu-rf-got">✓ ' + esc(rt.got) + '</span>' : window.CURefinery.cd(it.rf.job) + '<span class="go">›</span>' + window.CURefinery.bar(it.rf.job).replace(/ style="--p:[^"]*"/, '')) + '</button></li>'; }
       return '<li style="--i:' + i + '"><button type="button" class="cu-dk-pi' + (it.hot ? ' hot' : '') + '" data-dk="' + it.k + '" data-id="' + esc(it.id) + '">' +
         '<span class="ic">' + svg(it.ic === 'event' ? 'jobs' : it.ic) + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span><span class="go">›</span></button></li>'; }).join('') + '</ol>' :
       '<div class="cu-dk-calm"><div class="cu-dk-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div><b>' + esc(t.calm) + '</b><p>' + esc(t.calmS) + '</p></div>';
@@ -253,6 +255,7 @@
       else if(a === 'company') window.CU.go('company');
       else if(a === 'cta'){ var k = b.getAttribute('data-v'); if(k === 'courier'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('courier'); }catch(err){} }, 300); } else if(k === 'jobber') window.CU.go('jobs'); else window.CU.go('company'); }
       else if(a === 'market') window.CU.go('market');
+      else if(a === 'rfAck'){ if(window.CURefinery) window.CURefinery.ack(b.getAttribute('data-id')); }
       else if(a === 'rf' || a === 'q-refinery'){ if(window.CURefinery) window.CURefinery.open(); }
       else if(a === 'q-where'){ if(window.CUTrade && window.CUTrade.open) window.CUTrade.open(); else window.CU.go('trade'); }
       else if(a === 'q-crew') goAvailable();

@@ -22,7 +22,7 @@
       readyAt:'Prêt vers {t}', readyAtT:'Prêt demain vers {t}', readyAtD:'Prêt {d} vers {t}', start:'Lancer le compte à rebours', use:'Utiliser « {q} »', useS:'Pas dans la liste',
       recent:'Récents', all:'Raffineries', allY:'Raffineries · rendement {m}', yieldN:'Rendement de cette raffinerie pour ce minerai (UEX)', ores:'Minerais', none:'Rien trouvé.',
       doneQ:'C\'est <span>lancé</span>', doneL:'Tu seras prévenu ici et dans l\'overlay dès que c\'est prêt. La notification reste jusqu\'à ce que tu cliques dessus.',
-      again:'+ Un autre minerai ici', fin:'Terminé', board:'En raffinage', ready:'Prêt', readyS:'à récupérer', got:'Récupéré', del:'Retirer',
+      again:'+ Un autre minerai ici', fin:'Terminé', board:'En raffinage', ready:'Prêt', readyS:'à récupérer', got:'Récupéré', ackT:'Clique une fois récupéré en jeu', del:'Retirer',
       nTitle:'Raffinerie · prêt', nText:'{m} est prêt à {l}.', nHint:'Clique pour fermer', pill:'Raffinerie', more:'+{n}',
       err:'Impossible d\'enregistrer pour le moment, réessaie.', limit:'30 ressources en cours au maximum.', long:'14 jours au maximum.', local:'Connecte-toi pour retrouver tes timers sur l\'overlay et tes autres appareils.' },
     en:{ s:{ where:'Location', mat:'Material', time:'Time', done:'Started' },
@@ -31,7 +31,7 @@
       readyAt:'Ready around {t}', readyAtT:'Ready tomorrow around {t}', readyAtD:'Ready {d} around {t}', start:'Start the countdown', use:'Use “{q}”', useS:'Not in the list',
       recent:'Recent', all:'Refineries', allY:'Refineries · {m} yield', yieldN:'This refinery\'s yield for this ore (UEX)', ores:'Ores', none:'Nothing found.',
       doneQ:'It\'s <span>running</span>', doneL:'You\'ll be notified here and in the overlay as soon as it\'s ready. The notification stays until you click it.',
-      again:'+ Another material here', fin:'Done', board:'Refining', ready:'Ready', readyS:'to collect', got:'Collected', del:'Remove',
+      again:'+ Another material here', fin:'Done', board:'Refining', ready:'Ready', readyS:'to collect', got:'Collected', ackT:'Click once collected in game', del:'Remove',
       nTitle:'Refinery · ready', nText:'{m} is ready at {l}.', nHint:'Click to dismiss', pill:'Refinery', more:'+{n}',
       err:'Couldn\'t save right now, try again.', limit:'30 running jobs at most.', long:'14 days at most.', local:'Sign in to see your timers in the overlay and on your other devices.' }
   };
@@ -127,8 +127,10 @@
 
   /* ---------------------------------------------------------------- notifications persistantes + pastille */
   var stack = null, notes = {}, fired = ls('cu-rf-fired') || {}, pill = null;
+  // téléphone : pas de notification par-dessus le site ; la ressource prête se retire depuis « Priorités » du dashboard
+  function phone(){ try{ return !C.pillHost && w.matchMedia('(max-width: 899.98px)').matches; }catch(e){ return false; } }
   function notify(j){
-    if(inFrame || notes[j.id]) return;
+    if(inFrame || notes[j.id] || phone()) return;
     if(!stack){ stack = d.createElement('div'); stack.className = 'cu-rf-stack'; stack.setAttribute('aria-live', 'assertive'); d.body.appendChild(stack); }
     var t = L(), n = d.createElement('div');
     n.className = 'cu-notice cu-rf-note'; n.setAttribute('role', 'alert'); n.setAttribute('tabindex', '0'); n.title = t.nHint;

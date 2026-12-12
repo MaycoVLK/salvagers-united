@@ -18,7 +18,7 @@
       hiT:'Bienvenue à bord', hiS:'Couriers United, c\'est des jobs entre joueurs, des équipages qui se montent en direct, des coursiers qui livrent et des carrières à faire grimper. On te fait le tour en une minute ?',
       byeT:'Paré au décollage', byeS:'Tu connais l\'essentiel. Mets-toi dispo, accepte ton premier job et commence ta carrière. Tu peux revoir cette visite à tout moment depuis tes réglages.',
       byeGo:'Voir les jobs', replay:'Revoir la visite guidée',
-      nwK:'Nouveauté', nwHey:'Hey', nwOne:'Nouvelle fonctionnalité sur le site', nwMany:'{n} nouvelles fonctionnalités sur le site', nwSee:'Voir', nwSkip:'Passer', nwEnd:'Terminer',
+      nwK:'Nouveauté', nwHey:'Hey', nwOne:'Nouvelle fonctionnalité sur le site', nwMany:'{n} nouvelles fonctionnalités sur le site', nwSee:'Voir', nwSkip:'Passer', nwEnd:'Terminer', nwLong:'ça fait longtemps !', nwLongS:'{n} nouveautés depuis ta dernière visite. Tu veux les voir ?', nwLongGo:'Voir les nouveautés', nwLater:'Plus tard', nwMore:'+ {n} autres',
       steps:{
         nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
         quick:['Actions rapides','Tes 3 raccourcis depuis le dashboard : te mettre dispo pour un équipage, « Commerce » pour l\'achat-revente et ta cargaison, et « Raffinerie » pour suivre tes minerais. Le reste se crée avec le bouton Créer.'],
@@ -43,7 +43,7 @@
       hiT:'Welcome aboard', hiS:'Couriers United is player-run jobs, crews that form live, couriers who deliver and careers to climb. Want the one-minute tour?',
       byeT:'Ready for launch', byeS:'You know the essentials. Set yourself available, take your first job and start your career. You can replay this tour any time from your settings.',
       byeGo:'See the jobs', replay:'Replay the guided tour',
-      nwK:'What\'s new', nwHey:'Hey', nwOne:'New feature on the site', nwMany:'{n} new features on the site', nwSee:'Show me', nwSkip:'Skip', nwEnd:'Finish',
+      nwK:'What\'s new', nwHey:'Hey', nwOne:'New feature on the site', nwMany:'{n} new features on the site', nwSee:'Show me', nwSkip:'Skip', nwEnd:'Finish', nwLong:'long time no see!', nwLongS:'{n} new features since your last visit. Want to see them?', nwLongGo:'Show me what\'s new', nwLater:'Later', nwMore:'+ {n} more',
       steps:{
         nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
         quick:['Quick actions','Your 3 shortcuts from the dashboard: go available for a crew, "Trade" for trading and your cargo, and "Refinery" to track your ores. Everything else is under the Create button.'],
@@ -151,7 +151,19 @@
   function renderCard(s){
     var t = T(), n = count(), last = i === STEPS.length - 1;
     var html;
-    if(s.k === 'hi' && NEWS){
+    if(s.k === 'hi' && NEWS && NEWS.length > 2){
+      // retour après une longue absence : une phrase et les titres seulement (pas tous les textes, la fenêtre déborderait) ;
+      // la visite qui suit ne montre que les parties nouvelles
+      var Ll = lang(), shown = NEWS.slice(0, 5);
+      html = '<div class="cu-tour-in cu-tour-hi is-news is-long">' + hudSvg() +
+        '<div class="cu-tour-k"><i></i>' + esc(t.nwK) + ' · ' + esc(t.nwMany.replace('{n}', NEWS.length)) + '</div>' +
+        '<h2>' + esc(t.nwHey) + (name() ? ' <span>' + esc(name()) + '</span>' : '') + ', ' + esc(t.nwLong) + '</h2>' +
+        '<p>' + esc(t.nwLongS.replace('{n}', NEWS.length)) + '</p>' +
+        '<ul class="cu-tour-nwl">' + shown.map(function(x, k){ var c = x[Ll] || x.fr; return '<li style="--i:' + k + '">' + esc(c.t) + '</li>'; }).join('') +
+          (NEWS.length > shown.length ? '<li class="more" style="--i:' + shown.length + '">' + esc(t.nwMore.replace('{n}', NEWS.length - shown.length)) + '</li>' : '') + '</ul>' +
+        '<div class="cu-tour-big"><button type="button" class="btn-primary" data-t="next">' + esc(t.nwLongGo) + ' ›</button>' +
+        '<button type="button" class="btn-secondary" data-t="skip">' + esc(t.nwLater) + '</button></div></div>';
+    } else if(s.k === 'hi' && NEWS){
       // fenêtre « nouveauté » : on salue le joueur, on nomme la (les) fonctionnalité(s), Voir / Passer
       var L = lang();
       html = '<div class="cu-tour-in cu-tour-hi is-news">' + hudSvg() +

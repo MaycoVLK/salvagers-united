@@ -114,6 +114,9 @@
   "functions": {
     "api/ogimg.js": {
       "includeFiles": "api/_og/**"
+    },
+    "api/uex.js": {
+      "maxDuration": 30
     }
   },
   "images": {

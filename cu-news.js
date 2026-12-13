@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-13-trade-routes', at:'2026-12-13',
+    fr:{ t:'Commerce : routes à plusieurs arrêts', s:'Un seul terminal remplit rarement ta soute. L\'achat-revente compose maintenant 3 routes à plusieurs arrêts (gain max, gain par heure, petit budget) : on charge sur plusieurs terminaux, souvent sur la même lune, puis on vend au meilleur endroit. Si un autre système rapporte nettement plus (Pyro, par exemple), une des 3 routes t\'y emmène par le portail : « Vaut le voyage ». La route s\'anime sur la carte, zoomable à la molette ou au pincement, avec l\'investissement, la plus-value, les Gm et quoi acheter et vendre à chaque arrêt.' },
+    en:{ t:'Trade: multi-stop routes', s:'One terminal rarely fills your hold. Trading now builds 3 multi-stop routes (max profit, profit per hour, small budget): load up at several terminals, often on the same moon, then sell at the best place. If another system pays much more (Pyro, for example), one of the 3 routes takes you there through the gateway: "Worth the trip". The route animates on the map, zoomable with the scroll wheel or a pinch, with the investment, profit, Gm and what to buy and sell at each stop.' },
+    site:['trade'], overlay:['sell'] },
   { id:'2026-12-12-hot-cargo', at:'2026-12-12',
     fr:{ t:'Où vendre : cargaison volée', s:'Cargo piraté ? Dans « Où vendre ma cargaison », active « Marchandises volées » : seuls les terminaux qui ne posent pas de questions (comme Devlin Scrap & Salvage) sont proposés, et tout le site passe en mode pirate.' },
     en:{ t:'Where to sell: stolen cargo', s:'Pirated cargo? In "Where to sell my cargo", turn on "Stolen goods": only terminals that ask no questions (like Devlin Scrap & Salvage) are suggested, and the whole site goes pirate mode.' },

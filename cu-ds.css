@@ -1620,3 +1620,128 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
 .cu-dk-pi.is-rf-ok:hover .cu-rf-got{ background:color-mix(in srgb, var(--ok) 14%, transparent); }
 .cu-dk-pi.is-rf .tx{ min-width:0; }
 .cu-dk-pi.is-rf .tx b, .cu-dk-pi.is-rf .tx small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* =====================================================================
+   ROUTES MULTI-ARRÊTS (cu-route.js, Commerce › Achat-revente)
+   Fait avec les briques du funnel : 3 cartes de résultat .ds-fn-rc (la choisie en .is-best), chiffres .ds-fn-facts,
+   numéros .ds-fn-rank, étiquettes .ds-tag (CUKit.tag), titre .ds-h. Propre à cette page : la carte .cu-rt-map
+   (molette / pincement) et la feuille de route .cu-rt-steps. Achat = accent, vente = vert, portail = info.
+   ===================================================================== */
+.cu-rt{ --rt-buy:var(--accent); --rt-sell:var(--ok); --rt-start:var(--text-2); display:flex; flex-direction:column; gap:var(--s6); container:rt / inline-size; }
+/* les 3 routes : cartes du funnel, toutes de même largeur, cliquables */
+.cu-rt-res{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.cu-rt-rc{ cursor:pointer; gap:var(--s4); transition:border-color .25s var(--ease), transform .25s var(--ease); }
+.cu-rt-rc:not(.is-best):hover{ border-color:var(--line-2); transform:translateY(-2px); }
+.cu-rt-rc:focus-visible{ outline:none; border-color:var(--accent); }
+.cu-rt-rc .ds-fn-gain b, .cu-rt-rc:not(.is-best) .ds-fn-gain b{ font-size:2.2rem; }   /* même taille partout : rien ne saute quand on change de route */
+.cu-rt-rc:not(.is-best) .ds-fn-gain b{ color:color-mix(in srgb, var(--ok) 80%, var(--text-2)); }
+.cu-rt-rc header .ds-tag{ margin-left:auto; flex:none; }
+.cu-rt-rc .ds-fn-gain small{ white-space:nowrap; }
+.cu-rt-rc.is-new{ animation:cuRtNew 1.2s var(--ease-out) both; }
+@keyframes cuRtNew{ 0%{ opacity:0; transform:translateY(14px); } 100%{ opacity:1; transform:none; } }
+
+/* carte + colonne de la route choisie */
+.cu-rt-main{ display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(320px, 1fr); gap:var(--s6); align-items:stretch; }
+/* la carte fait au moins 1000 × 660 et s'étire jusqu'à la dernière étape de la feuille de route (plus de ciel étoilé, rien de déformé) */
+.cu-rt-map{ position:relative; overflow:hidden; touch-action:none; cursor:grab; user-select:none;
+  border:1px solid var(--line); clip-path:var(--clip-sm);
+  /* espace profond : vignette sombre ; étoiles et nébuleuse sont dans le SVG (elles suivent le zoom) */
+  background:radial-gradient(120% 90% at 50% 45%, color-mix(in srgb, var(--bg2) 70%, #0b0d14), #040507 78%); }
+.cu-rt-map::before{ content:""; display:block; padding-top:66%; }
+.cu-rt-map::after{ content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 80px rgba(0,0,0,.65); }
+.cu-rt-map.is-grab{ cursor:grabbing; }
+.cu-rt-map > svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.cu-rt-neb0{ stop-color:var(--accent); stop-opacity:.09; } .cu-rt-neb1{ stop-color:var(--accent); stop-opacity:.025; } .cu-rt-neb2{ stop-color:var(--accent); stop-opacity:0; }
+.cu-rt-stars circle{ fill:#dfe6ff; }
+.cu-rt-stars .is-tw{ animation:cuRtTw 3.6s ease-in-out infinite; }
+@keyframes cuRtTw{ 0%, 100%{ opacity:.25; } 50%{ opacity:1; } }
+.cu-rt-orbit{ fill:none; stroke:var(--line-2); stroke-dasharray:2 6; opacity:.7; }
+.cu-rt-pl{ fill:color-mix(in srgb, var(--text) 10%, var(--bg2)); stroke:var(--line-2); }
+.cu-rt-moon{ fill:var(--bg2); stroke:var(--line-2); }
+.cu-rt-lp{ fill:var(--muted); opacity:.55; }
+.cu-rt-gw{ fill:none; stroke:var(--muted); opacity:.7; }
+.cu-rt-gw.is-key{ stroke:var(--info, #52b6ff); opacity:1; fill:color-mix(in srgb, var(--info, #52b6ff) 15%, transparent); }
+.cu-rt-tunnel{ fill:none; stroke:color-mix(in srgb, var(--info, #52b6ff) 22%, transparent); stroke-linecap:round; }
+.cu-rt-big{ font-family:var(--f-hud); font-weight:600; letter-spacing:.12em; text-transform:uppercase; fill:var(--text-2); }
+.cu-rt-lbl, .cu-rt-sys{ font-family:var(--f-mono); fill:var(--muted); }
+.cu-rt-lbl.is-key{ fill:var(--info, #52b6ff); }
+.cu-rt-lead{ fill:none; stroke:var(--muted); opacity:.6; }
+.cu-rt-route-bg{ fill:none; stroke:var(--line-2); }
+.cu-rt-route{ fill:none; stroke:var(--accent); stroke-linecap:round; filter:drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 60%, transparent)); }
+/* la route reste vivante une fois tracée : particules qui avancent + comète en boucle */
+.cu-rt-flow, .cu-rt-comet{ fill:none; stroke-linecap:round; opacity:0; transition:opacity .6s var(--ease); pointer-events:none; }
+.cu-rt-flow{ stroke:#fff3d6; }
+.cu-rt-comet{ stroke:var(--accent); stroke-dasharray:.045 .955; filter:drop-shadow(0 0 6px var(--accent)); }
+svg.is-live .cu-rt-flow{ opacity:.7; animation:cuRtFlow 1.1s linear infinite; }
+svg.is-live .cu-rt-comet{ opacity:1; animation:cuRtComet 3.4s cubic-bezier(.45,.05,.55,.95) infinite; }
+svg.is-live .cu-rt-route{ animation:cuRtGlow 2.6s ease-in-out infinite; }
+@keyframes cuRtFlow{ to{ stroke-dashoffset:var(--fl, -14px); } }
+@keyframes cuRtComet{ from{ stroke-dashoffset:1.05; } to{ stroke-dashoffset:0; } }
+@keyframes cuRtGlow{ 0%, 100%{ opacity:.85; } 50%{ opacity:1; } }
+.cu-rt-stop{ transition:opacity .35s var(--ease); }
+.cu-rt-stop rect{ fill:var(--bg2); stroke:var(--rt-start); }
+.cu-rt-stop.is-buy rect{ stroke:var(--rt-buy); } .cu-rt-stop.is-sell rect{ stroke:var(--rt-sell); }
+.cu-rt-stop.is-done rect{ fill:var(--rt-start); } .cu-rt-stop.is-buy.is-done rect{ fill:var(--rt-buy); } .cu-rt-stop.is-sell.is-done rect{ fill:var(--rt-sell); }
+.cu-rt-ping{ fill:none; stroke:var(--accent); opacity:0; transform-box:fill-box; transform-origin:center; }
+.cu-rt-stop.is-now .cu-rt-ping{ animation:cuRtPing 1.2s var(--ease-out) infinite; }
+.cu-rt-stop.is-sell .cu-rt-ping{ stroke:var(--ok); }
+@keyframes cuRtPing{ from{ opacity:.9; transform:scale(1); } to{ opacity:0; transform:scale(3.2); } }
+.cu-rt-sl{ font-family:var(--f-hud); font-weight:600; letter-spacing:.04em; fill:var(--text); paint-order:stroke; stroke:#05060a; stroke-width:3px; stroke-linejoin:round; }
+.cu-rt-ss{ font-family:var(--f-hud); font-weight:600; letter-spacing:.16em; fill:var(--muted); paint-order:stroke; stroke:#05060a; stroke-width:3px; }
+.cu-rt-stop.is-buy .cu-rt-ss{ fill:var(--rt-buy); } .cu-rt-stop.is-sell .cu-rt-ss{ fill:var(--rt-sell); }
+.cu-rt-ship path{ fill:var(--text); stroke:var(--accent); filter:drop-shadow(0 0 6px var(--accent)); }
+.cu-rt-hint{ position:absolute; left:var(--s4); right:130px; top:calc(var(--s3) + 6px); margin:0; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-size:var(--fs-xs); color:var(--muted); opacity:.8; transition:opacity .5s; }
+.cu-rt-map.is-used .cu-rt-hint{ opacity:0; }
+.cu-rt-replay{ all:unset; position:absolute; right:var(--s4); top:var(--s3); z-index:1; display:inline-flex; align-items:center; gap:6px; padding:5px 10px; cursor:pointer;
+  border:1px solid var(--line-2); background:color-mix(in srgb, #05060a 70%, transparent); font-family:var(--f-hud); font-weight:600; font-size:var(--fs-xs); letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--text-2); }
+.cu-rt-replay svg{ width:10px; height:10px; fill:currentColor; }
+.cu-rt-replay:hover, .cu-rt-replay:focus-visible{ outline:none; border-color:var(--accent); color:var(--accent); }
+
+/* colonne : titre, chiffres clés, action, puis la feuille de route */
+.cu-rt-side{ display:flex; flex-direction:column; gap:var(--s5); min-width:0; }
+.cu-rt-side .ds-h{ margin:0; }
+.cu-rt-side .ds-h small{ margin-left:auto; font-family:var(--f-mono); font-size:var(--fs-xs); letter-spacing:.08em; color:var(--muted); }
+.cu-rt-facts{ grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:var(--s4); }
+.cu-rt-facts dd{ font-size:1.15rem; }
+.cu-rt-facts dd{ white-space:normal; }
+.cu-rt-facts dd small{ display:block; margin-top:2px; font-size:var(--fs-xs); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cu-rt-facts dd.is-ok{ color:var(--ok); }
+.cu-rt-acts{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--s4); }
+.cu-rt-acts > .btn-primary, .cu-rt-acts > .btn-secondary{ flex:1 1 220px; justify-content:center; }
+.cu-rt-steps{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.cu-rt-step{ display:grid; grid-template-columns:26px minmax(0, 1fr); gap:var(--s3); padding:var(--s4) 0; border-bottom:1px solid var(--line); opacity:.4; transition:opacity .35s var(--ease); }
+.cu-rt-step.is-done, .cu-rt-step.is-now{ opacity:1; }
+.cu-rt-step .ds-fn-rank{ padding-top:2px; color:var(--muted); transition:color .35s; }
+.cu-rt-step.is-now .ds-fn-rank, .cu-rt-step.is-done .ds-fn-rank{ color:var(--accent); }
+.cu-rt-st-top{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--s3); }
+.cu-rt-st-top b{ min-width:0; font-family:var(--f-hud); font-weight:600; font-size:1.02rem; letter-spacing:.04em; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cu-rt-st-top span{ flex:none; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); }
+.cu-rt-st-sub{ display:flex; flex-wrap:wrap; align-items:center; gap:6px var(--s2); margin-top:6px; }
+.cu-rt-st-sub small{ font-size:var(--fs-xs); color:var(--muted); }
+.cu-rt-goods{ list-style:none; margin:var(--s3) 0 0; padding:0; display:flex; flex-direction:column; gap:4px; }
+.cu-rt-goods li{ display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(11ch, auto); gap:var(--s3); align-items:baseline; font-size:var(--fs-sm); }
+.cu-rt-goods b{ font-weight:500; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cu-rt-goods span{ font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); white-space:nowrap; }
+.cu-rt-goods em{ text-align:right; white-space:nowrap; font-style:normal; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--text-2); }
+.cu-rt-goods .is-sell em{ color:var(--ok); }
+.cu-rt-hold{ margin:var(--s2) 0 0; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); }
+.cu-rt-hold b{ font-weight:500; color:var(--text-2); }
+.cu-rt-gate{ padding:var(--s3) 0 var(--s3) calc(26px + var(--s3)); border-bottom:1px solid var(--line); opacity:.4; transition:opacity .35s var(--ease); }
+.cu-rt-gate.is-done{ opacity:1; }
+
+@container rt (max-width: 900px){
+  .cu-rt-main{ grid-template-columns:1fr; }
+}
+@container rt (max-width: 760px){
+  .cu-rt-res{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:var(--s4); scrollbar-width:none; margin:0 calc(var(--s4) * -1); padding:4px var(--s4); }
+  .cu-rt-res::-webkit-scrollbar{ display:none; }
+  .cu-rt-rc{ flex:0 0 min(82%, 340px); scroll-snap-align:start; }
+  .cu-rt-rc .ds-fn-gain b, .cu-rt-rc:not(.is-best) .ds-fn-gain b{ font-size:1.8rem; }
+}
+@container rt (max-width: 620px){
+  .cu-rt-hint{ display:none; }
+  .cu-rt-map::before{ padding-top:100%; }
+  .cu-rt-acts > button:first-child{ flex-basis:100%; }
+}
+@media (prefers-reduced-motion: reduce){ .cu-rt-rc.is-new, .cu-rt-stop.is-now .cu-rt-ping, svg.is-live .cu-rt-flow, svg.is-live .cu-rt-comet, svg.is-live .cu-rt-route, .cu-rt-stars .is-tw{ animation:none; } }

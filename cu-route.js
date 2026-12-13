@@ -261,8 +261,9 @@
     if(T.k === 'station') return [p[0] + 20, p[1] - 16];
     return [p[0] - 4, p[1] + 6];
   }
-  // étoiles du fond : toujours les mêmes (graine fixe), réparties sur toute la carte
-  var STARS = (function(){ var s = 7, r = function(){ s = (s * 16807) % 2147483647; return s / 2147483647; }, a = []; for(var i = 0; i < 420; i++) a.push([r() * 2900 - 300, r() * 1950 - 180, r(), r()]); return a; })();
+  // étoiles du fond : toujours les mêmes (graine fixe), sur une zone bien plus grande que la carte (une carte haute montre du ciel en plus) ;
+  // seules celles du cadre visible sont dessinées
+  var STARS = (function(){ var s = 7, r = function(){ s = (s * 16807) % 2147483647; return s / 2147483647; }, a = []; for(var i = 0; i < 1100; i++) a.push([r() * 3800 - 750, r() * 3900 - 1350, r(), r()]); return a; })();
 
   /* ------------------------------------------------------------------ vue : 3 cartes, totaux, carte animée, feuille de route */
   function view(el, o){
@@ -333,7 +334,8 @@
         '<radialGradient id="cuRtNeb"><stop offset="0" class="cu-rt-neb0"/><stop offset=".55" class="cu-rt-neb1"/><stop offset="1" class="cu-rt-neb2"/></radialGradient></defs>';
       // fond : nébuleuse douce autour de chaque soleil, champ d'étoiles
       Lo.sys.forEach(function(S){ html += '<ellipse cx="' + S.cx + '" cy="' + S.cy + '" rx="580" ry="400" fill="url(#cuRtNeb)"/>'; });
-      html += '<g class="cu-rt-stars">' + STARS.map(function(st){ return '<circle cx="' + st[0].toFixed(0) + '" cy="' + st[1].toFixed(0) + '" r="' + ((0.5 + st[2] * 1.1) * s).toFixed(2) + '" opacity="' + (0.2 + st[3] * 0.55).toFixed(2) + '"' + (st[3] > 0.86 ? ' class="is-tw" style="animation-delay:' + (st[2] * 4).toFixed(2) + 's"' : '') + '/>'; }).join('') + '</g>';
+      var vx0 = Z.x - 20, vx1 = Z.x + Z.w + 20, vy0 = Z.y - 20, vy1 = Z.y + Z.h + 20;
+      html += '<g class="cu-rt-stars">' + STARS.filter(function(st){ return st[0] > vx0 && st[0] < vx1 && st[1] > vy0 && st[1] < vy1; }).map(function(st){ return '<circle cx="' + st[0].toFixed(0) + '" cy="' + st[1].toFixed(0) + '" r="' + ((0.5 + st[2] * 1.1) * s).toFixed(2) + '" opacity="' + (0.2 + st[3] * 0.55).toFixed(2) + '"' + (st[3] > 0.86 ? ' class="is-tw" style="animation-delay:' + (st[2] * 4).toFixed(2) + 's"' : '') + '/>'; }).join('') + '</g>';
       Lo.sys.forEach(function(S){
         html += '<circle cx="' + S.cx + '" cy="' + S.cy + '" r="40" fill="url(#cuRtSun)" opacity=".35"/><circle cx="' + S.cx + '" cy="' + S.cy + '" r="9" fill="#ffd28a"/>';
         Object.keys(S.planets).forEach(function(f){ var pl = S.planets[f]; html += '<ellipse class="cu-rt-orbit" cx="' + S.cx + '" cy="' + S.cy + '" rx="' + pl.r + '" ry="' + (pl.r * SQ) + '" style="stroke-width:' + s + 'px"/>'; });
@@ -477,7 +479,7 @@
       box.addEventListener('pointermove', function(e){ if(!ptrs[e.pointerId]) return; ptrs[e.pointerId] = [e.clientX, e.clientY]; var ids = Object.keys(ptrs);
         if(pinch && ids.length === 2){ var A = ptrs[ids[0]], B = ptrs[ids[1]], dd = Math.hypot(A[0] - B[0], A[1] - B[1]); Z = Object.assign({}, pinch.z); zoomAt(dd / pinch.d, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2); box.classList.add('is-used'); return; }
         if(drag){ var sc = drag.z.w / drag.w; Z = clampZ({ x:drag.z.x - (e.clientX - drag.x) * sc, y:drag.z.y - (e.clientY - drag.y) * sc, w:drag.z.w, h:drag.z.h }); var sv = box.querySelector('svg'); sv.setAttribute('viewBox', Z.x.toFixed(1) + ' ' + Z.y.toFixed(1) + ' ' + Z.w.toFixed(1) + ' ' + Z.h.toFixed(1)); } });
-      var up = function(e){ delete ptrs[e.pointerId]; if(Object.keys(ptrs).length < 2) pinch = null; if(!Object.keys(ptrs).length){ drag = null; box.classList.remove('is-grab'); } };
+      var up = function(e){ delete ptrs[e.pointerId]; if(Object.keys(ptrs).length < 2) pinch = null; if(!Object.keys(ptrs).length){ if(drag) redrawMap(); drag = null; box.classList.remove('is-grab'); } };   // fin du glisser : on redessine (étoiles du nouveau cadre)
       box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
       box.addEventListener('dblclick', function(e){ if(e.target.closest('button')) return; fit(plans[sel]); redrawMap(); });
     }

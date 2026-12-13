@@ -1641,11 +1641,13 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
 @keyframes cuRtNew{ 0%{ opacity:0; transform:translateY(14px); } 100%{ opacity:1; transform:none; } }
 
 /* carte + colonne de la route choisie */
-.cu-rt-main{ display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(320px, 1fr); gap:var(--s6); align-items:start; }
-.cu-rt-map{ position:sticky; top:calc(var(--top-h, 72px) + var(--s4)); aspect-ratio:1000 / 660; overflow:hidden; touch-action:none; cursor:grab; user-select:none;
+.cu-rt-main{ display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(320px, 1fr); gap:var(--s6); align-items:stretch; }
+/* la carte fait au moins 1000 × 660 et s'étire jusqu'à la dernière étape de la feuille de route (plus de ciel étoilé, rien de déformé) */
+.cu-rt-map{ position:relative; overflow:hidden; touch-action:none; cursor:grab; user-select:none;
   border:1px solid var(--line); clip-path:var(--clip-sm);
   /* espace profond : vignette sombre ; étoiles et nébuleuse sont dans le SVG (elles suivent le zoom) */
   background:radial-gradient(120% 90% at 50% 45%, color-mix(in srgb, var(--bg2) 70%, #0b0d14), #040507 78%); }
+.cu-rt-map::before{ content:""; display:block; padding-top:66%; }
 .cu-rt-map::after{ content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 80px rgba(0,0,0,.65); }
 .cu-rt-map.is-grab{ cursor:grabbing; }
 .cu-rt-map > svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
@@ -1688,10 +1690,10 @@ svg.is-live .cu-rt-route{ animation:cuRtGlow 2.6s ease-in-out infinite; }
 .cu-rt-ss{ font-family:var(--f-hud); font-weight:600; letter-spacing:.16em; fill:var(--muted); paint-order:stroke; stroke:#05060a; stroke-width:3px; }
 .cu-rt-stop.is-buy .cu-rt-ss{ fill:var(--rt-buy); } .cu-rt-stop.is-sell .cu-rt-ss{ fill:var(--rt-sell); }
 .cu-rt-ship path{ fill:var(--text); stroke:var(--accent); filter:drop-shadow(0 0 6px var(--accent)); }
-.cu-rt-hint{ position:absolute; left:var(--s4); right:130px; bottom:calc(var(--s3) + 6px); margin:0; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+.cu-rt-hint{ position:absolute; left:var(--s4); right:130px; top:calc(var(--s3) + 6px); margin:0; pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   font-size:var(--fs-xs); color:var(--muted); opacity:.8; transition:opacity .5s; }
 .cu-rt-map.is-used .cu-rt-hint{ opacity:0; }
-.cu-rt-replay{ all:unset; position:absolute; right:var(--s4); bottom:var(--s3); z-index:1; display:inline-flex; align-items:center; gap:6px; padding:5px 10px; cursor:pointer;
+.cu-rt-replay{ all:unset; position:absolute; right:var(--s4); top:var(--s3); z-index:1; display:inline-flex; align-items:center; gap:6px; padding:5px 10px; cursor:pointer;
   border:1px solid var(--line-2); background:color-mix(in srgb, #05060a 70%, transparent); font-family:var(--f-hud); font-weight:600; font-size:var(--fs-xs); letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--text-2); }
 .cu-rt-replay svg{ width:10px; height:10px; fill:currentColor; }
 .cu-rt-replay:hover, .cu-rt-replay:focus-visible{ outline:none; border-color:var(--accent); color:var(--accent); }
@@ -1730,7 +1732,6 @@ svg.is-live .cu-rt-route{ animation:cuRtGlow 2.6s ease-in-out infinite; }
 
 @container rt (max-width: 900px){
   .cu-rt-main{ grid-template-columns:1fr; }
-  .cu-rt-map{ position:relative; top:auto; }
 }
 @container rt (max-width: 760px){
   .cu-rt-res{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-inline:var(--s4); scrollbar-width:none; margin:0 calc(var(--s4) * -1); padding:4px var(--s4); }
@@ -1740,7 +1741,7 @@ svg.is-live .cu-rt-route{ animation:cuRtGlow 2.6s ease-in-out infinite; }
 }
 @container rt (max-width: 620px){
   .cu-rt-hint{ display:none; }
-  .cu-rt-map{ aspect-ratio:1 / 1; }
+  .cu-rt-map::before{ padding-top:100%; }
   .cu-rt-acts > button:first-child{ flex-basis:100%; }
 }
 @media (prefers-reduced-motion: reduce){ .cu-rt-rc.is-new, .cu-rt-stop.is-now .cu-rt-ping, svg.is-live .cu-rt-flow, svg.is-live .cu-rt-comet, svg.is-live .cu-rt-route, .cu-rt-stars .is-tw{ animation:none; } }

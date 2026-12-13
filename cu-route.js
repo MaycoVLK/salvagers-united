@@ -6,7 +6,7 @@
      /api/uex?q=multi&from=<terminal> : offres de l'orbite du joueur + 2 voisines, reventes du même système, distances UEX d'orbite à orbite ;
      /api/uex?q=far&from=<terminal>   : pour chaque système relié par un portail, ce qui s'y achète et s'y revend (+ ce qu'on peut
                                         acheter ici pour le revendre là-bas) : la route « qui vaut le voyage ».
-   Chaque offre porte aussi le score et le ROI de UEX : les routes qui en contiennent une du haut du classement UEX sont marquées.
+   Le serveur garde toujours les offres du haut du classement UEX (score, ROI) en plus des plus grosses marges.
    Le calcul se fait ici, dans le navigateur : il suit la soute et le budget à l'instant.
      CURoute.load(from) / CURoute.loadFar(from)   → Promise(graphe) / Promise({ far:[graphes] })
      CURoute.plan(G, { scu, budget }, far)        → 3 routes au plus : Gain max · Gain / heure · Petit budget (ou La plus courte),
@@ -22,20 +22,22 @@
   var TX = {
     fr:{ kinds:{ max:'Gain max', ph:'Gain / heure', low:'Petit budget', short:'La plus courte', far:'Vaut le voyage' }, inv:'Investissement', invS:'aUEC à engager', gain:'Plus-value', roi:'{n} du capital',
       trip:'Trajet', jumps:'{n} sauts quantiques', jump1:'1 saut quantique', gate:' + portail', dur:'Durée estimée', perH:'{n} aUEC / h', hold:'Soute', holdS:'remplie au plus haut',
-      sheet:'Feuille de route', stops:'{n} arrêts', start:'Départ', buy:'Achat', sell:'Vente', startBuy:'Départ · achat', sellBuy:'Vente · achat', here:'ici', sameMoon:'même lune', sameOrb:'même orbite',
+      sheet:'Feuille de route', stops:'{n} arrêts', start:'Départ', buy:'Achat', sell:'Vente', startBuy:'Départ · achat', sellBuy:'Vente · achat', via:'+{n} arrêts', via1:'+1 arrêt', perHs:'Par heure', here:'ici', sameMoon:'même lune', sameOrb:'même orbite',
       replay:'Rejouer', take:'Prendre cette route', on:'✓ Route en cours', escort:'Demander une escorte', zoomHint:'Molette ou pincement pour zoomer · double-clic pour recadrer',
       legend:{ buy:'Achat', sell:'Vente', start:'Départ' }, min:'min', hShort:'h', soute:'Soute', none:'Aucune route rentable depuis ce lieu pour le moment.', mapL:'Carte du système {s}, route {r}',
-      gateTo:'Portail → {s}', farMore:'+{n} % vs ici', uex:'Top UEX', uexT:'Contient une des meilleures routes du classement UEX (score ou ROI)' },
+      gateTo:'Portail → {s}', farMore:'+{n} % vs ici' },
     en:{ kinds:{ max:'Max profit', ph:'Profit / hour', low:'Small budget', short:'Shortest', far:'Worth the trip' }, inv:'Investment', invS:'aUEC to commit', gain:'Profit', roi:'{n} of capital',
       trip:'Trip', jumps:'{n} quantum jumps', jump1:'1 quantum jump', gate:' + gateway', dur:'Estimated time', perH:'{n} aUEC / h', hold:'Hold', holdS:'filled at peak',
-      sheet:'Route sheet', stops:'{n} stops', start:'Start', buy:'Buy', sell:'Sell', startBuy:'Start · buy', sellBuy:'Sell · buy', here:'here', sameMoon:'same moon', sameOrb:'same orbit',
+      sheet:'Route sheet', stops:'{n} stops', start:'Start', buy:'Buy', sell:'Sell', startBuy:'Start · buy', sellBuy:'Sell · buy', via:'+{n} stops', via1:'+1 stop', perHs:'Per hour', here:'here', sameMoon:'same moon', sameOrb:'same orbit',
       replay:'Replay', take:'Take this route', on:'✓ Current route', escort:'Request an escort', zoomHint:'Scroll or pinch to zoom · double-click to reframe',
       legend:{ buy:'Buy', sell:'Sell', start:'Start' }, min:'min', hShort:'h', soute:'Hold', none:'No profitable route from here right now.', mapL:'Map of the {s} system, route {r}',
-      gateTo:'Gateway → {s}', farMore:'+{n} % vs here', uex:'Top UEX', uexT:'Includes one of the best routes in the UEX ranking (score or ROI)' }
+      gateTo:'Gateway → {s}', farMore:'+{n} % vs here' }
   };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function num(n){ return Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' '); }
   function mins(m){ m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; }
+  function big(n){ return n >= 1e6 ? (Math.round(n / 1e4) / 100).toLocaleString('fr-FR') + ' M' : n >= 1e4 ? Math.round(n / 1e3) + ' K' : num(n); }
+  var PATH_SEG = '<svg viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5H198"/></svg>';
   function gmTx(g){ return (Math.round(g * 10) / 10).toString().replace('.', ','); }
 
   /* ------------------------------------------------------------------ données */
@@ -50,7 +52,7 @@
     var p = getJ('/api/uex?q=far&from=' + from).then(function(j){ if(j.partial) delete farCache[from]; return j; }, function(e){ delete farCache[from]; throw e; });   // réponse incomplète : on redemandera
     farCache[from] = { at:Date.now(), p:p }; return p;
   }
-  // graphe prêt à l'emploi : noms des ressources, systèmes des orbites, offres en objets, meilleures offres du classement UEX
+  // graphe prêt à l'emploi : noms des ressources, systèmes des orbites, offres en objets
   function prep(G, from){
     if(G._ok) return G;
     if(G.coms && G.coms.length && Array.isArray(G.coms[0])) G.coms = G.coms.map(function(c){ return c[0]; });
@@ -60,9 +62,7 @@
     G._offers = (G.offers || []).map(function(x){ return { o:x[0], d:x[1], c:x[2], po:x[3], pd:x[4], so:x[5] || 0, sd:x[6] || 0, sc:x[8] || 0, roi:x[9] || 0 }; })
       .filter(function(x){ return G.terms[x.o] && G.terms[x.d]; });
     Object.keys(G.terms).forEach(function(id){ var t = G.terms[id]; if(!t.sys) t.sys = G._sys(t.orb); });
-    var top = {};
-    ['sc', 'roi'].forEach(function(f){ G._offers.slice().sort(function(a, b){ return b[f] - a[f]; }).slice(0, 12).forEach(function(x){ if(x[f] > 0) top[x.o + ':' + x.d + ':' + x.c] = 1; }); });
-    G._top = top; G._ok = 1;
+    G._ok = 1;
     return G;
   }
 
@@ -213,7 +213,7 @@
       acc.push(st); return acc; }, []);
     var tmin = best.m + moved / 500;   // monte-charge : ~1 min pour 500 SCU chargés ou déchargés
     return { G:G, stops:stops, invest:p.invest, revenue:p.revenue, profit:p.profit, gm:Math.round(best.gm * 10) / 10, mins:tmin, ph:p.profit / (tmin / 60), peak:peak, legs:legs,
-      gates:gates, far:farSys, uex:p.lots.some(function(l){ return G._top[l.o + ':' + l.d + ':' + l.c]; }),
+      gates:gates, far:farSys,
       sig:Math.round(p.profit) + ':' + best.seq.map(function(id){ return T[id].sys + id; }).join('>'),
       codes:p.lots.map(function(l){ return G.coms[l.c]; }).filter(function(c, i, a){ return a.indexOf(c) === i; }) };
   }
@@ -273,46 +273,47 @@
     el.classList.add('cu-rt');
     function lay(r){ var v = AR > 0.85; if(LoG !== r.G || LoV !== v){ LoG = r.G; LoV = v; Lo = layout(r.G, v); } return Lo; }
 
-    function cardsHtml(){
+    // les 3 routes : les cartes de résultat du funnel (.ds-fn-rc), comme « Où vendre » ; la carte choisie prend le style « meilleure »
+    function cardsHtml(count){
       var t = L();
-      return '<div class="cu-rt-cards" role="tablist">' + plans.map(function(r, i){
-        var dots = r.stops.map(function(s, j){ var a = s.buys.length ? 'buy' : s.sells.length ? 'sell' : 'start'; return (j ? '<i class="cu-rt-dash' + (s.cross ? ' is-gate' : '') + '"></i>' : '') + '<i class="cu-rt-dot is-' + a + '"></i>'; }).join('');
-        var tag = esc(t.kinds[r.kind] || '') + (r.far ? ' · ' + esc(r.far) : '');
-        return '<button type="button" role="tab" class="cu-rt-card' + (i === sel ? ' is-on' : '') + (r.far ? ' is-far' : '') + (fresh[r.sig] ? ' is-new' : '') + '" aria-selected="' + (i === sel) + '" data-rt="' + i + '" style="--i:' + i + '">' +
-          '<span class="cu-rt-card-top"><span class="cu-rt-tag">' + (r.far ? '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/></svg>' : '') + tag + '</span>' +
-            (r.uex ? '<span class="cu-rt-uex" title="' + esc(t.uexT) + '">★ ' + esc(t.uex) + '</span>' : '<span class="cu-rt-letter">' + 'ABC'[i] + '</span>') + '</span>' +
-          '<span class="cu-rt-gain">+' + num(r.profit) + '<small>aUEC</small>' + (r.far && r.more > 0 ? '<em>' + esc(t.farMore.replace('{n}', r.more)) + '</em>' : '') + '</span>' +
-          '<span class="cu-rt-meta"><span><b>' + gmTx(r.gm) + '</b> Gm</span><span><b>' + mins(r.mins) + '</b></span><span><b>' + num(r.ph) + '</b>/h</span></span>' +
-          '<span class="cu-rt-dots" aria-hidden="true">' + dots + '</span>' +
-          '<span class="cu-rt-fill"><span><span>' + esc(t.soute) + '</span><span>' + Math.round(r.peak / ship.scu * 100) + ' %</span></span><i style="--p:' + Math.min(1, r.peak / ship.scu).toFixed(3) + '"></i></span></button>';
+      return '<div class="ds-fn-res cu-rt-res" role="tablist">' + plans.map(function(r, i){
+        var last = r.stops[r.stops.length - 1], mid = r.stops.length - 2;
+        var path = '<div class="ds-fn-path' + (mid > 0 ? ' is-3' : '') + '"><span title="' + esc(r.stops[0].t.n) + '">' + esc(r.stops[0].t.n) + '</span>' + PATH_SEG +
+          (mid > 0 ? '<b>' + esc((mid === 1 ? t.via1 : t.via).replace('{n}', mid)) + '</b>' + PATH_SEG : '') + '<span title="' + esc(last.t.n) + '">' + esc(last.t.n) + '</span></div>';
+        var K = w.CUKit && w.CUKit.tag ? w.CUKit.tag : function(x){ return '<span class="ds-tag">' + x + '</span>'; };
+        return '<article class="ds-fn-rc cu-rt-rc' + (i === sel ? ' is-best' : '') + (fresh[r.sig] ? ' is-new' : '') + '" role="tab" tabindex="0" aria-selected="' + (i === sel) + '" data-rt="' + i + '" style="--i:' + i + '">' +
+          '<header><span class="ds-fn-rank">0' + (i + 1) + '</span><b>' + esc(t.kinds[r.kind] || '') + '</b>' + (r.far ? K(esc(t.gateTo.replace('{s}', r.far)), 'info') : '') + '</header>' +
+          path +
+          '<div class="ds-fn-gain"><b>+<span data-fn-n="' + Math.round(r.profit) + '">' + (count ? '0' : num(r.profit)) + '</span></b><small>aUEC' + (r.far && r.more > 0 ? ' · ' + esc(t.farMore.replace('{n}', r.more)) : '') + '</small></div>' +
+          '<dl class="ds-fn-facts"><div><dt>' + esc(t.dur) + '</dt><dd>≈ ' + mins(r.mins) + '</dd></div><div><dt>' + esc(t.perHs) + '</dt><dd>' + big(r.ph) + '</dd></div></dl></article>';
       }).join('') + '</div>';
     }
-    function totsHtml(r){
+    // résumé de la route choisie : mêmes chiffres clés que les cartes (.ds-fn-facts), en 4 colonnes
+    function statsHtml(r){
       var t = L();
-      return '<div class="cu-rt-tot">' +
-        '<div><small>' + esc(t.inv) + '</small><b>' + num(r.invest) + '</b><em>' + esc(t.invS) + '</em></div>' +
-        '<div><small>' + esc(t.gain) + '</small><b class="ok">+' + num(r.profit) + '</b><em>' + esc(t.roi.replace('{n}', '+' + Math.round(r.profit / r.invest * 100) + ' %')) + '</em></div>' +
-        '<div><small>' + esc(t.trip) + '</small><b>' + gmTx(r.gm) + ' Gm</b><em>' + esc((r.legs === 1 ? t.jump1 : t.jumps.replace('{n}', r.legs)) + (r.gates ? t.gate : '')) + '</em></div>' +
-        '<div><small>' + esc(t.dur) + '</small><b>' + mins(r.mins) + '</b><em>' + esc(t.perH.replace('{n}', num(r.ph))) + '</em></div>' +
-        '<div><small>' + esc(t.hold) + '</small><b>' + Math.round(r.peak / ship.scu * 100) + ' %</b><em>' + num(r.peak) + ' / ' + num(ship.scu) + ' SCU</em></div></div>';
+      return '<dl class="ds-fn-facts cu-rt-facts">' +
+        '<div><dt>' + esc(t.inv) + '</dt><dd>' + num(r.invest) + '</dd></div>' +
+        '<div><dt>' + esc(t.gain) + '</dt><dd class="is-ok">+' + num(r.profit) + ' <small>+' + Math.round(r.profit / r.invest * 100) + ' %</small></dd></div>' +
+        '<div><dt>' + esc(t.trip) + '</dt><dd>' + gmTx(r.gm) + ' Gm <small>' + esc((r.legs === 1 ? t.jump1 : t.jumps.replace('{n}', r.legs)) + (r.gates ? t.gate : '')) + '</small></dd></div>' +
+        '<div><dt>' + esc(t.hold) + '</dt><dd>' + num(r.peak) + ' <small>/ ' + num(ship.scu) + ' SCU</small></dd></div></dl>';
     }
+    // feuille de route : une ligne par arrêt, numéro du funnel (.ds-fn-rank), action en étiquette (.ds-tag), marchandises en dessous
     function sheetHtml(r){
-      var t = L(), G = r.G;
-      return '<div class="cu-rt-sheet"><div class="cu-rt-sheet-h"><span>' + esc(t.sheet) + '</span><small>' + esc(t.stops.replace('{n}', r.stops.length)) + '</small></div><ol class="cu-rt-steps">' +
+      var t = L(), G = r.G, K = w.CUKit && w.CUKit.tag ? w.CUKit.tag : function(x){ return '<span class="ds-tag">' + x + '</span>'; };
+      return '<ol class="cu-rt-steps">' +
         r.stops.map(function(s, j){
-          var a = s.buys.length ? 'buy' : s.sells.length ? 'sell' : 'start', act = s.buys.length && s.sells.length ? t.sellBuy : a === 'buy' ? (j === 0 ? t.startBuy : t.buy) : a === 'sell' ? t.sell : t.start;
+          var tags = (j === 0 ? K(esc(t.start)) : '') + (s.buys.length ? K(esc(t.buy), 'accent') : '') + (s.sells.length ? K(esc(t.sell), 'ok') : '');
           var dist = j === 0 ? t.here : s.same === 'moon' ? t.sameMoon : s.same === 'orb' ? t.sameOrb : '+' + gmTx(s.gm) + ' Gm';
           var where = [s.t.mo, s.t.pl || (G.orbits[s.t.orb] || '')].filter(Boolean).filter(function(v, i, x){ return x.indexOf(v) === i && v !== s.t.n; }).join(' · ');
           if(r.far) where = [where, s.t.sys].filter(Boolean).join(' · ');
-          var goods = s.buys.map(function(g){ return '<div class="cu-rt-good"><b>' + esc(g.c) + '</b><span>' + num(g.q) + ' SCU × ' + num(g.p) + '</span><em>−' + num(g.q * g.p) + '</em></div>'; })
-            .concat(s.sells.map(function(g){ return '<div class="cu-rt-good is-sell"><b>' + esc(g.c) + '</b><span>' + num(g.q) + ' SCU × ' + num(g.p) + '</span><em>+' + num(g.q * g.p) + '</em></div>'; })).join('');
-          return (s.cross ? '<li class="cu-rt-gate" data-gate="' + j + '"><span class="cu-rt-gate-ic" aria-hidden="true"></span><span>' + esc(t.gateTo.replace('{s}', s.t.sys)) + '</span></li>' : '') +
-            '<li class="cu-rt-step is-' + a + '" data-step="' + j + '"><span class="cu-rt-n"><span>' + (j + 1) + '</span></span><div>' +
-            '<div class="cu-rt-st-top"><span class="cu-rt-act">' + esc(act) + '</span><span class="cu-rt-gm' + (s.same ? ' is-same' : '') + '">' + esc(dist) + '</span></div>' +
-            '<p class="cu-rt-place">' + esc(s.t.n) + (where ? '<small>' + esc(where) + '</small>' : '') + '</p>' +
-            (goods ? '<div class="cu-rt-goods">' + goods + '</div>' : '') +
-            (goods ? '<div class="cu-rt-hold"><span>' + esc(t.soute) + '</span><i style="--p:' + Math.min(1, s.hold / ship.scu).toFixed(3) + '"></i><span>' + num(s.hold) + ' / ' + num(ship.scu) + '</span></div>' : '') + '</div></li>';
-        }).join('') + '</ol></div>';
+          var goods = s.buys.map(function(g){ return '<li><b>' + esc(g.c) + '</b><span>' + num(g.q) + ' SCU × ' + num(g.p) + '</span><em>−' + num(g.q * g.p) + '</em></li>'; })
+            .concat(s.sells.map(function(g){ return '<li class="is-sell"><b>' + esc(g.c) + '</b><span>' + num(g.q) + ' SCU × ' + num(g.p) + '</span><em>+' + num(g.q * g.p) + '</em></li>'; })).join('');
+          return (s.cross ? '<li class="cu-rt-gate" data-gate="' + j + '">' + K(esc(t.gateTo.replace('{s}', s.t.sys)), 'info') + '</li>' : '') +
+            '<li class="cu-rt-step" data-step="' + j + '"><span class="ds-fn-rank">' + (j < 9 ? '0' : '') + (j + 1) + '</span><div>' +
+            '<div class="cu-rt-st-top"><b>' + esc(s.t.n) + '</b><span>' + esc(dist) + '</span></div>' +
+            '<div class="cu-rt-st-sub">' + tags + (where ? '<small>' + esc(where) + '</small>' : '') + '</div>' +
+            (goods ? '<ul class="cu-rt-goods">' + goods + '</ul><p class="cu-rt-hold">' + esc(t.soute) + ' <b>' + num(s.hold) + '</b> / ' + num(ship.scu) + '</p>' : '') + '</div></li>';
+        }).join('') + '</ol>';
     }
     // points de passage d'une route : chaque arrêt, et les deux portails quand on change de système
     function waypoints(r){
@@ -409,21 +410,25 @@
       return z;
     }
 
-    function render(){
+    function render(count){
       var r = plans[sel], t = L();
       if(!r){ el.innerHTML = '<p class="ds-fn-msg">' + esc(t.none) + '</p>'; return; }
       var on = o.isOn ? o.isOn(info(r)) : false;
-      el.innerHTML = cardsHtml() + totsHtml(r) +
+      el.innerHTML = cardsHtml(count) +
         '<div class="cu-rt-main"><div class="cu-rt-map" data-map>' + mapSvg(r) +
-          '<div class="cu-rt-map-hd"><span>' + 'ABC'[sel] + ' · <b>' + esc(t.kinds[r.kind] || '') + (r.far ? ' · ' + esc(r.far) : '') + '</b></span><span>' + gmTx(r.gm) + ' Gm · ' + esc(t.stops.replace('{n}', r.stops.length)) + '</span></div>' +
-          '<div class="cu-rt-legend"><span><i class="cu-rt-dot is-buy"></i>' + esc(t.legend.buy) + '</span><span><i class="cu-rt-dot is-sell"></i>' + esc(t.legend.sell) + '</span><span><i class="cu-rt-dot is-start"></i>' + esc(t.legend.start) + '</span></div>' +
           '<p class="cu-rt-hint">' + esc(t.zoomHint) + '</p>' +
-          '<button type="button" class="cu-rt-replay" data-replay><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z"/></svg>' + esc(t.replay) + '</button></div>' +
-        sheetHtml(r) + '</div>' +
-        '<div class="cu-rt-acts"><button type="button" class="' + (on ? 'btn-secondary is-on' : 'btn-primary') + '" data-rt-take aria-pressed="' + on + '">' + esc(on ? t.on : t.take) + '</button>' +
-        (o.onEscort ? '<button type="button" class="mk-link" data-rt-escort>' + esc(t.escort) + '</button>' : '') + '</div>';
+          '<button type="button" class="cu-rt-replay" data-replay aria-label="' + esc(t.replay) + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z"/></svg>' + esc(t.replay) + '</button></div>' +
+        '<div class="cu-rt-side"><h3 class="ds-h">' + esc(t.sheet) + '<small>' + esc(t.kinds[r.kind] || '') + (r.far ? ' · ' + esc(r.far) : '') + '</small></h3>' +
+          statsHtml(r) +
+          '<div class="ds-fn-acts cu-rt-acts"><button type="button" class="' + (on ? 'btn-secondary is-on' : 'btn-primary') + '" data-rt-take aria-pressed="' + on + '">' + esc(on ? t.on : t.take) + '</button>' +
+            (o.onEscort ? '<button type="button" class="mk-link" data-rt-escort>' + esc(t.escort) + '</button>' : '') + '</div>' +
+          sheetHtml(r) + '</div></div>';
       bindMap();
       paint();
+      if(count && w.CUFunnel && w.CUFunnel.count) w.CUFunnel.count(el.querySelector('.cu-rt-res'));
+      // téléphone : les cartes défilent à l'horizontale, la route choisie reste visible
+      var res = el.querySelector('.cu-rt-res'), cur = res && res.querySelector('.is-best');
+      if(cur && res.scrollWidth > res.clientWidth + 4) res.scrollLeft = cur.offsetLeft - res.offsetLeft - 14;
     }
     function redrawMap(){ var box = el.querySelector('[data-map]'), old = box && box.querySelector('svg'); if(!old) return; var tmp = d.createElement('div'); tmp.innerHTML = mapSvg(plans[sel]); box.replaceChild(tmp.firstChild, old); paint(); }
     // avancement de l'animation : tracé, vaisseau, arrêts et feuille de route
@@ -438,7 +443,7 @@
       var sv = el.querySelector('[data-map] svg'); if(sv) sv.classList.toggle('is-live', k >= 1);
       var reached = 0; geo.at.forEach(function(ix, j){ if(geo.len[ix] <= want + 0.5) reached = j; });
       [].forEach.call(el.querySelectorAll('[data-stop]'), function(g){ var j = +g.getAttribute('data-stop'); g.setAttribute('opacity', j <= reached ? '1' : '.3'); g.classList.toggle('is-done', j <= reached); g.classList.toggle('is-now', j === reached && k < 1); });
-      [].forEach.call(el.querySelectorAll('[data-step]'), function(li){ var j = +li.getAttribute('data-step'); li.classList.toggle('is-done', j < reached || k >= 1); li.classList.toggle('is-now', j === reached && k < 1); });
+      [].forEach.call(el.querySelectorAll('[data-step]'), function(li){ var j = +li.getAttribute('data-step'); li.classList.toggle('is-done', j <= reached || k >= 1); li.classList.toggle('is-now', j === reached && k < 1); });
       [].forEach.call(el.querySelectorAll('[data-gate]'), function(li){ li.classList.toggle('is-done', +li.getAttribute('data-gate') <= reached || k >= 1); });
     }
     function play(){
@@ -482,6 +487,7 @@
         price:0, buy:0, qty:r.peak, total:r.profit, crates:null, commodity:r.codes.join(', '), code:r.codes.length > 2 ? r.codes.length + (lang() === 'en' ? ' goods' : ' ressources') : r.codes.join(' + '),
         from:first.t.n, via:r.stops.slice(1, -1).map(function(s){ return s.t.n; }).join(' → ') || null, multi:1, at:Date.now() };
     }
+    el.addEventListener('keydown', function(e){ var c = e.target.closest('[data-rt]'); if(c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); c.click(); } });
     el.addEventListener('click', function(e){
       var c = e.target.closest('[data-rt]'); if(c){ var i = +c.getAttribute('data-rt'); if(i !== sel) pickRoute(i); else play(); return; }
       if(e.target.closest('[data-replay]')){ play(); return; }
@@ -489,7 +495,7 @@
       if(e.target.closest('[data-rt-escort]') && o.onEscort){ o.onEscort(info(plans[sel])); }
     });
     if(plans.length) fit(plans[0]);
-    render(); play();
+    render(true); play();
     return {
       destroy:function(){ cancelAnimationFrame(raf); if(ro) ro.disconnect(); el.innerHTML = ''; },
       refresh:function(){ var keep = k; render(); k = keep; paint(); },
@@ -501,7 +507,7 @@
         plans = next || [];
         var i = cur ? plans.map(function(r){ return r.sig; }).indexOf(cur.sig) : -1;
         if(i >= 0){ sel = i; var keep = k; render(); k = keep; paint(); }
-        else { sel = 0; if(plans.length) fit(plans[0]); render(); play(); }
+        else { sel = 0; if(plans.length) fit(plans[0]); render(true); play(); }
         fresh = {};   // l'apparition ne se joue qu'une fois
       }
     };

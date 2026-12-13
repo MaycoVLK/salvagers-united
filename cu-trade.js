@@ -432,8 +432,8 @@
       wait(1000).then(function(){ return tapK('[data-fn-pick="trade"]'); }).then(function(){ pick('what', 'trade'); return wait(1300); })
         .then(function(){ return tapK('[data-fn-pick="41"]'); }).then(function(){ pick('ship', '41'); return wait(1300); })
         .then(function(){ return tapK('[data-fn-pick="-1"]'); }).then(function(){ pick('from', '-1'); return wait(7200); })
-        // routes multi-arrêts : on ouvre la route B (gain par heure), sa carte s'anime
-        .then(function(){ return tapK('.cu-rt-card[data-rt="1"]'); }).then(function(b){ if(b) b.click(); })
+        // routes multi-arrêts : on ouvre la route C (le voyage vers Pyro), sa carte s'anime
+        .then(function(){ return tapK('.cu-rt-rc[data-rt="2"]'); }).then(function(b){ if(b) b.click(); })
         .catch(function(){});
     }
     function stopDemo(){ clearTimers(); demoRun++; }

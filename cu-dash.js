@@ -184,14 +184,25 @@
   /* Commerce (cu-trade.js) : l'action rapide ouvre la page Commerce ; la route choisie s'affiche ici en bandeau (CUSell.now) */
   var WHERE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/></svg>';
   function RF_IC(){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (window.CURefinery ? window.CURefinery.icon : '') + '</svg>'; }
-  function sellPanelHtml(){ return '<section class="cu-dk-sellp" id="cuSellP" style="--i:5"><div class="cu-sell-now cu-dk-sell-now" hidden></div></section>'; }
+  // route multi-arrêts en cours : sa carte et ses étapes (CURoute, même vue que la page Commerce) sous le bandeau, en tête du dashboard
+  // jusqu'à « Terminer » ; tout le reste glisse en dessous
+  function sellPanelHtml(){ return '<section class="cu-dk-sellp" id="cuSellP" style="--i:0"><div class="cu-sell-now cu-dk-sell-now" hidden></div><div class="cu-dk-route" hidden></div></section>'; }
+  var routeView = null, routeSig = '';
   function syncSell(){
     var p = $('cuSellP'); if(!p) return;
     var nb = p.querySelector('.cu-dk-sell-now'), html = window.CUSell ? window.CUSell.now(LANG, true) : '';
     if(nb.getAttribute('data-h') !== html){ nb.setAttribute('data-h', html); nb.innerHTML = html; }   // pas de ré-animation à chaque passage
     nb.hidden = !html; p.classList.toggle('has-now', !!html);
+    var a = window.CUSell && window.CUSell.active(), box = p.querySelector('.cu-dk-route');
+    var r = a && a.plan && window.CURoute && window.CURoute.restore ? window.CURoute.restore(a.plan) : null, sig = r ? r.sig + '|' + L() : '';
+    if(sig === routeSig && routeView && box.isConnected && box.childNodes.length) return;
+    if(routeView){ routeView.destroy(); routeView = null; }
+    routeSig = sig; box.hidden = !r; p.classList.toggle('has-route', !!r);
+    box.innerHTML = '';
+    if(r){ var host = d.createElement('div'); box.appendChild(host); routeView = window.CURoute.view(host, { plans:[r], single:true, lang:function(){ return L(); }, ship:{ scu:a.plan.scu || r.peak || 1 } }); }
   }
   window.addEventListener('cu-sell-route', function(){ syncSell(); });
+  window.addEventListener('load', function(){ syncSell(); });   // cu-route.js est chargé après ce fichier
 
   function marketHtml(){
     var t = T(), list = (C.market || []).slice(0, 6), cards = '';
@@ -216,7 +227,7 @@
     // tuile par tuile : seule une tuile qui a changé est redessinée (pas d'animation rejouée ailleurs)
     // rien d'urgent et aucun event : une seule ligne d'état au lieu de deux grands encarts vides
     var calm = !prioItems().length && !nextEvent();
-    var parts = (calm ? [quietHtml()] : [prioHtml(), eventHtml()]).concat([careerHtml(), quickHtml(), sellPanelHtml(), actHtml(), marketHtml()]);
+    var parts = [sellPanelHtml()].concat(calm ? [quietHtml()] : [prioHtml(), eventHtml()]).concat([careerHtml(), quickHtml(), actHtml(), marketHtml()]);
     var sigs = parts.map(function(h){ return h.replace(/<!--cd-->[\s\S]*?<!--\/cd-->/g, '').replace(/<b class="cu-dk-n" data-to="(\d+)">[^<]*</g, 'N$1'); });
     var first = !shownSig;
     if(first){ deck.innerHTML = parts.join(''); }

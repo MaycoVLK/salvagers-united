@@ -265,7 +265,24 @@
   // seules celles du cadre visible sont dessinées
   var STARS = (function(){ var s = 7, r = function(){ s = (s * 16807) % 2147483647; return s / 2147483647; }, a = []; for(var i = 0; i < 1100; i++) a.push([r() * 3800 - 750, r() * 3900 - 1350, r(), r()]); return a; })();
 
-  /* ------------------------------------------------------------------ vue : 3 cartes, totaux, carte animée, feuille de route */
+  /* ------------------------------------------------------------------ route en cours : de quoi la redessiner ailleurs (dashboard)
+     snap(r) → objet simple (gardé avec la route en cours, localStorage) · restore(snap) → route prête pour view(el, { plans:[r], single:true }) */
+  function snap(r, scu){
+    var G = r.G, terms = {}; r.stops.forEach(function(s){ terms[s.tid] = s.t; });
+    return { v:1, scu:scu, kind:r.kind, far:r.far, invest:r.invest, profit:r.profit, gm:r.gm, mins:r.mins, ph:r.ph, peak:r.peak, legs:r.legs, gates:r.gates, sig:r.sig, codes:r.codes,
+      stops:r.stops.map(function(s){ return { tid:s.tid, gm:s.gm, cross:s.cross, same:s.same, buys:s.buys, sells:s.sells, hold:s.hold }; }),
+      G:{ from:G.from, sys:G.sys || '', gwH:G.gwH || 0, gwT:G.gwT || 0, orbits:G.orbits, osys:G.osys || {}, od:{}, terms:terms, coms:[], offers:[] } };
+  }
+  function restore(p){
+    if(!p || p.v !== 1 || !p.G || !p.stops) return null;
+    var G = prep(JSON.parse(JSON.stringify(p.G))), r = {};
+    Object.keys(p).forEach(function(k){ if(k !== 'G' && k !== 'stops') r[k] = p[k]; });
+    r.G = G; r.stops = p.stops.map(function(s){ var x = Object.assign({}, s); x.t = G.terms[s.tid]; return x; }).filter(function(s){ return s.t; });
+    return r.stops.length ? r : null;
+  }
+
+  /* ------------------------------------------------------------------ vue : 3 cartes, totaux, carte animée, feuille de route
+     single:true → une seule route, sans cartes ni bouton (route en cours sur le dashboard) */
   function view(el, o){
     var lang = function(){ return o.lang && o.lang() === 'en' ? 'en' : 'fr'; }, L = function(){ return TX[lang()]; };
     var plans = o.plans || [], sel = 0, k = 0, raf = 0, ship = o.ship || { scu:1 }, fresh = {};
@@ -416,18 +433,18 @@
       var r = plans[sel], t = L();
       if(!r){ el.innerHTML = '<p class="ds-fn-msg">' + esc(t.none) + '</p>'; return; }
       var on = o.isOn ? o.isOn(info(r)) : false;
-      el.innerHTML = cardsHtml(count) +
+      el.innerHTML = (o.single ? '' : cardsHtml(count)) +
         '<div class="cu-rt-main"><div class="cu-rt-map" data-map>' + mapSvg(r) +
           '<p class="cu-rt-hint">' + esc(t.zoomHint) + '</p>' +
           '<button type="button" class="cu-rt-replay" data-replay aria-label="' + esc(t.replay) + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z"/></svg>' + esc(t.replay) + '</button></div>' +
         '<div class="cu-rt-side"><h3 class="ds-h">' + esc(t.sheet) + '<small>' + esc(t.kinds[r.kind] || '') + (r.far ? ' · ' + esc(r.far) : '') + '</small></h3>' +
           statsHtml(r) +
-          '<div class="ds-fn-acts cu-rt-acts"><button type="button" class="' + (on ? 'btn-secondary is-on' : 'btn-primary') + '" data-rt-take aria-pressed="' + on + '">' + esc(on ? t.on : t.take) + '</button>' +
-            (o.onEscort ? '<button type="button" class="mk-link" data-rt-escort>' + esc(t.escort) + '</button>' : '') + '</div>' +
+          (o.single ? '' : '<div class="ds-fn-acts cu-rt-acts"><button type="button" class="' + (on ? 'btn-secondary is-on' : 'btn-primary') + '" data-rt-take aria-pressed="' + on + '">' + esc(on ? t.on : t.take) + '</button>' +
+            (o.onEscort ? '<button type="button" class="mk-link" data-rt-escort>' + esc(t.escort) + '</button>' : '') + '</div>') +
           sheetHtml(r) + '</div></div>';
       bindMap();
       paint();
-      if(count && w.CUFunnel && w.CUFunnel.count) w.CUFunnel.count(el.querySelector('.cu-rt-res'));
+      if(count && !o.single && w.CUFunnel && w.CUFunnel.count) w.CUFunnel.count(el.querySelector('.cu-rt-res'));
       // téléphone : les cartes défilent à l'horizontale, la route choisie reste visible
       var res = el.querySelector('.cu-rt-res'), cur = res && res.querySelector('.is-best');
       if(cur && res.scrollWidth > res.clientWidth + 4) res.scrollLeft = cur.offsetLeft - res.offsetLeft - 14;
@@ -487,7 +504,7 @@
       var last = r.stops[r.stops.length - 1], first = r.stops[0];
       return { kind:'trade', tid:+last.tid, terminal:last.t.t || last.t.n, place:last.t.n, loc:last.t.pl || '', sys:last.t.sys || r.G.from.sys, min:Math.round(r.mins), gm:Math.round(r.gm),
         price:0, buy:0, qty:r.peak, total:r.profit, crates:null, commodity:r.codes.join(', '), code:r.codes.length > 2 ? r.codes.length + (lang() === 'en' ? ' goods' : ' ressources') : r.codes.join(' + '),
-        from:first.t.n, via:r.stops.slice(1, -1).map(function(s){ return s.t.n; }).join(' → ') || null, multi:1, at:Date.now() };
+        from:first.t.n, via:r.stops.slice(1, -1).map(function(s){ return s.t.n; }).join(' → ') || null, multi:1, at:Date.now(), plan:snap(r, ship.scu) };
     }
     el.addEventListener('keydown', function(e){ var c = e.target.closest('[data-rt]'); if(c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); c.click(); } });
     el.addEventListener('click', function(e){
@@ -515,5 +532,5 @@
     };
   }
 
-  w.CURoute = { load:load, loadFar:loadFar, plan:plan, view:view, _layout:layout, _prep:prep };
+  w.CURoute = { load:load, loadFar:loadFar, plan:plan, view:view, restore:restore, _layout:layout, _prep:prep };
 })();

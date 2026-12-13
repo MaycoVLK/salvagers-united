@@ -294,6 +294,7 @@
 .cu-deck:not(.ov-deck) .cu-dk-qa .cu-dk-qg{ grid-template-columns:repeat(3, minmax(0,1fr)); }
 .cu-dk-sellp{ grid-column:1 / -1; min-width:0; position:relative; z-index:1; }   /* z-index : au-dessus du fond animé du dashboard */
 .cu-dk-sellp:not(.has-now){ display:none; }
+.cu-dk-route{ margin-top:var(--s5); }   /* route multi-arrêts en cours : carte + étapes (CURoute, mode single) */
 @media (max-width:600px){ .cu-deck:not(.ov-deck) .cu-dk-qa .cu-dk-qg{ grid-template-columns:1fr; } }
 @media (prefers-reduced-motion:reduce){ .cu-sell-now, .ds-combo-list{ animation:none; } }
 

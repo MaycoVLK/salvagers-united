@@ -7,6 +7,7 @@
 //        le client choisit la quantité (soute, budget, stock au départ, demande à l'arrivée) et classe les routes
 //   /api/uex?q=multi&from=75        → routes multi-arrêts : tout ce qui s'achète dans l'orbite du joueur et les 2 orbites voisines,
 //        avec les reventes du même système et les distances d'orbite à orbite (le client compose les 3 routes : cu-route.js)
+//   /api/uex?q=far&from=75          → routes qui valent le voyage : par le portail, charger et vendre dans un système voisin (même forme, par système)
 //   /api/uex?q=hop&from=75          → peu de choses à acheter ici ? les meilleurs lieux de départ autour (même planète / orbite),
 //        avec le trajet pour y aller et leurs routes : aller là-bas → acheter → vendre ailleurs
 //   /api/uex?q=plan&id=63&from=75   → 3 routes de vente depuis le lieu du joueur (&hot=1 : cargaison volée, terminaux « no questions asked » seulement) :
@@ -116,6 +117,21 @@ function tradeRows(rows, termById, from) {
     .slice(0, 200);
 }
 
+// une offre (achat → revente) pour cu-route.js : [achat, revente, ressource, prix achat, prix vente, stock, demande, relevé, score UEX, ROI UEX %]
+function offerRow(r, a, b, c) {
+  return [a, b, c, +r.price_origin, +r.price_destination, +r.scu_origin || 0, +r.scu_destination || 0, +r.date_added || 0,
+    Math.round(+r.score || 0), Math.round(+r.price_roi || 0)];
+}
+// les meilleures offres seulement, pour rester léger : marge × quantité possible, plus celles que UEX classe en tête (score, ROI)
+function bestOffers(offers, n) {
+  const pot = x => (x[4] - x[3]) * Math.min(x[5] || 1, x[6] || 1, 1000);
+  const keep = offers.slice().sort((x, y) => pot(y) - pot(x)).slice(0, n), set = new Set(keep);
+  offers.slice().sort((x, y) => y[8] - x[8]).slice(0, 120).forEach(x => set.add(x));
+  offers.slice().sort((x, y) => y[9] - x[9]).slice(0, 80).forEach(x => set.add(x));
+  return [...set];
+}
+const sysOfGw = n => { const m = /^(.+?) Gateway/i.exec(n || ''); return m ? m[1].trim() : ''; };   // « Pyro Gateway (Stanton system) » → Pyro
+
 module.exports = async (req, res) => {
   const q = String(req.query.q || '');
   try {
@@ -188,11 +204,9 @@ module.exports = async (req, res) => {
         const a = +r.id_terminal_origin, b = +r.id_terminal_destination; if (!byId[a] || !byId[b]) return;
         const name = r.commodity_name; if (!(name in ci)) { ci[name] = coms.length; coms.push([name, r.commodity_code || '']); }
         used[a] = used[b] = 1;
-        offers.push([a, b, ci[name], +r.price_origin, +r.price_destination, +r.scu_origin || 0, +r.scu_destination || 0, +r.date_added || 0]);
+        offers.push(offerRow(r, a, b, ci[name]));
       });
-      // les meilleures offres seulement (marge × quantité possible), pour rester léger
-      offers.sort((x, y) => (y[4] - y[3]) * Math.min(y[5] || 1, y[6] || 1, 1000) - (x[4] - x[3]) * Math.min(x[5] || 1, x[6] || 1, 1000));
-      const keep = offers.slice(0, 900);
+      const keep = bestOffers(offers, 900);
       const tset = {}; keep.forEach(x => { tset[x[0]] = tset[x[1]] = 1; }); tset[from] = 1;
       const tout = {};
       Object.keys(tset).forEach(id => { const t = byId[id]; if (!t) return; const p = placeOf(t);
@@ -203,6 +217,54 @@ module.exports = async (req, res) => {
       const orbs = {}; terms.forEach(t => { if (t.star_system_name === osys && +t.id_orbit && (t.orbit_name || oname[+t.id_orbit])) orbs[+t.id_orbit] = t.orbit_name || oname[+t.id_orbit]; });
       return send(res, 200, { ok: true, from: { id: from, n: placeOf(o).n, sys: osys, orb: oOrb }, orbits: orbs, od, terms: tout, coms, offers: keep,
         fetched: Math.floor(Date.now() / 1000) }, 'public, s-maxage=600, stale-while-revalidate=1800');
+    }
+    // routes « qui valent le voyage » : passer par le portail vers un système voisin, y charger, y vendre (comme la route multi-arrêts,
+    // mais dans l'autre système). Pour chaque système relié par un portail : les 8 orbites où l'on achète le plus, leurs reventes
+    // dans ce système, les distances d'orbite à orbite, et ce qui s'achète chez le joueur et se revend là-bas.
+    if (q === 'far') {
+      const from = parseInt(req.query.from, 10);
+      if (!(from > 0)) return send(res, 400, { ok: false, error: 'bad_params' });
+      const terms = await terminals(); const byId = {}; terms.forEach(t => { byId[+t.id] = t; });
+      const o = byId[from]; if (!o) return send(res, 404, { ok: false, error: 'unknown_place' });
+      const osys = o.star_system_name || '', oOrb = +o.id_orbit;
+      const live = t => t.type === 'commodity' && +t.is_available_live && !+t.is_player_owned && +t.id_orbit;
+      // portails du système du joueur → systèmes voisins
+      const gws = {}; terms.forEach(t => { if (t.star_system_name === osys && +t.id_orbit && /Gateway/i.test(t.orbit_name || '')) { const to = sysOfGw(t.orbit_name); if (to && to !== osys) gws[to] = +t.id_orbit; } });
+      const rows0 = oOrb ? await orbitRoutes(oOrb).catch(() => []) : [];
+      const now = Date.now() / 1000;
+      const far = await Promise.all(Object.keys(gws).map(async T => {
+        const gwT = (terms.find(t => t.star_system_name === T && /Gateway/i.test(t.orbit_name || '') && sysOfGw(t.orbit_name) === osys) || {}).id_orbit;
+        const cnt = {}; terms.forEach(t => { if (t.star_system_name === T && live(t)) cnt[+t.id_orbit] = (cnt[+t.id_orbit] || 0) + 1; });
+        const orbs = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
+        const rows = (await Promise.all(orbs.map(id => orbitRoutes(id).catch(() => [])))).flat();
+        const od = {}, oname = {}, coms = [], ci = {}, offers = [];
+        const note = r => { const a = +r.id_orbit_origin, b = +r.id_orbit_destination, g = +r.distance || 0;
+          if (r.origin_orbit_name) oname[a] = r.origin_orbit_name; if (r.destination_orbit_name) oname[b] = r.destination_orbit_name;
+          if (a && b && a !== b && g > 0) { const k = a < b ? a + '-' + b : b + '-' + a; if (!od[k] || g < od[k]) od[k] = g; } };
+        rows.forEach(r => { if ((r.origin_star_system_name || '') === T && (r.destination_star_system_name || '') === T) note(r); });
+        rows0.forEach(r => { if ((r.destination_star_system_name || '') === osys) note(r); });   // distances chez le joueur (jusqu'au portail)
+        const add = r => {
+          if (!(+r.price_origin > 0) || !(+r.price_destination > +r.price_origin)) return;
+          if (+r.origin_terminal_is_player_owned || +r.destination_terminal_is_player_owned) return;
+          if (+r.date_added && now - +r.date_added > 14 * 86400) return;
+          const a = +r.id_terminal_origin, b = +r.id_terminal_destination; if (!byId[a] || !byId[b]) return;
+          const name = r.commodity_name; if (!(name in ci)) { ci[name] = coms.length; coms.push([name, r.commodity_code || '']); }
+          offers.push(offerRow(r, a, b, ci[name]));
+        };
+        rows.forEach(r => { if ((r.origin_star_system_name || '') === T && (r.destination_star_system_name || '') === T) add(r); });
+        rows0.forEach(r => { if ((r.destination_star_system_name || '') === T) add(r); });   // acheter ici, revendre là-bas
+        const keep = bestOffers(offers, 600);
+        const tset = {}; keep.forEach(x => { tset[x[0]] = tset[x[1]] = 1; }); tset[from] = 1;
+        const tout = {};
+        Object.keys(tset).forEach(id => { const t = byId[id]; if (!t) return; const p = placeOf(t);
+          tout[id] = { n: p.n, k: p.k, t: t.name || '', sys: t.star_system_name || '', orb: +t.id_orbit || 0, pl: t.planet_name || '', mo: t.moon_name || '' };
+          if (t.orbit_name) oname[+t.id_orbit] = t.orbit_name; });
+        const orbits = {}, osysOf = {};
+        terms.forEach(t => { const s0 = t.star_system_name; if ((s0 === T || s0 === osys) && +t.id_orbit && (t.orbit_name || oname[+t.id_orbit])) { orbits[+t.id_orbit] = t.orbit_name || oname[+t.id_orbit]; osysOf[+t.id_orbit] = s0; } });
+        return { sys: T, gwH: gws[T], gwT: +gwT || 0, orbits, osys: osysOf, od, terms: tout, coms, offers: keep };
+      }));
+      return send(res, 200, { ok: true, from: { id: from, n: placeOf(o).n, sys: osys, orb: oOrb }, far: far.filter(f => f.offers.length), fetched: Math.floor(now) },
+        'public, s-maxage=900, stale-while-revalidate=1800');
     }
     if (q === 'trade') {
       const from = parseInt(req.query.from, 10);

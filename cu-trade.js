@@ -123,8 +123,18 @@
     trade:{ from:{ id:-1, n:'Baijini Point', sys:'Stanton' }, routes:[
       { c:'Laranite', code:'LARA', tid:0, t:'TDD - Area 18', to:'Area18', sys:'Stanton', loc:'ArcCorp', po:2800, pd:3720, so:1900, sd:300, gm:38, min:20 },
       { c:'Medical Supplies', code:'MEDS', tid:0, t:'Ruin Station', to:'Ruin Station', sys:'Pyro', loc:'', po:1520, pd:2990, so:2400, sd:900, gm:0, min:44 },
-      { c:'Titanium', code:'TITA', tid:0, t:'Seraphim Station', to:'Seraphim', sys:'Stanton', loc:'Crusader', po:820, pd:1557, so:310, sd:1200, gm:42, min:14 } ] }
+      { c:'Titanium', code:'TITA', tid:0, t:'Seraphim Station', to:'Seraphim', sys:'Stanton', loc:'Crusader', po:820, pd:1557, so:310, sd:1200, gm:42, min:14 } ] },
+    // routes multi-arrêts de l'exemple (même forme que /api/uex?q=multi)
+    multi:{ ok:true, from:{ id:13, n:'Baijini Point', sys:'Stanton', orb:4 },
+      orbits:{ 4:'ArcCorp', 59:'Crusader', 116:'Hurston', 190:'MicroTech', 326:'ArcCorp Lagrange Point 1', 331:'Crusader Lagrange Point 1', 360:'Pyro Gateway (Stanton system)', 394:'Nyx Gateway (Stanton system)' },
+      od:{ '4-326':4, '4-331':41, '4-59':42, '4-190':60, '4-116':72, '190-326':58, '190-331':56, '116-331':30, '116-190':85, '116-326':70 },
+      terms:{ 13:{ n:'Baijini Point', k:'station', orb:4, pl:'ArcCorp', mo:'' }, 12:{ n:'Area 18', k:'city', orb:4, pl:'ArcCorp', mo:'' }, 6:{ n:'ArcCorp Mining Area 045', k:'outpost', orb:4, pl:'ArcCorp', mo:'Wala' },
+        1:{ n:'ARC-L1 Wide Forest Station', k:'station', orb:326, pl:'ArcCorp', mo:'' }, 19:{ n:'CRU-L1 Ambitious Dream Station', k:'station', orb:331, pl:'Crusader', mo:'' },
+        89:{ n:'New Babbage', k:'city', orb:190, pl:'MicroTech', mo:'' }, 66:{ n:'Port Tressler', k:'station', orb:190, pl:'MicroTech', mo:'' }, 18:{ n:'Lorville', k:'city', orb:116, pl:'Hurston', mo:'' } },
+      coms:['Laranite', 'Medical Supplies', 'Titanium', 'Agricium', 'Waste', 'Scrap'],
+      offers:[[13,89,0,2800,3720,300,600],[6,89,3,2500,3300,220,400],[13,18,2,820,1557,310,1200],[1,18,1,1520,2400,400,900],[19,66,5,2990,3700,1900,1900],[6,18,3,2500,3100,220,800],[12,66,4,189,450,2000,2000],[1,66,1,1520,2300,400,400],[13,66,0,2800,3500,300,300]] }
   };
+  DEMO.trade.multi = DEMO.multi;
   function demo(on){ demoOn = !!on; insts.forEach(function(f){ f(demoOn); }); }
 
   function mount(el, opts){
@@ -230,11 +240,14 @@
       (function tick(now){ if(my !== token || !cnt.isConnected) return; var p = Math.min(1, (now - k0) / 1300); cnt.innerHTML = esc(t.scanT).replace('{n}', '<b>' + Math.round(target * p) + '</b>'); if(p < 1) requestAnimationFrame(tick); })(k0);
       var job = S.demo ? Promise.resolve(S.mode === 'sell' ? null : DEMO.trade)
         : S.mode === 'sell' ? window.CUSell.loadPlan(S.res, S.from, isHot())
-        : loadTrade(S.from).then(function(j){   // peu de choses à acheter ici : on regarde aussi les lieux de départ voisins
-            var sh = shipBy(S.ship), scu = sh ? sh.scu : 0;
-            if(!needHop(rankTrade(j.routes || [], scu, S.budget), scu)) return j;
-            return loadHop(S.from).then(function(h){ j.hop = h; return j; }, function(){ return j; });
-          });
+        : Promise.all([
+            loadTrade(S.from).then(function(j){   // peu de choses à acheter ici : on regarde aussi les lieux de départ voisins
+              var sh = shipBy(S.ship), scu = sh ? sh.scu : 0;
+              if(!needHop(rankTrade(j.routes || [], scu, S.budget), scu)) return j;
+              return loadHop(S.from).then(function(h){ j.hop = h; return j; }, function(){ return j; });
+            }),
+            window.CURoute ? window.CURoute.load(S.from).catch(function(){ return null; }) : null   // routes multi-arrêts
+          ]).then(function(a){ a[0].multi = a[1]; return a[0]; });
       job.then(function(j){
         var wait = Math.max(0, 1400 - (Date.now() - t0));
         later(wait, function(){ if(my !== token || f.at() !== 'routes') return; S.mode === 'sell' ? paintSell(body, j) : paintTrade(body, j); });
@@ -287,11 +300,24 @@
         '<div class="ds-fn-acts"><button type="button" class="' + (on ? 'btn-secondary is-on' : i === 0 ? 'btn-primary' : 'btn-secondary') + '" data-take="' + i + '" aria-pressed="' + on + '">' + esc(on ? t.on : cta) + '</button>' +
           (opts.onEscort ? '<button type="button" class="mk-link" data-escort="' + i + '">' + esc(t.escort) + '</button>' : '') + '</div></article>';
     }
+    var rv = null;   // vue des routes multi-arrêts (CURoute)
+    function budgetBar(){ var t = L(); return '<div class="ds-fn-bar"><label>' + esc(t.budget) + ' <input type="text" inputmode="numeric" data-budget value="' + (S.budget ? num(S.budget) : '') + '" placeholder="' + esc(t.budgetPh) + '"' + (S.demo ? ' readonly tabindex="-1"' : '') + '> aUEC</label></div>'; }
     function paintTrade(body, j){
       var t = L(), sh = shipBy(S.ship), n = f.list.length;
+      if(rv){ rv.destroy(); rv = null; }
+      // plusieurs terminaux pour remplir la soute, puis les meilleures ventes : 3 routes, carte animée, feuille de route
+      var plans = j.multi && window.CURoute ? window.CURoute.plan(j.multi, { scu:sh ? sh.scu : 0, budget:S.budget }) : [];
+      if(plans.length){
+        cur = [];
+        body.innerHTML = F().head(n, t.best3) + budgetBar() + '<div data-rt-host></div>' + more();
+        rv = window.CURoute.view(body.querySelector('[data-rt-host]'), { G:j.multi, plans:plans, lang:lang, ship:{ scu:sh ? sh.scu : 1 },
+          isOn:isOn, onTake:function(info){ if(window.CUSell && !S.demo) window.CUSell.setActive(isOn(info) ? null : info); },
+          onEscort:opts.onEscort && !S.demo ? function(info){ opts.onEscort(info); } : null });
+        return;
+      }
       var list = rankTrade(j.routes || [], sh ? sh.scu : 0, S.budget, j.hop);
       var hopped = list.some(function(x){ return x.h; });
-      var head = F().head(n, t.best3) + (hopped ? '<p class="ds-fn-lead">' + esc(t.hopLead) + '</p>' : '') + '<div class="ds-fn-bar"><label>' + esc(t.budget) + ' <input type="text" inputmode="numeric" data-budget value="' + (S.budget ? num(S.budget) : '') + '" placeholder="' + esc(t.budgetPh) + '"' + (S.demo ? ' readonly tabindex="-1"' : '') + '> aUEC</label></div>';
+      var head = F().head(n, t.best3) + (hopped ? '<p class="ds-fn-lead">' + esc(t.hopLead) + '</p>' : '') + budgetBar();
       cur = list.map(function(x){ var r = x.r; return { kind:'trade', tid:r.tid, terminal:r.t, place:r.to, loc:r.loc, sys:r.sys, min:x.mins, gm:r.gm, price:r.pd, buy:r.po, qty:x.qty, total:x.gain, crates:null, commodity:r.c, code:r.code, from:j.from.n, via:x.h ? x.h.via : null, at:Date.now() }; });
       if(!list.length){ body.innerHTML = head + '<p class="ds-fn-msg">' + esc(t.noRoute) + '</p>' + more(); return; }
       body.innerHTML = head + '<div class="ds-fn-res">' + list.map(function(x, i){
@@ -353,7 +379,7 @@
       if(e.target.hasAttribute('data-qty') && S.qty > 0){ e.preventDefault(); f.next(); }
       else if(e.target.hasAttribute('data-fn-q')){ var first = el.querySelector('.ds-fn-step [data-fn-pick]'); if(first){ e.preventDefault(); first.click(); } }
     });
-    var onRoute = function(){ paintNow(); el.querySelectorAll('[data-take]').forEach(function(b){ var info = cur[+b.getAttribute('data-take')], on = isOn(info), t = L(); b.className = on ? 'btn-secondary is-on' : +b.getAttribute('data-take') === 0 ? 'btn-primary' : 'btn-secondary'; b.setAttribute('aria-pressed', on); b.textContent = on ? t.on : (S.mode === 'sell' ? t.goSell : t.go1); var c = b.closest('.ds-fn-rc'); if(c) c.classList.toggle('is-on', on); }); };
+    var onRoute = function(){ paintNow(); if(rv) rv.refresh(); el.querySelectorAll('[data-take]').forEach(function(b){ var info = cur[+b.getAttribute('data-take')], on = isOn(info), t = L(); b.className = on ? 'btn-secondary is-on' : +b.getAttribute('data-take') === 0 ? 'btn-primary' : 'btn-secondary'; b.setAttribute('aria-pressed', on); b.textContent = on ? t.on : (S.mode === 'sell' ? t.goSell : t.go1); var c = b.closest('.ds-fn-rc'); if(c) c.classList.toggle('is-on', on); }); };
     window.addEventListener('cu-sell-route', onRoute);
     var onHot = function(){ if(!el.isConnected) return; paintHot(); if(f && S.mode === 'sell'){ summary(); f.set('qty', f.sum.qty); if(f.at() === 'routes') f.repaint(); } };
     window.addEventListener('cu-hot', onHot);
@@ -377,20 +403,23 @@
     /* ----- exemple joué ----- */
     var real = null;
     function hov(sel, on){ var b = el.querySelector(sel); if(b) b.classList.toggle('is-hov', on); return b; }
+    // exemple joué : chaque clic est montré par le curseur du design system (CUKit.tap), puis fait pour de vrai
+    var demoRun = 0;
     function playDemo(){
-      clearTimers();
-      later(1200, function(){ hov('[data-fn-pick="trade"]', true);
-      later(700, function(){ pick('what', 'trade');
-      later(1500, function(){ hov('[data-fn-pick="207"]', true);
-      later(600, function(){ hov('[data-fn-pick="207"]', false); hov('[data-fn-pick="41"]', true);
-      later(700, function(){ pick('ship', '41');
-      later(1500, function(){ hov('[data-fn-pick="-1"]', true);
-      later(700, function(){ pick('from', '-1'); }); }); }); }); }); }); });
+      clearTimers(); var run = ++demoRun;
+      var tapK = function(sel){ var b = el.querySelector(sel), K = window.CUKit; return run !== demoRun ? Promise.reject() : K && K.tap && b ? K.tap(b).then(function(){ if(run !== demoRun) throw 0; return b; }) : Promise.resolve(b); };
+      var wait = function(ms){ return new Promise(function(r){ later(ms, r); }); };
+      wait(1000).then(function(){ return tapK('[data-fn-pick="trade"]'); }).then(function(){ pick('what', 'trade'); return wait(1300); })
+        .then(function(){ return tapK('[data-fn-pick="41"]'); }).then(function(){ pick('ship', '41'); return wait(1300); })
+        .then(function(){ return tapK('[data-fn-pick="-1"]'); }).then(function(){ pick('from', '-1'); return wait(7200); })
+        // routes multi-arrêts : on ouvre la route B (gain par heure), sa carte s'anime
+        .then(function(){ return tapK('.cu-rt-card[data-rt="1"]'); }).then(function(b){ if(b) b.click(); })
+        .catch(function(){});
     }
-    function stopDemo(){ clearTimers(); }
+    function stopDemo(){ clearTimers(); demoRun++; }
     function setDemo(on){
       if(on && !real){ real = S; S = { mode:'', ship:0, from:0, budget:0, res:0, qty:0, rShip:[], rFrom:[], rRes:[], q:'', demo:true }; start(); playDemo(); }
-      else if(!on && real){ clearTimers(); S = real; real = null; start(); }
+      else if(!on && real){ clearTimers(); demoRun++; S = real; real = null; start(); }
     }
     insts.push(setDemo);
     return { destroy:function(){ clearTimers(); window.removeEventListener('cu-sell-route', onRoute); window.removeEventListener('cu-hot', onHot); insts = insts.filter(function(x){ return x !== setDemo; }); el.innerHTML = ''; }, go:function(k){ if(f) f.go(k); } };

@@ -135,6 +135,15 @@
       offers:[[13,89,0,2800,3720,300,600],[6,89,3,2500,3300,220,400],[13,18,2,820,1557,310,1200],[1,18,1,1520,2400,400,900],[19,66,5,2990,3700,1900,1900],[6,18,3,2500,3100,220,800],[12,66,4,189,450,2000,2000],[1,66,1,1520,2300,400,400],[13,66,0,2800,3500,300,300]] }
   };
   DEMO.trade.multi = DEMO.multi;
+  // un voyage vers Pyro par le portail, pour montrer la route « qui vaut le voyage » (même forme qu'un élément de /api/uex?q=far)
+  DEMO.trade.far = [{ from:DEMO.multi.from, sys:'Pyro', gwH:360, gwT:900,
+    orbits:{ 4:'ArcCorp', 59:'Crusader', 116:'Hurston', 190:'MicroTech', 360:'Pyro Gateway (Stanton system)', 900:'Stanton Gateway (Pyro system)', 901:'Pyro I', 902:'Monox', 903:'Bloom', 904:'Pyro IV', 905:'Pyro V', 906:'Terminus' },
+    osys:{ 4:'Stanton', 59:'Stanton', 116:'Stanton', 190:'Stanton', 360:'Stanton', 900:'Pyro', 901:'Pyro', 902:'Pyro', 903:'Pyro', 904:'Pyro', 905:'Pyro', 906:'Pyro' },
+    od:{ '4-360':30, '900-903':25, '900-905':40, '903-905':30, '900-906':55, '905-906':25 },
+    terms:{ 13:{ n:'Baijini Point', k:'station', sys:'Stanton', orb:4, pl:'ArcCorp', mo:'' }, 501:{ n:'Checkmate', k:'station', sys:'Pyro', orb:903, pl:'Bloom', mo:'' },
+      502:{ n:'Ruin Station', k:'station', sys:'Pyro', orb:906, pl:'Terminus', mo:'' }, 503:{ n:'Orbituary', k:'station', sys:'Pyro', orb:905, pl:'Pyro V', mo:'' } },
+    coms:['Medical Supplies', 'Hephaestanite', 'Laranite', 'Scrap'],
+    offers:[[13,502,0,1520,2990,2400,900,9000,96],[501,503,1,3100,6900,600,800,8000,122],[501,502,1,3100,6400,600,500,7000,106],[503,502,3,2400,4300,900,900,5000,79],[13,503,2,2800,4900,300,400,4000,75]] }];
   function demo(on){ demoOn = !!on; insts.forEach(function(f){ f(demoOn); }); }
 
   function mount(el, opts){
@@ -306,7 +315,18 @@
       var t = L(), sh = shipBy(S.ship), n = f.list.length;
       if(rv){ rv.destroy(); rv = null; }
       // plusieurs terminaux pour remplir la soute, puis les meilleures ventes : 3 routes, carte animée, feuille de route
-      var plans = j.multi && window.CURoute ? window.CURoute.plan(j.multi, { scu:sh ? sh.scu : 0, budget:S.budget }) : [];
+      var R = window.CURoute, po = { scu:sh ? sh.scu : 0, budget:S.budget };
+      var plans = R && (j.multi || j.far) ? R.plan(j.multi, po, j.far) : [];
+      // les routes « qui valent le voyage » (autre système, par un portail) arrivent après coup : on les ajoute sans rien interrompre
+      if(R && !S.demo && j.far === undefined && j.multi){
+        j.far = null; var my = token;
+        R.loadFar(S.from).then(function(F){
+          j.far = (F.far || []).map(function(g){ g.from = F.from; return g; });
+          if(my !== token || f.at() !== 'routes' || !body.isConnected) return;
+          var next = R.plan(j.multi, { scu:sh ? sh.scu : 0, budget:S.budget }, j.far);
+          if(rv) rv.update(next); else if(next.length) paintTrade(body, j);
+        }, function(){ j.far = undefined; });
+      }
       if(plans.length){
         cur = [];
         body.innerHTML = F().head(n, t.best3) + budgetBar() + '<div data-rt-host></div>' + more();

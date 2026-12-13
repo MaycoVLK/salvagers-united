@@ -1647,6 +1647,17 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
 .cu-rt-dot{ display:inline-block; flex:none; width:8px; height:8px; transform:rotate(45deg); background:var(--rt-start); }
 .cu-rt-dot.is-buy{ background:var(--rt-buy); } .cu-rt-dot.is-sell{ background:var(--rt-sell); }
 .cu-rt-dash{ flex:1; max-width:28px; height:0; border-top:1px dashed var(--line-2); }
+.cu-rt-dash.is-gate{ max-width:44px; border-top:2px solid var(--info, #52b6ff); }
+.cu-rt-card.is-far{ border-color:color-mix(in srgb, var(--info, #52b6ff) 45%, var(--line)); }
+.cu-rt-card.is-far .cu-rt-tag{ display:inline-flex; align-items:center; gap:6px; color:var(--info, #52b6ff); }
+.cu-rt-card.is-far .cu-rt-tag svg{ width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.6; animation:cuRtSpin 6s linear infinite; }
+.cu-rt-card.is-far.is-on{ border-color:var(--info, #52b6ff); background:linear-gradient(180deg, color-mix(in srgb, var(--info, #52b6ff) 14%, transparent), var(--panel) 75%); }
+.cu-rt-card.is-far.is-on::before{ background:var(--info, #52b6ff); }
+.cu-rt-card.is-new{ animation:cuRtNew 1.4s var(--ease-out) both; }
+@keyframes cuRtNew{ 0%{ opacity:0; transform:translateY(10px) scale(.97); box-shadow:0 0 0 0 color-mix(in srgb, var(--info, #52b6ff) 60%, transparent); } 40%{ opacity:1; transform:none; } 100%{ box-shadow:0 0 0 14px transparent; } }
+@keyframes cuRtSpin{ to{ transform:rotate(360deg); } }
+.cu-rt-gain em{ margin-left:8px; font-style:normal; font-size:var(--fs-xs); color:var(--info, #52b6ff); }
+.cu-rt-uex{ flex:none; padding:2px 6px; border:1px solid color-mix(in srgb, var(--warn, #ffd166) 55%, transparent); font-family:var(--f-hud); font-weight:600; font-size:.6rem; letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--warn, #ffd166); }
 .cu-rt-fill{ display:flex; flex-direction:column; gap:5px; }
 .cu-rt-fill > span{ display:flex; justify-content:space-between; font-family:var(--f-hud); font-weight:600; font-size:.62rem; letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--muted); }
 .cu-rt-fill i, .cu-rt-hold i{ position:relative; display:block; height:3px; background:var(--line); overflow:hidden; }
@@ -1664,8 +1675,26 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
 .cu-rt-main > .cu-rt-map{ position:sticky; top:calc(var(--top-h, 72px) + var(--s4)); }
 .cu-rt-map{ position:relative; aspect-ratio:1000 / 660; min-height:280px; overflow:hidden; touch-action:none; cursor:grab; user-select:none;
   border:1px solid var(--line); clip-path:var(--clip-sm);
-  background:radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 65%),
-    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 40px 40px, var(--bg2); }
+  /* espace profond : vignette sombre, une lueur d'accent très douce ; étoiles et nébuleuse sont dans le SVG (elles suivent le zoom) */
+  background:radial-gradient(120% 90% at 50% 45%, color-mix(in srgb, var(--bg2) 70%, #0b0d14), #040507 78%); }
+.cu-rt-map::after{ content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 80px rgba(0,0,0,.65); }
+.cu-rt-neb0{ stop-color:var(--accent); stop-opacity:.09; } .cu-rt-neb1{ stop-color:var(--accent); stop-opacity:.025; } .cu-rt-neb2{ stop-color:var(--accent); stop-opacity:0; }
+.cu-rt-stars circle{ fill:#dfe6ff; }
+.cu-rt-stars .is-tw{ animation:cuRtTw 3.6s ease-in-out infinite; }
+@keyframes cuRtTw{ 0%, 100%{ opacity:.25; } 50%{ opacity:1; } }
+.cu-rt-tunnel{ fill:none; stroke:color-mix(in srgb, var(--info, #52b6ff) 22%, transparent); stroke-linecap:round; }
+.cu-rt-gw.is-key{ stroke:var(--info, #52b6ff); opacity:1; fill:color-mix(in srgb, var(--info, #52b6ff) 15%, transparent); }
+.cu-rt-lbl.is-key{ fill:var(--info, #52b6ff); }
+/* la route reste vivante une fois tracée : particules qui avancent + comète en boucle */
+.cu-rt-flow, .cu-rt-comet{ fill:none; stroke-linecap:round; opacity:0; transition:opacity .6s var(--ease); pointer-events:none; }
+.cu-rt-flow{ stroke:#fff3d6; }
+.cu-rt-comet{ stroke:var(--accent); stroke-dasharray:.045 .955; filter:drop-shadow(0 0 6px var(--accent)); }
+svg.is-live .cu-rt-flow{ opacity:.7; animation:cuRtFlow 1.1s linear infinite; }
+svg.is-live .cu-rt-comet{ opacity:1; animation:cuRtComet 3.4s cubic-bezier(.45,.05,.55,.95) infinite; }
+svg.is-live .cu-rt-route{ animation:cuRtGlow 2.6s ease-in-out infinite; }
+@keyframes cuRtFlow{ to{ stroke-dashoffset:var(--fl, -14px); } }
+@keyframes cuRtComet{ from{ stroke-dashoffset:1.05; } to{ stroke-dashoffset:0; } }
+@keyframes cuRtGlow{ 0%, 100%{ opacity:.85; } 50%{ opacity:1; } }
 .cu-rt-map.is-grab{ cursor:grabbing; }
 .cu-rt-map > svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .cu-rt-orbit{ fill:none; stroke:var(--line-2); stroke-dasharray:2 6; opacity:.7; }
@@ -1707,6 +1736,11 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
   font-family:var(--f-hud); font-weight:600; font-size:var(--fs-sm); letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--text); }
 .cu-rt-sheet-h small{ font-size:var(--fs-xs); color:var(--muted); }
 .cu-rt-steps{ list-style:none; margin:0; padding:0; }
+.cu-rt-gate{ display:flex; align-items:center; gap:var(--s3); padding:var(--s3) 0; border-top:1px solid var(--line); opacity:.45; transition:opacity .35s var(--ease);
+  font-family:var(--f-hud); font-weight:600; font-size:var(--fs-xs); letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--info, #52b6ff); }
+.cu-rt-gate.is-done{ opacity:1; }
+.cu-rt-gate-ic{ flex:none; width:22px; height:22px; margin-left:0; border:2px solid currentColor; border-radius:50%; box-shadow:inset 0 0 0 4px color-mix(in srgb, currentColor 25%, transparent); }
+.cu-rt-gate.is-done .cu-rt-gate-ic{ animation:cuRtSpin 4s linear infinite; border-style:dashed; }
 .cu-rt-step{ position:relative; display:grid; grid-template-columns:28px minmax(0, 1fr); gap:var(--s3); padding:var(--s4) 0; opacity:.45; transition:opacity .35s var(--ease); }
 .cu-rt-step + .cu-rt-step{ border-top:1px solid var(--line); }
 .cu-rt-step.is-done, .cu-rt-step.is-now{ opacity:1; }
@@ -1753,4 +1787,4 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
   .cu-rt-tot > div:first-child{ flex-direction:row; align-items:baseline; justify-content:space-between; }
   .cu-rt-acts > button:first-child{ width:100%; }
 }
-@media (prefers-reduced-motion: reduce){ .cu-rt-card, .cu-rt-tot{ animation:none; } .cu-rt-stop.is-now .cu-rt-ping{ animation:none; } }
+@media (prefers-reduced-motion: reduce){ .cu-rt-card, .cu-rt-tot, .cu-rt-card.is-new{ animation:none; } .cu-rt-stop.is-now .cu-rt-ping, svg.is-live .cu-rt-flow, svg.is-live .cu-rt-comet, svg.is-live .cu-rt-route, .cu-rt-stars .is-tw, .cu-rt-gate-ic, .cu-rt-card.is-far .cu-rt-tag svg{ animation:none; } }

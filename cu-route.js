@@ -22,13 +22,13 @@
   var TX = {
     fr:{ kinds:{ max:'Gain max', ph:'Gain / heure', low:'Petit budget', short:'La plus courte', far:'Vaut le voyage' }, inv:'Investissement', invS:'aUEC à engager', gain:'Plus-value', roi:'{n} du capital',
       trip:'Trajet', jumps:'{n} sauts quantiques', jump1:'1 saut quantique', gate:' + portail', dur:'Durée estimée', perH:'{n} aUEC / h', hold:'Soute', holdS:'remplie au plus haut',
-      sheet:'Feuille de route', stops:'{n} arrêts', start:'Départ', buy:'Achat', sell:'Vente', startBuy:'Départ · achat', here:'ici', sameMoon:'même lune', sameOrb:'même orbite',
+      sheet:'Feuille de route', stops:'{n} arrêts', start:'Départ', buy:'Achat', sell:'Vente', startBuy:'Départ · achat', sellBuy:'Vente · achat', here:'ici', sameMoon:'même lune', sameOrb:'même orbite',
       replay:'Rejouer', take:'Prendre cette route', on:'✓ Route en cours', escort:'Demander une escorte', zoomHint:'Molette ou pincement pour zoomer · double-clic pour recadrer',
       legend:{ buy:'Achat', sell:'Vente', start:'Départ' }, min:'min', hShort:'h', soute:'Soute', none:'Aucune route rentable depuis ce lieu pour le moment.', mapL:'Carte du système {s}, route {r}',
       gateTo:'Portail → {s}', farMore:'+{n} % vs ici', uex:'Top UEX', uexT:'Contient une des meilleures routes du classement UEX (score ou ROI)' },
     en:{ kinds:{ max:'Max profit', ph:'Profit / hour', low:'Small budget', short:'Shortest', far:'Worth the trip' }, inv:'Investment', invS:'aUEC to commit', gain:'Profit', roi:'{n} of capital',
       trip:'Trip', jumps:'{n} quantum jumps', jump1:'1 quantum jump', gate:' + gateway', dur:'Estimated time', perH:'{n} aUEC / h', hold:'Hold', holdS:'filled at peak',
-      sheet:'Route sheet', stops:'{n} stops', start:'Start', buy:'Buy', sell:'Sell', startBuy:'Start · buy', here:'here', sameMoon:'same moon', sameOrb:'same orbit',
+      sheet:'Route sheet', stops:'{n} stops', start:'Start', buy:'Buy', sell:'Sell', startBuy:'Start · buy', sellBuy:'Sell · buy', here:'here', sameMoon:'same moon', sameOrb:'same orbit',
       replay:'Replay', take:'Take this route', on:'✓ Current route', escort:'Request an escort', zoomHint:'Scroll or pinch to zoom · double-click to reframe',
       legend:{ buy:'Buy', sell:'Sell', start:'Start' }, min:'min', hShort:'h', soute:'Hold', none:'No profitable route from here right now.', mapL:'Map of the {s} system, route {r}',
       gateTo:'Gateway → {s}', farMore:'+{n} % vs here', uex:'Top UEX', uexT:'Includes one of the best routes in the UEX ranking (score or ROI)' }
@@ -207,6 +207,10 @@
       return { tid:tid, t:B, gm:g, min:A ? legMin(A, B, g) : 0, cross:cross, same:A && !cross ? (A.orb === B.orb ? (A.mo && A.mo === B.mo ? 'moon' : 'orb') : '') : '',
         buys:bl.map(function(l){ return { c:G.coms[l.c], q:l.q, p:l.po }; }), sells:sl.map(function(l){ return { c:G.coms[l.c], q:l.q, p:l.pd }; }), hold:hold };
     });
+    // acheter puis vendre au même terminal (dernier achat = première vente) : un seul arrêt
+    stops = stops.reduce(function(acc, st){ var prev = acc[acc.length - 1];
+      if(prev && prev.tid === st.tid && !st.cross){ prev.buys = prev.buys.concat(st.buys); prev.sells = prev.sells.concat(st.sells); prev.hold = st.hold; return acc; }
+      acc.push(st); return acc; }, []);
     var tmin = best.m + moved / 500;   // monte-charge : ~1 min pour 500 SCU chargés ou déchargés
     return { G:G, stops:stops, invest:p.invest, revenue:p.revenue, profit:p.profit, gm:Math.round(best.gm * 10) / 10, mins:tmin, ph:p.profit / (tmin / 60), peak:peak, legs:legs,
       gates:gates, far:farSys, uex:p.lots.some(function(l){ return G._top[l.o + ':' + l.d + ':' + l.c]; }),
@@ -296,7 +300,7 @@
       var t = L(), G = r.G;
       return '<div class="cu-rt-sheet"><div class="cu-rt-sheet-h"><span>' + esc(t.sheet) + '</span><small>' + esc(t.stops.replace('{n}', r.stops.length)) + '</small></div><ol class="cu-rt-steps">' +
         r.stops.map(function(s, j){
-          var a = s.buys.length ? 'buy' : s.sells.length ? 'sell' : 'start', act = a === 'buy' ? (j === 0 ? t.startBuy : t.buy) : a === 'sell' ? t.sell : t.start;
+          var a = s.buys.length ? 'buy' : s.sells.length ? 'sell' : 'start', act = s.buys.length && s.sells.length ? t.sellBuy : a === 'buy' ? (j === 0 ? t.startBuy : t.buy) : a === 'sell' ? t.sell : t.start;
           var dist = j === 0 ? t.here : s.same === 'moon' ? t.sameMoon : s.same === 'orb' ? t.sameOrb : '+' + gmTx(s.gm) + ' Gm';
           var where = [s.t.mo, s.t.pl || (G.orbits[s.t.orb] || '')].filter(Boolean).filter(function(v, i, x){ return x.indexOf(v) === i && v !== s.t.n; }).join(' · ');
           if(r.far) where = [where, s.t.sys].filter(Boolean).join(' · ');

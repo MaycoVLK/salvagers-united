@@ -43,11 +43,11 @@
   function getJ(u){ return fetch(u).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('uex'); return j; }); }
   function load(from){
     var c = cache[from]; if(c && Date.now() - c.at < 300000) return Promise.resolve(c.g);
-    return getJ('/api/uex?q=multi&from=' + from).then(function(j){ cache[from] = { at:Date.now(), g:j }; return j; });
+    return getJ('/api/uex?q=multi&from=' + from).then(function(j){ if(!j.partial) cache[from] = { at:Date.now(), g:j }; return j; });
   }
   function loadFar(from){
     var c = farCache[from]; if(c && Date.now() - c.at < 600000) return c.p;
-    var p = getJ('/api/uex?q=far&from=' + from).catch(function(e){ delete farCache[from]; throw e; });
+    var p = getJ('/api/uex?q=far&from=' + from).then(function(j){ if(j.partial) delete farCache[from]; return j; }, function(e){ delete farCache[from]; throw e; });   // réponse incomplète : on redemandera
     farCache[from] = { at:Date.now(), p:p }; return p;
   }
   // graphe prêt à l'emploi : noms des ressources, systèmes des orbites, offres en objets, meilleures offres du classement UEX
@@ -158,7 +158,8 @@
       if(!pick.length || bestF.profit > mx * 1.15 || bestF.ph > mph * 1.05){
         bestF.kind = 'far'; bestF.more = mx ? Math.round((bestF.profit / mx - 1) * 100) : 0;
         if(pick.length >= 3) pick[2] = bestF; else pick.push(bestF);
-        // peu de choses ici : on complète avec d'autres voyages
+        // peu de choses ici : on complète avec d'autres voyages, d'abord vers un autre système que le premier
+        if(pick.length < 3) take(fl.filter(function(r){ return r.far !== bestF.far; }).sort(function(a, b){ return b.profit - a.profit; }), 'far');
         if(pick.length < 3) take(fl.slice().sort(function(a, b){ return b.ph - a.ph; }), 'far');
         if(pick.length < 3) take(fl.slice().sort(function(a, b){ return b.profit / b.invest - a.profit / a.invest; }), 'far');
       }

@@ -130,6 +130,8 @@ function bestOffers(offers, n) {
   offers.slice().sort((x, y) => y[9] - x[9]).slice(0, 80).forEach(x => set.add(x));
   return [...set];
 }
+// appels UEX par petits paquets (leur API limite le débit) ; fail compte les échecs pour ne pas mettre en cache une réponse incomplète
+async function pool(items, n, fn) { const out = []; for (let i = 0; i < items.length; i += n) out.push(...await Promise.all(items.slice(i, i + n).map(fn))); return out; }
 const sysOfGw = n => { const m = /^(.+?) Gateway/i.exec(n || ''); return m ? m[1].trim() : ''; };   // « Pyro Gateway (Stanton system) » → Pyro
 
 module.exports = async (req, res) => {
@@ -180,7 +182,8 @@ module.exports = async (req, res) => {
       const o = byId[from]; if (!o) return send(res, 404, { ok: false, error: 'unknown_place' });
       const osys = o.star_system_name || '', oOrb = +o.id_orbit;
       // 1) les routes de l'orbite du joueur : elles donnent aussi la distance (Gm, d'orbite à orbite) vers tout le système
-      const rows0 = oOrb ? await orbitRoutes(oOrb).catch(() => []) : [];
+      let fail = 0; const safe = id => orbitRoutes(id).catch(() => { fail++; return []; });
+      const rows0 = oOrb ? await safe(oOrb) : [];
       const od = {}, oname = {};
       const note = r => {
         const a = +r.id_orbit_origin, b = +r.id_orbit_destination, g = +r.distance || 0;
@@ -192,7 +195,7 @@ module.exports = async (req, res) => {
       const near = Object.keys(od).map(k => k.split('-').map(Number)).filter(p => p.indexOf(oOrb) !== -1).map(p => ({ id: p[0] === oOrb ? p[1] : p[0], g: od[p[0] < p[1] ? p[0] + '-' + p[1] : p[1] + '-' + p[0]] }))
         .filter(x => terms.some(t => +t.id_orbit === x.id && t.star_system_name === osys && t.type === 'commodity' && +t.is_available_live && !+t.is_player_owned))
         .sort((a, b) => a.g - b.g).slice(0, 2);
-      const more = await Promise.all(near.map(x => orbitRoutes(x.id).catch(() => [])));
+      const more = await Promise.all(near.map(x => safe(x.id)));
       more.forEach(rs => rs.forEach(note));
       // 3) offres : achat dans ces orbites, revente dans le même système, rentable, relevée il y a moins de 14 jours
       const now = Date.now() / 1000, coms = [], ci = {}, used = {}, offers = [];
@@ -216,7 +219,7 @@ module.exports = async (req, res) => {
       // les orbites du système (pour dessiner la carte), avec la distance depuis l'orbite du joueur
       const orbs = {}; terms.forEach(t => { if (t.star_system_name === osys && +t.id_orbit && (t.orbit_name || oname[+t.id_orbit])) orbs[+t.id_orbit] = t.orbit_name || oname[+t.id_orbit]; });
       return send(res, 200, { ok: true, from: { id: from, n: placeOf(o).n, sys: osys, orb: oOrb }, orbits: orbs, od, terms: tout, coms, offers: keep,
-        fetched: Math.floor(Date.now() / 1000) }, 'public, s-maxage=600, stale-while-revalidate=1800');
+        fetched: Math.floor(Date.now() / 1000), partial: fail ? 1 : 0 }, fail ? 'no-store' : 'public, s-maxage=600, stale-while-revalidate=1800');
     }
     // routes « qui valent le voyage » : passer par le portail vers un système voisin, y charger, y vendre (comme la route multi-arrêts,
     // mais dans l'autre système). Pour chaque système relié par un portail : les 8 orbites où l'on achète le plus, leurs reventes
@@ -230,13 +233,14 @@ module.exports = async (req, res) => {
       const live = t => t.type === 'commodity' && +t.is_available_live && !+t.is_player_owned && +t.id_orbit;
       // portails du système du joueur → systèmes voisins
       const gws = {}; terms.forEach(t => { if (t.star_system_name === osys && +t.id_orbit && /Gateway/i.test(t.orbit_name || '')) { const to = sysOfGw(t.orbit_name); if (to && to !== osys) gws[to] = +t.id_orbit; } });
-      const rows0 = oOrb ? await orbitRoutes(oOrb).catch(() => []) : [];
+      let fail = 0; const safe = id => orbitRoutes(id).catch(() => { fail++; return []; });
+      const rows0 = oOrb ? await safe(oOrb) : [];
       const now = Date.now() / 1000;
-      const far = await Promise.all(Object.keys(gws).map(async T => {
+      const far = await pool(Object.keys(gws), 1, async T => {
         const gwT = (terms.find(t => t.star_system_name === T && /Gateway/i.test(t.orbit_name || '') && sysOfGw(t.orbit_name) === osys) || {}).id_orbit;
         const cnt = {}; terms.forEach(t => { if (t.star_system_name === T && live(t)) cnt[+t.id_orbit] = (cnt[+t.id_orbit] || 0) + 1; });
-        const orbs = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a]).slice(0, 8);
-        const rows = (await Promise.all(orbs.map(id => orbitRoutes(id).catch(() => [])))).flat();
+        const orbs = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a]).slice(0, 7);
+        const rows = (await pool(orbs, 4, safe)).flat();
         const od = {}, oname = {}, coms = [], ci = {}, offers = [];
         const note = r => { const a = +r.id_orbit_origin, b = +r.id_orbit_destination, g = +r.distance || 0;
           if (r.origin_orbit_name) oname[a] = r.origin_orbit_name; if (r.destination_orbit_name) oname[b] = r.destination_orbit_name;
@@ -262,9 +266,9 @@ module.exports = async (req, res) => {
         const orbits = {}, osysOf = {};
         terms.forEach(t => { const s0 = t.star_system_name; if ((s0 === T || s0 === osys) && +t.id_orbit && (t.orbit_name || oname[+t.id_orbit])) { orbits[+t.id_orbit] = t.orbit_name || oname[+t.id_orbit]; osysOf[+t.id_orbit] = s0; } });
         return { sys: T, gwH: gws[T], gwT: +gwT || 0, orbits, osys: osysOf, od, terms: tout, coms, offers: keep };
-      }));
-      return send(res, 200, { ok: true, from: { id: from, n: placeOf(o).n, sys: osys, orb: oOrb }, far: far.filter(f => f.offers.length), fetched: Math.floor(now) },
-        'public, s-maxage=900, stale-while-revalidate=1800');
+      });
+      return send(res, 200, { ok: true, from: { id: from, n: placeOf(o).n, sys: osys, orb: oOrb }, far: far.filter(f => f.offers.length), fetched: Math.floor(now), partial: fail ? 1 : 0 },
+        fail ? 'no-store' : 'public, s-maxage=900, stale-while-revalidate=1800');
     }
     if (q === 'trade') {
       const from = parseInt(req.query.from, 10);

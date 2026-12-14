@@ -105,17 +105,32 @@
   var STOP_MIN = 5;   // atterrir, charger / décharger, repartir
 
   // toutes les routes candidates d'un graphe : jusqu'à 3 terminaux d'achat (parmi les 7 meilleurs) et 2 de vente (parmi les 6 meilleurs)
+  // Voyage (autre système) : on y prend des risques (joueurs qui campent les terminaux au sol, surtout à Pyro), donc
+  //   · 3 arrêts au plus dans l'autre système (2 achats au plus) ;
+  //   · au moins un achat ou une vente dans une station spatiale (pas que des terminaux au sol) ;
+  //   · dans un système dangereux, chaque arrêt doit rapporter au moins 300 000 aUEC, sinon il ne vaut pas le risque.
+  var DANGER = { Pyro:1 }, FAR_STOPS = 3, FAR_MIN = 300000;
+  function farOk(G, p){
+    var T = G.terms, home = G.from.sys, per = {};
+    p.lots.forEach(function(l){ var v = l.q * (l.pd - l.po); [l.o, l.d].forEach(function(id){ if(T[id].sys !== home) per[id] = (per[id] || 0) + v; }); });
+    var ids = Object.keys(per);
+    if(!ids.length || ids.length > FAR_STOPS) return false;
+    if(!ids.some(function(id){ return T[id].k === 'station'; })) return false;
+    return !ids.some(function(id){ return DANGER[T[id].sys] && per[id] < FAR_MIN; });
+  }
   function candidates(G, o){
-    var scu = Math.max(1, o.scu || 1), budget = o.budget > 0 ? o.budget : Infinity, D = distFn(G), from = G.from.id, offers = G._offers;
+    var scu = Math.max(1, o.scu || 1), budget = o.budget > 0 ? o.budget : Infinity, D = distFn(G), from = G.from.id, offers = G._offers, isFar = !!(G.sys && G.sys !== G.from.sys);
     if(!offers.length || !G.terms[from]) return [];
     var cap = function(x){ return Math.min(scu, x.so || scu, x.sd || scu); };
     var pot = {}; offers.forEach(function(x){ var v = (x.pd - x.po) * cap(x); pot[x.o] = Math.max(pot[x.o] || 0, v); });
-    var buys = Object.keys(pot).map(Number).sort(function(a, b){ return pot[b] - pot[a]; }).slice(0, 7);
+    var ranked = Object.keys(pot).map(Number).sort(function(a, b){ return pot[b] - pot[a]; }), buys = ranked.slice(0, 7);
+    // voyage : les meilleures stations spatiales sont toujours dans le lot
+    if(isFar) ranked.filter(function(id){ return G.terms[id].k === 'station'; }).slice(0, 3).forEach(function(id){ if(buys.indexOf(id) < 0) buys.push(id); });
     if(pot[from] && buys.indexOf(from) < 0) buys.push(from);
     var subsets = [];
     for(var i = 0; i < buys.length; i++){ subsets.push([buys[i]]);
       for(var j = i + 1; j < buys.length; j++){ subsets.push([buys[i], buys[j]]);
-        for(var k = j + 1; k < buys.length; k++) subsets.push([buys[i], buys[j], buys[k]]); } }
+        if(!isFar) for(var k = j + 1; k < buys.length; k++) subsets.push([buys[i], buys[j], buys[k]]); } }
     var out = [], seen = {};
     subsets.forEach(function(S){
       var mine = offers.filter(function(x){ return S.indexOf(x.o) !== -1; });
@@ -125,6 +140,7 @@
       dsets.forEach(function(Dset){
         var p = fill(mine.filter(function(x){ return Dset.indexOf(x.d) !== -1; }), scu, budget);
         if(!p || p.profit <= 0) return;
+        if(isFar && !farOk(G, p)) return;
         var r = route(G, D, p, from); if(!r) return;
         if(seen[r.sig]) return; seen[r.sig] = 1;
         out.push(r);

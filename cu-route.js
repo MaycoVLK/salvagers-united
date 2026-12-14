@@ -44,9 +44,34 @@
   var cache = {}, farCache = {};
   function getJ(u){ return fetch(u).then(function(r){ return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('uex'); return j; }); }
   function load(from){
-    var c = cache[from]; if(c && Date.now() - c.at < 300000) return Promise.resolve(c.g);
-    return getJ('/api/uex?q=multi&from=' + from).then(function(j){ if(!j.partial) cache[from] = { at:Date.now(), g:j }; return j; });
+    var c = cache[from]; if(c && Date.now() - c.at < 300000) return loadClaims().then(function(){ return c.g; });
+    return Promise.all([getJ('/api/uex?q=multi&from=' + from), loadClaims()]).then(function(a){ var j = a[0]; if(!j.partial) cache[from] = { at:Date.now(), g:j }; return j; });
   }
+
+  /* ------------------------------------------------------------------ routes prises par les autres membres (sql/2026-12-14-trade-claims.sql)
+     Prendre une route note ses achats 90 min (trade_claim_set) ; le calcul retire du stock ce que les autres ont déjà pris
+     (trade_claims_recent : totaux par terminal et ressource, sans nom). « Terminer » efface. Sans compte ou sans la table : rien. */
+  var CL = { map:{}, at:0, p:null };
+  function sbc(){ try{ /* global sb */ if(typeof sb !== 'undefined' && sb && sb.rpc) return sb; }catch(e){} return null; }
+  function loadClaims(){
+    var c = sbc(); if(!c) return Promise.resolve(CL.map);
+    if(Date.now() - CL.at < 90000) return Promise.resolve(CL.map);
+    if(CL.p) return CL.p;
+    CL.p = Promise.resolve(c.rpc('trade_claims_recent')).then(function(r){
+      var m = {}; ((r && r.data) || []).forEach(function(x){ m[x.terminal_id + ':' + x.commodity] = +x.scu || 0; });
+      CL.map = m; CL.at = Date.now(); CL.p = null; return m;
+    }, function(){ CL.at = Date.now(); CL.p = null; return CL.map; });
+    return CL.p;
+  }
+  function setClaims(info){
+    var c = sbc(); if(!c) return;
+    var rows = [];
+    if(info && info.plan && info.plan.stops) info.plan.stops.forEach(function(s){ (s.buys || []).forEach(function(g){ if(rows.length < 12) rows.push({ t:+s.tid, c:g.c, q:g.q }); }); });
+    Promise.resolve(c.rpc('trade_claim_set', { p_rows:rows })).then(function(){}, function(){});
+  }
+  // route prise / terminée (site, dashboard, overlay) : on note ou on efface ses achats
+  // (une route simple ou « Terminer » efface les achats notés)
+  w.addEventListener('cu-sell-route', function(e){ setClaims(e.detail); });
   function loadFar(from){
     var c = farCache[from]; if(c && Date.now() - c.at < 600000) return c.p;
     var p = getJ('/api/uex?q=far&from=' + from).then(function(j){ if(j.partial) delete farCache[from]; return j; }, function(e){ delete farCache[from]; throw e; });   // réponse incomplète : on redemandera
@@ -59,7 +84,7 @@
     if(from && !G.from) G.from = from;
     G.osys = G.osys || {};
     G._sys = function(orb){ return G.osys[orb] || G.from.sys; };
-    G._offers = (G.offers || []).map(function(x){ return { o:x[0], d:x[1], c:x[2], po:x[3], pd:x[4], so:x[5] || 0, sd:x[6] || 0, sc:x[8] || 0, roi:x[9] || 0 }; })
+    G._offers = (G.offers || []).map(function(x){ return { o:x[0], d:x[1], c:x[2], po:x[3], pd:x[4], so:x[5] || 0, sd:x[6] || 0, crowd:x[8] || 0, depth:x[9] || 0 }; })
       .filter(function(x){ return G.terms[x.o] && G.terms[x.d]; });
     Object.keys(G.terms).forEach(function(id){ var t = G.terms[id]; if(!t.sys) t.sys = G._sys(t.orb); });
     G._ok = 1;
@@ -120,6 +145,9 @@
   }
   function candidates(G, o){
     var scu = Math.max(1, o.scu || 1), budget = o.budget > 0 ? o.budget : Infinity, D = distFn(G), from = G.from.id, offers = G._offers, isFar = !!(G.sys && G.sys !== G.from.sys);
+    // ce que d'autres membres viennent de prendre (routes en cours) : déjà parti du stock
+    if(!o.claims) o.claims = CL.map;
+    if(o.claims) offers = offers.map(function(x){ var c = o.claims[x.o + ':' + G.coms[x.c]]; if(!c) return x; var y = Object.assign({}, x); y.so = x.so - c; return y; }).filter(function(x){ return x.so > 0; });
     if(!offers.length || !G.terms[from]) return [];
     var cap = function(x){ return Math.min(scu, x.so || scu, x.sd || scu); };
     var pot = {}; offers.forEach(function(x){ var v = (x.pd - x.po) * cap(x); pot[x.o] = Math.max(pot[x.o] || 0, v); });
@@ -157,11 +185,11 @@
     var pick = [], twin = function(r){ return pick.some(function(p){ return p === r || (bset(p) === bset(r) && Math.abs(p.profit - r.profit) <= p.profit * 0.02); }); };
     var take = function(list, kind){ var x = list.filter(function(r){ return !twin(r); })[0]; if(x){ x.kind = kind; pick.push(x); } return x; };
     if(out.length){
-      take(out.slice().sort(function(a, b){ return b.profit - a.profit; }), 'max');
-      take(out.slice().sort(function(a, b){ return b.ph - a.ph; }), 'ph');
+      take(out.slice().sort(function(a, b){ return b.adj - a.adj; }), 'max');
+      take(out.slice().sort(function(a, b){ return b.phAdj - a.phAdj; }), 'ph');
       // 3e route : moins de capital engagé ; si le budget borne déjà tout, la plus courte
       var A = pick[0], small = out.filter(function(r){ return r.invest <= A.invest * 0.5; });
-      if(small.length) take(small.sort(function(a, b){ return b.profit - a.profit; }), 'low');
+      if(small.length) take(small.sort(function(a, b){ return b.adj - a.adj; }), 'low');
       else take(out.slice().sort(function(a, b){ return a.mins - b.mins || b.profit - a.profit; }), 'short');
     }
     // un autre système rapporte nettement plus (comme les meilleures routes de UEX, souvent à Pyro) : au moins une route « qui vaut le voyage »
@@ -169,7 +197,7 @@
     (far || []).forEach(function(FG){ if(!FG || !FG.offers || !FG.offers.length) return;
       FG = prep(FG, G && G.from); candidates(FG, o).forEach(function(r){ if(r.far) fl.push(r); }); });
     if(fl.length){
-      var bestF = fl.slice().sort(function(a, b){ return b.profit - a.profit; })[0];
+      var bestF = fl.slice().sort(function(a, b){ return b.adj - a.adj; })[0];
       var mx = pick.length ? Math.max.apply(null, pick.map(function(r){ return r.profit; })) : 0, mph = pick.length ? Math.max.apply(null, pick.map(function(r){ return r.ph; })) : 0;
       if(!pick.length || bestF.profit > mx * 1.15 || bestF.ph > mph * 1.05){
         bestF.kind = 'far'; bestF.more = mx ? Math.round((bestF.profit / mx - 1) * 100) : 0;
@@ -186,14 +214,15 @@
   function fill(list, scu, budget){
     var best = {};
     list.forEach(function(x){ var k = x.o + ':' + x.c; if(!best[k] || x.pd > best[k].pd) best[k] = x; });
-    var items = Object.keys(best).map(function(k){ return best[k]; }).sort(function(a, b){ return (b.pd - b.po) - (a.pd - a.po); });
+    // les meilleures marges d'abord ; une route que tout le monde fait (crowd) passe après
+    var items = Object.keys(best).map(function(k){ return best[k]; }).sort(function(a, b){ return (b.pd - b.po) * (b.crowd ? 0.7 : 1) - (a.pd - a.po) * (a.crowd ? 0.7 : 1); });
     var left = scu, money = budget, dem = {}, lots = [];
     items.forEach(function(x){
       if(left < 1) return;
       var dk = x.d + ':' + x.c, dl = dem[dk] == null ? (x.sd || Infinity) : dem[dk];
       var q = Math.min(left, x.so || left, dl, Math.floor(money / x.po));
       if(!(q >= 1) || q < Math.min(8, left)) return;   // pas de lots minuscules
-      lots.push({ o:x.o, d:x.d, c:x.c, q:q, po:x.po, pd:x.pd });
+      lots.push({ o:x.o, d:x.d, c:x.c, q:q, po:x.po, pd:x.pd, crowd:x.crowd });
       left -= q; money -= q * x.po; dem[dk] = dl - q;
     });
     if(!lots.length) return null;
@@ -228,7 +257,9 @@
       if(prev && prev.tid === st.tid && !st.cross){ prev.buys = prev.buys.concat(st.buys); prev.sells = prev.sells.concat(st.sells); prev.hold = st.hold; return acc; }
       acc.push(st); return acc; }, []);
     var tmin = best.m + moved / 500;   // monte-charge : ~1 min pour 500 SCU chargés ou déchargés
-    return { G:G, stops:stops, invest:p.invest, revenue:p.revenue, profit:p.profit, gm:Math.round(best.gm * 10) / 10, mins:tmin, ph:p.profit / (tmin / 60), peak:peak, legs:legs,
+    // pour classer : la part de gain qui vient de routes « que tout le monde fait » compte 30 % de moins
+    var adj = p.profit - 0.3 * p.lots.reduce(function(a, l){ return a + (l.crowd ? l.q * (l.pd - l.po) : 0); }, 0);
+    return { G:G, stops:stops, invest:p.invest, revenue:p.revenue, profit:p.profit, gm:Math.round(best.gm * 10) / 10, mins:tmin, ph:p.profit / (tmin / 60), adj:adj, phAdj:adj / (tmin / 60), peak:peak, legs:legs,
       gates:gates, far:farSys,
       sig:Math.round(p.profit) + ':' + best.seq.map(function(id){ return T[id].sys + id; }).join('>'),
       codes:p.lots.map(function(l){ return G.coms[l.c]; }).filter(function(c, i, a){ return a.indexOf(c) === i; }) };

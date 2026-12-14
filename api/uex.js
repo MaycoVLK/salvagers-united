@@ -130,6 +130,8 @@ function bestOffers(offers, n) {
   offers.slice().sort((x, y) => y[9] - x[9]).slice(0, 80).forEach(x => set.add(x));
   return [...set];
 }
+// soutes que UEX donne mal : la vraie capacité en jeu (par nom de vaisseau, en minuscules)
+const SCU_FIX = { 'galaxy': 720 };
 // appels UEX par petits paquets (leur API limite le débit) ; fail compte les échecs pour ne pas mettre en cache une réponse incomplète
 async function pool(items, n, fn) { const out = []; for (let i = 0; i < items.length; i += n) out.push(...await Promise.all(items.slice(i, i + n).map(fn))); return out; }
 const sysOfGw = n => { const m = /^(.+?) Gateway/i.exec(n || ''); return m ? m[1].trim() : ''; };   // « Pyro Gateway (Stanton system) » → Pyro
@@ -141,7 +143,7 @@ module.exports = async (req, res) => {
       const rows = await uex('vehicles');
       const list = rows
         .filter(v => +v.scu > 0 && +v.is_spaceship && !+v.is_concept && !+v.is_ground_vehicle)
-        .map(v => ({ id: +v.id, n: v.name, m: v.company_name || '', scu: +v.scu, ph: v.url_photo || '', pad: v.pad_type || '' }))
+        .map(v => ({ id: +v.id, n: v.name, m: v.company_name || '', scu: SCU_FIX[String(v.name || '').trim().toLowerCase()] || +v.scu, ph: v.url_photo || '', pad: v.pad_type || '' }))
         .sort((a, b) => a.scu - b.scu || a.n.localeCompare(b.n));
       return send(res, 200, { ok: true, data: list }, 'public, s-maxage=86400, stale-while-revalidate=604800');
     }

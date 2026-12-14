@@ -117,18 +117,57 @@ function tradeRows(rows, termById, from) {
     .slice(0, 200);
 }
 
-// une offre (achat → revente) pour cu-route.js : [achat, revente, ressource, prix achat, prix vente, stock, demande, relevé, score UEX, ROI UEX %]
-function offerRow(r, a, b, c) {
-  return [a, b, c, +r.price_origin, +r.price_destination, +r.scu_origin || 0, +r.scu_destination || 0, +r.date_added || 0,
-    Math.round(+r.score || 0), Math.round(+r.price_roi || 0)];
+// --- routes « Couriers United » : on croise nous-mêmes les prix d'achat et de revente de chaque ressource (UEX commodities_prices_all,
+// tous les terminaux en un appel, mis à jour chaque heure), au lieu de reprendre les routes toutes faites que tout le monde suit.
+//   · stock à l'achat : moyenne relevée plutôt que dernier relevé ; « vide » / « très bas » (status_buy 1-2) écartés, « bas » réduit ;
+//   · revente : « pas de demande » (status_sell 7) écarté, « très haut » réduit ;
+//   · relevé de plus de 7 jours écarté, de plus de 2 jours : stock réduit ;
+//   · les routes en tête du classement UEX (celles que tout le monde fait) sont marquées « crowd » : le calcul les met après les autres.
+// Une offre pour cu-route.js : [achat, revente, ressource, prix achat, prix vente, stock, demande, âge (h), crowd 0/1, stock moyen]
+let priceMemo = null;
+async function prices() {
+  if (priceMemo && Date.now() - priceMemo.at < 25 * 60e3) return priceMemo;
+  const rows = await uex('commodities_prices_all', 20000);
+  const buy = {}, sell = {};
+  (Array.isArray(rows) ? rows : []).forEach(r => {
+    if (+r.price_buy > 0) (buy[+r.id_terminal] = buy[+r.id_terminal] || []).push(r);
+    if (+r.price_sell > 0) (sell[+r.id_commodity] = sell[+r.id_commodity] || []).push(r);
+  });
+  priceMemo = { at: Date.now(), buy, sell };
+  return priceMemo;
 }
-// les meilleures offres seulement, pour rester léger : marge × quantité possible, plus celles que UEX classe en tête (score, ROI)
+function crowdOf(rows) {   // les 30 routes UEX les mieux classées parmi celles qu'on a vues : ce que tout le monde fait
+  const set = new Set();
+  rows.slice().sort((a, b) => (+b.score || 0) - (+a.score || 0)).slice(0, 30)
+    .forEach(r => set.add(+r.id_terminal_origin + ':' + +r.id_terminal_destination + ':' + r.commodity_name));
+  return set;
+}
+function ownOffers(P, origins, destOk, crowd, coms, ci) {
+  const now = Date.now() / 1000, out = [];
+  origins.forEach(a => (P.buy[a] || []).forEach(b => {
+    const ageB = now - (+b.date_modified || +b.date_added || 0); if (ageB > 7 * 86400) return;
+    const st = +b.status_buy || 0; if (st === 1 || st === 2) return;
+    const avg = +b.scu_buy_avg || 0, last = +b.scu_buy || 0;
+    let so = avg > 0 ? Math.min(last || avg, avg) : last; if (!(so > 0)) return;
+    if (st === 3) so *= 0.7; if (ageB > 2 * 86400) so *= 0.6;
+    so = Math.max(1, Math.round(so));
+    (P.sell[+b.id_commodity] || []).forEach(x => {
+      const d = +x.id_terminal; if (d === a || !destOk(d)) return;
+      const pb = +b.price_buy, ps = +x.price_sell, psa = +x.price_sell_avg || ps;
+      if (!(ps > pb) || ps > psa * 2) return;   // prix aberrant (relevé isolé deux fois au-dessus de la moyenne)
+      const ageS = now - (+x.date_modified || +x.date_added || 0); if (ageS > 7 * 86400) return;
+      const ss = +x.status_sell || 0; if (ss === 7) return;
+      let sd = +x.scu_sell_avg || +x.scu_sell || 0; if (ss === 6) sd *= 0.5;
+      const name = b.commodity_name; if (!(name in ci)) { ci[name] = coms.length; coms.push([name, '']); }
+      out.push([a, d, ci[name], pb, ps, so, Math.round(sd), Math.floor(Math.max(ageB, ageS) / 3600), crowd.has(a + ':' + d + ':' + name) ? 1 : 0, Math.round(avg)]);
+    });
+  }));
+  return out;
+}
+// les meilleures offres seulement, pour rester léger : marge × quantité possible (les routes « crowd » comptent moins)
 function bestOffers(offers, n) {
-  const pot = x => (x[4] - x[3]) * Math.min(x[5] || 1, x[6] || 1, 1000);
-  const keep = offers.slice().sort((x, y) => pot(y) - pot(x)).slice(0, n), set = new Set(keep);
-  offers.slice().sort((x, y) => y[8] - x[8]).slice(0, 120).forEach(x => set.add(x));
-  offers.slice().sort((x, y) => y[9] - x[9]).slice(0, 80).forEach(x => set.add(x));
-  return [...set];
+  const pot = x => (x[4] - x[3]) * Math.min(x[5] || 1, x[6] || 1, 1000) * (x[8] ? 0.6 : 1);
+  return offers.slice().sort((x, y) => pot(y) - pot(x)).slice(0, n);
 }
 // soutes que UEX donne mal : la vraie capacité en jeu (par nom de vaisseau, en minuscules)
 const SCU_FIX = { 'galaxy': 720 };
@@ -199,18 +238,13 @@ module.exports = async (req, res) => {
         .sort((a, b) => a.g - b.g).slice(0, 2);
       const more = await Promise.all(near.map(x => safe(x.id)));
       more.forEach(rs => rs.forEach(note));
-      // 3) offres : achat dans ces orbites, revente dans le même système, rentable, relevée il y a moins de 14 jours
-      const now = Date.now() / 1000, coms = [], ci = {}, used = {}, offers = [];
-      rows0.concat(...more).forEach(r => {
-        if ((r.destination_star_system_name || '') !== osys || (r.origin_star_system_name || '') !== osys) return;
-        if (!(+r.price_origin > 0) || !(+r.price_destination > +r.price_origin)) return;
-        if (+r.origin_terminal_is_player_owned || +r.destination_terminal_is_player_owned) return;
-        if (+r.date_added && now - +r.date_added > 14 * 86400) return;
-        const a = +r.id_terminal_origin, b = +r.id_terminal_destination; if (!byId[a] || !byId[b]) return;
-        const name = r.commodity_name; if (!(name in ci)) { ci[name] = coms.length; coms.push([name, r.commodity_code || '']); }
-        used[a] = used[b] = 1;
-        offers.push(offerRow(r, a, b, ci[name]));
-      });
+      // 3) offres : achat dans ces orbites, revente dans le même système, d'après nos propres croisements de prix
+      const P = await prices();
+      const live = t => t && t.type === 'commodity' && +t.is_available_live && !+t.is_player_owned;
+      const orbSet = new Set([oOrb].concat(near.map(x => x.id)));
+      const origins = terms.filter(t => live(t) && t.star_system_name === osys && orbSet.has(+t.id_orbit)).map(t => +t.id);
+      const coms = [], ci = {};
+      const offers = ownOffers(P, origins, d => live(byId[d]) && byId[d].star_system_name === osys, crowdOf(rows0.concat(...more)), coms, ci);
       const keep = bestOffers(offers, 900);
       const tset = {}; keep.forEach(x => { tset[x[0]] = tset[x[1]] = 1; }); tset[from] = 1;
       const tout = {};
@@ -232,7 +266,7 @@ module.exports = async (req, res) => {
       const terms = await terminals(); const byId = {}; terms.forEach(t => { byId[+t.id] = t; });
       const o = byId[from]; if (!o) return send(res, 404, { ok: false, error: 'unknown_place' });
       const osys = o.star_system_name || '', oOrb = +o.id_orbit;
-      const live = t => t.type === 'commodity' && +t.is_available_live && !+t.is_player_owned && +t.id_orbit;
+      const live = t => t && t.type === 'commodity' && +t.is_available_live && !+t.is_player_owned && +t.id_orbit;
       // portails du système du joueur → systèmes voisins
       const gws = {}; terms.forEach(t => { if (t.star_system_name === osys && +t.id_orbit && /Gateway/i.test(t.orbit_name || '')) { const to = sysOfGw(t.orbit_name); if (to && to !== osys) gws[to] = +t.id_orbit; } });
       let fail = 0; const safe = id => orbitRoutes(id).catch(() => { fail++; return []; });
@@ -249,16 +283,10 @@ module.exports = async (req, res) => {
           if (a && b && a !== b && g > 0) { const k = a < b ? a + '-' + b : b + '-' + a; if (!od[k] || g < od[k]) od[k] = g; } };
         rows.forEach(r => { if ((r.origin_star_system_name || '') === T && (r.destination_star_system_name || '') === T) note(r); });
         rows0.forEach(r => { if ((r.destination_star_system_name || '') === osys) note(r); });   // distances chez le joueur (jusqu'au portail)
-        const add = r => {
-          if (!(+r.price_origin > 0) || !(+r.price_destination > +r.price_origin)) return;
-          if (+r.origin_terminal_is_player_owned || +r.destination_terminal_is_player_owned) return;
-          if (+r.date_added && now - +r.date_added > 14 * 86400) return;
-          const a = +r.id_terminal_origin, b = +r.id_terminal_destination; if (!byId[a] || !byId[b]) return;
-          const name = r.commodity_name; if (!(name in ci)) { ci[name] = coms.length; coms.push([name, r.commodity_code || '']); }
-          offers.push(offerRow(r, a, b, ci[name]));
-        };
-        rows.forEach(r => { if ((r.origin_star_system_name || '') === T && (r.destination_star_system_name || '') === T) add(r); });
-        rows0.forEach(r => { if ((r.destination_star_system_name || '') === T) add(r); });   // acheter ici, revendre là-bas
+        // nos propres croisements : acheter dans ces orbites, ou chez le joueur, et revendre dans ce système
+        const P = await prices();
+        const origins = terms.filter(t => live(t) && ((t.star_system_name === T && orbs.indexOf(+t.id_orbit) !== -1) || (t.star_system_name === osys && +t.id_orbit === oOrb))).map(t => +t.id);
+        offers.push(...ownOffers(P, origins, d => live(byId[d]) && byId[d].star_system_name === T, crowdOf(rows.concat(rows0)), coms, ci));
         const keep = bestOffers(offers, 600);
         const tset = {}; keep.forEach(x => { tset[x[0]] = tset[x[1]] = 1; }); tset[from] = 1;
         const tout = {};

@@ -179,14 +179,16 @@
   // « Gros chargement » : une seule ressource, un achat et une vente (2 arrêts au plus), le plus gros gain ; revendre en station
   // spatiale compte plus (déchargement plus simple et plus sûr). Fait pour les grosses soutes.
   function bulk(G, o){
-    var scu = Math.max(1, o.scu || 1), budget = o.budget > 0 ? o.budget : Infinity, D = distFn(G), from = G.from.id, out = [];
+    var scu = Math.max(1, o.scu || 1), budget = o.budget > 0 ? o.budget : Infinity, D = distFn(G), from = G.from.id, out = [], isFar = !!(G.sys && G.sys !== G.from.sys);
     if(!G.terms[from]) return out;
     G._offers.forEach(function(x){
       var so = x.so - ((o.claims || {})[x.o + ':' + G.coms[x.c]] || 0);
       var q = Math.min(scu, so > 0 ? so : 0, x.sd || scu, Math.floor(budget / x.po));
       if(!(q >= 8)) return;
       var p = { lots:[{ o:x.o, d:x.d, c:x.c, q:q, po:x.po, pd:x.pd, crowd:x.crowd }], invest:q * x.po, revenue:q * x.pd, profit:q * (x.pd - x.po), load:q };
+      if(isFar && !farOk(G, p)) return;   // passer par un autre système : mêmes règles de sécurité que « Vaut le voyage »
       var r = route(G, D, p, from); if(!r) return;
+      if(isFar && !r.far) return;
       r.bulkScore = r.adj * (G.terms[x.d].k === 'station' ? 1 : 0.85);
       out.push(r);
     });
@@ -202,7 +204,10 @@
     var take = function(list, kind){ var x = list.filter(function(r){ return !twin(r); })[0]; if(x){ x.kind = kind; pick.push(x); } return x; };
     if(out.length){
       take(out.slice().sort(function(a, b){ return b.adj - a.adj; }), 'max');
-      take(bulk(G, o), 'bulk');
+      // y compris en passant par un autre système (achat ou vente là-bas), si ça rapporte plus
+      var bl = bulk(G, o);
+      (far || []).forEach(function(FG){ if(FG && FG.offers && FG.offers.length) bl = bl.concat(bulk(prep(FG, G.from), o)); });
+      take(bl.sort(function(a, b){ return b.bulkScore - a.bulkScore; }), 'bulk');
       // 3e route : moins de capital engagé ; si le budget borne déjà tout, la plus courte
       var A = pick[0], small = out.filter(function(r){ return r.invest <= A.invest * 0.5; });
       if(small.length) take(small.sort(function(a, b){ return b.adj - a.adj; }), 'low');
@@ -213,8 +218,9 @@
     (far || []).forEach(function(FG){ if(!FG || !FG.offers || !FG.offers.length) return;
       FG = prep(FG, G && G.from); candidates(FG, o).forEach(function(r){ if(r.far) fl.push(r); }); });
     if(fl.length){
-      var bestF = fl.slice().sort(function(a, b){ return b.adj - a.adj; })[0];
-      var mx = pick.length ? Math.max.apply(null, pick.map(function(r){ return r.profit; })) : 0, mph = pick.length ? Math.max.apply(null, pick.map(function(r){ return r.ph; })) : 0;
+      var bestF = fl.filter(function(r){ return !twin(r) && !pick.some(function(p){ return p.sig === r.sig; }); }).sort(function(a, b){ return b.adj - a.adj; })[0] || fl.slice().sort(function(a, b){ return b.adj - a.adj; })[0];
+      var here = pick.filter(function(r){ return !r.far; });   // on compare aux routes qui restent dans le système
+      var mx = here.length ? Math.max.apply(null, here.map(function(r){ return r.profit; })) : 0, mph = here.length ? Math.max.apply(null, here.map(function(r){ return r.ph; })) : 0;
       if(!pick.length || bestF.profit > mx * 1.15 || bestF.ph > mph * 1.05){
         bestF.kind = 'far'; bestF.more = mx ? Math.round((bestF.profit / mx - 1) * 100) : 0;
         if(pick.length >= 3) pick[2] = bestF; else pick.push(bestF);

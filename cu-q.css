@@ -277,52 +277,83 @@ html[data-da="quantum"] #view-login .login-card h2{ font-size:1.6rem; }
    sections numérotées, entrées de page en cascade (cu-q.js).
    ===================================================================== */
 
-/* ---------- 13.1 Dock de navigation (PC) : plaque flottante, icônes, libellé qui glisse au survol ---------- */
+/* logo 2027 : seulement dans la DA Quantum */
+.cu-rail-brand .q-lg27{ display:none; }
+
+/* ---------- 13.1 Navigation « Spatioport » (PC) : panneaux de quai numérotés, balayage d'accent, voyants ---------- */
 @media (min-width:900px){
-  html[data-da="quantum"]{ --q-dock:86px; }
-  html[data-da="quantum"] body.cu-shell{ padding:0 44px 64px calc(var(--q-dock) + 56px) !important; }
+  html[data-da="quantum"]{ --q-nav:244px; }
+  html[data-da="quantum"] body.cu-shell{ padding:0 36px 64px calc(var(--q-nav) + 36px) !important; }
   html[data-da="quantum"] body.cu-shell .wrap{ max-width:1480px; }
   html[data-da="quantum"] body.cu-shell .cu-nav{
-    left:16px !important; top:16px !important; bottom:16px !important; width:var(--q-dock) !important; padding:10px 0 12px !important; gap:2px !important;
-    align-items:center !important; overflow:visible !important; border:1px solid var(--line) !important; background:rgba(10,11,14,.86) !important;
-    box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.04);
+    left:0 !important; top:0 !important; bottom:0 !important; width:var(--q-nav) !important; padding:0 0 14px !important; gap:2px !important;
+    align-items:stretch !important; overflow-x:hidden !important; overflow-y:auto !important; isolation:isolate;
+    border:0 !important; border-right:1px solid var(--line) !important; background:rgba(8,9,11,.9) !important; box-shadow:none !important; clip-path:none !important;
   }
-  html[data-da="quantum"] body.cu-shell .cu-nav::before{ content:""; position:absolute; left:-1px; top:-1px; width:18px; height:18px; border-left:2px solid var(--accent); border-top:2px solid var(--accent); pointer-events:none; }
-  html[data-da="quantum"] .cu-rail-brand{ margin:0 0 10px !important; padding:4px 0 12px !important; width:100%; border-bottom:1px solid var(--line) !important; justify-content:center; }
-  html[data-da="quantum"] .cu-rail-brand .cu-logo{ width:58px !important; }
-  html[data-da="quantum"] .cu-rail-brand img{ width:58px !important; }
-  html[data-da="quantum"] .cu-rail-brand .cu-logo::before{ inset:-30% -20%; }
-  html[data-da="quantum"] .cu-rail-brand .cu-wm, html[data-da="quantum"] .cu-rail-sec{ display:none !important; }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn{ width:62px !important; height:52px !important; padding:0 !important; justify-content:center !important; flex-direction:row !important; gap:0 !important; flex:none !important; }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-ic{ width:44px; height:44px; transition:background .2s, color .2s, transform .25s var(--q-spring); }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn svg{ width:21px; height:21px; }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn:hover .cu-ic{ background:rgba(236,232,225,.07); transform:scale(1.08); }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on{ background:none !important; }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on .cu-ic{ background:var(--accent); color:var(--on-accent); box-shadow:0 0 28px color-mix(in srgb, var(--accent) 55%, transparent); }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on::before{ left:-13px !important; top:12px !important; bottom:12px !important; }
-  /* libellé : une plaque qui sort du dock */
-  html[data-da="quantum"] body.cu-shell .cu-nav-l{
-    position:absolute; left:calc(100% + 16px); top:50%; z-index:3; pointer-events:none; white-space:nowrap;
-    padding:9px 14px; font-family:var(--f-hud); font-weight:800; font-size:1.05rem; letter-spacing:.05em; text-transform:uppercase; color:var(--q-ink);
-    background:rgba(12,13,16,.96); border:1px solid var(--line-2); clip-path:var(--clip-sm); box-shadow:inset 3px 0 0 var(--accent);
-    opacity:0; transform:translate(-10px, -50%); transition:opacity .16s, transform .22s var(--q-spring);
+  html[data-da="quantum"] body.cu-shell .cu-nav::before, html[data-da="quantum"] body.cu-shell .cu-nav::after{ content:none !important; }
+  /* marque : logo 2027 + mot-symbole */
+  html[data-da="quantum"] .cu-rail-brand{ flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:12px !important;
+    margin:0 0 6px !important; padding:18px 18px 16px !important; width:auto; border-bottom:1px solid var(--line) !important; }
+  html[data-da="quantum"] .cu-rail-brand::before, html[data-da="quantum"] .cu-rail-brand::after{ content:none !important; }
+  html[data-da="quantum"] .cu-rail-brand .cu-logo{ width:74px !important; flex:none; }
+  html[data-da="quantum"] .cu-rail-brand .cu-logo::before{ inset:-10% -6%; opacity:.6; }
+  html[data-da="quantum"] .cu-rail-brand .cu-logo.q-l27 img, html[data-da="quantum"] .cu-rail-brand .cu-logo.q-l27 .cu-logo-sh{ display:none !important; }
+  html[data-da="quantum"] .cu-rail-brand .q-lg27{ display:block; width:74px; height:auto; overflow:visible; }
+  html[data-da="quantum"] .cu-rail-brand img{ width:74px !important; }
+  html[data-da="quantum"] .cu-rail-brand .cu-wm{ display:flex !important; align-items:flex-start !important; text-align:left; }
+  html[data-da="quantum"] .cu-rail-brand .cu-wm b{ font-family:var(--f-hud); font-weight:800; font-size:1.32rem; letter-spacing:.03em; margin:0; text-transform:uppercase; color:var(--q-ink); text-shadow:none; animation:none; }
+  html[data-da="quantum"] .cu-rail-brand .cu-wm small{ margin:3px 0 0; font-family:var(--f-mono); font-weight:500; font-size:.62rem; letter-spacing:.42em; color:var(--accent); }
+  html[data-da="quantum"] .cu-rail-sec{ display:none !important; }
+  /* boutons : numéro · libellé · voyant */
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn{
+    display:grid !important; grid-template-columns:34px minmax(0,1fr) auto; align-items:center; gap:10px !important;
+    width:auto !important; height:50px !important; padding:0 18px 0 20px !important; margin:0 !important; flex:none !important;
+    border:0 !important; background:none !important; color:var(--muted); text-shadow:none !important; isolation:isolate;
+    font-family:var(--f-hud); font-weight:800; font-size:1.3rem; letter-spacing:.02em; text-transform:uppercase; transition:color .2s;
   }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn:hover .cu-nav-l, html[data-da="quantum"] body.cu-shell .cu-nav-btn:focus-visible .cu-nav-l{ opacity:1; transform:translate(0, -50%); }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-lock{ position:absolute; top:6px; right:6px; margin:0; }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-dot{ top:6px; right:8px; left:auto; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn:is([hidden], [data-k="more"]){ display:none !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn::before{ content:"" !important; position:absolute !important; left:10px !important; right:10px !important; top:4px !important; bottom:4px !important; width:auto !important;
+    z-index:-1; clip-path:var(--clip-sm); background:var(--accent) !important; box-shadow:none !important; transform:scaleX(0); transform-origin:left; transition:transform .35s var(--ease); }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn::after{ content:attr(data-q-n) !important; grid-column:1; grid-row:1; position:static !important; inset:auto !important; height:auto !important; width:auto !important; background:none !important;
+    font-family:var(--f-mono); font-weight:500; font-size:.7rem; letter-spacing:.06em; color:var(--faint); transition:color .2s; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-ic{ display:none !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-l{ grid-column:2; grid-row:1; position:static !important; opacity:1 !important; transform:none !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; clip-path:none !important;
+    font:inherit !important; color:inherit !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn:hover{ color:var(--q-ink); }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on{ color:var(--on-accent) !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on::before{ transform:scaleX(1); }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on::after{ color:color-mix(in srgb, var(--on-accent) 60%, transparent); }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn:focus-visible{ outline:2px solid var(--q-ink); outline-offset:-4px; }
   html[data-da="quantum"] body.cu-shell .cu-nav-btn :is(small, .cu-nav-n){ display:none !important; }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn[data-k="faq"]{ margin-top:0 !important; }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn[data-k="faq"]::after{ left:14px; right:14px; top:-1px; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-lock{ grid-column:3; grid-row:1; position:static; margin:0; }
+  /* voyant de notification : il émet */
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-dot{ grid-column:3; grid-row:1; position:static !important; width:7px; height:7px; border-radius:50%; background:var(--accent) !important; box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); animation:qBeacon 2s ease-out infinite; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on .cu-dot{ background:var(--on-accent) !important; animation:none; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn[data-k="faq"]{ margin-top:10px !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn[data-k="faq"]::after, html[data-da="quantum"] body.cu-shell .cu-nav-btn[data-k="ingame"]::after{ content:"" !important; }
+  html[data-da="quantum"] body.cu-shell :is(.cu-nav-btn[data-k="faq"], .cu-nav-btn[data-k="ingame"]){ font-size:1rem; height:40px !important; color:var(--faint); }
   html[data-da="quantum"] body.cu-shell .cu-nav-sp{ display:block !important; flex:1 1 auto !important; min-height:10px; }
-  html[data-da="quantum"] body.cu-shell .cu-rail-foot{ width:100%; padding:10px 0 0 !important; margin-top:6px; border-top:1px solid var(--line); display:flex; flex-direction:column; align-items:center; gap:8px; }
-  html[data-da="quantum"] body.cu-shell .cu-rail-foot :is(.cu-clock, .cu-st span){ display:none !important; }
-  html[data-da="quantum"] body.cu-shell .cu-rail-foot .cu-st{ justify-content:center; font-family:var(--f-mono); }
-  html[data-da="quantum"] body.cu-shell .cu-rail-login{ width:70px !important; min-height:40px; height:40px; padding:0 !important; font-size:.82rem !important; justify-content:center; }
+  /* radio / arcade : petites lignes en bas */
+  html[data-da="quantum"] body.cu-shell .cu-off-sec{ display:none !important; }
+  html[data-da="quantum"] body.cu-shell .cu-off-b{ font-size:1rem; height:38px !important; color:var(--faint); }
+  html[data-da="quantum"] body.cu-shell .cu-off-b::after{ content:"" !important; }
+  html[data-da="quantum"] body.cu-shell .cu-off-b .cu-off-eq{ grid-column:3; grid-row:1; }
+  html[data-da="quantum"] body.cu-shell .cu-rail-foot{ width:auto; margin:8px 0 0; padding:14px 18px 0 !important; border-top:1px solid var(--line); display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+  html[data-da="quantum"] body.cu-shell .cu-rail-foot .cu-st{ font-family:var(--f-mono); font-size:.7rem; color:var(--muted); }
+  html[data-da="quantum"] body.cu-shell .cu-rail-foot .cu-st i{ background:var(--accent); box-shadow:0 0 8px var(--accent); }
+  html[data-da="quantum"] body.cu-shell .cu-rail-login{ width:100% !important; height:44px; }
 }
+@keyframes qBeacon{ 0%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); } 70%,100%{ box-shadow:0 0 0 7px transparent; } }
 @media (min-width:900px) and (max-height:760px){
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn{ height:44px !important; }
-  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-ic{ width:38px; height:38px; }
-  html[data-da="quantum"] .cu-rail-brand img, html[data-da="quantum"] .cu-rail-brand .cu-logo{ width:46px !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn{ height:42px !important; font-size:1.15rem; }
+  html[data-da="quantum"] .cu-rail-brand{ padding:12px 18px 10px !important; }
+}
+/* PC étroit : la navigation reste lisible, un peu plus serrée */
+@media (min-width:900px) and (max-width:1199.98px){
+  html[data-da="quantum"]{ --q-nav:208px; }
+  html[data-da="quantum"] body.cu-shell{ padding-left:calc(var(--q-nav) + 24px) !important; padding-right:24px !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn{ font-size:1.1rem; padding:0 12px 0 14px !important; grid-template-columns:28px minmax(0,1fr) auto; }
+  html[data-da="quantum"] .cu-rail-brand .cu-wm b{ font-size:1.1rem; }
 }
 /* téléphone : barre d'onglets flottante */
 @media (max-width:899.98px){
@@ -330,42 +361,92 @@ html[data-da="quantum"] #view-login .login-card h2{ font-size:1.6rem; }
     border:1px solid var(--line) !important; clip-path:var(--clip-sm); box-shadow:0 20px 60px rgba(0,0,0,.6); }
   html[data-da="quantum"] body.cu-shell .cu-nav::before{ content:none; }
   html[data-da="quantum"] body.cu-shell{ padding-bottom:calc(var(--tabbar-h) + 40px + env(safe-area-inset-bottom, 0px)) !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on .cu-ic{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
 }
 
-/* ---------- 13.2 Barre du haut : transparente, titre de page géant précédé de son numéro de quai ---------- */
-html[data-da="quantum"] body.cu-shell .app-topbar{ background:linear-gradient(180deg, rgba(7,8,10,.94), rgba(7,8,10,.78) 70%, rgba(7,8,10,0)) !important; border-bottom:0 !important; height:96px; margin-bottom:8px; }
-html[data-da="quantum"] .cu-sec-title{ font-size:2.5rem; gap:16px; }
-html[data-da="quantum"] .cu-sec-title::before{ content:attr(data-q-n); width:auto; height:auto; padding:5px 7px 4px; background:none; box-shadow:none; border:1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-  font-family:var(--f-mono); font-weight:500; font-size:.78rem; letter-spacing:.1em; line-height:1; color:var(--accent); align-self:center; }
-html[data-da="quantum"] .cu-sec-title:not([data-q-n])::before{ content:""; width:4px; height:26px; padding:0; border:0; background:var(--accent); }
-@media (max-width:899.98px){ html[data-da="quantum"] body.cu-shell .app-topbar{ height:68px; } html[data-da="quantum"] .cu-sec-title{ font-size:1.5rem; } }
+/* ---------- 13.2 Barre de commande : quai + titre · « Où vas-tu ? » · actions ---------- */
+html[data-da="quantum"] body.cu-shell .app-topbar{
+  height:68px; margin:0 0 30px; gap:18px; border-bottom:0 !important; background:none !important;
+  border-image:linear-gradient(rgba(7,8,10,.86), rgba(7,8,10,.86)) fill 0 / / 0 100vw; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+html[data-da="quantum"] body.cu-shell .app-topbar::after{ content:"" !important; left:-100vw !important; right:-100vw !important; bottom:0 !important; height:1px !important; background:var(--line) !important; }
+html[data-da="quantum"] .cu-sec-title{ order:1; display:flex !important; align-items:baseline; gap:10px; min-width:200px; flex:0 1 auto;
+  font-family:var(--f-hud); font-weight:800; font-size:1.65rem; line-height:1; letter-spacing:.01em; text-transform:uppercase; color:var(--q-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html[data-da="quantum"] .cu-sec-title::before{ content:"QUAI " attr(data-q-n) !important; width:auto !important; height:auto !important; padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important;
+  font-family:var(--f-mono); font-weight:500; font-size:.74rem; letter-spacing:.06em; color:var(--accent); align-self:baseline; flex:none; }
+html[lang="en"][data-da="quantum"] .cu-sec-title::before{ content:"BAY " attr(data-q-n) !important; }
+html[data-da="quantum"] .cu-sec-title:not([data-q-n])::before{ content:"" !important; width:6px !important; height:6px !important; background:var(--accent) !important; align-self:center; }
+/* barre de commande */
+.q-cmd{ display:none; }
+html[data-da="quantum"] .q-cmd{ order:2; appearance:none; cursor:pointer; flex:1 1 auto; max-width:560px; margin:0 auto; height:42px; display:flex; align-items:center; gap:12px; padding:0 14px;
+  color:var(--muted); background:rgba(236,232,225,.04); border:0; box-shadow:inset 0 0 0 1px var(--line-2); clip-path:var(--clip-sm); font-family:var(--f-body); font-size:.95rem; text-align:left;
+  transition:box-shadow .2s, background .2s, color .2s; min-width:0; }
+html[data-da="quantum"] .q-cmd:hover{ background:rgba(236,232,225,.07); box-shadow:inset 0 0 0 1px rgba(236,232,225,.4); color:var(--q-ink); }
+html[data-da="quantum"] .q-cmd span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html[data-da="quantum"] .q-cmd kbd{ font-family:var(--f-mono); font-size:.68rem; padding:3px 7px; border:1px solid var(--line-2); color:var(--text-2); background:none; }
+html[data-da="quantum"] .q-cmd svg{ flex:none; }
+html[data-da="quantum"] body.cu-shell .app-topbar .topbar-actions{ order:3; margin-left:0; }
+@media (max-width:1199.98px){ html[data-da="quantum"] .q-cmd span{ display:none; } html[data-da="quantum"] .q-cmd{ flex:0 0 auto; width:42px; padding:0; justify-content:center; margin:0 0 0 auto; } html[data-da="quantum"] .q-cmd kbd{ display:none; } }
+@media (max-width:899.98px){ html[data-da="quantum"] body.cu-shell .app-topbar{ height:58px; margin-bottom:18px; gap:8px; } html[data-da="quantum"] .cu-sec-title{ font-size:1.3rem; min-width:0; flex:1 1 auto; } html[data-da="quantum"] .cu-sec-title::before{ display:none !important; } html[data-da="quantum"] .q-cmd{ display:none; } }
+/* palette de commande */
+.q-pal{ position:fixed; inset:0; z-index:90; display:flex; justify-content:center; align-items:flex-start; padding:12vh 16px 0; background:rgba(3,3,5,.62); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); animation:qFade .2s both; }
+.q-pal[hidden]{ display:none; }
+.q-pal-box{ width:min(640px, 100%); background:rgba(12,13,16,.98); box-shadow:inset 0 0 0 1px var(--line-2), 0 40px 120px rgba(0,0,0,.75), 0 0 80px -30px var(--accent); clip-path:var(--clip); animation:qDrop .32s var(--ease) both; }
+.q-pal-in{ display:flex; align-items:center; gap:12px; padding:0 18px; height:60px; border-bottom:1px solid var(--line); color:var(--muted); }
+.q-pal-in input{ all:unset; flex:1; min-width:0; height:auto !important; min-height:0 !important; padding:0 !important; margin:0 !important; border:0 !important; background:none !important; box-shadow:none !important; clip-path:none !important; outline:none !important;
+  font-family:var(--f-body) !important; font-weight:400 !important; font-size:1.1rem !important; letter-spacing:0 !important; text-transform:none !important; color:var(--q-ink) !important; }
+.q-pal-in input::placeholder{ color:var(--faint); }
+.q-pal-in kbd{ font-family:var(--f-mono); font-size:.66rem; padding:3px 7px; border:1px solid var(--line-2); color:var(--text-2); }
+.q-pal-list{ max-height:min(56vh, 460px); overflow-y:auto; padding:8px; }
+.q-pal-h{ padding:10px 12px 6px; font-family:var(--f-mono); font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); }
+.q-pal-it{ all:unset; box-sizing:border-box; width:100%; display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:12px; height:46px; padding:0 12px; cursor:pointer;
+  color:var(--text-2); clip-path:var(--clip-sm); font-family:var(--f-body); font-size:1rem; }
+.q-pal-it svg{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:square; justify-self:center; }
+.q-pal-it small{ font-family:var(--f-mono); font-size:.68rem; color:var(--faint); letter-spacing:.06em; }
+.q-pal-it b{ font-weight:500; color:var(--q-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.q-pal-it b em{ font-style:normal; color:var(--muted); margin-left:8px; font-size:.9rem; }
+.q-pal-it.on{ background:var(--accent); color:var(--on-accent); }
+.q-pal-it.on :is(b, small, b em){ color:var(--on-accent); }
+.q-pal-none{ padding:22px 12px; color:var(--muted); font-size:.95rem; }
+.q-pal-ft{ display:flex; gap:18px; padding:10px 18px; border-top:1px solid var(--line); font-family:var(--f-mono); font-size:.66rem; letter-spacing:.08em; color:var(--faint); }
+@keyframes qFade{ from{ opacity:0; } }
 
-/* ---------- 13.3 En-tête de page (.cu-hero) : titre géant + scène holographique en perspective ---------- */
-html[data-da="quantum"] .cu-hero{ grid-template-columns:minmax(0,1.15fr) minmax(0,.95fr); gap:56px; padding:20px 0 64px; margin:0 0 8px; border-bottom:0; animation:none; }
-html[data-da="quantum"] .cu-hero::after{ left:0; right:0; width:auto; height:1px; background:linear-gradient(90deg, var(--accent), rgba(236,232,225,.14) 180px, transparent 80%); box-shadow:none; }
-html[data-da="quantum"] .cu-hero-copy{ max-width:760px; }
-html[data-da="quantum"] .cu-kicker{ font-size:.74rem; letter-spacing:.18em; }
+/* ---------- 13.3 En-tête d'écran (.cu-hero) : grand numéro de quai en contour, titre, actions à droite ---------- */
+html[data-da="quantum"] .cu-hero{ display:grid !important; grid-template-columns:auto minmax(0,1fr) !important; align-items:end; gap:18px 20px; padding:0 0 28px !important; margin:0 0 6px !important; border-bottom:0; animation:none; }
+html[data-da="quantum"] .cu-hero::before{ content:attr(data-q-n); grid-column:1; grid-row:1; align-self:end; font-family:var(--f-hud); font-weight:800; font-size:4.6rem; line-height:.78; color:transparent; -webkit-text-stroke:1.5px rgba(236,232,225,.45); }
+html[data-da="quantum"] .cu-hero:not([data-q-n])::before{ content:none; }
+html[data-da="quantum"] .cu-hero:not([data-q-n]){ grid-template-columns:minmax(0,1fr) !important; }
+html[data-da="quantum"] .cu-hero::after{ content:none !important; }
+html[data-da="quantum"] .cu-hero-copy{ max-width:none; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"t a" "k a" "l a"; column-gap:24px; align-items:end; }
+html[data-da="quantum"] .cu-hero-t{ grid-area:t; margin:0 !important; font-weight:800 !important; font-size:clamp(2.4rem, 1.4rem + 2.4vw, 3.7rem) !important; line-height:.86 !important; letter-spacing:0 !important; }
+html[data-da="quantum"] .cu-hero-t span{ color:var(--q-ink); text-shadow:none; }
+html[data-da="quantum"] .cu-kicker{ grid-area:k; margin-top:10px; font-size:.7rem; letter-spacing:.16em; color:var(--muted); }
 html[data-da="quantum"] .cu-kicker i{ background:var(--accent); box-shadow:0 0 10px var(--accent); }
-html[data-da="quantum"] .cu-hero-t{ margin:18px 0 22px !important; font-weight:800 !important; font-size:clamp(3rem, 1.6rem + 3.4vw, 5.8rem) !important; line-height:.86 !important; letter-spacing:-.005em !important; }
-html[data-da="quantum"] .cu-hero-t span{ text-shadow:var(--glow); }
-html[data-da="quantum"] .cu-hero-l{ font-size:1.16rem; line-height:1.55; color:var(--text-2); max-width:46ch; }
-html[data-da="quantum"] .cu-hero-a{ margin-top:30px; gap:14px; }
-html[data-da="quantum"] .cu-scene{
-  border:1px solid color-mix(in srgb, var(--accent) 34%, transparent);
-  background:radial-gradient(circle at 60% 45%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), linear-gradient(180deg, rgba(20,22,26,.9), rgba(8,9,11,.92));
-  box-shadow:0 0 0 1px rgba(0,0,0,.6), 0 50px 120px -30px color-mix(in srgb, var(--accent) 32%, transparent), inset 0 0 60px color-mix(in srgb, var(--accent) 8%, transparent);
-  transform:perspective(1300px) rotateY(-15deg) rotateX(5deg); transform-origin:30% 50%; transition:transform .9s var(--ease), box-shadow .6s;
-}
-html[data-da="quantum"] .cu-scene:hover{ transform:perspective(1300px) rotateY(-4deg) rotateX(1deg); }
-html[data-da="quantum"] .cu-scene::after{ content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
-  linear-gradient(100deg, transparent 40%, rgba(255,255,255,.08) 50%, transparent 60%) -150% 0 / 60% 100% no-repeat; animation:qSheen 1.6s .5s var(--ease) both; }
-@keyframes qSheen{ to{ background-position:0 0, 260% 0; } }
-html[data-da="quantum"] .cs-t text{ fill:color-mix(in srgb, var(--accent) 75%, #fff); }
+html[data-da="quantum"] .cu-hero-l{ display:none; }
+html[data-da="quantum"] .cu-hero-a{ grid-area:a; margin:0 !important; align-self:end; gap:10px; flex-wrap:nowrap; }
+html[data-da="quantum"] .cu-hero .cu-scene{ display:none !important; }
 @media (max-width:899.98px){
-  html[data-da="quantum"] .cu-hero{ grid-template-columns:1fr; gap:28px; padding-bottom:40px; }
-  html[data-da="quantum"] .cu-scene{ transform:none; }
-  html[data-da="quantum"] .q-rise .cu-scene{ animation-name:qRise; }
+  html[data-da="quantum"] .cu-hero::before{ display:none; }
+  html[data-da="quantum"] .cu-hero{ grid-template-columns:minmax(0,1fr) !important; }
+  html[data-da="quantum"] .cu-hero-copy{ grid-template-columns:minmax(0,1fr); grid-template-areas:"t" "k" "a"; }
+  html[data-da="quantum"] .cu-hero-a{ margin-top:16px !important; flex-wrap:wrap; }
 }
+
+/* le pont (dashboard) : la mission en cours sur une plaque chaude, la route à droite */
+html[data-da="quantum"] .cu-hero.cu-home-head{ position:relative; isolation:isolate; grid-template-columns:minmax(0,1fr) minmax(0,520px) !important; align-items:stretch; gap:0; padding:0 !important; margin:0 0 30px !important; min-height:300px; overflow:hidden; clip-path:var(--clip);
+  background:radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--accent) 14%, #121317), #0c0d10 60%); box-shadow:inset 0 0 0 1px var(--line); }
+html[data-da="quantum"] .cu-hero.cu-home-head::before{ content:none; }
+html[data-da="quantum"] .cu-home-head .cu-hero-copy{ padding:28px 30px; grid-template-columns:minmax(0,1fr); grid-template-areas:"k" "t" "l" "a"; align-content:start; row-gap:0; }
+html[data-da="quantum"] .cu-home-head .cu-kicker{ margin:0 0 16px; }
+html[data-da="quantum"] .cu-home-head .cu-hero-t{ font-size:clamp(2.6rem, 1.4rem + 2.8vw, 4.4rem) !important; }
+html[data-da="quantum"] .cu-home-head .cu-hero-t span{ color:var(--accent); text-shadow:var(--glow); }
+html[data-da="quantum"] .cu-home-head .cu-hero-l{ display:block; margin-top:16px; font-size:1.05rem; color:var(--text-2); }
+html[data-da="quantum"] .cu-home-head .cu-hero-a{ margin-top:26px !important; justify-self:start; }
+html[data-da="quantum"] .cu-home-head .cu-scene{ display:block !important; margin:0; height:auto; border:0 !important; border-left:1px solid var(--line) !important; background:none !important; box-shadow:none !important; transform:none !important; clip-path:none; }
+html[data-da="quantum"] .cu-home-head .cu-scene:hover{ transform:none; }
+html[data-da="quantum"] .cu-home-head .cu-scene svg{ width:100%; height:100%; }
+html[data-da="quantum"] .cu-home-head .cu-scene .cs-grid{ opacity:.35; }
+@media (max-width:1099.98px){ html[data-da="quantum"] .cu-hero.cu-home-head{ grid-template-columns:minmax(0,1fr) !important; } html[data-da="quantum"] .cu-home-head .cu-scene{ display:none !important; } }
 
 /* ---------- 13.4 Chiffres clés : grands chiffres, pas de boîtes ---------- */
 html[data-da="quantum"] .mk-stats:not([hidden]){ background:none !important; border:0 !important; border-top:1px solid var(--line) !important; border-bottom:1px solid var(--line) !important; }
@@ -414,12 +495,115 @@ html[data-da="quantum"] body.cu-shell .discord-cta{ clip-path:var(--clip); }
 /* ---------- 13.8 Entrée de page en cascade (cu-q.js pose .q-rise et --qi) ---------- */
 html[data-da="quantum"] .q-rise{ animation:qRise .85s var(--ease) both; animation-delay:calc(var(--qi, 0) * 85ms + 120ms); }
 html[data-da="quantum"] .q-rise .cu-hero-t{ animation:qType .9s var(--ease) both; animation-delay:calc(var(--qi, 0) * 85ms + 220ms); }
-html[data-da="quantum"] .q-rise .cu-scene{ animation:qHolo 1.1s var(--ease) both; animation-delay:calc(var(--qi, 0) * 85ms + 380ms); }
 @keyframes qRise{ from{ opacity:0; transform:translateY(46px); filter:blur(10px); } to{ opacity:1; transform:none; filter:none; } }
 @keyframes qType{ from{ opacity:0; letter-spacing:.3em; filter:blur(12px); } to{ opacity:1; filter:none; } }
 @keyframes qHolo{ 0%{ opacity:0; transform:perspective(1300px) rotateY(-40deg) rotateX(12deg) scale(.9); filter:brightness(3) blur(6px); }
   40%{ opacity:.6; } 60%{ opacity:.2; } 75%{ opacity:1; } 100%{ opacity:1; transform:perspective(1300px) rotateY(-15deg) rotateX(5deg); filter:none; } }
 html[data-da="quantum"] #app section:not([hidden]){ animation:none; }
+
+/* =====================================================================
+   14. ÉCRANS « SPATIOPORT »
+   Mêmes briques, autre poste : tableau des départs (jobs), caisses (market),
+   rail d'étapes numéroté (parcours), onglets en segment, plaques à coins coupés.
+   ===================================================================== */
+
+/* ---------- 14.1 Onglets : segment, la pastille d'accent glisse (rail .q-rail de cu-q.js) ---------- */
+html[data-da="quantum"] :is(.tabs, .tabs-client):not([hidden]){ display:inline-flex; width:auto !important; max-width:100%; width:max-content !important; align-self:flex-start; justify-self:start; flex:none !important; gap:0 !important; padding:3px !important; margin-bottom:26px; isolation:isolate;
+  border:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-sm); background:rgba(8,9,11,.6) !important; overflow-x:auto; scrollbar-width:none; }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn{ height:38px !important; padding:0 16px !important; border:0 !important; background:none !important; box-shadow:none !important;
+  font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.02rem !important; letter-spacing:.03em !important; text-transform:uppercase; color:var(--muted) !important; z-index:1; transition:color .25s; white-space:nowrap; }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn:hover{ color:var(--q-ink) !important; }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn.active{ color:var(--on-accent) !important; text-shadow:none !important; }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn .notif-dot{ background:var(--accent); }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn.active .notif-dot{ background:var(--on-accent); }
+html[data-da="quantum"] :is(.tabs, .tabs-client) > .q-rail{ top:3px !important; bottom:3px !important; height:auto !important; left:0 !important; z-index:0 !important; background:var(--accent) !important; box-shadow:none !important; clip-path:var(--clip-sm);
+  transition:transform .4s var(--q-spring), width .4s var(--q-spring) !important; }
+html[data-da="quantum"] :is(.tabs, .tabs-client):not(.q-has-rail) .tab-btn.active{ background:var(--accent) !important; clip-path:var(--clip-sm); }
+
+/* ---------- 14.2 Market : des caisses ---------- */
+html[data-da="quantum"] .ds-card{ border:0 !important; background:none !important; box-shadow:none !important; clip-path:none !important; overflow:visible; display:flex; flex-direction:column; transition:transform .45s var(--ease) !important; }
+html[data-da="quantum"] .ds-card.is-link:hover{ transform:translateY(-6px); }
+html[data-da="quantum"] .ds-card::after{ content:none !important; }
+html[data-da="quantum"] .ds-card-k{ position:absolute; z-index:2; left:12px; right:10px; top:10px; padding:0 !important; border:0 !important; background:none !important; pointer-events:none; }
+html[data-da="quantum"] .ds-card-k > *{ pointer-events:auto; }
+html[data-da="quantum"] .ds-card-kind{ font-family:var(--f-mono) !important; font-size:.62rem !important; letter-spacing:.12em !important; color:var(--muted) !important; }
+html[data-da="quantum"] .ds-card-kind svg{ display:none; }
+html[data-da="quantum"] .ds-card-media{ position:relative; overflow:hidden; border:0 !important; clip-path:polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px);
+  background:radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 20%, #14161a) 0, #0b0c0f 70%) !important; }
+html[data-da="quantum"] .ds-card-media::before{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.7;
+  background:linear-gradient(rgba(236,232,225,.05) 1px, transparent 1px) 0 0/100% 22px, linear-gradient(90deg, rgba(236,232,225,.05) 1px, transparent 1px) 0 0/22px 100%; }
+html[data-da="quantum"] .ds-card-media > *{ position:relative; z-index:1; }
+html[data-da="quantum"] .ds-card-media > :is(svg, .ds-ph, .card-ph){ filter:drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 60%, transparent)); transition:transform .6s var(--ease); }
+html[data-da="quantum"] .ds-card:hover .ds-card-media > :is(svg, .ds-ph, .card-ph){ transform:scale(1.12) rotate(-4deg); }
+html[data-da="quantum"] .ds-card-b, html[data-da="quantum"] .ds-card-f{ background:#0e0f12 !important; box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line); }
+html[data-da="quantum"] .ds-card-b{ flex:1; padding:14px 16px 8px !important; border:0 !important; }
+html[data-da="quantum"] .ds-card-f{ padding:8px 16px 14px !important; border:0 !important; clip-path:polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line), inset 0 -1px 0 var(--line); }
+html[data-da="quantum"] .ds-card-b:last-child{ clip-path:polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line), inset 0 -1px 0 var(--line); }
+html[data-da="quantum"] .ds-card-t{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.4rem !important; line-height:1 !important; letter-spacing:.01em !important; text-transform:uppercase; color:var(--q-ink) !important; }
+html[data-da="quantum"] .ds-card .ds-price{ font-weight:700 !important; font-size:1.15rem !important; color:var(--accent) !important; }
+html[data-da="quantum"] .ds-card.is-link .ds-card-f::after{ content:"Voir →"; margin-left:auto; font-family:var(--f-hud); font-weight:800; font-size:.95rem; text-transform:uppercase; color:var(--accent); opacity:0; transform:translateX(-6px); transition:opacity .25s, transform .25s var(--ease); }
+html[lang="en"][data-da="quantum"] .ds-card.is-link .ds-card-f::after{ content:"View →"; }
+html[data-da="quantum"] .ds-card.is-link:hover .ds-card-f::after{ opacity:1; transform:none; }
+html[data-da="quantum"] .ds-card.is-link .ds-card-f{ display:flex; align-items:center; justify-content:flex-start; }
+
+/* ---------- 14.3 Jobs : le tableau des départs ---------- */
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid){ display:flex !important; flex-direction:column; gap:0 !important; position:relative; isolation:isolate; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid)::before{ content:""; position:absolute; inset:0; z-index:-1; clip-path:var(--clip); background:linear-gradient(180deg, rgba(22,24,28,.92), rgba(12,13,16,.94)); box-shadow:inset 0 0 0 1px var(--line); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job{
+  display:grid !important; grid-template-columns:132px minmax(0,1fr) 180px 210px; column-gap:20px; row-gap:3px; align-items:center; align-content:center;
+  min-height:76px; padding:14px 20px !important; margin:0 !important; border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important;
+  background:none !important; box-shadow:none !important; clip-path:none !important; transform:none !important; cursor:pointer; transition:background .2s !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job::before, html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job::after{ content:none !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job:first-child{ border-top:0 !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job:hover{ background:color-mix(in srgb, var(--accent) 7%, transparent) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job:focus-visible{ outline:2px solid var(--q-ink); outline-offset:-3px; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job.is-pirate{ box-shadow:inset 3px 0 0 var(--danger) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) :is(.cu-job-cover, .cu-job-art){ display:none !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) :is(.cu-job-top, .cu-job-foot){ display:contents !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-cat{ grid-column:1; grid-row:1 / span 2; align-self:center; display:flex; align-items:center; gap:10px; margin:0 !important;
+  font-family:var(--f-mono) !important; font-size:.68rem !important; letter-spacing:.12em !important; color:var(--text-2) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-cat svg{ width:26px !important; height:26px !important; flex:none; color:var(--q-ink); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job.is-pirate .cu-job-cat svg{ color:var(--danger); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-flag.legal, html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-voice{ display:none !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-flag.pirate{ grid-column:1; grid-row:3; justify-self:start; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-t{ grid-column:2; grid-row:1; margin:0 !important; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.45rem !important; line-height:1 !important; text-transform:uppercase;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:0 !important; -webkit-line-clamp:unset; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) :is(.cu-job-meta, .cu-job-target, .cu-job-when, .cu-job-ships){ grid-column:2; margin:0 !important; padding:0 !important; border:0 !important; font-size:.84rem !important; color:var(--muted) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-when{ display:inline-flex; align-items:center; gap:6px; font-family:var(--f-mono) !important; font-size:.74rem !important; color:var(--text-2) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-when svg{ width:13px; height:13px; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw{ grid-column:3; grid-row:1 / span 2; margin:0 !important; display:flex; flex-direction:column; gap:2px; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw b{ font-family:var(--f-mono) !important; font-weight:700 !important; font-size:1.1rem !important; color:var(--accent) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw small{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.08em; color:var(--muted); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots{ grid-column:4; grid-row:1 / span 2; justify-self:end; display:flex; align-items:center; gap:4px; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots i{ width:12px !important; height:18px !important; border:0 !important; background:rgba(236,232,225,.12) !important; clip-path:polygon(3px 0, 100% 0, 100% 100%, 0 100%, 0 3px); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots i.on{ background:var(--q-ink) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots b{ margin-left:6px; font-family:var(--f-mono); font-size:.78rem; color:var(--text-2); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-by{ grid-column:4; justify-self:end; margin:0 !important; padding:0 !important; border:0 !important; }
+@media (max-width:1099.98px){
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job{ grid-template-columns:minmax(0,1fr) auto; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-cat{ grid-column:1; grid-row:auto; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) :is(.cu-job-t, .cu-job-meta, .cu-job-target, .cu-job-when, .cu-job-ships){ grid-column:1; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-t{ white-space:normal; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw{ grid-column:2; grid-row:1 / span 2; align-items:flex-end; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots, html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-by{ grid-column:2; grid-row:auto; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-flag.pirate{ grid-column:1; grid-row:auto; }
+}
+
+/* ---------- 14.4 Parcours (trade, créations) : rail d'étapes numéroté ---------- */
+html[data-da="quantum"] .ds-fn-rail{ counter-reset:qstep; gap:0 !important; }
+html[data-da="quantum"] .ds-fn-seg{ counter-increment:qstep; display:grid !important; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; column-gap:12px; row-gap:2px; align-items:end;
+  padding:12px 14px !important; color:var(--muted); box-shadow:inset 0 -2px 0 rgba(236,232,225,.1); transition:color .2s, box-shadow .3s; }
+html[data-da="quantum"] .ds-fn-seg::before{ content:counter(qstep, decimal-leading-zero); grid-column:1; grid-row:1 / span 2; font-family:var(--f-hud); font-weight:800; font-size:2.1rem; line-height:.8; color:transparent; -webkit-text-stroke:1.2px currentColor; }
+html[data-da="quantum"] .ds-fn-seg[data-fn-pre]::before{ content:"+"; }
+html[data-da="quantum"] .ds-fn-seg i{ display:none !important; }
+html[data-da="quantum"] .ds-fn-seg span{ grid-column:2; font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.66rem !important; letter-spacing:.14em !important; color:currentColor !important; }
+html[data-da="quantum"] .ds-fn-seg b{ grid-column:2; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.1rem !important; text-transform:uppercase; color:var(--q-ink) !important; min-height:1.05em; }
+html[data-da="quantum"] .ds-fn-seg.is-done{ color:var(--text-2); box-shadow:inset 0 -2px 0 var(--text-2); }
+html[data-da="quantum"] .ds-fn-seg.is-done:hover{ color:var(--q-ink); }
+html[data-da="quantum"] .ds-fn-seg.is-on{ color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent), 0 2px 14px -6px var(--accent); }
+html[data-da="quantum"] .ds-fn-seg.is-on::before{ color:var(--accent); -webkit-text-stroke:0; text-shadow:var(--glow); }
+html[data-da="quantum"] .ds-fn-search input{ border:0 !important; background:none !important; box-shadow:none !important; clip-path:none !important; }
+@media (max-width:899.98px){ html[data-da="quantum"] .ds-fn-seg{ padding:10px 8px !important; } html[data-da="quantum"] .ds-fn-seg::before{ font-size:1.6rem; } html[data-da="quantum"] .ds-fn-seg b{ display:none; } }
 
 /* ---------- 12. Mouvement réduit : état final directement ---------- */
 @media (prefers-reduced-motion:reduce){

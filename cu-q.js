@@ -139,10 +139,15 @@
     setTimeout(enter, 30);
   }
   // numéro de quai de la page : sa place dans la navigation (01, 02…)
+  function navBtns(){ return [].filter.call(d.querySelectorAll('#cuNav .cu-nav-btn:not(.cu-off-b):not([data-k="faq"]):not([data-k="ingame"]):not([data-k="more"])'), function(b){ return !b.hidden; }); }
+  function nn(i){ return (i < 9 ? '0' : '') + (i + 1); }
+  function numberNav(){ navBtns().forEach(function(b, k){ var v = nn(k); if(b.getAttribute('data-q-n') !== v) b.setAttribute('data-q-n', v); }); }
   function number(el){
-    var btns = [].filter.call(d.querySelectorAll('#cuNav .cu-nav-btn'), function(b){ return b.offsetParent || b.getClientRects().length; });
-    var i = -1; btns.forEach(function(b, k){ if(b.classList.contains('on')) i = k; });
-    if(i >= 0) el.setAttribute('data-q-n', (i < 9 ? '0' : '') + (i + 1)); else el.removeAttribute('data-q-n');
+    numberNav();
+    var i = -1; navBtns().forEach(function(b, k){ if(b.classList.contains('on')) i = k; });
+    var heads = d.querySelectorAll('.cu-hero:not(.cu-home-head)');
+    if(i >= 0){ el.setAttribute('data-q-n', nn(i)); [].forEach.call(heads, function(h){ h.setAttribute('data-q-n', nn(i)); }); }
+    else { el.removeAttribute('data-q-n'); [].forEach.call(heads, function(h){ h.removeAttribute('data-q-n'); }); }
   }
   // entrée de page en cascade : chaque grand bloc monte à son tour, les chiffres défilent
   function enter(){
@@ -208,7 +213,7 @@
   function release(){ tgt = null; if(lk) lk.classList.remove('on'); if(lraf){ cancelAnimationFrame(lraf); lraf = 0; } }
 
   /* ---------- carte inclinée ---------- */
-  var TILT = '.ds-card, .ds-fn-rc, .ds-fn-mc, .cu-arc-gc, .cu-chs-card, .q-tiltable';
+  var TILT = '.q-tiltable';
   var tl = null;
   function tilt(el, e){
     var r = el.getBoundingClientRect(); if(r.width > 560) return;
@@ -222,7 +227,7 @@
   function untilt(el){ if(!el) return; el.classList.remove('q-live'); el.style.setProperty('--q-rx', '0deg'); el.style.setProperty('--q-ry', '0deg'); if(tl === el) tl = null; }
 
   /* ---------- bouton principal magnétique ---------- */
-  var MAG = '.btn-primary, .cu-btn-primary, .mk-btn:not(.ghost):not(.mute), .ls-go, .tt-btn:not(.ghost)';
+  var MAG = '.q-magnet';
   var mg = null;
   function magnet(el, e){
     var r = el.getBoundingClientRect(); if(r.width > 420) return;
@@ -283,12 +288,119 @@
     }, true);
   }
 
+  /* ---------- logo 2027 dans le menu (fichier SVG en ligne : il suit la couleur du joueur) ---------- */
+  var logoP = null;
+  function logo(){
+    var box = d.querySelector('#cuNav .cu-rail-brand .cu-logo'); if(!box || box.querySelector('.q-lg27')) return;
+    if(!logoP) logoP = fetch('/cu-logo-2027-live.svg?v=1').then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; });
+    logoP.then(function(svg){
+      if(!svg || box.querySelector('.q-lg27')) return;
+      box.insertAdjacentHTML('beforeend', svg); box.classList.add('q-l27');
+    });
+  }
+
+  /* ---------- barre de commande (Ctrl K) : aller quelque part, créer, chercher ---------- */
+  var PT = {
+    fr:{ ph:'Où vas-tu ? Un écran, une action, un objet…', btn:'Où vas-tu ? Un objet, une action…', go:'Aller', make:'Créer', find:'Chercher', srch:'Chercher « {q} » dans le Market', msg:'Ouvrir la messagerie', me:'Mon profil et réglages', none:'Rien ici. Entrée pour chercher dans le Market.', ft:['↑↓ choisir', 'Entrée ouvrir', 'Échap fermer'] },
+    en:{ ph:'Where to? A screen, an action, an item…', btn:'Where to? An item, an action…', go:'Go to', make:'Create', find:'Search', srch:'Search the Market for “{q}”', msg:'Open messages', me:'My profile and settings', none:'Nothing here. Enter to search the Market.', ft:['↑↓ select', 'Enter open', 'Esc close'] }
+  };
+  function pt(){ return PT[lang() === 'en' ? 'en' : 'fr']; }
+  var IC = {
+    go:'<path d="M5 12h12M13 7l5 5-5 5"/>', make:'<path d="M12 5v14M5 12h14"/>', find:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+    msg:'<path d="M4 5h16v11H9l-5 4v-4H4z"/>', me:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>'
+  };
+  var pal = null, palSel = 0, palItems = [], palBack = null;
+  function cmdBtn(){
+    var bar = d.querySelector('body.cu-shell .app-topbar'); if(!bar || d.getElementById('qCmd')) return;
+    var b = d.createElement('button'); b.type = 'button'; b.id = 'qCmd'; b.className = 'q-cmd';
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11L15 15" stroke="currentColor" stroke-width="2"/></svg><span></span><kbd>Ctrl K</kbd>';
+    b.addEventListener('click', openPal);
+    bar.insertBefore(b, bar.querySelector('.topbar-actions') || null);
+    cmdLabel();
+  }
+  function cmdLabel(){ var b = d.getElementById('qCmd'); if(!b) return; b.querySelector('span').textContent = pt().btn; b.setAttribute('aria-label', pt().btn); }
+  function norm(x){ return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function palAll(){
+    var t = pt(), out = [];
+    navBtns().concat([].slice.call(d.querySelectorAll('#cuNav .cu-nav-btn[data-k="faq"]:not([hidden]), #cuNav .cu-nav-btn[data-k="ingame"]:not([hidden])'))).forEach(function(b){
+      var k = b.getAttribute('data-k'), l = (b.querySelector('.cu-nav-l') || b).textContent.trim();
+      out.push({ g:t.go, ic:IC.go, l:l, n:b.getAttribute('data-q-n') || '', run:function(){ b.click(); } });
+    });
+    if(w.CU && w.CU.createKeys && !(w.CU.isGuest && w.CU.isGuest())){
+      w.CU.createKeys().forEach(function(k){ var l = w.CU.createLabel(k); if(!l) return; out.push({ g:t.make, ic:IC.make, l:l[0], s:l[1], run:function(){ w.CU.create(k); } }); });
+    }
+    if(d.getElementById('messagesBtn') && !(w.CU && w.CU.isGuest && w.CU.isGuest())) out.push({ g:t.go, ic:IC.msg, l:t.msg, run:function(){ try{ w.onMessagesBtnClick(); }catch(e){} } });
+    if(typeof w.toggleSettings === 'function' && !(w.CU && w.CU.isGuest && w.CU.isGuest())) out.push({ g:t.go, ic:IC.me, l:t.me, run:function(){ try{ w.toggleSettings(); }catch(e){} } });
+    return out;
+  }
+  function searchMarket(q){
+    try{
+      if(w.CU) w.CU.go('market');
+      setTimeout(function(){
+        try{ if(typeof w.setClientTab === 'function') w.setClientTab('marketplace'); }catch(e){}
+        var i = d.getElementById('marketplaceSearchInput'); if(!i) return;
+        i.value = q; try{ w.onMarketplaceSearchInput(); }catch(e){}
+        i.scrollIntoView({ block:'center', behavior:rm() ? 'auto' : 'smooth' });
+      }, 120);
+    }catch(e){}
+  }
+  function palRender(){
+    if(!pal) return;
+    var t = pt(), q = norm(pal.querySelector('input').value).trim(), raw = pal.querySelector('input').value.trim();
+    var all = palAll();
+    palItems = q ? all.filter(function(it){ return norm(it.l + ' ' + (it.s || '')).indexOf(q) !== -1; }) : all;
+    if(raw) palItems.push({ g:t.find, ic:IC.find, l:t.srch.replace('{q}', raw), run:function(){ searchMarket(raw); } });
+    palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
+    var html = '', g = '';
+    palItems.forEach(function(it, i){
+      if(it.g !== g){ g = it.g; html += '<div class="q-pal-h">' + esc(g) + '</div>'; }
+      html += '<button type="button" class="q-pal-it' + (i === palSel ? ' on' : '') + '" role="option" aria-selected="' + (i === palSel) + '" data-i="' + i + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + it.ic + '</svg><b>' + esc(it.l) + (it.s ? '<em>' + esc(it.s) + '</em>' : '') + '</b><small>' + esc(it.n || '') + '</small></button>';
+    });
+    if(!palItems.length) html = '<div class="q-pal-none">' + esc(t.none) + '</div>';
+    var list = pal.querySelector('.q-pal-list'); list.innerHTML = html;
+    var on = list.querySelector('.q-pal-it.on'); if(on) on.scrollIntoView({ block:'nearest' });
+  }
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
+  function palRun(i){ var it = palItems[i]; closePal(); if(it) setTimeout(function(){ try{ it.run(); }catch(e){ console.error(e); } }, 30); }
+  function openPal(){
+    if(!on()) return;
+    if(!pal){
+      pal = d.createElement('div'); pal.className = 'q-pal'; pal.hidden = true; pal.setAttribute('role', 'dialog'); pal.setAttribute('aria-modal', 'true');
+      pal.innerHTML = '<div class="q-pal-box"><label class="q-pal-in"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 11L15 15" stroke="currentColor" stroke-width="2"/></svg><input type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true"><kbd>Échap</kbd></label><div class="q-pal-list" role="listbox"></div><div class="q-pal-ft"></div></div>';
+      d.body.appendChild(pal);
+      pal.addEventListener('mousedown', function(e){ if(e.target === pal) closePal(); });
+      pal.addEventListener('click', function(e){ var b = e.target.closest('.q-pal-it'); if(b) palRun(+b.getAttribute('data-i')); });
+      pal.addEventListener('mousemove', function(e){ var b = e.target.closest('.q-pal-it'); if(!b) return; var i = +b.getAttribute('data-i'); if(i !== palSel){ palSel = i; [].forEach.call(pal.querySelectorAll('.q-pal-it'), function(x){ var o = +x.getAttribute('data-i') === i; x.classList.toggle('on', o); x.setAttribute('aria-selected', o); }); } });
+      var inp = pal.querySelector('input');
+      inp.addEventListener('input', function(){ palSel = 0; palRender(); });
+      inp.addEventListener('keydown', function(e){
+        if(e.key === 'ArrowDown'){ e.preventDefault(); palSel = Math.min(palItems.length - 1, palSel + 1); palRender(); }
+        else if(e.key === 'ArrowUp'){ e.preventDefault(); palSel = Math.max(0, palSel - 1); palRender(); }
+        else if(e.key === 'Enter'){ e.preventDefault(); palRun(palSel); }
+        else if(e.key === 'Escape'){ e.preventDefault(); closePal(); }
+      });
+    }
+    var t = pt(), inp2 = pal.querySelector('input');
+    inp2.placeholder = t.ph; inp2.setAttribute('aria-label', t.ph); inp2.value = '';
+    pal.querySelector('kbd').textContent = lang() === 'en' ? 'Esc' : 'Échap';
+    pal.querySelector('.q-pal-ft').innerHTML = t.ft.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('');
+    palSel = 0; palBack = d.activeElement; pal.hidden = false; palRender();
+    try{ inp2.focus(); }catch(e){}
+    setTimeout(function(){ if(d.activeElement !== inp2) inp2.focus(); }, 20);
+  }
+  function closePal(){ if(!pal || pal.hidden) return; pal.hidden = true; try{ if(palBack && palBack.focus) palBack.focus(); }catch(e){} }
+  d.addEventListener('keydown', function(e){
+    if((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K') && on() && d.body.classList.contains('cu-shell') && !root.classList.contains('cu-ovengine')){
+      e.preventDefault(); if(pal && !pal.hidden) closePal(); else openPal();
+    }
+  });
+
   /* ---------- démarrage ---------- */
-  var booted = false;
+  var booted = false, navQ = 0;
   function start(){
     if(!d.body) return;
     sky(); if(cv){ col = accent(); size(); kick(); }
-    watchTitle(); railsSoon();
+    watchTitle(); railsSoon(); logo(); cmdBtn(); numberNav();
   }
   function stop(){ release(); unmagnet(); if(tl) untilt(tl); }
   function boot(){
@@ -310,6 +422,7 @@
         }
       }
       if(!d.getElementById('cuSecTitle') || !d.getElementById('cuSecTitle').__qw) watchTitle();
+      if(!navQ){ navQ = requestAnimationFrame(function(){ navQ = 0; numberNav(); logo(); cmdBtn(); cmdLabel(); var st = d.getElementById('cuSecTitle'); if(st) number(st); }); }
     }).observe(d.body, { childList:true, subtree:true, attributes:true, attributeFilter:['class', 'hidden'] });
     if(on()) start();
   }
@@ -318,5 +431,5 @@
   try{ if(!root.getAttribute('data-da')) root.setAttribute('data-da', localStorage.getItem(KEY) || DEF); }catch(e){ root.setAttribute('data-da', DEF); }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
 
-  w.CUQ = { da:da, set:set, warp:warp, decrypt:decrypt, rails:rails, enter:enter };
+  w.CUQ = { da:da, set:set, warp:warp, decrypt:decrypt, rails:rails, enter:enter, palette:openPal };
 })();

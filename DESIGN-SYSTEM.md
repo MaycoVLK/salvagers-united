@@ -131,21 +131,26 @@ et des `!important` qui les écrasent. À chaque écran retouché : on le passe 
 ### Fond
 Ciel étoilé en profondeur (canvas `.q-sky`, lente dérive, **pas de parallaxe souris**) et horizon lumineux d'une planète (`.q-limb`) en bas de l'écran. Jamais dans l'overlay en jeu (`html.q-noski`) ni dans le site chargé par l'overlay (`html.cu-ovengine`).
 
-### Mise en page (cu-q.css § 13)
-- **Dock** (PC) : la barre latérale devient une plaque flottante de 86 px, icônes seules ; le libellé sort en plaque au survol (`.cu-nav-l`). Téléphone : barre d'onglets flottante.
-- **Barre du haut** transparente : titre de page géant précédé de son **numéro de quai** (`#cuSecTitle[data-q-n]`, sa place dans la navigation).
-- **En-tête de page** `.cu-hero` : titre géant (jusqu'à 5,8 rem), scène `.cu-scene` en **hologramme incliné en perspective** qui se redresse au survol.
+### Mise en page « Spatioport » (cu-q.css § 13 et § 14)
+- **Navigation** (PC) : panneaux de quai de 244 px, logo 2027 (`/cu-logo-2027-live.svg`, inséré par cu-q.js, il suit la couleur du joueur) ; chaque entrée = numéro mono (`data-q-n`) + libellé condensé, l'accent **balaie** l'entrée active ; notification = **voyant qui émet** (`.cu-dot`). Ordre : Le pont · Market · Jobs · Trade · Raffinerie · Mon entreprise · Classement · Gestion. Téléphone : barre d'onglets flottante.
+- **Barre de commande** : « QUAI 0N » + titre de l'écran à gauche, **barre « Où vas-tu ? »** au centre (`.q-cmd`, **Ctrl K** / ⌘K, `CUQ.palette()`) : aller à un écran, créer (actions de la page Créer), chercher un objet dans le Market, messagerie, profil. Actions à droite.
+- **En-tête d'écran** `.cu-hero` : grand numéro de quai en contour + titre + kicker, actions à droite ; pas de scène ni de texte d'introduction. Le pont : la mission sur une **plaque chaude** (`.cu-home-head`) avec la route à droite.
+- **Onglets** : segment, la pastille d'accent glisse sous l'onglet actif (`.q-rail`).
+- **Cartes** `.ds-card` : **caisses** (vitrine quadrillée, corps sombre, « Voir → » au survol, montée au survol).
+- **Jobs** : le tableau des **départs** (une ligne par job : catégorie · titre et lieu · récompense · places).
+- **Parcours** `.ds-fn-rail` : étapes numérotées en contour, l'active s'allume.
 - **Chiffres clés** `.mk-stats` / `.cu-strip` : grands chiffres sans boîtes, séparés par des filets ; ils défilent à l'entrée de la page.
 - **Sections** `.cu-sec-h` : grand numéro en contour (`.cu-sec-k`), titre 2,3 rem.
-- **Boutons** : tailles par jetons (`--b-h`, `--b-px`, `--b-fs`, `--b-ls`) ; `.cu-hero-a` = grande taille.
+- **Boutons** : tailles par jetons (`--b-h`, `--b-px`, `--b-fs`, `--b-ls`).
 
 ### Micro-interactions (cu-q.js, `CUQ`)
 | Geste | Ce qui se passe | Où |
 |---|---|---|
 | Survoler une tuile / carte | **Réticule de verrouillage** `.q-lock` : un seul élément qui se resserre sur la cible et glisse d'une cible à l'autre (rouge sur `.is-pirate` / `.tone-danger`). Cibles : `.ds-tile`, `.ds-card`, `.ds-fn-rc`, `.ds-fn-choice`, `.cu-arc-gc`… ou `.q-lockable` | partout |
-| Bouger la souris sur une carte | **Holo-carte** : la carte s'incline (`.q-tilt`, `--q-rx` / `--q-ry`) et la lueur suit (`--mx` / `--my`). Cibles : `.ds-card`, `.ds-fn-rc`, `.cu-arc-gc`… ou `.q-tiltable` | cartes |
-| Approcher l'action principale | **Bouton magnétique** : `.btn-primary` & co. attirés par le curseur (propriété `translate`), reflet qui balaie au survol, enfoncement au clic | partout |
-| Changer d'onglet | **Rail d'accent** `.q-rail` qui glisse sous l'onglet actif avec un léger dépassement | `.tabs`, `.tabs-client` |
+| Bouger la souris sur une carte | Rien d'incliné par défaut (plaques à plat) ; `.q-tiltable` pour l'activer au cas par cas | — |
+| Survoler l'action principale | Reflet qui balaie, enfoncement au clic (bouton magnétique seulement sur `.q-magnet`) | partout |
+| Changer d'onglet | **Pastille d'accent** `.q-rail` qui glisse sous l'onglet actif avec un léger dépassement | `.tabs`, `.tabs-client` |
+| Ctrl K / ⌘K | **Barre de commande** : chercher un écran, une action, un objet ; ↑↓ Entrée Échap | partout (pas dans l'overlay en jeu) |
 | Changer de page | **saut quantique** des étoiles (`CUQ.warp`), **balayage** `.q-scan`, numéro + **titre décrypté** (`CUQ.decrypt`), grands blocs qui **entrent en cascade** (`CUQ.enter` → `.q-rise`, titre qui se resserre, scène qui s'allume), chiffres qui défilent | toutes les pages |
 | Confirmer une action dangereuse | **Maintenir** « Confirmer » dans `cuConfirm(…, { danger })` (jauge `.q-hold`) ; Entrée au clavier reste possible | fenêtres de confirmation |
 

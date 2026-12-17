@@ -129,7 +129,15 @@ et des `!important` qui les écrasent. À chaque écran retouché : on le passe 
 - Formes : coins coupés en haut à gauche et en bas à droite (`--clip`, `--clip-sm`). Pas de `clip-path` ni de `backdrop-filter` sur les panneaux (listes de suggestions, éléments fixes).
 
 ### Fond
-Ciel étoilé en profondeur (canvas `.q-sky`, léger parallaxe à la souris) et horizon lumineux d'une planète (`.q-limb`) en bas de l'écran. Jamais dans l'overlay en jeu (`html.q-noski`) ni dans le site chargé par l'overlay (`html.cu-ovengine`).
+Ciel étoilé en profondeur (canvas `.q-sky`, lente dérive, **pas de parallaxe souris**) et horizon lumineux d'une planète (`.q-limb`) en bas de l'écran. Jamais dans l'overlay en jeu (`html.q-noski`) ni dans le site chargé par l'overlay (`html.cu-ovengine`).
+
+### Mise en page (cu-q.css § 13)
+- **Dock** (PC) : la barre latérale devient une plaque flottante de 86 px, icônes seules ; le libellé sort en plaque au survol (`.cu-nav-l`). Téléphone : barre d'onglets flottante.
+- **Barre du haut** transparente : titre de page géant précédé de son **numéro de quai** (`#cuSecTitle[data-q-n]`, sa place dans la navigation).
+- **En-tête de page** `.cu-hero` : titre géant (jusqu'à 5,8 rem), scène `.cu-scene` en **hologramme incliné en perspective** qui se redresse au survol.
+- **Chiffres clés** `.mk-stats` / `.cu-strip` : grands chiffres sans boîtes, séparés par des filets ; ils défilent à l'entrée de la page.
+- **Sections** `.cu-sec-h` : grand numéro en contour (`.cu-sec-k`), titre 2,3 rem.
+- **Boutons** : tailles par jetons (`--b-h`, `--b-px`, `--b-fs`, `--b-ls`) ; `.cu-hero-a` = grande taille.
 
 ### Micro-interactions (cu-q.js, `CUQ`)
 | Geste | Ce qui se passe | Où |
@@ -138,7 +146,7 @@ Ciel étoilé en profondeur (canvas `.q-sky`, léger parallaxe à la souris) et 
 | Bouger la souris sur une carte | **Holo-carte** : la carte s'incline (`.q-tilt`, `--q-rx` / `--q-ry`) et la lueur suit (`--mx` / `--my`). Cibles : `.ds-card`, `.ds-fn-rc`, `.cu-arc-gc`… ou `.q-tiltable` | cartes |
 | Approcher l'action principale | **Bouton magnétique** : `.btn-primary` & co. attirés par le curseur (propriété `translate`), reflet qui balaie au survol, enfoncement au clic | partout |
 | Changer d'onglet | **Rail d'accent** `.q-rail` qui glisse sous l'onglet actif avec un léger dépassement | `.tabs`, `.tabs-client` |
-| Changer de page | petit **saut quantique** des étoiles (`CUQ.warp`), **balayage** `.q-scan`, **titre décrypté** (`CUQ.decrypt`) | barre du haut (`#cuSecTitle`) |
+| Changer de page | **saut quantique** des étoiles (`CUQ.warp`), **balayage** `.q-scan`, numéro + **titre décrypté** (`CUQ.decrypt`), grands blocs qui **entrent en cascade** (`CUQ.enter` → `.q-rise`, titre qui se resserre, scène qui s'allume), chiffres qui défilent | toutes les pages |
 | Confirmer une action dangereuse | **Maintenir** « Confirmer » dans `cuConfirm(…, { danger })` (jauge `.q-hold`) ; Entrée au clavier reste possible | fenêtres de confirmation |
 
 Toutes ont leur équivalent « mouvement réduit » (état final directement, pas de ciel animé). Souris uniquement : rien de tout ça au doigt.

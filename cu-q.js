@@ -11,12 +11,13 @@
    CUQ.rails()           → recale le rail d'accent sous l'onglet actif
 
    Automatique :
-   · ciel étoilé en profondeur + horizon (canvas .q-sky, div .q-limb), léger parallaxe souris
+   · ciel étoilé en profondeur + horizon (canvas .q-sky, div .q-limb), sans parallaxe
    · réticule de verrouillage (.q-lock) qui glisse vers la tuile / carte visée
    · cartes qui s'inclinent sous la souris (.q-tilt)
    · bouton principal « magnétique » (attiré par le curseur)
    · rail d'accent qui glisse entre les onglets (.q-rail)
-   · changement de page : petit saut, balayage (.q-scan), titre décrypté
+   · changement de page : saut quantique, balayage (.q-scan), numéro de quai + titre décrypté,
+     blocs qui entrent en cascade (.q-rise), chiffres qui défilent (.mk-stat-v, .q-count)
    · fenêtre cuConfirm dangereuse : on MAINTIENT « Confirmer » (Entrée au clavier reste possible)
    Mouvement réduit : rien ne bouge, état final directement.
    ===================================================================== */
@@ -43,7 +44,7 @@
 
   /* ---------- ciel ---------- */
   var cv = null, limb = null, ctx = null, stars = [], raf = 0, last = 0, W = 0, H = 0, DPR = 1;
-  var mx = .5, my = .5, warpT0 = 0, warpMs = 0, warpF = 0, col = '#ffa43a';
+  var warpT0 = 0, warpMs = 0, warpF = 0, col = '#ffa43a';
   function mkStar(init){ return { x:(Math.random() - .5) * 2, y:(Math.random() - .5) * 2, z:init ? Math.random() : 1, c:Math.random() < .12 }; }
   function size(){
     if(!cv) return;
@@ -64,7 +65,7 @@
     var sp = (.00006 + wf * .0028) * dt;
     ctx.fillStyle = wf > .03 ? 'rgba(7,8,10,.35)' : '#07080a';
     ctx.fillRect(0, 0, W, H);
-    var cx = W * (.5 + (mx - .5) * -.06), cy = H * (.42 + (my - .5) * -.06), f = Math.max(W, H) * .55;
+    var cx = W * .5, cy = H * .42, f = Math.max(W, H) * .55;
     for(var i = 0; i < stars.length; i++){
       var s = stars[i], pz = s.z;
       if(!once) s.z -= sp;
@@ -106,7 +107,7 @@
   }
 
   /* ---------- texte décrypté ---------- */
-  var G = '▚▞▓▒░▙▟▛▜ΛΣΞ';
+  var G = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#/<>';
   function decrypt(el, txt, ms){
     if(!el) return;
     txt = txt == null ? el.textContent : String(txt);
@@ -118,22 +119,58 @@
     el.__qi = setInterval(function(){
       var T = el.__qt, p = Math.min(1, (performance.now() - t0) / ms), n = Math.floor(p * T.length), s = T.slice(0, n);
       for(var i = n; i < T.length; i++) s += /\s/.test(T[i]) ? T[i] : G[(Math.random() * G.length) | 0];
-      el.__q = 1; el.textContent = s; el.__q = 0;
+      el.__q = 1; el.__qw = s; el.textContent = s; el.__q = 0;
       if(p >= 1){ clearInterval(el.__qi); el.__qrun = 0; }
     }, 38);
   }
 
   /* ---------- changement de page : saut, balayage, titre ---------- */
-  var lastTitle = '', GLYPH = /[▚▞▓▒░▙▟▛▜ΛΣΞ]/;
+  var lastTitle = '';
   function onTitle(el){
     if(el.__q) return;
     var t = (el.textContent || '').trim();
-    if(!t || GLYPH.test(t)) return;                 // notre propre texte en cours de décryptage
+    if(!t || t === el.__qw) return;                  // notre propre texte en cours de décryptage
     if(t === lastTitle){ if(el.__qrun) el.__qt = t; return; }
     var first = !lastTitle; lastTitle = t;
     if(!on()) return;
+    number(el);
     decrypt(el, t);
-    if(!first){ warp(.45, 900); scan(); }
+    warp(1, first ? 2100 : 1300); scan();
+    setTimeout(enter, 30);
+  }
+  // numéro de quai de la page : sa place dans la navigation (01, 02…)
+  function number(el){
+    var btns = [].filter.call(d.querySelectorAll('#cuNav .cu-nav-btn'), function(b){ return b.offsetParent || b.getClientRects().length; });
+    var i = -1; btns.forEach(function(b, k){ if(b.classList.contains('on')) i = k; });
+    if(i >= 0) el.setAttribute('data-q-n', (i < 9 ? '0' : '') + (i + 1)); else el.removeAttribute('data-q-n');
+  }
+  // entrée de page en cascade : chaque grand bloc monte à son tour, les chiffres défilent
+  function enter(){
+    if(!on() || rm()) return;
+    var secs = [].filter.call(d.querySelectorAll('#app > section:not([hidden]), #app > div > section:not([hidden]), #app > .cu-page:not([hidden])'), function(x){ return x.offsetHeight > 40; });
+    var blocks = [];
+    secs.forEach(function(sec){
+      var kids = [].filter.call(sec.children, function(c){ return c.offsetHeight > 4; });
+      if(kids.length === 1 && kids[0].children.length > 1) kids = [].filter.call(kids[0].children, function(c){ return c.offsetHeight > 4; });
+      blocks = blocks.concat(kids);
+    });
+    blocks.slice(0, 14).forEach(function(b, i){
+      b.classList.remove('q-rise'); void b.offsetWidth;
+      b.style.setProperty('--qi', i); b.classList.add('q-rise');
+      clearTimeout(b.__qr); b.__qr = setTimeout(function(){ b.classList.remove('q-rise'); }, 2400 + i * 90);
+    });
+    secs.forEach(function(sec){ [].forEach.call(sec.querySelectorAll('.mk-stat-v, .cu-strip dt, .q-count'), count); });
+  }
+  function count(el){
+    var raw = (el.textContent || '').trim(), m = raw.match(/^([^0-9]*)([0-9][0-9 \u202f.,]*)(.*)$/);
+    if(!m) return; var n = parseFloat(m[2].replace(/[\s\u202f]/g, '').replace(',', '.')); if(!(n > 0) || n > 1e9) return;
+    var dec = /[.,]\d/.test(m[2]) ? 1 : 0, t0 = performance.now(), D = 1100;
+    clearInterval(el.__qc);
+    el.__qc = setInterval(function(){
+      var p = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - p, 3), v = n * e;
+      el.textContent = m[1] + (dec ? v.toFixed(1) : Math.round(v).toLocaleString('fr-FR')) + m[3];
+      if(p >= 1){ clearInterval(el.__qc); el.textContent = raw; }
+    }, 30);
   }
   function scan(){
     if(rm() || !on() || d.querySelector('.q-scan')) return;
@@ -196,7 +233,6 @@
 
   function onMove(e){
     if(e.pointerType && e.pointerType !== 'mouse') return;
-    mx = e.clientX / (W || 1); my = e.clientY / (H || 1);
     if(!on() || rm()) return;
     var t = e.target && e.target.closest ? e.target : null; if(!t) return;
     var L = t.closest(LOCK); if(L) acquire(L); else if(tgt) release();
@@ -282,5 +318,5 @@
   try{ if(!root.getAttribute('data-da')) root.setAttribute('data-da', localStorage.getItem(KEY) || DEF); }catch(e){ root.setAttribute('data-da', DEF); }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
 
-  w.CUQ = { da:da, set:set, warp:warp, decrypt:decrypt, rails:rails };
+  w.CUQ = { da:da, set:set, warp:warp, decrypt:decrypt, rails:rails, enter:enter };
 })();

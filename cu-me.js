@@ -1,7 +1,7 @@
 /* =====================================================================
    COURIERS UNITED · Menu du joueur (avatar en haut à droite)
    Carte d'identité + raccourcis (Profil, Mon entreprise), puis des lignes de réglages qui ouvrent des sous-menus
-   (Apparence, Sons) avec une transition latérale ; Aide (visite, nouveautés, FAQ, overlay) ; Déconnexion.
+   (Apparence : style du site Quantum / Terminal, couleur, mode ; Sons) avec une transition latérale ; Aide (visite, nouveautés, FAQ, overlay) ; Déconnexion.
    Le panneau (#settingsPanel) est dans index.html ; cu-app.js continue de remplir ses id historiques
    (chipName, chipRoleLabel, panel-lang-*, panelSound*, themePicker) et d'ouvrir / fermer le panneau.
    Clavier : Échap revient au menu principal, puis ferme. Styles : cu-ds.css, section « MENU DU JOUEUR ».
@@ -11,12 +11,12 @@
   var d = document, w = window;
   var TX = {
     fr:{ profile:'Mon profil', company:'Mon entreprise', kPrefs:'Réglages', kHelp:'Aide', lang:'Langue', theme:'Apparence', sound:'Sons',
-      news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kColor:'Couleur du terminal', kMode:'Mode', volume:'Volume',
+      news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kColor:'Couleur du terminal', kDa:'Style du site', das:{ quantum:'Quantum', terminal:'Terminal' }, kMode:'Mode', volume:'Volume',
       on:'Activés', off:'Coupés', sndT:'Sons de notification', sndS:'Messages, échanges, livraisons, jobs.',
       hot:'Marchandises volées', hotS:'Mode pirate : « Où vendre » ne garde que les terminaux sans questions.', hotOn:'Activé', hotOff:'Désactivé',
       colors:{ orange:'Orange', vert:'Vert', bleu:'Bleu', violet:'Violet', blanc:'Blanc', jaune:'Jaune' }, pirate:'Pirate' },
     en:{ profile:'My profile', company:'My company', kPrefs:'Settings', kHelp:'Help', lang:'Language', theme:'Appearance', sound:'Sounds',
-      news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kColor:'Terminal colour', kMode:'Mode', volume:'Volume',
+      news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kColor:'Terminal colour', kDa:'Site style', das:{ quantum:'Quantum', terminal:'Terminal' }, kMode:'Mode', volume:'Volume',
       on:'On', off:'Off', sndT:'Notification sounds', sndS:'Messages, trades, deliveries, jobs.',
       hot:'Stolen goods', hotS:'Pirate mode: "Where to sell" keeps only no-questions-asked terminals.', hotOn:'On', hotOff:'Off',
       colors:{ orange:'Orange', vert:'Green', bleu:'Blue', violet:'Purple', blanc:'White', jaune:'Yellow' }, pirate:'Pirate' }
@@ -60,6 +60,11 @@
     if(box) box.innerHTML = Object.keys(SW).map(function(k, i){
       return '<button type="button" class="cu-me-c' + (k === c ? ' on' : '') + '" data-col="' + k + '" style="--c:' + SW[k] + ';--i:' + i + '" aria-pressed="' + (k === c) + '">' +
         '<i aria-hidden="true"></i><span>' + esc(t.colors[k]) + '</span></button>'; }).join('');
+    // style du site : design system 2 « Quantum » ou « Terminal » (cu-q.js)
+    var db = $('cuMeDa'), cda = w.CUQ ? w.CUQ.da() : 'terminal';
+    if(db) db.innerHTML = ['quantum', 'terminal'].map(function(k, i){
+      return '<button type="button" class="cu-me-c cu-me-da-' + k + (k === cda ? ' on' : '') + '" data-dapick="' + k + '" style="--c:' + (SW[c] || SW.orange) + ';--i:' + i + '" aria-pressed="' + (k === cda) + '">' +
+        '<i aria-hidden="true"></i><span>' + esc(t.das[k]) + '</span></button>'; }).join('');
     var hb = $('cuMeHot'); if(hb) hb.innerHTML = sw(hot(), t.hot, hot() ? t.hotOn : t.hotOff, 'data-hot') + '<p class="cu-me-hint">' + esc(t.hotS) + '</p>';
     var sb = $('cuMeSnd'); if(sb) sb.innerHTML = sw(soundOn(), t.sndT, soundOn() ? t.on : t.off, 'data-snd-on') + '<p class="cu-me-hint">' + esc(t.sndS) + '</p>';
     var vl = p.querySelector('.cu-me-vol'); if(vl) vl.classList.toggle('is-off', !soundOn());
@@ -89,10 +94,11 @@
   function onClick(e){
     var p = panel(), b;
     // tout clic qui redessine le panneau reste dans le panneau (sinon cu-app.js le prendrait pour un clic à côté)
-    if(e.target.closest('[data-sub], [data-back], [data-col], [data-hot], [data-snd-on]')) e.stopPropagation();
+    if(e.target.closest('[data-sub], [data-back], [data-col], [data-hot], [data-snd-on], [data-dapick]')) e.stopPropagation();
     if((b = e.target.closest('[data-sub]'))){ view(b.getAttribute('data-sub')); return; }
     if(e.target.closest('[data-back]')){ view('main', p.getAttribute('data-at')); return; }
     if((b = e.target.closest('[data-col]'))){ try{ applyColor(b.getAttribute('data-col')); }catch(err){} if(hot() && w.CUSell) w.CUSell.setHot(false); paint(); return; }
+    if((b = e.target.closest('[data-dapick]'))){ if(w.CUQ) w.CUQ.set(b.getAttribute('data-dapick')); paint(); return; }
     if(e.target.closest('[data-hot]')){ if(w.CUSell) w.CUSell.setHot(!hot()); paint(); return; }
     if(e.target.closest('[data-snd-on]')){ try{ toggleNotifSound(); }catch(err){} paint(); return; }
     if((b = e.target.closest('[data-me]'))){

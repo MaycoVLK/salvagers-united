@@ -1,5 +1,9 @@
 # Couriers United · Design System
 
+Deux directions artistiques partagent les mêmes briques (mêmes classes, mêmes API) :
+- **Quantum** (design system 2, par défaut) : `html[data-da="quantum"]`, fichiers `cu-q.css` + `cu-q.js`. Voir la partie « Design system 2 · Quantum » en bas.
+- **Terminal** (historique) : sans `data-da="quantum"`. Le joueur choisit dans Menu › Apparence › Style du site.
+
 Direction artistique « Terminal » : interface HUD de vaisseau, sombre, une couleur d'accent lumineuse, coins biseautés, typo HUD + mono.
 **Règle d'or : un nouvel écran assemble les briques ci-dessous. Il n'invente pas un style voisin.**
 Le site et l'overlay en jeu utilisent les mêmes fichiers.
@@ -109,3 +113,38 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 
 `cu-app.css` (ancien socle) et une partie de `cu-ui.css` contiennent encore des règles d'écran écrites avant le design system,
 et des `!important` qui les écrasent. À chaque écran retouché : on le passe sur les briques du design system et on supprime l'ancien style.
+
+## Design system 2 · Quantum
+
+« Tu commandes. On saute. » L'espace en profondeur, **une seule couleur** (celle du joueur), du noir et du blanc, le **rouge seulement pour un vrai danger**. Les gestes ont un poids : on vise, on verrouille, on maintient.
+
+**Activation.** `html[data-da="quantum"]`, posé avant les styles par un petit script du `<head>` (site, overlay, `/ds.html`) depuis `localStorage['cu-da']` (défaut `quantum`). Changement : `CUQ.set('quantum' | 'terminal')`, déclenche l'événement `cu-da`. Menu › Apparence › Style du site (`#cuMeDa`, cu-me.js).
+
+**Principe.** `cu-q.css` est chargé après `cu-ds.css`. Il ne crée aucun écran : il redonne une apparence aux briques existantes. Un nouvel écran continue d'assembler les briques du design system ; il fonctionne dans les deux DA sans code en plus.
+
+### Jetons (cu-q.css § 2)
+- Fond neutre `--bg #07080a`, encre `--q-ink #ece8e1`, gris `--text-2` / `--muted` / `--faint`, filets `--line` / `--line-2` (blanc transparent). Plus de teinte d'accent dans les fonds.
+- `--accent` = couleur du joueur, seule couleur vive. `--ok` = blanc chaud (plein, validé), `--warn` = gris clair (en attente), `--danger #ff4b3e` (danger, pirate, Pyro). Systèmes : Stanton / Nyx en gris, Pyro en rouge.
+- Typo : `--f-hud` = **CU Cond** (Barlow Condensed 600/700/800, `/fonts`), titres en majuscules serrées ; `--f-body` Barlow ; `--f-mono` JetBrains Mono pour les chiffres et les étiquettes.
+- Formes : coins coupés en haut à gauche et en bas à droite (`--clip`, `--clip-sm`). Pas de `clip-path` ni de `backdrop-filter` sur les panneaux (listes de suggestions, éléments fixes).
+
+### Fond
+Ciel étoilé en profondeur (canvas `.q-sky`, léger parallaxe à la souris) et horizon lumineux d'une planète (`.q-limb`) en bas de l'écran. Jamais dans l'overlay en jeu (`html.q-noski`) ni dans le site chargé par l'overlay (`html.cu-ovengine`).
+
+### Micro-interactions (cu-q.js, `CUQ`)
+| Geste | Ce qui se passe | Où |
+|---|---|---|
+| Survoler une tuile / carte | **Réticule de verrouillage** `.q-lock` : un seul élément qui se resserre sur la cible et glisse d'une cible à l'autre (rouge sur `.is-pirate` / `.tone-danger`). Cibles : `.ds-tile`, `.ds-card`, `.ds-fn-rc`, `.ds-fn-choice`, `.cu-arc-gc`… ou `.q-lockable` | partout |
+| Bouger la souris sur une carte | **Holo-carte** : la carte s'incline (`.q-tilt`, `--q-rx` / `--q-ry`) et la lueur suit (`--mx` / `--my`). Cibles : `.ds-card`, `.ds-fn-rc`, `.cu-arc-gc`… ou `.q-tiltable` | cartes |
+| Approcher l'action principale | **Bouton magnétique** : `.btn-primary` & co. attirés par le curseur (propriété `translate`), reflet qui balaie au survol, enfoncement au clic | partout |
+| Changer d'onglet | **Rail d'accent** `.q-rail` qui glisse sous l'onglet actif avec un léger dépassement | `.tabs`, `.tabs-client` |
+| Changer de page | petit **saut quantique** des étoiles (`CUQ.warp`), **balayage** `.q-scan`, **titre décrypté** (`CUQ.decrypt`) | barre du haut (`#cuSecTitle`) |
+| Confirmer une action dangereuse | **Maintenir** « Confirmer » dans `cuConfirm(…, { danger })` (jauge `.q-hold`) ; Entrée au clavier reste possible | fenêtres de confirmation |
+
+Toutes ont leur équivalent « mouvement réduit » (état final directement, pas de ciel animé). Souris uniquement : rien de tout ça au doigt.
+
+### Règles Quantum
+1. Une seule action principale par écran, dans l'accent. Les autres boutons sont neutres.
+2. Pas de couleur décorative : accent = agir / actif, blanc = validé, rouge = danger. Les systèmes ne sont plus colorés, sauf Pyro (danger).
+3. Pas de « // », pas de pastilles en série : peu de texte, de gros titres, des chiffres en mono.
+4. Une animation répond toujours à un geste du joueur ; rien ne clignote pour décorer.

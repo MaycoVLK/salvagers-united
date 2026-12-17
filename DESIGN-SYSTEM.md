@@ -143,6 +143,15 @@ Ciel étoilé en profondeur (canvas `.q-sky`, lente dérive, **pas de parallaxe 
 - **Sections** `.cu-sec-h` : grand numéro en contour (`.cu-sec-k`), titre 2,3 rem.
 - **Boutons** : tailles par jetons (`--b-h`, `--b-px`, `--b-fs`, `--b-ls`).
 
+### Spatioport : l'interface du prototype (cu-sp.js + cu-sp.css)
+En DA Quantum, `cu-sp.js` remplace le cadre du site par celui du prototype « Spatioport » (planche Q11) :
+- **Menu de quai** (`.sp-nav`), **barre de commande** (`.sp-top` : QUAI 0N + titre, « Où vas-tu ? » → `CUQ.palette()`, messagerie, + Créer), **barre d'onglets** sur téléphone (`.sp-tabbar`, « Plus » en feuille).
+- **Écrans refaits** sur les vraies données : Le pont (mission en cours : route Trade › job / event › course client › commande › quai libre animé ; tableau des départs ; prochaine action ; cartes de commande du site déplacées dedans), Market (manifeste, caisses, recherché / blueprints), Jobs (tableau des départs + fiche du contrat), Trade (le parcours `CUTrade` habillé), Mon entreprise (plaque, segments Shop / Carrière / Succès).
+- **Autres écrans** (fiches, formulaires, Classement, Gestion, FAQ, Raffinerie…) : contenu du site sous un en-tête de quai (`.sp-ttl`) ; s'ils ont déjà leur `.cu-hero`, pas de doublon.
+- **Messagerie** : la fenêtre du prototype (liste + conversation côte à côte, sous le bouton).
+- Les classes du prototype sont copiées telles quelles sous `.spx` (cu-sp.css partie 1) ; le cadre est en partie 2. Rien n'est écrit en base : le fichier lit les caches du site et appelle ses fonctions.
+- Style Terminal : rien de tout ça (body sans `.sp-on`).
+
 ### Micro-interactions (cu-q.js, `CUQ`)
 | Geste | Ce qui se passe | Où |
 |---|---|---|

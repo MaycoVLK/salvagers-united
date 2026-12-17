@@ -593,7 +593,8 @@ html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-by{ grid-column:4; jus
 html[data-da="quantum"] .ds-fn-rail{ counter-reset:qstep; gap:0 !important; }
 html[data-da="quantum"] .ds-fn-seg{ counter-increment:qstep; display:grid !important; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; column-gap:12px; row-gap:2px; align-items:end;
   padding:12px 14px !important; color:var(--muted); box-shadow:inset 0 -2px 0 rgba(236,232,225,.1); transition:color .2s, box-shadow .3s; }
-html[data-da="quantum"] .ds-fn-seg::before{ content:counter(qstep, decimal-leading-zero); grid-column:1; grid-row:1 / span 2; font-family:var(--f-hud); font-weight:800; font-size:2.1rem; line-height:.8; color:transparent; -webkit-text-stroke:1.2px currentColor; }
+html[data-da="quantum"] .ds-fn-seg::before{ content:counter(qstep, decimal-leading-zero); grid-column:1; grid-row:1 / span 2; font-family:var(--f-hud); font-weight:800; font-size:2.1rem; line-height:.8; color:transparent; -webkit-text-stroke:1.2px var(--muted); }
+html[data-da="quantum"] .ds-fn-seg.is-done::before{ -webkit-text-stroke-color:var(--text-2); }
 html[data-da="quantum"] .ds-fn-seg[data-fn-pre]::before{ content:"+"; }
 html[data-da="quantum"] .ds-fn-seg i{ display:none !important; }
 html[data-da="quantum"] .ds-fn-seg span{ grid-column:2; font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.66rem !important; letter-spacing:.14em !important; color:currentColor !important; }

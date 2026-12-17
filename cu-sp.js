@@ -1,0 +1,747 @@
+/* =====================================================================
+   COURIERS UNITED · « Spatioport » : l'interface du prototype, branchée sur le site
+   ---------------------------------------------------------------------
+   Actif quand html[data-da="quantum"] (style par défaut). En style Terminal, rien ne change.
+   Styles : cu-sp.css (classes du prototype, toutes sous .spx).
+
+   Ce fichier dessine :
+     · le menu de quai (gauche) et la barre de commande (haut), et la barre d'onglets sur téléphone ;
+     · cinq écrans refaits à l'identique du prototype, sur les vraies données :
+         01 Le pont · 02 Market · 03 Jobs · 04 Trade · 06 Mon entreprise
+     · un en-tête de quai (numéro en contour + titre) au-dessus des autres écrans du site
+       (Raffinerie, Classement, Gestion, FAQ, fiches, formulaires, profils), qui gardent leur contenu.
+   Il n'écrit rien en base : il lit les caches du site (cu-app.js, cu-jobs.js, cu-sell.js) et appelle
+   ses fonctions (openListingById, CUJobs.open, CUJobs.form, openSellerCreateOption, CUTrade.mount…).
+   ===================================================================== */
+(function(){
+  'use strict';
+  var d = document, w = window, root = d.documentElement;
+  function $(id){ return d.getElementById(id); }
+  function on(){ return root.getAttribute('data-da') === 'quantum'; }
+  function L(){ try{ return w.CU && w.CU.lang() === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
+  function num(n){ try{ return fmtNum(n || 0); }catch(e){ return String(Math.round(n || 0)); } }
+  function me(){ try{ return session && session.user ? session.user.id : null; }catch(e){ return null; } }
+  function prof(){ try{ return profile || null; }catch(e){ return null; } }
+  function guest(){ return !me(); }
+  function rm(){ try{ return w.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
+  function mobile(){ try{ return w.matchMedia('(max-width: 899.98px)').matches; }catch(e){ return false; } }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function call(name){ var f = w[name]; if(typeof f !== 'function') return; try{ return f.apply(w, [].slice.call(arguments, 1)); }catch(e){ console.error(e); } }
+  function hot(){ return !!(w.CUSell && w.CUSell.hot && w.CUSell.hot()); }
+
+  /* ------------------------------------------------------------------ textes */
+  var TX = {
+    fr:{
+      nav:{ orders:'Le pont', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', company:'Mon entreprise', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Accueil', more:'Plus' },
+      quai:'QUAI', cmd:'Où vas-tu ? Un objet, un joueur, une action…', create:'+ Créer', msg:'Messagerie', pirate:'Mode pirate', login:'Se connecter',
+      roles:{ admin:'Admin', courier:'Coursier', seller:'Vendeur', client:'Pilote' }, online:'en ligne', settings:'Profil et réglages',
+      // pont
+      arr:'Arrivée dans', start:'Départ dans', live:'En cours', follow:'Suivre en direct', see:'Voir', open:'Ouvrir',
+      route:{ k:'Route en cours · Trade', s1:'Chargé', s2:'Trajet', s3:'Vente', done:'Route terminée', go:'Voir dans Trade' },
+      job:{ k:'Contrat', ev:'Event', s1:'Inscrit', s2:'Rassemblement', s3:'Départ', go:'Voir le contrat' },
+      cour:{ k:'Course client', s:{ accepted:'Achat', purchased:'Acheté', in_transit:'En vol', ready:'Remise' } },
+      ord:{ k:'Commande', s:{ pending:'En attente', accepted:'Coursier trouvé', purchased:'Achetée', in_transit:'En vol', ready:'Prête' }, s1:'Commandée', s2:'Coursier', s3:'Remise', go:'Suivre' },
+      idle:{ k:'Quai libre', t:'Rien en', a:'vol', s:'Le quai est à toi. Lance une route, rejoins un équipage ou passe une commande.', trade:'Lancer une route', jobs:'Voir les jobs', order:'Nouvelle commande' },
+      dep:'Départs', depNone:'Aucun départ prévu.', depPost:'Publier un job',
+      st:{ board:'EMBARQUEMENT', ok:'À L\'HEURE', late:'EN ATTENTE', gone:'PARTI', live:'EN VOL', red:'PYRO' },
+      types:{ order:'Commande', courier:'Livraison', job:'Contrat', event:'Event', route:'Route' },
+      next:'Prochaine action', nextNone:'Rien ne t\'attend', nextNoneS:'Profites-en pour lancer quelque chose.',
+      pr:{ review:'{n} preuve(s) à vérifier', send:'Envoie ta preuve', resend:'Preuve refusée : renvoie-la', evSoon:'Event dans {t}', ready:'Commande prête à être remise', transit:'Commande en vol vers toi', rf:'Raffinerie prête', rfS:'Récupère ton minerai' },
+      orders:'Commandes en cours',
+      // market
+      mk:{ k:'{n} objets en soute', segs:['Objets', 'Recherchés', 'Blueprints'], all:'Tout', man:'Manifeste', search:'Chercher un objet…', none:'Rien en soute pour le moment.', sell:'Vendre un objet', want:'Poster un recherché', see:'Voir →', have:'J\'en ai →', craft:'Fabriqué', wanted:'Recherché', nego:'À négocier' },
+      // jobs
+      jb:{ k:'Payés en aUEC, en jeu', post:'Poster un job', tabs:['Tableau', 'Livraisons coursier', 'Mes jobs'], all:'Tous', none:'Aucun job ouvert. Publie le premier.', code:'Contrat', pay:'Prime', when:'Départ', crew:'Équipage', open:'Voir le contrat et rejoindre', mine:'Gérer mon contrat', anywhere:'Partout', noPay:'Sans prime', pick:'Choisis un contrat dans le tableau.', pirate:'Pirate', in:'Tu es à bord' },
+      // trade
+      tr:{ k:'Achat-revente · Où vendre' },
+      // entreprise
+      co:{ since:'DEPUIS', segs:['Shop', 'Carrière', 'Succès'], hint:['Tes annonces en ligne', 'Trois carrières, un seul profil', 'Vérifiés par le site'], stats:['ventes', 'livraisons', 'missions', 'succès'], add:'+ Nouvelle annonce', custom:'Personnaliser', shop:'Voir mon shop', noShop:'Pas encore de shop', noShopS:'Ouvre ton shop : tes annonces apparaîtront ici.', openShop:'Ouvrir mon shop', none:'Aucune annonce en ligne.', next:'encore {n} pour {r}', max:'Rang maximum', kinds:{ seller:'Vendeur', courier:'Coursier', jobber:'Jobber' }, logistics:'Logistics', all:'Tout voir' },
+      sub:{ refinery:'Un timer par minerai déposé', rank:'Les meilleurs de la semaine', admin:'Activité, demandes et réglages', faq:'Questions fréquentes', ingame:'L\'overlay en jeu', arcade:'Hors service', create:'Que veux-tu créer ?', detail:'Fiche', profile:'Dossier pilote', shop:'Shop', dir:'Annuaire des shops', form:'Formulaire', landing:'Bienvenue à bord' }
+    },
+    en:{
+      nav:{ orders:'Bridge', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', company:'My company', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Home', more:'More' },
+      quai:'BAY', cmd:'Where to? An item, a player, an action…', create:'+ Create', msg:'Messages', pirate:'Pirate mode', login:'Sign in',
+      roles:{ admin:'Admin', courier:'Courier', seller:'Seller', client:'Pilot' }, online:'online', settings:'Profile and settings',
+      arr:'Arrival in', start:'Departure in', live:'Ongoing', follow:'Follow live', see:'View', open:'Open',
+      route:{ k:'Current route · Trade', s1:'Loaded', s2:'Trip', s3:'Sale', done:'Route done', go:'View in Trade' },
+      job:{ k:'Contract', ev:'Event', s1:'Signed up', s2:'Rally point', s3:'Departure', go:'View contract' },
+      cour:{ k:'Client run', s:{ accepted:'Buying', purchased:'Bought', in_transit:'In flight', ready:'Handover' } },
+      ord:{ k:'Order', s:{ pending:'Waiting', accepted:'Courier found', purchased:'Bought', in_transit:'In flight', ready:'Ready' }, s1:'Ordered', s2:'Courier', s3:'Handover', go:'Track' },
+      idle:{ k:'Bay clear', t:'Nothing in', a:'flight', s:'The bay is yours. Start a route, join a crew or place an order.', trade:'Start a route', jobs:'See jobs', order:'New order' },
+      dep:'Departures', depNone:'No departure planned.', depPost:'Post a job',
+      st:{ board:'BOARDING', ok:'ON TIME', late:'WAITING', gone:'DEPARTED', live:'IN FLIGHT', red:'PYRO' },
+      types:{ order:'Order', courier:'Delivery', job:'Contract', event:'Event', route:'Route' },
+      next:'Next action', nextNone:'Nothing waiting', nextNoneS:'A good time to start something.',
+      pr:{ review:'{n} proof(s) to check', send:'Send your proof', resend:'Proof rejected: send it again', evSoon:'Event in {t}', ready:'Order ready for handover', transit:'Order flying to you', rf:'Refinery ready', rfS:'Collect your ore' },
+      orders:'Orders in progress',
+      mk:{ k:'{n} items in the hold', segs:['Items', 'Wanted', 'Blueprints'], all:'All', man:'Manifest', search:'Search an item…', none:'Nothing in the hold right now.', sell:'Sell an item', want:'Post a wanted item', see:'View →', have:'I have it →', craft:'Crafted', wanted:'Wanted', nego:'Negotiable' },
+      jb:{ k:'Paid in aUEC, in game', post:'Post a job', tabs:['Board', 'Courier runs', 'My jobs'], all:'All', none:'No open job. Post the first one.', code:'Contract', pay:'Reward', when:'Departure', crew:'Crew', open:'View contract and join', mine:'Manage my contract', anywhere:'Anywhere', noPay:'No reward', pick:'Pick a contract on the board.', pirate:'Pirate', in:'You are aboard' },
+      tr:{ k:'Trading · Where to sell' },
+      co:{ since:'SINCE', segs:['Shop', 'Career', 'Achievements'], hint:['Your listings online', 'Three careers, one profile', 'Verified by the site'], stats:['sales', 'deliveries', 'missions', 'achievements'], add:'+ New listing', custom:'Customize', shop:'View my shop', noShop:'No shop yet', noShopS:'Open your shop: your listings will show here.', openShop:'Open my shop', none:'No listing online.', next:'{n} more for {r}', max:'Max rank', kinds:{ seller:'Seller', courier:'Courier', jobber:'Jobber' }, logistics:'Logistics', all:'See all' },
+      sub:{ refinery:'One timer per ore you drop off', rank:'This week\'s best', admin:'Activity, requests and settings', faq:'Frequently asked questions', ingame:'The in-game overlay', arcade:'Off duty', create:'What do you want to create?', detail:'Item', profile:'Pilot file', shop:'Shop', dir:'Shop directory', form:'Form', landing:'Welcome aboard' }
+    }
+  };
+  function T(){ return TX[L()]; }
+
+  /* ------------------------------------------------------------------ pictogrammes (ceux du prototype, 48 × 48) */
+  var IC = {
+    cargo:'M8 14H40V38H8Z M8 22H40 M24 14V22', gate:'M24 9A15 15 0 1 1 23.9 9Z M24 19A5 5 0 1 1 23.9 19Z', station:'M17 17H31V31H17Z M24 5V17 M24 31V43 M5 24H17 M31 24H43',
+    danger:'M24 7L42 40H6Z M24 19V29 M24 33V35', refine:'M17 6H31 M21 6V19L10 41H38L27 19V6 M15 31H33', escort:'M24 6L40 12V26L24 42L8 26V12Z M24 15V33',
+    ore:'M15 11L31 7L41 20L36 37L17 41L7 26Z M15 11L22 25L36 37 M22 25L7 26', armor:'M24 4L40 10V24C40 34 33 41 24 44C15 41 8 34 8 24V10Z M8 20H40',
+    gun:'M4 18H40V26H20L16 38H9L11 26H4Z M40 20H46', comp:'M10 10H38V38H10Z M18 18H30V30H18Z M24 3V10 M24 38V45 M3 24H10 M38 24H45',
+    craft:'M8 40L28 20 M28 8L40 20L32 28L20 16Z', crew:'M16 16A6 6 0 1 1 15.9 16Z M32 16A6 6 0 1 1 31.9 16Z M4 40C4 31 10 27 16 27S28 31 28 40 M24 40C24 31 28 27 32 27S44 31 44 40',
+    bounty:'M24 6A18 18 0 1 1 23.9 6Z M24 14A10 10 0 1 1 23.9 14Z M24 2V12 M24 36V46 M2 24H12 M36 24H46', home:'M6 22L24 8L42 22V42H6Z M18 42V28H30V42',
+    trade:'M6 16H40 M32 8L40 16L32 24 M42 32H8 M16 24L8 32L16 40', event:'M8 12H40V40H8Z M8 20H40 M16 6V14 M32 6V14 M17 30L22 35L31 26',
+    taxi:'M24 6L38 40L24 32L10 40Z', search:'M20 8A12 12 0 1 1 19.9 8Z M29 29L42 42', more:'M10 24H12 M23 24H25 M36 24H38', bp:'M8 8H40V40H8Z M8 18H40 M18 18V40 M24 26H34 M24 32H32'
+  };
+  function pic(k, size, style){ return '<svg class="pic" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 48 48" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '><path d="' + (IC[k] || k) + '"></path></svg>'; }
+  var JOB_IC = { event:'event', bounty:'bounty', crew:'crew', taxi:'taxi', escort:'escort', cargo:'cargo', mining:'ore', salvage:'craft', other:'gate' };
+  var GROUP_IC = { weapons:'gun', armor:'armor', undersuits:'armor', clothing:'armor', vweapons:'gun', systems:'comp', utility:'craft', avionics:'comp', misc:'cargo' };
+  function catIc(catId){ try{ var c = ITEM_CATEGORY_BY_ID[catId]; return c ? (GROUP_IC[c.group.key] || 'cargo') : 'cargo'; }catch(e){ return 'cargo'; } }
+  function catGroup(catId){ try{ var c = ITEM_CATEGORY_BY_ID[catId]; return c ? c.group : null; }catch(e){ return null; } }
+  var ARR = '<svg class="arr" width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6H15M10 1L15 6L10 11" fill="none" stroke="currentColor" stroke-width="2.5"></path></svg>';
+
+  /* ------------------------------------------------------------------ état */
+  var S = { scr:null, mkSeg:0, mkCat:'', mkQ:'', job:null, jtype:'', coSeg:0, morePop:false, career:null, careerAt:0, achN:null, myL:null, myLAt:0, cour:null, courAt:0 };
+  var nav, top, main, ttl, tabbar, moreEl, tradeHost = null, tradeMounted = null, built = false;
+
+  /* ------------------------------------------------------------------ navigation : clés, numéros, écran actif */
+  var NAV = ['orders', 'market', 'jobs', 'trade', 'refinery', 'company', 'rank', 'admin'];
+  function views(){ try{ return availableViews(); }catch(e){ return ['client']; } }
+  function navKeys(){
+    var vs = views();
+    return NAV.filter(function(k){
+      if(k === 'admin') return !guest() && vs.indexOf('admin') !== -1;
+      if(k === 'refinery') return !!w.CURefinery;
+      if(k === 'orders' || k === 'company') return !guest();
+      return true;
+    });
+  }
+  function cur(){ try{ return w.CU ? w.CU.current() : 'orders'; }catch(e){ return 'orders'; } }
+  function vis(id){ var el = $(id); return !!(el && !el.hidden); }
+  var LEGACY_VIEWS = ['view-listing-detail', 'view-seller-shop', 'view-seller-shop-edit', 'view-seller-create-listing', 'view-seller-create-blueprint', 'view-seller-create-resource',
+    'view-shop-all-listings', 'view-shop-all-blueprints', 'view-shop-all-resources', 'view-shops-directory', 'view-public-profile', 'view-create'];
+  // écran refait (prototype) ou écran du site sous un en-tête de quai
+  function own(){
+    if(!on() || !w.CU) return null;
+    var k = cur();
+    if(k === 'company' && !guest()){
+      var edit = ['view-seller-shop-edit', 'view-seller-create-listing', 'view-seller-create-blueprint', 'view-seller-create-resource', 'view-profile', 'view-shop-all-listings', 'view-shop-all-blueprints', 'view-shop-all-resources', 'view-listing-detail', 'view-public-profile', 'view-create'].some(vis);
+      return edit ? null : 'co';
+    }
+    if(LEGACY_VIEWS.some(vis)) return null;
+    if(k === 'orders' && !guest()) return 'pont';
+    if(k === 'market'){
+      var ct = 'marketplace'; try{ ct = clientTab; }catch(e){}
+      return vis('view-client-dash') ? 'market' : null;
+    }
+    if(k === 'jobs' && w.CUJobs && w.CUJobs.tab && w.CUJobs.tab() === 'board') return 'jobs';
+    if(k === 'trade' && w.CUTrade) return 'trade';
+    return null;
+  }
+  function numOf(k){ var i = navKeys().indexOf(k); return i < 0 ? '' : pad(i + 1); }
+  function dotOn(k){ var b = d.querySelector('#cuNav .cu-nav-btn[data-k="' + k + '"]'); return !!(b && b.classList.contains('has-dot')); }
+  function go(k){
+    closeMore();
+    if(k === 'pirate'){ if(w.CUSell && w.CUSell.setHot) w.CUSell.setHot(!hot()); paintNav(); return; }
+    if(k === 'me'){ if(guest()){ call('loginDiscord'); return; } call('toggleSettings'); return; }
+    if(k === 'more'){ toggleMore(); return; }
+    if(w.CU) w.CU.go(k);
+  }
+
+  /* ------------------------------------------------------------------ logo (2027 / Ravagers en mode pirate) */
+  var logoSvg = null, logoP = null;
+  function logoHtml(){
+    if(hot()) return '<img src="/cu-logo-pirate.webp?v=4" alt="" class="sp-pirate-logo">';
+    return logoSvg || '';
+  }
+  function loadLogo(){
+    if(logoP) return logoP;
+    logoP = fetch('/cu-logo-2027-live.svg?v=1').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ logoSvg = t.replace('class="q-lg27"', 'class="q-lg27 sp-lg"'); paintNav(); paintTop(); }).catch(function(){});
+    return logoP;
+  }
+
+  /* ------------------------------------------------------------------ menu de quai */
+  function initials(n){ n = String(n || '?').replace(/[^A-Za-z0-9 _-]/g, ''); var p = n.split(/[\s_-]+/).filter(Boolean); return ((p[0] || '?').charAt(0) + (p[1] ? p[1].charAt(0) : (p[0] || '').charAt(1) || '')).toUpperCase(); }
+  function myName(){ var p = prof(); return p ? (p.rsi_handle || p.discord_username || p.username || '') : ''; }
+  function roleLine(){ var t = T(), vs = views(), out = []; if(vs.indexOf('admin') !== -1) out.push(t.roles.admin); if(vs.indexOf('seller') !== -1) out.push(t.roles.seller); if(vs.indexOf('courier') !== -1) out.push(t.roles.courier); return out.join(' · ') || t.roles.client; }
+  function paintNav(){
+    if(!nav) return;
+    var t = T(), k = cur(), keys = navKeys(), p = prof(), name = myName();
+    var html = '<div class="sp-brand" role="button" tabindex="0" data-go="' + (guest() ? 'landing' : 'orders') + '" aria-label="Couriers United">' + logoHtml() +
+      '<div><div class="cd" style="font-size:21px;letter-spacing:.03em">' + (hot() ? 'Ravagers' : 'Couriers') + '</div><div class="mono" style="font-size:10px;letter-spacing:.42em;color:var(--a);margin-top:3px">UNITED</div></div></div>' +
+      '<div class="navs">';
+    keys.forEach(function(x, i){
+      var onK = x === k || (x === 'company' && k === 'company');
+      html += '<button type="button" class="navi' + (onK ? ' on' : '') + '" data-go="' + x + '"' + (onK ? ' aria-current="page"' : '') + '><span class="n">' + pad(i + 1) + '</span><span class="l">' + esc(t.nav[x]) + '</span><span class="ping">' + (dotOn(x) ? '•' : '') + '</span></button>';
+    });
+    html += '</div><div class="sp-nav-sub">';
+    ['faq', 'ingame'].concat(w.CUMusic ? ['radio'] : []).concat($('cuNav') && d.querySelector('#cuNav .cu-off-b[data-k="arcade"]:not([hidden])') ? ['arcade'] : []).forEach(function(x){
+      html += '<button type="button" class="sp-sub' + (x === k ? ' on' : '') + '" data-go="' + x + '">' + esc(t.nav[x]) + '</button>';
+    });
+    html += '</div><div class="sp-pilot">';
+    if(!guest()) html += '<button type="button" class="tog" role="switch" aria-checked="' + hot() + '" data-go="pirate"><span class="sw"><i></i></span><span>' + esc(t.pirate) + '</span></button>';
+    if(guest()) html += '<button type="button" class="btn p sm" data-go="me" style="width:100%">' + esc(t.login) + '</button>';
+    else html += '<button type="button" class="sp-me" data-go="me" aria-label="' + esc(t.settings) + '"><span class="cd sp-av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(initials(name))) + '</span>' +
+      '<span style="min-width:0"><span class="cd" style="display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name || '—') + '</span><span class="stat"><i style="background:var(--a)"></i>' + esc(roleLine()) + '</span></span></button>';
+    html += '</div>';
+    if(nav.__h !== html){ nav.innerHTML = html; nav.__h = html; }
+  }
+
+  /* ------------------------------------------------------------------ barre de commande */
+  function unreadN(){ try{ var n = msgUnreadSets.direct_message.size + msgUnreadSets.client_marketplace.size + msgUnreadSets.seller_marketplace.size + msgUnreadSets.seller_resource_offer.size; return n; }catch(e){ return 0; } }
+  function titleOf(){
+    var t = T(), k = cur(), o = own();
+    if(o) return t.nav[k] || '';
+    var st = $('cuSecTitle'); var tx = st ? st.textContent.trim() : '';
+    return tx || t.nav[k] || '';
+  }
+  function paintTop(){
+    if(!top) return;
+    var t = T(), k = cur(), n = numOf(k), u = unreadN(), msgOpen = vis('messagesPanel');
+    var html = (mobile() ? '<span class="sp-mlogo" data-go="' + (guest() ? 'landing' : 'orders') + '">' + logoHtml() + '</span>' : '') +
+      '<div class="sp-cur">' + (n ? '<span class="mono" style="font-size:12px;color:var(--a)">' + t.quai + ' ' + n + '</span>' : '') + '<span class="cd" style="font-size:26px">' + esc(titleOf()) + '</span></div>' +
+      '<button type="button" class="cmd" data-act="cmd" aria-label="' + esc(t.cmd) + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M11 11L15 15" stroke="currentColor" stroke-width="2"></path></svg><span>' + esc(t.cmd) + '</span><kbd>Ctrl K</kbd></button>' +
+      '<div class="sp-acts">' +
+        (guest() ? '' : '<span style="position:relative;display:inline-flex"><button type="button" class="ib messages-btn' + (msgOpen ? ' on' : '') + '" data-act="msg" aria-label="' + esc(t.msg) + '" aria-expanded="' + msgOpen + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3H16V13H7L3 16V13H2Z" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>' + (u ? '<span class="cnt">' + u + '</span>' : '') + '</span>') +
+        (guest() ? '<button type="button" class="btn p sm" data-go="me">' + esc(t.login) + '</button>' : '<button type="button" class="btn p sm" data-act="create">' + esc(t.create) + '</button>') +
+      '</div>';
+    if(top.__h !== html){ top.innerHTML = html; top.__h = html; }
+  }
+
+  /* ------------------------------------------------------------------ téléphone : barre d'onglets + « Plus » */
+  var MTABS = ['orders', 'market', 'jobs', 'trade', 'more'];
+  var MIC = { orders:'home', market:'cargo', jobs:'bounty', trade:'trade', more:'more', landing:'home' };
+  function paintTabbar(){
+    if(!tabbar) return;
+    var t = T(), k = cur(), keys = guest() ? ['landing', 'market', 'jobs', 'trade', 'more'] : MTABS;
+    var inMore = keys.indexOf(k) === -1;
+    var html = keys.map(function(x){
+      var onK = x === k || (x === 'more' && inMore);
+      return '<button type="button" class="tab' + (onK ? ' on' : '') + '" data-go="' + x + '">' + pic(MIC[x], 22) + esc(t.nav[x]) + (dotOn(x) ? '<i class="ping"></i>' : '') + '</button>';
+    }).join('');
+    if(tabbar.__h !== html){ tabbar.innerHTML = html; tabbar.__h = html; }
+  }
+  function toggleMore(){
+    if(!moreEl) return;
+    if(!moreEl.hidden){ closeMore(); return; }
+    var t = T(), keys = navKeys().filter(function(k){ return MTABS.indexOf(k) === -1; }).concat(['faq', 'ingame']);
+    moreEl.innerHTML = '<div class="veil" data-go="close"></div><div class="sheet" role="dialog" aria-label="' + esc(t.nav.more) + '"><div class="k" style="padding:18px 20px 8px">' + esc(t.nav.more) + '</div>' +
+      keys.map(function(k){ return '<button type="button" class="prow" data-go="' + k + '"><span class="mono" style="font-size:12px;color:var(--faint);width:24px">' + (numOf(k) || '') + '</span><span class="cd" style="font-size:24px">' + esc(t.nav[k]) + '</span></button>'; }).join('') +
+      (guest() ? '' : '<div style="padding:14px 20px"><button type="button" class="tog" role="switch" aria-checked="' + hot() + '" data-go="pirate"><span class="sw"><i></i></span><span>' + esc(t.pirate) + '</span></button></div>') + '</div>';
+    moreEl.hidden = false;
+  }
+  function closeMore(){ if(moreEl) moreEl.hidden = true; }
+
+  /* ------------------------------------------------------------------ petits morceaux */
+  function flap(str, base){ return '<span class="flp">' + String(str).split('').map(function(ch, i){ return '<i style="animation-delay:' + (base + i * .05).toFixed(2) + 's;width:' + (ch === ':' ? 8 : 15) + 'px' + (ch === ':' ? ';background:transparent' : '') + '">' + esc(ch) + '</i>'; }).join('') + '</span>'; }
+  function hhmm(iso){ var t = new Date(iso); return pad(t.getHours()) + ':' + pad(t.getMinutes()); }
+  function dayOf(iso){ try{ return new Intl.DateTimeFormat(L() === 'en' ? 'en-GB' : 'fr-FR', { weekday:'short', day:'numeric' }).format(new Date(iso)).toUpperCase(); }catch(e){ return ''; } }
+  function cdStr(ms){ ms = Math.max(0, ms); var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60; return (h > 99 ? '99' : pad(h)) + ':' + pad(m) + ':' + pad(s); }
+  function short(iso){ var ms = new Date(iso).getTime() - Date.now(); var h = Math.floor(ms / 3600000), m = Math.max(1, Math.round(ms % 3600000 / 60000)); return h ? h + ' h ' + pad(m) : m + ' min'; }
+  function ttlHtml(n, title, sub, right){
+    return '<div class="ttl">' + (n ? '<span class="q">' + n + '</span>' : '') + '<div style="flex:1;min-width:0"><h1 class="cd" style="margin:0;font-size:58px">' + esc(title) + '</h1>' + (sub ? '<div class="k" style="margin-top:8px">' + sub + '</div>' : '') + '</div>' + (right || '') + '</div>';
+  }
+  function seg(list, idx, attr){
+    return '<div class="seg" role="group" data-seg="' + attr + '"><span class="pill"></span>' + list.map(function(l, i){ return '<button type="button" aria-pressed="' + (i === idx) + '" data-' + attr + '="' + i + '">' + esc(l) + '</button>'; }).join('') + '</div>';
+  }
+  // la pastille d'un segment glisse sous le bouton actif
+  function pills(scope){
+    [].forEach.call((scope || d).querySelectorAll('.spx .seg'), function(sg){
+      var b = sg.querySelector('button[aria-pressed="true"]'), p = sg.querySelector('.pill'); if(!b || !p) return;
+      p.style.width = b.offsetWidth + 'px'; p.style.transform = 'translateX(' + (b.offsetLeft - 3) + 'px)';
+      [].forEach.call(sg.querySelectorAll('button'), function(x){ x.style.color = x === b ? '#07080a' : ''; });
+    });
+  }
+
+  /* ================================================================== 01 · LE PONT */
+  function jobsS(){ try{ return w.CUJobs && w.CUJobs.state ? w.CUJobs.state() : null; }catch(e){ return null; } }
+  function orders(){ try{ return (clientOrdersCache || []).filter(function(o){ return ['delivered', 'cancelled'].indexOf(o.status) === -1; }); }catch(e){ return []; } }
+  function itemsTxt(o){ return (o.items || []).map(function(it){ return it.name; }).slice(0, 3).join(', ') || '—'; }
+  function shortId(id){ return 'CU-' + String(id || '').replace(/-/g, '').slice(0, 4).toUpperCase(); }
+  function loadCourier(){
+    var p = prof(); if(!me() || !p || !(p.is_courier || p.role === 'admin')) return;
+    if(Date.now() - S.courAt < 120000) return; S.courAt = Date.now();
+    try{ sb.rpc('my_courier_orders').then(function(r){ S.cour = ((r && r.data) || []).filter(function(o){ return ['accepted', 'purchased', 'in_transit', 'ready'].indexOf(o.status) !== -1; }); if(S.scr === 'pont') render(); }, function(){}); }catch(e){}
+  }
+  function myLiveJobs(){
+    var js = jobsS(), uid = me(); if(!js || !uid) return [];
+    return (js.jobs || []).filter(function(j){
+      if(['open', 'full'].indexOf(j.status) === -1) return false;
+      return j.poster_id === uid || j.cohost_id === uid || (js.myTakes && js.myTakes[j.id] && js.myTakes[j.id].status !== 'abandoned');
+    });
+  }
+  // la mission : ce que je fais maintenant (route, job / event, course client), sinon ma commande, sinon le quai libre
+  function mission(){
+    var t = T(), r = w.CUSell && w.CUSell.active && w.CUSell.active();
+    if(r){
+      var end = (r.at || Date.now()) + (r.min || 0) * 60000;
+      return { kind:'route', k:t.route.k, a:(r.from || r.origin || ''), b:r.place, eta:end, cdl:t.arr,
+        steps:[[t.route.s1, (r.qty || '') + ' SCU ' + (r.code || ''), 2], [t.route.s2, '≈ ' + (r.min || '?') + ' min', 1], [t.route.s3, r.terminal || r.place, 0]],
+        sys:[r.fromSys || '', r.via ? 'PORTAIL' : '', r.sys || ''], btn:t.route.go, act:'trade', btn2:t.route.done, act2:'routeDone', far:!!r.via };
+    }
+    var jl = myLiveJobs().filter(function(j){ return j.starts_at; }).sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); });
+    var jn = jl.find(function(j){ return new Date(j.starts_at).getTime() > Date.now() - 6 * 3600000; });
+    if(jn){
+      var started = new Date(jn.starts_at).getTime() < Date.now();
+      return { kind:'job', k:(jn.category === 'event' ? t.job.ev : t.job.k) + ' ' + shortId(jn.id) + ' · ' + (started ? t.live : short(jn.starts_at)), a:jn.title, b:'', eta:new Date(jn.starts_at).getTime(), cdl:started ? t.live : t.start,
+        steps:[[t.job.s1, (jn.taken || 0) + '/' + (jn.slots || 1), 2], [t.job.s2, jn.location || (jn.system || ''), started ? 2 : 1], [t.job.s3, hhmm(jn.starts_at), started ? 1 : 0]],
+        sys:[jn.system && jn.system !== 'Any' ? jn.system : '', '', ''], btn:t.job.go, act:'job:' + jn.id, far:jn.system === 'Pyro', pirate:jn.is_pirate };
+    }
+    var co = (S.cour || [])[0];
+    if(co){
+      var ix = ['accepted', 'purchased', 'in_transit', 'ready'].indexOf(co.status);
+      return { kind:'courier', k:t.cour.k + ' ' + shortId(co.id) + ' · ' + (t.cour.s[co.status] || co.status), a:itemsTxt(co), b:co.destination_system || '', eta:0,
+        steps:[[t.cour.s.accepted, '', ix >= 1 ? 2 : 1], [t.cour.s.in_transit, co.destination_system || '', ix >= 2 ? (ix >= 3 ? 2 : 1) : 0], [t.cour.s.ready, '', ix >= 3 ? 1 : 0]],
+        sys:['', '', co.destination_system || ''], btn:t.ord.go, act:'courier', far:co.destination_system === 'Pyro' };
+    }
+    var o = orders()[0];
+    if(o){
+      var oi = ['pending', 'accepted', 'purchased', 'in_transit', 'ready'].indexOf(o.status);
+      return { kind:'order', k:t.ord.k + ' ' + shortId(o.id) + ' · ' + (t.ord.s[o.status] || o.status), a:itemsTxt(o), b:o.destination_system || '', eta:0,
+        steps:[[t.ord.s1, hhmm(o.created_at), 2], [t.ord.s2, t.ord.s[o.status] || '', oi >= 1 ? (oi >= 3 ? 2 : 1) : 0], [t.ord.s3, o.destination_system || '', oi >= 3 ? 1 : 0]],
+        sys:['', '', o.destination_system || ''], btn:t.ord.go, act:'orders', far:o.destination_system === 'Pyro' };
+    }
+    return null;
+  }
+  function holoRoute(m){
+    var red = m && m.far;
+    return '<div class="sp-holo" aria-hidden="true"><svg viewBox="0 0 520 240" preserveAspectRatio="xMidYMid meet">' +
+      '<path d="M40 190 C 150 40, 260 40, 300 130 S 430 230, 500 80" fill="none" stroke="rgba(236,232,225,.14)" stroke-width="2"></path>' +
+      '<path class="route-dash" d="M40 190 C 150 40, 260 40, 300 130 S 430 230, 500 80" fill="none" stroke="var(--a)" stroke-width="2"></path>' +
+      '<circle cx="40" cy="190" r="22" fill="none" stroke="rgba(236,232,225,.3)"></circle><circle cx="40" cy="190" r="6" fill="#ece8e1"></circle>' +
+      '<g class="gate"><circle cx="300" cy="130" r="20" fill="none" stroke="var(--a)" stroke-width="2" stroke-dasharray="10 6"></circle></g><circle cx="300" cy="130" r="5" fill="var(--a)"></circle>' +
+      '<circle cx="500" cy="80" r="26" fill="none" stroke="' + (red ? 'var(--red)' : 'var(--a)') + '" stroke-opacity=".5"></circle><circle cx="500" cy="80" r="7" fill="none" stroke="' + (red ? 'var(--red)' : 'var(--a)') + '" stroke-width="2.5"></circle>' +
+      '</svg><span class="ship"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M16 8L0 15L4 8L0 1Z" fill="#ece8e1"></path></svg></span>' +
+      (m ? '<span class="mono sp-hl" style="left:4%;top:86%">' + esc((m.sys[0] || 'DÉPART').toUpperCase()) + '</span><span class="mono sp-hl" style="left:53%;top:66%;color:var(--a)">' + esc((m.sys[1] || 'SAUT').toUpperCase()) + '</span>' +
+        '<span class="mono sp-hl" style="left:84%;top:40%;color:' + (red ? 'var(--red)' : 'var(--a)') + '">' + esc((m.sys[2] || m.b || 'ARRIVÉE').toUpperCase()) + '</span>' : '') + '</div>';
+  }
+  function idleHtml(){
+    var t = T();
+    return '<section class="plate hot lk sp-mission" style="grid-column:span 12">' +
+      '<div class="sp-mc"><span class="k" style="display:flex;align-items:center;gap:8px"><span class="lamp"></span>' + esc(t.idle.k) + '</span>' +
+      '<h1 class="cd" style="margin:0;font-size:72px">' + esc(t.idle.t) + ' <span class="acc" style="text-shadow:var(--glow)">' + esc(t.idle.a) + '</span></h1>' +
+      '<div style="font-size:16px;color:var(--ink2);max-width:46ch;line-height:1.5">' + esc(t.idle.s) + '</div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:auto"><button type="button" class="btn p" data-act="go:trade">' + esc(t.idle.trade) + ' ' + ARR + '</button><button type="button" class="btn s" data-act="go:jobs">' + esc(t.idle.jobs) + '</button><button type="button" class="btn s" data-act="order">' + esc(t.idle.order) + '</button></div></div>' +
+      '<div class="sp-mr sp-idle" aria-hidden="true"><div class="radar"><i class="sweep"></i><b style="left:66%;top:28%"></b><b style="left:30%;top:62%;animation-delay:.9s"></b><b style="left:74%;top:70%;animation-delay:1.4s"></b></div>' +
+        '<span class="mono sp-hl" style="left:10%;top:16%">STANTON</span><span class="mono sp-hl" style="left:70%;top:20%;color:var(--red)">PYRO</span><span class="mono sp-hl" style="left:60%;top:84%">NYX</span></div></section>';
+  }
+  function missionHtml(m){
+    if(!m) return idleHtml();
+    var t = T(), etaTxt = m.eta ? cdStr(m.eta - Date.now()) : '';
+    return '<section class="plate hot lk sp-mission" style="grid-column:span 12">' +
+      '<div class="sp-mc"><span class="k" style="display:flex;align-items:center;gap:8px"><span class="lamp"></span>' + esc(m.k) + '</span>' +
+      '<h1 class="cd" style="margin:0;font-size:' + (String(m.a).length > 22 ? 52 : 72) + 'px">' + esc(m.a) + (m.b ? ' <span class="acc" style="text-shadow:var(--glow)">→ ' + esc(m.b) + '</span>' : '') + '</h1>' +
+      (m.eta ? '<div style="display:flex;align-items:center;gap:14px;margin-top:4px"><span class="k">' + esc(m.cdl) + '</span><span data-sp-cd="' + m.eta + '">' + flap(etaTxt, .1) + '</span></div>' : '') +
+      '<div class="sp-steps">' + m.steps.map(function(s, i){
+        var c = s[2] === 2 ? 'var(--ink)' : s[2] === 1 ? 'var(--a)' : 'var(--line2)';
+        return '<div style="border-top:3px solid ' + c + ';padding-top:8px"><div class="cd' + (s[2] === 1 ? ' acc' : '') + '" style="font-size:17px' + (s[2] === 0 ? ';color:var(--mute)' : '') + '">' + pad(i + 1) + ' ' + esc(s[0]) + '</div><div class="mono" style="font-size:11px;color:' + (s[2] === 0 ? 'var(--faint)' : 'var(--mute)') + '">' + esc(s[1]) + '</div></div>';
+      }).join('') + '</div></div>' +
+      '<div class="sp-mr">' + holoRoute(m) + '<div class="sp-mb">' + (m.btn2 ? '<button type="button" class="btn s sm" data-act="' + m.act2 + '">' + esc(m.btn2) + '</button>' : '') + '<button type="button" class="btn s sm" data-act="' + m.act + '">' + esc(m.btn) + ' ' + ARR + '</button></div></div></section>';
+  }
+  function departures(){
+    var t = T(), out = [], uid = me(), js = jobsS(), now = Date.now();
+    orders().forEach(function(o){
+      var st = o.status === 'in_transit' ? ['st board', t.st.live] : o.status === 'ready' ? ['st board', t.st.board] : o.status === 'pending' ? ['st late', t.st.late] : ['st ok', t.st.ok];
+      out.push({ at:new Date(o.created_at).getTime(), time:hhmm(o.updated_at || o.created_at), bay:(o.destination_system || '—').slice(0, 3).toUpperCase(), dest:itemsTxt(o), type:t.types.order, icon:'cargo', stc:st[0], st:st[1], act:'orders' });
+    });
+    (S.cour || []).forEach(function(o){ out.push({ at:now, time:hhmm(o.updated_at || o.created_at), bay:(o.destination_system || '—').slice(0, 3).toUpperCase(), dest:itemsTxt(o), type:t.types.courier, icon:'cargo', stc:'st board', st:t.st.live, act:'courier' }); });
+    var seen = {};
+    myLiveJobs().concat(((js && js.jobs) || []).filter(function(j){ return j.category === 'event' && j.status === 'open' && j.starts_at && new Date(j.starts_at).getTime() > now; })).forEach(function(j){
+      if(seen[j.id]) return; seen[j.id] = 1;
+      var at = j.starts_at ? new Date(j.starts_at).getTime() : new Date(j.created_at).getTime(), soon = at - now < 3600000 && at > now, gone = at < now;
+      out.push({ at:at, time:j.starts_at ? hhmm(j.starts_at) : '--:--', bay:(j.system && j.system !== 'Any' ? j.system : '—').slice(0, 3).toUpperCase(), dest:j.title, type:j.category === 'event' ? t.types.event : t.types.job, icon:JOB_IC[j.category] || 'gate',
+        stc:j.is_pirate || j.system === 'Pyro' ? 'st red' : soon ? 'st board' : gone ? 'st gone' : 'st ok', st:j.is_pirate || j.system === 'Pyro' ? t.st.red : soon ? t.st.board : gone ? t.st.live : t.st.ok, act:'job:' + j.id });
+    });
+    return out.sort(function(a, b){ return a.at - b.at; }).slice(0, 6);
+  }
+  function nextAction(){
+    var t = T(), out = [];
+    try{ (w.CUJobs && w.CUJobs.mine ? w.CUJobs.mine() : []).filter(function(i){ return i.state === 'todo'; }).forEach(function(i){
+      out.push({ w:3, k:t.next, t:i.j.title, s:i.pend ? t.pr.review.replace('{n}', i.pend) : i.act === 'resend' ? t.pr.resend : t.pr.send, act:'job:' + i.j.id, b:T().open }); }); }catch(e){}
+    orders().forEach(function(o){
+      if(o.status === 'ready' || o.status === 'in_transit') out.push({ w:o.status === 'ready' ? 3 : 2, t:itemsTxt(o), s:o.status === 'ready' ? t.pr.ready : t.pr.transit, act:'orders', b:t.ord.go });
+    });
+    myLiveJobs().filter(function(j){ return j.starts_at && new Date(j.starts_at).getTime() > Date.now() && new Date(j.starts_at).getTime() < Date.now() + 86400000; }).forEach(function(j){
+      out.push({ w:2, t:j.title, s:t.pr.evSoon.replace('{t}', short(j.starts_at)), act:'job:' + j.id, b:t.job.go });
+    });
+    try{ if(w.CURefinery) w.CURefinery.prio(L()).forEach(function(r){ if(r.rf && r.rf.ready || r.ready) out.push({ w:3, t:r.t, s:t.pr.rfS + (r.loc ? ' · ' + r.loc : ''), act:'go:refinery', b:t.open }); }); }catch(e){}
+    out.sort(function(a, b){ return b.w - a.w; });
+    return out[0] || null;
+  }
+  function pontHtml(){
+    var t = T(), m = mission(), deps = departures(), nx = nextAction();
+    var tz = ''; try{ tz = new Intl.DateTimeFormat('fr-FR', { timeZoneName:'short' }).formatToParts(new Date()).filter(function(p){ return p.type === 'timeZoneName'; })[0].value; }catch(e){}
+    var html = '<div class="scr sp-grid">' + missionHtml(m) +
+      '<section class="plate" style="grid-column:span 8;padding-bottom:6px"><div style="display:flex;align-items:center;gap:14px;padding:20px 18px 14px"><span class="cd" style="font-size:26px">' + esc(t.dep) + '</span><span class="mono" style="margin-left:auto;font-size:13px;color:var(--mute)" data-sp-clock>' + hhmm(new Date()) + ' ' + esc(tz) + '</span></div>' +
+      (deps.length ? deps.map(function(r, i){
+        return '<div class="dep" role="button" tabindex="0" data-act="' + r.act + '">' + flap(r.time, .3 + i * .08) + '<span class="mono" style="font-size:13px;color:var(--mute)">' + esc(r.bay) + '</span>' +
+          '<span class="cd" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.dest) + '</span>' +
+          '<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)">' + pic(r.icon, 20) + esc(r.type) + '</span><span><span class="' + r.stc + '"><b></b>' + esc(r.st) + '</span></span></div>';
+      }).join('') : '<div class="dep" style="cursor:default;grid-template-columns:1fr auto"><span style="color:var(--mute)">' + esc(t.depNone) + '</span><button type="button" class="qk" data-act="postJob">' + esc(t.depPost) + '</button></div>') + '</section>' +
+      '<section style="grid-column:span 4;display:flex"><div class="sp-next">' +
+        '<span class="mono" style="font-size:11px;letter-spacing:.16em;font-weight:700">' + esc(t.next.toUpperCase()) + '</span>' +
+        (nx ? '<div class="cd" style="font-size:38px">' + esc(nx.t) + '</div><div style="font-size:15px;font-weight:500">' + esc(nx.s) + '</div><button type="button" class="hold" style="margin-top:auto" data-act="' + nx.act + '"><span class="f" style="width:0"></span><span class="t">' + esc(nx.b) + ' →</span></button>'
+          : '<div class="cd" style="font-size:38px">' + esc(t.nextNone) + '</div><div style="font-size:15px;font-weight:500">' + esc(t.nextNoneS) + '</div><button type="button" class="hold" style="margin-top:auto" data-act="go:trade"><span class="f" style="width:0"></span><span class="t">' + esc(t.idle.trade) + ' →</span></button>') +
+      '</div></section>' +
+      (orders().length ? '<section class="plate sp-legacy-orders" style="grid-column:span 12;padding:20px 22px"><div class="cd" style="font-size:26px;margin-bottom:16px">' + esc(t.orders) + '</div><div data-sp-slot="orders"></div></section>' : '') +
+      '</div>';
+    return html;
+  }
+  // les cartes de commande du site (avec leurs actions) sont déplacées dans le pont
+  function slotOrders(){
+    var slot = main && main.querySelector('[data-sp-slot="orders"]'), box = $('clientCurrentOrders');
+    if(slot && box && box.parentNode !== slot){ slot.appendChild(box); }
+  }
+  function restoreOrders(){
+    var box = $('clientCurrentOrders'), home = $('clientTabDeliveries');
+    if(box && home && box.parentNode !== home){ var ref = $('clientOrderAgain'); home.insertBefore(box, ref || null); }
+  }
+
+  /* ================================================================== 02 · MARKET */
+  function mkData(){
+    var seg = S.mkSeg, list = [], sellers = {};
+    try{
+      if(seg === 0){ list = marketplaceFeedCache || []; sellers = marketplaceSellerMapCache || {}; }
+      else if(seg === 1){ list = resourceRequestsFeedCache || []; sellers = Object.assign({}, resourceRequestsSellerMapCache || {}, resourceRequestsShopMapCache || {}); }
+      else { list = blueprintsFeedCache || []; sellers = blueprintsSellerMapCache || {}; }
+    }catch(e){}
+    return { list:list, sellers:sellers };
+  }
+  var mkLoaded = [false, false, false];
+  function mkEnsure(){
+    var seg = S.mkSeg, fn = ['loadMarketplaceFeed', 'loadResourceRequestsFeed', 'loadBlueprintsFeed'][seg];
+    if(mkLoaded[seg]) return;
+    mkLoaded[seg] = true;
+    var dt = mkData();
+    if(!dt.list.length) call(fn);
+  }
+  function mkHtml(){
+    var t = T(), dt = mkData(), q = S.mkQ.toLowerCase().trim();
+    var groups = {}, all = dt.list;
+    all.forEach(function(x){ var g = catGroup(x.category_id); var k = g ? g.key : 'misc'; groups[k] = (groups[k] || 0) + 1; });
+    var list = all.filter(function(x){ var g = catGroup(x.category_id); if(S.mkCat && (g ? g.key : 'misc') !== S.mkCat) return false; return !q || String(x.item_name || '').toLowerCase().indexOf(q) !== -1; });
+    var gl = []; try{ gl = ITEM_CATEGORY_GROUPS.filter(function(g){ return groups[g.key]; }); }catch(e){}
+    var right = seg(t.mk.segs, S.mkSeg, 'mkseg');
+    var html = '<div class="scr" style="padding:28px 0;display:flex;flex-direction:column;gap:22px">' +
+      ttlHtml(numOf('market'), t.nav.market, esc(t.mk.k.replace('{n}', num(all.length))), right) +
+      '<div class="sp-mk"><aside style="display:flex;flex-direction:column;gap:4px"><span class="k" style="padding:0 12px 8px">' + esc(t.mk.man) + '</span>' +
+        '<button type="button" class="chip' + (!S.mkCat ? ' on' : '') + '" data-mkcat="">' + pic('cargo', 20) + esc(t.mk.all) + '<span class="c">' + all.length + '</span></button>' +
+        gl.map(function(g){ return '<button type="button" class="chip' + (S.mkCat === g.key ? ' on' : '') + '" data-mkcat="' + g.key + '">' + pic(GROUP_IC[g.key] || 'cargo', 20) + esc(L() === 'en' ? g.en : g.fr) + '<span class="c">' + groups[g.key] + '</span></button>'; }).join('') +
+        '<div style="display:flex;flex-direction:column;gap:8px;margin-top:18px">' + (S.mkSeg === 1 ? '<button type="button" class="btn p sm" data-act="want">' + esc(t.mk.want) + '</button>' : '<button type="button" class="btn p sm" data-act="sell">' + esc(t.mk.sell) + '</button><button type="button" class="btn s sm" data-act="want">' + esc(t.mk.want) + '</button>') + '</div>' +
+      '</aside><div style="display:flex;flex-direction:column;gap:18px;min-width:0">' +
+        '<label class="srch">' + pic('search', 18) + '<input type="search" data-mkq placeholder="' + esc(t.mk.search) + '" value="' + esc(S.mkQ) + '" autocomplete="off"></label>' +
+        (list.length ? '<div class="sp-crates">' + list.slice(0, 120).map(function(x){ return crate(x, dt.sellers); }).join('') + '</div>' : '<div class="plate" style="padding:40px;color:var(--mute)">' + esc(t.mk.none) + '</div>') +
+      '</div></div></div>';
+    return html;
+  }
+  function priceTxt(x){ if(S.mkSeg === 1 && !x.price) return T().mk.nego; return num(x.price) + ' aUEC'; }
+  function crate(x, sellers){
+    var t = T(), s = sellers[x.seller_id] || {}, pyro = s.location_system === 'Pyro', name = s.shop_name || (s.rsi_handle || s.discord_username || '');
+    var kind = S.mkSeg === 1 ? 'want' : S.mkSeg === 2 ? 'bp' : 'item';
+    return '<button type="button" class="crate lk" data-crate="' + esc(x.id) + '" data-kind="' + kind + '" aria-label="' + esc(x.item_name) + '">' +
+      '<span class="vis">' + (pyro ? '<span class="st red" style="position:absolute;right:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">PYRO</span>' : '') +
+        (S.mkSeg === 1 ? '<span class="st ok" style="position:absolute;left:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">×' + (x.quantity || 1) + '</span>' : '') +
+        (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="" loading="lazy">' : pic(S.mkSeg === 2 ? 'bp' : catIc(x.category_id), 76)) + '</span>' +
+      '<span class="bod"><span class="cd" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.item_name) + '</span>' +
+        (name ? '<span class="mono" style="font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name) + '</span>' : '') +
+        '<span style="display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;gap:8px"><span class="mono" style="font-size:18px;font-weight:700;color:var(--a);white-space:nowrap">' + esc(priceTxt(x)) + '</span><span class="see">' + esc(S.mkSeg === 1 ? t.mk.have : t.mk.see) + '</span></span></span></button>';
+  }
+  function openCrate(id, kind){
+    if(kind === 'want'){
+      var r = null; try{ r = (resourceRequestsFeedCache || []).find(function(x){ return x.id === id; }); }catch(e){}
+      if(!r) return;
+      if(guest()){ call('needLogin', 'offer'); return; }
+      var b = d.createElement('button'); b.dataset.requestId = r.id; b.dataset.itemName = r.item_name; b.dataset.qty = r.quantity; b.dataset.sellerId = r.seller_id;
+      call('openResourceOfferModal', b); return;
+    }
+    if(typeof w.openListingById === 'function') w.openListingById(id, kind === 'bp' ? 'blueprint' : 'listing'); else call('openListingDetail', id);
+  }
+
+  /* ================================================================== 03 · JOBS */
+  var JCATS = ['event', 'bounty', 'crew', 'taxi', 'escort', 'cargo', 'mining', 'salvage', 'other'];
+  function jobsHtml(){
+    var t = T(), js = jobsS(), cat = (js && js.T) || null;
+    var catLbl = function(c){ try{ return (L() === 'en' ? { event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' } : { event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' })[c]; }catch(e){ return c; } };
+    var all = ((js && js.jobs) || []).filter(function(j){ return j.status === 'open' || j.status === 'full'; });
+    var list = all.filter(function(j){ return !S.jtype || j.category === S.jtype; }).sort(function(a, b){
+      var x = a.starts_at ? new Date(a.starts_at).getTime() : 9e15, y = b.starts_at ? new Date(b.starts_at).getTime() : 9e15; return x - y; });
+    var J = list.find(function(j){ return j.id === S.job; }) || list[0] || null;
+    if(J) S.job = J.id;
+    var counts = {}; all.forEach(function(j){ counts[j.category] = (counts[j.category] || 0) + 1; });
+    var uid = me(), take = J && js && js.myTakes ? js.myTakes[J.id] : null, aboard = !!(take && take.status !== 'abandoned'), mine = J && (J.poster_id === uid || J.cohost_id === uid);
+    var html = '<div class="scr sp-jobs"><div style="display:flex;flex-direction:column;gap:20px;min-width:0">' +
+      ttlHtml(numOf('jobs'), t.nav.jobs, esc(t.jb.k), '<button type="button" class="btn p" data-act="postJob">' + esc(t.jb.post) + ' ' + ARR + '</button>') +
+      '<div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">' + seg(t.jb.tabs, 0, 'jtab') + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="chip' + (!S.jtype ? ' on' : '') + '" style="width:auto;padding:0 14px" data-jtype="">' + esc(t.jb.all) + '<span class="c">' + all.length + '</span></button>' +
+        JCATS.filter(function(c){ return counts[c]; }).map(function(c){ return '<button type="button" class="chip' + (S.jtype === c ? ' on' : '') + '" style="width:auto;padding:0 14px" data-jtype="' + c + '">' + pic(JOB_IC[c], 18) + esc(catLbl(c)) + '<span class="c">' + counts[c] + '</span></button>'; }).join('') + '</div>' +
+      '<div class="plate">' + (list.length ? list.map(function(j){
+        var taken = j.taken || 0, slots = Math.min(j.slots || 1, 12), red = j.is_pirate || j.system === 'Pyro';
+        var seats = ''; for(var i = 0; i < slots; i++) seats += '<i style="width:12px;height:18px;background:' + (i < taken ? 'var(--ink)' : 'rgba(236,232,225,.12)') + ';clip-path:polygon(3px 0,100% 0,100% 100%,0 100%,0 3px)"></i>';
+        return '<div class="dep sp-jrow' + (J && j.id === J.id ? ' sel' : '') + '" role="button" tabindex="0" data-job="' + esc(j.id) + '">' +
+          '<span><span class="cd" style="font-size:28px;display:block">' + (j.starts_at ? hhmm(j.starts_at) : '—') + '</span><span class="mono" style="font-size:10px;color:var(--mute)">' + (j.starts_at ? esc(dayOf(j.starts_at)) : esc(catLbl(j.category)).toUpperCase()) + '</span></span>' +
+          pic(JOB_IC[j.category] || 'gate', 28, 'color:' + (red ? 'var(--red)' : 'var(--ink)')) +
+          '<span style="min-width:0"><span class="cd" style="font-size:23px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(j.title) + '</span><span style="font-size:13px;color:var(--mute)">' + esc((j.system && j.system !== 'Any' ? j.system : t.jb.anywhere) + (j.location ? ' · ' + j.location : '')) + '</span></span>' +
+          '<span class="mono" style="font-size:16px;font-weight:700;color:var(--a)">' + (j.reward ? num(j.reward) + ' aUEC' : '<span style="color:var(--mute);font-weight:400;font-size:12px">' + esc(t.jb.noPay) + '</span>') + '</span>' +
+          '<span style="display:flex;align-items:center;gap:4px">' + seats + '<span class="mono" style="font-size:12px;color:var(--ink2);margin-left:6px">' + taken + '/' + (j.slots || 1) + '</span></span></div>';
+      }).join('') : '<div style="padding:40px 22px;color:var(--mute)">' + esc(t.jb.none) + '</div>') + '</div></div>';
+    if(J){
+      var big = ''; for(var k = 0; k < Math.min(J.slots || 1, 16); k++){ var f = k < (J.taken || 0); big += '<span class="seat' + (f ? ' f' : '') + '">' + (f ? (k + 1) : '') + '</span>'; }
+      html += '<aside class="plate hot lk sp-jd"><span class="k">' + esc(t.jb.code) + ' ' + shortId(J.id) + (J.is_pirate ? ' · <span style="color:var(--red)">' + esc(t.jb.pirate) + '</span>' : '') + '</span>' +
+        '<div class="cd" style="font-size:40px">' + esc(J.title) + '</div>' +
+        (J.description ? '<div style="font-size:15px;color:var(--ink2);line-height:1.5;max-height:7.5em;overflow:hidden">' + esc(J.description) + '</div>' : '') +
+        '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0">' +
+          '<div><div class="k">' + esc(t.jb.pay) + '</div><div class="mono" style="font-size:22px;font-weight:700;color:var(--a);margin-top:4px">' + (J.reward ? num(J.reward) : '—') + '</div></div>' +
+          '<div><div class="k">' + esc(t.jb.when) + '</div><div class="cd" style="font-size:26px;margin-top:4px">' + (J.starts_at ? hhmm(J.starts_at) : '—') + '</div></div></div>' +
+        '<div><div class="k" style="margin-bottom:10px">' + esc(t.jb.crew) + ' · ' + (J.taken || 0) + '/' + (J.slots || 1) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' + big + '</div></div>' +
+        '<button type="button" class="hold on-a" data-act="job:' + esc(J.id) + '"><span class="f" style="width:' + (aboard ? 100 : 0) + '%"></span><span class="t">' + esc(mine ? t.jb.mine : aboard ? t.jb.in + ' ✓' : t.jb.open) + '</span></button></aside>';
+    } else html += '<aside class="plate sp-jd"><span class="k">' + esc(t.jb.pick) + '</span></aside>';
+    return html + '</div>';
+  }
+
+  /* ================================================================== 04 · TRADE (le parcours du site, habillé comme le prototype) */
+  function tradeShow(){
+    if(!tradeHost){ tradeHost = d.createElement('div'); tradeHost.className = 'spx sp-trade'; }
+    if(tradeHost.parentNode !== main) main.appendChild(tradeHost);
+    if(!tradeMounted && w.CUTrade){ try{ tradeMounted = w.CUTrade.mount(tradeHost, { lang:L, onEscort:function(){ if(w.CUJobs) w.CUJobs.form('escort'); } }); }catch(e){ console.error(e); } }
+  }
+
+  /* ================================================================== 06 · MON ENTREPRISE */
+  async function loadCareer(){
+    var uid = me(); if(!uid || Date.now() - S.careerAt < 180000) return; S.careerAt = Date.now();
+    var p = prof() || {}, out = { shop:false, jobs:0, deliveries:0, sales:0, courier:!!(p.is_courier || p.role === 'admin') };
+    try{ var js = jobsS(), st = js && js.stats; if(!st && w.CUKit && w.CUKit.jobStats){ var r = await w.CUKit.jobStats(uid); st = r && r.data; } if(st) out.jobs = (st.validated || 0) + (st.completed || 0); }catch(e){}
+    if(out.courier){ try{ var c = await fetchCourierCareerStats(uid); if(c) out.deliveries = c.deliveries || 0; }catch(e){} }
+    try{ var sh = await sb.from('marketplace_shops').select('id,shop_name').eq('id', uid).maybeSingle(); if(sh && sh.data){ out.shop = true; out.shopName = sh.data.shop_name; var ss = await fetchSellerShopStats(uid); if(ss) out.sales = ss.salesCount || 0; } }catch(e){}
+    try{ if(w.CUAch && w.CUAch.load){ var a = await w.CUAch.load(uid); var n = 0; if(a){ Object.keys(a).forEach(function(k){ var v = a[k]; if(v && v.size != null) n += v.size; else if(Array.isArray(v)) n += v.length; }); } S.achN = n; S.ach = a; } }catch(e){}
+    try{ var l = await sb.from('marketplace_listings').select('*').eq('seller_id', uid).eq('is_deleted', false).order('created_at', { ascending:false }).limit(40); S.myL = (l && l.data) || []; }catch(e){ S.myL = S.myL || []; }
+    S.career = out;
+    if(S.scr === 'co') render();
+  }
+  function rankOf(kind, n){ try{ return w.CUCareer.of(kind, n); }catch(e){ return { key:'', tier:1, pct:0, nextAt:null }; } }
+  function rankLbl(k){ try{ return w.CUCareer.label(k, L()); }catch(e){ return k; } }
+  function coHtml(){
+    var t = T(), p = prof() || {}, c = S.career || { shop:false, jobs:0, deliveries:0, sales:0 }, name = myName();
+    var since = p.created_at ? new Date(p.created_at).getFullYear() : '';
+    var stats = [[c.sales, t.co.stats[0]], [c.deliveries, t.co.stats[1]], [c.jobs, t.co.stats[2]], [S.achN == null ? '—' : S.achN, t.co.stats[3]]];
+    var html = '<div class="scr" style="padding:36px 0;display:flex;flex-direction:column;gap:28px">' +
+      '<section class="plate hot sp-cohead"><div class="sp-coav">' + (p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : '<span class="cd" style="font-size:72px;color:var(--a);text-shadow:var(--glow)">' + esc(initials(name)) + '</span>') +
+        (since ? '<span class="mono" style="position:absolute;bottom:10px;font-size:10px;letter-spacing:.14em;color:var(--mute)">' + esc(t.co.since) + ' ' + since + '</span>' : '') + '</div>' +
+      '<div style="min-width:0;display:flex;flex-direction:column;gap:12px"><span class="k">' + esc(roleLine()) + '</span>' +
+        '<h1 class="cd" style="margin:0;font-size:64px">' + esc(name) + (c.shopName ? ' <span class="acc">' + esc(c.shopName) + '</span>' : '') + '</h1>' +
+        '<div style="display:flex;gap:32px;flex-wrap:wrap">' + stats.map(function(s){ return '<div><div class="cd" style="font-size:40px">' + esc(s[0]) + '</div><div class="k" style="margin-top:4px">' + esc(s[1]) + '</div></div>'; }).join('') + '</div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;align-self:start"><button type="button" class="btn p" data-act="sell">' + esc(t.co.add) + '</button><button type="button" class="btn s" data-act="custom">' + esc(t.co.custom) + '</button></div></section>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">' + seg(t.co.segs, S.coSeg, 'coseg') + '<span class="k">' + esc(t.co.hint[S.coSeg]) + '</span></div>';
+    if(S.coSeg === 0){
+      var L2 = S.myL || [];
+      if(!c.shop) html += '<div class="plate" style="padding:30px;display:flex;align-items:center;gap:20px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div class="cd" style="font-size:30px">' + esc(t.co.noShop) + '</div><div style="color:var(--mute);margin-top:8px">' + esc(t.co.noShopS) + '</div></div><button type="button" class="btn p" data-act="custom">' + esc(t.co.openShop) + '</button></div>';
+      else html += (L2.length ? '<div class="sp-crates sp-crates5">' + L2.map(function(x){
+        return '<button type="button" class="crate lk" data-crate="' + esc(x.id) + '" data-kind="mine"><span class="vis" style="height:140px">' + (x.quantity > 1 || x.is_stock ? '<span class="st ok" style="position:absolute;left:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">×' + (x.quantity || 1) + '</span>' : '') +
+          (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="" loading="lazy">' : pic(catIc(x.category_id), 76)) + '</span>' +
+          '<span class="bod"><span class="cd" style="font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.item_name) + '</span><span style="display:flex;justify-content:space-between;align-items:baseline"><span class="mono" style="font-size:15px;font-weight:700;color:var(--a)">' + num(x.price) + ' aUEC</span><span class="see">' + esc(t.mk.see) + '</span></span></span></button>';
+      }).join('') + '</div>' : '<div class="plate" style="padding:30px;color:var(--mute)">' + esc(t.co.none) + '</div>') +
+''; 
+    } else if(S.coSeg === 1){
+      var K = [['seller', c.sales, 'cargo'], ['courier', c.deliveries, 'taxi'], ['jobber', c.jobs, 'bounty']];
+      html += '<div class="sp-ranks">' + K.map(function(k){
+        var r = rankOf(k[0], k[1]), segs = '';
+        for(var i = 0; i < 10; i++) segs += '<i style="flex:1;height:12px;background:' + (i < Math.round(r.pct / 10) ? 'var(--a)' : 'rgba(236,232,225,.1)') + ';clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)"></i>';
+        var nxt = r.next ? t.co.next.replace('{n}', Math.max(0, (r.nextAt || 0) - (k[1] || 0))).replace('{r}', rankLbl(r.next)) : t.co.max;
+        return '<div class="plate lk" style="padding:24px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">' + esc(t.co.kinds[k[0]]) + ' · ' + num(k[1]) + '</span>' + pic(k[2], 26, 'color:var(--a)') + '</div>' +
+          '<div class="cd" style="font-size:46px">' + esc(rankLbl(r.key)) + '</div><span style="display:flex;gap:4px">' + segs + '</span><div style="font-size:14px;color:var(--mute)">' + esc(nxt) + '</div></div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<div class="plate sp-ach" style="padding:22px">' + (w.CUAch && S.ach ? safe(function(){ return w.CUAch.trophyHtml(S.ach, { own:true, lang:L() }); }) : '<span class="k">…</span>') + '</div>';
+    }
+    return html + '</div>';
+  }
+  function safe(fn){ try{ return fn() || ''; }catch(e){ console.error(e); return ''; } }
+
+  /* ================================================================== en-tête de quai des autres écrans */
+  function subOf(k){
+    var t = T();
+    if(vis('view-listing-detail')) return t.sub.detail;
+    if(vis('view-public-profile') || vis('view-profile')) return t.sub.profile;
+    if(vis('view-shops-directory')) return t.sub.dir;
+    if(['view-seller-shop', 'view-shop-all-listings', 'view-shop-all-blueprints', 'view-shop-all-resources'].some(vis)) return t.sub.shop;
+    if(['view-seller-shop-edit', 'view-seller-create-listing', 'view-seller-create-blueprint', 'view-seller-create-resource', 'view-create'].some(vis)) return t.sub.form;
+    return t.sub[k] || '';
+  }
+  function paintTtl(){
+    if(!ttl) return;
+    var k = cur(), title = titleOf();
+    var html = ttlHtml(numOf(k), title, esc(subOf(k)), '');
+    if(ttl.__h !== html){ ttl.innerHTML = html; ttl.__h = html; }
+  }
+
+  /* ------------------------------------------------------------------ rendu */
+  var lastHtml = '', lastScr = null;
+  function render(){
+    if(!built) return;
+    var o = on() ? own() : null;
+    d.body.classList.toggle('sp-own', !!o);
+    d.body.classList.toggle('sp-legacy', !o);
+    if(o !== 'pont') restoreOrders();
+    if(o !== 'trade' && tradeHost && tradeHost.parentNode) tradeHost.parentNode.removeChild(tradeHost);
+    S.scr = o;
+    paintNav(); paintTop(); paintTabbar();
+    if(!o){
+      main.hidden = true; paintTtl(); lastScr = null; lastHtml = '';
+      // l'écran a déjà son propre en-tête de quai (Classement, FAQ, Gestion…) : pas de doublon
+      var own2 = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head'), function(h){ return h.offsetParent && h.getClientRects().length; });
+      ttl.hidden = own2;
+      if(!own2) requestAnimationFrame(function(){ if(S.scr) return; var again = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head'), function(h){ return h.offsetParent; }); if(again) ttl.hidden = true; });
+      return;
+    }
+    ttl.hidden = true; main.hidden = false;
+    if(o === 'trade'){ if(lastScr !== 'trade'){ main.querySelectorAll('.sp-screen').forEach(function(x){ x.remove(); }); } lastScr = 'trade'; lastHtml = ''; tradeShow(); return; }
+    if(o === 'market') mkEnsure();
+    if(o === 'pont') loadCourier();
+    if(o === 'co') loadCareer();
+    var html = o === 'pont' ? pontHtml() : o === 'market' ? mkHtml() : o === 'jobs' ? jobsHtml() : coHtml();
+    var box = main.querySelector('.sp-screen');
+    if(!box){ box = d.createElement('div'); box.className = 'sp-screen'; main.appendChild(box); }
+    if(html !== lastHtml || o !== lastScr){
+      // on garde le champ de recherche du Market tel qu'il est (focus, curseur)
+      var q = box.querySelector('[data-mkq]'), focused = q && d.activeElement === q, pos = focused ? q.selectionStart : 0;
+      if(o === lastScr && box.firstElementChild){ box.innerHTML = html; var s1 = box.querySelector('.scr'); if(s1) s1.classList.add('sp-still'); }
+      else box.innerHTML = html;
+      lastHtml = html; lastScr = o;
+      if(focused){ var q2 = box.querySelector('[data-mkq]'); if(q2){ q2.focus(); try{ q2.setSelectionRange(pos, pos); }catch(e){} } }
+      if(o === 'pont') slotOrders();
+      requestAnimationFrame(function(){ pills(main); });
+    }
+  }
+  var rq = 0;
+  function soon(){ if(!rq) rq = requestAnimationFrame(function(){ rq = 0; render(); }); }
+
+  /* ------------------------------------------------------------------ gestes */
+  function onClick(e){
+    var el = e.target.closest('[data-go],[data-act],[data-mkseg],[data-mkcat],[data-crate],[data-job],[data-jtype],[data-jtab],[data-coseg]'); if(!el) return;
+    var g = el.getAttribute('data-go');
+    if(g){ if(g === 'close'){ closeMore(); return; } go(g); return; }
+    if(el.hasAttribute('data-mkseg')){ S.mkSeg = +el.getAttribute('data-mkseg'); S.mkCat = ''; try{ setClientTab(['marketplace', 'resources', 'blueprints'][S.mkSeg]); }catch(er){} soon(); return; }
+    if(el.hasAttribute('data-mkcat')){ S.mkCat = el.getAttribute('data-mkcat'); soon(); return; }
+    if(el.hasAttribute('data-crate')){ var k = el.getAttribute('data-kind'), id = el.getAttribute('data-crate'); if(k === 'mine') call('openListingById', id, 'listing'); else openCrate(id, k); return; }
+    if(el.hasAttribute('data-job')){ var jid = el.getAttribute('data-job'); if(S.job === jid && mobile()){ if(w.CUJobs) w.CUJobs.open(jid); return; } S.job = jid; soon(); return; }
+    if(el.hasAttribute('data-jtype')){ S.jtype = el.getAttribute('data-jtype'); S.job = null; soon(); return; }
+    if(el.hasAttribute('data-jtab')){ var ti = +el.getAttribute('data-jtab'); if(ti && w.CUJobs) w.CUJobs.setTab(ti === 1 ? 'courier' : 'mine'); soon(); return; }
+    if(el.hasAttribute('data-coseg')){ S.coSeg = +el.getAttribute('data-coseg'); soon(); return; }
+    act(el.getAttribute('data-act'));
+  }
+  function act(a){
+    if(!a) return;
+    if(a === 'cmd'){ if(w.CUQ && w.CUQ.palette) w.CUQ.palette(); return; }
+    if(a === 'msg'){ call('onMessagesBtnClick'); setTimeout(paintTop, 30); return; }
+    if(a === 'create'){ if(w.CU) w.CU.go('create'); return; }
+    if(a.indexOf('go:') === 0){ go(a.slice(3)); return; }
+    if(a.indexOf('job:') === 0){ var id = a.slice(4); if(w.CU && w.CU.current() !== 'jobs') w.CU.go('jobs'); setTimeout(function(){ if(w.CUJobs) w.CUJobs.open(id); }, 60); return; }
+    if(a === 'postJob'){ if(guest()){ call('needLogin', 'generic'); return; } if(w.CUJobs) w.CUJobs.form(); return; }
+    if(a === 'order'){ if(guest()){ call('needLogin', 'generic'); return; } call('openCreateOrder'); return; }
+    if(a === 'sell'){ if(guest()){ call('needLogin', 'sell'); return; } call('openSellerCreateOption', 'listing'); return; }
+    if(a === 'want'){ if(guest()){ call('needLogin', 'generic'); return; } call('openSellerCreateOption', 'resource'); return; }
+    if(a === 'custom'){ call('openSellerShopEdit'); return; }
+    if(a === 'myshop'){ call('openOwnSellerShop'); return; }
+    if(a === 'trade'){ go('trade'); return; }
+    if(a === 'routeDone'){ if(w.CUSell) w.CUSell.clear(); soon(); return; }
+    if(a === 'orders'){ var box = $('clientCurrentOrders'); if(box) box.scrollIntoView({ behavior:rm() ? 'auto' : 'smooth', block:'start' }); return; }
+    if(a === 'courier'){ if(w.CUJobs && w.CUJobs.courier) w.CUJobs.courier(); return; }
+  }
+  function onInput(e){
+    var q = e.target.closest('[data-mkq]'); if(!q) return;
+    S.mkQ = q.value; soon();
+  }
+  function onKey(e){
+    if(e.key === 'Enter' || e.key === ' '){
+      var r = e.target.closest && e.target.closest('.dep[data-act],.dep[data-job],.sp-brand'); if(r){ e.preventDefault(); r.click(); }
+    }
+    if(e.key === 'Escape' && moreEl && !moreEl.hidden) closeMore();
+  }
+
+  /* ------------------------------------------------------------------ messagerie : la fenêtre du prototype (liste + conversation) */
+  function msgAuto(){
+    var p = $('messagesPanel'); if(!p || p.hidden || mobile() || !on()) return;
+    try{ if(currentMsgThreadPartnerId) return; }catch(e){}
+    var first = p.querySelector('#msgConversationsList .msg-conv-row'); if(first) first.click();
+  }
+  function msgHooks(){
+    var o = w.loadMsgConversations;
+    if(typeof o === 'function' && !o.__sp){ w.loadMsgConversations = function(){ var r = o.apply(this, arguments); Promise.resolve(r).then(function(){ setTimeout(msgAuto, 0); markThread(); }); return r; }; w.loadMsgConversations.__sp = 1; }
+    var t = w.openMsgThread;
+    if(typeof t === 'function' && !t.__sp){ w.openMsgThread = function(){ var r = t.apply(this, arguments); setTimeout(markThread, 0); return r; }; w.openMsgThread.__sp = 1; }
+    var cl = w.closeMessagesPanel;
+    if(typeof cl === 'function' && !cl.__sp){ w.closeMessagesPanel = function(){ var r = cl.apply(this, arguments); setTimeout(paintTop, 0); return r; }; w.closeMessagesPanel.__sp = 1; }
+  }
+  function markThread(){
+    var id = null; try{ id = currentMsgThreadPartnerId; }catch(e){}
+    [].forEach.call(d.querySelectorAll('#msgConversationsList .msg-conv-row'), function(r){ r.classList.toggle('sp-on', r.getAttribute('data-uid') === id); });
+    var p = $('messagesPanel'); if(p) p.classList.toggle('sp-has-thread', !!id);
+  }
+
+  /* ------------------------------------------------------------------ chrono (compte à rebours, horloge) */
+  function tick(){
+    if(!main || main.hidden) return;
+    [].forEach.call(main.querySelectorAll('[data-sp-cd]'), function(el){
+      var s = cdStr(+el.getAttribute('data-sp-cd') - Date.now()), is = el.querySelectorAll('.flp i');
+      if(is.length !== s.length){ el.innerHTML = flap(s, 0); return; }
+      for(var i = 0; i < s.length; i++) if(is[i].textContent !== s[i]){ is[i].textContent = s[i]; is[i].style.animation = 'none'; void is[i].offsetWidth; is[i].style.animation = ''; is[i].style.animationDelay = '0s'; }
+    });
+  }
+
+  /* ------------------------------------------------------------------ construction */
+  function build(){
+    if(built || !d.body || !$('app') || !w.CU) return;
+    built = true;
+    d.body.classList.add('sp-on');
+    var app = $('app');
+    nav = d.createElement('nav'); nav.className = 'spx nav sp-nav'; nav.setAttribute('aria-label', 'Navigation');
+    top = d.createElement('header'); top.className = 'spx top sp-top';
+    ttl = d.createElement('div'); ttl.className = 'spx sp-ttl'; ttl.hidden = true;
+    main = d.createElement('main'); main.className = 'spx sp-main'; main.hidden = true;
+    tabbar = d.createElement('nav'); tabbar.className = 'spx sp-tabbar'; tabbar.setAttribute('aria-label', 'Navigation');
+    moreEl = d.createElement('div'); moreEl.className = 'spx sp-more'; moreEl.hidden = true;
+    d.body.appendChild(nav); d.body.appendChild(tabbar); d.body.appendChild(moreEl);
+    var bar = app.querySelector('.app-topbar');
+    app.insertBefore(top, bar ? bar.nextSibling : app.firstChild);
+    app.insertBefore(ttl, top.nextSibling);
+    app.insertBefore(main, ttl.nextSibling);
+    [nav, top, ttl, main, tabbar, moreEl].forEach(function(x){ x.addEventListener('click', onClick); x.addEventListener('keydown', onKey); });
+    main.addEventListener('input', onInput);
+    // le site change d'écran, de données ou de langue : on redessine (au plus une fois par image)
+    new MutationObserver(function(list){
+      for(var i = 0; i < list.length; i++){ var t = list[i].target; if(t === main || main.contains(t) || nav.contains(t) || top.contains(t) || ttl.contains(t)) continue; soon(); return; }
+    }).observe(app, { attributes:true, attributeFilter:['hidden'], subtree:true });
+    var st = $('cuSecTitle'); if(st) new MutationObserver(soon).observe(st, { childList:true, characterData:true, subtree:true });
+    var cn = $('cuNav'); if(cn) new MutationObserver(soon).observe(cn, { attributes:true, attributeFilter:['class', 'hidden'], subtree:true });
+    var mp = $('messagesPanel'); if(mp) new MutationObserver(function(){ paintTop(); if(!mp.hidden) setTimeout(msgAuto, 400); }).observe(mp, { attributes:true, attributeFilter:['hidden'] });
+    ['cu-sell-route', 'cu-hot', 'cu-refinery', 'resize', 'cu-da'].forEach(function(ev){ w.addEventListener(ev, function(){ lastHtml = ''; soon(); }); });
+    ['applyMarketplaceFilters', 'applyBlueprintsFilter', 'loadResourceRequestsFeed', 'loadClientDashboard', 'renderClientOrders', 'setLang', 'refreshNotifBadges'].forEach(function(n){
+      var f = w[n]; if(typeof f !== 'function' || f.__sp) return;
+      w[n] = function(){ var r = f.apply(this, arguments); Promise.resolve(r).then(function(){ if(n === 'setLang'){ nav.__h = top.__h = ttl.__h = tabbar.__h = ''; lastHtml = ''; } soon(); }); return r; };
+      w[n].__sp = 1;
+    });
+    msgHooks();
+    loadLogo();
+    setInterval(function(){ tick(); var c = main.querySelector('[data-sp-clock]'); if(c){ var v = c.textContent.replace(/^\d\d:\d\d/, hhmm(new Date())); if(v !== c.textContent) c.textContent = v; } }, 1000);
+    // données qui bougent sans événement (jobs, commandes) : un coup d'œil toutes les 20 s, seulement si l'onglet est visible
+    setInterval(function(){ if(!d.hidden && S.scr && S.scr !== 'trade') { render(); } }, 20000);
+    // Ctrl K reste à cu-q.js (palette) ; Échap ferme la fenêtre « Plus »
+    render();
+  }
+  function boot(){
+    if(!on()){ w.addEventListener('cu-da', function once(){ if(on()){ w.removeEventListener('cu-da', once); boot(); } }); return; }
+    if(!w.CU || !$('app')){ setTimeout(boot, 80); return; }
+    build();
+  }
+  // retour au style Terminal : on retire tout ; retour au Quantum : on remet
+  w.addEventListener('cu-da', function(){
+    if(!built) return;
+    var q = on();
+    d.body.classList.toggle('sp-on', q);
+    if(!q){ d.body.classList.remove('sp-own', 'sp-legacy'); restoreOrders(); if(tradeHost && tradeHost.parentNode) tradeHost.parentNode.removeChild(tradeHost); }
+    render();
+  });
+  if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
+  w.CUSp = { render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
+})();

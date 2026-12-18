@@ -341,7 +341,7 @@ body.sp-on.sp-own .wrap > footer{ margin-top:40px; }
 body.sp-on .spx.sp-ttl{ padding:28px 0 26px; }
 
 /* ---------- Parcours (Trade, Raffinerie, Créer, annonces, commande…) : même principe, formes du prototype ---------- */
-.spx.sp-trade{ padding:30px 0 8px; }
+body.sp-on .sp-trade{ padding:30px 0 8px; }
 body.sp-on{ --rail-w:244px; --rail-w-c:244px; }
 body.sp-on .ds-fn-rail{ display:grid !important; grid-template-columns:repeat(var(--n, 4), minmax(0, 1fr)) !important; gap:6px !important; margin:0 0 34px !important; counter-reset:spstep; }
 body.sp-on .ds-fn-seg{ counter-increment:spstep; display:flex !important; flex-direction:row !important; align-items:center; gap:12px !important; min-width:0; padding:12px 14px !important; color:var(--faint); box-shadow:inset 0 -2px 0 rgba(236,232,225,.1) !important; transition:color .2s, box-shadow .3s; }
@@ -664,3 +664,200 @@ body.sp-on .spx.sp-foot{ display:block; text-align:left; margin:64px 0 0; paddin
 .spx .sp-foot-d{ text-decoration:none; color:var(--ink) !important; }
 .spx .sp-foot-b{ display:flex; flex-wrap:wrap; gap:6px 24px; margin-top:22px; padding:14px 0 0; border-top:1px solid var(--line); font-size:10px; letter-spacing:.06em; color:var(--faint); line-height:1.6; }
 @media (max-width:899.98px){ .spx .sp-foot-in{ gap:18px; } .spx .sp-foot-b{ gap:6px; flex-direction:column; } }
+
+/* =====================================================================
+   PARTIE 4 · uniformisation (parcours, encarts, menu, en ligne, Trade, activité, radio, classement, gestion)
+   ===================================================================== */
+
+/* ---------- 4.1 Encarts : tous dans le style de l'encart « Mon entreprise » (plaque à reflet d'accent) ---------- */
+body.sp-on{
+  --tile-bg:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--accent) 11%, #121317), #0c0d10 62%);
+  --panel:#0e0f12; --panel-2:#121317; --bg2:#0b0c0f; --pop-bg:#0c0d10;
+}
+body.sp-on :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .career-stat, .cu-panel, #clientHomeStats, #clientOrderAgain, #clientHistoryWrap, .mk-cta-slim, .ds-tile, .cu-dk-t, .ax-card, .ax-kpi, .cu-act, .cu-rk-card, .cu-faq-cat, .shop-section, .order-card, .cu-co-card, .cu-arc-gc, .cu-chs-card, .cu-ovd, .cu-rf-card):not(.spx *){
+  background:var(--tile-bg) !important; border:0 !important; border-radius:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important;
+}
+body.sp-on :is(.card, .ds-tile, .cu-dk-t, .ax-card, .cu-act, .order-card):not(.spx *)::before, body.sp-on :is(.card, .ds-tile, .cu-dk-t, .order-card):not(.spx *)::after{ border-color:transparent !important; }
+
+/* ---------- 4.2 Menu : « Hors service » en panneaux de quai, comme la navigation ---------- */
+.spx .sp-off{ display:flex !important; flex-direction:column; gap:0 !important; padding:0 0 10px !important; }
+.spx .sp-offk{ padding:4px 20px 6px; font-size:10px; color:var(--faint); }
+.spx .navi.sm{ height:40px; padding:0 18px 0 20px; grid-template-columns:34px minmax(0, 1fr) auto; }
+.spx .navi.sm .pic{ color:var(--faint); transition:color .2s; }
+.spx .navi.sm:hover .pic{ color:var(--a); }
+.spx .navi.sm.on .pic{ color:#07080a; }
+.spx .navi.sm .l{ font-size:17px; }
+.spx .sp-offs{ display:inline-flex; align-items:center; gap:6px; font-family:var(--f-mono); font-size:9px; letter-spacing:.1em; color:var(--faint); }
+.spx .sp-offs.on{ color:var(--a); }
+.spx .navi.on .sp-offs{ color:rgba(7,8,10,.6); }
+.spx .sp-eq{ display:inline-flex; align-items:flex-end; gap:2px; height:10px; }
+.spx .sp-eq b{ width:2px; height:100%; background:currentColor; animation:sp-eq .8s ease-in-out infinite alternate; }
+.spx .sp-eq b:nth-child(2){ animation-delay:.2s; } .spx .sp-eq b:nth-child(3){ animation-delay:.4s; }
+@keyframes sp-eq{ from{ transform:scaleY(.25); } to{ transform:scaleY(1); } }
+.spx .sp-off .sp-offb{ display:none !important; }
+
+/* ---------- 4.3 Joueurs en ligne (barre du haut) ---------- */
+.spx .sp-onl{ display:inline-flex !important; align-items:center; gap:8px; height:42px; padding:0 14px !important; cursor:pointer; color:var(--ink2); background:rgba(236,232,225,.04) !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-s); font-family:var(--f-mono); font-size:12px; transition:background .2s, color .2s; }
+.spx .sp-onl:hover{ color:var(--ink); background:rgba(236,232,225,.09) !important; }
+.spx .sp-onl i{ width:7px; height:7px; border-radius:50%; background:var(--a); animation:sp-beacon 2s ease-out infinite; }
+.spx .sp-onl b{ font-weight:700; color:var(--ink); }
+@media (max-width:1199.98px){ .spx .sp-onl span{ display:none; } }
+@media (min-width:900px){
+  body.sp-on #onlinePanel{ position:fixed !important; top:76px !important; right:24px !important; left:auto !important; width:340px !important; max-height:calc(100vh - 100px) !important; overflow-y:auto !important; z-index:130 !important; padding:8px !important;
+    border:0 !important; border-radius:0 !important; background:#0c0d10 !important; box-shadow:0 30px 90px rgba(0,0,0,.75), inset 0 0 0 1px rgba(236,232,225,.22) !important; clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px) !important; animation:sp-menu .3s cubic-bezier(.2,.8,.2,1) both !important; }
+}
+body.sp-on #onlinePanel[hidden]{ display:none !important; }
+body.sp-on #onlinePanel .ol-head{ display:flex; align-items:center; justify-content:space-between; padding:10px 10px 12px !important; margin:0 !important; border:0 !important; border-bottom:1px solid rgba(236,232,225,.1) !important; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:20px !important; letter-spacing:0 !important; text-transform:uppercase; color:#ece8e1 !important; }
+body.sp-on #onlinePanel .ol-head b{ font-family:var(--f-mono); font-size:13px; color:var(--accent); }
+body.sp-on #onlinePanel :is(.online-section-label, .ol-sec){ margin:12px 10px 6px !important; font-family:var(--f-mono) !important; font-size:10px !important; letter-spacing:.16em !important; color:#5d6269 !important; border:0 !important; }
+body.sp-on #onlinePanel :is(.ol-row, .online-row){ display:flex; align-items:center; gap:10px; min-height:40px; padding:0 10px !important; border:0 !important; border-radius:0 !important; background:none !important; font-family:var(--f-body) !important; font-size:14px !important; color:#bdb9b1 !important; clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px); }
+body.sp-on #onlinePanel :is(.ol-row, .online-row):hover{ background:rgba(236,232,225,.06) !important; color:#ece8e1 !important; }
+
+/* ---------- 4.4 Parcours : un seul gabarit pour toutes les créations ---------- */
+/* les parcours en page pleine (job, event, flotte, radio) : sous la barre du haut, à côté du menu, sans titre ni croix */
+@media (min-width:900px){
+  body.sp-on :is(#cuJobModal:has(> .cu-jf), .cu-dlg.cu-rd.is-page){ position:fixed !important; left:244px !important; top:68px !important; right:0 !important; bottom:0 !important; z-index:49 !important; padding:30px 36px 64px !important; overflow-y:auto !important;
+    background:transparent !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+}
+body.sp-on:has(#cuJobModal > .cu-jf) #app > :not(.app-topbar):not(.sp-top), body.sp-on:has(.cu-dlg.cu-rd.is-page) #app > :not(.app-topbar):not(.sp-top){ visibility:hidden; }
+body.sp-on:has(#cuJobModal > .cu-jf) .sp-foot, body.sp-on:has(.cu-dlg.cu-rd.is-page) .sp-foot{ display:none !important; }
+body.sp-on #cuJobModal .cu-jf{ max-width:1520px !important; margin:0 auto !important; }
+body.sp-on #cuJobModal .cu-jf > :is(.cu-jd-t, .modal-close), body.sp-on .cu-rd.is-page :is(.cu-rd-x, .cu-dlg-box > header h2, .cu-dlg-box > header > i){ display:none !important; }
+body.sp-on .cu-rd.is-page .cu-dlg-box > header{ height:auto !important; margin:0 !important; border:0 !important; }
+body.sp-on .cu-rd.is-page .cu-dlg-box > header:not(:has(.cu-rd-st:not(:empty))){ display:none !important; }
+/* colonnes : la question et les champs à gauche, l'aperçu à droite (même largeur partout) */
+body.sp-on :is(.cu-jf .cu-jf-wrap, .ds-fn-page .shop-edit-layout){ display:grid !important; grid-template-columns:minmax(0, 1fr) 380px !important; gap:40px !important; align-items:start; margin:0 !important; }
+body.sp-on :is(.cu-jf .cu-jf-pv, .ds-fn-page .shop-edit-preview-wrap, .ds-fn-page .mkt-live-preview-wrap){ position:sticky; top:92px; max-width:none !important; }
+@media (max-width:1100px){ body.sp-on :is(.cu-jf .cu-jf-wrap, .ds-fn-page .shop-edit-layout){ grid-template-columns:minmax(0, 1fr) !important; } }
+/* plus d'encart autour des champs : la question est posée sur la page, comme Trade */
+html body.sp-on :is(#listingForm, #blueprintForm, #resourceForm, #orderForm, .shop-edit-form, .cu-jform, .cu-jf-sec, .ds-fn-form, .ds-fn-part):not(#_):not(.spx *){ background:none !important; border:0 !important; box-shadow:none !important; clip-path:none !important; padding:0 !important; }
+body.sp-on :is(#listingForm, #blueprintForm, #resourceForm, #orderForm, .shop-edit-form, .cu-jf-sec):is(.card)::before, body.sp-on :is(#listingForm, #blueprintForm, #resourceForm, #orderForm).card::after{ content:none !important; }
+body.sp-on .ds-fn-form :is(.ds-fn-part, .ds-fn-nav, .ds-fn-end){ max-width:720px !important; }
+/* libellés, champs, listes déroulantes, zones de texte : les mêmes partout */
+body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) label:not(.cu-catopt):not(.ds-fn-search):not(.ds-fn-qty):not(.composer):not(.cu-check):not([class*="toggle"]){
+  display:block; margin:22px 0 8px !important; font-family:var(--f-mono) !important; font-weight:500 !important; font-size:11px !important; letter-spacing:.16em !important; text-transform:uppercase !important; color:var(--muted) !important; }
+body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) :is(input[type="text"], input[type="number"], input[type="search"], input[type="url"], input[type="datetime-local"], input:not([type]), select, textarea):not(.ds-fn-search input):not(.ds-fn-qty input):not([type="range"]){
+  width:100%; box-sizing:border-box; min-height:50px; height:auto; padding:0 16px !important; border:0 !important; border-radius:0 !important; background:#111215 !important; box-shadow:inset 0 0 0 1px var(--line-2) !important; clip-path:var(--clip-sm);
+  font-family:var(--f-body) !important; font-weight:400 !important; font-size:16px !important; letter-spacing:0 !important; text-transform:none !important; color:var(--q-ink) !important; transition:box-shadow .2s; }
+body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) textarea{ padding:14px 16px !important; min-height:120px; line-height:1.5; }
+body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) :is(input, select, textarea):not(.ds-fn-search input):not(.ds-fn-qty input):focus{ outline:none !important; box-shadow:inset 0 0 0 1px var(--accent), 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent) !important; }
+body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) :is(input, textarea)::placeholder{ color:var(--faint) !important; text-transform:none !important; letter-spacing:0 !important; }
+/* titres de sections du formulaire job (01 Type, 02 L'essentiel…) : la question du parcours */
+body.sp-on .cu-jf-sec > header{ display:flex; align-items:flex-end; gap:16px; margin:0 0 22px !important; padding:0 !important; border:0 !important; }
+body.sp-on .cu-jf-sec > header .cu-jf-n{ font-family:var(--f-hud); font-weight:800; font-size:44px; line-height:.8; color:transparent; -webkit-text-stroke:1.2px var(--muted); }
+body.sp-on .cu-jf-sec > header b{ display:block; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:34px !important; line-height:.9; text-transform:uppercase; letter-spacing:0 !important; color:var(--q-ink) !important; }
+body.sp-on .cu-jf-sec > header small{ display:block; margin-top:6px; font-size:14px; color:var(--muted); }
+/* tuiles de type de mission : les grands choix du parcours, en plus petit */
+body.sp-on .cu-catpick{ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)) !important; gap:10px !important; }
+body.sp-on .cu-catopt span{ display:flex !important; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:96px; padding:14px 10px !important; text-align:center;
+  border:0 !important; border-radius:0 !important; background:linear-gradient(180deg, rgba(22,24,28,.92), rgba(12,13,16,.94)) !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-sm);
+  font-family:var(--f-hud) !important; font-weight:800 !important; font-size:16px !important; letter-spacing:.02em !important; text-transform:uppercase; color:var(--text-2) !important; transition:box-shadow .2s, color .2s, transform .3s var(--ease); }
+body.sp-on .cu-catopt span svg{ width:26px !important; height:26px !important; color:var(--accent); }
+body.sp-on .cu-catopt:hover span{ color:var(--q-ink) !important; transform:translateY(-2px); box-shadow:inset 0 0 0 1px var(--line-2) !important; }
+body.sp-on .cu-catopt input:checked + span{ color:#07080a !important; background:var(--accent) !important; box-shadow:0 0 30px -10px var(--accent) !important; }
+body.sp-on .cu-catopt input:checked + span svg{ color:#07080a; }
+/* segments (légal / pirate, langue…) et puces : la pastille du prototype */
+body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) .lb-seg{ display:inline-flex !important; padding:3px !important; gap:0 !important; border:0 !important; background:rgba(8,9,11,.6) !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-sm); }
+body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) .lb-seg button{ height:38px !important; min-height:38px !important; padding:0 16px !important; border:0 !important; background:none !important; display:inline-flex !important; align-items:center; justify-content:center;
+  font-family:var(--f-hud) !important; font-weight:800 !important; font-size:15px !important; letter-spacing:.03em !important; color:var(--muted) !important; clip-path:var(--clip-sm); }
+body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) .lb-seg button.on{ background:var(--accent) !important; color:#07080a !important; }
+body.sp-on .cu-jform .lb-seg button[data-m="1"].on{ background:var(--danger) !important; color:#fff !important; }
+/* boutons des parcours : mêmes tailles, texte bien centré */
+body.sp-on :is(.ds-fn-nav, .ds-fn-end, .cu-jf-foot, .ds-fn-rc .ds-fn-acts, .cu-rd .cu-dlg-box footer) :is(button, a){
+  display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:10px; height:48px !important; min-height:48px !important; padding:0 24px !important; line-height:1 !important; text-align:center;
+  font-family:var(--f-hud) !important; font-weight:800 !important; font-size:18px !important; letter-spacing:.03em !important; text-transform:uppercase; white-space:nowrap; }
+body.sp-on :is(.ds-fn-nav, .ds-fn-end, .cu-jf-foot) .mk-link, body.sp-on .ds-fn-rc .ds-fn-acts .mk-link{ height:auto !important; min-height:0 !important; padding:6px 0 !important; font-size:14px !important; background:none !important; box-shadow:none !important; }
+body.sp-on :is(.ds-fn-nav, .ds-fn-end, .cu-jf-foot){ display:flex !important; align-items:center; gap:12px !important; margin-top:30px !important; padding:24px 0 0 !important; border-top:1px solid var(--line) !important; background:none !important; position:static !important; }
+body.sp-on .ds-fn-nav [data-fn="next"], body.sp-on .ds-fn-end > .btn-primary, body.sp-on .cu-jf-foot .btn-primary{ margin-left:auto; min-width:200px; }
+body.sp-on :is(.btn-primary, .btn-secondary, .mk-btn, .tt-btn){ align-items:center; justify-content:center; text-align:center; line-height:1; }
+/* aperçu : une plaque, même titre partout */
+body.sp-on :is(.cu-jf-pv, .shop-edit-preview-wrap, .mkt-live-preview-wrap){ padding:20px !important; background:var(--tile-bg) !important; box-shadow:inset 0 0 0 1px var(--line) !important; border:0 !important; clip-path:var(--clip); }
+body.sp-on :is(.cu-jf-pvh, .shop-live-preview-listings-title, .mkt-live-preview-title){ margin:0 0 14px !important; font-family:var(--f-mono) !important; font-weight:500 !important; font-size:11px !important; letter-spacing:.16em !important; text-transform:uppercase; color:var(--muted) !important; }
+body.sp-on .cu-jf-draft{ margin:0 0 22px !important; padding:12px 16px !important; display:flex; align-items:center; gap:14px; background:color-mix(in oklab, var(--accent) 8%, #0e0f12) !important; box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--accent) 35%, transparent), inset 3px 0 0 var(--accent) !important; border:0 !important; clip-path:var(--clip-sm); font-size:14px; }
+body.sp-on .cu-jf-draft[hidden]{ display:none !important; }
+body.sp-on .note-box{ border:0 !important; padding:12px 16px !important; background:rgba(236,232,225,.03) !important; box-shadow:inset 2px 0 0 var(--accent) !important; clip-path:none !important; color:var(--text-2) !important; font-size:14px !important; line-height:1.55 !important; max-width:62ch; }
+
+/* ---------- 4.5 Trade : à la fin du parcours, la carte occupe tout l'écran, les infos sont à droite ---------- */
+@media (min-width:1100px){
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map{ position:fixed !important; left:244px; top:0; right:0; bottom:0; z-index:1; margin:0 !important; border:0 !important; clip-path:none !important; background:#07080a !important; box-shadow:none !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map::before{ display:none !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map::after{ box-shadow:inset 0 0 0 1px transparent, inset -520px 0 260px -120px rgba(7,8,10,.92), inset 0 120px 120px -60px rgba(7,8,10,.85) !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) :is(.ds-fn-rail, .cu-trade-now, .cu-trade-hot, .cu-sell-src){ position:relative; z-index:3; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-step{ position:relative; z-index:3; width:460px; margin-left:auto; pointer-events:none; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-step > *, body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt > *:not(.cu-rt-main), body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-main > :not(.cu-rt-map){ pointer-events:auto; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-q{ font-size:40px !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-res{ grid-template-columns:1fr !important; gap:12px !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-rc{ padding:18px 20px !important; gap:12px !important; background:rgba(14,15,18,.92) !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-rc.is-best, body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-rc.is-on{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--accent) 16%, rgba(18,19,23,.95)), rgba(12,13,16,.95) 60%) !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-main{ display:block !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-side{ padding:20px !important; background:rgba(14,15,18,.92) !important; box-shadow:inset 0 0 0 1px var(--line) !important; border:0 !important; clip-path:var(--clip); }
+  body.sp-on:has(.sp-trade:not([hidden]) .cu-rt-map) .sp-foot{ display:none !important; }
+  body.sp-on:has(.sp-trade:not([hidden]) .cu-rt-map) :is(.q-sky, .q-limb){ display:none; }
+}
+
+/* ---------- 4.6 Dashboard : activité de la semaine ---------- */
+.spx .sp-actw .cu-act{ padding:26px 28px !important; background:linear-gradient(180deg, rgba(22,24,28,.92), rgba(12,13,16,.94)) !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip); }
+.spx .sp-actw .cu-act header{ margin:0 0 20px !important; padding:0 !important; border:0 !important; }
+.spx .sp-actw .cu-act-k{ display:inline-flex; align-items:center; gap:8px; font-family:var(--f-mono) !important; font-size:11px !important; letter-spacing:.16em !important; text-transform:uppercase; color:var(--mute) !important; }
+.spx .sp-actw .cu-act-k i{ width:8px; height:8px; background:var(--a); box-shadow:0 0 10px var(--a); animation:sp-lamp 1.6s ease-in-out infinite; }
+.spx .sp-actw .cu-act h3{ margin:10px 0 0 !important; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:36px !important; line-height:.9; letter-spacing:0 !important; text-transform:uppercase; color:var(--ink) !important; }
+.spx .sp-actw .cu-act header p{ margin:8px 0 0 !important; font-size:14px; color:var(--mute); }
+.spx .sp-actw .cu-act-b{ display:grid !important; grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr) !important; gap:28px !important; }
+.spx .sp-actw .cu-act-w{ display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:0 !important; border:0 !important; background:none !important; }
+.spx .sp-actw .cu-act-w > div{ padding:18px 0 !important; border:0 !important; border-top:1px solid var(--line) !important; background:none !important; display:flex; flex-direction:column; gap:6px; }
+.spx .sp-actw .cu-act-w b{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:48px !important; line-height:.85; color:var(--ink) !important; }
+.spx .sp-actw .cu-act-w span{ font-family:var(--f-mono) !important; font-size:10px !important; letter-spacing:.14em !important; text-transform:uppercase; color:var(--mute) !important; }
+.spx .sp-actw .cu-act-feed{ list-style:none; margin:0 !important; padding:0 !important; border:0 !important; }
+.spx .sp-actw .cu-act-feed li{ display:grid !important; grid-template-columns:28px minmax(0, 1fr) auto !important; align-items:center; gap:14px !important; min-height:50px; padding:0 4px !important; border:0 !important; border-top:1px solid var(--line) !important; background:none !important; }
+.spx .sp-actw .cu-act-feed .ic{ width:28px !important; height:28px !important; display:grid; place-items:center; border:0 !important; background:none !important; color:var(--a) !important; }
+.spx .sp-actw .cu-act-feed .ic svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; }
+.spx .sp-actw .cu-act-feed .tx{ font-size:14px !important; color:var(--ink2) !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.spx .sp-actw .cu-act-feed .k-news .tx{ color:var(--ink) !important; }
+.spx .sp-actw .cu-act-feed time{ font-family:var(--f-mono) !important; font-size:10px !important; letter-spacing:.08em; color:var(--faint) !important; }
+.spx .sp-actw .cu-act-quiet{ color:var(--mute); }
+@media (max-width:899.98px){ .spx .sp-actw .cu-act-b{ grid-template-columns:minmax(0, 1fr) !important; } }
+
+/* ---------- 4.7 Mon entreprise : la texture du shop dans la plaque ---------- */
+.spx .sp-cohead{ position:relative; isolation:isolate; }
+.spx .sp-cotex{ position:absolute; inset:0; z-index:-1; opacity:.55; pointer-events:none; overflow:hidden; }
+.spx .sp-cotex .shop-texture-layer{ position:absolute; inset:0; }
+.spx .sp-cohead > :not(.sp-cotex){ position:relative; }
+
+/* ---------- 4.8 Radio (panneau) ---------- */
+body.sp-on .cu-mp-pop{ left:256px !important; bottom:16px !important; border:0 !important; background:#0c0d10 !important; box-shadow:0 40px 120px rgba(0,0,0,.75), inset 0 0 0 1px rgba(236,232,225,.22) !important; clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px) !important; }
+body.sp-on :is(.cu-mp-pop, .cu-mp) :is(.cu-mp-k, .cu-mp-h, .cu-mp-sk){ font-family:var(--f-mono) !important; font-size:10px !important; letter-spacing:.16em !important; text-transform:uppercase; color:var(--muted) !important; }
+body.sp-on :is(.cu-mp-pop, .cu-mp) :is(.cu-mp-t, .cu-mp-si b, .cu-mp-ttl){ font-family:var(--f-hud) !important; font-weight:800 !important; text-transform:uppercase; letter-spacing:0 !important; color:var(--q-ink) !important; }
+body.sp-on :is(.cu-mp-pop, .cu-mp) .cu-mp-sc{ border:0 !important; background:rgba(236,232,225,.03) !important; box-shadow:inset 0 0 0 1px var(--line); clip-path:var(--clip-sm); }
+body.sp-on :is(.cu-mp-pop, .cu-mp) .cu-mp-sc.is-live{ background:color-mix(in oklab, var(--accent) 10%, #0e0f12) !important; box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent), inset 3px 0 0 var(--accent); }
+body.sp-on :is(.cu-mp-pop, .cu-mp) .cu-mp-b{ border:0 !important; background:rgba(236,232,225,.05) !important; color:var(--text-2) !important; clip-path:var(--clip-sm); }
+body.sp-on :is(.cu-mp-pop, .cu-mp) .cu-mp-play{ background:var(--accent) !important; color:#07080a !important; }
+
+/* ---------- 4.9 Classement ---------- */
+body.sp-on :is(.cu-rk-row, .lb-row, .rk-row){ border:0 !important; border-top:1px solid var(--line) !important; background:none !important; transition:background .2s; }
+body.sp-on :is(.cu-rk-row, .lb-row, .rk-row):hover{ background:color-mix(in oklab, var(--accent) 7%, transparent) !important; }
+body.sp-on :is(.cu-rk-n, .lb-rank){ font-family:var(--f-hud) !important; font-weight:800 !important; color:var(--muted); }
+body.sp-on :is(.cu-rk-pod, .lb-podium) > *{ background:var(--tile-bg) !important; border:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip); }
+
+/* ---------- 4.10 Gestion ---------- */
+body.sp-on #view-admin-dash :is(.ax-kpi-v, .ax-big, .ax-n){ font-family:var(--f-hud) !important; font-weight:800 !important; letter-spacing:0 !important; color:var(--q-ink) !important; }
+body.sp-on #view-admin-dash :is(.ax-kpi-l, .ax-ch h3, .ax-h, .ax-sec-t){ font-family:var(--f-mono) !important; font-weight:500 !important; font-size:11px !important; letter-spacing:.16em !important; color:var(--muted) !important; text-transform:uppercase; }
+body.sp-on #view-admin-dash :is(.ax-kpi-l, .ax-ch h3)::before{ display:none !important; }
+body.sp-on #view-admin-dash :is(.ax-row, .ax-mrow, tr){ border-color:var(--line) !important; }
+/* le bouton final n'apparaît qu'à la dernière étape (CUFunnel) */
+html body.sp-on :is(.ds-fn-off, .ds-fn-nav[hidden], .ds-fn-end[hidden], .cu-jf-foot[hidden]){ display:none !important; }
+@media (min-width:1100px){
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-step > :not(.cu-rt), body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt > :not(.cu-rt-main), body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-main > :not(.cu-rt-map){ position:relative; z-index:2; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-res{ display:grid !important; overflow:visible !important; margin:0 !important; padding:0 !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-res > .cu-rt-rc{ width:auto !important; min-width:0 !important; flex:none !important; }
+  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt{ display:flex !important; flex-direction:column; gap:14px; }
+}
+@media (min-width:1100px){ body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-bar :is(input, label){ background:rgba(14,15,18,.92) !important; } }
+html:has(body.sp-on), body.sp-on{ overflow-x:clip !important; }
+
+/* en-têtes de cartes de la gestion : posés sur la plaque, pas une seconde plaque */
+body.sp-on #view-admin-dash .ax-ch{ background:none !important; box-shadow:none !important; border:0 !important; border-bottom:1px solid var(--line) !important; clip-path:none !important; padding:0 0 12px !important; margin:0 0 16px !important; }
+/* états vides : plus de pointillés, la même plaque discrète partout */
+body.sp-on :is(.cu-rk-empty, .lb-empty, .mk-empty, .ds-empty, .empty-state, [class$="-empty"]):not(.spx *){
+  border:0 !important; border-radius:0 !important; background:rgba(236,232,225,.025) !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-sm);
+  padding:34px 24px !important; text-align:center; color:var(--muted) !important; font-size:15px; }
+body.sp-on :is(.cu-rk-empty, .lb-empty) :is(b, strong, h4){ display:block; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:22px !important; letter-spacing:.02em !important; text-transform:uppercase; color:var(--text-2) !important; }

@@ -868,3 +868,8 @@ body.sp-on :is(.cu-rk-empty, .lb-empty) :is(b, strong, h4){ display:block; font-
   body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map{ z-index:0 !important; }
   body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map){ min-height:0 !important; }
 }
+/* performance : pas de flou d'arrière-plan (recalculé à chaque image au-dessus du ciel animé), pas d'animation d'entrée rejouée quand l'écran se redessine sur place */
+body.sp-on *, body.sp-on *::before, body.sp-on *::after{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+.spx .sp-still .cu-act, .spx .sp-still .cu-act *{ animation:none !important; }
+/* barre du haut opaque (le flou est retiré), étendue à toute la largeur de l'écran */
+body.sp-on .spx.sp-top{ background:#08090b !important; box-shadow:0 0 0 100vmax #08090b, 0 1px 0 100vmax rgba(236,232,225,.08) !important; clip-path:inset(0 -100vmax) !important; }

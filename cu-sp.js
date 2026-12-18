@@ -944,9 +944,9 @@
     main.addEventListener('input', onInput);
     // le site change d'écran, de données ou de langue : on redessine (au plus une fois par image)
     new MutationObserver(function(list){
-      for(var i = 0; i < list.length; i++){ var t = list[i].target; if(t === main || main.contains(t) || (tradeHost && tradeHost.contains(t)) || nav.contains(t) || top.contains(t) || ttl.contains(t)) continue; soon(); return; }
-    }).observe(app, { attributes:true, attributeFilter:['hidden'], subtree:true });
-    var st = $('cuSecTitle'); if(st) new MutationObserver(soon).observe(st, { childList:true, characterData:true, subtree:true });
+      for(var i = 0; i < list.length; i++){ var t = list[i].target; if((list[i].oldValue !== null) === t.hidden) continue; /* hidden réécrit à l'identique (le tableau de bord le fait chaque seconde) : rien à redessiner */ if(t === main || main.contains(t) || (tradeHost && tradeHost.contains(t)) || nav.contains(t) || top.contains(t) || ttl.contains(t)) continue; soon(); return; }
+    }).observe(app, { attributes:true, attributeFilter:['hidden'], attributeOldValue:true, subtree:true });
+    var st = $('cuSecTitle'); if(st) new MutationObserver(function(){ if(!st.__qrun) soon(); }).observe(st, { childList:true, characterData:true, subtree:true });
     new MutationObserver(function(){ pageForms(); }).observe(d.body, { childList:true });
     var ol = $('onlineCountLabel'); if(ol) new MutationObserver(paintTop).observe(ol, { childList:true, characterData:true, subtree:true });
     w.addEventListener('cu-music', function(){ navFoot.__h = ''; paintNav(); });

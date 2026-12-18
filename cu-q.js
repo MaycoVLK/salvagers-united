@@ -146,8 +146,9 @@
     numberNav();
     var i = -1; navBtns().forEach(function(b, k){ if(b.classList.contains('on')) i = k; });
     var heads = d.querySelectorAll('.cu-hero:not(.cu-home-head)');
-    if(i >= 0){ el.setAttribute('data-q-n', nn(i)); [].forEach.call(heads, function(h){ h.setAttribute('data-q-n', nn(i)); }); }
-    else { el.removeAttribute('data-q-n'); [].forEach.call(heads, function(h){ h.removeAttribute('data-q-n'); }); }
+    // n'écrire que si la valeur change : chaque écriture relance les observateurs (boucle à 60 images/s sinon)
+    function put(h){ if(i >= 0){ if(h.getAttribute('data-q-n') !== nn(i)) h.setAttribute('data-q-n', nn(i)); } else if(h.hasAttribute('data-q-n')) h.removeAttribute('data-q-n'); }
+    put(el); [].forEach.call(heads, put);
   }
   // entrée de page en cascade : chaque grand bloc monte à son tour, les chiffres défilent
   function enter(){
@@ -318,7 +319,7 @@
     bar.insertBefore(b, bar.querySelector('.topbar-actions') || null);
     cmdLabel();
   }
-  function cmdLabel(){ var b = d.getElementById('qCmd'); if(!b) return; b.querySelector('span').textContent = pt().btn; b.setAttribute('aria-label', pt().btn); }
+  function cmdLabel(){ var b = d.getElementById('qCmd'); if(!b) return; var s = b.querySelector('span'), v = pt().btn; if(s && s.textContent !== v) s.textContent = v; if(b.getAttribute('aria-label') !== v) b.setAttribute('aria-label', v); }
   function norm(x){ return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function palAll(){
     var t = pt(), out = [];

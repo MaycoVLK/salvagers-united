@@ -1138,3 +1138,107 @@ body.sp-on :is(.ds-fn-mc, .ds-fn-choice):hover{ transform:translateY(-3px); }
 @media (prefers-reduced-motion:reduce){
   .spx *, .spx *::before, .spx *::after, body.sp-on #cuJobModal, body.sp-on #cuJobModal *{ animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; }
 }
+
+/* ---------- 5.6 Trade · fin du parcours : les 3 routes en onglets compacts, la feuille de la route choisie juste dessous ---------- */
+@media (min-width:1100px){
+  body.sp-on.sp-tmap .sp-trade .ds-fn-step{ width:520px !important; }
+  body.sp-on.sp-tmap .sp-trade .ds-fn-q{ font-size:34px !important; margin-bottom:4px !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt{ gap:16px !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-res{ display:grid !important; grid-template-columns:repeat(3, minmax(0, 1fr)) !important; gap:8px !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-res > .cu-rt-rc{ padding:12px 14px !important; gap:6px !important; min-height:0 !important; cursor:pointer; transition:transform .25s var(--ease), box-shadow .2s, background .2s !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc:hover{ transform:translateY(-2px); }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc :is(.ds-fn-path, .ds-tag, .ds-fn-gain small){ display:none !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc header{ display:flex !important; align-items:baseline; gap:6px; margin:0 !important; min-width:0; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc header b{ font-size:12px !important; letter-spacing:.06em !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-rank{ font-size:10px !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-gain{ margin:0 !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-gain b{ font-size:21px !important; line-height:1 !important; white-space:nowrap; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts{ display:flex !important; gap:8px !important; margin:0 !important; padding:6px 0 0 !important; border-top:1px solid var(--line) !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts > div{ display:block !important; padding:0 !important; border:0 !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts dt{ display:none !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts dd{ font-size:11px !important; color:var(--muted) !important; white-space:nowrap; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts > div + div dd::after{ content:" /h"; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc:not(.is-best){ opacity:.72; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc:not(.is-best):hover{ opacity:1; }
+  /* la feuille de route suit immédiatement les onglets */
+  body.sp-on.sp-tmap .sp-trade .cu-rt-side{ margin-top:0 !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-side .ds-h{ margin:0 0 14px !important; }
+}
+@media (min-width:1100px){ body.sp-on.sp-tmap .sp-trade .cu-rt-map{ --rt-inset-r:600px; } }
+
+/* =====================================================================
+   PARTIE 6 · téléphone (maquette 13) : barre du haut compacte, barre d'onglets flottante,
+   fiches en feuilles qui montent du bas, menus du pilote / « Plus » / en ligne en feuilles, messagerie plein écran
+   ===================================================================== */
+@media (max-width:899.98px){
+  /* barre du haut : logo + mot-symbole, puis créer, messagerie, pilote */
+  body.sp-on .spx.sp-top{ height:60px; gap:8px; margin:0 -14px 8px; padding:0 14px; justify-content:space-between; background:rgba(8,9,11,.94); }
+  .spx.sp-top .sp-mlogo{ appearance:none; border:0; background:none; padding:0; display:flex; align-items:center; gap:10px; min-width:0; color:var(--ink); cursor:pointer; }
+  .spx.sp-top .sp-mlogo .sp-lg{ width:44px; height:30px; }
+  .spx .sp-mwm{ display:flex; flex-direction:column; gap:2px; text-align:left; min-width:0; }
+  .spx .sp-mwm b{ font-size:19px; letter-spacing:.03em; line-height:.9; white-space:nowrap; }
+  .spx .sp-mwm i{ font-style:normal; font-size:8px; letter-spacing:.42em; color:var(--a); }
+  .spx .sp-macts{ display:flex; align-items:center; gap:8px; flex:none; }
+  .spx .sp-macts .ib{ width:42px; height:42px; }
+  .spx .sp-macts .dot{ position:absolute; top:7px; right:7px; width:8px; height:8px; border-radius:50%; background:var(--a); box-shadow:0 0 8px var(--a); pointer-events:none; }
+  .spx .sp-mav{ appearance:none; border:0; cursor:pointer; width:42px; height:42px; padding:0; display:grid; place-items:center; overflow:hidden; color:var(--ink); background:rgba(236,232,225,.06); box-shadow:inset 0 0 0 1px var(--line2); clip-path:var(--clip-s); }
+  .spx .sp-mav .cd{ font-size:17px; }
+  .spx .sp-mav img{ width:100%; height:100%; object-fit:cover; }
+  .spx .sp-mav.on{ box-shadow:inset 0 0 0 1px var(--a), 0 0 14px -4px var(--a); }
+  .spx .sp-mplus{ color:#07080a !important; background:var(--a) !important; box-shadow:none !important; }
+
+  /* barre d'onglets flottante et tout ce qui flotte au-dessus */
+  body.sp-on .spx.sp-tabbar{ left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); height:64px; }
+  body.sp-on.cu-shell{ padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.sp-on .cu-rf-pill{ bottom:calc(84px + env(safe-area-inset-bottom, 0px)) !important; right:10px !important; }
+  body.sp-on .sp-foot{ display:none !important; }
+
+  /* « Plus » : deux colonnes, icônes */
+  .spx.sp-more .sheet{ padding:6px 0 calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .spx.sp-more .sheet::before{ content:""; display:block; width:44px; height:4px; margin:8px auto 4px; background:var(--line2); }
+  .spx .sp-mgrid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:0 14px; }
+  .spx .sp-mgrid .prow{ height:54px; padding:0 14px; gap:10px; border:0 !important; background:rgba(236,232,225,.035); box-shadow:inset 0 0 0 1px var(--line); clip-path:var(--clip-s); }
+  .spx .sp-mgrid .prow:active{ transform:scale(.97); }
+  .spx .sp-mgrid .prow .n{ font-size:11px; color:var(--faint); width:18px; }
+  .spx .sp-mgrid .prow .l{ font-size:19px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .spx .sp-mgrid .prow .pic{ color:var(--a); flex:none; fill:none; stroke:currentColor; stroke-width:3; }
+  .spx .sp-mdot{ width:8px; height:8px; border-radius:50%; background:var(--a); box-shadow:0 0 8px var(--a); flex:none; margin:0 4px; }
+
+  /* menu du pilote et joueurs en ligne : feuilles au-dessus de la barre d'onglets */
+  body.sp-on #settingsPanel{ position:fixed !important; left:8px !important; right:8px !important; top:auto !important; bottom:calc(84px + env(safe-area-inset-bottom, 0px)) !important; width:auto !important; max-height:calc(100dvh - 160px) !important; overflow-y:auto !important; z-index:80 !important; }
+  body.sp-on #onlinePanel{ position:fixed !important; left:8px !important; right:8px !important; top:auto !important; bottom:calc(84px + env(safe-area-inset-bottom, 0px)) !important; width:auto !important; max-height:60dvh !important; overflow-y:auto !important; z-index:80 !important;
+    padding:8px !important; border:0 !important; border-radius:0 !important; background:#0c0d10 !important; box-shadow:0 -20px 60px rgba(0,0,0,.7), inset 0 0 0 1px rgba(236,232,225,.2) !important; }
+
+  /* fiches (annonce, job) : feuilles qui montent du bas */
+  .spx.sp-dr .drawer.sp-dk{ top:auto; left:0; right:0; bottom:0; width:100%; height:calc(100dvh - 40px); animation:sp-slideup .5s var(--ease) both;
+    clip-path:polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px); box-shadow:0 -30px 80px rgba(0,0,0,.7); }
+  .spx.sp-dr .drawer.sp-dk::before{ content:""; position:absolute; top:8px; left:50%; width:44px; height:4px; margin-left:-22px; z-index:4; background:rgba(236,232,225,.35); }
+  .spx .sp-dk-vis{ height:200px; }
+  .spx .sp-dk .sp-drx{ top:14px; right:14px; }
+  .spx .sp-dk-foot{ padding:14px 18px calc(16px + env(safe-area-inset-bottom, 0px)) !important; gap:14px !important; }
+  .spx .sp-dk-cta .hold{ height:52px; font-size:16px; }
+  .spx .sp-dk-tot b{ font-size:19px; }
+  body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card{ top:40px !important; left:0 !important; right:0 !important; width:100% !important; animation:sp-slideup .5s var(--ease) both !important;
+    clip-path:polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px) !important; padding-bottom:calc(32px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.sp-on #cuJobModal .cu-jmodal-card > .modal-close{ position:absolute !important; top:12px !important; right:12px !important; }
+  body.sp-on #cuJobModal .cu-jfacts{ grid-template-columns:1fr 1fr !important; padding:4px 18px !important; }
+  body.sp-on #cuJobModal .cu-jd-t{ font-size:38px !important; }
+  body.sp-on #cuJobModal .cu-jact.main{ bottom:calc(-32px - env(safe-area-inset-bottom, 0px)); margin-bottom:calc(-32px - env(safe-area-inset-bottom, 0px)) !important; padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+  body.sp-on #cuJobModal .cu-jact.main > *{ flex:1 1 0; }
+
+  /* messagerie : plein écran */
+  body.sp-on #messagesPanel:not([hidden]){ top:0 !important; right:0 !important; bottom:0 !important; left:0 !important; width:100% !important; max-width:none !important; height:100dvh !important; z-index:90 !important; grid-template-columns:minmax(0, 1fr) !important; clip-path:none !important; }
+
+  /* Jobs : filtres en une ligne qui défile, cartes compactes */
+  .spx .sp-jbar{ flex-direction:column; align-items:stretch; gap:10px; }
+  .spx .sp-jchips{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:0 14px; }
+  .spx .sp-jchips .chip{ flex:none; }
+  .spx .sp-jobs2{ padding:12px 0; gap:16px; }
+  .spx .ttl.sp-ttl2 > .sp-ttl-r .btn{ height:44px; font-size:16px; }
+
+  /* titres de page : un peu plus serrés */
+  .spx .ttl.sp-ttl2{ row-gap:8px; }
+  body.sp-on .spx.sp-ttl{ padding:14px 0 16px; }
+}
+/* la feuille « Plus » passe au-dessus de son voile (le voile du prototype a un z-index de 20) */
+.spx.sp-more .sheet{ z-index:21; }

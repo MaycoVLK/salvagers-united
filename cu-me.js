@@ -10,12 +10,12 @@
   'use strict';
   var d = document, w = window;
   var TX = {
-    fr:{ profile:'Mon profil', company:'Mon entreprise', kPrefs:'Réglages', kHelp:'Aide', lang:'Langue', theme:'Apparence', sound:'Sons',
+    fr:{ profile:'Profil et réglages', company:'Mon entreprise', kPrefs:'Réglages', kHelp:'Aide', lang:'Langue', theme:'Apparence', sound:'Sons',
       news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kColor:'Couleur du terminal', kDa:'Style du site', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Couleurs du style', pals:{ '':'Origine', cobalt:'Cobalt', radar:'Radar', braise:'Braise' }, skins:{ spatioport:['Spatioport', 'Le quai sombre, ciel étoilé'], terminal:['Terminal', 'La console ambrée du site historique'] }, kMode:'Mode', volume:'Volume',
       on:'Activés', off:'Coupés', sndT:'Sons de notification', sndS:'Messages, échanges, livraisons, jobs.',
       hot:'Marchandises volées', hotS:'Mode pirate : « Où vendre » ne garde que les terminaux sans questions.', hotOn:'Activé', hotOff:'Désactivé',
       colors:{ orange:'Orange', vert:'Vert', bleu:'Bleu', violet:'Violet', blanc:'Blanc', jaune:'Jaune' }, pirate:'Pirate' },
-    en:{ profile:'My profile', company:'My company', kPrefs:'Settings', kHelp:'Help', lang:'Language', theme:'Appearance', sound:'Sounds',
+    en:{ profile:'Profile & settings', company:'My company', kPrefs:'Settings', kHelp:'Help', lang:'Language', theme:'Appearance', sound:'Sounds',
       news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kColor:'Terminal colour', kDa:'Site style', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Style colours', pals:{ '':'Original', cobalt:'Cobalt', radar:'Radar', braise:'Ember' }, skins:{ spatioport:['Spatioport', 'The dark dock, starry sky'], terminal:['Terminal', 'The amber console of the classic site'] }, kMode:'Mode', volume:'Volume',
       on:'On', off:'Off', sndT:'Notification sounds', sndS:'Messages, trades, deliveries, jobs.',
       hot:'Stolen goods', hotS:'Pirate mode: "Where to sell" keeps only no-questions-asked terminals.', hotOn:'On', hotOff:'Off',
@@ -119,7 +119,8 @@
     if((b = e.target.closest('[data-me]'))){
       var k = b.getAttribute('data-me'); close();
       try{
-        if(k === 'profile') openProfile();
+        // profil : pseudo RSI, lieu par défaut, compte… (onglet « Réglages » de la page profil)
+        if(k === 'profile'){ if(w.CU && w.CU.current() !== 'company') w.CU.go('company'); setTimeout(function(){ try{ if(w.CUProfile && w.CUProfile.settings) w.CUProfile.settings(); }catch(er){ console.error(er); } }, 80); }
         else if(k === 'company') w.CU.go('company');
         else if(k === 'tour'){ if(w.CUTour) w.CUTour.start(); }
         else if(k === 'news'){ if(w.CUTour) w.CUTour.news(true); }

@@ -37,6 +37,7 @@
       quai:'QUAI', cmd:'Où vas-tu ? Un objet, un joueur, une action…', create:'+ Créer', msg:'Messagerie', pirate:'Mode pirate', login:'Se connecter',
       roles:{ admin:'Admin', courier:'Coursier', seller:'Vendeur', client:'Pilote' }, online:'en ligne', settings:'Profil et réglages',
       // pont
+      mp:{ dep:'Départ', gate:'Portail', jump:'Saut', arr:'Arrivée' },
       arr:'Arrivée dans', start:'Départ dans', live:'En cours', follow:'Suivre en direct', see:'Voir', open:'Ouvrir',
       route:{ k:'Route en cours · Trade', s1:'Chargé', s2:'Trajet', s3:'Vente', done:'Route terminée', go:'Voir dans Trade' },
       job:{ k:'Contrat', ev:'Event', s1:'Inscrit', s2:'Rassemblement', s3:'Départ', go:'Voir le contrat' },
@@ -44,7 +45,7 @@
       ord:{ k:'Commande', s:{ pending:'En attente', accepted:'Coursier trouvé', purchased:'Achetée', in_transit:'En vol', ready:'Prête' }, s1:'Commandée', s2:'Coursier', s3:'Remise', go:'Suivre' },
       idle:{ k:'Quai libre', t:'Rien en', a:'vol', s:'Le quai est à toi. Lance une route, rejoins un équipage ou passe une commande.', trade:'Lancer une route', jobs:'Voir les jobs', order:'Nouvelle commande' },
       dep:'Tâches en cours', depNone:'Aucune tâche en cours.', depPost:'Voir les jobs', rfIn:'dans {t}', unreadN:'{n} demande(s) non lue(s)', from:'de {n}',
-      radio:'Radio', radioS:'Choisis ta station', radioOn:'EN DIRECT', arcade:'Arcade', arcadeS:'3 JEUX', off:'Hors service', menu:'Mon menu', online:'en ligne', act:'Activité de la semaine',
+      prof:'Profil et réglages', createS:'Créer', radio:'Radio', radioS:'Choisis ta station', radioOn:'EN DIRECT', arcade:'Arcade', arcadeS:'3 JEUX', off:'Hors service', menu:'Mon menu', online:'en ligne', act:'Activité de la semaine',
       hold:'Maintiens…', nextGo:'Voir le prochain départ', nextIn:'Prochain départ · {t}', nextJobs:'Voir les jobs',
       dr:{ lot:'LOT', unit:'l\'unité', lotP:'le lot', qty:'Quantité', offer:'Ton prix', offerPh:'Prix proposé (facultatif)', msg:'Message', msgPh:'Un mot pour le vendeur (facultatif)', total:'Total', send:'Maintenir · envoyer la demande', own:'C\'est ton annonce.', edit:'Modifier', login:'Se connecter pour acheter', shop:'Voir le shop', stock:'en stock', opt:'Option', mats:'Ressources nécessaires', desc:'Description', none:'Pas de description.', deliv:'Un coursier peut te l\'apporter dans Stanton, Pyro ou Nyx.', how:'Comment ça se passe', seller:'Vendeur', price:'Prix', your:'Ta demande' },
       foot:{ tag:'Livraisons et marché entre joueurs · Stanton · Pyro · Nyx', pay:'Paiement à la remise · risques inclus dans la commission', terms:'Conditions', privacy:'Confidentialité', contact:'Contact', faq:'FAQ', overlay:'Overlay en jeu', discord:'Rejoindre le Discord', legal:'Projet communautaire non officiel, non affilié à CIG. Star Citizen® et Cloud Imperium® sont des marques de Cloud Imperium Rights LLC.', uex:'Données d\'items : UEX Corp · prix indicatifs' },
@@ -67,6 +68,7 @@
       nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', company:'My company', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Home', more:'More' },
       quai:'BAY', cmd:'Where to? An item, a player, an action…', create:'+ Create', msg:'Messages', pirate:'Pirate mode', login:'Sign in',
       roles:{ admin:'Admin', courier:'Courier', seller:'Seller', client:'Pilot' }, online:'online', settings:'Profile and settings',
+      mp:{ dep:'Departure', gate:'Gateway', jump:'Jump', arr:'Arrival' },
       arr:'Arrival in', start:'Departure in', live:'Ongoing', follow:'Follow live', see:'View', open:'Open',
       route:{ k:'Current route · Trade', s1:'Loaded', s2:'Trip', s3:'Sale', done:'Route done', go:'View in Trade' },
       job:{ k:'Contract', ev:'Event', s1:'Signed up', s2:'Rally point', s3:'Departure', go:'View contract' },
@@ -74,6 +76,7 @@
       ord:{ k:'Order', s:{ pending:'Waiting', accepted:'Courier found', purchased:'Bought', in_transit:'In flight', ready:'Ready' }, s1:'Ordered', s2:'Courier', s3:'Handover', go:'Track' },
       idle:{ k:'Bay clear', t:'Nothing in', a:'flight', s:'The bay is yours. Start a route, join a crew or place an order.', trade:'Start a route', jobs:'See jobs', order:'New order' },
       dep:'Ongoing tasks', depNone:'No ongoing task.', depPost:'See jobs', rfIn:'in {t}', unreadN:'{n} unread request(s)', from:'from {n}',
+      prof:'Profile & settings', createS:'Create',
       radio:'Radio', radioS:'Pick your station', radioOn:'ON AIR', arcade:'Arcade', arcadeS:'3 GAMES', off:'Off duty', menu:'My menu', online:'online', act:'This week\'s activity',
       hold:'Hold…', nextGo:'See next departure', nextIn:'Next departure · {t}', nextJobs:'See jobs',
       dr:{ lot:'LOT', unit:'per unit', lotP:'for the lot', qty:'Quantity', offer:'Your price', offerPh:'Offer (optional)', msg:'Message', msgPh:'A word for the seller (optional)', total:'Total', send:'Hold · send the request', own:'This is your listing.', edit:'Edit', login:'Sign in to buy', shop:'View the shop', stock:'in stock', opt:'Option', mats:'Materials needed', desc:'Description', none:'No description.', deliv:'A courier can bring it to you in Stanton, Pyro or Nyx.', how:'How it works', seller:'Seller', price:'Price', your:'Your request' },
@@ -129,7 +132,7 @@
   }
   function cur(){ try{ return w.CU ? w.CU.current() : 'orders'; }catch(e){ return 'orders'; } }
   function vis(id){ var el = $(id); return !!(el && !el.hidden); }
-  var LEGACY_VIEWS = ['view-listing-detail', 'view-seller-shop', 'view-seller-shop-edit', 'view-seller-create-listing', 'view-seller-create-blueprint', 'view-seller-create-resource',
+  var LEGACY_VIEWS = ['view-messages-mobile', 'view-listing-detail', 'view-seller-shop', 'view-seller-shop-edit', 'view-seller-create-listing', 'view-seller-create-blueprint', 'view-seller-create-resource',
     'view-shop-all-listings', 'view-shop-all-blueprints', 'view-shop-all-resources', 'view-shops-directory', 'view-public-profile', 'view-create'];
   // écran refait (prototype) ou écran du site sous un en-tête de quai
   function own(){
@@ -217,7 +220,20 @@
   function paintTop(){
     if(!top) return;
     var t = T(), k = cur(), n = numOf(k), u = unreadN(), msgOpen = vis('messagesPanel');
-    var html = (mobile() ? '<span class="sp-mlogo" data-go="' + (guest() ? 'landing' : 'orders') + '">' + logoHtml() + '</span>' : '') +
+    if(mobile()){
+      var pm = prof(), nm = myName();
+      var mh = '<button type="button" class="sp-mlogo" data-go="' + (guest() ? 'landing' : 'orders') + '" aria-label="Couriers United">' + logoHtml() +
+          '<span class="sp-mwm"><b class="cd">' + (hot() ? 'Ravagers' : 'Couriers') + '</b><i class="mono">UNITED</i></span></button>' +
+        '<div class="sp-macts">' +
+          (guest() ? '<button type="button" class="btn p sm" data-go="me">' + esc(t.login) + '</button>' :
+            '<button type="button" class="ib sp-mplus" data-act="create" aria-label="' + esc(t.createS) + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3V15M3 9H15" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></button>' +
+            '<span style="position:relative;display:inline-flex"><button type="button" class="ib messages-btn' + (msgOpen ? ' on' : '') + '" data-act="msg" aria-label="' + esc(t.msg) + '" aria-expanded="' + msgOpen + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3H16V13H7L3 16V13H2Z" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>' + (u ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span>' +
+            '<button type="button" class="sp-mav' + (vis('settingsPanel') ? ' on' : '') + '" data-go="me" aria-label="' + esc(t.settings) + '" aria-expanded="' + vis('settingsPanel') + '">' + (pm && pm.avatar_url ? '<img src="' + esc(pm.avatar_url) + '" alt="">' : '<span class="cd">' + esc(initials(nm)) + '</span>') + '</button>') +
+        '</div>';
+      if(top.__h !== mh){ top.innerHTML = mh; top.__h = mh; }
+      return;
+    }
+    var html = '' +
       '<div class="sp-cur">' + (mobile() ? '<span class="cd" style="font-size:22px">' + esc(titleOf()) + '</span>' : '') + '</div>' +
       '<button type="button" class="cmd" data-act="cmd" aria-label="' + esc(t.cmd) + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M11 11L15 15" stroke="currentColor" stroke-width="2"></path></svg><span>' + esc(t.cmd) + '</span><kbd>Ctrl K</kbd></button>' +
       '<div class="sp-acts">' +
@@ -246,8 +262,14 @@
     if(!moreEl.hidden){ closeMore(); return; }
     var t = T(), keys = navKeys().filter(function(k){ return MTABS.indexOf(k) === -1; }).concat(['faq', 'ingame']);
     moreEl.innerHTML = '<div class="veil" data-go="close"></div><div class="sheet" role="dialog" aria-label="' + esc(t.nav.more) + '"><div class="k" style="padding:18px 20px 8px">' + esc(t.nav.more) + '</div>' +
-      keys.map(function(k){ return '<button type="button" class="prow" data-go="' + k + '"><span class="mono" style="font-size:12px;color:var(--faint);width:24px">' + (numOf(k) || '') + '</span><span class="cd" style="font-size:24px">' + esc(t.nav[k]) + '</span></button>'; }).join('') +
-      (guest() ? '' : '<div style="padding:14px 20px"><button type="button" class="tog" role="switch" aria-checked="' + hot() + '" data-go="pirate"><span class="sw"><i></i></span><span>' + esc(t.pirate) + '</span></button></div>') + '</div>';
+      '<div class="sp-mgrid">' + keys.map(function(k){ return '<button type="button" class="prow" data-go="' + k + '"><span class="mono n">' + (numOf(k) || '') + '</span><span class="cd l">' + esc(t.nav[k]) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="k" style="padding:16px 20px 8px">' + esc(t.off) + '</div><div class="sp-mgrid">' +
+        (w.CUMusic ? '<button type="button" class="prow" data-go="radio">' + pic(IC.radio, 20) + '<span class="cd l">' + esc(t.radio) + '</span></button>' : '') +
+        (arcadeOn() ? '<button type="button" class="prow" data-go="arcade">' + pic(IC.arcade, 20) + '<span class="cd l">' + esc(t.arcade) + '</span></button>' : '') +
+        '<button type="button" class="prow" data-act="online"><i class="sp-mdot"></i><span class="cd l">' + esc(onlineN()) + ' ' + esc(t.online) + '</span></button>' +
+        (guest() ? '' : '<button type="button" class="prow" data-act="profile">' + pic('M24 22A8 8 0 1 0 23.9 22Z M8 42C10 33 16 29 24 29S38 33 40 42', 20) + '<span class="cd l">' + esc(t.prof) + '</span></button>') +
+      '</div>' +
+      (!guest() && (hot() || inPirateJob()) ? '<div style="padding:14px 20px"><button type="button" class="tog" role="switch" aria-checked="' + hot() + '" data-go="pirate"><span class="sw"><i></i></span><span>' + esc(t.pirate) + '</span></button></div>' : '') + '</div>';
     moreEl.hidden = false;
   }
   function closeMore(){ if(moreEl) moreEl.hidden = true; }
@@ -327,7 +349,7 @@
       var end = (r.at || Date.now()) + (r.min || 0) * 60000;
       return { kind:'route', k:t.route.k, a:(r.from || r.origin || ''), b:r.place, eta:end, cdl:t.arr,
         steps:[[t.route.s1, (r.qty || '') + ' SCU ' + (r.code || ''), 2], [t.route.s2, '≈ ' + (r.min || '?') + ' min', 1], [t.route.s3, r.terminal || r.place, 0]],
-        sys:[r.fromSys || '', r.via ? 'PORTAIL' : '', r.sys || ''], btn:t.route.go, act:'trade', btn2:t.route.done, act2:'routeDone', far:!!r.via };
+        sys:[r.fromSys || '', r.via ? T().mp.gate : '', r.sys || ''], btn:t.route.go, act:'trade', btn2:t.route.done, act2:'routeDone', far:!!r.via };
     }
     var jl = myLiveJobs().filter(function(j){ return j.starts_at; }).sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); });
     var jn = jl.find(function(j){ return new Date(j.starts_at).getTime() > Date.now() - 6 * 3600000; });
@@ -362,8 +384,8 @@
       '<g class="gate"><circle cx="300" cy="130" r="20" fill="none" stroke="var(--a)" stroke-width="2" stroke-dasharray="10 6"></circle></g><circle cx="300" cy="130" r="5" fill="var(--a)"></circle>' +
       '<circle cx="500" cy="80" r="26" fill="none" stroke="' + (red ? 'var(--red)' : 'var(--a)') + '" stroke-opacity=".5"></circle><circle cx="500" cy="80" r="7" fill="none" stroke="' + (red ? 'var(--red)' : 'var(--a)') + '" stroke-width="2.5"></circle>' +
       '</svg><span class="ship"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M16 8L0 15L4 8L0 1Z" fill="#ece8e1"></path></svg></span>' +
-      (m ? '<span class="mono sp-hl" style="left:4%;top:86%">' + esc((m.sys[0] || 'DÉPART').toUpperCase()) + '</span><span class="mono sp-hl" style="left:53%;top:66%;color:var(--a)">' + esc((m.sys[1] || 'SAUT').toUpperCase()) + '</span>' +
-        '<span class="mono sp-hl" style="left:84%;top:40%;color:' + (red ? 'var(--red)' : 'var(--a)') + '">' + esc((m.sys[2] || m.b || 'ARRIVÉE').toUpperCase()) + '</span>' : '') + '</div>';
+      (m ? '<span class="mono sp-hl" style="left:4%;top:86%">' + esc((m.sys[0] || T().mp.dep).toUpperCase()) + '</span><span class="mono sp-hl" style="left:53%;top:66%;color:var(--a)">' + esc((m.sys[1] || T().mp.jump).toUpperCase()) + '</span>' +
+        '<span class="mono sp-hl" style="left:84%;top:40%;color:' + (red ? 'var(--red)' : 'var(--a)') + '">' + esc((m.sys[2] || m.b || T().mp.arr).toUpperCase()) + '</span>' : '') + '</div>';
   }
   function idleHtml(){
     var t = T();
@@ -854,7 +876,8 @@
   function act(a){
     if(!a) return;
     if(a === 'cmd'){ if(w.CUQ && w.CUQ.palette) w.CUQ.palette(); return; }
-    if(a === 'online'){ call('toggleOnlinePanel'); return; }
+    if(a === 'online'){ closeMore(); call('toggleOnlinePanel'); return; }
+    if(a === 'profile'){ closeMore(); if(w.CU && w.CU.current() !== 'company') w.CU.go('company'); setTimeout(function(){ if(w.CUProfile && w.CUProfile.settings) w.CUProfile.settings(); }, 80); return; }   // pseudo RSI, lieu par défaut, compte (cu-company.js)
     if(a === 'msg'){ call('onMessagesBtnClick'); setTimeout(paintTop, 30); return; }
     if(a === 'create'){ if(w.CU) w.CU.go('create'); return; }
     if(a.indexOf('go:') === 0){ go(a.slice(3)); return; }

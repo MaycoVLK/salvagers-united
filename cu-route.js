@@ -357,6 +357,7 @@
     var plans = o.plans || [], sel = 0, k = 0, raf = 0, ship = o.ship || { scu:1 }, fresh = {};
     var Z = { x:0, y:0, w:1000, h:660 }, AR = 0.66, pinch = null, drag = null, ro = null;   // AR : hauteur / largeur de la carte à l'écran
     var geo = null, pxW = 700, Lo = null, LoG = null, LoV = null;
+    var cam = null;   // caméra de l'apparition : suit le vaisseau de près, puis recule jusqu'à la vue de tout le trajet
     el.classList.add('cu-rt');
     function lay(r){ var v = AR > 0.85; if(LoG !== r.G || LoV !== v){ LoG = r.G; LoV = v; Lo = layout(r.G, v); } return Lo; }
 
@@ -483,12 +484,14 @@
     function fit(r){
       var Lo = lay(r), pts = waypoints(r).pts.map(function(x){ return x.p; }), xs = pts.map(function(p){ return p[0]; }), ys = pts.map(function(p){ return p[1]; });
       var x0 = Math.min.apply(null, xs) - 260, x1 = Math.max.apply(null, xs) + 260, y0 = Math.min.apply(null, ys) - 130, y1 = Math.max.apply(null, ys) + 100 + r.stops.length * 22;
-      var wd = Math.max(x1 - x0, 380), ht = Math.max(y1 - y0, 250), ratio = 1 / AR, mw = maxW();
+      // fr : part visible de la carte en largeur (une colonne d'infos peut la recouvrir à droite, --rt-inset-r)
+      var fr = visFr(), wd = Math.max(x1 - x0, 380), ht = Math.max(y1 - y0, 250), ratio = fr / AR, mw = maxW();
       if(wd / ht > ratio) ht = wd / ratio; else wd = ht * ratio;
-      if(wd > mw){ wd = mw; ht = wd * AR; }
-      Z = clampZ({ x:(x0 + x1) / 2 - wd / 2, y:(y0 + y1) / 2 - ht / 2, w:wd, h:ht });
+      var full = wd / fr; if(full > mw){ full = mw; wd = full * fr; ht = full * AR; }
+      Z = clampZ({ x:(x0 + x1) / 2 - wd / 2, y:(y0 + y1) / 2 - ht / 2, w:full, h:full * AR });
     }
     // dézoom maximal : toute la carte tient, en largeur comme en hauteur
+    function visFr(){ var b = el.querySelector('[data-map]'), v = 0; try{ v = b ? parseFloat(getComputedStyle(b).getPropertyValue('--rt-inset-r')) || 0 : 0; }catch(e){} return pxW > 0 && v > 0 && v < pxW * .7 ? 1 - v / pxW : 1; }
     function maxW(){ var W = Lo ? Lo.x1 - Lo.x0 : 1520, H = Lo ? Lo.y1 - Lo.y0 : 980; return Math.max(W, H / AR); }
     function clampZ(z){
       var x0 = Lo ? Lo.x0 : -260, x1 = Lo ? Lo.x1 : 1260, y0 = Lo ? Lo.y0 : -160, y1 = Lo ? Lo.y1 : 820;
@@ -529,6 +532,15 @@
       var path = el.querySelector('[data-route]'); if(path) path.setAttribute('stroke-dashoffset', (1 - e).toFixed(4));
       var sh = el.querySelector('[data-ship]'); if(sh) sh.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
       var sv = el.querySelector('[data-map] svg'); if(sv) sv.classList.toggle('is-live', k >= 1);
+      if(cam && sv){
+        if(cam.cx == null){ cam.cx = x; cam.cy = y; }
+        var z;
+        if(k < .78){ cam.cx += (x - cam.cx) * .14; cam.cy += (y - cam.cy) * .14; z = clampZ({ x:cam.cx - cam.w * visFr() / 2, y:cam.cy - cam.w * AR / 2, w:cam.w, h:cam.w * AR }); cam.last = z; }
+        else { var u = Math.min(1, (k - .78) / .22); u = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; var A = cam.last || cam.f, F = cam.f;
+          z = { x:A.x + (F.x - A.x) * u, y:A.y + (F.y - A.y) * u, w:A.w + (F.w - A.w) * u, h:A.h + (F.h - A.h) * u }; }
+        Z = z; sv.setAttribute('viewBox', Z.x.toFixed(1) + ' ' + Z.y.toFixed(1) + ' ' + Z.w.toFixed(1) + ' ' + Z.h.toFixed(1));
+        if(k >= 1){ Z = cam.f; cam = null; redrawMap(); }   // fin du vol : vue d'ensemble, textes redessinés à la bonne taille
+      }
       var reached = 0; geo.at.forEach(function(ix, j){ if(geo.len[ix] <= want + 0.5) reached = j; });
       [].forEach.call(el.querySelectorAll('[data-stop]'), function(g){ var j = +g.getAttribute('data-stop'); g.setAttribute('opacity', j <= reached ? '1' : '.3'); g.classList.toggle('is-done', j <= reached); g.classList.toggle('is-now', j === reached && k < 1); });
       [].forEach.call(el.querySelectorAll('[data-step]'), function(li){ var j = +li.getAttribute('data-step'); li.classList.toggle('is-done', j <= reached || k >= 1); li.classList.toggle('is-now', j === reached && k < 1); });
@@ -538,7 +550,8 @@
       cancelAnimationFrame(raf);
       var reduce = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if(reduce){ k = 1; paint(); return; }
-      k = 0; var t0 = performance.now(), D = 1800 + plans[sel].stops.length * 750 + plans[sel].gates * 900;
+      k = 0; var t0 = performance.now(), D = 2400 + plans[sel].stops.length * 900 + plans[sel].gates * 1000;
+      cam = { f:Object.assign({}, Z), w:Math.max(200, Z.w * .4), cx:null, cy:null, last:null };
       (function tick(now){ if(!el.isConnected) return; k = Math.min(1, (now - t0) / D); paint(); if(k < 1) raf = requestAnimationFrame(tick); })(t0);
     }
     function pickRoute(i){ sel = i; fit(plans[sel]); render(); play(); }
@@ -549,16 +562,17 @@
       var measure = function(){
         var cw = box.clientWidth, ch = box.clientHeight; if(!cw || !ch) return;
         var ar = ch / cw, arCh = Math.abs(ar - AR) > 0.02;
-        if(arCh){ AR = ar; fit(plans[sel]); }
+        if(arCh){ AR = ar; fit(plans[sel]); if(cam){ cam.f = Object.assign({}, Z); cam.w = Math.max(200, Z.w * .4); } }
         if(arCh || Math.abs(cw - pxW) > 4){ pxW = cw; redrawMap(); }
       };
       measure();
       if(w.ResizeObserver){ if(ro) ro.disconnect(); ro = new ResizeObserver(measure); ro.observe(box); }
       var pt = function(cx, cy){ var b = box.querySelector('svg').getBoundingClientRect(); return [Z.x + (cx - b.left) / b.width * Z.w, Z.y + (cy - b.top) / b.height * Z.h, b]; };
       var zoomAt = function(f, cx, cy){ var p = pt(cx, cy), nw = Math.max(160, Math.min(maxW(), Z.w / f)), fx = (p[0] - Z.x) / Z.w, fy = (p[1] - Z.y) / Z.h; Z = clampZ({ x:p[0] - fx * nw, y:p[1] - fy * nw * AR, w:nw, h:nw * AR }); redrawMap(); };
-      box.addEventListener('wheel', function(e){ e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), e.clientX, e.clientY); box.classList.add('is-used'); }, { passive:false });
+      var stopCam = function(){ if(cam){ cam = null; } };   // le joueur prend la main sur la carte : la caméra s'arrête
+      box.addEventListener('wheel', function(e){ stopCam(); e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), e.clientX, e.clientY); box.classList.add('is-used'); }, { passive:false });
       var ptrs = {};
-      box.addEventListener('pointerdown', function(e){ if(e.target.closest('button')) return; ptrs[e.pointerId] = [e.clientX, e.clientY]; try{ box.setPointerCapture(e.pointerId); }catch(err){}
+      box.addEventListener('pointerdown', function(e){ if(e.target.closest('button')) return; stopCam(); ptrs[e.pointerId] = [e.clientX, e.clientY]; try{ box.setPointerCapture(e.pointerId); }catch(err){}
         var ids = Object.keys(ptrs); if(ids.length === 2){ var A = ptrs[ids[0]], B = ptrs[ids[1]]; pinch = { d:Math.hypot(A[0] - B[0], A[1] - B[1]), z:Object.assign({}, Z) }; drag = null; }
         else drag = { x:e.clientX, y:e.clientY, z:Object.assign({}, Z), w:box.getBoundingClientRect().width };
         box.classList.add('is-grab'); });

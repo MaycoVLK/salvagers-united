@@ -93,29 +93,37 @@
      Des halos partent de temps en temps d'un point de la grille (et à chaque changement d'onglet),
      quelques points clignotent comme des données. La grille elle-même ne bouge pas.
      Seuls les points concernés sont dessinés (la grille fixe est le fond CSS du body), à 30 images/s. */
-  var TG = 22, TO = 11, term = { rip:[], next:0, blips:[], t:0 };
+  var TG = 22, TO = 11, term = { rip:[], next:0, blips:[], t:0, px:-1, py:-1 };
+  // le halo d'un changement de page part de l'endroit où le joueur vient de cliquer
+  d.addEventListener('pointerdown', function(e){ term.px = e.clientX; term.py = e.clientY; }, { passive:true, capture:true });
   function rgba(a){ return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a.toFixed(3) + ')'; }
   function frameTerm(now){
     if(!ctx) return;
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = ctx.strokeStyle = col;
     var cols = Math.ceil(W / TG), rows = Math.ceil(H / TG), i, j, x, y, a;
     // changement d'onglet : un halo part d'un point de la grille pris au hasard (à la place du saut d'étoiles)
-    if(warpT0){ term.rip.push({ x:TO + Math.floor(Math.random() * cols) * TG, y:TO + Math.floor(Math.random() * rows) * TG, t:now }); warpT0 = 0; term.next = Math.max(term.next, now + 2500); }
+    if(warpT0){
+      var hx = term.px >= 0 ? term.px : Math.random() * W, hy = term.py >= 0 ? term.py : Math.random() * H;
+      term.rip.push({ x:TO + Math.round((hx - TO) / TG) * TG, y:TO + Math.round((hy - TO) / TG) * TG, t:now, big:1 }); warpT0 = 0; term.px = term.py = -1; term.next = Math.max(term.next, now + 2200);
+    }
     // échos radar
-    if(now > term.next){ term.rip.push({ x:TO + Math.floor(Math.random() * cols) * TG, y:TO + Math.floor(Math.random() * rows) * TG, t:now }); term.next = now + 3500 + Math.random() * 3500; }
+    if(now > term.next){ term.rip.push({ x:TO + Math.floor(Math.random() * cols) * TG, y:TO + Math.floor(Math.random() * rows) * TG, t:now }); term.next = now + 2200 + Math.random() * 2600; }
     for(var k = term.rip.length - 1; k >= 0; k--){
-      var R = term.rip[k], p = (now - R.t) / 2600; if(p >= 1){ term.rip.splice(k, 1); continue; }
-      var rr = p * 340, bw = 18, lo = rr - bw, hi = rr + bw;
+      var R = term.rip[k], p = (now - R.t) / (R.big ? 3000 : 2800); if(p >= 1){ term.rip.splice(k, 1); continue; }
+      var rr = (1 - Math.pow(1 - p, 2)) * (R.big ? 900 : 520), bw = 26, lo = rr - bw, hi = rr + bw;
+      // onde : un anneau doux, puis les points de la grille qu'elle traverse s'allument
+      ctx.globalAlpha = (1 - p) * .14; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(R.x, R.y, rr, 0, 6.2832); ctx.stroke();
       var i0 = Math.max(0, Math.floor((R.x - hi) / TG)), i1 = Math.min(cols, Math.ceil((R.x + hi) / TG)), j0 = Math.max(0, Math.floor((R.y - hi) / TG)), j1 = Math.min(rows, Math.ceil((R.y + hi) / TG));
       for(j = j0; j <= j1; j++) for(i = i0; i <= i1; i++){
         x = TO + i * TG; y = TO + j * TG; var dd = Math.sqrt((x - R.x) * (x - R.x) + (y - R.y) * (y - R.y));
         if(dd < lo || dd > hi) continue;
-        ctx.globalAlpha = (1 - Math.abs(dd - rr) / bw) * (1 - p) * .95; ctx.fillRect(x - 1, y - 1, 2, 2);
+        ctx.globalAlpha = (1 - Math.abs(dd - rr) / bw) * (1 - p * .7); ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
       }
-      if(p < .25){ ctx.globalAlpha = (1 - p / .25) * .9; ctx.fillRect(R.x - 2, R.y - 2, 4, 4); }
+      if(p < .3){ ctx.globalAlpha = (1 - p / .3); ctx.fillRect(R.x - 3, R.y - 3, 6, 6); }
     }
     // données qui clignotent
-    if(term.blips.length < 16) for(k = term.blips.length; k < 16; k++) term.blips.push({ i:Math.floor(Math.random() * cols), j:Math.floor(Math.random() * rows), ph:Math.random() * 6.28, sp:500 + Math.random() * 900 });
+    var nb = Math.min(70, Math.max(16, Math.round(W * H / 70000)));   // grand écran : plus de données qui clignotent
+    if(term.blips.length < nb) for(k = term.blips.length; k < nb; k++) term.blips.push({ i:Math.floor(Math.random() * cols), j:Math.floor(Math.random() * rows), ph:Math.random() * 6.28, sp:500 + Math.random() * 900 });
     for(k = 0; k < term.blips.length; k++){
       var B = term.blips[k], v = Math.sin(now / B.sp + B.ph);
       if(v > .97 && Math.random() < .02){ B.i = Math.floor(Math.random() * cols); B.j = Math.floor(Math.random() * rows); }
@@ -251,7 +259,7 @@
     }, 30);
   }
   function scan(){
-    if(rm() || !on() || d.querySelector('.q-scan')) return;
+    if(rm() || !on() || isTerm() || d.querySelector('.q-scan')) return;   // Terminal : pas de balayage, c'est un halo sur la grille (frameTerm)
     var s = d.createElement('div'); s.className = 'q-scan'; s.setAttribute('aria-hidden', 'true');
     d.body.appendChild(s); setTimeout(function(){ if(s.parentNode) s.remove(); }, 1000);
   }

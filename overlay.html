@@ -145,6 +145,7 @@ html.arc #main{ padding:16px 18px 30px; }
 @keyframes ovLoad{ from{ transform:translateX(-100%); } to{ transform:translateX(100%); } }
 #engine{ flex:1; width:100%; border:0; display:block; background:var(--bg); }
 .center:not(.site) #engine, .center:not(.site) .sitebar{ display:none; }
+.center.site.page .sitebar{ display:none; }   /* dashboard et raffinerie : pages du site, rubriques à part entière (pas de « Retour ») */
 .center.site .main{ display:none; }
 
 /* colonne messagerie */
@@ -569,7 +570,7 @@ var TX = {
     okFinish:'Job complété.', okFinishEv:'Event terminé. Bravo à l\'équipage !', okCancelJob:'Annulé.',
     presOn:'En ligne', presOff:'Hors ligne', backConvs:'Retour aux conversations', backShort:'Retour', ol:{ msgs:'Messages', on:'En ligne', crew:'Crew available', cour:'Courier available', all:'En ligne', alone:'Tu es le seul pilote connecté pour l\'instant.', none:'Personne en ligne pour l\'instant.', msg:'Envoyer un message', you:'toi' }, rv:{ approve:'Approuver', validate:'Mission réussie', reject:'Refuser', sure:'Confirmer le refus', okA:'Participation approuvée.', okV:'Mission validée.', okR:'Participation refusée.', st:{ accepted:'En attente de ta réponse', submitted:'Preuve envoyée', approved:'Participation approuvée', validated:'Mission validée', rejected:'Participation refusée', abandoned:'A abandonné ce job' } }, comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
     jobRecv:'Job accepté', jobSent:'Tu as accepté ce job', jobRecvS:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', sent:'Message envoyé', reply:'Répondre',
-    car:{ t:'Carrière', more:'Mon entreprise ›', jobber:'Jobber', courier:'Coursier', seller:'Vendeur', unit:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, toNext:'{n} {u} avant {r}', max:'Rang maximum atteint', ach:'Succès', next:'Prochain objectif', none:'Termine ta première mission pour débloquer ton premier succès.', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } }, siteBack:'Retour', siteHint:'', flow:{ newJob:'Publier un job', newEvent:'Organiser un event', newOrder:'Nouvelle commande', newListing:'Nouvelle annonce', wanted:'Objet recherché', listing:'Annonce', siteJob:'Fiche du job', siteProfile:'Mon profil', siteGo:'Couriers United', trade:'Commerce' },
+    car:{ t:'Carrière', more:'Mon entreprise ›', jobber:'Jobber', courier:'Coursier', seller:'Vendeur', unit:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, toNext:'{n} {u} avant {r}', max:'Rang maximum atteint', ach:'Succès', next:'Prochain objectif', none:'Termine ta première mission pour débloquer ton premier succès.', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } }, siteBack:'Retour', siteHint:'', flow:{ newJob:'Publier un job', newEvent:'Organiser un event', newOrder:'Nouvelle commande', newListing:'Nouvelle annonce', wanted:'Objet recherché', listing:'Annonce', siteJob:'Fiche du job', siteProfile:'Mon profil', siteGo:'Couriers United', trade:'Commerce', dash:'Dashboard', refinery:'Raffinerie' },
     okAccept:'Job pris. L\'auteur est prévenu.', okAbandon:'Tu as quitté le job.', okRelease:'Commande rendue.', err:'Erreur',
     errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.', no_participant:'Personne n\'a rejoint : tu peux seulement l\'annuler.' },
     newJob:'Nouveau job', msgFrom:'Message de {n}', newVersion:'Overlay mis à jour', started:'en cours', inT:'dans {t}', ago:'il y a {t}', now2:'à l\'instant', min:'min', h:'h', d:'j',
@@ -621,7 +622,7 @@ var TX = {
     okFinish:'Job completed.', okFinishEv:'Event finished. Well done, crew!', okCancelJob:'Cancelled.',
     presOn:'Online', presOff:'Offline', backConvs:'Back to conversations', backShort:'Back', ol:{ msgs:'Messages', on:'Online', crew:'Crew available', cour:'Courier available', all:'Online', alone:'You are the only pilot online right now.', none:'Nobody online right now.', msg:'Send a message', you:'you' }, rv:{ approve:'Approve', validate:'Mission complete', reject:'Decline', sure:'Confirm decline', okA:'Participation approved.', okV:'Mission validated.', okR:'Participation declined.', st:{ accepted:'Waiting for your answer', submitted:'Proof sent', approved:'Participation approved', validated:'Mission validated', rejected:'Participation declined', abandoned:'Left this job' } }, comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
     jobRecv:'Job accepted', jobSent:'You accepted this job', jobRecvS:'accepted your job', upv:'sent you an upvote ▲', craft:'Craft request', sent:'Message sent', reply:'Reply',
-    car:{ t:'Career', more:'My company ›', jobber:'Jobber', courier:'Courier', seller:'Seller', unit:{ jobber:'missions', courier:'deliveries', seller:'sales' }, toNext:'{n} {u} to {r}', max:'Top rank reached', ach:'Achievements', next:'Next goal', none:'Complete your first mission to unlock your first achievement.', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } }, siteBack:'Back', siteHint:'', flow:{ newJob:'Post a job', newEvent:'Host an event', newOrder:'New order', newListing:'New listing', wanted:'Wanted item', listing:'Listing', siteJob:'Job details', siteProfile:'My profile', siteGo:'Couriers United', trade:'Trade' },
+    car:{ t:'Career', more:'My company ›', jobber:'Jobber', courier:'Courier', seller:'Seller', unit:{ jobber:'missions', courier:'deliveries', seller:'sales' }, toNext:'{n} {u} to {r}', max:'Top rank reached', ach:'Achievements', next:'Next goal', none:'Complete your first mission to unlock your first achievement.', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } }, siteBack:'Back', siteHint:'', flow:{ newJob:'Post a job', newEvent:'Host an event', newOrder:'New order', newListing:'New listing', wanted:'Wanted item', listing:'Listing', siteJob:'Job details', siteProfile:'My profile', siteGo:'Couriers United', trade:'Trade', dash:'Dashboard', refinery:'Refinery' },
     okAccept:'Job taken. The poster has been notified.', okAbandon:'You left the job.', okRelease:'Order given back.', err:'Error',
     errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.', no_participant:'Nobody joined: you can only cancel it.' },
     newJob:'New job', msgFrom:'Message from {n}', newVersion:'Overlay updated', started:'live', inT:'in {t}', ago:'{t} ago', now2:'just now', min:'min', h:'h', d:'d',
@@ -967,7 +968,7 @@ var engine = $('engine'), engineReady = false, engineQueue = [];
 function ew(){ try{ return engine.contentWindow; }catch(e){ return null; } }
 var engineIdle = 0;
 function loadEngine(){ var cur = engine.getAttribute('src'); if(cur && cur !== 'about:blank') return; engineReady = false; engine.src = location.origin + '/?overlay=1'; }
-function unloadEngine(){ if(live || siteOpen) return; engineReady = false; engineQueue = []; try{ engine.src = 'about:blank'; }catch(e){} }
+function unloadEngine(){ if(live || (siteOpen && !sitePage())) return; if(siteOpen){ siteOpen = false; siteFlow = ''; $('center').classList.remove('site', 'loading', 'page'); } engineReady = false; engineQueue = []; try{ engine.src = 'about:blank'; }catch(e){} }
 engine.addEventListener('load', function(){
   var w = ew(); if(!w || !engine.getAttribute('src') || engine.getAttribute('src') === 'about:blank') return;
   try{
@@ -1014,16 +1015,26 @@ function openSite(fn, flow){
   siteFlow = flow || ''; siteOpen = true; $('center').classList.add('site'); $('center').classList.add('loading');
   var w = ew(); if(w) try{ w.cuOverlayMuted = false; }catch(e){}
   renderRail(); renderTop();
-  if(fn) withEngine(function(w){ try{ w.document.documentElement.classList.add('cu-ovengine'); }catch(e){} fn(w); setTimeout(function(){ $('center').classList.remove('loading'); }, 350); if(siteFlow !== 'siteGo' && siteFlow !== 'trade') watchFocus(); });   // pages complètes (marché, boutique) : retour manuel
+  if(fn) withEngine(function(w){ try{ w.document.documentElement.classList.add('cu-ovengine'); }catch(e){} fn(w); setTimeout(function(){ $('center').classList.remove('loading'); }, 350); if(siteFlow !== 'siteGo' && siteFlow !== 'trade' && !sitePage()) watchFocus(); });   // pages complètes (marché, boutique) : retour manuel
 }
 /* Commerce (Spatioport) : la page du site, parcours puis carte de la route en fond, sur toute la largeur de l'écran.
    La route prise est partagée avec l'overlay par le localStorage (cu-sell.js) : elle reste affichée sous la pastille. */
+/* Spatioport / Terminal : le dashboard et la raffinerie de l'overlay SONT les pages du site (mêmes blocs, même route de commerce
+   au même endroit). Ce sont des rubriques à part entière : pas de barre « Retour », le rail les sélectionne. */
+function sitePage(){ return siteFlow === 'dash' || siteFlow === 'refinery'; }
+function spOn(){ return d.documentElement.getAttribute('data-da') === 'quantum'; }
+function openPage(k){
+  var go = k === 'refinery' ? 'refinery' : 'orders';
+  if(siteOpen && siteFlow === k){ withEngine(function(w){ try{ w.CU.go(go); w.scrollTo(0, 0); }catch(e){} }); return; }
+  openSite(function(w){ try{ w.CU.go(go); w.scrollTo(0, 0); }catch(e){} }, k);
+  $('center').classList.add('page');
+}
 function openTrade(){
   if(siteOpen && siteFlow === 'trade'){ closeSite(); return; }
   S.sellOpen = false; lsSet('cuo-sell', '');
   openSite(function(w){ try{ w.CU.go('trade'); }catch(e){} }, 'trade');
 }
-function closeSite(){ clearInterval(focusT); siteOpen = false; siteFlow = ''; $('center').classList.remove('site', 'loading'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); refreshView(); }
+function closeSite(){ clearInterval(focusT); siteOpen = false; siteFlow = ''; $('center').classList.remove('site', 'loading', 'page'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); refreshView(); }
 function watchFocus(){
   clearInterval(focusT);
   var t0 = Date.now(), seen = null, isModal = false, miss = 0;
@@ -1718,7 +1729,7 @@ function renderRail(){
   var narrow = !commsVisible();
   if(narrow) items.push('msg');
   function rb(k){
-    var on = !siteOpen && S.view === k && !S.detail;
+    var on = (!siteOpen || sitePage()) && S.view === k && !S.detail;
     var badge = k === 'msg' && u ? '<em>' + u + '</em>' : k === 'jobs' && isCourier() && S.pending.length ? '<em style="background:var(--ok);color:#03140c">' + S.pending.length + '</em>' : '';
     return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="view" data-v="' + k + '"><span class="ic">' + ic(k) + '</span>' + esc(x.nav[k]) + badge + '</button>';
   }
@@ -1727,7 +1738,7 @@ function renderRail(){
   if(d.documentElement.getAttribute('data-da') === 'quantum'){
     var L2 = CFG.lang === 'en' ? { trade:'Trade', refinery:'Refinery' } : { trade:'Commerce', refinery:'Raffinerie' };
     var rx = function(a, k, on){ return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="' + a + '"><span class="ic">' + ic(k) + '</span>' + esc(L2[k]) + '</button>'; };
-    var sOn = (siteOpen && siteFlow === 'trade') || (!siteOpen && S.view === 'home' && !S.detail && S.sellPeek), rOn = !siteOpen && S.view === 'home' && !S.detail && ((S.rfOpen && !S.rfShut) || S.rfPeek);
+    var sOn = (siteOpen && siteFlow === 'trade') || (!siteOpen && S.view === 'home' && !S.detail && S.sellPeek), rOn = (siteOpen && siteFlow === 'refinery') || (!siteOpen && S.view === 'home' && !S.detail && S.rfPeek);
     var html = items.slice(0, 3).map(rb).join('') + rx('sellWhere', 'trade', sOn) + (window.CURefinery ? rx('refinery', 'refinery', rOn) : '') + items.slice(3).map(rb).join('');
     // « Hors service » en bas du rail : la radio, puis l'arcade
     $('rail').innerHTML = html + '<div class="sp"></div><div class="rsec">' + esc(x.nav.off) + '</div>' + (window.CUMusic ? rb('radio') : '') + (window.CUArcade ? rb('arcade') : '');
@@ -1753,6 +1764,7 @@ async function renderMain(){
     if(window.CUArcade){ if(!main.querySelector('#cuArcPage')){ main.innerHTML = ''; window.CUArcade.mount(main, ARC_HOST); } else window.CUArcade.mount(main, ARC_HOST); }
     return;
   }
+  if(spOn() && !S.detail && !tourOn && (S.view === 'home' || S.view === 'refinery')){ var pk = S.view === 'home' ? 'dash' : 'refinery'; if(!(siteOpen && siteFlow === pk)) openPage(pk); return; }
   var html;
   if(S.detail) html = await detailHtml(S.detail);
   else if(S.view === 'jobs') html = jobsHtml();
@@ -1961,7 +1973,7 @@ d.addEventListener('click', async function(e){
   if(a === 'jobTab'){ S.jobTab = v; lsSet('cuo-jtab', v); renderMain(); return; }
   if(a === 'coTab'){ S.coTab = v; lsSet('cuo-cotab', v); renderMain(); return; }
   if(a === 'mkTab'){ S.mkTab = v; lsSet('cuo-mktab', v); renderMain(); return; }
-  if(a === 'refinery'){ openRf(true); return; }
+  if(a === 'refinery'){ if(spOn()){ S.view = 'refinery'; S.detail = null; S.ask = null; lsSet('cuo-view', 'refinery'); if(siteOpen && siteFlow !== 'refinery') closeSite(); else renderMain(); renderRail(); return; } openRf(true); return; }
   if(a === 'rfOpen'){ openRf(false); return; }
   if(a === 'rfAck'){ if(window.CURefinery) window.CURefinery.ack(b.getAttribute('data-id')); return; }
   if(a === 'goAvail'){ var ck = crewKit(); if(ck){ var cst = ck.state(); Promise.resolve(cst && cst.ready ? 0 : ck.load()).then(function(){ ck.openForm(); }, function(){ ck.openForm(); }); } return; }

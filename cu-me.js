@@ -1,7 +1,7 @@
 /* =====================================================================
    COURIERS UNITED · Menu du joueur (avatar en haut à droite)
    Carte d'identité + raccourcis (Profil, Mon entreprise), puis des lignes de réglages qui ouvrent des sous-menus
-   (Apparence, Sons) avec une transition latérale ; Aide (visite, nouveautés, FAQ, overlay) ; Déconnexion.
+   (Apparence : style du site Quantum / Terminal, couleur, mode ; Sons) avec une transition latérale ; Aide (visite, nouveautés, FAQ, overlay) ; Déconnexion.
    Le panneau (#settingsPanel) est dans index.html ; cu-app.js continue de remplir ses id historiques
    (chipName, chipRoleLabel, panel-lang-*, panelSound*, themePicker) et d'ouvrir / fermer le panneau.
    Clavier : Échap revient au menu principal, puis ferme. Styles : cu-ds.css, section « MENU DU JOUEUR ».
@@ -10,13 +10,13 @@
   'use strict';
   var d = document, w = window;
   var TX = {
-    fr:{ profile:'Mon profil', company:'Mon entreprise', kPrefs:'Réglages', kHelp:'Aide', lang:'Langue', theme:'Apparence', sound:'Sons',
-      news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kColor:'Couleur du terminal', kMode:'Mode', volume:'Volume',
+    fr:{ profile:'Profil et réglages', company:'Mon entreprise', kPrefs:'Réglages', kHelp:'Aide', lang:'Langue', theme:'Apparence', sound:'Sons',
+      news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kColor:'Couleur du terminal', kDa:'Style du site', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Couleur du site', pals:{ '':'Ambre', cobalt:'Cobalt', radar:'Radar', soleil:'Soleil' }, kMode:'Mode', volume:'Volume',
       on:'Activés', off:'Coupés', sndT:'Sons de notification', sndS:'Messages, échanges, livraisons, jobs.',
       hot:'Marchandises volées', hotS:'Mode pirate : « Où vendre » ne garde que les terminaux sans questions.', hotOn:'Activé', hotOff:'Désactivé',
       colors:{ orange:'Orange', vert:'Vert', bleu:'Bleu', violet:'Violet', blanc:'Blanc', jaune:'Jaune' }, pirate:'Pirate' },
-    en:{ profile:'My profile', company:'My company', kPrefs:'Settings', kHelp:'Help', lang:'Language', theme:'Appearance', sound:'Sounds',
-      news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kColor:'Terminal colour', kMode:'Mode', volume:'Volume',
+    en:{ profile:'Profile & settings', company:'My company', kPrefs:'Settings', kHelp:'Help', lang:'Language', theme:'Appearance', sound:'Sounds',
+      news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kColor:'Terminal colour', kDa:'Site style', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Site colour', pals:{ '':'Amber', cobalt:'Cobalt', radar:'Radar', soleil:'Sun' }, kMode:'Mode', volume:'Volume',
       on:'On', off:'Off', sndT:'Notification sounds', sndS:'Messages, trades, deliveries, jobs.',
       hot:'Stolen goods', hotS:'Pirate mode: "Where to sell" keeps only no-questions-asked terminals.', hotOn:'On', hotOff:'Off',
       colors:{ orange:'Orange', vert:'Green', bleu:'Blue', violet:'Purple', blanc:'White', jaune:'Yellow' }, pirate:'Pirate' }
@@ -54,12 +54,22 @@
     [].forEach.call(p.querySelectorAll('[data-t]'), function(el){ var v = t[el.getAttribute('data-t')]; if(v != null && el.textContent !== v) el.textContent = v; });
     [].forEach.call(p.querySelectorAll('[data-ic]'), function(el){ if(!el.firstChild) el.innerHTML = '<svg viewBox="0 0 24 24">' + (IC[el.getAttribute('data-ic')] || '') + '</svg>'; });
     var c = color(), tv = p.querySelector('[data-v="theme"]');
-    if(tv) tv.innerHTML = '<i class="cu-me-dot" style="--c:' + (hot() ? '#ff3a30' : SW[c] || SW.orange) + '"></i>' + esc(hot() ? t.pirate : t.colors[c] || c);
+    if(tv) tv.innerHTML = '<i class="cu-me-dot" style="--c:' + (hot() ? '#ff3a30' : 'var(--accent)') + '"></i>' + esc(hot() ? t.pirate : t.pals[w.CUQ && w.CUQ.pal ? w.CUQ.pal() : ''] || t.pals['']);
     var sv = p.querySelector('[data-v="sound"]'); if(sv) sv.textContent = soundOn() ? t.on + ' · ' + vol() + ' %' : t.off;
     var box = $('cuMeSw');
     if(box) box.innerHTML = Object.keys(SW).map(function(k, i){
       return '<button type="button" class="cu-me-c' + (k === c ? ' on' : '') + '" data-col="' + k + '" style="--c:' + SW[k] + ';--i:' + i + '" aria-pressed="' + (k === c) + '">' +
         '<i aria-hidden="true"></i><span>' + esc(t.colors[k]) + '</span></button>'; }).join('');
+    // le site ne garde que le style Terminal (l'ADN du site) : le joueur choisit seulement sa couleur (ambre d'origine ou une palette)
+    var kc = p.querySelector('[data-t="kColor"]'); if(kc){ kc.hidden = false; kc.textContent = t.kPal; kc.setAttribute('data-t', 'kPal'); }
+    var kp = p.querySelector('[data-t="kPal"]'); if(kp){ kp.hidden = false; kp.textContent = t.kPal; }
+    var pb = $('cuMeSw'), pc = w.CUQ && w.CUQ.pal ? w.CUQ.pal() : '';
+    if(pb){
+      pb.hidden = false;
+      var PC = { '':'#ffa43a', cobalt:'#4d8dff', radar:'#b8f24a', soleil:'#ffd43b' };
+      pb.innerHTML = ['', 'cobalt', 'radar', 'soleil'].map(function(k, i){ var on = k === pc;
+        return '<button type="button" class="cu-me-c' + (on ? ' on' : '') + '" data-palpick="' + k + '" style="--c:' + PC[k] + ';--i:' + i + '" aria-pressed="' + on + '"><i aria-hidden="true"></i><span>' + esc(t.pals[k]) + '</span></button>'; }).join('');
+    }
     var hb = $('cuMeHot'); if(hb) hb.innerHTML = sw(hot(), t.hot, hot() ? t.hotOn : t.hotOff, 'data-hot') + '<p class="cu-me-hint">' + esc(t.hotS) + '</p>';
     var sb = $('cuMeSnd'); if(sb) sb.innerHTML = sw(soundOn(), t.sndT, soundOn() ? t.on : t.off, 'data-snd-on') + '<p class="cu-me-hint">' + esc(t.sndS) + '</p>';
     var vl = p.querySelector('.cu-me-vol'); if(vl) vl.classList.toggle('is-off', !soundOn());
@@ -89,16 +99,19 @@
   function onClick(e){
     var p = panel(), b;
     // tout clic qui redessine le panneau reste dans le panneau (sinon cu-app.js le prendrait pour un clic à côté)
-    if(e.target.closest('[data-sub], [data-back], [data-col], [data-hot], [data-snd-on]')) e.stopPropagation();
+    if(e.target.closest('[data-sub], [data-back], [data-col], [data-hot], [data-snd-on], [data-dapick], [data-palpick]')) e.stopPropagation();
     if((b = e.target.closest('[data-sub]'))){ view(b.getAttribute('data-sub')); return; }
     if(e.target.closest('[data-back]')){ view('main', p.getAttribute('data-at')); return; }
     if((b = e.target.closest('[data-col]'))){ try{ applyColor(b.getAttribute('data-col')); }catch(err){} if(hot() && w.CUSell) w.CUSell.setHot(false); paint(); return; }
+    if((b = e.target.closest('[data-palpick]'))){ if(w.CUQ && w.CUQ.pal) w.CUQ.pal(b.getAttribute('data-palpick')); paint(); return; }
+    if((b = e.target.closest('[data-dapick]'))){ if(w.CUQ) w.CUQ.set(b.getAttribute('data-dapick')); paint(); return; }
     if(e.target.closest('[data-hot]')){ if(w.CUSell) w.CUSell.setHot(!hot()); paint(); return; }
     if(e.target.closest('[data-snd-on]')){ try{ toggleNotifSound(); }catch(err){} paint(); return; }
     if((b = e.target.closest('[data-me]'))){
       var k = b.getAttribute('data-me'); close();
       try{
-        if(k === 'profile') openProfile();
+        // profil : pseudo RSI, lieu par défaut, compte… (onglet « Réglages » de la page profil)
+        if(k === 'profile'){ if(w.CU && w.CU.current() !== 'company') w.CU.go('company'); setTimeout(function(){ try{ if(w.CUProfile && w.CUProfile.settings) w.CUProfile.settings(); }catch(er){ console.error(er); } }, 80); }
         else if(k === 'company') w.CU.go('company');
         else if(k === 'tour'){ if(w.CUTour) w.CUTour.start(); }
         else if(k === 'news'){ if(w.CUTour) w.CUTour.news(true); }

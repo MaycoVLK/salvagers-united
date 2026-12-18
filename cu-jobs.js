@@ -993,9 +993,14 @@
     var bgN = 0;   // page Jobs affichée : 90 s ; ailleurs (encadré du dashboard, pastille) : 3 min — chaque requête compte dans les logs Supabase
     setInterval(function(){ if(window.CU.quiet()) return; bgN++; if(!el.hidden) loadAll(); else if(bgN % 2) return; else if($('clientTabDeliveries') && !$('clientTabDeliveries').hidden) loadAll(); else dot(); }, 180000);   // les nouveaux jobs arrivent aussi en temps réel : 3 min suffisent en fond
     window.CU.onWake(function(){ if(!el.hidden) loadAll(); else dot(); });
-    window.CUJobs = { state:function(){ return S; }, mine:function(){ return S.ready ? myItems() : []; }, open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c, prefill){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c, null, prefill); },
+    window.CUJobs = { state:function(){ return S; },
+      cover:function(j, cls){ return coverHtml(j, cls); },
+      canJoin:function(j){ return !!j && !window.CU.isGuest() && j.status === 'open' && j.poster_id !== me() && j.cohost_id !== me() && !holds(j, S.myTakes[j.id]); },
+      needsShip:function(j){ return shipsOf(j).length > 0; },
+      // rejoindre depuis la liste (bouton à maintenir) : même appel que le bouton « Accepter » de la fiche
+      accept:async function(id){ if(await rpc('job_accept', { p_job:id }, T().okAccept)){ pirateMode(id); try{ render(); }catch(e){} return true; } return false; }, mine:function(){ return S.ready ? myItems() : []; }, open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c, prefill){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c, null, prefill); },
       tab:function(){ return S.tab; },
-      setTab:function(t){ if(t === 'posted' || t === 'missions'){ S.mf = t === 'posted' ? 'host' : 'take'; t = 'mine'; } if(['board','mine','courier'].indexOf(t) === -1) t = 'board'; S.tab = t; render(); } };
+      setTab:function(t){ if(t === 'posted' || t === 'missions'){ S.mf = t === 'posted' ? 'host' : 'take'; t = 'mine'; } if(['board','mine','courier'].indexOf(t) === -1) t = 'board'; S.tab = t; render(); try{ d.dispatchEvent(new Event('cu:nav')); }catch(err){} } };
     msgHooks();
     // l'ancien écran coursier mène désormais à l'onglet Jobs > Livraisons coursier
     var oSAV = window.setAdminView;

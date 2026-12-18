@@ -18,8 +18,8 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
   4. Ctrl+Maj+R, puis fermer et rouvrir l'overlay
 
 ## Design
-- Se comporter en vrai expert UX/UI (hiérarchie claire, lisible, UX moderne) en gardant la direction artistique « Terminal » du site.
-- **Un seul design system** partagé par le site et l'overlay (`cu-ds.css`, `cu-ui.css`, `CUKit`) ; voir `DESIGN-SYSTEM.md`. Réutiliser les composants, supprimer le code devenu obsolète.
+- Se comporter en vrai expert UX/UI (hiérarchie claire, lisible, UX moderne) en gardant la direction artistique du site (Quantum, et Terminal au choix).
+- **Un seul jeu de briques** partagé par le site et l'overlay (`cu-ds.css`, `cu-ui.css`, `CUKit`), habillé par deux directions artistiques : **Quantum** (design system 2, par défaut : `cu-q.css` + `cu-q.js`, `html[data-da="quantum"]`) et **Terminal** (historique). Voir `DESIGN-SYSTEM.md`. Un écran doit marcher dans les deux. Réutiliser les composants, supprimer le code devenu obsolète.
 - Textes toujours en **FR et EN**.
 
 ## Chaque nouvelle fonctionnalité (pas les correctifs)

@@ -1,5 +1,9 @@
 # Couriers United · Design System
 
+Deux directions artistiques partagent les mêmes briques (mêmes classes, mêmes API) :
+- **Quantum** (design system 2, par défaut) : `html[data-da="quantum"]`, fichiers `cu-q.css` + `cu-q.js`. Voir la partie « Design system 2 · Quantum » en bas.
+- **Terminal** (historique) : sans `data-da="quantum"`. Le joueur choisit dans Menu › Apparence › Style du site.
+
 Direction artistique « Terminal » : interface HUD de vaisseau, sombre, une couleur d'accent lumineuse, coins biseautés, typo HUD + mono.
 **Règle d'or : un nouvel écran assemble les briques ci-dessous. Il n'invente pas un style voisin.**
 Le site et l'overlay en jeu utilisent les mêmes fichiers.
@@ -109,3 +113,77 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 
 `cu-app.css` (ancien socle) et une partie de `cu-ui.css` contiennent encore des règles d'écran écrites avant le design system,
 et des `!important` qui les écrasent. À chaque écran retouché : on le passe sur les briques du design system et on supprime l'ancien style.
+
+## Design system 2 · Quantum
+
+« Tu commandes. On saute. » L'espace en profondeur, **une seule couleur** (celle du joueur), du noir et du blanc, le **rouge seulement pour un vrai danger**. Les gestes ont un poids : on vise, on verrouille, on maintient.
+
+**Activation.** `html[data-da="quantum"]`, posé avant les styles par un petit script du `<head>` (site, overlay, `/ds.html`) depuis `localStorage['cu-da']` (défaut `quantum`). Changement : `CUQ.set('quantum' | 'terminal')`, déclenche l'événement `cu-da`. Menu › Apparence › Style du site (`#cuMeDa`, cu-me.js).
+
+**Principe.** `cu-q.css` est chargé après `cu-ds.css`. Il ne crée aucun écran : il redonne une apparence aux briques existantes. Un nouvel écran continue d'assembler les briques du design system ; il fonctionne dans les deux DA sans code en plus.
+
+### Jetons (cu-q.css § 2)
+- Fond neutre `--bg #07080a`, encre `--q-ink #ece8e1`, gris `--text-2` / `--muted` / `--faint`, filets `--line` / `--line-2` (blanc transparent). Plus de teinte d'accent dans les fonds.
+- `--accent` = couleur du joueur, seule couleur vive. `--ok` = blanc chaud (plein, validé), `--warn` = gris clair (en attente), `--danger #ff4b3e` (danger, pirate, Pyro). Systèmes : Stanton / Nyx en gris, Pyro en rouge.
+- Typo : `--f-hud` = **CU Cond** (Barlow Condensed 600/700/800, `/fonts`), titres en majuscules serrées ; `--f-body` Barlow ; `--f-mono` JetBrains Mono pour les chiffres et les étiquettes.
+- Formes : coins coupés en haut à gauche et en bas à droite (`--clip`, `--clip-sm`). Pas de `clip-path` ni de `backdrop-filter` sur les panneaux (listes de suggestions, éléments fixes).
+
+### Fond
+Ciel étoilé en profondeur (canvas `.q-sky`, lente dérive, **pas de parallaxe souris**) et horizon lumineux d'une planète (`.q-limb`) en bas de l'écran. Jamais dans l'overlay en jeu (`html.q-noski`) ni dans le site chargé par l'overlay (`html.cu-ovengine`).
+
+### Mise en page « Spatioport » (cu-q.css § 13 et § 14)
+- **Navigation** (PC) : panneaux de quai de 244 px, logo 2027 (`/cu-logo-2027-live.svg`, inséré par cu-q.js, il suit la couleur du joueur) ; chaque entrée = numéro mono (`data-q-n`) + libellé condensé, l'accent **balaie** l'entrée active ; notification = **voyant qui émet** (`.cu-dot`). Ordre : Le pont · Market · Jobs · Trade · Raffinerie · Mon entreprise · Classement · Gestion. Téléphone : barre d'onglets flottante.
+- **Barre de commande** : « QUAI 0N » + titre de l'écran à gauche, **barre « Où vas-tu ? »** au centre (`.q-cmd`, **Ctrl K** / ⌘K, `CUQ.palette()`) : aller à un écran, créer (actions de la page Créer), chercher un objet dans le Market, messagerie, profil. Actions à droite.
+- **En-tête d'écran** `.cu-hero` : grand numéro de quai en contour + titre + kicker, actions à droite ; pas de scène ni de texte d'introduction. Le pont : la mission sur une **plaque chaude** (`.cu-home-head`) avec la route à droite.
+- **Onglets** : segment, la pastille d'accent glisse sous l'onglet actif (`.q-rail`).
+- **Cartes** `.ds-card` : **caisses** (vitrine quadrillée, corps sombre, « Voir → » au survol, montée au survol).
+- **Jobs** : le tableau des **départs** (une ligne par job : catégorie · titre et lieu · récompense · places).
+- **Parcours** `.ds-fn-rail` : étapes numérotées en contour, l'active s'allume.
+- **Chiffres clés** `.mk-stats` / `.cu-strip` : grands chiffres sans boîtes, séparés par des filets ; ils défilent à l'entrée de la page.
+- **Sections** `.cu-sec-h` : grand numéro en contour (`.cu-sec-k`), titre 2,3 rem.
+- **Boutons** : tailles par jetons (`--b-h`, `--b-px`, `--b-fs`, `--b-ls`).
+
+### Spatioport : l'interface du prototype (cu-sp.js + cu-sp.css)
+En DA Quantum, `cu-sp.js` remplace le cadre du site par celui du prototype « Spatioport » (planche Q11) :
+- **Menu de quai** (`.sp-nav`), **barre de commande** (`.sp-top` : QUAI 0N + titre, « Où vas-tu ? » → `CUQ.palette()`, messagerie, + Créer), **barre d'onglets** sur téléphone (`.sp-tabbar`, « Plus » en feuille).
+- **Écrans refaits** sur les vraies données : Le pont (mission en cours : route Trade › job / event › course client › commande › quai libre animé ; tableau des départs ; prochaine action ; cartes de commande du site déplacées dedans), Market (manifeste, caisses, recherché / blueprints), Jobs (tableau des départs + fiche du contrat), Trade (le parcours `CUTrade` habillé), Mon entreprise (plaque, segments Shop / Carrière / Succès).
+- **Autres écrans** (fiches, formulaires, Classement, Gestion, FAQ, Raffinerie…) : contenu du site sous un en-tête de quai (`.sp-ttl`) ; s'ils ont déjà leur `.cu-hero`, pas de doublon.
+- **Messagerie** : la fenêtre du prototype (liste + conversation côte à côte, sous le bouton).
+- Les classes du prototype sont copiées telles quelles sous `.spx` (cu-sp.css partie 1) ; le cadre est en partie 2. Rien n'est écrit en base : le fichier lit les caches du site et appelle ses fonctions.
+- **Boutons à maintenir** (`.hold[data-hold]`, prototype) : la jauge se remplit pendant l'appui, l'action part à 100 % ; au clavier, Entrée valide. Aussi sur « Partir » dans Trade (`[data-take]`).
+- **Tiroir d'annonce** (`.sp-dr`) : `openListingDetail` ouvre la fiche sur le côté (photo, prix, quantité ou prix proposé, message, étapes, envoi à maintenir).
+- **Menu du pilote** : `#settingsPanel` s'ouvre au-dessus du bloc pilote ; FAQ et overlay y sont, la radio et l'arcade sont en bas du menu.
+- **Mode pirate** : seulement depuis « Où vendre ? », à l'étape de la ressource ; l'interrupteur du menu n'apparaît que s'il est actif ou pendant un job / event pirate.
+- Style Terminal : rien de tout ça (body sans `.sp-on`).
+
+### Micro-interactions (cu-q.js, `CUQ`)
+| Geste | Ce qui se passe | Où |
+|---|---|---|
+| Survoler une tuile / carte | **Réticule de verrouillage** `.q-lock` : un seul élément qui se resserre sur la cible et glisse d'une cible à l'autre (rouge sur `.is-pirate` / `.tone-danger`). Cibles : `.ds-tile`, `.ds-card`, `.ds-fn-rc`, `.ds-fn-choice`, `.cu-arc-gc`… ou `.q-lockable` | partout |
+| Bouger la souris sur une carte | Rien d'incliné par défaut (plaques à plat) ; `.q-tiltable` pour l'activer au cas par cas | — |
+| Survoler l'action principale | Reflet qui balaie, enfoncement au clic (bouton magnétique seulement sur `.q-magnet`) | partout |
+| Changer d'onglet | **Pastille d'accent** `.q-rail` qui glisse sous l'onglet actif avec un léger dépassement | `.tabs`, `.tabs-client` |
+| Ctrl K / ⌘K | **Barre de commande** : chercher un écran, une action, un objet ; ↑↓ Entrée Échap | partout (pas dans l'overlay en jeu) |
+| Changer de page | **saut quantique** des étoiles (`CUQ.warp`), **balayage** `.q-scan`, numéro + **titre décrypté** (`CUQ.decrypt`), grands blocs qui **entrent en cascade** (`CUQ.enter` → `.q-rise`, titre qui se resserre, scène qui s'allume), chiffres qui défilent | toutes les pages |
+| Confirmer une action dangereuse | **Maintenir** « Confirmer » dans `cuConfirm(…, { danger })` (jauge `.q-hold`) ; Entrée au clavier reste possible | fenêtres de confirmation |
+
+Toutes ont leur équivalent « mouvement réduit » (état final directement, pas de ciel animé). Souris uniquement : rien de tout ça au doigt.
+
+### Règles Quantum
+1. Une seule action principale par écran, dans l'accent. Les autres boutons sont neutres.
+2. Pas de couleur décorative : accent = agir / actif, blanc = validé, rouge = danger. Les systèmes ne sont plus colorés, sauf Pyro (danger).
+3. Pas de « // », pas de pastilles en série : peu de texte, de gros titres, des chiffres en mono.
+4. Une animation répond toujours à un geste du joueur ; rien ne clignote pour décorer.
+
+## Styles globaux (skins)
+
+Un style change la palette, les textures (fond, encarts, boutons) et la police des titres, jamais la construction des pages.
+
+- **Le site ne garde que le style Terminal** (l'ADN du site, décision du 18/12/2026) : `html[data-skin="terminal"]` est posé d'office par le script en tête de `index.html`, il n'y a plus de choix de style. L'overlay en jeu reste en Spatioport (`cu-ovsp.css`) avec la couleur choisie sur le site. `CUQ.skin()` reste disponible pour les planches.
+- Feuille : `cu-skin.css`, chargée après `cu-sp.css` (site) et `cu-q.css` (overlay). Un style = un bloc `html[data-skin="…"]` qui surcharge les jetons (`--accent`, `--ink`, `--line`, `--tile-bg`, `--f-hud`…), puis quelques textures.
+- **Spatioport** (base) : quai sombre, ciel étoilé animé, accent ambre `#ffa43a`.
+- **Palettes** : chaque style peut prendre une palette, `html[data-pal="cobalt" | "radar" | "soleil"]` via `CUQ.pal(nom)` (vide = ambre d'origine), mémorisée dans `localStorage['cu-pal:terminal']` (lue aussi par l'overlay). « Soleil » (jaune `#ffd43b`) remplace l'ancienne « Braise » ; une ancienne valeur `braise` est lue comme `soleil`. En Spatioport la palette change fond, surfaces, textes et accent ; en Terminal seul l'accent change et la console teinte le reste à partir de lui (`--t-bg`, `--t-panel`…).
+- **Terminal** : console ambrée du site historique. Grille de points (fond de `<html>`) + lignes de balayage ; le canvas du ciel (cu-q.js, `frameTerm`) l'anime à 30 i/s : la grille ne bouge pas, des halos partent de temps en temps d'un point de la grille, quelques points clignotent comme des données ; au changement d'onglet, un halo part de l endroit cliqué (anneau doux + points allumés, plus grand et plus visible), plus de balayage, titres en Oxanium (`CU Term`, size-adjust 72 %) à chasse large, encarts à équerres d'angle, boutons ambre à rayures fines, navigation en lueur dégradée.
+- Le mode pirate garde la main sur l'accent (`:not(.cu-pirate)`).
+- Le panneau du pilote (« Apparence ») ne propose plus que la couleur du site : Ambre, Cobalt, Radar, Soleil.
+- Règles : pas de `:has()`, rien d'animé en boucle dans un style.

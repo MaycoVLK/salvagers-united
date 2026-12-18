@@ -1,0 +1,619 @@
+/* =====================================================================
+   COURIERS UNITED · DESIGN SYSTEM 2 « QUANTUM »
+   ---------------------------------------------------------------------
+   « Tu commandes. On saute. » L'espace en profondeur, une seule couleur
+   (celle du joueur), du noir et du blanc, le rouge seulement pour un vrai
+   danger. Les gestes ont un poids : on vise, on verrouille, on maintient.
+
+   Activation : html[data-da="quantum"] (choix du joueur, Menu › Apparence ;
+   « Terminal » reste disponible). Chargé APRÈS cu-ds.css : ce fichier ne
+   crée pas d'écran, il redonne une apparence aux briques existantes
+   (jetons, panneaux, boutons, onglets, champs, navigation…).
+   Micro-interactions partagées : cu-q.js (CUQ). Documentation :
+   DESIGN-SYSTEM.md, partie « Design system 2 · Quantum ».
+   ---------------------------------------------------------------------
+   1. Polices        2. Jetons          3. Fond (ciel + horizon)
+   4. Typographie    5. Panneaux        6. Boutons
+   7. Onglets        8. Navigation      9. Briques du DS (tuile, carte, titre…)
+   10. Flottants     11. Micro-interactions (cu-q.js)   12. Mouvement réduit
+   ===================================================================== */
+
+/* ---------- 1. Polices (auto-hébergées, OFL : fonts/OFL-LICENSE.txt, projet Barlow) ---------- */
+@font-face{font-family:'CU Cond'; src:url('/fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); font-weight:500 600; font-display:swap;}
+@font-face{font-family:'CU Cond'; src:url('/fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); font-weight:700; font-display:swap;}
+@font-face{font-family:'CU Cond'; src:url('/fonts/barlow-condensed-latin-800-normal.woff2') format('woff2'); font-weight:800 900; font-display:swap;}
+
+/* ---------- 2. Jetons ----------
+   L'accent reste celui du joueur (html[data-color], cu-ui.css). Tout le reste est neutre :
+   plus de fond teinté, plus de vert / jaune / bleu. --ok devient un blanc chaud (validé, plein),
+   --warn un gris clair (en attente), --danger le seul rouge. */
+html[data-da="quantum"]{
+  --q-ink:#ece8e1;
+  --q-void:#07080a;
+  --f-hud:'CU Cond', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --f-head:var(--f-hud);
+  --ls-hud:.08em;
+
+  --bg:#07080a; --bg2:#0b0c0f;
+  --panel:#0f1013; --panel-2:#15171b;
+  --line:rgba(236,232,225,.11); --line-2:rgba(236,232,225,.24);
+  --border:var(--line); --border-2:var(--line-2); --hull:var(--panel);
+  --text:var(--q-ink); --text-2:#bdb9b1; --muted:#8e939a; --faint:#5d6269;
+  --accent-dim:color-mix(in srgb, var(--accent) 32%, transparent);
+  --accent-soft:color-mix(in srgb, var(--accent) 12%, transparent);
+  --on-accent:#07080a;
+  --glow:0 0 26px color-mix(in srgb, var(--accent) 45%, transparent);
+  --ok:color-mix(in srgb, var(--accent) 12%, #f6f2ea);
+  --warn:#c9c5bd;
+  --danger:#ff4b3e; --danger-dim:rgba(255,75,62,.16);
+  --sys-stanton:#d9d5cd; --sys-pyro:var(--danger); --sys-nyx:#9da2a9;
+
+  --cut:10px; --bevel:14px; --bevel-sm:8px;
+  --clip:polygon(var(--bevel) 0, 100% 0, 100% calc(100% - var(--bevel)), calc(100% - var(--bevel)) 100%, 0 100%, 0 var(--bevel));
+  --clip-sm:polygon(var(--bevel-sm) 0, 100% 0, 100% calc(100% - var(--bevel-sm)), calc(100% - var(--bevel-sm)) 100%, 0 100%, 0 var(--bevel-sm));
+  --tile-bg:linear-gradient(180deg, color-mix(in srgb, var(--panel-2) 96%, transparent), color-mix(in srgb, var(--bg2) 97%, transparent));
+  --pop-bg:#0f1013;
+  --ease:cubic-bezier(.2,.8,.2,1); --ease-out:cubic-bezier(.2,.9,.2,1);
+  --q-spring:cubic-bezier(.3,1.4,.5,1);
+}
+
+/* ---------- 3. Fond : ciel étoilé (canvas de cu-q.js) + horizon d'une planète ---------- */
+html[data-da="quantum"]{ background:var(--bg); }
+html[data-da="quantum"] body{ background:transparent !important; }
+html[data-da="quantum"] body::before{ opacity:.35 !important; background:repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px) !important; }
+.q-sky, .q-limb{ display:none; }
+html[data-da="quantum"] .q-sky{ display:block; position:fixed; inset:0; width:100vw; height:100vh; z-index:-2; pointer-events:none; }
+html[data-da="quantum"] .q-limb{
+  display:block; position:fixed; z-index:-1; pointer-events:none; left:50%; bottom:calc(-1 * (210vmax - 11vh)); width:210vmax; height:210vmax; margin-left:-105vmax; border-radius:50%;
+  background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #0b0b0c) 0, #07080a 16%);
+  box-shadow:0 -1px 0 color-mix(in srgb, var(--accent) 70%, #fff), 0 -16px 60px color-mix(in srgb, var(--accent) 30%, transparent), 0 -80px 240px color-mix(in srgb, var(--accent) 12%, transparent);
+  opacity:.65;
+}
+/* overlay en jeu et site chargé dans l'overlay : pas de ciel, le jeu est derrière */
+html[data-da="quantum"].cu-ovengine :is(.q-sky, .q-limb), html[data-da="quantum"].q-noski :is(.q-sky, .q-limb){ display:none; }
+html[data-da="quantum"] ::selection{ background:var(--accent); color:var(--on-accent); }
+html[data-da="quantum"] :focus-visible{ outline:2px solid var(--q-ink); outline-offset:3px; }
+html[data-da="quantum"] ::-webkit-scrollbar-thumb{ background:rgba(236,232,225,.14); }
+html[data-da="quantum"] *{ scrollbar-color:rgba(236,232,225,.14) transparent; }
+
+/* ---------- 4. Typographie ----------
+   Trois voix : CU Cond (titres, boutons, chiffres-titres), Barlow (texte), JetBrains Mono (données). */
+html:where([data-da="quantum"]) :where(h1, h2, h3, h4){ font-family:var(--f-hud); font-weight:800; letter-spacing:.01em; line-height:.95; color:var(--q-ink); text-shadow:none !important; }
+html:where([data-da="quantum"]) h1{ font-size:clamp(2rem, 1.3rem + 2.6vw, 3.6rem); text-transform:uppercase; }
+html:where([data-da="quantum"]) h2{ font-size:clamp(1.35rem, 1.1rem + .8vw, 1.9rem); text-transform:uppercase; }
+html:where([data-da="quantum"]) h3{ font-size:1.2rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; }
+html[data-da="quantum"] .sl{ width:14px !important; height:2px !important; margin:0 10px 4px 0 !important; box-shadow:var(--glow); }
+html[data-da="quantum"] :is(label, .mk-lbl, .row-label, .lbl, .lb-lbl, .mk-stat-l, .swi-h, .online-section-label, .lb-wk, .sx-l, .st-lbl, .fpp-title,
+  .tt-board-cols, .shop-banner-kicker, .biz-kicker, .messages-panel-title, .ship-cap-class){
+  font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.7rem !important; letter-spacing:.16em !important; color:var(--muted) !important;
+}
+html:where([data-da="quantum"]) .muted{ color:var(--muted); }
+html:where([data-da="quantum"]) a{ color:var(--accent); }
+
+/* ---------- 5. Panneaux : plaques à coins coupés, plus de repères d'angle ---------- */
+html[data-da="quantum"] :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .modal-card, .ls-sheet, .settings-panel, .messages-panel, .online-panel,
+  .create-menu, .career-stat, .note-box, .discord-cta, .cu-panel, #clientHomeStats, #clientOrderAgain, #clientHistoryWrap, .mk-cta-slim){
+  background:var(--tile-bg), var(--bg2) !important; border:1px solid var(--line) !important;
+}
+/* pas de clip-path ni de backdrop-filter sur les panneaux : ils contiennent des listes de suggestions et des éléments fixes */
+html[data-da="quantum"] :is(.settings-panel, .messages-panel, .online-panel, .create-menu, .modal-card, .ls-sheet){ background:rgba(12,13,16,.97) !important; box-shadow:0 30px 80px rgba(0,0,0,.6) !important; }
+
+/* ---------- 6. Boutons ----------
+   PRINCIPAL : plaque d'accent, reflet qui balaie au survol, enfoncement au clic (et attraction magnétique, cu-q.js).
+   SECONDAIRE : contour neutre ; l'accent est réservé à l'action principale et aux états actifs. */
+html:where([data-da="quantum"]) button{ font-family:var(--f-hud); font-weight:700; font-size:.98rem; letter-spacing:.05em; color:var(--q-ink); border-color:var(--line-2); }
+html:where([data-da="quantum"]) button:hover{ background:rgba(236,232,225,.06); border-color:rgba(236,232,225,.4); }
+
+html[data-da="quantum"] :is(.btn-primary, .mk-btn:not(.ghost):not(.mute), .tt-btn:not(.ghost), .ls-go, .sotd-btn, .guest-login-btn, .msg-compose-send,
+  .ld-buy .mkt-interest-btn, .ld-buy .tt-guest-btn, .cu-btn-primary){
+  background:linear-gradient(100deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%) -160% 0 / 60% 100% no-repeat, var(--accent) !important;
+  color:var(--on-accent) !important; font-family:var(--f-hud) !important; font-weight:800 !important;
+  clip-path:var(--clip-sm); box-shadow:none !important;
+  transition:background-position .7s var(--ease), filter .2s, transform .12s var(--ease), translate .35s var(--q-spring) !important;
+}
+html[data-da="quantum"] :is(.btn-primary, .mk-btn:not(.ghost):not(.mute), .tt-btn:not(.ghost), .ls-go, .sotd-btn, .guest-login-btn, .msg-compose-send, .cu-btn-primary):hover{
+  background-position:260% 0, 0 0 !important; filter:brightness(1.06) drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+html[data-da="quantum"] :is(.btn-primary, .mk-btn:not(.ghost):not(.mute), .tt-btn:not(.ghost), .ls-go, .sotd-btn, .guest-login-btn, .msg-compose-send, .cu-btn-primary):active{
+  transform:translateY(2px); filter:brightness(1.3);
+}
+html[data-da="quantum"] :is(.btn-secondary, .mk-btn.ghost, .tt-btn.ghost, .lb-btn, .ax-btn, .mkt-filter-btn, .mkt-cat-btn, .sd-sort-btn, .rb-btn,
+  .shop-upvote-btn, .discord-cta-btn, .tag-toggle-btn, .sound-preview-btn, .cbn-view-btn, .mk-relbtn, .tt-guest-btn,
+  .mkt-interest-btn, .ld-share, .shop-share-btn, .shop-edit-gear-btn, .listing-tags-toggle, .purchase-route-toggle, .cu-btn){
+  background:rgba(236,232,225,.03) !important; color:var(--q-ink) !important; border:1px solid var(--line-2) !important;
+  font-family:var(--f-hud) !important; font-weight:700 !important; clip-path:var(--clip-sm);
+  transition:background .2s, border-color .2s, transform .12s var(--ease) !important;
+}
+html[data-da="quantum"] :is(.btn-secondary, .mk-btn.ghost, .tt-btn.ghost, .lb-btn, .ax-btn, .mkt-filter-btn, .mkt-cat-btn, .sd-sort-btn, .rb-btn,
+  .shop-upvote-btn, .discord-cta-btn, .tag-toggle-btn, .sound-preview-btn, .cbn-view-btn, .mk-relbtn, .tt-guest-btn,
+  .mkt-interest-btn, .ld-share, .shop-share-btn, .shop-edit-gear-btn, .listing-tags-toggle, .purchase-route-toggle, .cu-btn):hover{
+  background:rgba(236,232,225,.08) !important; border-color:rgba(236,232,225,.5) !important; color:#fff !important;
+}
+html[data-da="quantum"] :is(.btn-secondary, .lb-btn, .ax-btn, .cu-btn, .mk-btn.ghost):active{ transform:translateY(2px); }
+html[data-da="quantum"] :is(.lb-btn.on, .ax-btn.on, .sd-sort-btn.on, .tag-toggle-btn.on, .tag-toggle-btn.active, .mkt-cat-btn.on, .shop-upvote-btn.on, .shop-upvote-btn.voted){
+  background:var(--accent) !important; color:var(--on-accent) !important; border-color:var(--accent) !important;
+}
+html[data-da="quantum"] :is(.btn-logout, .btn-cancel, .mk-btn.mute){ font-family:var(--f-hud) !important; font-weight:700 !important; clip-path:var(--clip-sm); }
+/* tailles : la DA Quantum reprend les jetons de taille de cu-ui.css (--b-h, --b-px, --b-fs, --b-ls) */
+html[data-da="quantum"]{ --b-h:44px; --b-px:20px; --b-fs:1rem; --b-ls:.04em; }
+html[data-da="quantum"] :is(.btn-sm, .ds-card-acts, .shop-section-head-actions, .cu-co-acts, .cu-co-empty, .shop-achv-head, .cu-car, .cu-jact, .cu-jshipr){ --b-h:34px; --b-px:14px; --b-fs:.86rem; --b-ls:.03em; }
+html[data-da="quantum"] :is(.btn-lg, .cu-l-cta, .cu-l-end, .cu-hero-a, .cu-hero .tt-btn, .cu-hero .mk-btn){ --b-h:56px; --b-px:28px; --b-fs:1.2rem; --b-ls:.03em; }
+html[data-da="quantum"] :is(.mk-link, .mk-more, .back, .ls-later, .lb-all, .history-toggle){
+  font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.98rem !important; letter-spacing:.04em !important;
+}
+html[data-da="quantum"] :is(.gear-btn, .messages-btn, .avatar-gear-btn, .online-badge-btn, .modal-close, .ls-x, .biz-x, .swi-x, .shop-ad-x,
+  .msg-mobile-back-btn, .boot-confirm-close, .msg-thread-back, .msg-thread-clear){
+  background:rgba(236,232,225,.04) !important; border-color:var(--line) !important; color:var(--text-2) !important; clip-path:var(--clip-sm);
+}
+html[data-da="quantum"] :is(.gear-btn, .messages-btn, .avatar-gear-btn, .online-badge-btn, .modal-close, .ls-x, .biz-x, .swi-x, .shop-ad-x, .msg-mobile-back-btn, .boot-confirm-close):hover{
+  background:rgba(236,232,225,.09) !important; border-color:var(--line-2) !important; color:var(--q-ink) !important;
+}
+html[data-da="quantum"] .online-badge-dot{ background:var(--accent) !important; box-shadow:0 0 8px var(--accent) !important; }
+html[data-da="quantum"] :is(.lb-seg, .ax-seg, .dt-ampm-toggle, .lang-row){ border-color:var(--line); background:rgba(236,232,225,.03); clip-path:var(--clip-sm); }
+html[data-da="quantum"] :is(.lb-seg, .ax-seg, .dt-ampm-toggle) button, html[data-da="quantum"] .lang-btn{ font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.9rem !important; letter-spacing:.05em !important; }
+html[data-da="quantum"] :is(.mkt-tag, .listing-tag, .mk-chip, .lb-chip, .status-pill, .chip){ font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.68rem !important; letter-spacing:.1em !important; }
+html[data-da="quantum"] .mk-chip{ clip-path:var(--clip-sm); }
+html[data-da="quantum"] .mk-chip:is(.on, :hover){ color:var(--q-ink) !important; border-color:var(--line-2) !important; background:rgba(236,232,225,.08) !important; }
+
+/* ---------- 7. Onglets : texte simple, rail d'accent qui glisse (cu-q.js pose .q-rail) ---------- */
+html[data-da="quantum"] :is(.tabs, .tabs-client):not([hidden]){ position:relative; border-bottom:1px solid var(--line) !important; }
+html[data-da="quantum"] :is(.tab-btn, .tabs-client .tab-btn, #courierDash > .tabs .tab-btn, .admin-view-btn){
+  font-family:var(--f-hud) !important; font-weight:700 !important; font-size:1.02rem !important; letter-spacing:.05em !important;
+  color:var(--muted) !important; border:0 !important; background:none !important; padding:12px 18px 11px !important; transition:color .2s !important;
+}
+html[data-da="quantum"] .tab-btn:hover{ color:var(--q-ink) !important; }
+html[data-da="quantum"] :is(.tab-btn.active, .tabs-client .tab-btn.active, #courierDash > .tabs .tab-btn.active, .admin-view-btn.active){
+  color:var(--q-ink) !important; background:none !important; border:0 !important; text-shadow:none !important; box-shadow:inset 0 -2px 0 var(--accent) !important;
+}
+html[data-da="quantum"] :is(.tabs, .tabs-client).q-has-rail .tab-btn.active{ box-shadow:none !important; }
+.q-rail{ position:absolute; left:0; bottom:-1px; height:2px; width:0; pointer-events:none; background:var(--accent); box-shadow:0 0 12px var(--accent);
+  transition:transform .42s var(--q-spring), width .42s var(--q-spring); }
+
+/* ---------- 8. Navigation : barre du haut et rail ---------- */
+html[data-da="quantum"] body.cu-shell .app-topbar{ background:rgba(7,8,10,.9); border-bottom:1px solid var(--line); }
+html[data-da="quantum"] body.cu-shell .app-topbar::after{ content:none; }
+html[data-da="quantum"] body.cu-shell .app-topbar #pageTitle:not([hidden]){
+  font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.75rem !important; letter-spacing:.01em !important; color:var(--q-ink) !important; text-shadow:none !important;
+}
+html[data-da="quantum"] body.cu-shell .app-topbar #pageTitle::before{ width:4px; height:24px; box-shadow:var(--glow); }
+html[data-da="quantum"] .cu-sec-title{ font-family:var(--f-hud); font-weight:800; font-size:1.9rem; letter-spacing:.01em; color:var(--q-ink); text-shadow:none; text-transform:uppercase; }
+html[data-da="quantum"] .cu-sec-title::before{ width:4px; height:26px; }
+@media (max-width:899.98px){ html[data-da="quantum"] .cu-sec-title{ font-size:1.3rem; letter-spacing:.02em; } }
+html[data-da="quantum"] .cu-rail-brand::before, html[data-da="quantum"] .cu-rail-brand::after{ display:none; }
+html[data-da="quantum"] .cu-nav-btn{ font-family:var(--f-hud); font-weight:700; font-size:1.02rem; letter-spacing:.05em; color:var(--muted); }
+@media (max-width:1199.98px){ html[data-da="quantum"] .cu-nav-btn{ font-size:.8rem; letter-spacing:.02em; } }
+@media (max-width:899.98px){ html[data-da="quantum"] body.cu-shell .cu-nav{ background:rgba(7,8,10,.96) !important; border-top:1px solid var(--line); } }
+html[data-da="quantum"] .cu-ic{ border-color:transparent; }
+html[data-da="quantum"] body.cu-shell .cu-nav-btn{ border-color:transparent; }
+html[data-da="quantum"] body.cu-shell .cu-nav-btn:hover{ background:rgba(236,232,225,.05); }
+html[data-da="quantum"] body.cu-shell .cu-nav-btn.on{ background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 80%); border-color:transparent; }
+html[data-da="quantum"] .cu-nav-btn:hover{ color:var(--q-ink); }
+html[data-da="quantum"] .cu-nav-btn:hover .cu-ic{ border-color:var(--line); }
+html[data-da="quantum"] .cu-nav-btn.on{ color:var(--q-ink); text-shadow:none; }
+html[data-da="quantum"] .cu-nav-btn.on .cu-ic{ clip-path:var(--clip-sm); }
+html[data-da="quantum"] .cu-nav-btn .cu-dot{ background:var(--danger); }
+@media (min-width:900px){
+  html[data-da="quantum"] body.cu-shell .cu-nav{ background:rgba(7,8,10,.88) !important; border-right:1px solid var(--line); }
+  html[data-da="quantum"] body.cu-shell .cu-nav::after{ content:none; }
+  html[data-da="quantum"] .cu-rail-sec{ font-family:var(--f-mono) !important; letter-spacing:.16em !important; }
+}
+
+/* ---------- 9. Briques du design system ---------- */
+html[data-da="quantum"] :is(.ds-tile, .cu-dk-t, .cu-act){ border-color:var(--line) !important; }
+html[data-da="quantum"] :is(.ds-tile, .cu-dk-t)::after{ display:none; }
+html[data-da="quantum"] :is(.ds-tile, .cu-dk-t)::before{ background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%); }
+html[data-da="quantum"] :is(.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3, .cu-jf-pvh, .cu-ovd-h h2, .cu-dlg-box h2){
+  font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.12rem !important; letter-spacing:.04em !important; color:var(--q-ink) !important;
+}
+html[data-da="quantum"] :is(.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3)::before{ width:12px; height:2px; }
+html[data-da="quantum"] .ds-h em{ font-family:var(--f-mono); color:#fff; background:var(--danger); }
+html[data-da="quantum"] :is(.ds-live, .cu-dk-live, .cu-act-k i, .cu-jf-pvh i){ background:var(--accent); box-shadow:0 0 9px var(--accent); }
+html[data-da="quantum"] .cu-dk-live::after{ border-color:var(--accent); }
+html[data-da="quantum"] .cu-act-k{ color:var(--accent); }
+html[data-da="quantum"] .ds-tag{ font-family:var(--f-mono); letter-spacing:.08em; }
+html[data-da="quantum"] .ds-card{ transition:transform .5s var(--ease), border-color .3s; }
+/* chiffres : toujours la mono */
+html[data-da="quantum"] :is(.ds-price, .ds-qty, .cu-dk-cd, .cu-num){ font-family:var(--f-mono) !important; }
+
+/* ---------- 10. Flottants : toasts, bandeaux, dialogues ---------- */
+html[data-da="quantum"] .toast{
+  font-family:var(--f-hud) !important; font-weight:700; font-size:1.02rem !important; letter-spacing:.04em !important; text-transform:none;
+  background:rgba(12,13,16,.94) !important; color:var(--q-ink) !important; border:1px solid var(--line-2) !important; clip-path:var(--clip-sm);
+  box-shadow:inset 3px 0 0 var(--accent), 0 20px 60px rgba(0,0,0,.6) !important; animation:qDock .55s var(--q-spring) both !important;
+}
+html[data-da="quantum"] :is(.modal-overlay, .ls-back){ background:rgba(3,3,5,.72) !important; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+html[data-da="quantum"] .modal-overlay:not([hidden]) .modal-card, html[data-da="quantum"] .ls-sheet{ animation:qBoot .5s var(--ease) both !important; }
+html[data-da="quantum"] :is(.messages-panel.msg-panel-anim, .online-panel.msg-panel-anim, .create-menu:not([hidden]), .settings-panel:not([hidden])){ animation:qDrop .32s var(--ease) both !important; }
+html[data-da="quantum"] :is(.create-menu button, .settings-panel .nav-row button):hover{ background:rgba(236,232,225,.08) !important; color:#fff !important; }
+html[data-da="quantum"] .create-menu button:hover .icon{ color:var(--accent) !important; }
+html[data-da="quantum"] #boot{ background:rgba(7,8,10,.94) !important; }
+
+/* ---------- 11. Micro-interactions (cu-q.js) ---------- */
+/* réticule de verrouillage : un seul élément qui glisse d'une cible à l'autre */
+.q-lock{ position:fixed; left:0; top:0; width:0; height:0; z-index:58; pointer-events:none; opacity:0; --c:var(--accent);
+  transition:transform .2s var(--ease), width .2s var(--ease), height .2s var(--ease), opacity .18s;
+  background:
+    linear-gradient(var(--c),var(--c)) left top/14px 2px no-repeat, linear-gradient(var(--c),var(--c)) left top/2px 14px no-repeat,
+    linear-gradient(var(--c),var(--c)) right top/14px 2px no-repeat, linear-gradient(var(--c),var(--c)) right top/2px 14px no-repeat,
+    linear-gradient(var(--c),var(--c)) left bottom/14px 2px no-repeat, linear-gradient(var(--c),var(--c)) left bottom/2px 14px no-repeat,
+    linear-gradient(var(--c),var(--c)) right bottom/14px 2px no-repeat, linear-gradient(var(--c),var(--c)) right bottom/2px 14px no-repeat;
+  filter:drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.q-lock.on{ opacity:1; }
+.q-lock.is-danger{ --c:var(--danger); }
+/* carte inclinée (holo) */
+html[data-da="quantum"] .q-tilt{ transform:perspective(1000px) rotateX(var(--q-rx, 0deg)) rotateY(var(--q-ry, 0deg)); transition:transform .5s var(--ease); will-change:transform; }
+html[data-da="quantum"] .q-tilt.q-live{ transition:transform .08s linear; }
+/* maintenir pour valider (action dangereuse d'une fenêtre cuConfirm) */
+html[data-da="quantum"] .q-hold{ position:relative; overflow:hidden; isolation:isolate; touch-action:none; user-select:none; }
+html[data-da="quantum"] .q-hold::before{ content:""; position:absolute; inset:0; z-index:-1; background:rgba(255,255,255,.35); transform-origin:left; transform:scaleX(var(--q-p, 0)); }
+html[data-da="quantum"] .q-hold-hint{ display:block; margin-top:10px; font-family:var(--f-mono); font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); text-align:right; }
+/* titre qui se décrypte : largeur fixe pendant l'effet */
+.q-dc{ font-variant-numeric:tabular-nums; }
+/* entrée des pages : montée + mise au point */
+html[data-da="quantum"] #app section:not([hidden]){ animation:qIn .55s var(--ease) both; }
+html[data-da="quantum"] .q-scan{ position:fixed; left:0; right:0; top:0; height:180px; z-index:57; pointer-events:none;
+  background:linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 10%, transparent) 80%, color-mix(in srgb, var(--accent) 35%, transparent) 99%, transparent);
+  animation:qScan .9s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes qIn{ from{ opacity:0; transform:translateY(18px); filter:blur(6px); } to{ opacity:1; transform:none; filter:none; } }
+@keyframes qScan{ from{ transform:translateY(-180px); opacity:1; } 85%{ opacity:1; } to{ transform:translateY(100vh); opacity:0; } }
+@keyframes qDock{ 0%{ transform:translateX(60px); opacity:0; } 70%{ transform:translateX(-5px); opacity:1; } 100%{ transform:none; } }
+@keyframes qBoot{ 0%{ opacity:0; transform:scaleY(.03); filter:brightness(2.4); } 45%{ opacity:1; transform:scaleY(1.01); } 100%{ transform:none; filter:none; } }
+@keyframes qDrop{ from{ opacity:0; transform:translateY(-8px) scale(.98); filter:blur(4px); } to{ opacity:1; transform:none; filter:none; } }
+
+/* ---------- Écran de connexion : « Tu commandes. On saute. » ---------- */
+.q-hero{ display:none; }
+html[data-da="quantum"] #view-login .q-hero{ display:flex; flex-direction:column; gap:18px; margin:6vh 0 34px; }
+html[data-da="quantum"] .q-hero .q-k{ font-family:var(--f-mono); font-size:.74rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+html[data-da="quantum"] .q-hero .q-title{ margin:0; font-family:var(--f-hud); font-weight:800; text-transform:uppercase; font-size:clamp(3rem, 1.6rem + 6vw, 7.4rem); line-height:.86; }
+html[data-da="quantum"] .q-hero .q-out{ display:block; color:transparent; -webkit-text-stroke:2px var(--q-ink); }
+html[data-da="quantum"] .q-hero .q-acc{ display:block; color:var(--accent); text-shadow:var(--glow); }
+html[data-da="quantum"] #view-login :is(.logo-hero-wrap, .tagline){ display:none !important; }
+html[data-da="quantum"] #view-login .login-card h2{ font-size:1.6rem; }
+
+/* =====================================================================
+   13. MISE EN PAGE QUANTUM
+   Le site passe d'un « terminal à onglets » à un poste de pilotage :
+   dock flottant, en-têtes géants, scène holographique, chiffres géants,
+   sections numérotées, entrées de page en cascade (cu-q.js).
+   ===================================================================== */
+
+/* logo 2027 : seulement dans la DA Quantum */
+.cu-rail-brand .q-lg27{ display:none; }
+
+/* ---------- 13.1 Navigation « Spatioport » (PC) : panneaux de quai numérotés, balayage d'accent, voyants ---------- */
+@media (min-width:900px){
+  html[data-da="quantum"]{ --q-nav:244px; }
+  html[data-da="quantum"] body.cu-shell{ padding:0 36px 64px calc(var(--q-nav) + 36px) !important; }
+  html[data-da="quantum"] body.cu-shell .wrap{ max-width:1480px; }
+  html[data-da="quantum"] body.cu-shell .cu-nav{
+    left:0 !important; top:0 !important; bottom:0 !important; width:var(--q-nav) !important; padding:0 0 14px !important; gap:2px !important;
+    align-items:stretch !important; overflow-x:hidden !important; overflow-y:auto !important; isolation:isolate;
+    border:0 !important; border-right:1px solid var(--line) !important; background:rgba(8,9,11,.9) !important; box-shadow:none !important; clip-path:none !important;
+  }
+  html[data-da="quantum"] body.cu-shell .cu-nav::before, html[data-da="quantum"] body.cu-shell .cu-nav::after{ content:none !important; }
+  /* marque : logo 2027 + mot-symbole */
+  html[data-da="quantum"] .cu-rail-brand{ flex-direction:row !important; align-items:center !important; justify-content:flex-start !important; gap:12px !important;
+    margin:0 0 6px !important; padding:18px 18px 16px !important; width:auto; border-bottom:1px solid var(--line) !important; }
+  html[data-da="quantum"] .cu-rail-brand::before, html[data-da="quantum"] .cu-rail-brand::after{ content:none !important; }
+  html[data-da="quantum"] .cu-rail-brand .cu-logo{ width:74px !important; flex:none; }
+  html[data-da="quantum"] .cu-rail-brand .cu-logo::before{ inset:-10% -6%; opacity:.6; }
+  html[data-da="quantum"] .cu-rail-brand .cu-logo.q-l27 img, html[data-da="quantum"] .cu-rail-brand .cu-logo.q-l27 .cu-logo-sh{ display:none !important; }
+  html[data-da="quantum"] .cu-rail-brand .q-lg27{ display:block; width:74px; height:auto; overflow:visible; }
+  html[data-da="quantum"] .cu-rail-brand img{ width:74px !important; }
+  html[data-da="quantum"] .cu-rail-brand .cu-wm{ display:flex !important; align-items:flex-start !important; text-align:left; }
+  html[data-da="quantum"] .cu-rail-brand .cu-wm b{ font-family:var(--f-hud); font-weight:800; font-size:1.32rem; letter-spacing:.03em; margin:0; text-transform:uppercase; color:var(--q-ink); text-shadow:none; animation:none; }
+  html[data-da="quantum"] .cu-rail-brand .cu-wm small{ margin:3px 0 0; font-family:var(--f-mono); font-weight:500; font-size:.62rem; letter-spacing:.42em; color:var(--accent); }
+  html[data-da="quantum"] .cu-rail-sec{ display:none !important; }
+  /* boutons : numéro · libellé · voyant */
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn{
+    display:grid !important; grid-template-columns:34px minmax(0,1fr) auto; align-items:center; gap:10px !important;
+    width:auto !important; height:50px !important; padding:0 18px 0 20px !important; margin:0 !important; flex:none !important;
+    border:0 !important; background:none !important; color:var(--muted); text-shadow:none !important; isolation:isolate;
+    font-family:var(--f-hud); font-weight:800; font-size:1.3rem; letter-spacing:.02em; text-transform:uppercase; transition:color .2s;
+  }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn:is([hidden], [data-k="more"]){ display:none !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn::before{ content:"" !important; position:absolute !important; left:10px !important; right:10px !important; top:4px !important; bottom:4px !important; width:auto !important;
+    z-index:-1; clip-path:var(--clip-sm); background:var(--accent) !important; box-shadow:none !important; transform:scaleX(0); transform-origin:left; transition:transform .35s var(--ease); }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn::after{ content:attr(data-q-n) !important; grid-column:1; grid-row:1; position:static !important; inset:auto !important; height:auto !important; width:auto !important; background:none !important;
+    font-family:var(--f-mono); font-weight:500; font-size:.7rem; letter-spacing:.06em; color:var(--faint); transition:color .2s; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-ic{ display:none !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-l{ grid-column:2; grid-row:1; position:static !important; opacity:1 !important; transform:none !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; clip-path:none !important;
+    font:inherit !important; color:inherit !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn:hover{ color:var(--q-ink); }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on{ color:var(--on-accent) !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on::before{ transform:scaleX(1); }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on::after{ color:color-mix(in srgb, var(--on-accent) 60%, transparent); }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn:focus-visible{ outline:2px solid var(--q-ink); outline-offset:-4px; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn :is(small, .cu-nav-n){ display:none !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-lock{ grid-column:3; grid-row:1; position:static; margin:0; }
+  /* voyant de notification : il émet */
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn .cu-dot{ grid-column:3; grid-row:1; position:static !important; width:7px; height:7px; border-radius:50%; background:var(--accent) !important; box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); animation:qBeacon 2s ease-out infinite; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on .cu-dot{ background:var(--on-accent) !important; animation:none; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn[data-k="faq"]{ margin-top:10px !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn[data-k="faq"]::after, html[data-da="quantum"] body.cu-shell .cu-nav-btn[data-k="ingame"]::after{ content:"" !important; }
+  html[data-da="quantum"] body.cu-shell :is(.cu-nav-btn[data-k="faq"], .cu-nav-btn[data-k="ingame"]){ font-size:1rem; height:40px !important; color:var(--faint); }
+  html[data-da="quantum"] body.cu-shell .cu-nav-sp{ display:block !important; flex:1 1 auto !important; min-height:10px; }
+  /* radio / arcade : petites lignes en bas */
+  html[data-da="quantum"] body.cu-shell .cu-off-sec{ display:none !important; }
+  html[data-da="quantum"] body.cu-shell .cu-off-b{ font-size:1rem; height:38px !important; color:var(--faint); }
+  html[data-da="quantum"] body.cu-shell .cu-off-b::after{ content:"" !important; }
+  html[data-da="quantum"] body.cu-shell .cu-off-b .cu-off-eq{ grid-column:3; grid-row:1; }
+  html[data-da="quantum"] body.cu-shell .cu-rail-foot{ width:auto; margin:8px 0 0; padding:14px 18px 0 !important; border-top:1px solid var(--line); display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+  html[data-da="quantum"] body.cu-shell .cu-rail-foot .cu-st{ font-family:var(--f-mono); font-size:.7rem; color:var(--muted); }
+  html[data-da="quantum"] body.cu-shell .cu-rail-foot .cu-st i{ background:var(--accent); box-shadow:0 0 8px var(--accent); }
+  html[data-da="quantum"] body.cu-shell .cu-rail-login{ width:100% !important; height:44px; }
+}
+@keyframes qBeacon{ 0%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); } 70%,100%{ box-shadow:0 0 0 7px transparent; } }
+@media (min-width:900px) and (max-height:760px){
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn{ height:42px !important; font-size:1.15rem; }
+  html[data-da="quantum"] .cu-rail-brand{ padding:12px 18px 10px !important; }
+}
+/* PC étroit : la navigation reste lisible, un peu plus serrée */
+@media (min-width:900px) and (max-width:1199.98px){
+  html[data-da="quantum"]{ --q-nav:208px; }
+  html[data-da="quantum"] body.cu-shell{ padding-left:calc(var(--q-nav) + 24px) !important; padding-right:24px !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn{ font-size:1.1rem; padding:0 12px 0 14px !important; grid-template-columns:28px minmax(0,1fr) auto; }
+  html[data-da="quantum"] .cu-rail-brand .cu-wm b{ font-size:1.1rem; }
+}
+/* téléphone : barre d'onglets flottante */
+@media (max-width:899.98px){
+  html[data-da="quantum"] body.cu-shell .cu-nav{ left:10px !important; right:10px !important; bottom:calc(10px + env(safe-area-inset-bottom, 0px)) !important; height:var(--tabbar-h) !important; padding:0 4px !important;
+    border:1px solid var(--line) !important; clip-path:var(--clip-sm); box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  html[data-da="quantum"] body.cu-shell .cu-nav::before{ content:none; }
+  html[data-da="quantum"] body.cu-shell{ padding-bottom:calc(var(--tabbar-h) + 40px + env(safe-area-inset-bottom, 0px)) !important; }
+  html[data-da="quantum"] body.cu-shell .cu-nav-btn.on .cu-ic{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+}
+
+/* ---------- 13.2 Barre de commande : quai + titre · « Où vas-tu ? » · actions ---------- */
+html[data-da="quantum"] body.cu-shell .app-topbar{
+  height:68px; margin:0 0 30px; gap:18px; border-bottom:0 !important; background:none !important;
+  border-image:linear-gradient(rgba(7,8,10,.86), rgba(7,8,10,.86)) fill 0 / / 0 100vw; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+html[data-da="quantum"] body.cu-shell .app-topbar::after{ content:"" !important; left:-100vw !important; right:-100vw !important; bottom:0 !important; height:1px !important; background:var(--line) !important; }
+html[data-da="quantum"] .cu-sec-title{ order:1; display:flex !important; align-items:baseline; gap:10px; min-width:200px; flex:0 1 auto;
+  font-family:var(--f-hud); font-weight:800; font-size:1.65rem; line-height:1; letter-spacing:.01em; text-transform:uppercase; color:var(--q-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html[data-da="quantum"] .cu-sec-title::before{ content:"QUAI " attr(data-q-n) !important; width:auto !important; height:auto !important; padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important;
+  font-family:var(--f-mono); font-weight:500; font-size:.74rem; letter-spacing:.06em; color:var(--accent); align-self:baseline; flex:none; }
+html[lang="en"][data-da="quantum"] .cu-sec-title::before{ content:"BAY " attr(data-q-n) !important; }
+html[data-da="quantum"] .cu-sec-title:not([data-q-n])::before{ content:"" !important; width:6px !important; height:6px !important; background:var(--accent) !important; align-self:center; }
+/* barre de commande */
+.q-cmd{ display:none; }
+html[data-da="quantum"] .q-cmd{ order:2; appearance:none; cursor:pointer; flex:1 1 auto; max-width:560px; margin:0 auto; height:42px; display:flex; align-items:center; gap:12px; padding:0 14px;
+  color:var(--muted); background:rgba(236,232,225,.04); border:0; box-shadow:inset 0 0 0 1px var(--line-2); clip-path:var(--clip-sm); font-family:var(--f-body); font-size:.95rem; text-align:left;
+  transition:box-shadow .2s, background .2s, color .2s; min-width:0; }
+html[data-da="quantum"] .q-cmd:hover{ background:rgba(236,232,225,.07); box-shadow:inset 0 0 0 1px rgba(236,232,225,.4); color:var(--q-ink); }
+html[data-da="quantum"] .q-cmd span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html[data-da="quantum"] .q-cmd kbd{ font-family:var(--f-mono); font-size:.68rem; padding:3px 7px; border:1px solid var(--line-2); color:var(--text-2); background:none; }
+html[data-da="quantum"] .q-cmd svg{ flex:none; }
+html[data-da="quantum"] body.cu-shell .app-topbar .topbar-actions{ order:3; margin-left:0; }
+@media (max-width:1199.98px){ html[data-da="quantum"] .q-cmd span{ display:none; } html[data-da="quantum"] .q-cmd{ flex:0 0 auto; width:42px; padding:0; justify-content:center; margin:0 0 0 auto; } html[data-da="quantum"] .q-cmd kbd{ display:none; } }
+@media (max-width:899.98px){ html[data-da="quantum"] body.cu-shell .app-topbar{ height:58px; margin-bottom:18px; gap:8px; } html[data-da="quantum"] .cu-sec-title{ font-size:1.3rem; min-width:0; flex:1 1 auto; } html[data-da="quantum"] .cu-sec-title::before{ display:none !important; } html[data-da="quantum"] .q-cmd{ display:none; } }
+/* palette de commande */
+.q-pal{ position:fixed; inset:0; z-index:90; display:flex; justify-content:center; align-items:flex-start; padding:12vh 16px 0; background:rgba(3,3,5,.62); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); animation:qFade .2s both; }
+.q-pal[hidden]{ display:none; }
+.q-pal-box{ width:min(640px, 100%); background:rgba(12,13,16,.98); box-shadow:inset 0 0 0 1px var(--line-2), 0 40px 120px rgba(0,0,0,.75), 0 0 80px -30px var(--accent); clip-path:var(--clip); animation:qDrop .32s var(--ease) both; }
+.q-pal-in{ display:flex; align-items:center; gap:12px; padding:0 18px; height:60px; border-bottom:1px solid var(--line); color:var(--muted); }
+.q-pal-in input{ all:unset; flex:1; min-width:0; height:auto !important; min-height:0 !important; padding:0 !important; margin:0 !important; border:0 !important; background:none !important; box-shadow:none !important; clip-path:none !important; outline:none !important;
+  font-family:var(--f-body) !important; font-weight:400 !important; font-size:1.1rem !important; letter-spacing:0 !important; text-transform:none !important; color:var(--q-ink) !important; }
+.q-pal-in input::placeholder{ color:var(--faint); }
+.q-pal-in kbd{ font-family:var(--f-mono); font-size:.66rem; padding:3px 7px; border:1px solid var(--line-2); color:var(--text-2); }
+.q-pal-list{ max-height:min(56vh, 460px); overflow-y:auto; padding:8px; }
+.q-pal-h{ padding:10px 12px 6px; font-family:var(--f-mono); font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); }
+.q-pal-it{ all:unset; box-sizing:border-box; width:100%; display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:12px; height:46px; padding:0 12px; cursor:pointer;
+  color:var(--text-2); clip-path:var(--clip-sm); font-family:var(--f-body); font-size:1rem; }
+.q-pal-it svg{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:square; justify-self:center; }
+.q-pal-it small{ font-family:var(--f-mono); font-size:.68rem; color:var(--faint); letter-spacing:.06em; }
+.q-pal-it b{ font-weight:500; color:var(--q-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.q-pal-it b em{ font-style:normal; color:var(--muted); margin-left:8px; font-size:.9rem; }
+.q-pal-it.on{ background:var(--accent); color:var(--on-accent); }
+.q-pal-it.on :is(b, small, b em){ color:var(--on-accent); }
+.q-pal-none{ padding:22px 12px; color:var(--muted); font-size:.95rem; }
+.q-pal-ft{ display:flex; gap:18px; padding:10px 18px; border-top:1px solid var(--line); font-family:var(--f-mono); font-size:.66rem; letter-spacing:.08em; color:var(--faint); }
+@keyframes qFade{ from{ opacity:0; } }
+
+/* ---------- 13.3 En-tête d'écran (.cu-hero) : grand numéro de quai en contour, titre, actions à droite ---------- */
+html[data-da="quantum"] .cu-hero{ display:grid !important; grid-template-columns:auto minmax(0,1fr) !important; align-items:end; gap:18px 20px; padding:0 0 28px !important; margin:0 0 6px !important; border-bottom:0; animation:none; }
+html[data-da="quantum"] .cu-hero::before{ content:attr(data-q-n); grid-column:1; grid-row:1; align-self:end; font-family:var(--f-hud); font-weight:800; font-size:4.6rem; line-height:.78; color:transparent; -webkit-text-stroke:1.5px rgba(236,232,225,.45); }
+html[data-da="quantum"] .cu-hero:not([data-q-n])::before{ content:none; }
+html[data-da="quantum"] .cu-hero:not([data-q-n]){ grid-template-columns:minmax(0,1fr) !important; }
+html[data-da="quantum"] .cu-hero::after{ content:none !important; }
+html[data-da="quantum"] .cu-hero-copy{ max-width:none; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"t a" "k a" "l a"; column-gap:24px; align-items:end; }
+html[data-da="quantum"] .cu-hero-t{ grid-area:t; margin:0 !important; font-weight:800 !important; font-size:clamp(2.4rem, 1.4rem + 2.4vw, 3.7rem) !important; line-height:.86 !important; letter-spacing:0 !important; }
+html[data-da="quantum"] .cu-hero-t span{ color:var(--q-ink); text-shadow:none; }
+html[data-da="quantum"] .cu-kicker{ grid-area:k; margin-top:10px; font-size:.7rem; letter-spacing:.16em; color:var(--muted); }
+html[data-da="quantum"] .cu-kicker i{ background:var(--accent); box-shadow:0 0 10px var(--accent); }
+html[data-da="quantum"] .cu-hero-l{ display:none; }
+html[data-da="quantum"] .cu-hero-a{ grid-area:a; margin:0 !important; align-self:end; gap:10px; flex-wrap:nowrap; }
+html[data-da="quantum"] .cu-hero .cu-scene{ display:none !important; }
+@media (max-width:899.98px){
+  html[data-da="quantum"] .cu-hero::before{ display:none; }
+  html[data-da="quantum"] .cu-hero{ grid-template-columns:minmax(0,1fr) !important; }
+  html[data-da="quantum"] .cu-hero-copy{ grid-template-columns:minmax(0,1fr); grid-template-areas:"t" "k" "a"; }
+  html[data-da="quantum"] .cu-hero-a{ margin-top:16px !important; flex-wrap:wrap; }
+}
+
+/* le pont (dashboard) : la mission en cours sur une plaque chaude, la route à droite */
+html[data-da="quantum"] .cu-hero.cu-home-head{ position:relative; isolation:isolate; grid-template-columns:minmax(0,1fr) minmax(0,520px) !important; align-items:stretch; gap:0; padding:0 !important; margin:0 0 30px !important; min-height:300px; overflow:hidden; clip-path:var(--clip);
+  background:radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--accent) 14%, #121317), #0c0d10 60%); box-shadow:inset 0 0 0 1px var(--line); }
+html[data-da="quantum"] .cu-hero.cu-home-head::before{ content:none; }
+html[data-da="quantum"] .cu-home-head .cu-hero-copy{ padding:28px 30px; grid-template-columns:minmax(0,1fr); grid-template-areas:"k" "t" "l" "a"; align-content:start; row-gap:0; }
+html[data-da="quantum"] .cu-home-head .cu-kicker{ margin:0 0 16px; }
+html[data-da="quantum"] .cu-home-head .cu-hero-t{ font-size:clamp(2.6rem, 1.4rem + 2.8vw, 4.4rem) !important; }
+html[data-da="quantum"] .cu-home-head .cu-hero-t span{ color:var(--accent); text-shadow:var(--glow); }
+html[data-da="quantum"] .cu-home-head .cu-hero-l{ display:block; margin-top:16px; font-size:1.05rem; color:var(--text-2); }
+html[data-da="quantum"] .cu-home-head .cu-hero-a{ margin-top:26px !important; justify-self:start; }
+html[data-da="quantum"] .cu-home-head .cu-scene{ display:block !important; margin:0; height:auto; border:0 !important; border-left:1px solid var(--line) !important; background:none !important; box-shadow:none !important; transform:none !important; clip-path:none; }
+html[data-da="quantum"] .cu-home-head .cu-scene:hover{ transform:none; }
+html[data-da="quantum"] .cu-home-head .cu-scene svg{ width:100%; height:100%; }
+html[data-da="quantum"] .cu-home-head .cu-scene .cs-grid{ opacity:.35; }
+@media (max-width:1099.98px){ html[data-da="quantum"] .cu-hero.cu-home-head{ grid-template-columns:minmax(0,1fr) !important; } html[data-da="quantum"] .cu-home-head .cu-scene{ display:none !important; } }
+
+/* ---------- 13.4 Chiffres clés : grands chiffres, pas de boîtes ---------- */
+html[data-da="quantum"] .mk-stats:not([hidden]){ background:none !important; border:0 !important; border-top:1px solid var(--line) !important; border-bottom:1px solid var(--line) !important; }
+html[data-da="quantum"] .mk-stats .mk-stat{ background:none !important; border:0 !important; padding:22px 26px !important; display:flex; flex-direction:column-reverse; gap:10px; position:relative; }
+html[data-da="quantum"] .mk-stats .mk-stat + .mk-stat::before{ content:""; position:absolute; left:0; top:22px; bottom:22px; width:1px; background:var(--line); }
+html[data-da="quantum"] .mk-stat-v{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:3.4rem !important; line-height:.85 !important; letter-spacing:0 !important; }
+html[data-da="quantum"] .mk-stat-v.green{ color:var(--q-ink) !important; }
+html[data-da="quantum"] .mk-stat-l{ font-size:.68rem !important; }
+@media (min-width:900px){ html[data-da="quantum"] #clientHomeStats:not([hidden]){ grid-template-columns:repeat(4, minmax(0,1fr)) !important; }
+  html[data-da="quantum"] #clientHomeStats .mk-stat{ border:0 !important; } }
+
+html[data-da="quantum"] .cu-strip{ background:none; border:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+html[data-da="quantum"] .cu-strip > div{ border-right:0; position:relative; padding:20px 26px; display:flex; flex-direction:column-reverse; gap:10px; }
+html[data-da="quantum"] .cu-strip > div + div::before{ content:""; position:absolute; left:0; top:20px; bottom:20px; width:1px; background:var(--line); }
+html[data-da="quantum"] .cu-strip dt{ font-family:var(--f-hud); font-weight:800; font-size:3rem; line-height:.85; color:var(--q-ink); text-shadow:none; }
+html[data-da="quantum"] .cu-strip dt.ok{ color:var(--q-ink); text-shadow:none; }
+html[data-da="quantum"] .cu-strip dt.pirate{ color:var(--danger); text-shadow:0 0 18px color-mix(in srgb, var(--danger) 40%, transparent); }
+html[data-da="quantum"] .cu-strip dd{ margin:0; font-family:var(--f-mono); font-weight:500; font-size:.68rem; letter-spacing:.16em; }
+
+/* ---------- 13.5 Sections numérotées : grand numéro de quai en contour ---------- */
+html[data-da="quantum"] .cu-sec-h{ align-items:flex-end !important; gap:22px; margin:0 0 30px; padding-bottom:16px; border-bottom:0; }
+html[data-da="quantum"] .cu-sec-h::after{ left:0; right:0; width:auto; height:1px; bottom:0; background:linear-gradient(90deg, var(--accent), rgba(236,232,225,.16) 160px, rgba(236,232,225,.06)); box-shadow:none; }
+html[data-da="quantum"] .cu-sec-k{ background:none !important; padding:0 !important; margin:0 !important; align-self:flex-end !important;
+  font-family:var(--f-hud) !important; font-weight:800; font-size:4.6rem !important; line-height:.78 !important; color:transparent !important; -webkit-text-stroke:1.5px rgba(236,232,225,.55); }
+html[data-da="quantum"] .cu-sec-tt h2{ font-size:2.3rem !important; letter-spacing:.01em !important; line-height:.9; }
+html[data-da="quantum"] .cu-sec-tt p{ margin-top:8px; color:var(--muted); font-size:1rem; }
+html[data-da="quantum"] .cu-sec-h .mk-link{ align-self:flex-end; }
+html[data-da="quantum"] .cu-dsec + .cu-dsec, html[data-da="quantum"] .cu-dsec{ margin-top:40px; }
+@media (max-width:899.98px){ html[data-da="quantum"] .cu-sec-k{ font-size:3rem !important; } html[data-da="quantum"] .cu-sec-tt h2{ font-size:1.6rem !important; } }
+
+/* ---------- 13.6 Cartes : plaques holo (lueur qui suit la souris, montée au survol) ---------- */
+html[data-da="quantum"] .ds-card{ position:relative; }
+html[data-da="quantum"] .ds-card::after{ content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%); }
+html[data-da="quantum"] .ds-card:hover::after{ opacity:1; }
+html[data-da="quantum"] .ds-card:hover{ border-color:var(--line-2) !important; }
+html[data-da="quantum"] .ds-card img{ transition:transform .8s var(--ease), filter .4s; }
+html[data-da="quantum"] .ds-card:hover img{ transform:scale(1.06); filter:saturate(1.15); }
+html[data-da="quantum"] .mk-box{ transition:border-color .3s; }
+html[data-da="quantum"] .mk-cta-card .t{ font-family:var(--f-hud); font-weight:800; font-size:2rem; line-height:.9; letter-spacing:.01em; }
+
+/* ---------- 13.7 Pied de page : une ligne sobre ---------- */
+html[data-da="quantum"] body.cu-shell .wrap > footer, html[data-da="quantum"] body.cu-shell .cu-legal, html[data-da="quantum"] body.cu-shell .uex-credit{ opacity:.7; }
+html[data-da="quantum"] body.cu-shell .discord-cta{ clip-path:var(--clip); }
+
+/* ---------- 13.8 Entrée de page en cascade (cu-q.js pose .q-rise et --qi) ---------- */
+html[data-da="quantum"] .q-rise{ animation:qRise .85s var(--ease) both; animation-delay:calc(var(--qi, 0) * 85ms + 120ms); }
+html[data-da="quantum"] .q-rise .cu-hero-t{ animation:qType .9s var(--ease) both; animation-delay:calc(var(--qi, 0) * 85ms + 220ms); }
+@keyframes qRise{ from{ opacity:0; transform:translateY(46px); filter:blur(10px); } to{ opacity:1; transform:none; filter:none; } }
+@keyframes qType{ from{ opacity:0; letter-spacing:.3em; filter:blur(12px); } to{ opacity:1; filter:none; } }
+@keyframes qHolo{ 0%{ opacity:0; transform:perspective(1300px) rotateY(-40deg) rotateX(12deg) scale(.9); filter:brightness(3) blur(6px); }
+  40%{ opacity:.6; } 60%{ opacity:.2; } 75%{ opacity:1; } 100%{ opacity:1; transform:perspective(1300px) rotateY(-15deg) rotateX(5deg); filter:none; } }
+html[data-da="quantum"] #app section:not([hidden]){ animation:none; }
+
+/* =====================================================================
+   14. ÉCRANS « SPATIOPORT »
+   Mêmes briques, autre poste : tableau des départs (jobs), caisses (market),
+   rail d'étapes numéroté (parcours), onglets en segment, plaques à coins coupés.
+   ===================================================================== */
+
+/* ---------- 14.1 Onglets : segment, la pastille d'accent glisse (rail .q-rail de cu-q.js) ---------- */
+html[data-da="quantum"] :is(.tabs, .tabs-client):not([hidden]){ display:inline-flex; width:auto !important; max-width:100%; width:max-content !important; align-self:flex-start; justify-self:start; flex:none !important; gap:0 !important; padding:3px !important; margin-bottom:26px; isolation:isolate;
+  border:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-sm); background:rgba(8,9,11,.6) !important; overflow-x:auto; scrollbar-width:none; }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn{ height:38px !important; padding:0 16px !important; border:0 !important; background:none !important; box-shadow:none !important;
+  font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.02rem !important; letter-spacing:.03em !important; text-transform:uppercase; color:var(--muted) !important; z-index:1; transition:color .25s; white-space:nowrap; }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn:hover{ color:var(--q-ink) !important; }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn.active{ color:var(--on-accent) !important; text-shadow:none !important; }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn .notif-dot{ background:var(--accent); }
+html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn.active .notif-dot{ background:var(--on-accent); }
+html[data-da="quantum"] :is(.tabs, .tabs-client) > .q-rail{ top:3px !important; bottom:3px !important; height:auto !important; left:0 !important; z-index:0 !important; background:var(--accent) !important; box-shadow:none !important; clip-path:var(--clip-sm);
+  transition:transform .4s var(--q-spring), width .4s var(--q-spring) !important; }
+html[data-da="quantum"] :is(.tabs, .tabs-client):not(.q-has-rail) .tab-btn.active{ background:var(--accent) !important; clip-path:var(--clip-sm); }
+
+/* ---------- 14.2 Market : des caisses ---------- */
+html[data-da="quantum"] .ds-card{ border:0 !important; background:none !important; box-shadow:none !important; clip-path:none !important; overflow:visible; display:flex; flex-direction:column; transition:transform .45s var(--ease) !important; }
+html[data-da="quantum"] .ds-card.is-link:hover{ transform:translateY(-6px); }
+html[data-da="quantum"] .ds-card::after{ content:none !important; }
+html[data-da="quantum"] .ds-card-k{ position:absolute; z-index:2; left:12px; right:10px; top:10px; padding:0 !important; border:0 !important; background:none !important; pointer-events:none; }
+html[data-da="quantum"] .ds-card-k > *{ pointer-events:auto; }
+html[data-da="quantum"] .ds-card-kind{ font-family:var(--f-mono) !important; font-size:.62rem !important; letter-spacing:.12em !important; color:var(--muted) !important; }
+html[data-da="quantum"] .ds-card-kind svg{ display:none; }
+html[data-da="quantum"] .ds-card-media{ position:relative; overflow:hidden; border:0 !important; clip-path:polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px);
+  background:radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 20%, #14161a) 0, #0b0c0f 70%) !important; }
+html[data-da="quantum"] .ds-card-media::before{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.7;
+  background:linear-gradient(rgba(236,232,225,.05) 1px, transparent 1px) 0 0/100% 22px, linear-gradient(90deg, rgba(236,232,225,.05) 1px, transparent 1px) 0 0/22px 100%; }
+html[data-da="quantum"] .ds-card-media > *{ position:relative; z-index:1; }
+html[data-da="quantum"] .ds-card-media > :is(svg, .ds-ph, .card-ph){ filter:drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 60%, transparent)); transition:transform .6s var(--ease); }
+html[data-da="quantum"] .ds-card:hover .ds-card-media > :is(svg, .ds-ph, .card-ph){ transform:scale(1.12) rotate(-4deg); }
+html[data-da="quantum"] .ds-card-b, html[data-da="quantum"] .ds-card-f{ background:#0e0f12 !important; box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line); }
+html[data-da="quantum"] .ds-card-b{ flex:1; padding:14px 16px 8px !important; border:0 !important; }
+html[data-da="quantum"] .ds-card-f{ padding:8px 16px 14px !important; border:0 !important; clip-path:polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line), inset 0 -1px 0 var(--line); }
+html[data-da="quantum"] .ds-card-b:last-child{ clip-path:polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line), inset 0 -1px 0 var(--line); }
+html[data-da="quantum"] .ds-card-t{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.4rem !important; line-height:1 !important; letter-spacing:.01em !important; text-transform:uppercase; color:var(--q-ink) !important; }
+html[data-da="quantum"] .ds-card .ds-price{ font-weight:700 !important; font-size:1.15rem !important; color:var(--accent) !important; }
+html[data-da="quantum"] .ds-card.is-link .ds-card-f::after{ content:"Voir →"; margin-left:auto; font-family:var(--f-hud); font-weight:800; font-size:.95rem; text-transform:uppercase; color:var(--accent); opacity:0; transform:translateX(-6px); transition:opacity .25s, transform .25s var(--ease); }
+html[lang="en"][data-da="quantum"] .ds-card.is-link .ds-card-f::after{ content:"View →"; }
+html[data-da="quantum"] .ds-card.is-link:hover .ds-card-f::after{ opacity:1; transform:none; }
+html[data-da="quantum"] .ds-card.is-link .ds-card-f{ display:flex; align-items:center; justify-content:flex-start; }
+
+/* ---------- 14.3 Jobs : le tableau des départs ---------- */
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid){ display:flex !important; flex-direction:column; gap:0 !important; position:relative; isolation:isolate; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid)::before{ content:""; position:absolute; inset:0; z-index:-1; clip-path:var(--clip); background:linear-gradient(180deg, rgba(22,24,28,.92), rgba(12,13,16,.94)); box-shadow:inset 0 0 0 1px var(--line); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job{
+  display:grid !important; grid-template-columns:132px minmax(0,1fr) 180px 210px; column-gap:20px; row-gap:3px; align-items:center; align-content:center;
+  min-height:76px; padding:14px 20px !important; margin:0 !important; border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important;
+  background:none !important; box-shadow:none !important; clip-path:none !important; transform:none !important; cursor:pointer; transition:background .2s !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job::before, html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job::after{ content:none !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job:first-child{ border-top:0 !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job:hover{ background:color-mix(in srgb, var(--accent) 7%, transparent) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job:focus-visible{ outline:2px solid var(--q-ink); outline-offset:-3px; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job.is-pirate{ box-shadow:inset 3px 0 0 var(--danger) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) :is(.cu-job-cover, .cu-job-art){ display:none !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) :is(.cu-job-top, .cu-job-foot){ display:contents !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-cat{ grid-column:1; grid-row:1 / span 2; align-self:center; display:flex; align-items:center; gap:10px; margin:0 !important;
+  font-family:var(--f-mono) !important; font-size:.68rem !important; letter-spacing:.12em !important; color:var(--text-2) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-cat svg{ width:26px !important; height:26px !important; flex:none; color:var(--q-ink); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job.is-pirate .cu-job-cat svg{ color:var(--danger); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-flag.legal, html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-voice{ display:none !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-flag.pirate{ grid-column:1; grid-row:3; justify-self:start; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-t{ grid-column:2; grid-row:1; margin:0 !important; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.45rem !important; line-height:1 !important; text-transform:uppercase;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:0 !important; -webkit-line-clamp:unset; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) :is(.cu-job-meta, .cu-job-target, .cu-job-when, .cu-job-ships){ grid-column:2; margin:0 !important; padding:0 !important; border:0 !important; font-size:.84rem !important; color:var(--muted) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-when{ display:inline-flex; align-items:center; gap:6px; font-family:var(--f-mono) !important; font-size:.74rem !important; color:var(--text-2) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-when svg{ width:13px; height:13px; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw{ grid-column:3; grid-row:1 / span 2; margin:0 !important; display:flex; flex-direction:column; gap:2px; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw b{ font-family:var(--f-mono) !important; font-weight:700 !important; font-size:1.1rem !important; color:var(--accent) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw small{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.08em; color:var(--muted); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots{ grid-column:4; grid-row:1 / span 2; justify-self:end; display:flex; align-items:center; gap:4px; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots i{ width:12px !important; height:18px !important; border:0 !important; background:rgba(236,232,225,.12) !important; clip-path:polygon(3px 0, 100% 0, 100% 100%, 0 100%, 0 3px); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots i.on{ background:var(--q-ink) !important; }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots b{ margin-left:6px; font-family:var(--f-mono); font-size:.78rem; color:var(--text-2); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-by{ grid-column:4; justify-self:end; margin:0 !important; padding:0 !important; border:0 !important; }
+@media (max-width:1099.98px){
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job{ grid-template-columns:minmax(0,1fr) auto; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-cat{ grid-column:1; grid-row:auto; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) :is(.cu-job-t, .cu-job-meta, .cu-job-target, .cu-job-when, .cu-job-ships){ grid-column:1; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-t{ white-space:normal; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw{ grid-column:2; grid-row:1 / span 2; align-items:flex-end; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots, html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-by{ grid-column:2; grid-row:auto; }
+  html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-flag.pirate{ grid-column:1; grid-row:auto; }
+}
+
+/* ---------- 14.4 Parcours (trade, créations) : rail d'étapes numéroté ---------- */
+html[data-da="quantum"] .ds-fn-rail{ counter-reset:qstep; gap:0 !important; }
+html[data-da="quantum"] .ds-fn-seg{ counter-increment:qstep; display:grid !important; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; column-gap:12px; row-gap:2px; align-items:end;
+  padding:12px 14px !important; color:var(--muted); box-shadow:inset 0 -2px 0 rgba(236,232,225,.1); transition:color .2s, box-shadow .3s; }
+html[data-da="quantum"] .ds-fn-seg::before{ content:counter(qstep, decimal-leading-zero); grid-column:1; grid-row:1 / span 2; font-family:var(--f-hud); font-weight:800; font-size:2.1rem; line-height:.8; color:transparent; -webkit-text-stroke:1.2px var(--muted); }
+html[data-da="quantum"] .ds-fn-seg.is-done::before{ -webkit-text-stroke-color:var(--text-2); }
+html[data-da="quantum"] .ds-fn-seg[data-fn-pre]::before{ content:"+"; }
+html[data-da="quantum"] .ds-fn-seg i{ display:none !important; }
+html[data-da="quantum"] .ds-fn-seg span{ grid-column:2; font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.66rem !important; letter-spacing:.14em !important; color:currentColor !important; }
+html[data-da="quantum"] .ds-fn-seg b{ grid-column:2; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.1rem !important; text-transform:uppercase; color:var(--q-ink) !important; min-height:1.05em; }
+html[data-da="quantum"] .ds-fn-seg.is-done{ color:var(--text-2); box-shadow:inset 0 -2px 0 var(--text-2); }
+html[data-da="quantum"] .ds-fn-seg.is-done:hover{ color:var(--q-ink); }
+html[data-da="quantum"] .ds-fn-seg.is-on{ color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent), 0 2px 14px -6px var(--accent); }
+html[data-da="quantum"] .ds-fn-seg.is-on::before{ color:var(--accent); -webkit-text-stroke:0; text-shadow:var(--glow); }
+html[data-da="quantum"] .ds-fn-search input{ border:0 !important; background:none !important; box-shadow:none !important; clip-path:none !important; }
+@media (max-width:899.98px){ html[data-da="quantum"] .ds-fn-seg{ padding:10px 8px !important; } html[data-da="quantum"] .ds-fn-seg::before{ font-size:1.6rem; } html[data-da="quantum"] .ds-fn-seg b{ display:none; } }
+
+/* ---------- 12. Mouvement réduit : état final directement ---------- */
+@media (prefers-reduced-motion:reduce){
+  html[data-da="quantum"] .q-scan{ display:none; }
+  html[data-da="quantum"] :is(.q-rise, .q-rise .cu-hero-t, .q-rise .cu-scene, .cu-scene::after){ animation:none !important; }
+  .q-lock, .q-rail, html[data-da="quantum"] .q-tilt{ transition:none !important; }
+}
+
+/* ---------- Menu › Apparence : aperçu des deux styles (visible quelle que soit la DA) ---------- */
+.cu-me-c.cu-me-da-quantum i{ background:radial-gradient(1.2px 1.2px at 18% 30%, #fff 99%, transparent), radial-gradient(1px 1px at 62% 22%, #fff 99%, transparent), radial-gradient(1.4px 1.4px at 80% 64%, var(--c) 99%, transparent), radial-gradient(1px 1px at 38% 70%, #fff 99%, transparent),
+  radial-gradient(120% 90% at 50% 160%, color-mix(in srgb, var(--c) 45%, #07080a) 0 48%, transparent 50%), #07080a; }
+.cu-me-c.cu-me-da-terminal i{ background:repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px), linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, #050709), color-mix(in srgb, var(--c) 12%, #050709)); }

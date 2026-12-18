@@ -17,7 +17,7 @@
   /* ------------------------------------------------------------------ textes */
   var TXT = {
     fr:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Marché', orders:'Dashboard', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', trade:'Commerce', refinery:'Raffinerie', create:'Créer', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Market', orders:'Le pont', company:'Mon entreprise', courier:'Coursier', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', create:'Créer', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
       co:{ k:'Mon entreprise', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
       extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
       dash:{ cur:['Commandes en cours','Le suivi en direct de tes livraisons.'], again:['Commander à nouveau','Tes dernières livraisons, en un clic.'],
@@ -66,7 +66,7 @@
       }
     },
     en:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Dashboard', company:'My company', courier:'Courier', jobs:'Jobs', trade:'Trade', refinery:'Refinery', create:'Create', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
+      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Bridge', company:'My company', courier:'Courier', jobs:'Jobs', trade:'Trade', refinery:'Refinery', create:'Create', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
       co:{ k:'My company', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
       extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
       dash:{ cur:['Orders in progress','Live tracking of your deliveries.'], again:['Order again','Your latest deliveries, one click away.'],
@@ -144,10 +144,11 @@
     career:'<path d="M4 20h4v-5H4zM10 20h4v-9h-4zM16 20h4V5h-4z"/><path d="M4 9 9 5l3 2 5-4"/>',
     profile:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>',
     radio:'<rect x="3.5" y="8" width="17" height="11.5"/><path d="M7 8 16 3.5"/><circle cx="15.5" cy="13.75" r="2.6"/><path d="M7 12h3M7 15.5h3"/>',
+    refinery:'<path d="M5 21V10l4 3V9l4 3V7l6 4v10z"/><path d="M15 4c0-1.2 1-2 2-2M19 5c0-1 .6-1.6 1.4-1.8"/><path d="M8 17h2M13 17h2"/>',
     arcade:'<path d="M7 9h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.3A3 3 0 0 1 3 14.5V13a4 4 0 0 1 4-4z"/><path d="M8 11.5v3M6.5 13h3"/><path d="M15.5 12.5h.01M17.5 14h.01"/>'
   };
-  var ITEMS = ['landing','orders','market','jobs','trade','company','rank','admin','faq','ingame','more'];
-  var MOBILE_MORE = ['trade','rank','admin','faq','ingame'];
+  var ITEMS = ['landing','orders','market','jobs','trade','refinery','company','rank','admin','faq','ingame','more'];
+  var MOBILE_MORE = ['trade','refinery','rank','admin','faq','ingame'];
   var coSub = null;   // sous-onglet de « Mon entreprise » : shop | courier | profile
   function svg(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>'; }
 
@@ -339,7 +340,7 @@
     var guest = isGuest(), vs = views(), on = activeKey();
     nav.querySelectorAll('.cu-nav-btn:not(.cu-off-b)').forEach(function(b){
       var k = b.getAttribute('data-k');
-      var show = k === 'landing' ? guest : (k === 'more' || k === 'jobs' || k === 'trade' || k === 'faq' || k === 'ingame' || k === 'rank' || k === 'market' || k === 'orders' || k === 'company' || (!guest && vs.indexOf(k) !== -1));
+      var show = k === 'landing' ? guest : (k === 'more' || k === 'jobs' || k === 'trade' || k === 'faq' || k === 'ingame' || k === 'rank' || k === 'market' || k === 'orders' || k === 'company' || (k === 'refinery' && !!CUSTOM.refinery) || (!guest && vs.indexOf(k) !== -1));
       b.classList.toggle('cu-m-more', MOBILE_MORE.indexOf(k) !== -1);
       b.hidden = !show;
       b.classList.toggle('locked', guest && (k === 'orders' || k === 'company' || k === 'jobs'));
@@ -372,7 +373,7 @@
     var st = $('cuSecTitle'); if(!st) return;
     var title = $('pageTitle'), on = activeKey(), t = T();
     var txt = (title && !title.hidden && title.textContent && title.textContent.trim() !== '—') ? title.textContent.trim() : (t.nav[on] || '');
-    if(on === 'company') txt = t.nav.company;
+    if(on === 'company' || on === 'orders' || on === 'market' || on === 'trade') txt = t.nav[on];
     else if(vis('view-profile')) txt = t.extra.profile;
     else if(vis('view-public-profile')) txt = t.extra.pilot;
     else if(vis('view-shops-directory')) txt = t.extra.shops;
@@ -960,6 +961,7 @@
     register:function(key, opts){ CUSTOM[key] = opts; sync(); },
     go:go, sync:sync, top:top, esc:esc, lang:lang, isGuest:isGuest, sceneHtml:sceneHtml, svg:svg,
     current:function(){ return activeKey(); }, createStep:createStep,
+    create:openCreate, createKeys:function(){ return createKeys(); }, createLabel:createLabel,
     setDot:function(key, on){ extraDots[key] = !!on; dots(); },
     addScene:function(name, fn){ SCENES[name] = fn; },
     secHead:secHead,

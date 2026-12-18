@@ -1,0 +1,235 @@
+/* =====================================================================
+   COURIERS UNITED · STYLES GLOBAUX (skins)
+   Un style change la palette, les textures (fond, boutons, encarts) et la police des titres.
+   Il ne change jamais la construction des pages : mêmes écrans, mêmes composants (cu-sp.css, cu-q.css).
+   Site : toujours « Terminal » (posé dans index.html, l ADN du site) ; overlay : Spatioport (cu-ovsp.css). API : CUQ.skin('spatioport' | 'terminal') → html[data-skin], mémorisé dans localStorage 'cu-skin'.
+   « Spatioport » est le style de base (aucun attribut, ou data-skin="spatioport").
+   Règles de perf : aucune :has(), rien d'animé en boucle ici.
+   ===================================================================== */
+
+/* =====================================================================
+   STYLE « SPATIOPORT » (base) — quai sombre, ciel étoilé, accent ambre.
+   La couleur d'origine de chaque style est fixe (l'ancien choix de couleur ne s'applique plus) ;
+   par-dessus, le joueur peut choisir une palette : html[data-pal="cobalt" | "radar" | "soleil"] (CUQ.pal, mémorisé par style).
+   Le rouge reste au mode pirate dans toutes les palettes.
+   ===================================================================== */
+html[data-da="quantum"]:not([data-pal]):not(.cu-pirate){ --accent:#ffa43a; }
+
+/* ---------- Palettes · Spatioport : fond, surfaces, textes et accent ---------- */
+/* COBALT */
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"]:not(.cu-pirate){ --accent:#4d8dff; }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"]{
+  --q-void:#06080d; --q-ink:#e8ecf4; --bg:#06080d; --bg2:#090c13; --panel:#0d111a; --panel-2:#121826;
+  --line:rgba(200,215,255,.1); --line-2:rgba(200,215,255,.24); --border:var(--line); --border-2:var(--line-2);
+  --text:#e8ecf4; --text-2:#b3bccb; --muted:#8791a3; --faint:#566072; --pop-bg:#0d111a; --on-accent:#050812; --warn:#9fe3ff;
+}
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#e8ecf4; --ink2:#b3bccb; --mute:#8791a3; --faint:#566072; --line:rgba(200,215,255,.1); --line2:rgba(200,215,255,.24); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #080b12) 0, #06080d 16%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .spx .nav{ background:rgba(7,9,15,.92); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgba(17,22,34,.92), rgba(9,12,19,.94)); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #0f1524), #090c13 60%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:#090c13 !important; }
+/* RADAR */
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"]:not(.cu-pirate){ --accent:#b8f24a; }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"]{
+  --q-void:#070906; --q-ink:#e9eee2; --bg:#070906; --bg2:#0b0e09; --panel:#0f130c; --panel-2:#141910;
+  --line:rgba(215,235,190,.1); --line-2:rgba(215,235,190,.24); --border:var(--line); --border-2:var(--line-2);
+  --text:#e9eee2; --text-2:#b6bfab; --muted:#889280; --faint:#58614f; --pop-bg:#0f130c; --on-accent:#0a1004; --warn:#ffd447;
+}
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#e9eee2; --ink2:#b6bfab; --mute:#889280; --faint:#58614f; --line:rgba(215,235,190,.1); --line2:rgba(215,235,190,.24); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #0a0c08) 0, #070906 16%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx .nav{ background:rgba(8,10,7,.92); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgba(20,25,16,.92), rgba(11,14,9,.94)); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #10140c), #0b0e09 60%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:#0b0e09 !important; }
+/* BRAISE */
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"]:not(.cu-pirate){ --accent:#ffd43b; }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"]{
+  --q-void:#090805; --q-ink:#f5f1e2; --bg:#090805; --bg2:#0d0c08; --panel:#14120b; --panel-2:#1a170e;
+  --line:rgba(255,225,130,.1); --line-2:rgba(255,225,130,.24); --border:var(--line); --border-2:var(--line-2);
+  --text:#f5f1e2; --text-2:#c6bfa6; --muted:#979078; --faint:#615b48; --pop-bg:#14120b; --on-accent:#1a1400; --warn:#ffb35c;
+}
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#f5f1e2; --ink2:#c6bfa6; --mute:#979078; --faint:#615b48; --line:rgba(255,225,130,.1); --line2:rgba(255,225,130,.24); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #0c0b07) 0, #090805 16%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx .nav{ background:rgba(11,10,6,.92); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgba(26,23,14,.92), rgba(14,13,8,.94)); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #19160c), #0d0c08 60%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:#0d0c08 !important; }
+
+/* ---------- Palettes · Terminal : seul l'accent change, la console teinte tout le reste à partir de lui ---------- */
+html[data-skin="terminal"][data-pal="cobalt"]:not(.cu-pirate){ --accent:#4d8dff; }
+html[data-skin="terminal"][data-pal="radar"]:not(.cu-pirate){ --accent:#b8f24a; }
+html[data-skin="terminal"][data-pal="soleil"]:not(.cu-pirate){ --accent:#ffd43b; }   /* jaune soleil (remplace l'ancienne « braise ») */
+
+/* =====================================================================
+   STYLE « TERMINAL » — la console ambrée du site historique, posée sur la nouvelle DA
+   ===================================================================== */
+@font-face{ font-family:'CU Term'; src:url('/fonts/oxanium-latin-700-normal.woff2') format('woff2'); font-weight:600 900; font-display:swap; size-adjust:72%; }
+@font-face{ font-family:'CU Term'; src:url('/fonts/oxanium-latin-500-normal.woff2') format('woff2'); font-weight:400 500; font-display:swap; size-adjust:72%; }
+
+/* ---------- 1. Jetons : ambre, texte légèrement teinté, traits ambrés ---------- */
+html[data-skin="terminal"]:not(.cu-pirate){ --accent:#ffa43a; }
+html[data-skin="terminal"]{
+  --t-bg:color-mix(in srgb, var(--accent) 3%, #09090a);
+  --t-panel:color-mix(in srgb, var(--accent) 5%, #111112);
+  --t-panel2:color-mix(in srgb, var(--accent) 7%, #141415);
+  --t-deep:color-mix(in srgb, var(--accent) 4%, #0c0c0d);
+  --t-on:color-mix(in srgb, var(--accent) 20%, #050505);
+  --f-hud:'CU Term', 'CU Hud', 'Segoe UI', system-ui, sans-serif;
+  --f-head:var(--f-hud);
+  --q-ink:color-mix(in srgb, var(--accent) 10%, #eef0ea);
+  --bg:var(--t-bg); --bg2:var(--t-deep);
+  --panel:var(--t-panel); --panel-2:var(--t-panel2);
+  --line:color-mix(in srgb, var(--accent) 18%, transparent); --line-2:color-mix(in srgb, var(--accent) 38%, transparent);
+  --border:var(--line); --border-2:var(--line-2);
+  --text:var(--q-ink); --text-2:color-mix(in srgb, var(--accent) 20%, #b4b8b1); --muted:color-mix(in srgb, var(--accent) 30%, #7f8680); --faint:color-mix(in srgb, var(--accent) 30%, #4f534e);
+  --tile-bg:linear-gradient(color-mix(in srgb, var(--accent) 6%, transparent), transparent 140px), var(--t-panel);
+  --pop-bg:var(--t-panel);
+  --ok:#3cf08c; --warn:#ffd447;
+  --glow:0 0 22px color-mix(in srgb, var(--accent) 45%, transparent);
+  --clip:none;
+}
+html[data-skin="terminal"] .spx,
+html[data-skin="terminal"] body.sp-on #cuJobModal:not(.sp-jf){
+  --ink:color-mix(in srgb, var(--accent) 10%, #eef0ea);
+  --ink2:color-mix(in srgb, var(--accent) 20%, #b4b8b1);
+  --mute:color-mix(in srgb, var(--accent) 30%, #7f8680);
+  --faint:color-mix(in srgb, var(--accent) 30%, #4f534e);
+  --line:color-mix(in srgb, var(--accent) 18%, transparent);
+  --line2:color-mix(in srgb, var(--accent) 40%, transparent);
+  --clip:none;
+  --clip-s:polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  --glow:0 0 22px color-mix(in oklab, var(--a) 45%, transparent);
+}
+
+/* ---------- 2. Fond : grille de points ambrée et lueur au zénith, lignes de balayage ; la grille s'anime via le canvas (cu-q.js) ---------- */
+/* le fond est posé sur <html> : le canvas animé (z-index négatif) passe ainsi au-dessus de la grille et sous le contenu */
+html[data-skin="terminal"] body{ background:transparent !important; }
+html[data-skin="terminal"]{
+  background-color:var(--t-bg) !important;
+  background-image:
+    radial-gradient(1100px 520px at 60% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 11%, transparent) 1px, transparent 1.4px) !important;
+  background-size:auto, 22px 22px !important;
+  background-attachment:fixed !important;
+}
+html[data-skin="terminal"] .q-limb{ display:none !important; }
+/* le canvas du ciel dessine ici la console qui respire (faisceau, échos, données : cu-q.js) par-dessus la grille fixe */
+html[data-skin="terminal"] .q-sky{ background:transparent; }
+html[data-skin="terminal"] body::after{
+  content:""; position:fixed; inset:0; z-index:200; pointer-events:none;
+  background:repeating-linear-gradient(180deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);
+}
+
+/* ---------- 3. Titres : police console, chasse large, lueur ambrée ---------- */
+html[data-skin="terminal"] .spx .cd{ font-weight:700; letter-spacing:.06em; }
+html[data-skin="terminal"] .spx .ttl h1{ text-shadow:0 0 28px color-mix(in srgb, var(--accent) 22%, transparent); }
+html[data-skin="terminal"] .spx .ttl .q{ -webkit-text-stroke:1.2px color-mix(in srgb, var(--accent) 55%, transparent); }
+html[data-skin="terminal"] .spx .k{ letter-spacing:.2em; }
+html[data-skin="terminal"] .spx .acc, html[data-skin="terminal"] .spx .cd .acc{ text-shadow:0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* ---------- 4. Encarts : fond chaud, filet ambré, équerres d'angle (comme les cartes du site historique) ---------- */
+html[data-skin="terminal"] .spx .plate::before{
+  clip-path:none;
+  background:
+    linear-gradient(var(--a), var(--a)) 0 0 / 12px 1px no-repeat,
+    linear-gradient(var(--a), var(--a)) 0 0 / 1px 12px no-repeat,
+    linear-gradient(var(--a), var(--a)) 100% 100% / 12px 1px no-repeat,
+    linear-gradient(var(--a), var(--a)) 100% 100% / 1px 12px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--a) 6%, transparent), transparent 140px),
+    var(--t-panel);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+html[data-skin="terminal"] .spx .plate.hot::before{
+  background:
+    linear-gradient(var(--a), var(--a)) 0 0 / 12px 1px no-repeat,
+    linear-gradient(var(--a), var(--a)) 0 0 / 1px 12px no-repeat,
+    linear-gradient(var(--a), var(--a)) 100% 100% / 12px 1px no-repeat,
+    linear-gradient(var(--a), var(--a)) 100% 100% / 1px 12px no-repeat,
+    radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--a) 14%, var(--t-panel2)), var(--t-panel) 60%);
+}
+html[data-skin="terminal"] body.sp-on :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .career-stat, .cu-panel, .ds-tile, .cu-dk-t, .ax-card, .ax-kpi, .cu-act, .cu-rk-card, .cu-faq-cat, .shop-section, .order-card, .cu-co-card, .cu-arc-gc, .cu-chs-card, .cu-ovd, .cu-rf-card):not(.spx *){
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 12px 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 1px 12px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 12px 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 1px 12px no-repeat,
+    var(--tile-bg) !important;
+}
+/* cartes du Market, des jobs, tiroirs : même matière */
+html[data-skin="terminal"] .spx :is(.sp-jcard, .crate){ background:linear-gradient(color-mix(in srgb, var(--a) 5%, transparent), transparent 140px), var(--t-panel) !important; }
+html[data-skin="terminal"] .spx .sp-jcard{ clip-path:none; }
+html[data-skin="terminal"] .spx :is(.sp-jimg, .sp-dk-vis){ background:radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--a) 18%, var(--t-panel2)), var(--t-bg) 72%); }
+html[data-skin="terminal"] .spx :is(.sp-dk-vis)::before{ opacity:.35; background:radial-gradient(circle, color-mix(in srgb, var(--a) 30%, transparent) 1px, transparent 1.4px) 0 0 / 18px 18px; }
+html[data-skin="terminal"] .spx.sp-dr .drawer, html[data-skin="terminal"] body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card{ background:var(--t-deep) !important; }
+html[data-skin="terminal"] .spx .sp-dk-price,
+html[data-skin="terminal"] body.sp-on #cuJobModal .cu-jfacts{ clip-path:none !important; background:linear-gradient(color-mix(in srgb, var(--a) 8%, transparent), transparent 120px), var(--t-panel) !important; }
+
+/* ---------- 5. Navigation : console, élément actif en lueur dégradée au lieu d'un aplat ---------- */
+html[data-skin="terminal"] .spx .nav{ background:linear-gradient(180deg, var(--t-deep), var(--t-bg)) !important; }
+html[data-skin="terminal"] .spx .navi .l{ font-weight:600; font-size:18px; letter-spacing:.14em; }
+html[data-skin="terminal"] .spx .navi::before{ clip-path:none; background:linear-gradient(90deg, color-mix(in srgb, var(--a) 18%, transparent), transparent); box-shadow:inset 2px 0 0 var(--a), inset 0 0 0 1px var(--line); }
+html[data-skin="terminal"] .spx .navi.on{ color:var(--a); text-shadow:0 0 16px color-mix(in srgb, var(--a) 50%, transparent); }
+html[data-skin="terminal"] .spx .navi.on .n{ color:color-mix(in srgb, var(--a) 70%, transparent); }
+html[data-skin="terminal"] .spx .navi.on .pic{ color:var(--a); }
+html[data-skin="terminal"] body.sp-on .spx.sp-top{ background:transparent; }
+
+/* ---------- 6. Boutons : aplat ambre à rayures fines, secondaires en filet ambré ---------- */
+html[data-skin="terminal"] .spx .btn{ letter-spacing:.1em; font-weight:700; }
+html[data-skin="terminal"] .spx .btn.p{
+  color:var(--t-on);
+  background:
+    linear-gradient(100deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%) -160% 0 / 60% 100% no-repeat,
+    repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0,0,0,.07) 7px 14px),
+    var(--a);
+  box-shadow:0 0 22px -6px color-mix(in srgb, var(--a) 70%, transparent);
+}
+html[data-skin="terminal"] .spx .btn.s{ color:var(--a); background:transparent; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--a) 40%, transparent); }
+html[data-skin="terminal"] .spx .btn.s:hover{ background:color-mix(in srgb, var(--a) 8%, transparent); }
+html[data-skin="terminal"] .spx .hold.on-a{ color:var(--a); background:color-mix(in srgb, var(--a) 5%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--a) 40%, transparent); }
+html[data-skin="terminal"] .spx .hold.on-a .f{ background:repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0,0,0,.08) 7px 14px), var(--a); }
+html[data-skin="terminal"] .spx .seg .pill{ background:repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0,0,0,.07) 7px 14px), var(--a); }
+html[data-skin="terminal"] .spx .seg button[aria-pressed="true"]{ color:var(--t-on); }
+html[data-skin="terminal"] .spx .chip.on{ color:var(--a); }
+html[data-skin="terminal"] .spx :is(.ib, .sp-onl, .cmd){ background:rgba(20,18,15,.8) !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
+html[data-skin="terminal"] body.sp-on #cuJobModal [data-j="accept"]{ color:var(--a) !important; background:color-mix(in srgb, var(--a) 5%, transparent) !important; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--a) 40%, transparent) !important; }
+/* pages historiques gardées dans la nouvelle DA (formulaires, gestion…) : mêmes boutons */
+html[data-skin="terminal"] body.sp-on .btn-primary{ background:repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0,0,0,.07) 7px 14px), var(--accent) !important; color:var(--t-on) !important; }
+html[data-skin="terminal"] body.sp-on .btn-secondary{ background:transparent !important; color:var(--accent) !important; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent) !important; }
+
+/* ---------- 7. Champs : fond console ---------- */
+html[data-skin="terminal"] .spx :is(.sp-dk-in, .sp-dk-step, .composer){ background:var(--t-deep) !important; }
+html[data-skin="terminal"] body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) :is(input, select, textarea){ background:var(--t-deep) !important; }
+
+/* ---------- 8. Sélecteur de style (panneau du pilote) ---------- */
+.cu-me-skins{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.cu-me-skin{ appearance:none; border:0; cursor:pointer; display:flex; flex-direction:column; gap:8px; padding:8px; text-align:left; color:inherit; font:inherit;
+  background:rgba(236,232,225,.03); box-shadow:inset 0 0 0 1px rgba(236,232,225,.12); transition:box-shadow .2s, background .2s, transform .15s; }
+.cu-me-skin:hover{ background:rgba(236,232,225,.06); }
+.cu-me-skin:active{ transform:scale(.97); }
+.cu-me-skin.on{ box-shadow:inset 0 0 0 1px var(--accent), 0 0 18px -6px var(--accent); }
+.cu-me-skin .pv{ position:relative; display:block; width:100%; height:58px; overflow:hidden; }
+.cu-me-skin .pv i{ display:block; }
+.cu-me-skin small{ text-transform:none !important; letter-spacing:0 !important; font-family:var(--f-body) !important; }
+.cu-me-skin .pv i{ position:absolute; }
+.cu-me-skin b{ font-family:var(--f-mono); font-weight:600; font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+.cu-me-skin small{ font-size:12px; color:var(--muted); line-height:1.35; }
+/* aperçus miniatures */
+.cu-me-skin .pv.sk-spatioport{ background:radial-gradient(circle at 70% 120%, rgba(255,164,58,.35), transparent 55%), #07080a; }
+.cu-me-skin .pv.sk-spatioport i:nth-child(1){ left:8px; top:10px; width:46px; height:8px; background:#ece8e1; }
+.cu-me-skin .pv.sk-spatioport i:nth-child(2){ left:8px; top:24px; width:28px; height:5px; background:#5d6269; }
+.cu-me-skin .pv.sk-spatioport i:nth-child(3){ right:8px; bottom:8px; width:36px; height:14px; background:#ffa43a; clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px); }
+.cu-me-skin .pv.sk-spatioport i:nth-child(4){ left:8px; bottom:8px; width:2px; height:2px; background:#fff; box-shadow:20px -6px 0 #fff, 46px -2px 0 rgba(255,255,255,.6), 70px -14px 0 rgba(255,255,255,.5); }
+.cu-me-skin .pv.sk-terminal{ background:radial-gradient(circle, rgba(255,164,58,.22) 1px, transparent 1.4px) 0 0/8px 8px, var(--t-bg); }
+.cu-me-skin .pv.sk-terminal i:nth-child(1){ left:8px; top:10px; width:52px; height:6px; background:#ffa43a; box-shadow:0 0 10px rgba(255,164,58,.7); }
+.cu-me-skin .pv.sk-terminal i:nth-child(2){ left:8px; top:22px; width:34px; height:4px; background:#8a7a63; }
+.cu-me-skin .pv.sk-terminal i:nth-child(3){ right:8px; bottom:8px; width:36px; height:14px; background:repeating-linear-gradient(-45deg, transparent 0 3px, rgba(0,0,0,.15) 3px 6px), #ffa43a; clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px); }
+.cu-me-skin .pv.sk-terminal i:nth-child(4){ left:6px; bottom:6px; width:8px; height:8px; border-left:1px solid #ffa43a; border-bottom:1px solid #ffa43a; }
+
+/* ---------- 9. Ajustements de la police console (autre hauteur de capitales) ---------- */
+html[data-skin="terminal"] .spx :is(.seg button, .chip, .btn, .hold .t, .navi .l){ display:inline-flex; align-items:center; line-height:1; }
+html[data-skin="terminal"] .spx .seg button{ justify-content:center; }
+html[data-skin="terminal"] .spx .hold .t{ display:flex; justify-content:center; }
+html[data-skin="terminal"] .spx .navi .l{ display:flex; }
+/* couleurs du style : les quatre pastilles sur une ligne */
+#cuMeSw{ grid-template-columns:repeat(4, minmax(0, 1fr)) !important; }

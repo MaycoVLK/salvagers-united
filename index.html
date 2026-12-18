@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr" data-color="orange">
 <head>
+<script>/* direction artistique : toujours la nouvelle DA (cu-q.js), habillée du style Terminal plus bas. L'ancienne DA « Terminal » historique
+   (data-da="terminal", sans fond animé) est retirée : un ancien choix mémorisé est remis à zéro, pour le site et l'overlay. */ document.documentElement.setAttribute('data-da', 'quantum'); try{ if(localStorage.getItem('cu-da') !== 'quantum') localStorage.setItem('cu-da', 'quantum'); }catch(e){}</script>
+<script>/* style du site : Terminal, l'ADN du site (cu-skin.css) ; la couleur choisie par le joueur posée avant les styles : pas de flash */ document.documentElement.setAttribute('data-skin', 'terminal'); try{ var cuPl = localStorage.getItem('cu-pal:terminal'); if(cuPl === 'braise') cuPl = 'soleil'; if(/^(cobalt|radar|soleil)$/.test(cuPl || '')) document.documentElement.setAttribute('data-pal', cuPl); }catch(e){}</script>
 <script>/* site chargé DANS l'overlay en jeu : pas de menu ni de barre du haut, seulement le contenu */ if(/[?&]overlay=1\b/.test(location.search)) document.documentElement.classList.add('cu-ovengine');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -27,11 +30,15 @@
 <link rel="preload" href="/cu-logo.webp" as="image" type="image/webp">
 <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/oxanium-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="stylesheet" href="/cu-app.css?v=8">
 <link rel="stylesheet" href="/cu-ui.css?v=114">
 <link rel="stylesheet" href="/cu-ds.css?v=57">
+<link rel="stylesheet" href="/cu-q.css?v=3">
+<link rel="stylesheet" href="/cu-sp.css?v=12">
+<link rel="stylesheet" href="/cu-skin.css?v=5">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -58,6 +65,10 @@
           <div class="lw-main">COURIERS</div>
           <div class="lw-sub">UNITED</div>
         </div>
+      </div>
+      <div class="q-hero">
+        <span class="q-k" data-i18n="qHeroK">Livraisons entre joueurs · Stanton · Pyro · Nyx</span>
+        <p class="q-title"><span class="q-out" data-i18n="qHeroA">Tu commandes.</span><span class="q-acc" data-i18n="qHeroB">On saute.</span></p>
       </div>
       <p class="tagline" data-i18n="tagline">Livraisons inter-système · Stanton · Nyx · Pyro</p>
       <div class="card login-card">
@@ -240,6 +251,7 @@
                 </div>
                 <div class="cu-me-quick">
                   <button type="button" data-me="company"><i class="cu-me-ic" data-ic="company" aria-hidden="true"></i><span data-t="company"></span></button>
+                  <button type="button" data-me="profile"><i class="cu-me-ic" data-ic="profile" aria-hidden="true"></i><span data-t="profile"></span></button>
                 </div>
                 <p class="cu-me-k" data-t="kPrefs"></p>
                 <div class="cu-me-row is-static">
@@ -1346,20 +1358,21 @@
 </div>
 
 <script src="/cu-img.js?v=1"></script>
-<script src="/cu-app.js?v=16"></script>
+<script src="/cu-app.js?v=17"></script>
 <script src="/cu-custom.js?v=4"></script>
 <script src="/cu-dialog.js?v=2"></script>
+<script src="/cu-q.js?v=13"></script>
 <script src="/cu-safety.js?v=2"></script>
-<script src="/cu-shell.js?v=74"></script>
+<script src="/cu-shell.js?v=75"></script>
 <script src="/cu-faq.js?v=95"></script>
 <script src="/cu-crew.js?v=7"></script>
-<script src="/cu-jobs.js?v=96"></script>
+<script src="/cu-jobs.js?v=98"></script>
 <script src="/cu-achv.js?v=2"></script>
 <script src="/cu-career.js?v=12"></script>
 <script src="/cu-sell.js?v=13" defer></script>
 <script src="/cu-funnel.js?v=5" defer></script>
-<script src="/cu-route.js?v=10" defer></script>
-<script src="/cu-trade.js?v=10" defer></script>
+<script src="/cu-route.js?v=12" defer></script>
+<script src="/cu-trade.js?v=11" defer></script>
 <script src="/cu-refinery.js?v=4" defer></script>
 <script src="/cu-company.js?v=11"></script>
 <script src="/cu-history.js?v=1"></script>
@@ -1374,6 +1387,7 @@
 <script src="/cu-activity.js?v=4"></script>
 <script src="/cu-news.js?v=30"></script>
 <script src="/cu-tour.js?v=30"></script>
-<script src="/cu-me.js?v=1"></script>
+<script src="/cu-me.js?v=7"></script>
+<script src="/cu-sp.js?v=10" defer></script>
 </body>
 </html>

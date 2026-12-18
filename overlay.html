@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="q-noski">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +9,11 @@
 <!-- La DA vient directement de la feuille du site -->
 <link rel="stylesheet" href="/cu-ui.css?v=114">
 <link rel="stylesheet" href="/cu-ds.css?v=57">
+<link rel="stylesheet" href="/cu-q.css?v=3">
+<link rel="stylesheet" href="/cu-skin.css?v=5">
+<link rel="stylesheet" href="/cu-ovsp.css?v=8">
+<script>/* direction artistique (design system 2 « Quantum » par défaut, cu-q.js) */ try{ document.documentElement.setAttribute('data-da', localStorage.getItem('cu-da') || 'quantum'); }catch(e){ document.documentElement.setAttribute('data-da', 'quantum'); }</script>
+<script>/* overlay en Spatioport (cu-ovsp.css), avec la couleur choisie sur le site (cu-pal:terminal), posée avant les styles */ try{ var cuPl = localStorage.getItem('cu-pal:terminal'); if(cuPl === 'braise') cuPl = 'soleil'; if(/^(cobalt|radar|soleil)$/.test(cuPl || '')) document.documentElement.setAttribute('data-pal', cuPl); }catch(e){}</script>
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU
@@ -44,6 +49,12 @@ html.glass #ov, html.glass #dock, html.glass #nts{
   --panel-2:color-mix(in srgb, var(--accent) 9%, rgb(12 15 19 / calc(var(--ovA) * .55)));
 }
 html.glass #dock, html.glass #nts .cu-nt{ --panel:color-mix(in srgb, var(--accent) 5%, rgb(10 13 16 / calc(var(--ovA) + .12))); }
+/* Quantum : mêmes transparences, sans teinte d'accent dans les fonds */
+html.glass[data-da="quantum"] #ov, html.glass[data-da="quantum"] #dock, html.glass[data-da="quantum"] #nts{
+  --bg:rgb(7 8 10 / var(--ovA)); --bg2:rgb(11 12 15 / calc(var(--ovA) * .5)); --panel:rgb(15 16 19 / calc(var(--ovA) * .45)); --panel-2:rgb(21 23 27 / calc(var(--ovA) * .55));
+}
+html.glass[data-da="quantum"] #dock, html.glass[data-da="quantum"] #nts .cu-nt{ --panel:rgb(15 16 19 / calc(var(--ovA) + .12)); }
+html.glass[data-da="quantum"] .top, html.glass[data-da="quantum"] .rail{ background:rgb(5 6 8 / calc(var(--ovA) + .06)) !important; }
 html.glass #ov > .pl, html.glass #ov > .pr{ box-shadow:none; }
 html.glass .top, html.glass .rail{ background:color-mix(in srgb, var(--accent) 4%, rgb(3 4 6 / calc(var(--ovA) + .06))) !important; }
 html.glass #engine{ background:#07090c; }
@@ -112,6 +123,8 @@ html[data-size="compact"] #ovL.has-duty .top-t{ display:none; }
 /* arcade : le terminal s'élargit pour que le jeu (960 × 540) tienne à taille réelle ; la messagerie revient en quittant l'arcade */
 html.arc #ov > .pl{ width:min(1240px, calc(100vw - 32px)); transition:width .25s var(--ease); }
 html.arc #ov > .pr{ display:none !important; }
+html.ovtrade #ov > .pl{ width:calc(100vw - 32px); transition:width .25s var(--ease); }
+html.ovtrade #ov > .pr{ display:none !important; }
 html.arc #main{ padding:16px 18px 30px; }
 
 /* zone centrale */
@@ -447,13 +460,14 @@ html.app .webnote, html.live .webnote{ display:none; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="/cu-dialog.js?v=2"></script>
+<script src="/cu-q.js?v=13"></script>
 <script src="/cu-safety.js?v=2"></script>
 <script src="/cu-crew.js?v=7"></script>
 <script src="/cu-career.js?v=12"></script>
 <script src="/cu-sell.js?v=13"></script>
 <script src="/cu-funnel.js?v=5"></script>
-<script src="/cu-route.js?v=10"></script>
-<script src="/cu-trade.js?v=10"></script>
+<script src="/cu-route.js?v=12"></script>
+<script src="/cu-trade.js?v=11"></script>
 <script src="/cu-refinery.js?v=4"></script>
 <script src="/cu-news.js?v=30"></script>
 <script src="/cu-music.js?v=10"></script>
@@ -518,7 +532,7 @@ applyCfg();
 /* ------------------------------------------------------------------ textes FR / EN */
 var TX = {
   fr:{
-    nav:{ home:'Dashboard', market:'Marché', jobs:'Jobs', company:'Mon entreprise', msg:'Messages', site:'Site', arcade:'Arcade', off:'Hors service' }, delivery:'Livraison',
+    nav:{ home:'Dashboard', market:'Marché', jobs:'Jobs', company:'Mon entreprise', msg:'Messages', site:'Site', arcade:'Arcade', off:'Hors service', radio:'Radio' }, delivery:'Livraison',
     jobTabs:{ board:'Tableau', posted:'Mes jobs publiés', missions:'Mes missions', courier:'Livraisons coursier' }, runTabs:{ open:'Commandes disponibles', mine:'Mes livraisons' },
     co:{ k:'Mon entreprise', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
     duty:{ k:'Livraisons', on:'Disponible', off:'Indisponible', t:'Disponible pour livrer', hOn:'Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.', hOff:'Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.' },
@@ -555,7 +569,7 @@ var TX = {
     okFinish:'Job complété.', okFinishEv:'Event terminé. Bravo à l\'équipage !', okCancelJob:'Annulé.',
     presOn:'En ligne', presOff:'Hors ligne', backConvs:'Retour aux conversations', backShort:'Retour', ol:{ msgs:'Messages', on:'En ligne', crew:'Crew available', cour:'Courier available', all:'En ligne', alone:'Tu es le seul pilote connecté pour l\'instant.', none:'Personne en ligne pour l\'instant.', msg:'Envoyer un message', you:'toi' }, rv:{ approve:'Approuver', validate:'Mission réussie', reject:'Refuser', sure:'Confirmer le refus', okA:'Participation approuvée.', okV:'Mission validée.', okR:'Participation refusée.', st:{ accepted:'En attente de ta réponse', submitted:'Preuve envoyée', approved:'Participation approuvée', validated:'Mission validée', rejected:'Participation refusée', abandoned:'A abandonné ce job' } }, comms:'Comms', search:'Rechercher un joueur', write:'Écrire un message…', quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], noConv:['Aucune conversation', 'Contacte un joueur depuis un job.'],
     jobRecv:'Job accepté', jobSent:'Tu as accepté ce job', jobRecvS:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', sent:'Message envoyé', reply:'Répondre',
-    car:{ t:'Carrière', more:'Mon entreprise ›', jobber:'Jobber', courier:'Coursier', seller:'Vendeur', unit:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, toNext:'{n} {u} avant {r}', max:'Rang maximum atteint', ach:'Succès', next:'Prochain objectif', none:'Termine ta première mission pour débloquer ton premier succès.', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } }, siteBack:'Retour', siteHint:'', flow:{ newJob:'Publier un job', newEvent:'Organiser un event', newOrder:'Nouvelle commande', newListing:'Nouvelle annonce', wanted:'Objet recherché', listing:'Annonce', siteJob:'Fiche du job', siteProfile:'Mon profil', siteGo:'Couriers United' },
+    car:{ t:'Carrière', more:'Mon entreprise ›', jobber:'Jobber', courier:'Coursier', seller:'Vendeur', unit:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, toNext:'{n} {u} avant {r}', max:'Rang maximum atteint', ach:'Succès', next:'Prochain objectif', none:'Termine ta première mission pour débloquer ton premier succès.', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } }, siteBack:'Retour', siteHint:'', flow:{ newJob:'Publier un job', newEvent:'Organiser un event', newOrder:'Nouvelle commande', newListing:'Nouvelle annonce', wanted:'Objet recherché', listing:'Annonce', siteJob:'Fiche du job', siteProfile:'Mon profil', siteGo:'Couriers United', trade:'Commerce' },
     okAccept:'Job pris. L\'auteur est prévenu.', okAbandon:'Tu as quitté le job.', okRelease:'Commande rendue.', err:'Erreur',
     errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.', no_participant:'Personne n\'a rejoint : tu peux seulement l\'annuler.' },
     newJob:'Nouveau job', msgFrom:'Message de {n}', newVersion:'Overlay mis à jour', started:'en cours', inT:'dans {t}', ago:'il y a {t}', now2:'à l\'instant', min:'min', h:'h', d:'j',
@@ -570,7 +584,7 @@ var TX = {
       jobs:['Jobs', 'Du nouveau sur un de tes jobs.'], client_order_removed:['Commande retirée', 'Un administrateur a retiré une de tes commandes.'], other:['Notification', 'Du nouveau sur Couriers United.'] },
     webnote:'Mode navigateur : cette page est faite pour l\'app Couriers United Overlay (Windows), affichée par-dessus Star Citizen.' },
   en:{
-    nav:{ home:'Dashboard', market:'Market', jobs:'Jobs', company:'My company', msg:'Messages', site:'Website', arcade:'Arcade', off:'Off duty' }, delivery:'Delivery',
+    nav:{ home:'Dashboard', market:'Market', jobs:'Jobs', company:'My company', msg:'Messages', site:'Website', arcade:'Arcade', off:'Off duty', radio:'Radio' }, delivery:'Delivery',
     jobTabs:{ board:'Board', posted:'My posted jobs', missions:'My missions', courier:'Courier runs' }, runTabs:{ open:'Available orders', mine:'My deliveries' },
     co:{ k:'My company', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
     duty:{ k:'Deliveries', on:'Available', off:'Unavailable', t:'Available for delivery', hOn:'Customers see you as available. Switch it off when you stop delivering.', hOff:'Show clients you\'re ready to take on deliveries right now.' },
@@ -607,7 +621,7 @@ var TX = {
     okFinish:'Job completed.', okFinishEv:'Event finished. Well done, crew!', okCancelJob:'Cancelled.',
     presOn:'Online', presOff:'Offline', backConvs:'Back to conversations', backShort:'Back', ol:{ msgs:'Messages', on:'Online', crew:'Crew available', cour:'Courier available', all:'Online', alone:'You are the only pilot online right now.', none:'Nobody online right now.', msg:'Send a message', you:'you' }, rv:{ approve:'Approve', validate:'Mission complete', reject:'Decline', sure:'Confirm decline', okA:'Participation approved.', okV:'Mission validated.', okR:'Participation declined.', st:{ accepted:'Waiting for your answer', submitted:'Proof sent', approved:'Participation approved', validated:'Mission validated', rejected:'Participation declined', abandoned:'Left this job' } }, comms:'Comms', search:'Search a player', write:'Write a message…', quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], noConv:['No conversation', 'Contact a player from a job.'],
     jobRecv:'Job accepted', jobSent:'You accepted this job', jobRecvS:'accepted your job', upv:'sent you an upvote ▲', craft:'Craft request', sent:'Message sent', reply:'Reply',
-    car:{ t:'Career', more:'My company ›', jobber:'Jobber', courier:'Courier', seller:'Seller', unit:{ jobber:'missions', courier:'deliveries', seller:'sales' }, toNext:'{n} {u} to {r}', max:'Top rank reached', ach:'Achievements', next:'Next goal', none:'Complete your first mission to unlock your first achievement.', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } }, siteBack:'Back', siteHint:'', flow:{ newJob:'Post a job', newEvent:'Host an event', newOrder:'New order', newListing:'New listing', wanted:'Wanted item', listing:'Listing', siteJob:'Job details', siteProfile:'My profile', siteGo:'Couriers United' },
+    car:{ t:'Career', more:'My company ›', jobber:'Jobber', courier:'Courier', seller:'Seller', unit:{ jobber:'missions', courier:'deliveries', seller:'sales' }, toNext:'{n} {u} to {r}', max:'Top rank reached', ach:'Achievements', next:'Next goal', none:'Complete your first mission to unlock your first achievement.', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } }, siteBack:'Back', siteHint:'', flow:{ newJob:'Post a job', newEvent:'Host an event', newOrder:'New order', newListing:'New listing', wanted:'Wanted item', listing:'Listing', siteJob:'Job details', siteProfile:'My profile', siteGo:'Couriers United', trade:'Trade' },
     okAccept:'Job taken. The poster has been notified.', okAbandon:'You left the job.', okRelease:'Order given back.', err:'Error',
     errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.', no_participant:'Nobody joined: you can only cancel it.' },
     newJob:'New job', msgFrom:'Message from {n}', newVersion:'Overlay updated', started:'live', inT:'in {t}', ago:'{t} ago', now2:'just now', min:'min', h:'h', d:'d',
@@ -637,6 +651,7 @@ function secHead(k, title, sub, acts){ return '<header class="cu-sec-h"><span cl
 function empty(p){ return '<div class="empty"><b>' + esc(p[0]) + '</b><span>' + esc(p[1]) + '</span></div>'; }
 function seg(a, cur, opts){ return '<div class="lb-seg">' + opts.map(function(o){ return '<button type="button" class="' + (String(cur) === String(o[0]) ? 'on' : '') + '" data-a="' + a + '" data-v="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; }
 var IC = {
+  radio:'<rect x="3" y="8" width="18" height="12"/><path d="M7 8l10-5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12h4M6.5 15h4M6.5 18h4"/>',
   event:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="m10 14.5 1.6 1.6 3-3"/>',
   bounty:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   refinery:'<path d="M5 21V10l4 3V9l4 3V7l6 4v10z"/><path d="M15 4c0-1.2 1-2 2-2M19 5c0-1 .6-1.6 1.4-1.8"/><path d="M8 17h2M13 17h2"/>',
@@ -999,7 +1014,14 @@ function openSite(fn, flow){
   siteFlow = flow || ''; siteOpen = true; $('center').classList.add('site'); $('center').classList.add('loading');
   var w = ew(); if(w) try{ w.cuOverlayMuted = false; }catch(e){}
   renderRail(); renderTop();
-  if(fn) withEngine(function(w){ try{ w.document.documentElement.classList.add('cu-ovengine'); }catch(e){} fn(w); setTimeout(function(){ $('center').classList.remove('loading'); }, 350); if(siteFlow !== 'siteGo') watchFocus(); });   // pages complètes (marché, boutique) : retour manuel
+  if(fn) withEngine(function(w){ try{ w.document.documentElement.classList.add('cu-ovengine'); }catch(e){} fn(w); setTimeout(function(){ $('center').classList.remove('loading'); }, 350); if(siteFlow !== 'siteGo' && siteFlow !== 'trade') watchFocus(); });   // pages complètes (marché, boutique) : retour manuel
+}
+/* Commerce (Spatioport) : la page du site, parcours puis carte de la route en fond, sur toute la largeur de l'écran.
+   La route prise est partagée avec l'overlay par le localStorage (cu-sell.js) : elle reste affichée sous la pastille. */
+function openTrade(){
+  if(siteOpen && siteFlow === 'trade'){ closeSite(); return; }
+  S.sellOpen = false; lsSet('cuo-sell', '');
+  openSite(function(w){ try{ w.CU.go('trade'); }catch(e){} }, 'trade');
 }
 function closeSite(){ clearInterval(focusT); siteOpen = false; siteFlow = ''; $('center').classList.remove('site', 'loading'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); refreshView(); }
 function watchFocus(){
@@ -1247,7 +1269,85 @@ function eventsList(){ var now = Date.now(), seen = {}; return S.jobs.concat(S.e
 function activeTakes(){ return Object.keys(S.takes).map(function(id){ return { tk:S.takes[id], j:findJob(id) }; }).filter(function(o){ return o.j && holds(o.j, o.tk) && ['accepted','submitted','rejected','approved'].indexOf(o.tk.status) !== -1 && ['open','full'].indexOf(o.j.status) !== -1; }); }
 
 /* ------------------------------------------------------------------ rendu : vues */
-function homeHtml(){
+/* Spatioport (DA Quantum) : le pont de l'overlay reprend la construction du site (cu-sp.js) et la maquette 14 :
+   l'activité en cours en grand (compte à rebours en volets, étapes, bouton à maintenir), puis « Ensuite » (ce qui attend),
+   les raccourcis, et le reste en dessous. Le Terminal historique garde homeHtmlT(). */
+var SPK = {
+  fr:{ k:'Le pont · en vol', run:'Livraison', ev:'Event', dep:'Départ dans', arr:'Arrivée', next:'Ensuite', calm:'Tout est calme', calmS:'Rien n\'attend ton action. Choisis une activité :',
+    st:{ ev:['Inscrit', 'Rassemblement', 'Départ'], buy:['Acheter', 'Transit', 'Remise'], pick:['Récupérer', 'Transit', 'Remise'] }, now:'en cours', done:'fait',
+    hold:{ ev:'Maintenir · voir l\'event', run:'Maintenir · ' }, fresh:'Nouveaux jobs', orders:'Mes commandes', del:'Livraisons à prendre', see:'Voir', newEv:'Créer un event', avail:'Me rendre dispo' },
+  en:{ k:'Bridge · in flight', run:'Delivery', ev:'Event', dep:'Departure in', arr:'Arrival', next:'Up next', calm:'All quiet', calmS:'Nothing needs your action. Pick an activity:',
+    st:{ ev:['Signed up', 'Rally point', 'Departure'], buy:['Buy', 'Transit', 'Hand-over'], pick:['Pick up', 'Transit', 'Hand-over'] }, now:'ongoing', done:'done',
+    hold:{ ev:'Hold · view event', run:'Hold · ' }, fresh:'Fresh jobs', orders:'My orders', del:'Deliveries to take', see:'View', newEv:'Create an event', avail:'Go available' }
+};
+function spFlap(ms){ ms = Math.max(0, ms); var s = Math.floor(ms / 1000), h = Math.min(99, Math.floor(s / 3600)), m = Math.floor(s % 3600 / 60); s = s % 60;
+  var str = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  return str.split('').map(function(c){ return '<i' + (c === ':' ? ' class="c"' : '') + '>' + c + '</i>'; }).join(''); }
+function spHold(a, label, id, v){ return '<button type="button" class="sp-hold" data-hold data-a="' + a + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + (v ? ' data-v="' + esc(v) + '"' : '') + '><span class="f"></span><span class="t">' + esc(label) + '</span></button>'; }
+function spSteps(labels, at, extra){ return '<ol class="sp-steps">' + labels.map(function(l, i){ var st = i < at ? 'is-done' : i === at ? 'is-now' : ''; return '<li class="' + st + '"><span class="n">0' + (i + 1) + '</span><b>' + esc(l) + '</b><small>' + esc(i < at ? SPK[CFG.lang === 'en' ? 'en' : 'fr'].done : i === at ? SPK[CFG.lang === 'en' ? 'en' : 'fr'].now : (extra && extra[i]) || '') + '</small></li>'; }).join('') + '</ol>'; }
+function prioItems(k, takes, ev){
+  var items = [];
+  S.myRuns.forEach(function(o){ var nm = (o.items || []).map(function(it){ return it.name; }).slice(0, 2).join(', '); items.push({ w:3, hot:o.status === 'in_transit', a:'goRuns', ic:'del', t:k.run + ' · ' + nm, s:k.ost[o.status] || o.status }); });
+  takes.filter(function(o){ return !isMine(o.j); }).forEach(function(o){
+    var st = o.tk.status, grp = o.j.category === 'event' || shipsOf(o.j).length;
+    if(st === 'rejected') items.push({ w:3, hot:true, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.resend });
+    else if(st === 'accepted' && !grp) items.push({ w:2, hot:true, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.send });
+    else if(st === 'submitted') items.push({ w:1, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.wait });
+  });
+  var un = unreadTotal(); if(un) items.push({ w:2, a:'msgs', ic:'msg', t:k.msgs.replace('{n}', un), s:'Alt+M' });
+  if(ev && new Date(ev.starts_at).getTime() - Date.now() < 24 * 3600000 && new Date(ev.starts_at).getTime() > Date.now()) items.push({ w:2, a:'job', id:ev.id, ic:'event', t:ev.title, s:k.ev.replace('{t}', ovShort(ev.starts_at)), at:ev.starts_at });
+  if(window.CURefinery) window.CURefinery.prio(CFG.lang).forEach(function(r){ items.push({ w:r.w, a:'refinery', ic:'refinery', t:r.t, s:r.loc, rf:r }); });
+  return items.sort(function(a, b){ return b.w - a.w; });
+}
+function homeSp(){
+  var x = t(), L = CFG.lang === 'en' ? 'en' : 'fr', P = SPK[L], k = DK[L];
+  var takes = activeTakes(), ev = window.CUKit && window.CUKit.nextEvent ? window.CUKit.nextEvent(S.jobs.concat(S.extra), S.takes, me()) : null, run = S.myRuns[0];
+  var hero = '', heroKey = '';
+  if(run){
+    heroKey = 'run';
+    var nx = nextStep(run), mk = run.order_type === 'marketplace', at = run.status === 'in_transit' ? 1 : run.status === 'delivered' ? 3 : (run.status === 'purchased' ? 1 : 0);
+    var dest = [run.destination_system, run.exact_location].filter(Boolean).join(' · ');
+    hero = '<section class="sp-hero"><div class="k"><i class="lamp"></i>' + esc(P.run) + ' CU-' + esc(String(run.id).replace(/-/g, '').slice(0, 4).toUpperCase()) + ' · ' + esc(x.ost[run.status] || run.status) + '</div>' +
+      '<h1 class="cd">' + esc(orderTitle(run)) + (dest ? '<span>→ ' + esc(dest) + '</span>' : '') + '</h1>' +
+      (run.deadline ? '<div class="sp-cdw"><span class="k">' + esc(P.arr) + '</span><span class="sp-flp" data-spcd="' + esc(run.deadline) + '">' + spFlap(new Date(run.deadline).getTime() - Date.now()) + '</span></div>' : '') +
+      spSteps(mk ? P.st.pick : P.st.buy, at, ['', '', run.exact_location || '']) +
+      (nx ? spHold('advance', P.hold.run + x.next[nx], run.id, nx) : '') + '</section>';
+  } else if(ev && new Date(ev.starts_at).getTime() > Date.now() - 4 * 3600000){
+    heroKey = 'ev:' + ev.id;
+    var ms = new Date(ev.starts_at).getTime() - Date.now(), tk = S.takes[ev.id], aboard = holds(ev, tk) || isMine(ev);
+    var eat = !aboard ? 0 : ms > 3600000 ? 1 : 2;
+    hero = '<section class="sp-hero' + (ev.is_pirate ? ' is-red' : '') + '"><div class="k"><i class="lamp"></i>' + esc(P.ev) + (ev.system && ev.system !== 'Any' ? ' · ' + esc(ev.system) : '') + ' · ' + esc(ovShort(ev.starts_at)) + '</div>' +
+      '<h1 class="cd">' + esc(ev.title) + '</h1>' +
+      '<div class="sp-cdw"><span class="k">' + esc(P.dep) + '</span><span class="sp-flp" data-spcd="' + esc(ev.starts_at) + '">' + spFlap(ms) + '</span></div>' +
+      spSteps(P.st.ev, eat, [(ev.taken || 0) + '/' + (ev.slots || 1), ev.location || '', '']) +
+      spHold('job', P.hold.ev, ev.id) + '</section>';
+  } else {
+    hero = '<section class="sp-hero is-calm"><div class="k"><i class="lamp"></i>' + esc(P.k) + '</div><div class="sp-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div>' +
+      '<h1 class="cd">' + esc(P.calm) + '</h1><p>' + esc(P.calmS) + '</p>' +
+      '<div class="sp-row"><button type="button" class="sp-btn p" data-a="newEvent">' + esc(P.newEv) + '</button><button type="button" class="sp-btn" data-a="goAvail">' + esc(P.avail) + '</button></div></section>';
+  }
+  // ensuite : ce qui attend, sans répéter l'activité du haut
+  var items = prioItems(k, takes, ev).filter(function(it){ return !(heroKey === 'ev:' + it.id) && !(heroKey === 'run' && it.a === 'goRuns'); }).slice(0, 5);
+  var nowT = new Date(), hm = function(dt){ dt = dt ? new Date(dt) : nowT; return (dt.getHours() < 10 ? '0' : '') + dt.getHours() + ':' + (dt.getMinutes() < 10 ? '0' : '') + dt.getMinutes(); };
+  var nextH = items.length ? '<section class="sp-next"><header><h3 class="cd">' + esc(P.next) + '</h3><span class="mono">' + hm() + '</span></header><ol>' + items.map(function(it, i){
+      if(it.rf){ var rt = window.CURefinery.text(CFG.lang); return '<li style="--i:' + i + '"><button type="button" class="sp-dep' + (it.rf.ready ? ' is-ok' : '') + '" data-a="' + (it.rf.ready ? 'rfAck' : 'rfOpen') + '" data-id="' + esc(it.rf.id) + '"><span class="ic">' + ic('refinery') + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' + (it.rf.ready ? '<span class="st ok">✓ ' + esc(rt.got) + '</span>' : window.CURefinery.cd(it.rf.job)) + '</button></li>'; }
+      return '<li style="--i:' + i + '"><button type="button" class="sp-dep' + (it.hot ? ' hot' : '') + '" data-a="' + it.a + '"' + (it.id ? ' data-id="' + esc(it.id) + '"' : '') + '><span class="ic">' + ic(it.ic) + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' + (it.at ? '<span class="mono tm">' + hm(it.at) + '</span>' : '') + '<span class="go">›</span></button></li>'; }).join('') + '</ol></section>' : '';
+  // raccourcis : dispo, commerce, raffinerie
+  var qa = '<div class="sp-qa">' + k.qa.map(function(q, i){ var w = q[0] === 'sellWhere', r = q[0] === 'refinery', on = w ? ((S.sellOpen && !S.sellShut) || S.sellPeek) : r ? ((S.rfOpen && !S.rfShut) || S.rfPeek) : false;
+    return '<button type="button" class="sp-q' + (on ? ' on' : '') + '" data-a="' + q[0] + '"' + (w || r ? ' aria-expanded="' + !!on + '"' : '') + ' style="--i:' + i + '"><span class="ic">' + ic(q[3]) + '</span><b class="cd">' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small></button>'; }).join('') + '</div>';
+  var openJobs = S.jobs.filter(function(j){ return j.status === 'open' && !isMine(j) && !isTaken(j); });
+  var sec = function(title, n, link, body){ return '<section class="sp-sec"><header><h3 class="cd">' + esc(title) + (n ? ' <em>' + n + '</em>' : '') + '</h3>' + (link || '') + '</header>' + body + '</section>'; };
+  var out = '<div class="sp-home">' + hero + nextH + qa +
+    ((S.sellOpen && !S.sellShut) || S.sellPeek ? '<section class="ov-dk-wide ov-sellp sp-panel' + (Date.now() - (S.sellAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovSell"></div></section>' : '') +
+    (((S.rfOpen && !S.rfShut) || S.rfPeek) && window.CURefinery ? '<section class="ov-dk-wide ov-sellp ov-rfp sp-panel' + (Date.now() - (S.rfAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovRf"></div></section>' : '') +
+    sec(P.fresh, openJobs.length, '<button type="button" class="sp-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button>', openJobs.length ? '<div class="sp-jl">' + openJobs.slice(0, 4).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) +
+    sec(P.orders, S.myOrders.length, '<button type="button" class="sp-link" data-a="newOrder">+ ' + esc(x.newOrder) + '</button>', S.myOrders.length ? '<div class="sp-jl">' + S.myOrders.map(function(o){ return orderCard(o, 'client'); }).join('') + '</div>' : empty(x.noDel)) +
+    (isCourier() ? sec(P.del, S.pending.length, '<button type="button" class="sp-link" data-a="goRuns">' + esc(x.jobTabs.courier) + ' ›</button>', S.pending.length ? '<div class="sp-jl">' + S.pending.slice(0, 3).map(function(o){ return orderCard(o, 'open'); }).join('') + '</div>' : empty(x.noDel)) : '') +
+    '</div>';
+  return out;
+}
+function homeHtml(){ return d.documentElement.getAttribute('data-da') === 'quantum' ? homeSp() : homeHtmlT(); }
+function homeHtmlT(){
   var x = t(), name = S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : '', hr = new Date().getHours();
   var takes = activeTakes(), ev = window.CUKit && window.CUKit.nextEvent ? window.CUKit.nextEvent(S.jobs.concat(S.extra), S.takes, me()) : null, run = S.myRuns[0];
   var openJobs = S.jobs.filter(function(j){ return j.status === 'open' && !isMine(j) && !isTaken(j); });
@@ -1612,7 +1712,8 @@ async function reviewFromMsg(btn){
 
 /* ------------------------------------------------------------------ rendu : cadre */
 function renderRail(){
-  d.documentElement.classList.toggle('arc', S.view === 'arcade' && !S.detail && !siteOpen);   // arcade : terminal élargi pour le jeu
+  d.documentElement.classList.toggle('arc', S.view === 'arcade' && !S.detail && !siteOpen);
+  d.documentElement.classList.toggle('ovtrade', siteOpen && siteFlow === 'trade');   // Commerce : la page du site (parcours + carte en fond) sur tout l'écran   // arcade : terminal élargi pour le jeu
   var x = t(), u = unreadTotal(), items = ['home','market','jobs','company'];   // mêmes menus que le site
   var narrow = !commsVisible();
   if(narrow) items.push('msg');
@@ -1622,6 +1723,16 @@ function renderRail(){
     return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="view" data-v="' + k + '"><span class="ic">' + ic(k) + '</span>' + esc(x.nav[k]) + badge + '</button>';
   }
   // « Hors service » en bas du rail, comme sur le site : l'arcade (la radio est sur l'accueil)
+  // Spatioport : Commerce et Raffinerie dans le rail, comme dans la maquette (ils ouvrent leur panneau sur le pont)
+  if(d.documentElement.getAttribute('data-da') === 'quantum'){
+    var L2 = CFG.lang === 'en' ? { trade:'Trade', refinery:'Refinery' } : { trade:'Commerce', refinery:'Raffinerie' };
+    var rx = function(a, k, on){ return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="' + a + '"><span class="ic">' + ic(k) + '</span>' + esc(L2[k]) + '</button>'; };
+    var sOn = (siteOpen && siteFlow === 'trade') || (!siteOpen && S.view === 'home' && !S.detail && S.sellPeek), rOn = !siteOpen && S.view === 'home' && !S.detail && ((S.rfOpen && !S.rfShut) || S.rfPeek);
+    var html = items.slice(0, 3).map(rb).join('') + rx('sellWhere', 'trade', sOn) + (window.CURefinery ? rx('refinery', 'refinery', rOn) : '') + items.slice(3).map(rb).join('');
+    // « Hors service » en bas du rail : la radio, puis l'arcade
+    $('rail').innerHTML = html + '<div class="sp"></div><div class="rsec">' + esc(x.nav.off) + '</div>' + (window.CUMusic ? rb('radio') : '') + (window.CUArcade ? rb('arcade') : '');
+    return;
+  }
   $('rail').innerHTML = items.map(rb).join('') + (window.CUArcade ? '<div class="sp"></div><div class="rsec">' + esc(x.nav.off) + '</div>' + rb('arcade') : '');
 }
 function renderTop(){
@@ -1647,11 +1758,18 @@ async function renderMain(){
   else if(S.view === 'jobs') html = jobsHtml();
   else if(S.view === 'market') html = marketHtml();
   else if(S.view === 'company') html = companyHtml();
+  else if(S.view === 'radio' && window.CUMusic) html = radioHtml();
   else html = homeHtml();
   if(seq !== renderSeq) return;
   var st = main.scrollTop; main.innerHTML = html; main.scrollTop = st;
   if(crewKit()) [].forEach.call(d.querySelectorAll('#ovCrew,[data-crewslot]'), function(el){ crew.mount(el); });
   mountSell(); mountRf(); mountMusic();
+}
+/* radio de bord (Spatioport) : sa propre page, ouverte depuis « Hors service » en bas du rail */
+function radioHtml(){
+  var en = CFG.lang === 'en';
+  return '<div class="sp-radio">' + secHead('07', window.CUMusic.title(CFG.lang), en ? 'Stations made by players. Pick one, or create yours.' : 'Les stations créées par les joueurs. Lance-en une, ou crée la tienne.') +
+    '<section class="sp-sec ov-mp"><div id="ovMusic"></div></section></div>';
 }
 /* arcade de bord (cu-arcade.js) : même arcade que le site, branchée sur la session de l'overlay */
 var ARC_HOST = {
@@ -1703,6 +1821,29 @@ function openRf(toggle){
   else { if(S.view !== 'home' || S.detail){ S.view = 'home'; S.detail = null; S.ask = null; lsSet('cuo-view', 'home'); renderRail(); } if(siteOpen) closeSite(); else renderMain(); }
   if(on) setTimeout(function(){ var p = $('ovRf'); if(p) p.scrollIntoView({ behavior:'smooth', block:'start' }); }, 120);
 }
+/* boutons à maintenir (Spatioport, comme sur le site) : la jauge se remplit tant qu'on appuie ; au clavier, Entrée valide */
+(function(){
+  var H = { el:null, p:0, iv:0, held:false };
+  function fill(b, p){ var f = b.querySelector('.f'); if(f) f.style.transform = 'scaleX(' + p.toFixed(3) + ')'; }
+  d.addEventListener('pointerdown', function(e){
+    if(e.button) return; var b = e.target.closest && e.target.closest('[data-hold]'); if(!b) return;
+    if(H.el && H.el !== b) fill(H.el, 0);
+    H.el = b; H.held = true; clearInterval(H.iv); b.classList.add('is-holding');
+    H.iv = setInterval(function(){
+      H.p = Math.max(0, Math.min(1, H.p + (H.held ? .035 : -.08))); fill(b, H.p);
+      if(H.p >= 1){ clearInterval(H.iv); H.held = false; b.classList.remove('is-holding'); b.classList.add('is-done'); b.__armed = true; setTimeout(function(){ b.click(); setTimeout(function(){ H.p = 0; if(b.isConnected){ b.classList.remove('is-done'); fill(b, 0); } }, 700); }, 60); }
+      else if(H.p <= 0 && !H.held){ clearInterval(H.iv); b.classList.remove('is-holding'); }
+    }, 16);
+  }, true);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(n){ d.addEventListener(n, function(){ H.held = false; }, true); });
+  d.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-hold]'); if(!b) return;
+    if(b.__armed){ b.__armed = false; return; }
+    if(e.detail === 0) return;   // clavier
+    e.stopImmediatePropagation(); e.preventDefault();
+  }, true);
+})();
+setInterval(function(){ if(!live) return; [].forEach.call(d.querySelectorAll('[data-spcd]'), function(el){ el.innerHTML = spFlap(new Date(el.getAttribute('data-spcd')).getTime() - Date.now()); }); }, 1000);
 function renderAll(){ if(!live) { renderDock(); return; } renderTop(); renderRail(); renderMain(); renderCareer(); var typing = d.activeElement && (d.activeElement.id === 'cin' || d.activeElement.id === 'cq'); if(commsVisible() && !typing) renderComms(); }
 function renderSet(){
   var x = t(), s = x.set;
@@ -1723,11 +1864,17 @@ function renderRoute(){
 window.addEventListener('cu-sell-route', function(){ renderRoute(); });
 /* mini lecteur radio sous la pastille (terminal réduit) : le titre ouvre le terminal sur le lecteur, les boutons pilotent sans l'ouvrir */
 if(window.CUMusic) window.CUMusic.pill($('ovStack'), { lang:function(){ return CFG.lang; }, always:true, onOpen:function(){
-  S.view = 'home'; S.detail = null; lsSet('cuo-view', 'home'); openTerminal();
+  var tg = radioRail() ? 'radio' : 'home'; S.view = tg; S.detail = null; lsSet('cuo-view', tg); openTerminal();
   setTimeout(function(){ var m = d.querySelector('#main .ov-mp'); if(m) try{ m.scrollIntoView({ block:'nearest' }); }catch(e){} }, 300);
 } });
+/* logo 2027 du site (même SVG que la navigation du site), en Spatioport ; logo historique en Terminal */
+var LOGO27 = '';
+function ovLogo(){ if(d.documentElement.getAttribute('data-da') !== 'quantum') return ''; if(window.CUSell && window.CUSell.hot && window.CUSell.hot()) return '<img src="/cu-logo-pirate.webp?v=4" alt="Ravagers United">'; return LOGO27; }
+window.addEventListener('cu-hot', function(){ paintBrand(); try{ renderDock(); }catch(e){} });
+function paintBrand(){ var b = d.querySelector('#ov .brand'); if(b) b.innerHTML = ovLogo() || '<img src="/cu-logo.webp" alt="Couriers United">'; }
+fetch('/cu-logo-2027-live.svg?v=1').then(function(r){ return r.ok ? r.text() : ''; }).then(function(tx){ if(!tx) return; LOGO27 = tx.replace('class="q-lg27"', 'class="q-lg27 ov-lg"'); paintBrand(); try{ renderDock(); }catch(e){} }).catch(function(){});
 function renderDock(){
-  var x = t(), html = '<span class="dk-logo"><img src="/cu-logo.webp" alt=""><i class="' + (me() ? 'on' : '') + '"></i></span>', tip = '';
+  var x = t(), html = '<span class="dk-logo">' + (ovLogo() || '<img src="/cu-logo.webp" alt="">') + '<i class="' + (me() ? 'on' : '') + '"></i></span>', tip = '';
   var now = { ev:'', act:0, u:0 };
   if(!me()) html += '<span class="dk"><small>' + esc(x.signIn) + '</small></span>';
   else{
@@ -1818,6 +1965,7 @@ d.addEventListener('click', async function(e){
   if(a === 'rfOpen'){ openRf(false); return; }
   if(a === 'rfAck'){ if(window.CURefinery) window.CURefinery.ack(b.getAttribute('data-id')); return; }
   if(a === 'goAvail'){ var ck = crewKit(); if(ck){ var cst = ck.state(); Promise.resolve(cst && cst.ready ? 0 : ck.load()).then(function(){ ck.openForm(); }, function(){ ck.openForm(); }); } return; }
+  if(a === 'sellWhere' && d.documentElement.getAttribute('data-da') === 'quantum'){ openTrade(); return; }
   if(a === 'sellWhere'){ if(!S.sellOpen){ S.rfOpen = false; lsSet('cuo-rf', ''); } S.sellOpen = !S.sellOpen; S.sellAt = Date.now(); lsSet('cuo-sell', S.sellOpen ? '1' : ''); if(S.view !== 'home' || S.detail){ S.view = 'home'; S.detail = null; S.ask = null; lsSet('cuo-view', 'home'); renderRail(); } renderMain(); if(S.sellOpen) setTimeout(function(){ var p = $('ovSell'); if(p) p.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 120); return; }
   if(a === 'myTab'){ S.myTab = v; lsSet('cuo-mytab', v); renderMain(); return; }
   if(a === 'mkSite'){ openSite(function(w){ w.CU.go('market'); setTimeout(function(){ try{ w.setClientTab(v); }catch(err){} }, 250); }, 'siteGo'); return; }
@@ -1904,9 +2052,9 @@ var TOUR = {
       ['#rail', 'Les rubriques', 'Jobs, livraisons, marché, ton entreprise : tout le site, rangé ici. Un clic et la rubrique s\'ouvre au centre.'],
       ['#main', 'Le centre', 'Les annonces et leurs fiches s\'affichent ici. Accepter un job, publier un event, répondre à une commande : tout se fait sans ouvrir le navigateur.'],
       ['#main .cu-dk-qa', 'Actions rapides', 'Depuis l\'accueil : te mettre dispo pour un équipage, « Commerce » pour l\'achat-revente et ta cargaison, « Raffinerie » pour suivre tes minerais, sans quitter le jeu.', null, 'quick'],
-      ['#main .ov-sellp', 'Commerce', 'Un clic sur « Commerce » ouvre le parcours : achat-revente ou cargaison à écouler, puis ton vaisseau ou ta ressource et ta position. En achat-revente, nos propres routes (pas celles que tout le monde fait sur UEX) : 3 routes à plusieurs arrêts pour remplir ta soute puis vendre au mieux (dans un système voisin si ça vaut le voyage), animées sur la carte du système (molette pour zoomer), avec quoi acheter et vendre à chaque arrêt. « Prendre cette route » en fait ta route en cours : elle reste affichée même terminal replié, avec le lieu et le gain. Cargo volé ? L\'interrupteur « Marchandises volées » ne garde que les terminaux sans questions, et l\'overlay passe en mode pirate.', null, 'sell'],
+      ['#main .ov-sellp', 'Commerce', 'Un clic sur « Commerce » ouvre le parcours en plein écran : achat-revente ou cargaison à écouler, puis ton vaisseau ou ta ressource et ta position. En achat-revente, nos propres routes (pas celles que tout le monde fait sur UEX) : 3 routes à plusieurs arrêts pour remplir ta soute puis vendre au mieux (dans un système voisin si ça vaut le voyage), animées sur la carte du système (molette pour zoomer), avec quoi acheter et vendre à chaque arrêt. « Prendre cette route » en fait ta route en cours : elle reste affichée même terminal replié, avec le lieu et le gain. Cargo volé ? L\'interrupteur « Marchandises volées » ne garde que les terminaux sans questions, et l\'overlay passe en mode pirate.', null, 'sell'],
       ['#main .ov-rfp', 'Raffinerie', 'Tu viens de déposer du minerai ? Un clic sur « Raffinerie » : le minerai, la raffinerie (avec son bonus ou malus pour ce minerai), le temps restant, et c\'est lancé. Le compte à rebours s\'affiche dans Priorités et en haut à droite même terminal replié ; quand c\'est prêt, une notification reste jusqu\'à ce que tu cliques dessus.', null, 'refinery'],
-      ['#main .ov-mp', 'La radio de bord', 'Les stations créées par les joueurs. Lance-en une d\'un clic, ou ouvre-la pour voir l\'album et choisir un titre. Terminal réduit, un mini lecteur reste sous la pastille pour couper ou changer de titre sans l\'ouvrir.', null, 'music'],
+      ['#main .ov-mp', 'La radio de bord', 'En bas du rail, « Radio » : les stations créées par les joueurs. Lance-en une d\'un clic, ou ouvre-la pour voir l\'album et choisir un titre. Terminal réduit, un mini lecteur reste sous la pastille pour couper ou changer de titre sans l\'ouvrir.', null, 'music'],
       ['#main .ov-mp .cu-mp-mk', 'Crée ta radio', 'La radio, c\'est vous : crée ta station avec ta pochette et jusqu\'à 10 morceaux (tes créations, Suno…). Un admin l\'écoute, puis elle passe à l\'antenne pour tous les joueurs.', null, 'myradio'],
       ['#main .cu-arc-grid', 'Arcade de bord', 'Soute, Embuscade dans Pyro et Assaut au sol, sans quitter le jeu. Le terminal s\'élargit pour jouer ; Échap te ramène au jeu. Soute se joue en duel, Assaut au sol jusqu\'à 4 dans le même char : invite ton équipage, ils montent à bord même en pleine partie. Classements de la semaine et de tous les temps, les mêmes que sur le site.', null, 'arcade'],
       ['#main .cu-arc-gc.is-chess', 'Échecs Drake Interplanetary', 'Un échiquier en 3D, en 1 contre 1 et en différé : défie un joueur avec « Nouvelle partie », puis jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire est prévenu à chaque coup, ici comme sur le site.', null, 'chess'],
@@ -1924,9 +2072,9 @@ var TOUR = {
       ['#rail', 'Sections', 'Jobs, deliveries, market, your company: the whole site, right here. One click opens the section in the center.'],
       ['#main', 'The center', 'Listings and their details show up here. Take a job, post an event, answer an order: all without opening your browser.'],
       ['#main .cu-dk-qa', 'Quick actions', 'From home: go available for a crew, "Trade" for trading and your cargo, "Refinery" to track your ores, without leaving the game.', null, 'quick'],
-      ['#main .ov-sellp', 'Trade', 'Click "Trade" to open the flow: trading or cargo to offload, then your ship or commodity and your location. For trading, our own routes (not the ones everyone runs on UEX): 3 multi-stop routes to fill your hold then sell at the best price (in a neighbouring system if it\'s worth the trip), animated on the system map (scroll to zoom), with what to buy and sell at each stop. "Take this route" makes it your current route: it stays on screen even with the terminal folded, with the place and the earnings. Stolen cargo? The "Stolen goods" switch keeps only no-questions-asked terminals, and the overlay goes pirate mode.', null, 'sell'],
+      ['#main .ov-sellp', 'Trade', 'Click "Trade" to open the flow full screen: trading or cargo to offload, then your ship or commodity and your location. For trading, our own routes (not the ones everyone runs on UEX): 3 multi-stop routes to fill your hold then sell at the best price (in a neighbouring system if it\'s worth the trip), animated on the system map (scroll to zoom), with what to buy and sell at each stop. "Take this route" makes it your current route: it stays on screen even with the terminal folded, with the place and the earnings. Stolen cargo? The "Stolen goods" switch keeps only no-questions-asked terminals, and the overlay goes pirate mode.', null, 'sell'],
       ['#main .ov-rfp', 'Refinery', 'Just dropped ore off? Click "Refinery": ore, refinery (with its bonus or penalty for that ore), time remaining, and it\'s running. The countdown shows in Priorities and top right even with the terminal folded; when it\'s ready, a notification stays until you click it.', null, 'refinery'],
-      ['#main .ov-mp', 'The onboard radio', 'Stations created by players. Start one in a click, or open it to see the album and pick a track. With the terminal folded, a mini player stays under the pill so you can pause or skip without opening it.', null, 'music'],
+      ['#main .ov-mp', 'The onboard radio', 'At the bottom of the rail, "Radio": stations created by players. Start one in a click, or open it to see the album and pick a track. With the terminal folded, a mini player stays under the pill so you can pause or skip without opening it.', null, 'music'],
       ['#main .ov-mp .cu-mp-mk', 'Create your radio', 'The radio is yours: create your station with your cover and up to 10 tracks (your own music, Suno…). An admin listens to it, then it goes on air for every player.', null, 'myradio'],
       ['#main .cu-arc-grid', 'Onboard arcade', 'Cargo Hold, Pyro Ambush and Ground Assault, without leaving the game. The terminal widens to play; Esc takes you back to the game. Cargo Hold plays as a duel, Ground Assault with up to 4 in the same tank: invite your crew, they climb aboard even mid-run. Weekly and all-time leaderboards, the same as on the website.', null, 'arcade'],
       ['#main .cu-arc-gc.is-chess', 'Drake Interplanetary chess', 'A 3D chessboard, 1 vs 1 and by correspondence: challenge a player with "New game", then you each play at your own pace, even over several days. Your opponent is notified on every move, here and on the website.', null, 'chess'],
@@ -1982,13 +2130,15 @@ function tourGo(i){
   tourTapSel = null; tourPrep(i);
   tourI = i; tourRender(); tourPlace();
 }
-var TOUR_TAP = { sell:'#main .cu-dk-q[data-a="sellWhere"]', refinery:'#main .cu-dk-q[data-a="refinery"]', music:'#main .ov-mp .cu-mp-play', arcade:'#rail .rb[data-v="arcade"]', chess:'#rail .rb[data-v="arcade"]' }, tourTapSel = null, tourSeq = 0;
+var TOUR_TAP = { sell:'#main :is(.cu-dk-q, .sp-q)[data-a="sellWhere"]', refinery:'#main :is(.cu-dk-q, .sp-q)[data-a="refinery"]', music:'#main .ov-mp .cu-mp-play', radio:'#rail .rb[data-v="radio"]', arcade:'#rail .rb[data-v="arcade"]', chess:'#rail .rb[data-v="arcade"]' }, tourTapSel = null, tourSeq = 0;
 /* le bouton à « cliquer » (CUKit.tap) avant l'étape : Commerce (si le parcours n'est pas déjà ouvert), radio (si elle ne joue pas déjà) */
 function tourTapEl(i){
   var k = (tourSteps()[i] || [])[4];
+  if(k === 'music' && radioRail() && S.view !== 'radio'){ tourPrep(i, true); return d.querySelector(TOUR_TAP.radio); }   // Spatioport : la radio s'ouvre depuis le bas du rail
   if(!TOUR_TAP[k] || (k === 'sell' && S.sellPeek) || (k === 'refinery' && S.rfPeek) || (k === 'music' && (!window.CUMusic || window.CUMusic.playing())) || ((k === 'arcade' || k === 'chess') && (S.view === 'arcade' || !window.CUArcade))) return null;
   tourPrep(i, true); return d.querySelector(TOUR_TAP[k]);
 }
+function radioRail(){ return d.documentElement.getAttribute('data-da') === 'quantum' && !!window.CUMusic; }
 function tourAvail(i){ if(tourTapEl(i)) return true; tourPrep(i); return !!tourTarget(i); }
 /* étapes « Actions rapides » / « Commerce » : accueil affiché, parcours déplié et joué tout seul (CUTrade.demo), puis tout redevient comme avant */
 function tourPrep(i, noPeek){
@@ -2001,10 +2151,10 @@ function tourPrep(i, noPeek){
   if(!!S.rfPeek !== rpeek || !!S.rfShut !== rshut){ S.rfPeek = rpeek; S.rfShut = rshut; if(S.view === 'home' && !(k && (S.view !== 'home' || S.detail || siteOpen))) renderMain(); }
   if(!k && !tourNews && S.view === 'arcade'){ arcLeave(); S.view = 'home'; S.detail = null; renderRail(); renderMain(); }   // visite complète : retour à l'accueil après l'arcade (la messagerie réapparaît)
   if(k === 'myradio'){ var bk = d.querySelector('#main .ov-mp [data-mp="back"]'); if(bk) bk.click(); var mk = d.querySelector('#main .ov-mp .cu-mp-mk'); if(mk) try{ mk.scrollIntoView({ block:'nearest' }); }catch(e){} }   // radio : la liste des stations, carte « Crée ta radio »
-  var arcK = k === 'arcade' || k === 'chess';
-  var want = arcK && !noPeek ? 'arcade' : 'home';   // les étapes arcade / échecs s'affichent dans la vue Arcade (après le clic sur le rail)
+  var arcK = k === 'arcade' || k === 'chess', radK = radioRail() && (k === 'music' || k === 'myradio');
+  var want = arcK && !noPeek ? 'arcade' : radK && !noPeek ? 'radio' : 'home';   // les étapes arcade / échecs s'affichent dans la vue Arcade (après le clic sur le rail)
   if(arcK && !noPeek && S.view === 'arcade' && window.CUArcade && d.querySelector('#main .cu-chs')) window.CUArcade.lobby();   // échecs ouverts : on revient aux bornes
-  if(k && (S.view !== want || S.detail || siteOpen) && !(arcK && noPeek)){ if(siteOpen) closeSite(); if(S.view === 'arcade' && want !== 'arcade') arcLeave(); S.view = want; S.detail = null; S.ask = null; renderRail(); renderMain(); }
+  if(k && (S.view !== want || S.detail || siteOpen) && !((arcK || radK) && noPeek)){ if(siteOpen) closeSite(); if(S.view === 'arcade' && want !== 'arcade') arcLeave(); S.view = want; S.detail = null; S.ask = null; renderRail(); renderMain(); }
   if(!!S.sellPeek !== peek){ S.sellPeek = peek; if(S.view === 'home') renderMain(); if(window.CUTrade) window.CUTrade.demo(peek); }
   // radio : un extrait en fondu une fois le bouton « cliqué », puis la radio redevient comme le joueur l'avait laissée
   if(window.CUMusic) window.CUMusic.preview(k === 'music' && !noPeek);

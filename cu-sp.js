@@ -46,7 +46,7 @@
       dep:'Tâches en cours', depNone:'Aucune tâche en cours.', depPost:'Voir les jobs', rfIn:'dans {t}', unreadN:'{n} demande(s) non lue(s)', from:'de {n}',
       radio:'Radio', radioS:'Choisis ta station', radioOn:'EN DIRECT', arcade:'Arcade', arcadeS:'3 JEUX', off:'Hors service', menu:'Mon menu', online:'en ligne', act:'Activité de la semaine',
       hold:'Maintiens…', nextGo:'Voir le prochain départ', nextIn:'Prochain départ · {t}', nextJobs:'Voir les jobs',
-      dr:{ lot:'LOT', unit:'l\'unité', lotP:'le lot', qty:'Quantité', offer:'Ton prix', offerPh:'Prix proposé (facultatif)', msg:'Message', msgPh:'Un mot pour le vendeur (facultatif)', total:'Total', send:'Maintenir · envoyer la demande', own:'C\'est ton annonce.', edit:'Modifier', login:'Se connecter pour acheter', shop:'Voir le shop', stock:'en stock', opt:'Option', mats:'Ressources nécessaires', desc:'Description', none:'Pas de description.', deliv:'Un coursier peut te l\'apporter dans Stanton, Pyro ou Nyx.' },
+      dr:{ lot:'LOT', unit:'l\'unité', lotP:'le lot', qty:'Quantité', offer:'Ton prix', offerPh:'Prix proposé (facultatif)', msg:'Message', msgPh:'Un mot pour le vendeur (facultatif)', total:'Total', send:'Maintenir · envoyer la demande', own:'C\'est ton annonce.', edit:'Modifier', login:'Se connecter pour acheter', shop:'Voir le shop', stock:'en stock', opt:'Option', mats:'Ressources nécessaires', desc:'Description', none:'Pas de description.', deliv:'Un coursier peut te l\'apporter dans Stanton, Pyro ou Nyx.', how:'Comment ça se passe', seller:'Vendeur', price:'Prix', your:'Ta demande' },
       foot:{ tag:'Livraisons et marché entre joueurs · Stanton · Pyro · Nyx', pay:'Paiement à la remise · risques inclus dans la commission', terms:'Conditions', privacy:'Confidentialité', contact:'Contact', faq:'FAQ', overlay:'Overlay en jeu', discord:'Rejoindre le Discord', legal:'Projet communautaire non officiel, non affilié à CIG. Star Citizen® et Cloud Imperium® sont des marques de Cloud Imperium Rights LLC.', uex:'Données d\'items : UEX Corp · prix indicatifs' },
       st:{ board:'EMBARQUEMENT', ok:'À L\'HEURE', late:'EN ATTENTE', gone:'PARTI', live:'EN VOL', red:'PYRO', ready:'PRÊT', unread:'NON LU', run:'EN COURS' },
       types:{ order:'Commande', courier:'Livraison', job:'Contrat', event:'Event', route:'Route', refinery:'Raffinerie', msg:'Message' },
@@ -56,7 +56,7 @@
       // market
       mk:{ k:'{n} objets en soute', segs:['Objets', 'Recherchés', 'Blueprints'], all:'Tout', man:'Manifeste', search:'Chercher un objet…', none:'Rien en soute pour le moment.', sell:'Vendre un objet', want:'Poster un recherché', see:'Voir →', have:'J\'en ai →', craft:'Fabriqué', wanted:'Recherché', nego:'À négocier' },
       // jobs
-      jb:{ k:'Payés en aUEC, en jeu', post:'Poster un job', tabs:['Tableau', 'Livraisons coursier', 'Mes jobs'], all:'Tous', none:'Aucun job ouvert. Publie le premier.', code:'Contrat', pay:'Prime', when:'Départ', crew:'Équipage', open:'Voir le contrat et rejoindre', mine:'Gérer mon contrat', anywhere:'Partout', noPay:'Sans prime', pick:'Choisis un contrat dans le tableau.', pirate:'Pirate', in:'Tu es à bord' },
+      jb:{ k:'Payés en aUEC, en jeu', post:'Poster un job', tabs:['Tableau', 'Livraisons coursier', 'Mes jobs'], all:'Tous', none:'Aucun job ouvert. Publie le premier.', code:'Contrat', pay:'Prime', when:'Départ', crew:'Équipage', open:'Voir le contrat et rejoindre', mine:'Gérer mon contrat', anywhere:'Partout', noPay:'Sans prime', pick:'Choisis un contrat dans le tableau.', pirate:'Pirate', in:'Tu es à bord', join:'Maintenir · rejoindre', ship:'Choisir un vaisseau', view:'Voir', full:'Complet', seats:'places', by:'par' },
       // trade
       tr:{ k:'Achat-revente · Où vendre' },
       // entreprise
@@ -76,7 +76,7 @@
       dep:'Ongoing tasks', depNone:'No ongoing task.', depPost:'See jobs', rfIn:'in {t}', unreadN:'{n} unread request(s)', from:'from {n}',
       radio:'Radio', radioS:'Pick your station', radioOn:'ON AIR', arcade:'Arcade', arcadeS:'3 GAMES', off:'Off duty', menu:'My menu', online:'online', act:'This week\'s activity',
       hold:'Hold…', nextGo:'See next departure', nextIn:'Next departure · {t}', nextJobs:'See jobs',
-      dr:{ lot:'LOT', unit:'per unit', lotP:'for the lot', qty:'Quantity', offer:'Your price', offerPh:'Offer (optional)', msg:'Message', msgPh:'A word for the seller (optional)', total:'Total', send:'Hold · send the request', own:'This is your listing.', edit:'Edit', login:'Sign in to buy', shop:'View the shop', stock:'in stock', opt:'Option', mats:'Materials needed', desc:'Description', none:'No description.', deliv:'A courier can bring it to you in Stanton, Pyro or Nyx.' },
+      dr:{ lot:'LOT', unit:'per unit', lotP:'for the lot', qty:'Quantity', offer:'Your price', offerPh:'Offer (optional)', msg:'Message', msgPh:'A word for the seller (optional)', total:'Total', send:'Hold · send the request', own:'This is your listing.', edit:'Edit', login:'Sign in to buy', shop:'View the shop', stock:'in stock', opt:'Option', mats:'Materials needed', desc:'Description', none:'No description.', deliv:'A courier can bring it to you in Stanton, Pyro or Nyx.', how:'How it works', seller:'Seller', price:'Price', your:'Your request' },
       foot:{ tag:'Player deliveries and market · Stanton · Pyro · Nyx', pay:'Payment on delivery · risk included in the commission', terms:'Terms', privacy:'Privacy', contact:'Contact', faq:'FAQ', overlay:'In-game overlay', discord:'Join the Discord', legal:'Unofficial community project, not affiliated with CIG. Star Citizen® and Cloud Imperium® are trademarks of Cloud Imperium Rights LLC.', uex:'Item data: UEX Corp · indicative prices' },
       st:{ board:'BOARDING', ok:'ON TIME', late:'WAITING', gone:'DEPARTED', live:'IN FLIGHT', red:'PYRO', ready:'READY', unread:'UNREAD', run:'RUNNING' },
       types:{ order:'Order', courier:'Delivery', job:'Contract', event:'Event', route:'Route', refinery:'Refinery', msg:'Message' },
@@ -84,7 +84,7 @@
       pr:{ review:'{n} proof(s) to check', send:'Send your proof', resend:'Proof rejected: send it again', evSoon:'Event in {t}', ready:'Order ready for handover', transit:'Order flying to you', rf:'Refinery ready', rfS:'Collect your ore' },
       orders:'Orders in progress',
       mk:{ k:'{n} items in the hold', segs:['Items', 'Wanted', 'Blueprints'], all:'All', man:'Manifest', search:'Search an item…', none:'Nothing in the hold right now.', sell:'Sell an item', want:'Post a wanted item', see:'View →', have:'I have it →', craft:'Crafted', wanted:'Wanted', nego:'Negotiable' },
-      jb:{ k:'Paid in aUEC, in game', post:'Post a job', tabs:['Board', 'Courier runs', 'My jobs'], all:'All', none:'No open job. Post the first one.', code:'Contract', pay:'Reward', when:'Departure', crew:'Crew', open:'View contract and join', mine:'Manage my contract', anywhere:'Anywhere', noPay:'No reward', pick:'Pick a contract on the board.', pirate:'Pirate', in:'You are aboard' },
+      jb:{ k:'Paid in aUEC, in game', post:'Post a job', tabs:['Board', 'Courier runs', 'My jobs'], all:'All', none:'No open job. Post the first one.', code:'Contract', pay:'Reward', when:'Departure', crew:'Crew', open:'View contract and join', mine:'Manage my contract', anywhere:'Anywhere', noPay:'No reward', pick:'Pick a contract on the board.', pirate:'Pirate', in:'You are aboard', join:'Hold · join', ship:'Pick a ship', view:'View', full:'Full', seats:'seats', by:'by' },
       tr:{ k:'Trading · Where to sell' },
       co:{ since:'SINCE', segs:['Shop', 'Career', 'Achievements'], hint:['Your listings online', 'Three careers, one profile', 'Verified by the site'], stats:['sales', 'deliveries', 'missions', 'achievements'], add:'+ New listing', custom:'Customize', shop:'View my shop', noShop:'No shop yet', noShopS:'Open your shop: your listings will show here.', openShop:'Open my shop', none:'No listing online.', next:'{n} more for {r}', max:'Max rank', kinds:{ seller:'Seller', courier:'Courier', jobber:'Jobber' }, logistics:'Logistics', all:'See all' },
       sub:{ refinery:'One timer per ore you drop off', rank:'This week\'s best', admin:'Activity, requests and settings', faq:'Frequently asked questions', ingame:'The in-game overlay', arcade:'Off duty', create:'What do you want to create?', detail:'Item', profile:'Pilot file', shop:'Shop', dir:'Shop directory', form:'Form', landing:'Welcome aboard' }
@@ -101,6 +101,7 @@
     craft:'M8 40L28 20 M28 8L40 20L32 28L20 16Z', crew:'M16 16A6 6 0 1 1 15.9 16Z M32 16A6 6 0 1 1 31.9 16Z M4 40C4 31 10 27 16 27S28 31 28 40 M24 40C24 31 28 27 32 27S44 31 44 40',
     bounty:'M24 6A18 18 0 1 1 23.9 6Z M24 14A10 10 0 1 1 23.9 14Z M24 2V12 M24 36V46 M2 24H12 M36 24H46', home:'M6 22L24 8L42 22V42H6Z M18 42V28H30V42',
     trade:'M6 16H40 M32 8L40 16L32 24 M42 32H8 M16 24L8 32L16 40', event:'M8 12H40V40H8Z M8 20H40 M16 6V14 M32 6V14 M17 30L22 35L31 26',
+    pin:'M24 42C24 42 11 29 11 19A13 13 0 0 1 37 19C37 29 24 42 24 42Z M24 14A5 5 0 1 1 23.9 14Z', check:'M9 25L19 35L39 13',
     taxi:'M24 6L38 40L24 32L10 40Z', radio:'M7 18H41V40H7Z M14 18L33 8 M30 24A5 5 0 1 1 29.9 24Z M13 25H20 M13 32H20', arcade:'M14 17H34A8 8 0 0 1 42 25V30A6 6 0 0 1 31 33L29 30H19L17 33A6 6 0 0 1 6 30V25A8 8 0 0 1 14 17Z M15 21V29 M11 25H19 M31 24H33 M35 28H37', msg:'M6 8H42V34H18L8 42V34H6Z', refinery:'M17 6H31 M21 6V19L10 41H38L27 19V6 M15 31H33', search:'M20 8A12 12 0 1 1 19.9 8Z M29 29L42 42', more:'M10 24H12 M23 24H25 M36 24H38', bp:'M8 8H40V40H8Z M8 18H40 M18 18V40 M24 26H34 M24 32H32'
   };
   function pic(k, size, style){ return '<svg class="pic" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 48 48" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '><path d="' + (IC[k] || k) + '"></path></svg>'; }
@@ -258,7 +259,7 @@
   function cdStr(ms){ ms = Math.max(0, ms); var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60; return (h > 99 ? '99' : pad(h)) + ':' + pad(m) + ':' + pad(s); }
   function short(iso){ var ms = new Date(iso).getTime() - Date.now(); var h = Math.floor(ms / 3600000), m = Math.max(1, Math.round(ms % 3600000 / 60000)); return h ? h + ' h ' + pad(m) : m + ' min'; }
   function ttlHtml(n, title, sub, right){
-    return '<div class="ttl">' + (n ? '<span class="q">' + n + '</span>' : '') + '<div style="flex:1;min-width:0"><h1 class="cd" style="margin:0;font-size:58px">' + esc(title) + '</h1>' + (sub ? '<div class="k" style="margin-top:8px">' + sub + '</div>' : '') + '</div>' + (right || '') + '</div>';
+    return '<div class="ttl sp-ttl2' + (n ? '' : ' no-n') + '">' + (n ? '<span class="q" aria-hidden="true">' + n + '</span>' : '') + '<h1 class="cd">' + esc(title) + '</h1>' + (sub ? '<div class="k sp-ttl-sub">' + sub + '</div>' : '') + (right ? '<div class="sp-ttl-r">' + right + '</div>' : '') + '</div>';
   }
   function seg(list, idx, attr){
     return '<div class="seg" role="group" data-seg="' + attr + '"><span class="pill"></span>' + list.map(function(l, i){ return '<button type="button" aria-pressed="' + (i === idx) + '" data-' + attr + '="' + i + '">' + esc(l) + '</button>'; }).join('') + '</div>';
@@ -267,7 +268,7 @@
   function holdBtn(actv, label, cls, done){
     return '<button type="button" class="hold' + (cls ? ' ' + cls : '') + '" data-act="' + esc(actv) + '" data-hold aria-label="' + esc(label) + '"><span class="f" style="width:' + (done ? 100 : 0) + '%"></span><span class="t">' + esc(label) + '</span></button>';
   }
-  var HS = '.spx [data-hold], .sp-trade [data-take]';
+  var HS = '.spx [data-hold], .sp-trade [data-take], #cuJobModal [data-j="accept"]';
   var hold = { el:null, p:0, iv:0, held:false };
   function holdFill(b, p){ var f = b.querySelector(':scope > .f'); if(f) f.style.width = (p * 100).toFixed(1) + '%'; else b.style.setProperty('--sp-p', p.toFixed(3)); }
   function holdDown(e){
@@ -544,42 +545,43 @@
   /* ================================================================== 03 · JOBS */
   var JCATS = ['event', 'bounty', 'crew', 'taxi', 'escort', 'cargo', 'mining', 'salvage', 'other'];
   function jobsHtml(){
-    var t = T(), js = jobsS(), cat = (js && js.T) || null;
+    var t = T(), js = jobsS(), CJ = w.CUJobs;
     var catLbl = function(c){ try{ return (L() === 'en' ? { event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' } : { event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' })[c]; }catch(e){ return c; } };
     var all = ((js && js.jobs) || []).filter(function(j){ return j.status === 'open' || j.status === 'full'; });
     var list = all.filter(function(j){ return !S.jtype || j.category === S.jtype; }).sort(function(a, b){
       var x = a.starts_at ? new Date(a.starts_at).getTime() : 9e15, y = b.starts_at ? new Date(b.starts_at).getTime() : 9e15; return x - y; });
-    var J = list.find(function(j){ return j.id === S.job; }) || list[0] || null;
-    if(J) S.job = J.id;
     var counts = {}; all.forEach(function(j){ counts[j.category] = (counts[j.category] || 0) + 1; });
-    var uid = me(), take = J && js && js.myTakes ? js.myTakes[J.id] : null, aboard = !!(take && take.status !== 'abandoned'), mine = J && (J.poster_id === uid || J.cohost_id === uid);
-    var html = '<div class="scr sp-jobs"><div style="display:flex;flex-direction:column;gap:20px;min-width:0">' +
+    var uid = me();
+    var html = '<div class="scr sp-jobs2">' +
       ttlHtml(numOf('jobs'), t.nav.jobs, esc(t.jb.k), '<button type="button" class="btn p" data-act="postJob">' + esc(t.jb.post) + ' ' + ARR + '</button>') +
-      '<div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center">' + seg(t.jb.tabs, 0, 'jtab') + '</div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="chip' + (!S.jtype ? ' on' : '') + '" style="width:auto;padding:0 14px" data-jtype="">' + esc(t.jb.all) + '<span class="c">' + all.length + '</span></button>' +
-        JCATS.filter(function(c){ return counts[c]; }).map(function(c){ return '<button type="button" class="chip' + (S.jtype === c ? ' on' : '') + '" style="width:auto;padding:0 14px" data-jtype="' + c + '">' + pic(JOB_IC[c], 18) + esc(catLbl(c)) + '<span class="c">' + counts[c] + '</span></button>'; }).join('') + '</div>' +
-      '<div class="plate">' + (list.length ? list.map(function(j){
-        var taken = j.taken || 0, slots = Math.min(j.slots || 1, 12), red = j.is_pirate || j.system === 'Pyro';
-        var seats = ''; for(var i = 0; i < slots; i++) seats += '<i style="width:12px;height:18px;background:' + (i < taken ? 'var(--ink)' : 'rgba(236,232,225,.12)') + ';clip-path:polygon(3px 0,100% 0,100% 100%,0 100%,0 3px)"></i>';
-        return '<div class="dep sp-jrow' + (J && j.id === J.id ? ' sel' : '') + '" role="button" tabindex="0" data-job="' + esc(j.id) + '">' +
-          '<span><span class="cd" style="font-size:28px;display:block">' + (j.starts_at ? hhmm(j.starts_at) : '—') + '</span><span class="mono" style="font-size:10px;color:var(--mute)">' + (j.starts_at ? esc(dayOf(j.starts_at)) : esc(catLbl(j.category)).toUpperCase()) + '</span></span>' +
-          pic(JOB_IC[j.category] || 'gate', 28, 'color:' + (red ? 'var(--red)' : 'var(--ink)')) +
-          '<span style="min-width:0"><span class="cd" style="font-size:23px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(j.title) + '</span><span style="font-size:13px;color:var(--mute)">' + esc((j.system && j.system !== 'Any' ? j.system : t.jb.anywhere) + (j.location ? ' · ' + j.location : '')) + '</span></span>' +
-          '<span class="mono" style="font-size:16px;font-weight:700;color:var(--a)">' + (j.reward ? num(j.reward) + ' aUEC' : '<span style="color:var(--mute);font-weight:400;font-size:12px">' + esc(t.jb.noPay) + '</span>') + '</span>' +
-          '<span style="display:flex;align-items:center;gap:4px">' + seats + '<span class="mono" style="font-size:12px;color:var(--ink2);margin-left:6px">' + taken + '/' + (j.slots || 1) + '</span></span></div>';
-      }).join('') : '<div style="padding:40px 22px;color:var(--mute)">' + esc(t.jb.none) + '</div>') + '</div></div>';
-    if(J){
-      var big = ''; for(var k = 0; k < Math.min(J.slots || 1, 16); k++){ var f = k < (J.taken || 0); big += '<span class="seat' + (f ? ' f' : '') + '">' + (f ? (k + 1) : '') + '</span>'; }
-      html += '<aside class="plate hot lk sp-jd"><span class="k">' + esc(t.jb.code) + ' ' + shortId(J.id) + (J.is_pirate ? ' · <span style="color:var(--red)">' + esc(t.jb.pirate) + '</span>' : '') + '</span>' +
-        '<div class="cd" style="font-size:40px">' + esc(J.title) + '</div>' +
-        (J.description ? '<div style="font-size:15px;color:var(--ink2);line-height:1.5;max-height:7.5em;overflow:hidden">' + esc(J.description) + '</div>' : '') +
-        '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0">' +
-          '<div><div class="k">' + esc(t.jb.pay) + '</div><div class="mono" style="font-size:22px;font-weight:700;color:var(--a);margin-top:4px">' + (J.reward ? num(J.reward) : '—') + '</div></div>' +
-          '<div><div class="k">' + esc(t.jb.when) + '</div><div class="cd" style="font-size:26px;margin-top:4px">' + (J.starts_at ? hhmm(J.starts_at) : '—') + '</div></div></div>' +
-        '<div><div class="k" style="margin-bottom:10px">' + esc(t.jb.crew) + ' · ' + (J.taken || 0) + '/' + (J.slots || 1) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' + big + '</div></div>' +
-        holdBtn('job:' + J.id, mine ? t.jb.mine : aboard ? t.jb.in + ' ✓' : t.jb.open, 'on-a', aboard) + '</aside>';
-    } else html += '<aside class="plate sp-jd"><span class="k">' + esc(t.jb.pick) + '</span></aside>';
-    return html + '</div>';
+      '<div class="sp-jbar">' + seg(t.jb.tabs, 0, 'jtab') +
+      '<div class="sp-jchips"><button type="button" class="chip' + (!S.jtype ? ' on' : '') + '" data-jtype="">' + esc(t.jb.all) + '<span class="c">' + all.length + '</span></button>' +
+        JCATS.filter(function(c){ return counts[c]; }).map(function(c){ return '<button type="button" class="chip' + (S.jtype === c ? ' on' : '') + '" data-jtype="' + c + '">' + pic(JOB_IC[c], 18) + esc(catLbl(c)) + '<span class="c">' + counts[c] + '</span></button>'; }).join('') + '</div></div>' +
+      '<div class="sp-jlist">' + (list.length ? list.map(function(j, n){
+        var taken = j.taken || 0, slots = j.slots || 1, red = j.is_pirate || j.system === 'Pyro';
+        var take = js && js.myTakes ? js.myTakes[j.id] : null, aboard = !!(take && take.status !== 'abandoned'), mine = j.poster_id === uid || j.cohost_id === uid;
+        var pct = Math.min(100, Math.round(taken / slots * 100));
+        var cta;
+        if(mine) cta = '<button type="button" class="btn s sp-jcta" data-job="' + esc(j.id) + '">' + esc(t.jb.mine) + '</button>';
+        else if(aboard) cta = '<span class="sp-jin">' + pic('check', 16) + esc(t.jb.in) + '</span>';
+        else if(j.status === 'full') cta = '<span class="sp-jin is-full">' + esc(t.jb.full) + '</span>';
+        else if(guest() || !CJ || !CJ.canJoin(j)) cta = '<button type="button" class="btn s sp-jcta" data-job="' + esc(j.id) + '">' + esc(t.jb.view) + ' ' + ARR + '</button>';
+        else if(CJ.needsShip(j)) cta = '<button type="button" class="btn s sp-jcta" data-job="' + esc(j.id) + '">' + esc(t.jb.ship) + ' ' + ARR + '</button>';
+        else cta = holdBtn('join:' + j.id, t.jb.join, 'on-a sp-jhold');
+        return '<article class="sp-jcard' + (red ? ' is-red' : '') + (aboard ? ' is-in' : '') + '" role="button" tabindex="0" data-job="' + esc(j.id) + '" style="--i:' + Math.min(n, 12) + '">' +
+          '<div class="sp-jimg">' + (CJ && CJ.cover ? safe(function(){ return CJ.cover(j, 'sp-jcov'); }) : pic(JOB_IC[j.category] || 'gate', 48)) +
+            '<span class="sp-jtag">' + pic(JOB_IC[j.category] || 'gate', 14) + esc(catLbl(j.category)) + '</span>' + (j.is_pirate ? '<span class="sp-jtag red">' + esc(t.jb.pirate) + '</span>' : '') + '</div>' +
+          '<div class="sp-jmain">' +
+            '<div class="sp-jwhen">' + (j.starts_at ? '<b class="cd">' + hhmm(j.starts_at) + '</b><span class="mono">' + esc(dayOf(j.starts_at)) + '</span>' : '<span class="mono">' + esc(catLbl(j.category)).toUpperCase() + '</span>') + '</div>' +
+            '<h3 class="cd">' + esc(j.title) + '</h3>' +
+            '<div class="sp-jwhere">' + pic('pin', 14) + esc((j.system && j.system !== 'Any' ? j.system : t.jb.anywhere) + (j.location ? ' · ' + j.location : '')) + '</div>' +
+          '</div>' +
+          '<div class="sp-jside">' +
+            '<div class="sp-jpay"><span class="k">' + esc(t.jb.pay) + '</span>' + (j.reward ? '<b class="mono">' + num(j.reward) + '</b><span class="mono u">aUEC</span>' : '<span class="sp-jnopay">' + esc(t.jb.noPay) + '</span>') + '</div>' +
+            '<div class="sp-jseats"><span class="k">' + esc(t.jb.crew) + '</span><span class="sp-jbarr"><i style="width:' + pct + '%"></i></span><span class="mono">' + taken + '/' + slots + '</span></div>' +
+            cta + '</div></article>';
+      }).join('') : '<div class="plate sp-jempty">' + esc(t.jb.none) + '</div>') + '</div></div>';
+    return html;
   }
 
   /* ================================================================== 04 · TRADE (le parcours du site, habillé comme le prototype) */
@@ -679,28 +681,34 @@
     var shopName = sel.shop_name || sel.rsi_handle || sel.discord_username || '—', where = sel.location_system || '';
     var steps = bp ? [g.ldStepBp1, g.ldStepBp2, g.ldStepBp3] : [g.ldStep1, g.ldStep2, g.ldStep3];
     var price = bp ? (DR.opt === 'turnkey' ? x.price_turnkey : x.price_client_mats) : x.price;
-    var html = '<div class="veil" data-act="drClose"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="' + esc(x.item_name) + '">' +
-      '<div class="sp-drvis">' + (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : pic(bp ? 'bp' : catIc(x.category_id), 120, 'color:var(--ink);filter:drop-shadow(0 0 22px var(--a))')) +
+    var sec = function(k, body, cls){ return '<section class="sp-dk-sec' + (cls ? ' ' + cls : '') + '"><h4 class="sp-dk-k">' + esc(k) + '</h4>' + body + '</section>'; };
+    var unitLbl = x.is_stock ? t.dr.unit : (x.quantity > 1 ? t.dr.lotP + ' ×' + x.quantity : t.dr.unit);
+    var html = '<div class="veil" data-act="drClose"></div><aside class="drawer sp-dk" role="dialog" aria-modal="true" aria-label="' + esc(x.item_name) + '">' +
+      '<div class="sp-dk-vis' + (x.photo_url ? ' has-img' : '') + '">' + (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : pic(bp ? 'bp' : catIc(x.category_id), 110, 'color:var(--ink)')) +
         '<button type="button" class="ib sp-drx" aria-label="✕" data-act="drClose">✕</button>' +
-        '<span class="mono sp-drlot">' + esc(t.dr.lot) + ' ' + esc(String(x.id).replace(/-/g, '').slice(0, 4).toUpperCase()) + (grp ? ' · ' + esc((L() === 'en' ? grp.en : grp.fr).toUpperCase()) : '') + '</span>' +
-        (where === 'Pyro' ? '<span class="st red" style="position:absolute;right:66px;top:22px;font-size:10px;padding:3px 7px">PYRO</span>' : '') + '</div>' +
-      '<div class="scroll sp-drb">' +
-        '<div><div class="cd" style="font-size:44px">' + esc(x.item_name) + '</div><button type="button" class="sp-drshop" data-act="shop:' + esc(x.seller_id) + '">' + esc(shopName) + (where ? ' · ' + esc(where) : '') + ' <span class="acc">' + esc(t.dr.shop) + ' →</span></button></div>' +
-        (bp ? '<div style="display:flex;flex-direction:column;gap:8px">' + [['turnkey', x.price_turnkey, g.ldOptReady, g.ldOptReadyS], ['mats', x.price_client_mats, g.ldOptMats, g.ldOptMatsS]].filter(function(o){ return o[1]; }).map(function(o){
-            return '<button type="button" class="sp-dropt' + (DR.opt === o[0] ? ' on' : '') + '" data-dropt="' + o[0] + '"><span><b class="cd" style="font-size:20px">' + esc(o[2]) + '</b><small>' + esc(o[3]) + '</small></span><span class="mono" style="font-size:18px;font-weight:700;color:var(--a)">' + num(o[1]) + '</span></button>'; }).join('') + '</div>'
-          : '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="mono" style="font-size:30px;font-weight:700;color:var(--a)">' + num(price) + ' aUEC</span><span class="k">' + esc(x.is_stock ? t.dr.unit : (x.quantity > 1 ? t.dr.lotP + ' ×' + x.quantity : t.dr.unit)) + '</span>' + (x.is_stock ? '<span class="k" style="margin-left:auto">' + num(x.quantity) + ' ' + esc(t.dr.stock) + '</span>' : '') + '</div>') +
-        (own || guest() ? '' : '<div class="sp-drf">' +
-          (!bp && x.is_stock ? '<span class="k">' + esc(t.dr.qty) + '</span><span style="display:flex;align-items:center;gap:6px"><button type="button" class="ib" style="width:36px;height:36px" data-drq="-1" aria-label="−">−</button><span class="cd" style="font-size:26px;width:48px;text-align:center" data-drqv>' + DR.qty + '</span><button type="button" class="ib" style="width:36px;height:36px" data-drq="1" aria-label="+">+</button></span>' : '') +
-          (!bp && !x.is_stock ? '<span class="k">' + esc(t.dr.offer) + '</span><label class="composer"><input type="number" min="0" inputmode="numeric" data-dr-offer placeholder="' + esc(t.dr.offerPh) + '"><span class="k">aUEC</span></label>' : '') +
-          '<span class="k">' + esc(t.dr.msg) + '</span><label class="composer"><input type="text" maxlength="500" data-dr-msg placeholder="' + esc(t.dr.msgPh) + '"></label></div>') +
-        (bp && x.materials ? '<div><div class="k" style="margin-bottom:8px">' + esc(t.dr.mats) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + String(x.materials).split(/[,;\n]+/).map(function(m){ m = m.trim(); return m ? '<span class="st ok">' + esc(m) + '</span>' : ''; }).join('') + '</div></div>' : '') +
-        '<div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px">' + steps.map(function(st, i){ return '<div style="display:flex;gap:14px"><span class="cd acc" style="font-size:22px;width:26px;flex:none">0' + (i + 1) + '</span><span style="font-size:15px;color:var(--ink2);line-height:1.45">' + esc(noTags(st)) + '</span></div>'; }).join('') + '</div>' +
-        '<div style="border-top:1px solid var(--line);padding-top:14px"><div class="k" style="margin-bottom:8px">' + esc(t.dr.desc) + '</div><div style="font-size:15px;line-height:1.55;color:' + (x.description ? 'var(--ink2)' : 'var(--mute)') + ';white-space:pre-line">' + esc(x.description || t.dr.none) + '</div></div>' +
-        (!bp ? '<div class="k" style="color:var(--mute);text-transform:none;letter-spacing:.02em;font-size:12px">' + esc(t.dr.deliv) + '</div>' : '') +
+        '<span class="sp-dk-lot mono">' + esc(t.dr.lot) + ' ' + esc(String(x.id).replace(/-/g, '').slice(0, 4).toUpperCase()) + '</span></div>' +
+      '<div class="scroll sp-dk-body">' +
+        '<header class="sp-dk-head">' +
+          '<div class="sp-dk-tags">' + (grp ? '<span class="sp-dk-tag">' + pic(bp ? 'bp' : catIc(x.category_id), 14) + esc(L() === 'en' ? grp.en : grp.fr) + '</span>' : '') + (bp ? '<span class="sp-dk-tag">Blueprint</span>' : '') + (where === 'Pyro' ? '<span class="sp-dk-tag red">Pyro</span>' : '') + '</div>' +
+          '<h2 class="cd">' + esc(x.item_name) + '</h2>' +
+          '<button type="button" class="sp-dk-seller" data-act="shop:' + esc(x.seller_id) + '"><span class="av cd">' + esc((shopName || '?').charAt(0).toUpperCase()) + '</span><span class="nm"><b>' + esc(shopName) + '</b><small>' + esc(t.dr.seller) + (where ? ' · ' + esc(where) : '') + '</small></span><span class="go">' + esc(t.dr.shop) + ' ' + ARR + '</span></button>' +
+        '</header>' +
+        (bp ? sec(t.dr.opt, '<div class="sp-dk-opts">' + [['turnkey', x.price_turnkey, g.ldOptReady, g.ldOptReadyS], ['mats', x.price_client_mats, g.ldOptMats, g.ldOptMatsS]].filter(function(o){ return o[1]; }).map(function(o){
+              return '<button type="button" class="sp-dropt' + (DR.opt === o[0] ? ' on' : '') + '" data-dropt="' + o[0] + '"><span><b class="cd">' + esc(o[2]) + '</b><small>' + esc(o[3]) + '</small></span><span class="mono pr">' + num(o[1]) + '</span></button>'; }).join('') + '</div>')
+          : '<section class="sp-dk-price"><div><span class="sp-dk-k">' + esc(t.dr.price) + '</span><div class="v"><b class="mono">' + num(price) + '</b><span class="mono u">aUEC</span></div><span class="sub">' + esc(unitLbl) + '</span></div>' +
+              (x.is_stock ? '<div class="sp-dk-stock"><b class="mono">' + num(x.quantity) + '</b><span>' + esc(t.dr.stock) + '</span></div>' : '') + '</section>') +
+        (own || guest() ? '' : sec(t.dr.your, '<div class="sp-dk-form">' +
+          (!bp && x.is_stock ? '<div class="sp-dk-field"><span class="lb">' + esc(t.dr.qty) + '</span><span class="sp-dk-step"><button type="button" data-drq="-1" aria-label="−">−</button><span class="cd" data-drqv>' + DR.qty + '</span><button type="button" data-drq="1" aria-label="+">+</button></span></div>' : '') +
+          (!bp && !x.is_stock ? '<label class="sp-dk-field"><span class="lb">' + esc(t.dr.offer) + '</span><span class="sp-dk-in"><input type="number" min="0" inputmode="numeric" data-dr-offer placeholder="' + esc(t.dr.offerPh) + '"><span class="mono u">aUEC</span></span></label>' : '') +
+          '<label class="sp-dk-field"><span class="lb">' + esc(t.dr.msg) + '</span><span class="sp-dk-in"><input type="text" maxlength="500" data-dr-msg placeholder="' + esc(t.dr.msgPh) + '"></span></label></div>')) +
+        (bp && x.materials ? sec(t.dr.mats, '<div class="sp-dk-mats">' + String(x.materials).split(/[,;\n]+/).map(function(m){ m = m.trim(); return m ? '<span>' + esc(m) + '</span>' : ''; }).join('') + '</div>') : '') +
+        sec(t.dr.desc, '<p class="sp-dk-desc' + (x.description ? '' : ' none') + '">' + esc(x.description || t.dr.none) + '</p>') +
+        sec(t.dr.how, '<ol class="sp-dk-steps">' + steps.map(function(st, i){ return '<li><span class="n cd">0' + (i + 1) + '</span><span class="tx">' + esc(noTags(st)) + '</span></li>'; }).join('') + '</ol>' +
+          (!bp ? '<div class="sp-dk-note">' + pic('cargo', 16) + '<span>' + esc(t.dr.deliv) + '</span></div>' : '')) +
       '</div>' +
-      '<div class="sp-drfoot">' + (own ? '<span style="color:var(--mute);font-size:14px">' + esc(t.dr.own) + '</span><button type="button" class="btn s sm" style="margin-left:auto" data-act="drEdit:' + (bp ? 'bp:' : 'item:') + esc(x.id) + '">' + esc(t.dr.edit) + '</button>'
+      '<div class="sp-drfoot sp-dk-foot">' + (own ? '<span class="sp-dk-own">' + esc(t.dr.own) + '</span><button type="button" class="btn s" style="margin-left:auto" data-act="drEdit:' + (bp ? 'bp:' : 'item:') + esc(x.id) + '">' + esc(t.dr.edit) + '</button>'
         : guest() ? '<button type="button" class="btn p" style="margin-left:auto" data-act="drLogin">' + esc(t.dr.login) + ' ' + ARR + '</button>'
-        : '<div><div class="k">' + esc(t.dr.total) + '</div><div class="mono" style="font-size:22px;font-weight:700" data-drtot>' + num(drTotal0()) + ' aUEC</div></div><div style="flex:1;max-width:300px;margin-left:auto">' + holdBtn('drSend', t.dr.send, 'on-a') + '</div>') + '</div>' +
+        : '<div class="sp-dk-tot"><span class="sp-dk-k">' + esc(t.dr.total) + '</span><b class="mono" data-drtot>' + num(drTotal0()) + ' aUEC</b></div><div class="sp-dk-cta">' + holdBtn('drSend', t.dr.send, 'on-a') + '</div>') + '</div>' +
       '</aside>';
     drawer.innerHTML = html;
     if(!fresh) drawer.querySelector('.drawer').style.animation = 'none';
@@ -768,6 +776,8 @@
     if(b.classList.contains('sp-tmap') !== tm) b.classList.toggle('sp-tmap', tm);
     var jm = $('cuJobModal'), jf = !!(jm && jm.querySelector(':scope > .cu-jf'));
     if(jm && jm.classList.contains('sp-jf') !== jf) jm.classList.toggle('sp-jf', jf);
+    // fiche d'un job : les boutons « Rejoindre » se maintiennent (même geste que partout ailleurs), on le dit sur le bouton
+    if(sp && jm && !jf) [].forEach.call(jm.querySelectorAll('[data-j="accept"]:not([data-sp-h])'), function(b){ b.setAttribute('data-sp-h', '1'); b.textContent = (L() === 'en' ? 'Hold · ' : 'Maintenir · ') + b.textContent.trim(); });
     var pf = sp && (jf || !!d.querySelector('.cu-dlg.cu-rd.is-page'));
     if(b.classList.contains('sp-pform') !== pf) b.classList.toggle('sp-pform', pf);
     if(root.classList.contains('sp-on') !== sp) root.classList.toggle('sp-on', sp);
@@ -776,8 +786,7 @@
     flags();
     var k = cur();
     [].forEach.call(d.querySelectorAll('#cuJobModal, .cu-dlg.cu-rd.is-page'), function(m){
-      var isForm = m.id !== 'cuJobModal' || !!m.querySelector('.cu-jf');
-      if(!isForm) return;
+      /* formulaire en page (brouillon gardé) ou fiche en tiroir : changer d'onglet les referme */
       if(!m.__spk){ m.__spk = k; return; }
       if(m.__spk !== k){ var x = m.querySelector('[data-j="x"], .cu-rd-x, [data-dlg="0"], .modal-close'); if(x) x.click(); else m.remove(); d.body.classList.remove('cu-modal-open'); }
     });
@@ -835,7 +844,7 @@
     if(el.hasAttribute('data-mkseg')){ S.mkSeg = +el.getAttribute('data-mkseg'); S.mkCat = ''; try{ setClientTab(['marketplace', 'resources', 'blueprints'][S.mkSeg]); }catch(er){} soon(); return; }
     if(el.hasAttribute('data-mkcat')){ S.mkCat = el.getAttribute('data-mkcat'); soon(); return; }
     if(el.hasAttribute('data-crate')){ var k = el.getAttribute('data-kind'), id = el.getAttribute('data-crate'); if(k === 'mine') call('openListingById', id, 'listing'); else openCrate(id, k); return; }
-    if(el.hasAttribute('data-job')){ var jid = el.getAttribute('data-job'); if(S.job === jid && mobile()){ if(w.CUJobs) w.CUJobs.open(jid); return; } S.job = jid; soon(); return; }
+    if(el.hasAttribute('data-job')){ var jid = el.getAttribute('data-job'); S.job = jid; if(w.CUJobs) w.CUJobs.open(jid); return; }
     if(el.hasAttribute('data-jtype')){ S.jtype = el.getAttribute('data-jtype'); S.job = null; soon(); return; }
     if(el.hasAttribute('data-jtab')){ var ti = +el.getAttribute('data-jtab'); if(ti && w.CUJobs) w.CUJobs.setTab(ti === 1 ? 'courier' : 'mine'); soon(); return; }
     if(el.hasAttribute('data-coseg')){ S.coSeg = +el.getAttribute('data-coseg'); soon(); return; }
@@ -849,6 +858,7 @@
     if(a === 'msg'){ call('onMessagesBtnClick'); setTimeout(paintTop, 30); return; }
     if(a === 'create'){ if(w.CU) w.CU.go('create'); return; }
     if(a.indexOf('go:') === 0){ go(a.slice(3)); return; }
+    if(a.indexOf('join:') === 0){ if(w.CUJobs && w.CUJobs.accept) w.CUJobs.accept(a.slice(5)).then(function(){ soon(); }); return; }
     if(a.indexOf('job:') === 0){ var id = a.slice(4); if(w.CU && w.CU.current() !== 'jobs') w.CU.go('jobs'); setTimeout(function(){ if(w.CUJobs) w.CUJobs.open(id); }, 60); return; }
     if(a === 'postJob'){ if(guest()){ call('needLogin', 'generic'); return; } if(w.CUJobs) w.CUJobs.form(); return; }
     if(a === 'order'){ if(guest()){ call('needLogin', 'generic'); return; } call('openCreateOrder'); return; }

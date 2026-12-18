@@ -1,0 +1,240 @@
+/* =====================================================================
+   COURIERS UNITED · OVERLAY EN JEU — SPATIOPORT (DA Quantum)
+   La construction de la refonte (cu-sp.css) appliquée au terminal en jeu, d'après la maquette 14 :
+   deux panneaux sombres à coins coupés, rail d'icônes, pont avec l'activité en grand et « Ensuite »,
+   messagerie et carrière à droite, pastille de quai quand le terminal est replié.
+   Tout est sous html[data-da="quantum"] ; le Terminal historique de l'overlay n'est pas touché.
+   Le style global et sa palette (cu-skin.css) s'appliquent par les jetons (--accent, --ink…).
+   Perf : aucune :has(), seules opacity/transform sont animées.
+   ===================================================================== */
+html[data-da="quantum"]{
+  --o-ink:var(--q-ink, #ece8e1); --o-ink2:var(--text-2, #bdb9b1); --o-mute:var(--muted, #8e939a); --o-faint:var(--faint, #5d6269);
+  --o-line:var(--line, rgba(236,232,225,.11)); --o-line2:var(--line-2, rgba(236,232,225,.24));
+  --o-clip:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  --o-clip-s:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+  --o-ease:cubic-bezier(.2,.8,.2,1);
+}
+html[data-da="quantum"] .cd{ font-family:var(--f-hud); font-weight:800; text-transform:uppercase; line-height:.9; letter-spacing:.01em; }
+
+/* ---------- 1. Les deux panneaux : plaques sombres à coins coupés ---------- */
+html[data-da="quantum"] #ov > .pl, html[data-da="quantum"] #ov > .pr{
+  border:0 !important; clip-path:var(--o-clip); background:var(--bg) !important;
+  box-shadow:inset 0 0 0 1px var(--o-line2) !important; }
+html[data-da="quantum"] #ov > .pl::after, html[data-da="quantum"] #ov > .pr::after{ display:none !important; }
+html[data-da="quantum"] #ov .corner{ display:none; }
+html[data-da="quantum"] #ov > .pl{ grid-template-columns:76px minmax(0, 1fr) !important; grid-template-rows:64px minmax(0, 1fr) !important; }
+
+/* ---------- 2. Barre du haut ---------- */
+html[data-da="quantum"] #ov .top{ background:transparent !important; border-bottom:1px solid var(--o-line) !important; gap:14px; padding:0 14px 0 0; }
+html[data-da="quantum"] #ov .brand{ width:76px; border-right:1px solid var(--o-line) !important; }
+html[data-da="quantum"] #ov .brand img, html[data-da="quantum"] #ov .brand svg{ width:44px; filter:none; }
+html[data-da="quantum"] #ov .top-t b{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:20px !important; letter-spacing:.02em !important; color:var(--o-ink) !important; text-shadow:none !important; line-height:1; }
+html[data-da="quantum"] #ov .top-t span{ font-family:var(--f-mono); font-size:10px !important; letter-spacing:.18em; text-transform:uppercase; color:var(--o-mute) !important; margin-top:4px; }
+html[data-da="quantum"] #ov .top .lb-seg{ padding:3px !important; border:0 !important; background:rgba(8,9,11,.6) !important; box-shadow:inset 0 0 0 1px var(--o-line) !important; clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .top .lb-seg button{ border:0 !important; background:none !important; color:var(--o-mute) !important; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:14px !important; letter-spacing:.04em !important; clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .top .lb-seg button.on{ background:var(--accent) !important; color:#07080a !important; }
+html[data-da="quantum"] #ov .top .gear-btn{ width:40px !important; height:40px !important; border:0 !important; border-radius:0 !important; background:rgba(236,232,225,.04) !important; box-shadow:inset 0 0 0 1px var(--o-line) !important; color:var(--o-ink2) !important; clip-path:var(--o-clip-s); transition:background .2s, color .2s, transform .15s; }
+html[data-da="quantum"] #ov .top .gear-btn:hover{ background:rgba(236,232,225,.1) !important; color:var(--o-ink) !important; }
+html[data-da="quantum"] #ov .top .gear-btn:active{ transform:scale(.95); }
+html[data-da="quantum"] #ov .tstat{ font-size:11px; color:var(--o-mute); }
+
+/* ---------- 3. Rail d'icônes (maquette) ---------- */
+html[data-da="quantum"] #ov .rail{ background:transparent !important; border-right:1px solid var(--o-line) !important; padding:12px 8px !important; gap:6px !important; }
+html[data-da="quantum"] #ov .rb{ height:auto !important; padding:6px 0 !important; gap:5px !important; border:0 !important; background:none !important; color:var(--o-mute) !important;
+  font-family:var(--f-mono) !important; font-weight:500 !important; font-size:9px !important; letter-spacing:.08em !important; text-shadow:none !important; transition:color .2s; }
+html[data-da="quantum"] #ov .rb .ic{ width:46px !important; height:46px !important; border:0 !important; background:rgba(236,232,225,.03); box-shadow:inset 0 0 0 1px var(--o-line); clip-path:var(--o-clip-s); color:var(--o-ink2); transition:background .2s, color .2s, transform .25s var(--o-ease); }
+html[data-da="quantum"] #ov .rb .ic svg{ width:20px; height:20px; }
+html[data-da="quantum"] #ov .rb:hover{ color:var(--o-ink) !important; }
+html[data-da="quantum"] #ov .rb:hover .ic{ background:rgba(236,232,225,.08); color:var(--o-ink); transform:translateY(-1px); }
+html[data-da="quantum"] #ov .rb.on{ color:var(--o-ink) !important; }
+html[data-da="quantum"] #ov .rb.on .ic{ background:var(--accent) !important; color:#07080a !important; box-shadow:0 0 22px -6px var(--accent) !important; }
+html[data-da="quantum"] #ov .rb.on::before{ display:none !important; }
+html[data-da="quantum"] #ov .rb em{ top:2px !important; right:4px !important; padding:1px 5px !important; font-size:9px !important; background:var(--accent) !important; color:#07080a !important; clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .rail .rsec{ font-family:var(--f-mono); font-size:8px; letter-spacing:.16em; text-transform:uppercase; color:var(--o-faint); text-align:center; padding:6px 0 2px; border-top:1px solid var(--o-line); }
+
+/* ---------- 4. Contenu : typographie et briques de la refonte ---------- */
+html[data-da="quantum"] #ov .main{ padding:22px 24px 40px !important; }
+html[data-da="quantum"] #ov .k, html[data-da="quantum"] #ov .sp-hero > .k{ font-family:var(--f-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--o-mute); }
+html[data-da="quantum"] #ov .cu-sec-h h2{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:30px !important; letter-spacing:.01em !important; text-transform:uppercase; color:var(--o-ink) !important; line-height:.9; }
+html[data-da="quantum"] #ov .cu-sec-h p{ font-size:13px !important; color:var(--o-mute) !important; }
+html[data-da="quantum"] #ov .cu-sec-k{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:30px !important; line-height:.9; color:transparent !important; -webkit-text-stroke:1.2px var(--o-line2); }
+/* boutons */
+html[data-da="quantum"] #ov :is(.btn-primary, .btn-secondary, .btn-cancel){ border:0 !important; border-radius:0 !important; clip-path:var(--o-clip-s); font-family:var(--f-hud) !important; font-weight:800 !important; letter-spacing:.03em !important; text-transform:uppercase; display:inline-flex; align-items:center; justify-content:center; gap:8px; line-height:1 !important; transition:transform .12s, filter .2s, background .2s; }
+html[data-da="quantum"] #ov .btn-primary{ background:var(--accent) !important; color:#07080a !important; box-shadow:none !important; }
+html[data-da="quantum"] #ov .btn-primary:hover{ filter:drop-shadow(0 0 12px color-mix(in oklab, var(--accent) 55%, transparent)); }
+html[data-da="quantum"] #ov .btn-secondary{ background:rgba(236,232,225,.04) !important; color:var(--o-ink) !important; box-shadow:inset 0 0 0 1px var(--o-line2) !important; }
+html[data-da="quantum"] #ov .btn-secondary:hover{ background:rgba(236,232,225,.1) !important; }
+html[data-da="quantum"] #ov .btn-cancel{ background:rgba(255,75,62,.08) !important; color:#ff8f86 !important; box-shadow:inset 0 0 0 1px rgba(255,75,62,.45) !important; }
+html[data-da="quantum"] #ov :is(.btn-primary, .btn-secondary, .btn-cancel):active{ transform:translateY(2px); }
+html[data-da="quantum"] #ov .mk-link, html[data-da="quantum"] #ov .sp-link{ appearance:none; border:0; background:none; cursor:pointer; padding:0; font-family:var(--f-mono) !important; font-size:10px !important; letter-spacing:.14em !important; text-transform:uppercase; color:var(--o-mute) !important; transition:color .2s; }
+html[data-da="quantum"] #ov :is(.mk-link, .sp-link):hover{ color:var(--accent) !important; }
+/* onglets → pastille du prototype */
+html[data-da="quantum"] #ov .tabs{ display:inline-flex !important; gap:0 !important; padding:3px !important; border:0 !important; background:rgba(8,9,11,.5); box-shadow:inset 0 0 0 1px var(--o-line); clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .tabs .tab-btn{ border:0 !important; background:none !important; height:34px; padding:0 14px !important; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:15px !important; letter-spacing:.03em !important; color:var(--o-mute) !important; clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .tabs .tab-btn.active{ background:var(--accent) !important; color:#07080a !important; }
+html[data-da="quantum"] #ov .tabs .tab-btn::after{ display:none !important; }
+/* cartes (jobs, commandes, annonces) : plaques */
+html[data-da="quantum"] #ov :is(.cu-job, .ov-card, .ov-cards > *, .cu-dk-t, .card, .cu-jship, .cu-taker){
+  border:0 !important; border-radius:0 !important; background:linear-gradient(180deg, rgba(22,24,28,.86), rgba(12,13,16,.9)) !important; box-shadow:inset 0 0 0 1px var(--o-line) !important; clip-path:var(--o-clip); }
+html[data-da="quantum"] #ov :is(.cu-job, .ov-card):is(:hover, :focus-visible){ box-shadow:inset 0 0 0 1px var(--o-line2), inset 3px 0 0 var(--accent) !important; }
+html[data-da="quantum"] #ov .cu-job-t{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:21px !important; letter-spacing:.01em !important; text-transform:uppercase; color:var(--o-ink) !important; line-height:.95; }
+html[data-da="quantum"] #ov .cu-job-meta{ font-size:13px !important; color:var(--o-mute) !important; }
+html[data-da="quantum"] #ov :is(.cu-job-cat, .cu-flag, .cu-jstatus){ border:0 !important; border-radius:0 !important; font-family:var(--f-mono) !important; font-size:9px !important; letter-spacing:.14em !important; padding:3px 7px !important; background:rgba(236,232,225,.05) !important; box-shadow:inset 0 0 0 1px var(--o-line2) !important; color:var(--o-ink2) !important; clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .cu-flag.pirate{ background:#ff4b3e !important; color:#fff !important; box-shadow:none !important; }
+html[data-da="quantum"] #ov .cu-job-rw b{ font-family:var(--f-mono) !important; font-weight:700 !important; color:var(--accent) !important; }
+html[data-da="quantum"] #ov .empty{ padding:22px !important; border:0 !important; background:rgba(236,232,225,.025) !important; box-shadow:inset 0 0 0 1px var(--o-line); clip-path:var(--o-clip-s); text-align:center; }
+html[data-da="quantum"] #ov .empty b{ font-family:var(--f-hud); font-weight:800; font-size:18px; text-transform:uppercase; color:var(--o-ink2); }
+html[data-da="quantum"] #ov .empty span{ font-size:13px; color:var(--o-mute); }
+/* champs */
+html[data-da="quantum"] #ov :is(input[type="text"], input[type="search"], input:not([type]), textarea, select){ border:0 !important; border-radius:0 !important; background:#111215 !important; box-shadow:inset 0 0 0 1px var(--o-line2) !important; clip-path:var(--o-clip-s); color:var(--o-ink) !important; font-family:var(--f-body) !important; }
+html[data-da="quantum"] #ov :is(input, textarea):focus{ outline:none !important; box-shadow:inset 0 0 0 1px var(--accent) !important; }
+
+/* ---------- 5. Le pont ---------- */
+#ov .sp-home{ display:flex; flex-direction:column; gap:18px; }
+#ov .sp-home > *{ animation:ovsp-in .5s var(--o-ease) both; }
+#ov .sp-home > :nth-child(2){ animation-delay:.06s; } #ov .sp-home > :nth-child(3){ animation-delay:.12s; } #ov .sp-home > :nth-child(n+4){ animation-delay:.18s; }
+@keyframes ovsp-in{ from{ opacity:0; transform:translateY(12px); } }
+/* l'activité en cours */
+#ov .sp-hero{ position:relative; display:flex; flex-direction:column; gap:14px; padding:22px 24px 24px; isolation:isolate; }
+#ov .sp-hero::before{ content:""; position:absolute; inset:0; z-index:-1; clip-path:var(--o-clip); background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--accent) 13%, rgba(18,19,23,.9)), rgba(12,13,16,.92) 60%); box-shadow:inset 0 0 0 1px var(--o-line2); }
+#ov .sp-hero.is-red{ --accent:#ff4b3e; }
+#ov .sp-hero > .k{ display:flex; align-items:center; gap:8px; }
+#ov .sp-hero .lamp{ width:8px; height:8px; background:var(--accent); box-shadow:0 0 10px var(--accent); animation:ovsp-lamp 1.6s ease-in-out infinite; }
+@keyframes ovsp-lamp{ 50%{ opacity:.25; } }
+#ov .sp-hero h1{ margin:0; font-size:46px; color:var(--o-ink); overflow-wrap:anywhere; }
+#ov .sp-hero h1 span{ display:block; margin-top:6px; font-size:.62em; color:var(--o-ink2); }
+#ov .sp-hero p{ margin:0; font-size:14px; line-height:1.5; color:var(--o-mute); }
+#ov .sp-cdw{ display:flex; align-items:center; justify-content:space-between; gap:14px; }
+#ov .sp-flp{ display:inline-flex; gap:3px; }
+#ov .sp-flp i{ position:relative; display:inline-grid; place-items:center; width:26px; height:38px; font-style:normal; font-family:var(--f-mono); font-weight:700; font-size:24px; color:var(--o-ink); background:linear-gradient(180deg, #1b1d22 50%, #141519 50%); }
+#ov .sp-flp i::after{ content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(0,0,0,.7); }
+#ov .sp-flp i.c{ width:10px; background:none; color:var(--o-mute); }
+#ov .sp-flp i.c::after{ display:none; }
+#ov .sp-steps{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+#ov .sp-steps li{ display:grid; grid-template-columns:44px minmax(0, 1fr) auto; align-items:center; gap:10px; min-height:46px; border-top:1px solid var(--o-line); }
+#ov .sp-steps .n{ font-family:var(--f-hud); font-weight:800; font-size:24px; color:var(--o-faint); }
+#ov .sp-steps b{ font-family:var(--f-hud); font-weight:800; font-size:20px; text-transform:uppercase; color:var(--o-ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#ov .sp-steps small{ font-family:var(--f-mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--o-mute); }
+#ov .sp-steps li.is-done :is(.n, b){ color:var(--o-faint); }
+#ov .sp-steps li.is-now .n{ color:var(--accent); }
+#ov .sp-steps li.is-now b{ color:var(--o-ink); }
+#ov .sp-steps li.is-now small{ color:var(--accent); }
+/* bouton à maintenir */
+#ov .sp-hold{ appearance:none; border:0; cursor:pointer; position:relative; overflow:hidden; width:100%; height:56px; padding:0; touch-action:none; user-select:none; clip-path:var(--o-clip-s);
+  background:rgba(236,232,225,.06); box-shadow:inset 0 0 0 1px var(--o-line2); color:var(--o-ink); font-family:var(--f-hud); font-weight:800; font-size:20px; letter-spacing:.03em; text-transform:uppercase; transition:box-shadow .2s; }
+#ov .sp-hold:hover{ box-shadow:inset 0 0 0 1px var(--accent); }
+#ov .sp-hold .f{ position:absolute; inset:0; background:var(--accent); transform:scaleX(0); transform-origin:left; }
+#ov .sp-hold .t{ position:relative; display:flex; align-items:center; justify-content:center; height:100%; mix-blend-mode:difference; color:#fff; }
+#ov .sp-hold.is-done{ box-shadow:0 0 30px -6px var(--accent); }
+/* rien d'urgent : le radar */
+#ov .sp-hero.is-calm{ align-items:flex-start; }
+#ov .sp-radar{ position:absolute; right:24px; top:22px; width:88px; height:88px; border-radius:50%; box-shadow:inset 0 0 0 1px var(--o-line2); overflow:hidden; opacity:.8; }
+#ov .sp-radar i{ position:absolute; inset:0; margin:auto; border-radius:50%; box-shadow:inset 0 0 0 1px var(--o-line); }
+#ov .sp-radar i:nth-child(1){ width:66%; height:66%; } #ov .sp-radar i:nth-child(2){ width:33%; height:33%; } #ov .sp-radar i:nth-child(3){ width:6px; height:6px; background:var(--accent); box-shadow:0 0 8px var(--accent); }
+#ov .sp-radar span{ position:absolute; inset:0; background:conic-gradient(from 0deg, color-mix(in oklab, var(--accent) 45%, transparent), transparent 25%); animation:ovsp-spin 3.2s linear infinite; }
+@keyframes ovsp-spin{ to{ transform:rotate(360deg); } }
+#ov .sp-row{ display:flex; gap:10px; flex-wrap:wrap; }
+#ov .sp-btn{ appearance:none; border:0; cursor:pointer; height:44px; padding:0 18px; display:inline-flex; align-items:center; justify-content:center; clip-path:var(--o-clip-s); font-family:var(--f-hud); font-weight:800; font-size:16px; letter-spacing:.03em; text-transform:uppercase;
+  background:rgba(236,232,225,.04); box-shadow:inset 0 0 0 1px var(--o-line2); color:var(--o-ink); transition:background .2s, transform .12s; }
+#ov .sp-btn.p{ background:var(--accent); color:#07080a; box-shadow:none; }
+#ov .sp-btn:hover{ background:rgba(236,232,225,.1); } #ov .sp-btn.p:hover{ background:var(--accent); filter:brightness(1.08); }
+#ov .sp-btn:active{ transform:translateY(2px); }
+/* ensuite */
+#ov .sp-next, #ov .sp-sec{ position:relative; isolation:isolate; }
+#ov .sp-next::before{ content:""; position:absolute; inset:0; z-index:-1; clip-path:var(--o-clip); background:linear-gradient(180deg, rgba(22,24,28,.86), rgba(12,13,16,.9)); box-shadow:inset 0 0 0 1px var(--o-line); }
+#ov .sp-next header{ display:flex; align-items:baseline; justify-content:space-between; padding:16px 20px 10px; }
+#ov :is(.sp-next, .sp-sec) h3{ margin:0; font-size:24px; color:var(--o-ink); }
+#ov .sp-sec h3 em{ font-style:normal; font-family:var(--f-mono); font-size:12px; color:var(--accent); vertical-align:middle; margin-left:6px; }
+#ov .sp-next header .mono{ font-size:11px; color:var(--o-mute); }
+#ov .sp-next ol{ list-style:none; margin:0; padding:0 0 6px; }
+#ov .sp-dep{ appearance:none; border:0; cursor:pointer; width:100%; display:grid; grid-template-columns:34px minmax(0, 1fr) auto auto; align-items:center; gap:12px; min-height:58px; padding:8px 20px; text-align:left; background:none; border-top:1px solid var(--o-line); color:var(--o-ink); font:inherit; transition:background .2s; }
+#ov .sp-dep:hover{ background:color-mix(in oklab, var(--accent) 8%, transparent); }
+#ov .sp-dep .ic{ color:var(--o-ink2); display:grid; place-items:center; }
+#ov .sp-dep.hot .ic{ color:var(--accent); }
+#ov .sp-dep .tx{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+#ov .sp-dep .tx b{ font-family:var(--f-hud); font-weight:800; font-size:18px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#ov .sp-dep .tx small{ font-size:12px; color:var(--o-mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#ov .sp-dep .tm{ font-size:13px; color:var(--o-ink2); }
+#ov .sp-dep .go{ color:var(--o-faint); transition:transform .25s var(--o-ease), color .2s; }
+#ov .sp-dep:hover .go{ transform:translateX(4px); color:var(--accent); }
+#ov .sp-dep .st{ font-family:var(--f-mono); font-size:10px; font-weight:700; letter-spacing:.08em; padding:4px 7px; color:#07080a; background:var(--accent); clip-path:var(--o-clip-s); white-space:nowrap; }
+/* raccourcis */
+#ov .sp-qa{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+#ov .sp-q{ appearance:none; border:0; cursor:pointer; display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:14px 16px; text-align:left; color:var(--o-ink); clip-path:var(--o-clip-s);
+  background:linear-gradient(180deg, rgba(22,24,28,.86), rgba(12,13,16,.9)); box-shadow:inset 0 0 0 1px var(--o-line); transition:transform .25s var(--o-ease), box-shadow .2s, background .2s; }
+#ov .sp-q:hover{ transform:translateY(-2px); box-shadow:inset 0 0 0 1px var(--o-line2); }
+#ov .sp-q .ic{ color:var(--accent); }
+#ov .sp-q b{ font-size:18px; }
+#ov .sp-q small{ font-size:11px; color:var(--o-mute); line-height:1.35; }
+#ov .sp-q.on{ background:color-mix(in oklab, var(--accent) 14%, rgba(12,13,16,.9)); box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent), inset 3px 0 0 var(--accent); }
+/* autres blocs */
+#ov .sp-sec header{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:6px 0 12px; }
+#ov .sp-jl{ display:flex; flex-direction:column; gap:8px; }
+#ov .sp-panel{ border:0 !important; background:none !important; }
+html[data-size="compact"] #ov .sp-hero h1{ font-size:38px; }
+html[data-size="compact"] #ov .sp-qa{ grid-template-columns:1fr; }
+
+/* ---------- 6. Panneau de droite : messagerie (« Comms ») et carrière ---------- */
+html[data-da="quantum"] #ov .pr :is(h2, h3, .comms-h, .car-h){ font-family:var(--f-hud) !important; font-weight:800 !important; letter-spacing:.02em !important; text-transform:uppercase; color:var(--o-ink) !important; text-shadow:none !important; }
+html[data-da="quantum"] #ov .pr [class*="corner"], html[data-da="quantum"] #ov .pr .sq{ display:none; }
+html[data-da="quantum"] #ov .pr :is(.career, .comms) > :first-child{ border-color:var(--o-line) !important; }
+html[data-da="quantum"] #ov .pr .career{ border-top:1px solid var(--o-line) !important; }
+html[data-da="quantum"] #ov .pr button[class*="conv"], html[data-da="quantum"] #ov .pr .cv{ border-radius:0 !important; transition:background .2s; }
+
+/* ---------- 7. La pastille de quai (terminal replié) et les alertes ---------- */
+html[data-da="quantum"] #dock{ height:44px !important; border:0 !important; background:var(--panel) !important; box-shadow:inset 0 0 0 1px var(--o-line2) !important; clip-path:var(--o-clip-s); transition:transform .2s var(--o-ease), box-shadow .2s; }
+html[data-da="quantum"] #dock::before, html[data-da="quantum"] #dock::after{ display:none !important; }
+html[data-da="quantum"] #dock:hover{ box-shadow:inset 0 0 0 1px var(--accent) !important; }
+html[data-da="quantum"] #dock .dk-logo{ border-right:1px solid var(--o-line) !important; }
+html[data-da="quantum"] #dock .dk-logo img{ filter:none !important; }
+html[data-da="quantum"] #dock :is(b, strong, .dk-n){ font-family:var(--f-mono) !important; color:var(--o-ink) !important; text-shadow:none !important; }
+html[data-da="quantum"] #dock > *:not(.dk-logo){ border-color:var(--o-line) !important; }
+html[data-da="quantum"] #nts .cu-nt, html[data-da="quantum"] #ovToasts .cu-nt{ border:0 !important; border-radius:0 !important; clip-path:var(--o-clip-s); box-shadow:inset 0 0 0 1px var(--o-line2), inset 3px 0 0 var(--accent) !important; }
+
+@media (prefers-reduced-motion:reduce){ #ov .sp-home > *, #ov .sp-hero .lamp, #ov .sp-radar span{ animation:none !important; } }
+
+/* ---------- 6 bis. Comms et carrière : la grammaire du quai ---------- */
+html[data-da="quantum"] #ov :is(.comms-h, .car-h){ height:58px !important; border-bottom:1px solid var(--o-line) !important; padding:0 16px 0 20px !important; }
+html[data-da="quantum"] #ov :is(.comms-h, .car-h) b{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:24px !important; letter-spacing:.01em !important; color:var(--o-ink) !important; text-shadow:none !important; }
+html[data-da="quantum"] #ov :is(.comms-h, .car-h) b::before{ display:none !important; }
+html[data-da="quantum"] #ov .comms-h .kbd{ border:0 !important; background:rgba(236,232,225,.05) !important; box-shadow:inset 0 0 0 1px var(--o-line); color:var(--o-mute) !important; clip-path:var(--o-clip-s); font-size:10px !important; }
+html[data-da="quantum"] #ov .car-more{ font-family:var(--f-mono) !important; font-size:10px !important; letter-spacing:.14em !important; color:var(--o-mute) !important; }
+html[data-da="quantum"] #ov .car-more:hover{ color:var(--accent) !important; }
+html[data-da="quantum"] #ov .cm-tabs{ margin:12px 14px 4px; padding:3px; border:0 !important; background:rgba(8,9,11,.5); box-shadow:inset 0 0 0 1px var(--o-line); clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .cm-tabs button{ height:34px !important; border:0 !important; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:15px !important; letter-spacing:.03em !important; color:var(--o-mute) !important; clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .cm-tabs button.on{ background:var(--accent) !important; color:#07080a !important; }
+html[data-da="quantum"] #ov .cm-tabs em.n{ background:#07080a !important; color:var(--accent) !important; clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .cm-tabs button:not(.on) em.n{ background:var(--accent) !important; color:#07080a !important; }
+html[data-da="quantum"] #ov .cm-tabs .dot{ background:var(--accent) !important; box-shadow:0 0 6px var(--accent) !important; }
+html[data-da="quantum"] #ov .mrow{ border:0 !important; padding:12px 14px !important; border-top:1px solid var(--o-line) !important; transition:background .2s; }
+html[data-da="quantum"] #ov .mrow:hover{ background:color-mix(in oklab, var(--accent) 7%, transparent) !important; }
+html[data-da="quantum"] #ov .mrow.unread{ background:color-mix(in oklab, var(--accent) 9%, transparent) !important; box-shadow:inset 3px 0 0 var(--accent); }
+html[data-da="quantum"] #ov .mrow .av{ border:0 !important; border-radius:0 !important; background:rgba(236,232,225,.06) !important; box-shadow:inset 0 0 0 1px var(--o-line2); clip-path:var(--o-clip-s); font-family:var(--f-hud); font-weight:800; color:var(--o-ink) !important; }
+html[data-da="quantum"] #ov .mrow .mn{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:17px !important; text-transform:uppercase; color:var(--o-ink) !important; }
+html[data-da="quantum"] #ov .mrow .mp{ font-size:13px !important; color:var(--o-mute) !important; }
+html[data-da="quantum"] #ov .mrow em, html[data-da="quantum"] #ov .mrow .n{ background:var(--accent) !important; color:#07080a !important; }
+html[data-da="quantum"] #ov .msearch input{ height:44px !important; }
+/* carrière : deux jauges en plaques */
+html[data-da="quantum"] #ov .cu-car{ border:0 !important; border-radius:0 !important; background:linear-gradient(180deg, rgba(22,24,28,.86), rgba(12,13,16,.9)) !important; box-shadow:inset 0 0 0 1px var(--o-line) !important; clip-path:var(--o-clip-s); }
+html[data-da="quantum"] #ov .cu-car + .cu-car{ margin-top:8px; }
+html[data-da="quantum"] #ov .cu-car-r{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:22px !important; letter-spacing:.01em !important; color:var(--o-ink) !important; }
+html[data-da="quantum"] #ov .cu-car-k{ font-family:var(--f-mono) !important; font-size:10px !important; letter-spacing:.16em !important; color:var(--o-mute) !important; }
+html[data-da="quantum"] #ov .cu-car-bar{ height:4px !important; background:rgba(236,232,225,.1) !important; border-radius:0 !important; }
+html[data-da="quantum"] #ov .cu-car-bar > *{ background:var(--accent) !important; border-radius:0 !important; }
+html[data-da="quantum"] #ov .cu-car-ic{ color:var(--accent) !important; }
+html[data-da="quantum"] #ov .car-sub{ font-family:var(--f-mono) !important; font-size:10px !important; letter-spacing:.16em !important; color:var(--o-mute) !important; }
+html[data-da="quantum"] #ov .car-tile{ border-radius:0 !important; clip-path:var(--o-clip-s); }
+/* titres de section : numéro en contour et titre sur la même ligne de base (comme les pages du site) */
+html[data-da="quantum"] #ov .cu-sec-h{ display:grid !important; grid-template-columns:auto minmax(0, 1fr) auto; grid-template-areas:"k t a"; align-items:baseline; column-gap:14px; row-gap:12px; }
+html[data-da="quantum"] #ov .cu-sec-h > .cu-sec-k{ grid-area:k; }
+html[data-da="quantum"] #ov .cu-sec-h > .cu-sec-tt{ grid-area:t; min-width:0; }
+html[data-da="quantum"] #ov .cu-sec-h > :not(.cu-sec-k):not(.cu-sec-tt){ grid-area:auto; grid-column:1 / -1; }
+html[data-da="quantum"] #ov .cu-sec-tt p{ margin:6px 0 0 !important; }
+html[data-da="quantum"] #ov .cu-sec-h{ align-items:start !important; }
+html[data-da="quantum"] #ov .cu-sec-h > .cu-sec-k{ align-self:start !important; margin:0 !important; padding:0 !important; line-height:.9 !important; position:static !important; }
+html[data-da="quantum"] #ov .cu-sec-tt h2{ margin:0 !important; }
+html[data-da="quantum"] #ov .cu-sec-h::after{ background:var(--accent) !important; box-shadow:none !important; }
+html[data-da="quantum"] #ov .cu-sec-h > .cu-sec-k{ grid-row:1; grid-column:1; }
+html[data-da="quantum"] #ov .cu-sec-h > .cu-sec-tt{ grid-row:1; grid-column:2; }
+html[data-da="quantum"] #ov .cu-sec-h > :not(.cu-sec-k):not(.cu-sec-tt){ grid-row:2; grid-column:2 / -1; justify-self:start; }
+html[data-da="quantum"] #ov .cu-sec-h > .acts{ margin:0 !important; padding:0 !important; }

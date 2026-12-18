@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/cu-ds.css?v=57">
 <link rel="stylesheet" href="/cu-q.css?v=3">
 <link rel="stylesheet" href="/cu-skin.css?v=4">
+<link rel="stylesheet" href="/cu-ovsp.css?v=7">
 <script>/* direction artistique (design system 2 « Quantum » par défaut, cu-q.js) */ try{ document.documentElement.setAttribute('data-da', localStorage.getItem('cu-da') || 'quantum'); }catch(e){ document.documentElement.setAttribute('data-da', 'quantum'); }</script>
 <script>/* style global (skin, cu-q.js) posé avant les styles : pas de flash */ try{ var cuSk = localStorage.getItem('cu-skin'); if(cuSk === 'terminal') document.documentElement.setAttribute('data-skin', cuSk); var cuPl = localStorage.getItem('cu-pal:' + (cuSk === 'terminal' ? 'terminal' : 'spatioport')); if(/^(cobalt|radar|braise)$/.test(cuPl || '')) document.documentElement.setAttribute('data-pal', cuPl); }catch(e){}</script>
 <style>
@@ -1258,7 +1259,86 @@ function eventsList(){ var now = Date.now(), seen = {}; return S.jobs.concat(S.e
 function activeTakes(){ return Object.keys(S.takes).map(function(id){ return { tk:S.takes[id], j:findJob(id) }; }).filter(function(o){ return o.j && holds(o.j, o.tk) && ['accepted','submitted','rejected','approved'].indexOf(o.tk.status) !== -1 && ['open','full'].indexOf(o.j.status) !== -1; }); }
 
 /* ------------------------------------------------------------------ rendu : vues */
-function homeHtml(){
+/* Spatioport (DA Quantum) : le pont de l'overlay reprend la construction du site (cu-sp.js) et la maquette 14 :
+   l'activité en cours en grand (compte à rebours en volets, étapes, bouton à maintenir), puis « Ensuite » (ce qui attend),
+   les raccourcis, et le reste en dessous. Le Terminal historique garde homeHtmlT(). */
+var SPK = {
+  fr:{ k:'Le pont · en vol', run:'Livraison', ev:'Event', dep:'Départ dans', arr:'Arrivée', next:'Ensuite', calm:'Tout est calme', calmS:'Rien n\'attend ton action. Choisis une activité :',
+    st:{ ev:['Inscrit', 'Rassemblement', 'Départ'], buy:['Acheter', 'Transit', 'Remise'], pick:['Récupérer', 'Transit', 'Remise'] }, now:'en cours', done:'fait',
+    hold:{ ev:'Maintenir · voir l\'event', run:'Maintenir · ' }, fresh:'Nouveaux jobs', orders:'Mes commandes', del:'Livraisons à prendre', see:'Voir', newEv:'Créer un event', avail:'Me rendre dispo' },
+  en:{ k:'Bridge · in flight', run:'Delivery', ev:'Event', dep:'Departure in', arr:'Arrival', next:'Up next', calm:'All quiet', calmS:'Nothing needs your action. Pick an activity:',
+    st:{ ev:['Signed up', 'Rally point', 'Departure'], buy:['Buy', 'Transit', 'Hand-over'], pick:['Pick up', 'Transit', 'Hand-over'] }, now:'ongoing', done:'done',
+    hold:{ ev:'Hold · view event', run:'Hold · ' }, fresh:'Fresh jobs', orders:'My orders', del:'Deliveries to take', see:'View', newEv:'Create an event', avail:'Go available' }
+};
+function spFlap(ms){ ms = Math.max(0, ms); var s = Math.floor(ms / 1000), h = Math.min(99, Math.floor(s / 3600)), m = Math.floor(s % 3600 / 60); s = s % 60;
+  var str = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  return str.split('').map(function(c){ return '<i' + (c === ':' ? ' class="c"' : '') + '>' + c + '</i>'; }).join(''); }
+function spHold(a, label, id, v){ return '<button type="button" class="sp-hold" data-hold data-a="' + a + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + (v ? ' data-v="' + esc(v) + '"' : '') + '><span class="f"></span><span class="t">' + esc(label) + '</span></button>'; }
+function spSteps(labels, at, extra){ return '<ol class="sp-steps">' + labels.map(function(l, i){ var st = i < at ? 'is-done' : i === at ? 'is-now' : ''; return '<li class="' + st + '"><span class="n">0' + (i + 1) + '</span><b>' + esc(l) + '</b><small>' + esc(i < at ? SPK[CFG.lang === 'en' ? 'en' : 'fr'].done : i === at ? SPK[CFG.lang === 'en' ? 'en' : 'fr'].now : (extra && extra[i]) || '') + '</small></li>'; }).join('') + '</ol>'; }
+function prioItems(k, takes, ev){
+  var items = [];
+  S.myRuns.forEach(function(o){ var nm = (o.items || []).map(function(it){ return it.name; }).slice(0, 2).join(', '); items.push({ w:3, hot:o.status === 'in_transit', a:'goRuns', ic:'del', t:k.run + ' · ' + nm, s:k.ost[o.status] || o.status }); });
+  takes.filter(function(o){ return !isMine(o.j); }).forEach(function(o){
+    var st = o.tk.status, grp = o.j.category === 'event' || shipsOf(o.j).length;
+    if(st === 'rejected') items.push({ w:3, hot:true, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.resend });
+    else if(st === 'accepted' && !grp) items.push({ w:2, hot:true, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.send });
+    else if(st === 'submitted') items.push({ w:1, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.wait });
+  });
+  var un = unreadTotal(); if(un) items.push({ w:2, a:'msgs', ic:'msg', t:k.msgs.replace('{n}', un), s:'Alt+M' });
+  if(ev && new Date(ev.starts_at).getTime() - Date.now() < 24 * 3600000 && new Date(ev.starts_at).getTime() > Date.now()) items.push({ w:2, a:'job', id:ev.id, ic:'event', t:ev.title, s:k.ev.replace('{t}', ovShort(ev.starts_at)), at:ev.starts_at });
+  if(window.CURefinery) window.CURefinery.prio(CFG.lang).forEach(function(r){ items.push({ w:r.w, a:'refinery', ic:'refinery', t:r.t, s:r.loc, rf:r }); });
+  return items.sort(function(a, b){ return b.w - a.w; });
+}
+function homeSp(){
+  var x = t(), L = CFG.lang === 'en' ? 'en' : 'fr', P = SPK[L], k = DK[L];
+  var takes = activeTakes(), ev = window.CUKit && window.CUKit.nextEvent ? window.CUKit.nextEvent(S.jobs.concat(S.extra), S.takes, me()) : null, run = S.myRuns[0];
+  var hero = '', heroKey = '';
+  if(run){
+    heroKey = 'run';
+    var nx = nextStep(run), mk = run.order_type === 'marketplace', at = run.status === 'in_transit' ? 1 : run.status === 'delivered' ? 3 : (run.status === 'purchased' ? 1 : 0);
+    var dest = [run.destination_system, run.exact_location].filter(Boolean).join(' · ');
+    hero = '<section class="sp-hero"><div class="k"><i class="lamp"></i>' + esc(P.run) + ' CU-' + esc(String(run.id).replace(/-/g, '').slice(0, 4).toUpperCase()) + ' · ' + esc(x.ost[run.status] || run.status) + '</div>' +
+      '<h1 class="cd">' + esc(orderTitle(run)) + (dest ? '<span>→ ' + esc(dest) + '</span>' : '') + '</h1>' +
+      (run.deadline ? '<div class="sp-cdw"><span class="k">' + esc(P.arr) + '</span><span class="sp-flp" data-spcd="' + esc(run.deadline) + '">' + spFlap(new Date(run.deadline).getTime() - Date.now()) + '</span></div>' : '') +
+      spSteps(mk ? P.st.pick : P.st.buy, at, ['', '', run.exact_location || '']) +
+      (nx ? spHold('advance', P.hold.run + x.next[nx], run.id, nx) : '') + '</section>';
+  } else if(ev && new Date(ev.starts_at).getTime() > Date.now() - 4 * 3600000){
+    heroKey = 'ev:' + ev.id;
+    var ms = new Date(ev.starts_at).getTime() - Date.now(), tk = S.takes[ev.id], aboard = holds(ev, tk) || isMine(ev);
+    var eat = !aboard ? 0 : ms > 3600000 ? 1 : 2;
+    hero = '<section class="sp-hero' + (ev.is_pirate ? ' is-red' : '') + '"><div class="k"><i class="lamp"></i>' + esc(P.ev) + (ev.system && ev.system !== 'Any' ? ' · ' + esc(ev.system) : '') + ' · ' + esc(ovShort(ev.starts_at)) + '</div>' +
+      '<h1 class="cd">' + esc(ev.title) + '</h1>' +
+      '<div class="sp-cdw"><span class="k">' + esc(P.dep) + '</span><span class="sp-flp" data-spcd="' + esc(ev.starts_at) + '">' + spFlap(ms) + '</span></div>' +
+      spSteps(P.st.ev, eat, [(ev.taken || 0) + '/' + (ev.slots || 1), ev.location || '', '']) +
+      spHold('job', P.hold.ev, ev.id) + '</section>';
+  } else {
+    hero = '<section class="sp-hero is-calm"><div class="k"><i class="lamp"></i>' + esc(P.k) + '</div><div class="sp-radar" aria-hidden="true"><i></i><i></i><i></i><span></span></div>' +
+      '<h1 class="cd">' + esc(P.calm) + '</h1><p>' + esc(P.calmS) + '</p>' +
+      '<div class="sp-row"><button type="button" class="sp-btn p" data-a="newEvent">' + esc(P.newEv) + '</button><button type="button" class="sp-btn" data-a="goAvail">' + esc(P.avail) + '</button></div></section>';
+  }
+  // ensuite : ce qui attend, sans répéter l'activité du haut
+  var items = prioItems(k, takes, ev).filter(function(it){ return !(heroKey === 'ev:' + it.id) && !(heroKey === 'run' && it.a === 'goRuns'); }).slice(0, 5);
+  var nowT = new Date(), hm = function(dt){ dt = dt ? new Date(dt) : nowT; return (dt.getHours() < 10 ? '0' : '') + dt.getHours() + ':' + (dt.getMinutes() < 10 ? '0' : '') + dt.getMinutes(); };
+  var nextH = items.length ? '<section class="sp-next"><header><h3 class="cd">' + esc(P.next) + '</h3><span class="mono">' + hm() + '</span></header><ol>' + items.map(function(it, i){
+      if(it.rf){ var rt = window.CURefinery.text(CFG.lang); return '<li style="--i:' + i + '"><button type="button" class="sp-dep' + (it.rf.ready ? ' is-ok' : '') + '" data-a="' + (it.rf.ready ? 'rfAck' : 'rfOpen') + '" data-id="' + esc(it.rf.id) + '"><span class="ic">' + ic('refinery') + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' + (it.rf.ready ? '<span class="st ok">✓ ' + esc(rt.got) + '</span>' : window.CURefinery.cd(it.rf.job)) + '</button></li>'; }
+      return '<li style="--i:' + i + '"><button type="button" class="sp-dep' + (it.hot ? ' hot' : '') + '" data-a="' + it.a + '"' + (it.id ? ' data-id="' + esc(it.id) + '"' : '') + '><span class="ic">' + ic(it.ic) + '</span><span class="tx"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span>' + (it.at ? '<span class="mono tm">' + hm(it.at) + '</span>' : '') + '<span class="go">›</span></button></li>'; }).join('') + '</ol></section>' : '';
+  // raccourcis : dispo, commerce, raffinerie
+  var qa = '<div class="sp-qa">' + k.qa.map(function(q, i){ var w = q[0] === 'sellWhere', r = q[0] === 'refinery', on = w ? ((S.sellOpen && !S.sellShut) || S.sellPeek) : r ? ((S.rfOpen && !S.rfShut) || S.rfPeek) : false;
+    return '<button type="button" class="sp-q' + (on ? ' on' : '') + '" data-a="' + q[0] + '"' + (w || r ? ' aria-expanded="' + !!on + '"' : '') + ' style="--i:' + i + '"><span class="ic">' + ic(q[3]) + '</span><b class="cd">' + esc(q[1]) + '</b><small>' + esc(q[2]) + '</small></button>'; }).join('') + '</div>';
+  var openJobs = S.jobs.filter(function(j){ return j.status === 'open' && !isMine(j) && !isTaken(j); });
+  var sec = function(title, n, link, body){ return '<section class="sp-sec"><header><h3 class="cd">' + esc(title) + (n ? ' <em>' + n + '</em>' : '') + '</h3>' + (link || '') + '</header>' + body + '</section>'; };
+  var out = '<div class="sp-home">' + hero + nextH + qa +
+    ((S.sellOpen && !S.sellShut) || S.sellPeek ? '<section class="ov-dk-wide ov-sellp sp-panel' + (Date.now() - (S.sellAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovSell"></div></section>' : '') +
+    (((S.rfOpen && !S.rfShut) || S.rfPeek) && window.CURefinery ? '<section class="ov-dk-wide ov-sellp ov-rfp sp-panel' + (Date.now() - (S.rfAt || 0) < 800 ? ' is-new' : '') + '"><div id="ovRf"></div></section>' : '') +
+    sec(P.fresh, openJobs.length, '<button type="button" class="sp-link" data-a="view" data-v="jobs">' + esc(x.nav.jobs) + ' ›</button>', openJobs.length ? '<div class="sp-jl">' + openJobs.slice(0, 4).map(function(j){ return jobCard(j); }).join('') + '</div>' : empty(x.noJobs)) +
+    sec(P.orders, S.myOrders.length, '<button type="button" class="sp-link" data-a="newOrder">+ ' + esc(x.newOrder) + '</button>', S.myOrders.length ? '<div class="sp-jl">' + S.myOrders.map(function(o){ return orderCard(o, 'client'); }).join('') + '</div>' : empty(x.noDel)) +
+    (isCourier() ? sec(P.del, S.pending.length, '<button type="button" class="sp-link" data-a="goRuns">' + esc(x.jobTabs.courier) + ' ›</button>', S.pending.length ? '<div class="sp-jl">' + S.pending.slice(0, 3).map(function(o){ return orderCard(o, 'open'); }).join('') + '</div>' : empty(x.noDel)) : '') +
+    (window.CUMusic ? '<section class="sp-sec ov-mp"><header><h3 class="cd">' + esc(window.CUMusic.title(CFG.lang)) + '</h3></header><div id="ovMusic"></div></section>' : '') +
+    '</div>';
+  return out;
+}
+function homeHtml(){ return d.documentElement.getAttribute('data-da') === 'quantum' ? homeSp() : homeHtmlT(); }
+function homeHtmlT(){
   var x = t(), name = S.prof ? (S.prof.rsi_handle || S.prof.discord_username || '') : '', hr = new Date().getHours();
   var takes = activeTakes(), ev = window.CUKit && window.CUKit.nextEvent ? window.CUKit.nextEvent(S.jobs.concat(S.extra), S.takes, me()) : null, run = S.myRuns[0];
   var openJobs = S.jobs.filter(function(j){ return j.status === 'open' && !isMine(j) && !isTaken(j); });
@@ -1633,6 +1713,15 @@ function renderRail(){
     return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="view" data-v="' + k + '"><span class="ic">' + ic(k) + '</span>' + esc(x.nav[k]) + badge + '</button>';
   }
   // « Hors service » en bas du rail, comme sur le site : l'arcade (la radio est sur l'accueil)
+  // Spatioport : Commerce et Raffinerie dans le rail, comme dans la maquette (ils ouvrent leur panneau sur le pont)
+  if(d.documentElement.getAttribute('data-da') === 'quantum'){
+    var L2 = CFG.lang === 'en' ? { trade:'Trade', refinery:'Refinery' } : { trade:'Commerce', refinery:'Raffinerie' };
+    var rx = function(a, k, on){ return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="' + a + '"><span class="ic">' + ic(k) + '</span>' + esc(L2[k]) + '</button>'; };
+    var sOn = !siteOpen && S.view === 'home' && !S.detail && ((S.sellOpen && !S.sellShut) || S.sellPeek), rOn = !siteOpen && S.view === 'home' && !S.detail && ((S.rfOpen && !S.rfShut) || S.rfPeek);
+    var html = items.slice(0, 3).map(rb).join('') + rx('sellWhere', 'trade', sOn) + (window.CURefinery ? rx('refinery', 'refinery', rOn) : '') + items.slice(3).map(rb).join('');
+    $('rail').innerHTML = html + (window.CUArcade ? '<div class="sp"></div><div class="rsec">' + esc(x.nav.off) + '</div>' + rb('arcade') : '');
+    return;
+  }
   $('rail').innerHTML = items.map(rb).join('') + (window.CUArcade ? '<div class="sp"></div><div class="rsec">' + esc(x.nav.off) + '</div>' + rb('arcade') : '');
 }
 function renderTop(){
@@ -1714,6 +1803,29 @@ function openRf(toggle){
   else { if(S.view !== 'home' || S.detail){ S.view = 'home'; S.detail = null; S.ask = null; lsSet('cuo-view', 'home'); renderRail(); } if(siteOpen) closeSite(); else renderMain(); }
   if(on) setTimeout(function(){ var p = $('ovRf'); if(p) p.scrollIntoView({ behavior:'smooth', block:'start' }); }, 120);
 }
+/* boutons à maintenir (Spatioport, comme sur le site) : la jauge se remplit tant qu'on appuie ; au clavier, Entrée valide */
+(function(){
+  var H = { el:null, p:0, iv:0, held:false };
+  function fill(b, p){ var f = b.querySelector('.f'); if(f) f.style.transform = 'scaleX(' + p.toFixed(3) + ')'; }
+  d.addEventListener('pointerdown', function(e){
+    if(e.button) return; var b = e.target.closest && e.target.closest('[data-hold]'); if(!b) return;
+    if(H.el && H.el !== b) fill(H.el, 0);
+    H.el = b; H.held = true; clearInterval(H.iv); b.classList.add('is-holding');
+    H.iv = setInterval(function(){
+      H.p = Math.max(0, Math.min(1, H.p + (H.held ? .035 : -.08))); fill(b, H.p);
+      if(H.p >= 1){ clearInterval(H.iv); H.held = false; b.classList.remove('is-holding'); b.classList.add('is-done'); b.__armed = true; setTimeout(function(){ b.click(); setTimeout(function(){ H.p = 0; if(b.isConnected){ b.classList.remove('is-done'); fill(b, 0); } }, 700); }, 60); }
+      else if(H.p <= 0 && !H.held){ clearInterval(H.iv); b.classList.remove('is-holding'); }
+    }, 16);
+  }, true);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(n){ d.addEventListener(n, function(){ H.held = false; }, true); });
+  d.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-hold]'); if(!b) return;
+    if(b.__armed){ b.__armed = false; return; }
+    if(e.detail === 0) return;   // clavier
+    e.stopImmediatePropagation(); e.preventDefault();
+  }, true);
+})();
+setInterval(function(){ if(!live) return; [].forEach.call(d.querySelectorAll('[data-spcd]'), function(el){ el.innerHTML = spFlap(new Date(el.getAttribute('data-spcd')).getTime() - Date.now()); }); }, 1000);
 function renderAll(){ if(!live) { renderDock(); return; } renderTop(); renderRail(); renderMain(); renderCareer(); var typing = d.activeElement && (d.activeElement.id === 'cin' || d.activeElement.id === 'cq'); if(commsVisible() && !typing) renderComms(); }
 function renderSet(){
   var x = t(), s = x.set;

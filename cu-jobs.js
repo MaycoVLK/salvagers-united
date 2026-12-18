@@ -1000,7 +1000,7 @@
       // rejoindre depuis la liste (bouton à maintenir) : même appel que le bouton « Accepter » de la fiche
       accept:async function(id){ if(await rpc('job_accept', { p_job:id }, T().okAccept)){ pirateMode(id); try{ render(); }catch(e){} return true; } return false; }, mine:function(){ return S.ready ? myItems() : []; }, open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c, prefill){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c, null, prefill); },
       tab:function(){ return S.tab; },
-      setTab:function(t){ if(t === 'posted' || t === 'missions'){ S.mf = t === 'posted' ? 'host' : 'take'; t = 'mine'; } if(['board','mine','courier'].indexOf(t) === -1) t = 'board'; S.tab = t; render(); } };
+      setTab:function(t){ if(t === 'posted' || t === 'missions'){ S.mf = t === 'posted' ? 'host' : 'take'; t = 'mine'; } if(['board','mine','courier'].indexOf(t) === -1) t = 'board'; S.tab = t; render(); try{ d.dispatchEvent(new Event('cu:nav')); }catch(err){} } };
     msgHooks();
     // l'ancien écran coursier mène désormais à l'onglet Jobs > Livraisons coursier
     var oSAV = window.setAdminView;

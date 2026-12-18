@@ -174,3 +174,15 @@ Toutes ont leur équivalent « mouvement réduit » (état final directement, pa
 2. Pas de couleur décorative : accent = agir / actif, blanc = validé, rouge = danger. Les systèmes ne sont plus colorés, sauf Pyro (danger).
 3. Pas de « // », pas de pastilles en série : peu de texte, de gros titres, des chiffres en mono.
 4. Une animation répond toujours à un geste du joueur ; rien ne clignote pour décorer.
+
+## Styles globaux (skins)
+
+Un style change la palette, les textures (fond, encarts, boutons) et la police des titres, jamais la construction des pages.
+
+- Choix : `CUQ.skin('spatioport' | 'terminal')` → `html[data-skin]`, mémorisé dans `localStorage['cu-skin']`, posé avant les styles par un petit script en tête de `index.html` et `overlay.html`. Événement `cu-skin` à chaque changement.
+- Feuille : `cu-skin.css`, chargée après `cu-sp.css` (site) et `cu-q.css` (overlay). Un style = un bloc `html[data-skin="…"]` qui surcharge les jetons (`--accent`, `--ink`, `--line`, `--tile-bg`, `--f-hud`…), puis quelques textures.
+- **Spatioport** (base) : quai sombre, ciel étoilé animé, accent ambre fixe.
+- **Terminal** : console ambrée du site historique. Grille de points fixe + lignes de balayage (le ciel n'est plus dessiné), titres en Oxanium (`CU Term`, size-adjust 72 %) à chasse large, encarts à équerres d'angle, boutons ambre à rayures fines, navigation en lueur dégradée.
+- Le mode pirate garde la main sur l'accent (`:not(.cu-pirate)`).
+- Le panneau du pilote (« Apparence ») propose les styles à la place de l'ancien choix Quantum / Terminal et de la couleur.
+- Règles : pas de `:has()`, rien d'animé en boucle dans un style.

@@ -846,7 +846,7 @@
     if(el.hasAttribute('data-crate')){ var k = el.getAttribute('data-kind'), id = el.getAttribute('data-crate'); if(k === 'mine') call('openListingById', id, 'listing'); else openCrate(id, k); return; }
     if(el.hasAttribute('data-job')){ var jid = el.getAttribute('data-job'); S.job = jid; if(w.CUJobs) w.CUJobs.open(jid); return; }
     if(el.hasAttribute('data-jtype')){ S.jtype = el.getAttribute('data-jtype'); S.job = null; soon(); return; }
-    if(el.hasAttribute('data-jtab')){ var ti = +el.getAttribute('data-jtab'); if(ti && w.CUJobs) w.CUJobs.setTab(ti === 1 ? 'courier' : 'mine'); soon(); return; }
+    if(el.hasAttribute('data-jtab')){ var ti = +el.getAttribute('data-jtab'); if(w.CUJobs) w.CUJobs.setTab(['board', 'courier', 'mine'][ti] || 'board'); soon(); return; }
     if(el.hasAttribute('data-coseg')){ S.coSeg = +el.getAttribute('data-coseg'); soon(); return; }
     if(el.hasAttribute('data-hold') && !el.__fired){ /* holdClick a déjà filtré les clics de souris */ }
     act(el.getAttribute('data-act'));
@@ -1006,6 +1006,8 @@
     flags();
     render();
   });
+  // onglets de Jobs (Tableau / Livraisons / Mes jobs) changés depuis la page historique : on reprend la main sur « Tableau »
+  d.addEventListener('cu:nav', function(){ if(built){ lastHtml = ''; soon(); } });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
   w.CUSp = { render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
 })();

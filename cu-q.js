@@ -30,6 +30,18 @@
   function rm(){ try{ return w.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } }
   function fine(){ try{ return w.matchMedia('(hover: hover) and (pointer: fine)').matches; }catch(e){ return true; } }
   function noSky(){ return root.classList.contains('cu-ovengine') || root.classList.contains('q-noski'); }
+  // style global (skin) : change la palette, les textures et le fond, jamais la construction des pages
+  var SKIN_KEY = 'cu-skin', SKINS = ['spatioport', 'terminal'];
+  function skinOf(){ var v = root.getAttribute('data-skin'); return SKINS.indexOf(v) < 0 ? 'spatioport' : v; }
+  function skyOff(){ return skinOf() === 'terminal'; }   // Terminal : grille de points fixe à la place du ciel animé
+  function skin(name){
+    if(name === undefined) return skinOf();
+    name = SKINS.indexOf(name) < 0 ? 'spatioport' : name;
+    try{ localStorage.setItem(SKIN_KEY, name); }catch(e){}
+    root.setAttribute('data-skin', name);
+    if(!on()) set('quantum'); else if(!skyOff()) start();
+    try{ w.dispatchEvent(new CustomEvent('cu-skin', { detail:name })); }catch(e){}
+  }
   function accent(){ return (getComputedStyle(root).getPropertyValue('--accent') || '#ffa43a').trim() || '#ffa43a'; }
 
   /* ---------- DA ---------- */
@@ -84,11 +96,11 @@
   }
   function loop(now){
     raf = 0;
-    if(!on() || d.hidden || !cv) return;
+    if(!on() || d.hidden || !cv || skyOff()) return;
     frame(now);
     raf = requestAnimationFrame(loop);
   }
-  function kick(){ if(!raf && cv && on() && !rm() && !d.hidden) raf = requestAnimationFrame(function(t){ last = t; loop(t); }); }
+  function kick(){ if(!raf && cv && on() && !skyOff() && !rm() && !d.hidden) raf = requestAnimationFrame(function(t){ last = t; loop(t); }); }
   function sky(){
     if(noSky() || cv) return;
     cv = d.createElement('canvas'); cv.className = 'q-sky'; cv.setAttribute('aria-hidden', 'true');
@@ -434,5 +446,5 @@
   try{ if(!root.getAttribute('data-da')) root.setAttribute('data-da', localStorage.getItem(KEY) || DEF); }catch(e){ root.setAttribute('data-da', DEF); }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
 
-  w.CUQ = { da:da, set:set, warp:warp, decrypt:decrypt, rails:rails, enter:enter, palette:openPal };
+  w.CUQ = { da:da, set:set, skin:skin, skins:SKINS, warp:warp, decrypt:decrypt, rails:rails, enter:enter, palette:openPal };
 })();

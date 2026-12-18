@@ -11,12 +11,12 @@
   var d = document, w = window;
   var TX = {
     fr:{ profile:'Profil et réglages', company:'Mon entreprise', kPrefs:'Réglages', kHelp:'Aide', lang:'Langue', theme:'Apparence', sound:'Sons',
-      news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kColor:'Couleur du terminal', kDa:'Style du site', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Couleurs du style', pals:{ '':'Origine', cobalt:'Cobalt', radar:'Radar', braise:'Braise' }, skins:{ spatioport:['Spatioport', 'Le quai sombre, ciel étoilé'], terminal:['Terminal', 'La console ambrée du site historique'] }, kMode:'Mode', volume:'Volume',
+      news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kColor:'Couleur du terminal', kDa:'Style du site', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Couleur du site', pals:{ '':'Ambre', cobalt:'Cobalt', radar:'Radar', soleil:'Soleil' }, kMode:'Mode', volume:'Volume',
       on:'Activés', off:'Coupés', sndT:'Sons de notification', sndS:'Messages, échanges, livraisons, jobs.',
       hot:'Marchandises volées', hotS:'Mode pirate : « Où vendre » ne garde que les terminaux sans questions.', hotOn:'Activé', hotOff:'Désactivé',
       colors:{ orange:'Orange', vert:'Vert', bleu:'Bleu', violet:'Violet', blanc:'Blanc', jaune:'Jaune' }, pirate:'Pirate' },
     en:{ profile:'Profile & settings', company:'My company', kPrefs:'Settings', kHelp:'Help', lang:'Language', theme:'Appearance', sound:'Sounds',
-      news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kColor:'Terminal colour', kDa:'Site style', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Style colours', pals:{ '':'Original', cobalt:'Cobalt', radar:'Radar', braise:'Ember' }, skins:{ spatioport:['Spatioport', 'The dark dock, starry sky'], terminal:['Terminal', 'The amber console of the classic site'] }, kMode:'Mode', volume:'Volume',
+      news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kColor:'Terminal colour', kDa:'Site style', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Site colour', pals:{ '':'Amber', cobalt:'Cobalt', radar:'Radar', soleil:'Sun' }, kMode:'Mode', volume:'Volume',
       on:'On', off:'Off', sndT:'Notification sounds', sndS:'Messages, trades, deliveries, jobs.',
       hot:'Stolen goods', hotS:'Pirate mode: "Where to sell" keeps only no-questions-asked terminals.', hotOn:'On', hotOff:'Off',
       colors:{ orange:'Orange', vert:'Green', bleu:'Blue', violet:'Purple', blanc:'White', jaune:'Yellow' }, pirate:'Pirate' }
@@ -54,28 +54,20 @@
     [].forEach.call(p.querySelectorAll('[data-t]'), function(el){ var v = t[el.getAttribute('data-t')]; if(v != null && el.textContent !== v) el.textContent = v; });
     [].forEach.call(p.querySelectorAll('[data-ic]'), function(el){ if(!el.firstChild) el.innerHTML = '<svg viewBox="0 0 24 24">' + (IC[el.getAttribute('data-ic')] || '') + '</svg>'; });
     var c = color(), tv = p.querySelector('[data-v="theme"]');
-    if(tv) tv.innerHTML = '<i class="cu-me-dot" style="--c:' + (hot() ? '#ff3a30' : 'var(--accent)') + '"></i>' + esc(hot() ? t.pirate : (t.skins[w.CUQ && w.CUQ.skin ? w.CUQ.skin() : 'spatioport'] || t.skins.spatioport)[0] + (w.CUQ && w.CUQ.pal && w.CUQ.pal() ? ' · ' + t.pals[w.CUQ.pal()] : ''));
+    if(tv) tv.innerHTML = '<i class="cu-me-dot" style="--c:' + (hot() ? '#ff3a30' : 'var(--accent)') + '"></i>' + esc(hot() ? t.pirate : t.pals[w.CUQ && w.CUQ.pal ? w.CUQ.pal() : ''] || t.pals['']);
     var sv = p.querySelector('[data-v="sound"]'); if(sv) sv.textContent = soundOn() ? t.on + ' · ' + vol() + ' %' : t.off;
     var box = $('cuMeSw');
     if(box) box.innerHTML = Object.keys(SW).map(function(k, i){
       return '<button type="button" class="cu-me-c' + (k === c ? ' on' : '') + '" data-col="' + k + '" style="--c:' + SW[k] + ';--i:' + i + '" aria-pressed="' + (k === c) + '">' +
         '<i aria-hidden="true"></i><span>' + esc(t.colors[k]) + '</span></button>'; }).join('');
-    // style du site : design system 2 « Quantum » ou « Terminal » (cu-q.js)
-    // styles globaux (skins) : remplacent l'ancien choix « Quantum / Terminal » et la couleur du terminal (cu-q.js, cu-skin.css)
-    var db = $('cuMeDa'), sk = w.CUQ && w.CUQ.skin ? w.CUQ.skin() : 'spatioport', onQ = !w.CUQ || w.CUQ.da() === 'quantum';
-    if(db){
-      db.className = 'cu-me-skins';
-      db.innerHTML = ['spatioport', 'terminal'].map(function(k){ var on = onQ && k === sk;
-        return '<button type="button" class="cu-me-skin' + (on ? ' on' : '') + '" data-skinpick="' + k + '" aria-pressed="' + on + '"><span class="pv sk-' + k + '" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>' + esc(t.skins[k][0]) + '</b><small>' + esc(t.skins[k][1]) + '</small></button>'; }).join('');
-    }
-    // couleurs du style : l'origine (ambre) ou une des palettes, mémorisée pour chaque style ; à la place de l'ancienne couleur du terminal
+    // le site ne garde que le style Terminal (l'ADN du site) : le joueur choisit seulement sa couleur (ambre d'origine ou une palette)
     var kc = p.querySelector('[data-t="kColor"]'); if(kc){ kc.hidden = false; kc.textContent = t.kPal; kc.setAttribute('data-t', 'kPal'); }
     var kp = p.querySelector('[data-t="kPal"]'); if(kp){ kp.hidden = false; kp.textContent = t.kPal; }
     var pb = $('cuMeSw'), pc = w.CUQ && w.CUQ.pal ? w.CUQ.pal() : '';
     if(pb){
       pb.hidden = false;
-      var PC = { '':'#ffa43a', cobalt:'#4d8dff', radar:'#b8f24a', braise:'#ff8a3d' };
-      pb.innerHTML = ['', 'cobalt', 'radar', 'braise'].map(function(k, i){ var on = k === pc;
+      var PC = { '':'#ffa43a', cobalt:'#4d8dff', radar:'#b8f24a', soleil:'#ffd43b' };
+      pb.innerHTML = ['', 'cobalt', 'radar', 'soleil'].map(function(k, i){ var on = k === pc;
         return '<button type="button" class="cu-me-c' + (on ? ' on' : '') + '" data-palpick="' + k + '" style="--c:' + PC[k] + ';--i:' + i + '" aria-pressed="' + on + '"><i aria-hidden="true"></i><span>' + esc(t.pals[k]) + '</span></button>'; }).join('');
     }
     var hb = $('cuMeHot'); if(hb) hb.innerHTML = sw(hot(), t.hot, hot() ? t.hotOn : t.hotOff, 'data-hot') + '<p class="cu-me-hint">' + esc(t.hotS) + '</p>';
@@ -107,12 +99,11 @@
   function onClick(e){
     var p = panel(), b;
     // tout clic qui redessine le panneau reste dans le panneau (sinon cu-app.js le prendrait pour un clic à côté)
-    if(e.target.closest('[data-sub], [data-back], [data-col], [data-hot], [data-snd-on], [data-dapick], [data-skinpick], [data-palpick]')) e.stopPropagation();
+    if(e.target.closest('[data-sub], [data-back], [data-col], [data-hot], [data-snd-on], [data-dapick], [data-palpick]')) e.stopPropagation();
     if((b = e.target.closest('[data-sub]'))){ view(b.getAttribute('data-sub')); return; }
     if(e.target.closest('[data-back]')){ view('main', p.getAttribute('data-at')); return; }
     if((b = e.target.closest('[data-col]'))){ try{ applyColor(b.getAttribute('data-col')); }catch(err){} if(hot() && w.CUSell) w.CUSell.setHot(false); paint(); return; }
     if((b = e.target.closest('[data-palpick]'))){ if(w.CUQ && w.CUQ.pal) w.CUQ.pal(b.getAttribute('data-palpick')); paint(); return; }
-    if((b = e.target.closest('[data-skinpick]'))){ if(w.CUQ && w.CUQ.skin) w.CUQ.skin(b.getAttribute('data-skinpick')); paint(); return; }
     if((b = e.target.closest('[data-dapick]'))){ if(w.CUQ) w.CUQ.set(b.getAttribute('data-dapick')); paint(); return; }
     if(e.target.closest('[data-hot]')){ if(w.CUSell) w.CUSell.setHot(!hot()); paint(); return; }
     if(e.target.closest('[data-snd-on]')){ try{ toggleNotifSound(); }catch(err){} paint(); return; }

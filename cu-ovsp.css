@@ -238,3 +238,11 @@ html[data-da="quantum"] #ov .cu-sec-h > .cu-sec-k{ grid-row:1; grid-column:1; }
 html[data-da="quantum"] #ov .cu-sec-h > .cu-sec-tt{ grid-row:1; grid-column:2; }
 html[data-da="quantum"] #ov .cu-sec-h > :not(.cu-sec-k):not(.cu-sec-tt){ grid-row:2; grid-column:2 / -1; justify-self:start; }
 html[data-da="quantum"] #ov .cu-sec-h > .acts{ margin:0 !important; padding:0 !important; }
+/* logo 2027 (SVG du site) */
+html[data-da="quantum"] #ov .brand svg.ov-lg{ width:60px; height:40px; overflow:visible; }
+html[data-da="quantum"] #dock .dk-logo svg.ov-lg{ width:34px; height:24px; overflow:visible; }
+/* parcours Commerce dans un panneau étroit (visite guidée, Terminal historique) : les 3 routes empilées, toutes visibles */
+#ov #ovSell .cu-rt-res{ display:grid !important; grid-template-columns:1fr !important; gap:10px !important; overflow:visible !important; margin:0 !important; padding:0 !important; }
+#ov #ovSell .cu-rt-res > *{ min-width:0 !important; width:auto !important; }
+/* radio : page à part (bas du rail) */
+html[data-da="quantum"] #ov .sp-radio .ov-mp{ margin-top:6px; }

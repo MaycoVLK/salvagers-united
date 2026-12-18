@@ -2,7 +2,7 @@
    COURIERS UNITED · STYLES GLOBAUX (skins)
    Un style change la palette, les textures (fond, boutons, encarts) et la police des titres.
    Il ne change jamais la construction des pages : mêmes écrans, mêmes composants (cu-sp.css, cu-q.css).
-   Choix du joueur : CUQ.skin('spatioport' | 'terminal') → html[data-skin], mémorisé dans localStorage 'cu-skin'.
+   Site : toujours « Terminal » (posé dans index.html, l ADN du site) ; overlay : Spatioport (cu-ovsp.css). API : CUQ.skin('spatioport' | 'terminal') → html[data-skin], mémorisé dans localStorage 'cu-skin'.
    « Spatioport » est le style de base (aucun attribut, ou data-skin="spatioport").
    Règles de perf : aucune :has(), rien d'animé en boucle ici.
    ===================================================================== */
@@ -10,7 +10,7 @@
 /* =====================================================================
    STYLE « SPATIOPORT » (base) — quai sombre, ciel étoilé, accent ambre.
    La couleur d'origine de chaque style est fixe (l'ancien choix de couleur ne s'applique plus) ;
-   par-dessus, le joueur peut choisir une palette : html[data-pal="cobalt" | "radar" | "braise"] (CUQ.pal, mémorisé par style).
+   par-dessus, le joueur peut choisir une palette : html[data-pal="cobalt" | "radar" | "soleil"] (CUQ.pal, mémorisé par style).
    Le rouge reste au mode pirate dans toutes les palettes.
    ===================================================================== */
 html[data-da="quantum"]:not([data-pal]):not(.cu-pirate){ --accent:#ffa43a; }
@@ -43,23 +43,23 @@ html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] :is(.spx .
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #10140c), #0b0e09 60%); }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:#0b0e09 !important; }
 /* BRAISE */
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="braise"]:not(.cu-pirate){ --accent:#ff8a3d; }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="braise"]{
-  --q-void:#0a0605; --q-ink:#f6ebe4; --bg:#0a0605; --bg2:#0e0807; --panel:#150d0a; --panel-2:#1b110d;
-  --line:rgba(255,170,120,.11); --line-2:rgba(255,170,120,.26); --border:var(--line); --border-2:var(--line-2);
-  --text:#f6ebe4; --text-2:#c9b5aa; --muted:#9a857a; --faint:#64534a; --pop-bg:#150d0a; --on-accent:#1a0700; --warn:#ffd08a;
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"]:not(.cu-pirate){ --accent:#ffd43b; }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"]{
+  --q-void:#090805; --q-ink:#f5f1e2; --bg:#090805; --bg2:#0d0c08; --panel:#14120b; --panel-2:#1a170e;
+  --line:rgba(255,225,130,.1); --line-2:rgba(255,225,130,.24); --border:var(--line); --border-2:var(--line-2);
+  --text:#f5f1e2; --text-2:#c6bfa6; --muted:#979078; --faint:#615b48; --pop-bg:#14120b; --on-accent:#1a1400; --warn:#ffb35c;
 }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="braise"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="braise"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#f6ebe4; --ink2:#c9b5aa; --mute:#9a857a; --faint:#64534a; --line:rgba(255,170,120,.11); --line2:rgba(255,170,120,.26); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="braise"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #0d0807) 0, #0a0605 16%); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="braise"] .spx .nav{ background:rgba(12,8,7,.92); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="braise"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgba(28,18,14,.92), rgba(15,9,7,.94)); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="braise"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #1a0f0b), #0e0807 60%); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="braise"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:#0e0807 !important; }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#f5f1e2; --ink2:#c6bfa6; --mute:#979078; --faint:#615b48; --line:rgba(255,225,130,.1); --line2:rgba(255,225,130,.24); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #0c0b07) 0, #090805 16%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx .nav{ background:rgba(11,10,6,.92); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgba(26,23,14,.92), rgba(14,13,8,.94)); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #19160c), #0d0c08 60%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:#0d0c08 !important; }
 
 /* ---------- Palettes · Terminal : seul l'accent change, la console teinte tout le reste à partir de lui ---------- */
 html[data-skin="terminal"][data-pal="cobalt"]:not(.cu-pirate){ --accent:#4d8dff; }
 html[data-skin="terminal"][data-pal="radar"]:not(.cu-pirate){ --accent:#b8f24a; }
-html[data-skin="terminal"][data-pal="braise"]:not(.cu-pirate){ --accent:#ff8a3d; }
+html[data-skin="terminal"][data-pal="soleil"]:not(.cu-pirate){ --accent:#ffd43b; }   /* jaune soleil (remplace l'ancienne « braise ») */
 
 /* =====================================================================
    STYLE « TERMINAL » — la console ambrée du site historique, posée sur la nouvelle DA

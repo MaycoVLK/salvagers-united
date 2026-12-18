@@ -44,8 +44,8 @@
     try{ w.dispatchEvent(new CustomEvent('cu-skin', { detail:name })); }catch(e){}
   }
   // palette de couleurs du style (cu-skin.css), mémorisée pour chaque style
-  var PALS = ['cobalt', 'radar', 'braise'];
-  function palOf(sk){ try{ var v = localStorage.getItem('cu-pal:' + (sk || skinOf())); return PALS.indexOf(v) < 0 ? '' : v; }catch(e){ return ''; } }
+  var PALS = ['cobalt', 'radar', 'soleil'];   // « soleil » remplace l'ancienne « braise »
+  function palOf(sk){ try{ var v = localStorage.getItem('cu-pal:' + (sk || skinOf())); if(v === 'braise') v = 'soleil'; return PALS.indexOf(v) < 0 ? '' : v; }catch(e){ return ''; } }
   function palApply(v){ if(v) root.setAttribute('data-pal', v); else root.removeAttribute('data-pal'); }
   function palSet(v){
     if(v === undefined) return PALS.indexOf(root.getAttribute('data-pal')) < 0 ? '' : root.getAttribute('data-pal');

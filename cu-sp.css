@@ -1242,3 +1242,10 @@ body.sp-on :is(.ds-fn-mc, .ds-fn-choice):hover{ transform:translateY(-3px); }
 }
 /* la feuille « Plus » passe au-dessus de son voile (le voile du prototype a un z-index de 20) */
 .spx.sp-more .sheet{ z-index:21; }
+
+/* ===== 7. Site chargé dans l'overlay en jeu (html.cu-ovengine) : l'overlay garde son propre rail, le site n'affiche que la page */
+html.cu-ovengine body.sp-on :is(.spx.sp-nav, .spx.sp-top, .spx.sp-tabbar, .spx.sp-foot, .spx.sp-more){ display:none !important; }
+html.cu-ovengine body.sp-on.cu-shell{ padding:20px 28px 48px !important; }
+html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-map{ left:0 !important; }
+html.cu-ovengine body.sp-on :is(#cuJobModal.sp-jf, .cu-dlg.cu-rd.is-page){ left:0 !important; top:0 !important; }
+@media (min-width:900px){ html.cu-ovengine body.sp-on :is(.cu-jmodal, .cu-dlg.cu-rd.is-page){ left:0 !important; } }

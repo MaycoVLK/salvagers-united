@@ -8,9 +8,34 @@
    ===================================================================== */
 
 /* =====================================================================
-   STYLE « SPATIOPORT » (base) — sa palette est fixe : l'ambre du quai (l'ancien choix de couleur ne s'applique plus)
+   STYLE « SPATIOPORT » (base) — palette « Radar » (planche 16) : vert phosphore sur noir olive, jaune pour les signaux.
+   Sa palette est fixe (l'ancien choix de couleur ne s'applique plus). Le rouge reste au mode pirate.
    ===================================================================== */
-html[data-da="quantum"]:not([data-skin="terminal"]):not(.cu-pirate){ --accent:#ffa43a; }
+html[data-da="quantum"]:not([data-skin="terminal"]):not(.cu-pirate){ --accent:#b8f24a; }
+html[data-da="quantum"]:not([data-skin="terminal"]){
+  --q-void:#070906; --q-ink:#e9eee2;
+  --bg:#070906; --bg2:#0b0e09;
+  --panel:#0f130c; --panel-2:#141910;
+  --line:rgba(215,235,190,.1); --line-2:rgba(215,235,190,.24);
+  --border:var(--line); --border-2:var(--line-2);
+  --text:#e9eee2; --text-2:#b6bfab; --muted:#889280; --faint:#58614f;
+  --pop-bg:#0f130c;
+  --on-accent:#0a1004;
+  --warn:#ffd447;
+}
+html[data-da="quantum"]:not([data-skin="terminal"]) body{ background-color:#070906; }
+html[data-da="quantum"]:not([data-skin="terminal"]) .spx,
+html[data-da="quantum"]:not([data-skin="terminal"]) body.sp-on #cuJobModal:not(.sp-jf){
+  --ink:#e9eee2; --ink2:#b6bfab; --mute:#889280; --faint:#58614f;
+  --line:rgba(215,235,190,.1); --line2:rgba(215,235,190,.24);
+}
+html[data-da="quantum"]:not([data-skin="terminal"]) .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #0a0c08) 0, #070906 16%); }
+/* surfaces légèrement olive (au lieu du gris neutre) */
+html[data-da="quantum"]:not([data-skin="terminal"]) .spx .nav{ background:rgba(8,10,7,.92); }
+html[data-da="quantum"]:not([data-skin="terminal"]) .spx .plate::before{ background:linear-gradient(180deg, rgba(20,25,16,.92), rgba(11,14,9,.94)); }
+html[data-da="quantum"]:not([data-skin="terminal"]) .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #10140c), #0b0e09 60%); }
+html[data-da="quantum"]:not([data-skin="terminal"]) .spx :is(.sp-jcard){ background:linear-gradient(180deg, rgba(20,25,16,.92), rgba(11,14,9,.94)); }
+html[data-da="quantum"]:not([data-skin="terminal"]) .spx.sp-dr .drawer, html[data-da="quantum"]:not([data-skin="terminal"]) body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card{ background:#0b0e09 !important; }
 
 /* =====================================================================
    STYLE « TERMINAL » — la console ambrée du site historique, posée sur la nouvelle DA
@@ -50,8 +75,10 @@ html[data-skin="terminal"] body.sp-on #cuJobModal:not(.sp-jf){
   --glow:0 0 22px color-mix(in oklab, var(--a) 45%, transparent);
 }
 
-/* ---------- 2. Fond : grille de points ambrée et lueur au zénith, lignes de balayage fixes (pas de ciel animé) ---------- */
-html[data-skin="terminal"] body{
+/* ---------- 2. Fond : grille de points ambrée et lueur au zénith, lignes de balayage ; la grille s'anime via le canvas (cu-q.js) ---------- */
+/* le fond est posé sur <html> : le canvas animé (z-index négatif) passe ainsi au-dessus de la grille et sous le contenu */
+html[data-skin="terminal"] body{ background:transparent !important; }
+html[data-skin="terminal"]{
   background-color:var(--t-bg) !important;
   background-image:
     radial-gradient(1100px 520px at 60% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
@@ -59,7 +86,9 @@ html[data-skin="terminal"] body{
   background-size:auto, 22px 22px !important;
   background-attachment:fixed !important;
 }
-html[data-skin="terminal"] :is(.q-sky, .q-limb){ display:none !important; }
+html[data-skin="terminal"] .q-limb{ display:none !important; }
+/* le canvas du ciel dessine ici la console qui respire (faisceau, échos, données : cu-q.js) par-dessus la grille fixe */
+html[data-skin="terminal"] .q-sky{ background:transparent; }
 html[data-skin="terminal"] body::after{
   content:""; position:fixed; inset:0; z-index:200; pointer-events:none;
   background:repeating-linear-gradient(180deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);

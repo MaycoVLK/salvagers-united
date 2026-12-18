@@ -181,8 +181,8 @@ Un style change la palette, les textures (fond, encarts, boutons) et la police d
 
 - Choix : `CUQ.skin('spatioport' | 'terminal')` → `html[data-skin]`, mémorisé dans `localStorage['cu-skin']`, posé avant les styles par un petit script en tête de `index.html` et `overlay.html`. Événement `cu-skin` à chaque changement.
 - Feuille : `cu-skin.css`, chargée après `cu-sp.css` (site) et `cu-q.css` (overlay). Un style = un bloc `html[data-skin="…"]` qui surcharge les jetons (`--accent`, `--ink`, `--line`, `--tile-bg`, `--f-hud`…), puis quelques textures.
-- **Spatioport** (base) : quai sombre, ciel étoilé animé, accent ambre fixe.
-- **Terminal** : console ambrée du site historique. Grille de points fixe + lignes de balayage (le ciel n'est plus dessiné), titres en Oxanium (`CU Term`, size-adjust 72 %) à chasse large, encarts à équerres d'angle, boutons ambre à rayures fines, navigation en lueur dégradée.
+- **Spatioport** (base) : quai sombre, ciel étoilé animé, palette « Radar » (planche 16) : vert phosphore `#b8f24a` sur noir olive `#070906`, jaune `#ffd447` pour les signaux.
+- **Terminal** : console ambrée du site historique. Grille de points (fond de `<html>`) + lignes de balayage ; le canvas du ciel (cu-q.js, `frameTerm`) l'anime à 30 i/s : un faisceau descend l'écran toutes les 9 s en allumant les points, des échos radar partent d'un point de la grille, quelques points clignotent comme des données ; au changement d'onglet, un balayage rapide remplace le saut, titres en Oxanium (`CU Term`, size-adjust 72 %) à chasse large, encarts à équerres d'angle, boutons ambre à rayures fines, navigation en lueur dégradée.
 - Le mode pirate garde la main sur l'accent (`:not(.cu-pirate)`).
 - Le panneau du pilote (« Apparence ») propose les styles à la place de l'ancien choix Quantum / Terminal et de la couleur.
 - Règles : pas de `:has()`, rien d'animé en boucle dans un style.

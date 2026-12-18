@@ -33,13 +33,13 @@
   // style global (skin) : change la palette, les textures et le fond, jamais la construction des pages
   var SKIN_KEY = 'cu-skin', SKINS = ['spatioport', 'terminal'];
   function skinOf(){ var v = root.getAttribute('data-skin'); return SKINS.indexOf(v) < 0 ? 'spatioport' : v; }
-  function skyOff(){ return skinOf() === 'terminal'; }   // Terminal : grille de points fixe à la place du ciel animé
+  function isTerm(){ return skinOf() === 'terminal'; }   // Terminal : la console ambrée (grille de points animée) à la place du ciel étoilé
   function skin(name){
     if(name === undefined) return skinOf();
     name = SKINS.indexOf(name) < 0 ? 'spatioport' : name;
     try{ localStorage.setItem(SKIN_KEY, name); }catch(e){}
     root.setAttribute('data-skin', name);
-    if(!on()) set('quantum'); else if(!skyOff()) start();
+    if(!on()) set('quantum'); else start();
     try{ w.dispatchEvent(new CustomEvent('cu-skin', { detail:name })); }catch(e){}
   }
   function accent(){ return (getComputedStyle(root).getPropertyValue('--accent') || '#ffa43a').trim() || '#ffa43a'; }
@@ -56,7 +56,15 @@
 
   /* ---------- ciel ---------- */
   var cv = null, limb = null, ctx = null, stars = [], raf = 0, last = 0, W = 0, H = 0, DPR = 1;
-  var warpT0 = 0, warpMs = 0, warpF = 0, col = '#ffa43a';
+  var warpT0 = 0, warpMs = 0, warpF = 0, col = '#ffa43a', voidc = '#07080a', inkc = '#ece8e1', rgb = [255, 164, 58];
+  // couleurs du ciel = celles du style (cu-skin.css) : fond, étoiles, accent
+  function colors(){
+    col = accent();
+    var cs = getComputedStyle(root);
+    voidc = (cs.getPropertyValue('--q-void') || '#07080a').trim() || '#07080a';
+    inkc = (cs.getPropertyValue('--q-ink') || '#ece8e1').trim() || '#ece8e1';
+    if(ctx){ ctx.fillStyle = col; var h = String(ctx.fillStyle); if(/^#[0-9a-f]{6}$/i.test(h)) rgb = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  }
   function mkStar(init){ return { x:(Math.random() - .5) * 2, y:(Math.random() - .5) * 2, z:init ? Math.random() : 1, c:Math.random() < .12 }; }
   function size(){
     if(!cv) return;
@@ -69,13 +77,61 @@
     stars.length = n;
     frame(performance.now(), true);
   }
+  /* ---------- Terminal : la grille de la console respire ----------
+     Un faisceau de balayage descend lentement l'écran et allume les points qu'il traverse,
+     des échos radar partent de temps en temps d'un point de la grille, quelques points clignotent comme des données.
+     Seuls les points concernés sont dessinés (la grille fixe est le fond CSS du body), à 30 images/s. */
+  var TG = 22, TO = 11, term = { rip:[], next:0, blips:[], t:0 };
+  function rgba(a){ return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a.toFixed(3) + ')'; }
+  function frameTerm(now){
+    if(!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    var cols = Math.ceil(W / TG), rows = Math.ceil(H / TG), i, j, x, y, a;
+    // faisceau : un passage toutes les 9 s ; au changement d'onglet, un passage rapide (le « saut » du Terminal)
+    var hb = 140, by = ((now % 9000) / 9000) * (H + 2 * hb) - hb;
+    if(warpT0){ var wt = now - warpT0; if(wt >= warpMs) warpT0 = 0; else { by = (wt / warpMs) * (H + 2 * hb) - hb; hb = 220; } }
+    var g = ctx.createLinearGradient(0, by - hb, 0, by + hb);
+    g.addColorStop(0, rgba(0)); g.addColorStop(.5, rgba(.07)); g.addColorStop(1, rgba(0));
+    ctx.fillStyle = g; ctx.fillRect(0, by - hb, W, hb * 2);
+    ctx.fillStyle = col;
+    var r0 = Math.max(0, Math.floor((by - hb) / TG)), r1 = Math.min(rows, Math.ceil((by + hb) / TG));
+    for(j = r0; j <= r1; j++){
+      y = TO + j * TG; a = 1 - Math.abs(y - by) / hb; if(a <= 0) continue;
+      ctx.globalAlpha = a * a * .9;
+      for(i = 0; i < cols; i++) ctx.fillRect(TO + i * TG - 1, y - 1, 2, 2);
+    }
+    ctx.globalAlpha = .28; ctx.fillRect(0, Math.round(by), W, 1);
+    // échos radar
+    if(now > term.next){ term.rip.push({ x:TO + Math.floor(Math.random() * cols) * TG, y:TO + Math.floor(Math.random() * rows) * TG, t:now }); term.next = now + 3500 + Math.random() * 3500; }
+    for(var k = term.rip.length - 1; k >= 0; k--){
+      var R = term.rip[k], p = (now - R.t) / 2600; if(p >= 1){ term.rip.splice(k, 1); continue; }
+      var rr = p * 340, bw = 18, lo = rr - bw, hi = rr + bw;
+      var i0 = Math.max(0, Math.floor((R.x - hi) / TG)), i1 = Math.min(cols, Math.ceil((R.x + hi) / TG)), j0 = Math.max(0, Math.floor((R.y - hi) / TG)), j1 = Math.min(rows, Math.ceil((R.y + hi) / TG));
+      for(j = j0; j <= j1; j++) for(i = i0; i <= i1; i++){
+        x = TO + i * TG; y = TO + j * TG; var dd = Math.sqrt((x - R.x) * (x - R.x) + (y - R.y) * (y - R.y));
+        if(dd < lo || dd > hi) continue;
+        ctx.globalAlpha = (1 - Math.abs(dd - rr) / bw) * (1 - p) * .95; ctx.fillRect(x - 1, y - 1, 2, 2);
+      }
+      if(p < .25){ ctx.globalAlpha = (1 - p / .25) * .9; ctx.fillRect(R.x - 2, R.y - 2, 4, 4); }
+    }
+    // données qui clignotent
+    if(term.blips.length < 16) for(k = term.blips.length; k < 16; k++) term.blips.push({ i:Math.floor(Math.random() * cols), j:Math.floor(Math.random() * rows), ph:Math.random() * 6.28, sp:500 + Math.random() * 900 });
+    for(k = 0; k < term.blips.length; k++){
+      var B = term.blips[k], v = Math.sin(now / B.sp + B.ph);
+      if(v > .97 && Math.random() < .02){ B.i = Math.floor(Math.random() * cols); B.j = Math.floor(Math.random() * rows); }
+      a = Math.pow(Math.max(0, v), 10); if(a < .02) continue;
+      ctx.globalAlpha = a * .85; ctx.fillRect(TO + B.i * TG - 1.5, TO + B.j * TG - 1.5, 3, 3);
+    }
+    ctx.globalAlpha = 1;
+  }
   function frame(now, once){
     if(!ctx) return;
+    if(isTerm()){ if(once) ctx.clearRect(0, 0, W, H); else frameTerm(now); return; }
     var dt = Math.min(50, now - (last || now)); last = now;
     var wf = 0;
     if(warpT0){ var t = now - warpT0, a = warpMs * .3, b = warpMs * .55; wf = t < a ? t / a : t < b ? 1 : t < warpMs ? 1 - (t - b) / (warpMs - b) : 0; wf *= warpF; if(t >= warpMs) warpT0 = 0; }
     var sp = (.00006 + wf * .0028) * dt;
-    ctx.fillStyle = wf > .03 ? 'rgba(7,8,10,.35)' : '#07080a';
+    ctx.fillStyle = wf > .03 ? rgba0(voidc, .35) : voidc;
     ctx.fillRect(0, 0, W, H);
     var cx = W * .5, cy = H * .42, f = Math.max(W, H) * .55;
     for(var i = 0; i < stars.length; i++){
@@ -86,7 +142,7 @@
       if(x < -20 || x > W + 20 || y < -20 || y > H + 20){ stars[i] = mkStar(false); continue; }
       var near = 1 - s.z;
       ctx.globalAlpha = Math.min(1, .15 + near * 1.1) * (s.c ? 1 : .7);
-      ctx.fillStyle = ctx.strokeStyle = s.c ? col : '#ece8e1';
+      ctx.fillStyle = ctx.strokeStyle = s.c ? col : inkc;
       if(wf > .03){
         var px = cx + s.x * f / (pz * 1.6), py = cy + s.y * f / (pz * 1.6);
         ctx.lineWidth = .5 + near * 1.8; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
@@ -94,24 +150,26 @@
     }
     ctx.globalAlpha = 1;
   }
+  function rgba0(c, a){ var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c); return m ? 'rgba(' + parseInt(m[1], 16) + ',' + parseInt(m[2], 16) + ',' + parseInt(m[3], 16) + ',' + a + ')' : 'rgba(7,8,10,' + a + ')'; }
+  var lastT = 0;
   function loop(now){
     raf = 0;
-    if(!on() || d.hidden || !cv || skyOff()) return;
-    frame(now);
+    if(!on() || d.hidden || !cv) return;
+    if(!isTerm() || warpT0 || now - lastT >= 32){ lastT = now; frame(now); }   // Terminal : 30 images/s suffisent
     raf = requestAnimationFrame(loop);
   }
-  function kick(){ if(!raf && cv && on() && !skyOff() && !rm() && !d.hidden) raf = requestAnimationFrame(function(t){ last = t; loop(t); }); }
+  function kick(){ if(!raf && cv && on() && !rm() && !d.hidden) raf = requestAnimationFrame(function(t){ last = t; loop(t); }); }
   function sky(){
     if(noSky() || cv) return;
     cv = d.createElement('canvas'); cv.className = 'q-sky'; cv.setAttribute('aria-hidden', 'true');
     limb = d.createElement('div'); limb.className = 'q-limb'; limb.setAttribute('aria-hidden', 'true');
     d.body.insertBefore(limb, d.body.firstChild); d.body.insertBefore(cv, d.body.firstChild);
-    ctx = cv.getContext('2d'); col = accent();
+    ctx = cv.getContext('2d'); colors();
     size();
     w.addEventListener('resize', size);
     d.addEventListener('visibilitychange', kick);
     // la couleur du joueur change : les étoiles d'accent suivent
-    new MutationObserver(function(){ col = accent(); if(rm()) frame(performance.now(), true); }).observe(root, { attributes:true, attributeFilter:['data-color', 'class'] });
+    new MutationObserver(function(){ colors(); if(rm()) frame(performance.now(), true); }).observe(root, { attributes:true, attributeFilter:['data-color', 'class', 'data-skin'] });
   }
   function warp(force, ms){
     if(!cv || rm() || !on()) return;
@@ -414,7 +472,7 @@
   var booted = false, navQ = 0;
   function start(){
     if(!d.body) return;
-    sky(); if(cv){ col = accent(); size(); kick(); }
+    sky(); if(cv){ colors(); size(); kick(); }
     watchTitle(); railsSoon(); logo(); cmdBtn(); numberNav();
   }
   function stop(){ release(); unmagnet(); if(tl) untilt(tl); }

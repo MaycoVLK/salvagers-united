@@ -167,7 +167,8 @@
     var nowEl = el.querySelector('.cu-trade-now'), host = el.querySelector('.cu-trade-fn'), hotEl = el.querySelector('.cu-trade-hot');
     // « Marchandises volées » : un interrupteur (composant .cu-duty) visible pendant tout « Où vendre » ; il change les terminaux proposés
     function paintHot(){
-      var t = L(), on = isHot(), show = S.mode === 'sell' && !S.demo;
+      // « Marchandises volées » ne se propose qu'à l'étape de la ressource (un mode un peu caché) ; une fois actif, il reste visible ensuite
+      var t = L(), on = isHot(), show = S.mode === 'sell' && !S.demo && (curKey === 'res' || (on && curKey !== 'what'));
       hotEl.hidden = !show; if(!show) return;
       hotEl.innerHTML = '<button type="button" class="cu-duty cu-hot-sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" data-hot-sw>' +
         '<span class="cu-duty-led" aria-hidden="true"></span><span class="cu-duty-tx"><small>' + esc(t.hotSw) + '</small><b>' + esc(on ? t.hotOn : t.hotOffS) + '</b></span><span class="cu-duty-sw" aria-hidden="true"><i></i></span></button>' +
@@ -193,8 +194,9 @@
     function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 
     /* ----- rendu d'une étape ----- */
+    var curKey = '';
     function render(key, body, fn){
-      f = fn;   // (premier rendu : appelé pendant CUFunnel.create, avant que create ne rende la main)
+      f = fn; curKey = key;   // (premier rendu : appelé pendant CUFunnel.create, avant que create ne rende la main)
       paintHot();
       var t = L(), n = f.list.map(function(s){ return s.key; }).indexOf(key) + 1;
       summary();

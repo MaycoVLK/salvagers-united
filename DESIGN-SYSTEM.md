@@ -150,6 +150,10 @@ En DA Quantum, `cu-sp.js` remplace le cadre du site par celui du prototype « Sp
 - **Autres écrans** (fiches, formulaires, Classement, Gestion, FAQ, Raffinerie…) : contenu du site sous un en-tête de quai (`.sp-ttl`) ; s'ils ont déjà leur `.cu-hero`, pas de doublon.
 - **Messagerie** : la fenêtre du prototype (liste + conversation côte à côte, sous le bouton).
 - Les classes du prototype sont copiées telles quelles sous `.spx` (cu-sp.css partie 1) ; le cadre est en partie 2. Rien n'est écrit en base : le fichier lit les caches du site et appelle ses fonctions.
+- **Boutons à maintenir** (`.hold[data-hold]`, prototype) : la jauge se remplit pendant l'appui, l'action part à 100 % ; au clavier, Entrée valide. Aussi sur « Partir » dans Trade (`[data-take]`).
+- **Tiroir d'annonce** (`.sp-dr`) : `openListingDetail` ouvre la fiche sur le côté (photo, prix, quantité ou prix proposé, message, étapes, envoi à maintenir).
+- **Menu du pilote** : `#settingsPanel` s'ouvre au-dessus du bloc pilote ; FAQ et overlay y sont, la radio et l'arcade sont en bas du menu.
+- **Mode pirate** : seulement depuis « Où vendre ? », à l'étape de la ressource ; l'interrupteur du menu n'apparaît que s'il est actif ou pendant un job / event pirate.
 - Style Terminal : rien de tout ça (body sans `.sp-on`).
 
 ### Micro-interactions (cu-q.js, `CUQ`)

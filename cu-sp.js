@@ -33,7 +33,7 @@
   /* ------------------------------------------------------------------ textes */
   var TX = {
     fr:{
-      nav:{ orders:'Le pont', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', company:'Mon entreprise', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Accueil', more:'Plus' },
+      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', company:'Mon entreprise', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Accueil', more:'Plus' },
       quai:'QUAI', cmd:'Où vas-tu ? Un objet, un joueur, une action…', create:'+ Créer', msg:'Messagerie', pirate:'Mode pirate', login:'Se connecter',
       roles:{ admin:'Admin', courier:'Coursier', seller:'Vendeur', client:'Pilote' }, online:'en ligne', settings:'Profil et réglages',
       // pont
@@ -43,9 +43,13 @@
       cour:{ k:'Course client', s:{ accepted:'Achat', purchased:'Acheté', in_transit:'En vol', ready:'Remise' } },
       ord:{ k:'Commande', s:{ pending:'En attente', accepted:'Coursier trouvé', purchased:'Achetée', in_transit:'En vol', ready:'Prête' }, s1:'Commandée', s2:'Coursier', s3:'Remise', go:'Suivre' },
       idle:{ k:'Quai libre', t:'Rien en', a:'vol', s:'Le quai est à toi. Lance une route, rejoins un équipage ou passe une commande.', trade:'Lancer une route', jobs:'Voir les jobs', order:'Nouvelle commande' },
-      dep:'Départs', depNone:'Aucun départ prévu.', depPost:'Publier un job',
-      st:{ board:'EMBARQUEMENT', ok:'À L\'HEURE', late:'EN ATTENTE', gone:'PARTI', live:'EN VOL', red:'PYRO' },
-      types:{ order:'Commande', courier:'Livraison', job:'Contrat', event:'Event', route:'Route' },
+      dep:'Tâches en cours', depNone:'Aucune tâche en cours.', depPost:'Voir les jobs', rfIn:'dans {t}', unreadN:'{n} demande(s) non lue(s)', from:'de {n}',
+      radio:'Radio', radioS:'Choisis ta station', arcade:'Arcade', arcadeS:'Échecs et mini-jeux', menu:'Mon menu',
+      hold:'Maintiens…', nextGo:'Voir le prochain départ', nextIn:'Prochain départ · {t}', nextJobs:'Voir les jobs',
+      dr:{ lot:'LOT', unit:'l\'unité', lotP:'le lot', qty:'Quantité', offer:'Ton prix', offerPh:'Prix proposé (facultatif)', msg:'Message', msgPh:'Un mot pour le vendeur (facultatif)', total:'Total', send:'Maintenir · envoyer la demande', own:'C\'est ton annonce.', edit:'Modifier', login:'Se connecter pour acheter', shop:'Voir le shop', stock:'en stock', opt:'Option', mats:'Ressources nécessaires', desc:'Description', none:'Pas de description.', deliv:'Un coursier peut te l\'apporter dans Stanton, Pyro ou Nyx.' },
+      foot:{ tag:'Livraisons et marché entre joueurs · Stanton · Pyro · Nyx', pay:'Paiement à la remise · risques inclus dans la commission', terms:'Conditions', privacy:'Confidentialité', contact:'Contact', faq:'FAQ', overlay:'Overlay en jeu', discord:'Rejoindre le Discord', legal:'Projet communautaire non officiel, non affilié à CIG. Star Citizen® et Cloud Imperium® sont des marques de Cloud Imperium Rights LLC.', uex:'Données d\'items : UEX Corp · prix indicatifs' },
+      st:{ board:'EMBARQUEMENT', ok:'À L\'HEURE', late:'EN ATTENTE', gone:'PARTI', live:'EN VOL', red:'PYRO', ready:'PRÊT', unread:'NON LU', run:'EN COURS' },
+      types:{ order:'Commande', courier:'Livraison', job:'Contrat', event:'Event', route:'Route', refinery:'Raffinerie', msg:'Message' },
       next:'Prochaine action', nextNone:'Rien ne t\'attend', nextNoneS:'Profites-en pour lancer quelque chose.',
       pr:{ review:'{n} preuve(s) à vérifier', send:'Envoie ta preuve', resend:'Preuve refusée : renvoie-la', evSoon:'Event dans {t}', ready:'Commande prête à être remise', transit:'Commande en vol vers toi', rf:'Raffinerie prête', rfS:'Récupère ton minerai' },
       orders:'Commandes en cours',
@@ -60,7 +64,7 @@
       sub:{ refinery:'Un timer par minerai déposé', rank:'Les meilleurs de la semaine', admin:'Activité, demandes et réglages', faq:'Questions fréquentes', ingame:'L\'overlay en jeu', arcade:'Hors service', create:'Que veux-tu créer ?', detail:'Fiche', profile:'Dossier pilote', shop:'Shop', dir:'Annuaire des shops', form:'Formulaire', landing:'Bienvenue à bord' }
     },
     en:{
-      nav:{ orders:'Bridge', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', company:'My company', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Home', more:'More' },
+      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', company:'My company', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Home', more:'More' },
       quai:'BAY', cmd:'Where to? An item, a player, an action…', create:'+ Create', msg:'Messages', pirate:'Pirate mode', login:'Sign in',
       roles:{ admin:'Admin', courier:'Courier', seller:'Seller', client:'Pilot' }, online:'online', settings:'Profile and settings',
       arr:'Arrival in', start:'Departure in', live:'Ongoing', follow:'Follow live', see:'View', open:'Open',
@@ -69,9 +73,13 @@
       cour:{ k:'Client run', s:{ accepted:'Buying', purchased:'Bought', in_transit:'In flight', ready:'Handover' } },
       ord:{ k:'Order', s:{ pending:'Waiting', accepted:'Courier found', purchased:'Bought', in_transit:'In flight', ready:'Ready' }, s1:'Ordered', s2:'Courier', s3:'Handover', go:'Track' },
       idle:{ k:'Bay clear', t:'Nothing in', a:'flight', s:'The bay is yours. Start a route, join a crew or place an order.', trade:'Start a route', jobs:'See jobs', order:'New order' },
-      dep:'Departures', depNone:'No departure planned.', depPost:'Post a job',
-      st:{ board:'BOARDING', ok:'ON TIME', late:'WAITING', gone:'DEPARTED', live:'IN FLIGHT', red:'PYRO' },
-      types:{ order:'Order', courier:'Delivery', job:'Contract', event:'Event', route:'Route' },
+      dep:'Ongoing tasks', depNone:'No ongoing task.', depPost:'See jobs', rfIn:'in {t}', unreadN:'{n} unread request(s)', from:'from {n}',
+      radio:'Radio', radioS:'Pick your station', arcade:'Arcade', arcadeS:'Chess and mini-games', menu:'My menu',
+      hold:'Hold…', nextGo:'See next departure', nextIn:'Next departure · {t}', nextJobs:'See jobs',
+      dr:{ lot:'LOT', unit:'per unit', lotP:'for the lot', qty:'Quantity', offer:'Your price', offerPh:'Offer (optional)', msg:'Message', msgPh:'A word for the seller (optional)', total:'Total', send:'Hold · send the request', own:'This is your listing.', edit:'Edit', login:'Sign in to buy', shop:'View the shop', stock:'in stock', opt:'Option', mats:'Materials needed', desc:'Description', none:'No description.', deliv:'A courier can bring it to you in Stanton, Pyro or Nyx.' },
+      foot:{ tag:'Player deliveries and market · Stanton · Pyro · Nyx', pay:'Payment on delivery · risk included in the commission', terms:'Terms', privacy:'Privacy', contact:'Contact', faq:'FAQ', overlay:'In-game overlay', discord:'Join the Discord', legal:'Unofficial community project, not affiliated with CIG. Star Citizen® and Cloud Imperium® are trademarks of Cloud Imperium Rights LLC.', uex:'Item data: UEX Corp · indicative prices' },
+      st:{ board:'BOARDING', ok:'ON TIME', late:'WAITING', gone:'DEPARTED', live:'IN FLIGHT', red:'PYRO', ready:'READY', unread:'UNREAD', run:'RUNNING' },
+      types:{ order:'Order', courier:'Delivery', job:'Contract', event:'Event', route:'Route', refinery:'Refinery', msg:'Message' },
       next:'Next action', nextNone:'Nothing waiting', nextNoneS:'A good time to start something.',
       pr:{ review:'{n} proof(s) to check', send:'Send your proof', resend:'Proof rejected: send it again', evSoon:'Event in {t}', ready:'Order ready for handover', transit:'Order flying to you', rf:'Refinery ready', rfS:'Collect your ore' },
       orders:'Orders in progress',
@@ -93,7 +101,7 @@
     craft:'M8 40L28 20 M28 8L40 20L32 28L20 16Z', crew:'M16 16A6 6 0 1 1 15.9 16Z M32 16A6 6 0 1 1 31.9 16Z M4 40C4 31 10 27 16 27S28 31 28 40 M24 40C24 31 28 27 32 27S44 31 44 40',
     bounty:'M24 6A18 18 0 1 1 23.9 6Z M24 14A10 10 0 1 1 23.9 14Z M24 2V12 M24 36V46 M2 24H12 M36 24H46', home:'M6 22L24 8L42 22V42H6Z M18 42V28H30V42',
     trade:'M6 16H40 M32 8L40 16L32 24 M42 32H8 M16 24L8 32L16 40', event:'M8 12H40V40H8Z M8 20H40 M16 6V14 M32 6V14 M17 30L22 35L31 26',
-    taxi:'M24 6L38 40L24 32L10 40Z', search:'M20 8A12 12 0 1 1 19.9 8Z M29 29L42 42', more:'M10 24H12 M23 24H25 M36 24H38', bp:'M8 8H40V40H8Z M8 18H40 M18 18V40 M24 26H34 M24 32H32'
+    taxi:'M24 6L38 40L24 32L10 40Z', radio:'M7 18H41V40H7Z M14 18L33 8 M30 24A5 5 0 1 1 29.9 24Z M13 25H20 M13 32H20', arcade:'M14 17H34A8 8 0 0 1 42 25V30A6 6 0 0 1 31 33L29 30H19L17 33A6 6 0 0 1 6 30V25A8 8 0 0 1 14 17Z M15 21V29 M11 25H19 M31 24H33 M35 28H37', msg:'M6 8H42V34H18L8 42V34H6Z', refinery:'M17 6H31 M21 6V19L10 41H38L27 19V6 M15 31H33', search:'M20 8A12 12 0 1 1 19.9 8Z M29 29L42 42', more:'M10 24H12 M23 24H25 M36 24H38', bp:'M8 8H40V40H8Z M8 18H40 M18 18V40 M24 26H34 M24 32H32'
   };
   function pic(k, size, style){ return '<svg class="pic" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 48 48" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '><path d="' + (IC[k] || k) + '"></path></svg>'; }
   var JOB_IC = { event:'event', bounty:'bounty', crew:'crew', taxi:'taxi', escort:'escort', cargo:'cargo', mining:'ore', salvage:'craft', other:'gate' };
@@ -104,7 +112,7 @@
 
   /* ------------------------------------------------------------------ état */
   var S = { scr:null, mkSeg:0, mkCat:'', mkQ:'', job:null, jtype:'', coSeg:0, morePop:false, career:null, careerAt:0, achN:null, myL:null, myLAt:0, cour:null, courAt:0 };
-  var nav, top, main, ttl, tabbar, moreEl, tradeHost = null, tradeMounted = null, built = false;
+  var nav, navMain, navFoot, radioBox, foot, drawer, top, main, ttl, tabbar, moreEl, tradeHost = null, tradeMounted = null, built = false;
 
   /* ------------------------------------------------------------------ navigation : clés, numéros, écran actif */
   var NAV = ['orders', 'market', 'jobs', 'trade', 'refinery', 'company', 'rank', 'admin'];
@@ -145,7 +153,7 @@
   function go(k){
     closeMore();
     if(k === 'pirate'){ if(w.CUSell && w.CUSell.setHot) w.CUSell.setHot(!hot()); paintNav(); return; }
-    if(k === 'me'){ if(guest()){ call('loginDiscord'); return; } call('toggleSettings'); return; }
+    if(k === 'me'){ if(guest()){ call('loginDiscord'); return; } call('toggleSettings'); setTimeout(paintNav, 0); return; }
     if(k === 'more'){ toggleMore(); return; }
     if(w.CU) w.CU.go(k);
   }
@@ -166,27 +174,32 @@
   function initials(n){ n = String(n || '?').replace(/[^A-Za-z0-9 _-]/g, ''); var p = n.split(/[\s_-]+/).filter(Boolean); return ((p[0] || '?').charAt(0) + (p[1] ? p[1].charAt(0) : (p[0] || '').charAt(1) || '')).toUpperCase(); }
   function myName(){ var p = prof(); return p ? (p.rsi_handle || p.discord_username || p.username || '') : ''; }
   function roleLine(){ var t = T(), vs = views(), out = []; if(vs.indexOf('admin') !== -1) out.push(t.roles.admin); if(vs.indexOf('seller') !== -1) out.push(t.roles.seller); if(vs.indexOf('courier') !== -1) out.push(t.roles.courier); return out.join(' · ') || t.roles.client; }
+  function inPirateJob(){ try{ return myLiveJobs().some(function(j){ return j.is_pirate; }); }catch(e){ return false; } }
+  function arcadeOn(){ return !!d.querySelector('#cuNav .cu-off-b[data-k="arcade"]:not([hidden])'); }
   function paintNav(){
-    if(!nav) return;
+    if(!navMain) return;
     var t = T(), k = cur(), keys = navKeys(), p = prof(), name = myName();
     var html = '<div class="sp-brand" role="button" tabindex="0" data-go="' + (guest() ? 'landing' : 'orders') + '" aria-label="Couriers United">' + logoHtml() +
       '<div><div class="cd" style="font-size:21px;letter-spacing:.03em">' + (hot() ? 'Ravagers' : 'Couriers') + '</div><div class="mono" style="font-size:10px;letter-spacing:.42em;color:var(--a);margin-top:3px">UNITED</div></div></div>' +
       '<div class="navs">';
     keys.forEach(function(x, i){
-      var onK = x === k || (x === 'company' && k === 'company');
+      var onK = x === k;
       html += '<button type="button" class="navi' + (onK ? ' on' : '') + '" data-go="' + x + '"' + (onK ? ' aria-current="page"' : '') + '><span class="n">' + pad(i + 1) + '</span><span class="l">' + esc(t.nav[x]) + '</span><span class="ping">' + (dotOn(x) ? '•' : '') + '</span></button>';
     });
-    html += '</div><div class="sp-nav-sub">';
-    ['faq', 'ingame'].concat(w.CUMusic ? ['radio'] : []).concat($('cuNav') && d.querySelector('#cuNav .cu-off-b[data-k="arcade"]:not([hidden])') ? ['arcade'] : []).forEach(function(x){
-      html += '<button type="button" class="sp-sub' + (x === k ? ' on' : '') + '" data-go="' + x + '">' + esc(t.nav[x]) + '</button>';
-    });
-    html += '</div><div class="sp-pilot">';
-    if(!guest()) html += '<button type="button" class="tog" role="switch" aria-checked="' + hot() + '" data-go="pirate"><span class="sw"><i></i></span><span>' + esc(t.pirate) + '</span></button>';
-    if(guest()) html += '<button type="button" class="btn p sm" data-go="me" style="width:100%">' + esc(t.login) + '</button>';
-    else html += '<button type="button" class="sp-me" data-go="me" aria-label="' + esc(t.settings) + '"><span class="cd sp-av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(initials(name))) + '</span>' +
-      '<span style="min-width:0"><span class="cd" style="display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name || '—') + '</span><span class="stat"><i style="background:var(--a)"></i>' + esc(roleLine()) + '</span></span></button>';
     html += '</div>';
-    if(nav.__h !== html){ nav.innerHTML = html; nav.__h = html; }
+    if(navMain.__h !== html){ navMain.innerHTML = html; navMain.__h = html; }
+    // bas du menu : hors service (radio, arcade), mode pirate (seulement s'il est actif ou pendant un job pirate), le pilote
+    var f = '<div class="sp-off">' +
+      (w.CUMusic ? '<button type="button" class="sp-offb" data-go="radio">' + pic(IC.radio, 22) + '<span><b>' + esc(t.radio) + '</b><small>' + esc(t.radioS) + '</small></span></button>' : '') +
+      (arcadeOn() ? '<button type="button" class="sp-offb' + (k === 'arcade' ? ' on' : '') + '" data-go="arcade">' + pic(IC.arcade, 22) + '<span><b>' + esc(t.arcade) + '</b><small>' + esc(t.arcadeS) + '</small></span></button>' : '') +
+      '</div><div class="sp-pilot">';
+    if(!guest() && (hot() || inPirateJob())) f += '<button type="button" class="tog sp-pir" role="switch" aria-checked="' + hot() + '" data-go="pirate"><span class="sw"><i></i></span><span>' + esc(t.pirate) + '</span></button>';
+    if(guest()) f += '<button type="button" class="btn p sm" data-go="me" style="width:100%">' + esc(t.login) + '</button>';
+    else f += '<button type="button" class="sp-me' + (vis('settingsPanel') ? ' on' : '') + '" data-go="me" aria-label="' + esc(t.settings) + '" aria-expanded="' + vis('settingsPanel') + '"><span class="cd sp-av">' + (p && p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : esc(initials(name))) + '</span>' +
+      '<span style="min-width:0;flex:1"><span class="cd" style="display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name || '—') + '</span><span class="stat"><i style="background:var(--a)"></i>' + esc(roleLine()) + '</span></span>' +
+      '<svg class="sp-me-go" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 9L7 5L11 9" fill="none" stroke="currentColor" stroke-width="2"></path></svg></button>';
+    f += '</div>';
+    if(navFoot.__h !== f){ navFoot.innerHTML = f; navFoot.__h = f; }
   }
 
   /* ------------------------------------------------------------------ barre de commande */
@@ -201,7 +214,7 @@
     if(!top) return;
     var t = T(), k = cur(), n = numOf(k), u = unreadN(), msgOpen = vis('messagesPanel');
     var html = (mobile() ? '<span class="sp-mlogo" data-go="' + (guest() ? 'landing' : 'orders') + '">' + logoHtml() + '</span>' : '') +
-      '<div class="sp-cur">' + (n ? '<span class="mono" style="font-size:12px;color:var(--a)">' + t.quai + ' ' + n + '</span>' : '') + '<span class="cd" style="font-size:26px">' + esc(titleOf()) + '</span></div>' +
+      '<div class="sp-cur">' + (mobile() ? '<span class="cd" style="font-size:22px">' + esc(titleOf()) + '</span>' : '') + '</div>' +
       '<button type="button" class="cmd" data-act="cmd" aria-label="' + esc(t.cmd) + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M11 11L15 15" stroke="currentColor" stroke-width="2"></path></svg><span>' + esc(t.cmd) + '</span><kbd>Ctrl K</kbd></button>' +
       '<div class="sp-acts">' +
         (guest() ? '' : '<span style="position:relative;display:inline-flex"><button type="button" class="ib messages-btn' + (msgOpen ? ' on' : '') + '" data-act="msg" aria-label="' + esc(t.msg) + '" aria-expanded="' + msgOpen + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3H16V13H7L3 16V13H2Z" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>' + (u ? '<span class="cnt">' + u + '</span>' : '') + '</span>') +
@@ -246,6 +259,36 @@
   function seg(list, idx, attr){
     return '<div class="seg" role="group" data-seg="' + attr + '"><span class="pill"></span>' + list.map(function(l, i){ return '<button type="button" aria-pressed="' + (i === idx) + '" data-' + attr + '="' + i + '">' + esc(l) + '</button>'; }).join('') + '</div>';
   }
+  // bouton à maintenir (prototype) : la jauge se remplit tant qu'on appuie ; au clavier, Entrée valide directement
+  function holdBtn(actv, label, cls, done){
+    return '<button type="button" class="hold' + (cls ? ' ' + cls : '') + '" data-act="' + esc(actv) + '" data-hold aria-label="' + esc(label) + '"><span class="f" style="width:' + (done ? 100 : 0) + '%"></span><span class="t">' + esc(label) + '</span></button>';
+  }
+  var HS = '.spx [data-hold], .sp-trade [data-take]';
+  var hold = { el:null, p:0, iv:0, held:false };
+  function holdFill(b, p){ var f = b.querySelector(':scope > .f'); if(f) f.style.width = (p * 100).toFixed(1) + '%'; else b.style.setProperty('--sp-p', p.toFixed(3)); }
+  function holdDown(e){
+    if(e.button || !on()) return;
+    var b = e.target.closest && e.target.closest(HS); if(!b || b.disabled) return;
+    if(b.hasAttribute('data-take') && b.getAttribute('aria-pressed') === 'true') return;   // arrêter une route : un clic suffit
+    if(hold.el && hold.el !== b) holdFill(hold.el, 0);
+    hold.el = b; hold.held = true; clearInterval(hold.iv); b.classList.add('is-holding');
+    if(rm()){ hold.p = 1; } 
+    hold.iv = setInterval(function(){
+      hold.p = Math.max(0, Math.min(1, hold.p + (hold.held ? .03 : -.07))); holdFill(b, hold.p);
+      if(hold.p >= 1){ clearInterval(hold.iv); hold.held = false; b.classList.remove('is-holding'); b.classList.add('is-done'); b.__armed = true; setTimeout(function(){ b.click(); setTimeout(function(){ hold.p = 0; if(b.isConnected){ b.classList.remove('is-done'); holdFill(b, 0); } }, 900); }, 60); }
+      else if(hold.p <= 0 && !hold.held){ clearInterval(hold.iv); b.classList.remove('is-holding'); }
+    }, 16);
+  }
+  function holdUp(){ hold.held = false; }
+  // un clic de souris ne suffit pas : il faut maintenir (le clavier, lui, valide)
+  function holdClick(e){
+    var b = e.target.closest && e.target.closest(HS); if(!b || !on()) return;
+    if(b.hasAttribute('data-take') && b.getAttribute('aria-pressed') === 'true') return;
+    if(b.__armed){ b.__armed = false; return; }
+    if(e.detail === 0) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+  }
+
   // la pastille d'un segment glisse sous le bouton actif
   function pills(scope){
     [].forEach.call((scope || d).querySelectorAll('.spx .seg'), function(sg){
@@ -340,21 +383,52 @@
       }).join('') + '</div></div>' +
       '<div class="sp-mr">' + holoRoute(m) + '<div class="sp-mb">' + (m.btn2 ? '<button type="button" class="btn s sm" data-act="' + m.act2 + '">' + esc(m.btn2) + '</button>' : '') + '<button type="button" class="btn s sm" data-act="' + m.act + '">' + esc(m.btn) + ' ' + ARR + '</button></div></div></section>';
   }
+  // messages non lus reçus de joueurs (messages directs) : une petite requête, au plus une fois par minute
+  var unr = { at:0, rows:[], other:0 };
+  function loadUnread(){
+    if(!me() || Date.now() - unr.at < 60000) return; unr.at = Date.now();
+    var ids = [], other = 0;
+    try{ ids = Array.from(msgUnreadSets.direct_message || []); other = (msgUnreadSets.client_marketplace ? msgUnreadSets.client_marketplace.size : 0) + (msgUnreadSets.seller_marketplace ? msgUnreadSets.seller_marketplace.size : 0) + (msgUnreadSets.seller_resource_offer ? msgUnreadSets.seller_resource_offer.size : 0); }catch(e){}
+    unr.other = other;
+    if(!ids.length){ unr.rows = []; return; }
+    try{
+      sb.from('direct_messages').select('id,sender_id,content,created_at').in('id', ids.slice(0, 30)).order('created_at', { ascending:false }).then(function(r){
+        var rows = (r && r.data) || [], by = {};
+        rows.forEach(function(m){ if(!by[m.sender_id]) by[m.sender_id] = { uid:m.sender_id, n:0, last:m }; by[m.sender_id].n++; });
+        var list = Object.keys(by).map(function(k){ return by[k]; });
+        if(!list.length){ unr.rows = []; return; }
+        sb.from('profiles').select('id,rsi_handle,discord_username').in('id', list.map(function(x){ return x.uid; })).then(function(pr){
+          var pm = {}; ((pr && pr.data) || []).forEach(function(x){ pm[x.id] = x.rsi_handle || x.discord_username || '—'; });
+          list.forEach(function(x){ x.name = pm[x.uid] || '—'; });
+          unr.rows = list; if(S.scr === 'pont') render();
+        }, function(){});
+      }, function(){});
+    }catch(e){}
+  }
   function departures(){
-    var t = T(), out = [], uid = me(), js = jobsS(), now = Date.now();
-    orders().forEach(function(o){
-      var st = o.status === 'in_transit' ? ['st board', t.st.live] : o.status === 'ready' ? ['st board', t.st.board] : o.status === 'pending' ? ['st late', t.st.late] : ['st ok', t.st.ok];
-      out.push({ at:new Date(o.created_at).getTime(), time:hhmm(o.updated_at || o.created_at), bay:(o.destination_system || '—').slice(0, 3).toUpperCase(), dest:itemsTxt(o), type:t.types.order, icon:'cargo', stc:st[0], st:st[1], act:'orders' });
+    var t = T(), out = [], js = jobsS(), now = Date.now();
+    // raffinerie : les timers en cours, prêts en premier
+    try{ (w.CURefinery ? w.CURefinery.list() : []).forEach(function(r){
+      var end = new Date(r.ends_at).getTime(), ready = end <= now;
+      out.push({ w:ready ? 0 : 2, at:end, time:hhmm(r.ends_at), bay:'RAF', dest:(r.material || '—') + (r.location ? ' · ' + r.location : ''), type:t.types.refinery, icon:IC.refinery,
+        stc:ready ? 'st board' : 'st ok', st:ready ? t.st.ready : t.rfIn.replace('{t}', short(r.ends_at)).toUpperCase(), act:'go:refinery' });
+    }); }catch(e){}
+    // jobs et events auxquels je participe (ou que j'organise)
+    myLiveJobs().forEach(function(j){
+      var at = j.starts_at ? new Date(j.starts_at).getTime() : now + 864e5, soon = at - now < 3600000 && at > now, started = at <= now;
+      out.push({ w:started ? 0 : soon ? 1 : 2, at:at, time:j.starts_at ? hhmm(j.starts_at) : '--:--', bay:(j.system && j.system !== 'Any' ? j.system : '—').slice(0, 3).toUpperCase(), dest:j.title,
+        type:j.category === 'event' ? t.types.event : t.types.job, icon:JOB_IC[j.category] || 'gate',
+        stc:j.is_pirate ? 'st red' : started ? 'st board' : soon ? 'st board' : 'st ok', st:j.is_pirate ? t.jb.pirate.toUpperCase() : started ? t.st.run : soon ? t.st.board : t.st.ok, act:'job:' + j.id });
     });
-    (S.cour || []).forEach(function(o){ out.push({ at:now, time:hhmm(o.updated_at || o.created_at), bay:(o.destination_system || '—').slice(0, 3).toUpperCase(), dest:itemsTxt(o), type:t.types.courier, icon:'cargo', stc:'st board', st:t.st.live, act:'courier' }); });
-    var seen = {};
-    myLiveJobs().concat(((js && js.jobs) || []).filter(function(j){ return j.category === 'event' && j.status === 'open' && j.starts_at && new Date(j.starts_at).getTime() > now; })).forEach(function(j){
-      if(seen[j.id]) return; seen[j.id] = 1;
-      var at = j.starts_at ? new Date(j.starts_at).getTime() : new Date(j.created_at).getTime(), soon = at - now < 3600000 && at > now, gone = at < now;
-      out.push({ at:at, time:j.starts_at ? hhmm(j.starts_at) : '--:--', bay:(j.system && j.system !== 'Any' ? j.system : '—').slice(0, 3).toUpperCase(), dest:j.title, type:j.category === 'event' ? t.types.event : t.types.job, icon:JOB_IC[j.category] || 'gate',
-        stc:j.is_pirate || j.system === 'Pyro' ? 'st red' : soon ? 'st board' : gone ? 'st gone' : 'st ok', st:j.is_pirate || j.system === 'Pyro' ? t.st.red : soon ? t.st.board : gone ? t.st.live : t.st.ok, act:'job:' + j.id });
+    // messages non lus reçus de joueurs
+    unr.rows.forEach(function(x){
+      out.push({ w:1, at:new Date(x.last.created_at).getTime(), time:hhmm(x.last.created_at), bay:'MSG', dest:x.name + (x.n > 1 ? ' · ' + x.n : '') + ' — ' + String(x.last.content || '').slice(0, 60), type:t.types.msg, icon:IC.msg, stc:'st board', st:t.st.unread, act:'msg:' + x.uid });
     });
-    return out.sort(function(a, b){ return a.at - b.at; }).slice(0, 6);
+    if(unr.other) out.push({ w:1, at:now, time:hhmm(new Date()), bay:'MSG', dest:t.unreadN.replace('{n}', unr.other), type:t.types.msg, icon:IC.msg, stc:'st board', st:t.st.unread, act:'msg' });
+    return out.sort(function(a, b){ return a.w - b.w || a.at - b.at; }).slice(0, 8);
+  }
+  function nextDeparture(){
+    return myLiveJobs().filter(function(j){ return j.starts_at && new Date(j.starts_at).getTime() > Date.now(); }).sort(function(a, b){ return new Date(a.starts_at) - new Date(b.starts_at); })[0] || null;
   }
   function nextAction(){
     var t = T(), out = [];
@@ -379,11 +453,13 @@
         return '<div class="dep" role="button" tabindex="0" data-act="' + r.act + '">' + flap(r.time, .3 + i * .08) + '<span class="mono" style="font-size:13px;color:var(--mute)">' + esc(r.bay) + '</span>' +
           '<span class="cd" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.dest) + '</span>' +
           '<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)">' + pic(r.icon, 20) + esc(r.type) + '</span><span><span class="' + r.stc + '"><b></b>' + esc(r.st) + '</span></span></div>';
-      }).join('') : '<div class="dep" style="cursor:default;grid-template-columns:1fr auto"><span style="color:var(--mute)">' + esc(t.depNone) + '</span><button type="button" class="qk" data-act="postJob">' + esc(t.depPost) + '</button></div>') + '</section>' +
+      }).join('') : '<div class="dep" style="cursor:default;grid-template-columns:1fr auto"><span style="color:var(--mute)">' + esc(t.depNone) + '</span><button type="button" class="qk" data-act="go:jobs">' + esc(t.depPost) + '</button></div>') + '</section>' +
       '<section style="grid-column:span 4;display:flex"><div class="sp-next">' +
         '<span class="mono" style="font-size:11px;letter-spacing:.16em;font-weight:700">' + esc(t.next.toUpperCase()) + '</span>' +
-        (nx ? '<div class="cd" style="font-size:38px">' + esc(nx.t) + '</div><div style="font-size:15px;font-weight:500">' + esc(nx.s) + '</div><button type="button" class="hold" style="margin-top:auto" data-act="' + nx.act + '"><span class="f" style="width:0"></span><span class="t">' + esc(nx.b) + ' →</span></button>'
-          : '<div class="cd" style="font-size:38px">' + esc(t.nextNone) + '</div><div style="font-size:15px;font-weight:500">' + esc(t.nextNoneS) + '</div><button type="button" class="hold" style="margin-top:auto" data-act="go:trade"><span class="f" style="width:0"></span><span class="t">' + esc(t.idle.trade) + ' →</span></button>') +
+        (nx ? '<div class="cd" style="font-size:38px">' + esc(nx.t) + '</div><div style="font-size:15px;font-weight:500">' + esc(nx.s) + '</div>' + holdBtn(nx.act, nx.b, '')
+          : (function(){ var nd = nextDeparture();
+              return '<div class="cd" style="font-size:38px">' + esc(t.nextNone) + '</div><div style="font-size:15px;font-weight:500">' + esc(nd ? t.nextIn.replace('{t}', nd.title + ' · ' + short(nd.starts_at)) : t.nextNoneS) + '</div>' +
+                holdBtn(nd ? 'job:' + nd.id : 'go:jobs', nd ? t.nextGo : t.nextJobs, ''); })()) +
       '</div></section>' +
       (orders().length ? '<section class="plate sp-legacy-orders" style="grid-column:span 12;padding:20px 22px"><div class="cd" style="font-size:26px;margin-bottom:16px">' + esc(t.orders) + '</div><div data-sp-slot="orders"></div></section>' : '') +
       '</div>';
@@ -456,6 +532,7 @@
       var b = d.createElement('button'); b.dataset.requestId = r.id; b.dataset.itemName = r.item_name; b.dataset.qty = r.quantity; b.dataset.sellerId = r.seller_id;
       call('openResourceOfferModal', b); return;
     }
+    if(openDrawer(id)) return;
     if(typeof w.openListingById === 'function') w.openListingById(id, kind === 'bp' ? 'blueprint' : 'listing'); else call('openListingDetail', id);
   }
 
@@ -495,7 +572,7 @@
           '<div><div class="k">' + esc(t.jb.pay) + '</div><div class="mono" style="font-size:22px;font-weight:700;color:var(--a);margin-top:4px">' + (J.reward ? num(J.reward) : '—') + '</div></div>' +
           '<div><div class="k">' + esc(t.jb.when) + '</div><div class="cd" style="font-size:26px;margin-top:4px">' + (J.starts_at ? hhmm(J.starts_at) : '—') + '</div></div></div>' +
         '<div><div class="k" style="margin-bottom:10px">' + esc(t.jb.crew) + ' · ' + (J.taken || 0) + '/' + (J.slots || 1) + '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' + big + '</div></div>' +
-        '<button type="button" class="hold on-a" data-act="job:' + esc(J.id) + '"><span class="f" style="width:' + (aboard ? 100 : 0) + '%"></span><span class="t">' + esc(mine ? t.jb.mine : aboard ? t.jb.in + ' ✓' : t.jb.open) + '</span></button></aside>';
+        holdBtn('job:' + J.id, mine ? t.jb.mine : aboard ? t.jb.in + ' ✓' : t.jb.open, 'on-a', aboard) + '</aside>';
     } else html += '<aside class="plate sp-jd"><span class="k">' + esc(t.jb.pick) + '</span></aside>';
     return html + '</div>';
   }
@@ -558,6 +635,87 @@
   }
   function safe(fn){ try{ return fn() || ''; }catch(e){ console.error(e); return ''; } }
 
+
+  /* ================================================================== TIROIR : fiche d'une annonce (prototype) */
+  function GT(){ try{ return (0, eval)('T')[(0, eval)('LANG')] || {}; }catch(e){ return {}; } }
+  function noTags(x){ return String(x || '').replace(/<[^>]*>/g, ''); }
+  var DR = null;
+  function openDrawer(id){
+    var e = null; try{ e = listingDetailIndex[id]; }catch(x){}
+    if(!e || !drawer) return false;
+    DR = { id:id, e:e, kind:e.type === 'blueprint' ? 'bp' : 'item', qty:1, opt:null };
+    if(DR.kind === 'bp') DR.opt = e.data.price_turnkey ? 'turnkey' : 'mats';
+    DR0opt = DR.opt;
+    paintDrawer(true);
+    drawer.hidden = false; d.body.classList.add('sp-dr-open');
+    setTimeout(function(){ var x = drawer.querySelector('.sp-drx'); if(x) try{ x.focus({ preventScroll:true }); }catch(er){} }, 60);
+    return true;
+  }
+  function closeDrawer(){ if(!drawer || drawer.hidden) return; drawer.hidden = true; d.body.classList.remove('sp-dr-open'); DR = null; }
+  function drTotal(){
+    var x = DR.e.data;
+    if(DR.kind === 'bp') return (DR.opt === 'turnkey' ? x.price_turnkey : x.price_client_mats) || 0;
+    if(x.is_stock) return (x.price || 0) * DR.qty;
+    var o = drawer.querySelector('[data-dr-offer]'), v = o ? parseFloat(o.value) : NaN;
+    return v > 0 ? v : (x.price || 0);
+  }
+  function paintDrawer(fresh){
+    var t = T(), g = GT(), x = DR.e.data, sel = DR.e.seller || {}, bp = DR.kind === 'bp';
+    var own = me() && me() === x.seller_id, grp = catGroup(x.category_id), c = null; try{ c = ITEM_CATEGORY_BY_ID[x.category_id]; }catch(er){}
+    var shopName = sel.shop_name || sel.rsi_handle || sel.discord_username || '—', where = sel.location_system || '';
+    var steps = bp ? [g.ldStepBp1, g.ldStepBp2, g.ldStepBp3] : [g.ldStep1, g.ldStep2, g.ldStep3];
+    var price = bp ? (DR.opt === 'turnkey' ? x.price_turnkey : x.price_client_mats) : x.price;
+    var html = '<div class="veil" data-act="drClose"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="' + esc(x.item_name) + '">' +
+      '<div class="sp-drvis">' + (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : pic(bp ? 'bp' : catIc(x.category_id), 120, 'color:var(--ink);filter:drop-shadow(0 0 22px var(--a))')) +
+        '<button type="button" class="ib sp-drx" aria-label="✕" data-act="drClose">✕</button>' +
+        '<span class="mono sp-drlot">' + esc(t.dr.lot) + ' ' + esc(String(x.id).replace(/-/g, '').slice(0, 4).toUpperCase()) + (grp ? ' · ' + esc((L() === 'en' ? grp.en : grp.fr).toUpperCase()) : '') + '</span>' +
+        (where === 'Pyro' ? '<span class="st red" style="position:absolute;right:66px;top:22px;font-size:10px;padding:3px 7px">PYRO</span>' : '') + '</div>' +
+      '<div class="scroll sp-drb">' +
+        '<div><div class="cd" style="font-size:44px">' + esc(x.item_name) + '</div><button type="button" class="sp-drshop" data-act="shop:' + esc(x.seller_id) + '">' + esc(shopName) + (where ? ' · ' + esc(where) : '') + ' <span class="acc">' + esc(t.dr.shop) + ' →</span></button></div>' +
+        (bp ? '<div style="display:flex;flex-direction:column;gap:8px">' + [['turnkey', x.price_turnkey, g.ldOptReady, g.ldOptReadyS], ['mats', x.price_client_mats, g.ldOptMats, g.ldOptMatsS]].filter(function(o){ return o[1]; }).map(function(o){
+            return '<button type="button" class="sp-dropt' + (DR.opt === o[0] ? ' on' : '') + '" data-dropt="' + o[0] + '"><span><b class="cd" style="font-size:20px">' + esc(o[2]) + '</b><small>' + esc(o[3]) + '</small></span><span class="mono" style="font-size:18px;font-weight:700;color:var(--a)">' + num(o[1]) + '</span></button>'; }).join('') + '</div>'
+          : '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="mono" style="font-size:30px;font-weight:700;color:var(--a)">' + num(price) + ' aUEC</span><span class="k">' + esc(x.is_stock ? t.dr.unit : (x.quantity > 1 ? t.dr.lotP + ' ×' + x.quantity : t.dr.unit)) + '</span>' + (x.is_stock ? '<span class="k" style="margin-left:auto">' + num(x.quantity) + ' ' + esc(t.dr.stock) + '</span>' : '') + '</div>') +
+        (own || guest() ? '' : '<div class="sp-drf">' +
+          (!bp && x.is_stock ? '<span class="k">' + esc(t.dr.qty) + '</span><span style="display:flex;align-items:center;gap:6px"><button type="button" class="ib" style="width:36px;height:36px" data-drq="-1" aria-label="−">−</button><span class="cd" style="font-size:26px;width:48px;text-align:center" data-drqv>' + DR.qty + '</span><button type="button" class="ib" style="width:36px;height:36px" data-drq="1" aria-label="+">+</button></span>' : '') +
+          (!bp && !x.is_stock ? '<span class="k">' + esc(t.dr.offer) + '</span><label class="composer"><input type="number" min="0" inputmode="numeric" data-dr-offer placeholder="' + esc(t.dr.offerPh) + '"><span class="k">aUEC</span></label>' : '') +
+          '<span class="k">' + esc(t.dr.msg) + '</span><label class="composer"><input type="text" maxlength="500" data-dr-msg placeholder="' + esc(t.dr.msgPh) + '"></label></div>') +
+        (bp && x.materials ? '<div><div class="k" style="margin-bottom:8px">' + esc(t.dr.mats) + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + String(x.materials).split(/[,;\n]+/).map(function(m){ m = m.trim(); return m ? '<span class="st ok">' + esc(m) + '</span>' : ''; }).join('') + '</div></div>' : '') +
+        '<div style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px">' + steps.map(function(st, i){ return '<div style="display:flex;gap:14px"><span class="cd acc" style="font-size:22px;width:26px;flex:none">0' + (i + 1) + '</span><span style="font-size:15px;color:var(--ink2);line-height:1.45">' + esc(noTags(st)) + '</span></div>'; }).join('') + '</div>' +
+        '<div style="border-top:1px solid var(--line);padding-top:14px"><div class="k" style="margin-bottom:8px">' + esc(t.dr.desc) + '</div><div style="font-size:15px;line-height:1.55;color:' + (x.description ? 'var(--ink2)' : 'var(--mute)') + ';white-space:pre-line">' + esc(x.description || t.dr.none) + '</div></div>' +
+        (!bp ? '<div class="k" style="color:var(--mute);text-transform:none;letter-spacing:.02em;font-size:12px">' + esc(t.dr.deliv) + '</div>' : '') +
+      '</div>' +
+      '<div class="sp-drfoot">' + (own ? '<span style="color:var(--mute);font-size:14px">' + esc(t.dr.own) + '</span><button type="button" class="btn s sm" style="margin-left:auto" data-act="drEdit:' + (bp ? 'bp:' : 'item:') + esc(x.id) + '">' + esc(t.dr.edit) + '</button>'
+        : guest() ? '<button type="button" class="btn p" style="margin-left:auto" data-act="drLogin">' + esc(t.dr.login) + ' ' + ARR + '</button>'
+        : '<div><div class="k">' + esc(t.dr.total) + '</div><div class="mono" style="font-size:22px;font-weight:700" data-drtot>' + num(drTotal0()) + ' aUEC</div></div><div style="flex:1;max-width:300px;margin-left:auto">' + holdBtn('drSend', t.dr.send, 'on-a') + '</div>') + '</div>' +
+      '</aside>';
+    drawer.innerHTML = html;
+    if(!fresh) drawer.querySelector('.drawer').style.animation = 'none';
+  }
+  function drTotal0(){ var x = DR.e.data; if(DR.kind === 'bp') return (DR.opt === 'turnkey' ? x.price_turnkey : x.price_client_mats) || 0; return x.is_stock ? (x.price || 0) * DR.qty : (x.price || 0); }
+  function drPaintTotal(){ var el = drawer.querySelector('[data-drtot]'); if(el) el.textContent = num(drTotal()) + ' aUEC'; var q = drawer.querySelector('[data-drqv]'); if(q) q.textContent = DR.qty; }
+  function drSend(){
+    if(!DR) return;
+    var x = DR.e.data, msg = (drawer.querySelector('[data-dr-msg]') || {}).value || '', b = d.createElement('button');
+    if(DR.kind === 'bp'){
+      b.dataset.blueprintId = x.id; b.dataset.sellerId = x.seller_id; b.dataset.itemName = encodeURIComponent(x.item_name); b.dataset.priceTurnkey = x.price_turnkey || ''; b.dataset.priceMats = x.price_client_mats || '';
+      call('openBlueprintContactModal', b); var ov = $('bpContactModalOverlay'); if(ov) ov.hidden = true;
+      var m = $('bpContactModalMsg'); if(m) m.value = msg;
+      closeDrawer(); call('sendBlueprintContactMsg', DR0opt); return;
+    }
+    b.dataset.listingId = x.id; b.dataset.itemName = x.item_name; b.dataset.price = x.price; b.dataset.isStock = x.is_stock ? '1' : '0'; b.dataset.stock = x.quantity;
+    call('openOfferModal', b); var ov2 = $('offerModalOverlay'); if(ov2) ov2.hidden = true;
+    var mm = $('offerModalMsg'); if(mm) mm.value = msg;
+    if(x.is_stock){ var q = $('offerModalQty'); if(q) q.value = DR.qty; }
+    else { var o = drawer.querySelector('[data-dr-offer]'), pr = $('offerModalPrice'); if(pr) pr.value = o && parseFloat(o.value) > 0 ? o.value : ''; }
+    closeDrawer(); call('submitOfferModal');
+  }
+  var DR0opt = 'turnkey';
+  function onDrawer(e){
+    if(!DR) return;
+    var o = e.target.closest('[data-dropt]'); if(o){ DR.opt = o.getAttribute('data-dropt'); DR0opt = DR.opt; paintDrawer(false); return; }
+    var q = e.target.closest('[data-drq]'); if(q){ DR.qty = Math.max(1, Math.min(DR.e.data.quantity || 1, DR.qty + (+q.getAttribute('data-drq')))); drPaintTotal(); return; }
+  }
+
   /* ================================================================== en-tête de quai des autres écrans */
   function subOf(k){
     var t = T();
@@ -575,6 +733,17 @@
     if(ttl.__h !== html){ ttl.innerHTML = html; ttl.__h = html; }
   }
 
+  /* ------------------------------------------------------------------ pied de page */
+  function paintFoot(){
+    if(!foot) return;
+    var t = T().foot;
+    var html = '<div class="sp-foot-in"><div class="sp-foot-id"><span class="sp-foot-lg">' + logoHtml() + '</span><div><div class="cd" style="font-size:24px">' + (hot() ? 'Ravagers' : 'Couriers') + ' <span class="acc">United</span></div><div class="k" style="margin-top:6px">' + esc(t.tag) + '</div></div></div>' +
+      '<nav class="sp-foot-l" aria-label="Liens"><a href="/terms">' + esc(t.terms) + '</a><a href="/privacy">' + esc(t.privacy) + '</a><a href="https://discord.gg/UAjkGJVrpZ" target="_blank" rel="noopener noreferrer">' + esc(t.contact) + '</a><button type="button" data-go="faq">' + esc(t.faq) + '</button><button type="button" data-go="ingame">' + esc(t.overlay) + '</button></nav>' +
+      '<a class="btn s sm sp-foot-d" href="https://discord.gg/UAjkGJVrpZ" target="_blank" rel="noopener noreferrer">' + esc(t.discord) + ' ' + ARR + '</a></div>' +
+      '<div class="sp-foot-b mono"><span>' + esc(t.pay) + '</span><span>' + esc(t.uex) + '</span><span>' + esc(t.legal) + '</span></div>';
+    if(foot.__h !== html){ foot.innerHTML = html; foot.__h = html; }
+  }
+
   /* ------------------------------------------------------------------ rendu */
   var lastHtml = '', lastScr = null;
   function render(){
@@ -585,7 +754,7 @@
     if(o !== 'pont') restoreOrders();
     if(o !== 'trade' && tradeHost && tradeHost.parentNode) tradeHost.parentNode.removeChild(tradeHost);
     S.scr = o;
-    paintNav(); paintTop(); paintTabbar();
+    paintNav(); paintTop(); paintTabbar(); paintFoot();
     if(!o){
       main.hidden = true; paintTtl(); lastScr = null; lastHtml = '';
       // l'écran a déjà son propre en-tête de quai (Classement, FAQ, Gestion…) : pas de doublon
@@ -597,7 +766,7 @@
     ttl.hidden = true; main.hidden = false;
     if(o === 'trade'){ if(lastScr !== 'trade'){ main.querySelectorAll('.sp-screen').forEach(function(x){ x.remove(); }); } lastScr = 'trade'; lastHtml = ''; tradeShow(); return; }
     if(o === 'market') mkEnsure();
-    if(o === 'pont') loadCourier();
+    if(o === 'pont'){ loadCourier(); loadUnread(); }
     if(o === 'co') loadCareer();
     var html = o === 'pont' ? pontHtml() : o === 'market' ? mkHtml() : o === 'jobs' ? jobsHtml() : coHtml();
     var box = main.querySelector('.sp-screen');
@@ -620,7 +789,7 @@
   function onClick(e){
     var el = e.target.closest('[data-go],[data-act],[data-mkseg],[data-mkcat],[data-crate],[data-job],[data-jtype],[data-jtab],[data-coseg]'); if(!el) return;
     var g = el.getAttribute('data-go');
-    if(g){ if(g === 'close'){ closeMore(); return; } go(g); return; }
+    if(g){ if(g === 'close'){ closeMore(); return; } if(g === 'me') e.stopPropagation(); go(g); return; }
     if(el.hasAttribute('data-mkseg')){ S.mkSeg = +el.getAttribute('data-mkseg'); S.mkCat = ''; try{ setClientTab(['marketplace', 'resources', 'blueprints'][S.mkSeg]); }catch(er){} soon(); return; }
     if(el.hasAttribute('data-mkcat')){ S.mkCat = el.getAttribute('data-mkcat'); soon(); return; }
     if(el.hasAttribute('data-crate')){ var k = el.getAttribute('data-kind'), id = el.getAttribute('data-crate'); if(k === 'mine') call('openListingById', id, 'listing'); else openCrate(id, k); return; }
@@ -628,6 +797,7 @@
     if(el.hasAttribute('data-jtype')){ S.jtype = el.getAttribute('data-jtype'); S.job = null; soon(); return; }
     if(el.hasAttribute('data-jtab')){ var ti = +el.getAttribute('data-jtab'); if(ti && w.CUJobs) w.CUJobs.setTab(ti === 1 ? 'courier' : 'mine'); soon(); return; }
     if(el.hasAttribute('data-coseg')){ S.coSeg = +el.getAttribute('data-coseg'); soon(); return; }
+    if(el.hasAttribute('data-hold') && !el.__fired){ /* holdClick a déjà filtré les clics de souris */ }
     act(el.getAttribute('data-act'));
   }
   function act(a){
@@ -647,6 +817,13 @@
     if(a === 'routeDone'){ if(w.CUSell) w.CUSell.clear(); soon(); return; }
     if(a === 'orders'){ var box = $('clientCurrentOrders'); if(box) box.scrollIntoView({ behavior:rm() ? 'auto' : 'smooth', block:'start' }); return; }
     if(a === 'courier'){ if(w.CUJobs && w.CUJobs.courier) w.CUJobs.courier(); return; }
+    if(a.indexOf('msg:') === 0){ call('openMsgThreadWithUser', a.slice(4)); unr.at = 0; return; }
+    if(a === 'msg2'){ call('onMessagesBtnClick'); return; }
+    if(a === 'drSend'){ drSend(); return; }
+    if(a === 'drClose'){ closeDrawer(); return; }
+    if(a.indexOf('drEdit:') === 0){ closeDrawer(); call(a.indexOf(':bp:') > 0 ? 'openEditBlueprint' : 'openEditListing', a.split(':').pop()); return; }
+    if(a.indexOf('shop:') === 0){ closeDrawer(); call('openSellerShop', a.slice(5)); return; }
+    if(a === 'drLogin'){ call('needLogin', 'buy'); return; }
   }
   function onInput(e){
     var q = e.target.closest('[data-mkq]'); if(!q) return;
@@ -689,6 +866,13 @@
     });
   }
 
+  var setHome = null;
+  function placeMenu(){
+    var p = $('settingsPanel'); if(!p || !setHome) return;
+    if(on()){ if(p.parentNode !== d.body) d.body.appendChild(p); }
+    else if(p.parentNode !== setHome) setHome.appendChild(p);
+  }
+
   /* ------------------------------------------------------------------ construction */
   function build(){
     if(built || !d.body || !$('app') || !w.CU) return;
@@ -696,17 +880,40 @@
     d.body.classList.add('sp-on');
     var app = $('app');
     nav = d.createElement('nav'); nav.className = 'spx nav sp-nav'; nav.setAttribute('aria-label', 'Navigation');
+    navMain = d.createElement('div'); navMain.className = 'sp-navm';
+    radioBox = d.createElement('div'); radioBox.className = 'sp-radio';
+    navFoot = d.createElement('div'); navFoot.className = 'sp-navf';
+    nav.appendChild(navMain); nav.appendChild(radioBox); nav.appendChild(navFoot);
+    if(w.CUMusic && w.CUMusic.pill) try{ w.CUMusic.pill(radioBox, { lang:function(){ return L(); }, always:true, onOpen:function(){ w.CUMusic.panel(true, { lang:function(){ return L(); } }); } }); }catch(e){}
+    drawer = d.createElement('div'); drawer.className = 'spx sp-dr'; drawer.hidden = true;
+    foot = d.createElement('footer'); foot.className = 'spx sp-foot';
     top = d.createElement('header'); top.className = 'spx top sp-top';
     ttl = d.createElement('div'); ttl.className = 'spx sp-ttl'; ttl.hidden = true;
     main = d.createElement('main'); main.className = 'spx sp-main'; main.hidden = true;
     tabbar = d.createElement('nav'); tabbar.className = 'spx sp-tabbar'; tabbar.setAttribute('aria-label', 'Navigation');
     moreEl = d.createElement('div'); moreEl.className = 'spx sp-more'; moreEl.hidden = true;
-    d.body.appendChild(nav); d.body.appendChild(tabbar); d.body.appendChild(moreEl);
+    d.body.appendChild(nav); d.body.appendChild(tabbar); d.body.appendChild(moreEl); d.body.appendChild(drawer);
+    var wrapEl = app.parentNode; if(wrapEl) wrapEl.appendChild(foot);
+    drawer.addEventListener('click', function(e){ onDrawer(e); onClick(e); });
+    drawer.addEventListener('input', function(e){ if(e.target.hasAttribute('data-dr-offer')) drPaintTotal(); });
+    foot.addEventListener('click', onClick);
+    d.addEventListener('keydown', function(e){ if(e.key === 'Escape' && drawer && !drawer.hidden){ closeDrawer(); } });
+    d.addEventListener('pointerdown', holdDown, true);
+    ['pointerup', 'pointercancel'].forEach(function(ev){ d.addEventListener(ev, holdUp, true); });
+    d.addEventListener('pointerout', function(e){ if(hold.el && e.target === hold.el && !hold.el.contains(e.relatedTarget)) holdUp(); }, true);
+    d.addEventListener('click', holdClick, true);
+    // une annonce s'ouvre en tiroir sur le côté (prototype) ; le style Terminal garde la page détail
+    var oLD = w.openListingDetail;
+    if(typeof oLD === 'function'){ w.openListingDetail = function(id){ if(on() && openDrawer(id)) return; return oLD.apply(this, arguments); }; }
+    // les réglages du menu ne proposent plus le mode pirate (il s'active dans « Où vendre ? »)
+    var st2 = $('settingsPanel'); if(st2) new MutationObserver(function(){ paintNav(); }).observe(st2, { attributes:true, attributeFilter:['hidden'] });
+    // le menu du pilote s'ouvre au-dessus du bloc pilote (en bas à gauche) : il passe au premier plan de la page
+    setHome = st2 ? st2.parentNode : null; placeMenu();
     var bar = app.querySelector('.app-topbar');
     app.insertBefore(top, bar ? bar.nextSibling : app.firstChild);
     app.insertBefore(ttl, top.nextSibling);
     app.insertBefore(main, ttl.nextSibling);
-    [nav, top, ttl, main, tabbar, moreEl].forEach(function(x){ x.addEventListener('click', onClick); x.addEventListener('keydown', onKey); });
+    [navMain, navFoot, top, ttl, main, tabbar, moreEl].forEach(function(x){ x.addEventListener('click', onClick); x.addEventListener('keydown', onKey); });
     main.addEventListener('input', onInput);
     // le site change d'écran, de données ou de langue : on redessine (au plus une fois par image)
     new MutationObserver(function(list){
@@ -718,7 +925,7 @@
     ['cu-sell-route', 'cu-hot', 'cu-refinery', 'resize', 'cu-da'].forEach(function(ev){ w.addEventListener(ev, function(){ lastHtml = ''; soon(); }); });
     ['applyMarketplaceFilters', 'applyBlueprintsFilter', 'loadResourceRequestsFeed', 'loadClientDashboard', 'renderClientOrders', 'setLang', 'refreshNotifBadges'].forEach(function(n){
       var f = w[n]; if(typeof f !== 'function' || f.__sp) return;
-      w[n] = function(){ var r = f.apply(this, arguments); Promise.resolve(r).then(function(){ if(n === 'setLang'){ nav.__h = top.__h = ttl.__h = tabbar.__h = ''; lastHtml = ''; } soon(); }); return r; };
+      w[n] = function(){ var r = f.apply(this, arguments); Promise.resolve(r).then(function(){ if(n === 'setLang'){ navMain.__h = navFoot.__h = top.__h = ttl.__h = tabbar.__h = foot.__h = ''; lastHtml = ''; } soon(); }); return r; };
       w[n].__sp = 1;
     });
     msgHooks();
@@ -738,7 +945,7 @@
   w.addEventListener('cu-da', function(){
     if(!built) return;
     var q = on();
-    d.body.classList.toggle('sp-on', q);
+    d.body.classList.toggle('sp-on', q); placeMenu();
     if(!q){ d.body.classList.remove('sp-own', 'sp-legacy'); restoreOrders(); if(tradeHost && tradeHost.parentNode) tradeHost.parentNode.removeChild(tradeHost); }
     render();
   });

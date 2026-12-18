@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr" data-color="orange">
 <head>
-<script>/* direction artistique (cu-q.js) posée avant les styles : pas de flash. Quantum par défaut, « Terminal » au choix */ try{ document.documentElement.setAttribute('data-da', localStorage.getItem('cu-da') || 'quantum'); }catch(e){ document.documentElement.setAttribute('data-da', 'quantum'); }</script>
+<script>/* direction artistique : toujours la nouvelle DA (cu-q.js), habillée du style Terminal plus bas. L'ancienne DA « Terminal » historique
+   (data-da="terminal", sans fond animé) est retirée : un ancien choix mémorisé est remis à zéro, pour le site et l'overlay. */ document.documentElement.setAttribute('data-da', 'quantum'); try{ if(localStorage.getItem('cu-da') !== 'quantum') localStorage.setItem('cu-da', 'quantum'); }catch(e){}</script>
 <script>/* style du site : Terminal, l'ADN du site (cu-skin.css) ; la couleur choisie par le joueur posée avant les styles : pas de flash */ document.documentElement.setAttribute('data-skin', 'terminal'); try{ var cuPl = localStorage.getItem('cu-pal:terminal'); if(cuPl === 'braise') cuPl = 'soleil'; if(/^(cobalt|radar|soleil)$/.test(cuPl || '')) document.documentElement.setAttribute('data-pal', cuPl); }catch(e){}</script>
 <script>/* site chargé DANS l'overlay en jeu : pas de menu ni de barre du haut, seulement le contenu */ if(/[?&]overlay=1\b/.test(location.search)) document.documentElement.classList.add('cu-ovengine');</script>
 <meta charset="UTF-8">

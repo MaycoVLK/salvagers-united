@@ -20,13 +20,13 @@
   'use strict';
   var d = document, w = window;
   var TX = {
-    fr:{ kinds:{ max:'Gain max', ph:'Gain / heure', bulk:'Gros chargement', low:'Petit budget', short:'La plus courte', far:'Vaut le voyage' }, inv:'Investissement', invS:'aUEC à engager', gain:'Plus-value', roi:'{n} du capital',
+    fr:{ kinds:{ here:'Sur place', near:'Près d\'ici', max:'Gain max', ph:'Gain / heure', bulk:'Gros chargement', low:'Petit budget', short:'La plus courte', far:'Vaut le voyage' }, inv:'Investissement', invS:'aUEC à engager', gain:'Plus-value', roi:'{n} du capital',
       trip:'Trajet', jumps:'{n} sauts quantiques', jump1:'1 saut quantique', gate:' + portail', dur:'Durée estimée', perH:'{n} aUEC / h', hold:'Soute', holdS:'remplie au plus haut',
       sheet:'Feuille de route', stops:'{n} arrêts', start:'Départ', buy:'Achat', sell:'Vente', startBuy:'Départ · achat', sellBuy:'Vente · achat', via:'+{n} arrêts', via1:'+1 arrêt', perHs:'Par heure', here:'ici', sameMoon:'même lune', sameOrb:'même orbite',
       replay:'Rejouer', take:'Prendre cette route', on:'✓ Route en cours', escort:'Demander une escorte', zoomHint:'Molette ou pincement pour zoomer · double-clic pour recadrer',
       legend:{ buy:'Achat', sell:'Vente', start:'Départ' }, min:'min', hShort:'h', soute:'Soute', none:'Aucune route rentable depuis ce lieu pour le moment.', mapL:'Carte du système {s}, route {r}',
       gateTo:'Portail → {s}', farMore:'+{n} % vs ici' },
-    en:{ kinds:{ max:'Max profit', ph:'Profit / hour', bulk:'Bulk haul', low:'Small budget', short:'Shortest', far:'Worth the trip' }, inv:'Investment', invS:'aUEC to commit', gain:'Profit', roi:'{n} of capital',
+    en:{ kinds:{ here:'Right here', near:'Close by', max:'Max profit', ph:'Profit / hour', bulk:'Bulk haul', low:'Small budget', short:'Shortest', far:'Worth the trip' }, inv:'Investment', invS:'aUEC to commit', gain:'Profit', roi:'{n} of capital',
       trip:'Trip', jumps:'{n} quantum jumps', jump1:'1 quantum jump', gate:' + gateway', dur:'Estimated time', perH:'{n} aUEC / h', hold:'Hold', holdS:'filled at peak',
       sheet:'Route sheet', stops:'{n} stops', start:'Start', buy:'Buy', sell:'Sell', startBuy:'Start · buy', sellBuy:'Sell · buy', via:'+{n} stops', via1:'+1 stop', perHs:'Per hour', here:'here', sameMoon:'same moon', sameOrb:'same orbit',
       replay:'Replay', take:'Take this route', on:'✓ Current route', escort:'Request an escort', zoomHint:'Scroll or pinch to zoom · double-click to reframe',
@@ -197,19 +197,25 @@
   function plan(G, o, far){
     o = o || {};
     var out = G ? candidates(prep(G), o) : [];
-    // 3 routes différentes : gain max, gros chargement (1 ressource, 2 arrêts), petit budget
+    // 3 routes différentes : près d'ici (achat là où on est, sinon dans le même système, le meilleur gain à l'heure),
+    // gros chargement (1 ressource, 2 arrêts), petit budget
     // une route trop proche d'une autre déjà choisie (mêmes achats, même gain à 2 % près) n'apporte rien
     var bset = function(r){ return r.stops.filter(function(s){ return s.buys.length; }).map(function(s){ return s.t.sys + s.tid; }).sort().join(','); };
     var pick = [], twin = function(r){ return pick.some(function(p){ return p === r || (bset(p) === bset(r) && Math.abs(p.profit - r.profit) <= p.profit * 0.02); }); };
     var take = function(list, kind){ var x = list.filter(function(r){ return !twin(r); })[0]; if(x){ x.kind = kind; pick.push(x); } return x; };
     if(out.length){
-      take(out.slice().sort(function(a, b){ return b.adj - a.adj; }), 'max');
+      // garantir une opportunité là où on se trouve, sans voyager loin : on achète sur place, sinon le plus vite rentable du système
+      var home = out.filter(function(r){ return !r.far; });
+      var here = home.filter(function(r){ return r.stops[0] && r.stops[0].buys && r.stops[0].buys.length; });
+      var near = (here.length ? here : home).slice().sort(function(a, b){ return b.ph - a.ph || a.mins - b.mins; });
+      var n0 = take(near, here.length ? 'here' : 'near');
+      if(!n0) take(out.slice().sort(function(a, b){ return b.adj - a.adj; }), 'max');
       // y compris en passant par un autre système (achat ou vente là-bas), si ça rapporte plus
       var bl = bulk(G, o);
       (far || []).forEach(function(FG){ if(FG && FG.offers && FG.offers.length) bl = bl.concat(bulk(prep(FG, G.from), o)); });
       take(bl.sort(function(a, b){ return b.bulkScore - a.bulkScore; }), 'bulk');
       // 3e route : moins de capital engagé ; si le budget borne déjà tout, la plus courte
-      var A = pick[0], small = out.filter(function(r){ return r.invest <= A.invest * 0.5; });
+      var A = out.slice().sort(function(a, b){ return b.adj - a.adj; })[0], small = out.filter(function(r){ return r.invest <= A.invest * 0.5; });
       if(small.length) take(small.sort(function(a, b){ return b.adj - a.adj; }), 'low');
       else take(out.slice().sort(function(a, b){ return a.mins - b.mins || b.profit - a.profit; }), 'short');
     }

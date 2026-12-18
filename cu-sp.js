@@ -588,6 +588,8 @@
     if(tradeHost.parentNode !== main.parentNode || tradeHost.previousSibling !== main) main.parentNode.insertBefore(tradeHost, main.nextSibling);
     if(tradeHost.hidden) tradeHost.hidden = false;
     if(!tradeMounted && w.CUTrade){ try{ tradeMounted = w.CUTrade.mount(tradeHost, { lang:L, onEscort:function(){ if(w.CUJobs) w.CUJobs.form('escort'); } }); }catch(e){ console.error(e); } }
+    if(!tradeHost.__spobs){ tradeHost.__spobs = 1; new MutationObserver(flags).observe(tradeHost, { childList:true, subtree:true }); }
+    flags();
   }
 
   /* ================================================================== 06 · MON ENTREPRISE */
@@ -758,7 +760,20 @@
 
   /* ------------------------------------------------------------------ rendu */
   var lastHtml = '', lastScr = null;
+  /* drapeaux d'état posés en classes sur <body> : le CSS n'utilise plus :has() sur la page entière
+     (chaque :has() de ce type faisait recalculer le style de tout le site à la moindre classe changée, ~10 ms à chaque fois) */
+  function flags(){
+    var b = d.body, sp = b.classList.contains('sp-on');
+    var tm = !!(sp && tradeHost && !tradeHost.hidden && tradeHost.querySelector('.cu-rt-map'));
+    if(b.classList.contains('sp-tmap') !== tm) b.classList.toggle('sp-tmap', tm);
+    var jm = $('cuJobModal'), jf = !!(jm && jm.querySelector(':scope > .cu-jf'));
+    if(jm && jm.classList.contains('sp-jf') !== jf) jm.classList.toggle('sp-jf', jf);
+    var pf = sp && (jf || !!d.querySelector('.cu-dlg.cu-rd.is-page'));
+    if(b.classList.contains('sp-pform') !== pf) b.classList.toggle('sp-pform', pf);
+    if(root.classList.contains('sp-on') !== sp) root.classList.toggle('sp-on', sp);
+  }
   function pageForms(){
+    flags();
     var k = cur();
     [].forEach.call(d.querySelectorAll('#cuJobModal, .cu-dlg.cu-rd.is-page'), function(m){
       var isForm = m.id !== 'cuJobModal' || !!m.querySelector('.cu-jf');
@@ -775,6 +790,7 @@
     d.body.classList.toggle('sp-legacy', !o);
     if(o !== 'pont') restoreOrders();
     if(o !== 'trade' && tradeHost && !tradeHost.hidden) tradeHost.hidden = true;
+    flags();
     S.scr = o;
     paintNav(); paintTop(); paintTabbar(); paintFoot();
     if(!o){
@@ -904,7 +920,7 @@
   function build(){
     if(built || !d.body || !$('app') || !w.CU) return;
     built = true;
-    d.body.classList.add('sp-on');
+    d.body.classList.add('sp-on'); root.classList.add('sp-on');
     var app = $('app');
     nav = d.createElement('nav'); nav.className = 'spx nav sp-nav'; nav.setAttribute('aria-label', 'Navigation');
     navMain = d.createElement('div'); navMain.className = 'sp-navm';
@@ -977,6 +993,7 @@
     var q = on();
     d.body.classList.toggle('sp-on', q); placeMenu();
     if(!q){ d.body.classList.remove('sp-own', 'sp-legacy'); restoreOrders(); if(tradeHost) tradeHost.hidden = true; }
+    flags();
     render();
   });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();

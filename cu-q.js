@@ -85,10 +85,7 @@
   function loop(now){
     raf = 0;
     if(!on() || d.hidden || !cv) return;
-    // hors saut, les étoiles avancent à peine : 20 images/s suffisent (moins de travail GPU, surtout en ultrawide)
-    if(warpT0 || now - (loop.t || 0) >= 50){ loop.t = now; frame(now); }
-    // Spatioport : ciel immobile hors saut (aucune image à recalculer ni à envoyer à la carte graphique)
-    if(!warpT0 && d.body.classList.contains('sp-on')){ frame(now); return; }
+    frame(now);
     raf = requestAnimationFrame(loop);
   }
   function kick(){ if(!raf && cv && on() && !rm() && !d.hidden) raf = requestAnimationFrame(function(t){ last = t; loop(t); }); }
@@ -137,10 +134,10 @@
     var first = !lastTitle; lastTitle = t;
     if(!on()) return;
     number(el);
-    // Spatioport (cu-sp.js) : le titre de section est masqué, on ne le décrypte pas (sinon 25 réécritures qui redessinent l'écran) et le saut est plus court
+    // Spatioport (cu-sp.js) : le titre de section est masqué, on ne le décrypte pas (sinon 25 réécritures qui redessinent l’écran)
     var sp = d.body.classList.contains('sp-on');
     if(sp){ el.__q = 1; el.textContent = t; el.__q = 0; } else decrypt(el, t);
-    warp(sp ? .7 : 1, sp ? (first ? 1400 : 800) : (first ? 2100 : 1300)); if(!sp) scan();
+    warp(1, first ? 2100 : 1300); scan();
     setTimeout(enter, 30);
   }
   // numéro de quai de la page : sa place dans la navigation (01, 02…)

@@ -716,15 +716,14 @@ body.sp-on #onlinePanel :is(.ol-row, .online-row):hover{ background:rgba(236,232
 /* ---------- 4.4 Parcours : un seul gabarit pour toutes les créations ---------- */
 /* les parcours en page pleine (job, event, flotte, radio) : sous la barre du haut, à côté du menu, sans titre ni croix */
 @media (min-width:900px){
-  body.sp-on :is(#cuJobModal:has(> .cu-jf), .cu-dlg.cu-rd.is-page){ position:fixed !important; left:244px !important; top:68px !important; right:0 !important; bottom:0 !important; z-index:49 !important; padding:30px 36px 64px !important; overflow-y:auto !important;
+  body.sp-on :is(#cuJobModal.sp-jf, .cu-dlg.cu-rd.is-page){ position:fixed !important; left:244px !important; top:68px !important; right:0 !important; bottom:0 !important; z-index:49 !important; padding:30px 36px 64px !important; overflow-y:auto !important;
     background:transparent !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
 }
-body.sp-on:has(#cuJobModal > .cu-jf) #app > :not(.app-topbar):not(.sp-top), body.sp-on:has(.cu-dlg.cu-rd.is-page) #app > :not(.app-topbar):not(.sp-top){ visibility:hidden; }
-body.sp-on:has(#cuJobModal > .cu-jf) .sp-foot, body.sp-on:has(.cu-dlg.cu-rd.is-page) .sp-foot{ display:none !important; }
+body.sp-on.sp-pform #app > :not(.app-topbar):not(.sp-top), body.sp-on.sp-pform #app > :not(.app-topbar):not(.sp-top){ visibility:hidden; }
+body.sp-on.sp-pform .sp-foot, body.sp-on.sp-pform .sp-foot{ display:none !important; }
 body.sp-on #cuJobModal .cu-jf{ max-width:1520px !important; margin:0 auto !important; }
 body.sp-on #cuJobModal .cu-jf > :is(.cu-jd-t, .modal-close), body.sp-on .cu-rd.is-page :is(.cu-rd-x, .cu-dlg-box > header h2, .cu-dlg-box > header > i){ display:none !important; }
 body.sp-on .cu-rd.is-page .cu-dlg-box > header{ height:auto !important; margin:0 !important; border:0 !important; }
-body.sp-on .cu-rd.is-page .cu-dlg-box > header:not(:has(.cu-rd-st:not(:empty))){ display:none !important; }
 /* colonnes : la question et les champs à gauche, l'aperçu à droite (même largeur partout) */
 body.sp-on :is(.cu-jf .cu-jf-wrap, .ds-fn-page .shop-edit-layout){ display:grid !important; grid-template-columns:minmax(0, 1fr) 380px !important; gap:40px !important; align-items:start; margin:0 !important; }
 body.sp-on :is(.cu-jf .cu-jf-pv, .ds-fn-page .shop-edit-preview-wrap, .ds-fn-page .mkt-live-preview-wrap){ position:sticky; top:92px; max-width:none !important; }
@@ -779,20 +778,20 @@ body.sp-on .note-box{ border:0 !important; padding:12px 16px !important; backgro
 
 /* ---------- 4.5 Trade : à la fin du parcours, la carte occupe tout l'écran, les infos sont à droite ---------- */
 @media (min-width:1100px){
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map{ position:fixed !important; left:244px; top:0; right:0; bottom:0; z-index:1; margin:0 !important; border:0 !important; clip-path:none !important; background:#07080a !important; box-shadow:none !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map::before{ display:none !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map::after{ box-shadow:inset 0 0 0 1px transparent, inset -520px 0 260px -120px rgba(7,8,10,.92), inset 0 120px 120px -60px rgba(7,8,10,.85) !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) :is(.ds-fn-rail, .cu-trade-now, .cu-trade-hot, .cu-sell-src){ position:relative; z-index:3; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-step{ position:relative; z-index:3; width:460px; margin-left:auto; pointer-events:none; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-step > *, body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt > *:not(.cu-rt-main), body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-main > :not(.cu-rt-map){ pointer-events:auto; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-q{ font-size:40px !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-res{ grid-template-columns:1fr !important; gap:12px !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-rc{ padding:18px 20px !important; gap:12px !important; background:rgba(14,15,18,.92) !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-rc.is-best, body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-rc.is-on{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--accent) 16%, rgba(18,19,23,.95)), rgba(12,13,16,.95) 60%) !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-main{ display:block !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-side{ padding:20px !important; background:rgba(14,15,18,.92) !important; box-shadow:inset 0 0 0 1px var(--line) !important; border:0 !important; clip-path:var(--clip); }
-  body.sp-on:has(.sp-trade:not([hidden]) .cu-rt-map) .sp-foot{ display:none !important; }
-  body.sp-on:has(.sp-trade:not([hidden]) .cu-rt-map) :is(.q-sky, .q-limb){ display:none; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-map{ position:fixed !important; left:244px; top:0; right:0; bottom:0; z-index:1; margin:0 !important; border:0 !important; clip-path:none !important; background:#07080a !important; box-shadow:none !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-map::before{ display:none !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-map::after{ box-shadow:inset 0 0 0 1px transparent, inset -520px 0 260px -120px rgba(7,8,10,.92), inset 0 120px 120px -60px rgba(7,8,10,.85) !important; }
+  body.sp-on.sp-tmap .sp-trade :is(.ds-fn-rail, .cu-trade-now, .cu-trade-hot, .cu-sell-src){ position:relative; z-index:3; }
+  body.sp-on.sp-tmap .sp-trade .ds-fn-step{ position:relative; z-index:3; width:460px; margin-left:auto; pointer-events:none; }
+  body.sp-on.sp-tmap .sp-trade .ds-fn-step > *, body.sp-on.sp-tmap .sp-trade .cu-rt > *:not(.cu-rt-main), body.sp-on.sp-tmap .sp-trade .cu-rt-main > :not(.cu-rt-map){ pointer-events:auto; }
+  body.sp-on.sp-tmap .sp-trade .ds-fn-q{ font-size:40px !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-res{ grid-template-columns:1fr !important; gap:12px !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc{ padding:18px 20px !important; gap:12px !important; background:rgba(14,15,18,.92) !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-rc.is-best, body.sp-on.sp-tmap .sp-trade .cu-rt-rc.is-on{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--accent) 16%, rgba(18,19,23,.95)), rgba(12,13,16,.95) 60%) !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-main{ display:block !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-side{ padding:20px !important; background:rgba(14,15,18,.92) !important; box-shadow:inset 0 0 0 1px var(--line) !important; border:0 !important; clip-path:var(--clip); }
+  body.sp-on.sp-tmap .sp-foot{ display:none !important; }
+  body.sp-on.sp-tmap :is(.q-sky, .q-limb){ display:none; }
 }
 
 /* ---------- 4.6 Dashboard : activité de la semaine ---------- */
@@ -846,13 +845,13 @@ body.sp-on #view-admin-dash :is(.ax-row, .ax-mrow, tr){ border-color:var(--line)
 /* le bouton final n'apparaît qu'à la dernière étape (CUFunnel) */
 html body.sp-on :is(.ds-fn-off, .ds-fn-nav[hidden], .ds-fn-end[hidden], .cu-jf-foot[hidden]){ display:none !important; }
 @media (min-width:1100px){
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-step > :not(.cu-rt), body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt > :not(.cu-rt-main), body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-main > :not(.cu-rt-map){ position:relative; z-index:2; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-res{ display:grid !important; overflow:visible !important; margin:0 !important; padding:0 !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-res > .cu-rt-rc{ width:auto !important; min-width:0 !important; flex:none !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt{ display:flex !important; flex-direction:column; gap:14px; }
+  body.sp-on.sp-tmap .sp-trade .ds-fn-step > :not(.cu-rt), body.sp-on.sp-tmap .sp-trade .cu-rt > :not(.cu-rt-main), body.sp-on.sp-tmap .sp-trade .cu-rt-main > :not(.cu-rt-map){ position:relative; z-index:2; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-res{ display:grid !important; overflow:visible !important; margin:0 !important; padding:0 !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-res > .cu-rt-rc{ width:auto !important; min-width:0 !important; flex:none !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt{ display:flex !important; flex-direction:column; gap:14px; }
 }
-@media (min-width:1100px){ body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-bar :is(input, label){ background:rgba(14,15,18,.92) !important; } }
-html:has(body.sp-on), body.sp-on{ overflow-x:clip !important; }
+@media (min-width:1100px){ body.sp-on.sp-tmap .sp-trade .ds-fn-bar :is(input, label){ background:rgba(14,15,18,.92) !important; } }
+html.sp-on, body.sp-on{ overflow-x:clip !important; }
 
 /* en-têtes de cartes de la gestion : posés sur la plaque, pas une seconde plaque */
 body.sp-on #view-admin-dash .ax-ch{ background:none !important; box-shadow:none !important; border:0 !important; border-bottom:1px solid var(--line) !important; clip-path:none !important; padding:0 0 12px !important; margin:0 0 16px !important; }
@@ -863,16 +862,13 @@ body.sp-on :is(.cu-rk-empty, .lb-empty, .mk-empty, .ds-empty, .empty-state, [cla
 body.sp-on :is(.cu-rk-empty, .lb-empty) :is(b, strong, h4){ display:block; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:22px !important; letter-spacing:.02em !important; text-transform:uppercase; color:var(--text-2) !important; }
 /* Trade · carte plein écran : étapes fixées en haut (on peut revenir en arrière), colonne d'infos collée au bord droit, quelle que soit la largeur d'écran (ultrawide compris) */
 @media (min-width:1100px){
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-rail{ position:fixed !important; z-index:6 !important; top:84px; left:276px; right:32px; width:auto !important; max-width:none !important; margin:0 !important; background:linear-gradient(180deg, rgba(7,8,10,.85), rgba(7,8,10,.55)); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-step{ position:fixed !important; z-index:5 !important; top:160px; right:32px; bottom:0; width:460px !important; margin:0 !important; padding:0 6px 40px 0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(236,232,225,.18) transparent; pointer-events:auto; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map{ z-index:0 !important; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map){ min-height:0 !important; }
+  body.sp-on.sp-tmap .sp-trade .ds-fn-rail{ position:fixed !important; z-index:6 !important; top:84px; left:276px; right:32px; width:auto !important; max-width:none !important; margin:0 !important; background:linear-gradient(180deg, rgba(7,8,10,.85), rgba(7,8,10,.55)); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  body.sp-on.sp-tmap .sp-trade .ds-fn-step{ position:fixed !important; z-index:5 !important; top:160px; right:32px; bottom:0; width:460px !important; margin:0 !important; padding:0 6px 40px 0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(236,232,225,.18) transparent; pointer-events:auto; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-map{ z-index:0 !important; }
+  body.sp-on.sp-tmap .sp-trade{ min-height:0 !important; }
 }
-/* performance : pas de flou d'arrière-plan (recalculé à chaque image au-dessus du ciel animé), pas d'animation d'entrée rejouée quand l'écran se redessine sur place */
-body.sp-on *, body.sp-on *::before, body.sp-on *::after{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+/* pas d'animation d'entrée rejouée quand l'écran se redessine sur place */
 .spx .sp-still .cu-act, .spx .sp-still .cu-act *{ animation:none !important; }
-/* barre du haut opaque (le flou est retiré), étendue à toute la largeur de l'écran */
-body.sp-on .spx.sp-top{ background:#08090b !important; box-shadow:0 0 0 100vmax #08090b, 0 1px 0 100vmax rgba(236,232,225,.08) !important; clip-path:inset(0 -100vmax) !important; }
 /* performance · pulsations en opacité seulement (une ombre animée oblige à repeindre la zone à chaque image) */
 @keyframes sp-beacon{ 0%, 100%{ opacity:1; } 50%{ opacity:.35; } }
 @keyframes sp-lamp{ 50%{ opacity:.25; } }
@@ -881,12 +877,12 @@ body.sp-on .cu-rf-note > i{ animation-name:sp-beacon !important; }
 body.sp-on .sp-trade .cu-rt-map svg *{ filter:none !important; }
 body.sp-on .sp-trade .cu-rt-stars .is-tw{ animation:none !important; }
 @media (min-width:1100px){
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map::after{ box-shadow:none !important; background:linear-gradient(90deg, transparent 45%, rgba(7,8,10,.92)), linear-gradient(180deg, rgba(7,8,10,.85), transparent 160px) !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-map::after{ box-shadow:none !important; background:linear-gradient(90deg, transparent 45%, rgba(7,8,10,.92)), linear-gradient(180deg, rgba(7,8,10,.85), transparent 160px) !important; }
 }
 body.sp-on .sp-trade .cu-rt-route{ stroke-width:2.2px; }
 @media (min-width:1100px){
   /* carte et colonne sur des calques séparés : une animation dans la colonne ne force plus à repeindre la carte */
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .cu-rt-map{ will-change:transform; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) :is(.ds-fn-rail, .cu-rt-res, .cu-rt-side){ will-change:transform; }
-  body.sp-on .sp-trade:not([hidden]):has(.cu-rt-map) .ds-fn-path path{ animation:none !important; }
+  body.sp-on.sp-tmap .sp-trade .cu-rt-map{ will-change:transform; }
+  body.sp-on.sp-tmap .sp-trade :is(.ds-fn-rail, .cu-rt-res, .cu-rt-side){ will-change:transform; }
+  body.sp-on.sp-tmap .sp-trade .ds-fn-path path{ animation:none !important; }
 }

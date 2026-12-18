@@ -87,6 +87,8 @@
     if(!on() || d.hidden || !cv) return;
     // hors saut, les étoiles avancent à peine : 20 images/s suffisent (moins de travail GPU, surtout en ultrawide)
     if(warpT0 || now - (loop.t || 0) >= 50){ loop.t = now; frame(now); }
+    // Spatioport : ciel immobile hors saut (aucune image à recalculer ni à envoyer à la carte graphique)
+    if(!warpT0 && d.body.classList.contains('sp-on')){ frame(now); return; }
     raf = requestAnimationFrame(loop);
   }
   function kick(){ if(!raf && cv && on() && !rm() && !d.hidden) raf = requestAnimationFrame(function(t){ last = t; loop(t); }); }

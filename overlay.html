@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="/cu-ui.css?v=114">
 <link rel="stylesheet" href="/cu-ds.css?v=57">
 <link rel="stylesheet" href="/cu-q.css?v=3">
-<link rel="stylesheet" href="/cu-skin.css?v=5">
-<link rel="stylesheet" href="/cu-ovsp.css?v=8">
+<link rel="stylesheet" href="/cu-skin.css?v=6">
+<link rel="stylesheet" href="/cu-ovsp.css?v=10">
 <script>/* direction artistique (design system 2 « Quantum » par défaut, cu-q.js) */ try{ document.documentElement.setAttribute('data-da', localStorage.getItem('cu-da') || 'quantum'); }catch(e){ document.documentElement.setAttribute('data-da', 'quantum'); }</script>
-<script>/* overlay en Spatioport (cu-ovsp.css), avec la couleur choisie sur le site (cu-pal:terminal), posée avant les styles */ try{ var cuPl = localStorage.getItem('cu-pal:terminal'); if(cuPl === 'braise') cuPl = 'soleil'; if(/^(cobalt|radar|soleil)$/.test(cuPl || '')) document.documentElement.setAttribute('data-pal', cuPl); }catch(e){}</script>
+<script>/* style Terminal, comme le site (cu-skin.css + cu-ovsp.css § 8), avec la couleur choisie sur le site (cu-pal:terminal), posés avant les styles */ document.documentElement.setAttribute('data-skin', 'terminal'); try{ var cuPl = localStorage.getItem('cu-pal:terminal'); if(cuPl === 'braise') cuPl = 'soleil'; if(/^(cobalt|radar|soleil)$/.test(cuPl || '')) document.documentElement.setAttribute('data-pal', cuPl); }catch(e){}</script>
 <style>
 /* =====================================================================
    COURIERS UNITED · OVERLAY EN JEU

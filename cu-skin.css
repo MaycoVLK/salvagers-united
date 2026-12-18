@@ -201,31 +201,6 @@ html[data-skin="terminal"] body.sp-on .btn-secondary{ background:transparent !im
 html[data-skin="terminal"] .spx :is(.sp-dk-in, .sp-dk-step, .composer){ background:var(--t-deep) !important; }
 html[data-skin="terminal"] body.sp-on :is(.ds-fn-form, .cu-jform, .cu-rd, .ds-fn-page) :is(input, select, textarea){ background:var(--t-deep) !important; }
 
-/* ---------- 8. Sélecteur de style (panneau du pilote) ---------- */
-.cu-me-skins{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.cu-me-skin{ appearance:none; border:0; cursor:pointer; display:flex; flex-direction:column; gap:8px; padding:8px; text-align:left; color:inherit; font:inherit;
-  background:rgba(236,232,225,.03); box-shadow:inset 0 0 0 1px rgba(236,232,225,.12); transition:box-shadow .2s, background .2s, transform .15s; }
-.cu-me-skin:hover{ background:rgba(236,232,225,.06); }
-.cu-me-skin:active{ transform:scale(.97); }
-.cu-me-skin.on{ box-shadow:inset 0 0 0 1px var(--accent), 0 0 18px -6px var(--accent); }
-.cu-me-skin .pv{ position:relative; display:block; width:100%; height:58px; overflow:hidden; }
-.cu-me-skin .pv i{ display:block; }
-.cu-me-skin small{ text-transform:none !important; letter-spacing:0 !important; font-family:var(--f-body) !important; }
-.cu-me-skin .pv i{ position:absolute; }
-.cu-me-skin b{ font-family:var(--f-mono); font-weight:600; font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
-.cu-me-skin small{ font-size:12px; color:var(--muted); line-height:1.35; }
-/* aperçus miniatures */
-.cu-me-skin .pv.sk-spatioport{ background:radial-gradient(circle at 70% 120%, rgba(255,164,58,.35), transparent 55%), #07080a; }
-.cu-me-skin .pv.sk-spatioport i:nth-child(1){ left:8px; top:10px; width:46px; height:8px; background:#ece8e1; }
-.cu-me-skin .pv.sk-spatioport i:nth-child(2){ left:8px; top:24px; width:28px; height:5px; background:#5d6269; }
-.cu-me-skin .pv.sk-spatioport i:nth-child(3){ right:8px; bottom:8px; width:36px; height:14px; background:#ffa43a; clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px); }
-.cu-me-skin .pv.sk-spatioport i:nth-child(4){ left:8px; bottom:8px; width:2px; height:2px; background:#fff; box-shadow:20px -6px 0 #fff, 46px -2px 0 rgba(255,255,255,.6), 70px -14px 0 rgba(255,255,255,.5); }
-.cu-me-skin .pv.sk-terminal{ background:radial-gradient(circle, rgba(255,164,58,.22) 1px, transparent 1.4px) 0 0/8px 8px, var(--t-bg); }
-.cu-me-skin .pv.sk-terminal i:nth-child(1){ left:8px; top:10px; width:52px; height:6px; background:#ffa43a; box-shadow:0 0 10px rgba(255,164,58,.7); }
-.cu-me-skin .pv.sk-terminal i:nth-child(2){ left:8px; top:22px; width:34px; height:4px; background:#8a7a63; }
-.cu-me-skin .pv.sk-terminal i:nth-child(3){ right:8px; bottom:8px; width:36px; height:14px; background:repeating-linear-gradient(-45deg, transparent 0 3px, rgba(0,0,0,.15) 3px 6px), #ffa43a; clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px); }
-.cu-me-skin .pv.sk-terminal i:nth-child(4){ left:6px; bottom:6px; width:8px; height:8px; border-left:1px solid #ffa43a; border-bottom:1px solid #ffa43a; }
-
 /* ---------- 9. Ajustements de la police console (autre hauteur de capitales) ---------- */
 html[data-skin="terminal"] .spx :is(.seg button, .chip, .btn, .hold .t, .navi .l){ display:inline-flex; align-items:center; line-height:1; }
 html[data-skin="terminal"] .spx .seg button{ justify-content:center; }

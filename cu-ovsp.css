@@ -246,3 +246,73 @@ html[data-da="quantum"] #dock .dk-logo svg.ov-lg{ width:34px; height:24px; overf
 #ov #ovSell .cu-rt-res > *{ min-width:0 !important; width:auto !important; }
 /* radio : page à part (bas du rail) */
 html[data-da="quantum"] #ov .sp-radio .ov-mp{ margin-top:6px; }
+
+/* =====================================================================
+   8. STYLE TERMINAL (celui du site, cu-skin.css) appliqué à l'overlay : mêmes matières
+   — fond console à grille de points ambrée, encarts à équerres d'angle, filets ambrés,
+   boutons ambre à rayures fines, élément actif en lueur dégradée, police console (CU Term via --f-hud).
+   L'écran autour des deux panneaux reste transparent : c'est le jeu.
+   ===================================================================== */
+html[data-skin="terminal"]{ --o-clip:none; --o-clip-s:none;
+  --o-plate:linear-gradient(var(--accent), var(--accent)) 0 0 / 12px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) 0 0 / 1px 12px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 12px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 100% / 1px 12px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--accent) 6%, transparent), transparent 140px), var(--t-panel);
+  --o-stripes:repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0,0,0,.07) 7px 14px); }
+/* l'overlay est posé sur le jeu : pas de fond plein écran ni de lignes de balayage hors des panneaux */
+html.q-noski[data-skin="terminal"]{ background:transparent !important; }
+html.q-noski[data-skin="terminal"] body::after{ display:none !important; }
+/* les deux panneaux : la console du site (grille de points, lueur au zénith, lignes de balayage) */
+html[data-skin="terminal"] #ov > .pl, html[data-skin="terminal"] #ov > .pr, html[data-skin="terminal"] #dock{
+  background:
+    radial-gradient(700px 320px at 50% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 11%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px,
+    var(--t-bg) !important;
+  box-shadow:inset 0 0 0 1px var(--line-2) !important; }
+html[data-skin="terminal"] #ov > .pl::before, html[data-skin="terminal"] #ov > .pr::before{ content:""; position:absolute; inset:0; z-index:30; pointer-events:none; display:block;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 16px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 16px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 16px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 16px no-repeat,
+    repeating-linear-gradient(180deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px); }
+html.glass[data-skin="terminal"] #ov > .pl, html.glass[data-skin="terminal"] #ov > .pr{
+  background:radial-gradient(circle, color-mix(in srgb, var(--accent) 11%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px, color-mix(in srgb, var(--t-bg) calc(var(--ovA) * 100% + 12%), transparent) !important; }
+html[data-skin="terminal"] #ov .top, html[data-skin="terminal"] #ov .rail{ background:linear-gradient(180deg, var(--t-deep), transparent) !important; }
+/* titres : police console à chasse large, lueur ambrée */
+html[data-skin="terminal"] #ov :is(.cd, .cu-sec-h h2, .top-t b, .cu-job-t, .sp-steps b, .sp-dep .tx b, .comms-h b, .car-h b, .cu-car-r, .mrow .mn){ font-weight:700 !important; letter-spacing:.06em !important; }
+html[data-skin="terminal"] #ov :is(.cu-sec-h h2, .sp-hero h1){ text-shadow:0 0 28px color-mix(in srgb, var(--accent) 22%, transparent); }
+html[data-skin="terminal"] #ov .cu-sec-k{ -webkit-text-stroke:1.2px color-mix(in srgb, var(--accent) 55%, transparent) !important; }
+html[data-skin="terminal"] #ov .k{ letter-spacing:.2em; }
+/* encarts : fond chaud, filet ambré, équerres d'angle */
+html[data-skin="terminal"] #ov :is(.cu-job, .ov-card, .ov-cards > *, .cu-dk-t, .card, .cu-jship, .cu-taker, .cu-car, .sp-q){ background:var(--o-plate) !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
+html[data-skin="terminal"] #ov .sp-next::before{ background:var(--o-plate); box-shadow:inset 0 0 0 1px var(--line); }
+html[data-skin="terminal"] #ov .sp-hero::before{
+  background:linear-gradient(var(--accent), var(--accent)) 0 0 / 12px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) 0 0 / 1px 12px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 12px 1px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 100% / 1px 12px no-repeat,
+    radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--accent) 14%, var(--t-panel2)), var(--t-panel) 60%) !important;
+  box-shadow:inset 0 0 0 1px var(--line-2) !important; }
+html[data-skin="terminal"] #ov :is(.cu-job, .ov-card):is(:hover, :focus-visible), html[data-skin="terminal"] #ov .sp-q:hover{ box-shadow:inset 0 0 0 1px var(--line-2), inset 3px 0 0 var(--accent) !important; }
+html[data-skin="terminal"] #ov .sp-q.on{ background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, transparent), transparent), var(--t-panel) !important; box-shadow:inset 0 0 0 1px var(--line-2), inset 2px 0 0 var(--accent) !important; }
+html[data-skin="terminal"] #ov .sp-flp i{ background:var(--t-deep) !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
+html[data-skin="terminal"] #ov .empty{ background:var(--t-deep) !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
+/* rail : l'élément actif en lueur dégradée (comme la navigation du site), pas en aplat */
+html[data-skin="terminal"] #ov .rb .ic{ background:var(--t-deep) !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
+html[data-skin="terminal"] #ov .rb:hover .ic{ background:color-mix(in srgb, var(--accent) 8%, var(--t-deep)) !important; }
+html[data-skin="terminal"] #ov .rb.on{ color:var(--accent) !important; text-shadow:0 0 14px color-mix(in srgb, var(--accent) 50%, transparent) !important; }
+html[data-skin="terminal"] #ov .rb.on .ic{ background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)) !important; color:var(--accent) !important; box-shadow:inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--line-2), 0 0 18px -8px var(--accent) !important; }
+html[data-skin="terminal"] #ov .rb em{ background:var(--accent) !important; color:var(--t-on) !important; }
+/* boutons : aplat ambre à rayures fines, secondaires en filet ambré */
+html[data-skin="terminal"] #ov :is(.btn-primary, .sp-btn.p), html[data-skin="terminal"] #ov .tabs .tab-btn.active, html[data-skin="terminal"] #ov .cm-tabs button.on, html[data-skin="terminal"] #ov .top .lb-seg button.on{
+  background:var(--o-stripes), var(--accent) !important; color:var(--t-on) !important; box-shadow:0 0 22px -6px color-mix(in srgb, var(--accent) 70%, transparent) !important; letter-spacing:.1em !important; }
+html[data-skin="terminal"] #ov :is(.btn-secondary, .sp-btn:not(.p), .sp-hold){ background:transparent !important; color:var(--accent) !important; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent) !important; letter-spacing:.1em !important; }
+html[data-skin="terminal"] #ov :is(.btn-secondary, .sp-btn:not(.p)):hover{ background:color-mix(in srgb, var(--accent) 8%, transparent) !important; }
+html[data-skin="terminal"] #ov .sp-hold .f{ background:var(--o-stripes), var(--accent); }
+html[data-skin="terminal"] #ov .sp-dep .st, html[data-skin="terminal"] #ov .mrow :is(em, .n), html[data-skin="terminal"] #ov .cm-tabs button:not(.on) em.n{ background:var(--o-stripes), var(--accent) !important; color:var(--t-on) !important; }
+html[data-skin="terminal"] #ov .cm-tabs em.n{ background:var(--t-on) !important; }
+/* pastilles et champs : fond console */
+html[data-skin="terminal"] #ov :is(.tabs, .cm-tabs, .top .lb-seg, .top .gear-btn, .comms-h .kbd){ background:var(--t-deep) !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
+html[data-skin="terminal"] #ov :is(input[type="text"], input[type="search"], input:not([type]), textarea, select){ background:var(--t-deep) !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
+html[data-skin="terminal"] #ov .mrow .av{ background:var(--t-deep) !important; box-shadow:inset 0 0 0 1px var(--line-2) !important; }
+html[data-skin="terminal"] #ov .cu-car-bar{ background:color-mix(in srgb, var(--accent) 12%, transparent) !important; }
+/* alertes en jeu */
+html[data-skin="terminal"] #nts .cu-nt, html[data-skin="terminal"] #ovToasts .cu-nt{ background:var(--o-plate) !important; }
+/* sous la pastille : route en cours, mini lecteur radio, raffinerie — même matière que les panneaux */
+html[data-skin="terminal"] #ovStack :is(.cu-mp-pill, .ov-route){ border-radius:0 !important; background:var(--o-plate) !important; box-shadow:inset 0 0 0 1px var(--line-2) !important; }

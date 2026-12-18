@@ -39,8 +39,20 @@
     name = SKINS.indexOf(name) < 0 ? 'spatioport' : name;
     try{ localStorage.setItem(SKIN_KEY, name); }catch(e){}
     root.setAttribute('data-skin', name);
+    palApply(palOf(name));
     if(!on()) set('quantum'); else start();
     try{ w.dispatchEvent(new CustomEvent('cu-skin', { detail:name })); }catch(e){}
+  }
+  // palette de couleurs du style (cu-skin.css), mémorisée pour chaque style
+  var PALS = ['cobalt', 'radar', 'braise'];
+  function palOf(sk){ try{ var v = localStorage.getItem('cu-pal:' + (sk || skinOf())); return PALS.indexOf(v) < 0 ? '' : v; }catch(e){ return ''; } }
+  function palApply(v){ if(v) root.setAttribute('data-pal', v); else root.removeAttribute('data-pal'); }
+  function palSet(v){
+    if(v === undefined) return PALS.indexOf(root.getAttribute('data-pal')) < 0 ? '' : root.getAttribute('data-pal');
+    v = PALS.indexOf(v) < 0 ? '' : v;
+    try{ if(v) localStorage.setItem('cu-pal:' + skinOf(), v); else localStorage.removeItem('cu-pal:' + skinOf()); }catch(e){}
+    palApply(v);
+    try{ w.dispatchEvent(new CustomEvent('cu-pal', { detail:v })); }catch(e){}
   }
   function accent(){ return (getComputedStyle(root).getPropertyValue('--accent') || '#ffa43a').trim() || '#ffa43a'; }
 
@@ -78,8 +90,8 @@
     frame(performance.now(), true);
   }
   /* ---------- Terminal : la grille de la console respire ----------
-     Un faisceau de balayage descend lentement l'écran et allume les points qu'il traverse,
-     des échos radar partent de temps en temps d'un point de la grille, quelques points clignotent comme des données.
+     Des halos partent de temps en temps d'un point de la grille (et à chaque changement d'onglet),
+     quelques points clignotent comme des données. La grille elle-même ne bouge pas.
      Seuls les points concernés sont dessinés (la grille fixe est le fond CSS du body), à 30 images/s. */
   var TG = 22, TO = 11, term = { rip:[], next:0, blips:[], t:0 };
   function rgba(a){ return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a.toFixed(3) + ')'; }
@@ -87,20 +99,8 @@
     if(!ctx) return;
     ctx.clearRect(0, 0, W, H);
     var cols = Math.ceil(W / TG), rows = Math.ceil(H / TG), i, j, x, y, a;
-    // faisceau : un passage toutes les 9 s ; au changement d'onglet, un passage rapide (le « saut » du Terminal)
-    var hb = 140, by = ((now % 9000) / 9000) * (H + 2 * hb) - hb;
-    if(warpT0){ var wt = now - warpT0; if(wt >= warpMs) warpT0 = 0; else { by = (wt / warpMs) * (H + 2 * hb) - hb; hb = 220; } }
-    var g = ctx.createLinearGradient(0, by - hb, 0, by + hb);
-    g.addColorStop(0, rgba(0)); g.addColorStop(.5, rgba(.07)); g.addColorStop(1, rgba(0));
-    ctx.fillStyle = g; ctx.fillRect(0, by - hb, W, hb * 2);
-    ctx.fillStyle = col;
-    var r0 = Math.max(0, Math.floor((by - hb) / TG)), r1 = Math.min(rows, Math.ceil((by + hb) / TG));
-    for(j = r0; j <= r1; j++){
-      y = TO + j * TG; a = 1 - Math.abs(y - by) / hb; if(a <= 0) continue;
-      ctx.globalAlpha = a * a * .9;
-      for(i = 0; i < cols; i++) ctx.fillRect(TO + i * TG - 1, y - 1, 2, 2);
-    }
-    ctx.globalAlpha = .28; ctx.fillRect(0, Math.round(by), W, 1);
+    // changement d'onglet : un halo part d'un point de la grille pris au hasard (à la place du saut d'étoiles)
+    if(warpT0){ term.rip.push({ x:TO + Math.floor(Math.random() * cols) * TG, y:TO + Math.floor(Math.random() * rows) * TG, t:now }); warpT0 = 0; term.next = Math.max(term.next, now + 2500); }
     // échos radar
     if(now > term.next){ term.rip.push({ x:TO + Math.floor(Math.random() * cols) * TG, y:TO + Math.floor(Math.random() * rows) * TG, t:now }); term.next = now + 3500 + Math.random() * 3500; }
     for(var k = term.rip.length - 1; k >= 0; k--){
@@ -169,7 +169,7 @@
     w.addEventListener('resize', size);
     d.addEventListener('visibilitychange', kick);
     // la couleur du joueur change : les étoiles d'accent suivent
-    new MutationObserver(function(){ colors(); if(rm()) frame(performance.now(), true); }).observe(root, { attributes:true, attributeFilter:['data-color', 'class', 'data-skin'] });
+    new MutationObserver(function(){ colors(); if(rm()) frame(performance.now(), true); }).observe(root, { attributes:true, attributeFilter:['data-color', 'class', 'data-skin', 'data-pal'] });
   }
   function warp(force, ms){
     if(!cv || rm() || !on()) return;
@@ -504,5 +504,5 @@
   try{ if(!root.getAttribute('data-da')) root.setAttribute('data-da', localStorage.getItem(KEY) || DEF); }catch(e){ root.setAttribute('data-da', DEF); }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
 
-  w.CUQ = { da:da, set:set, skin:skin, skins:SKINS, warp:warp, decrypt:decrypt, rails:rails, enter:enter, palette:openPal };
+  w.CUQ = { da:da, set:set, skin:skin, skins:SKINS, pal:palSet, pals:PALS, warp:warp, decrypt:decrypt, rails:rails, enter:enter, palette:openPal };
 })();

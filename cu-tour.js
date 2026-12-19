@@ -1,107 +1,114 @@
 /* =====================================================================
-   COURIERS UNITED · Visite guidée (première connexion Discord)
-   - se lance une seule fois par joueur, une fois le site prêt (écran de démarrage et
-     portail « pseudo RSI » terminés) ;
+   COURIERS UNITED · Visite guidée (nouvelle DA, style Terminal)
+   - se lance une seule fois par joueur, une fois le site prêt (écran de démarrage et portail « pseudo RSI » terminés) ;
    - mémorisée dans profiles.tour_done_at (sql/2026-11-30-tour.sql) + localStorage en secours ;
-   - un projecteur glisse d'un élément à l'autre, une carte explique, « Passer le tutoriel » partout ;
+   - mise en scène : une séquence d'ouverture (liaison, identification du pilote, logo), puis 5 chapitres.
+     À chaque étape, la cible s'encadre d'équerres, un fil la relie à la console qui explique, un halo part d'elle
+     sur la grille du fond (CUQ.ripple) et le titre arrive comme un signal capté (CUQ.decrypt). Les clics sont
+     montrés par le curseur du design system (CUKit.tap). Clôture : compte à rebours et passage en vitesse quantique.
    - clavier : → / Entrée = suivant, ← = précédent, Échap = passer. Respecte prefers-reduced-motion.
    Relancer à la main : window.CUTour.start()
    NOUVEAUTÉS (cu-news.js) : le même moteur rejoue seulement les étapes d'une fonctionnalité qui vient de sortir,
    après une fenêtre « Hey <joueur>, nouvelle fonctionnalité sur le site · Voir / Passer » (window.CUTour.news())
+   Styles : cu-tour.css (classes .cu-tv-*)
    ===================================================================== */
 (function(){
   'use strict';
   var d = document, w = window;
   var TX = {
     fr:{
-      k:'Visite guidée', skip:'Passer le tutoriel', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', dur:'2 minutes · 15 étapes',
-      hiT:'Bienvenue à bord', hiS:'Couriers United, c\'est des jobs entre joueurs, des équipages qui se montent en direct, des coursiers qui livrent et des carrières à faire grimper. On te fait le tour en une minute ?',
-      byeT:'Paré au décollage', byeS:'Tu connais l\'essentiel. Mets-toi dispo, accepte ton premier job et commence ta carrière. Tu peux revoir cette visite à tout moment depuis tes réglages.',
-      byeGo:'Voir les jobs', replay:'Revoir la visite guidée',
-      nwK:'Nouveauté', nwHey:'Hey', nwOne:'Nouvelle fonctionnalité sur le site', nwMany:'{n} nouvelles fonctionnalités sur le site', nwSee:'Voir', nwSkip:'Passer', nwEnd:'Terminer', nwLong:'ça fait longtemps !', nwLongS:'{n} nouveautés depuis ta dernière visite. Tu veux les voir ?', nwLongGo:'Voir les nouveautés', nwLater:'Plus tard', nwMore:'+ {n} autres',
+      k:'Visite guidée', skip:'Passer la visite', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', later:'Plus tard',
+      boot:['Liaison établie · Spatioport Couriers United', 'Identification du pilote', 'Plan de vol · 5 chapitres · 2 minutes'],
+      pilot:'Pilote', guest:'invité',
+      hiT:'Bienvenue à bord', hiS:'Des jobs entre joueurs, des équipages qui se montent en direct, des routes de commerce calculées pour toi et des carrières à faire grimper. On te fait faire le tour du propriétaire.',
+      byeK:'Fin de la visite', byeT:'Paré au décollage', byeS:'Tu connais le vaisseau. Prends ton premier job, lance une route ou monte un équipage : la carrière commence maintenant. Tu peux revoir cette visite depuis ton profil, en bas du menu.',
+      byeGo:'Voir les jobs', replay:'Revoir la visite guidée', target:'Cible', chap:'Chapitre',
+      nwK:'Nouveauté', nwHey:'Hey', nwOne:'Nouvelle fonctionnalité sur le site', nwMany:'{n} nouvelles fonctionnalités sur le site', nwSee:'Voir', nwSkip:'Passer', nwEnd:'Terminer', nwLong:'ça fait longtemps !', nwLongS:'{n} nouveautés depuis ta dernière visite. On te montre l\'essentiel en quelques étapes.', nwMore:'et {n} autres', nwLongGo:'Me montrer', nwLater:'Plus tard',
+      chaps:['Le pont', 'Le marché et les jobs', 'Les outils de bord', 'La vie à bord', 'En jeu'],
       steps:{
-        nav:['Ta navigation','Tout le site tient dans ce menu : Dashboard, Marché, Jobs et Mon entreprise. Il te suit partout.'],
-        quick:['Actions rapides','Tes 3 raccourcis depuis le dashboard : te mettre dispo pour un équipage, « Commerce » pour l\'achat-revente et ta cargaison, et « Raffinerie » pour suivre tes minerais. Le reste se crée avec le bouton Créer.'],
-        refinery:['Raffinerie','Tu viens de déposer du minerai en jeu ? Note où, quoi et le temps restant : un compte à rebours s\'affiche dans tes Priorités, sur le site et dans l\'overlay. Quand c\'est prêt, une notification reste à l\'écran jusqu\'à ce que tu cliques dessus.'],
-        trade:['Commerce','Achat-revente ou cargaison à écouler : choisis ton activité, ton vaisseau ou ta ressource, puis ta position. En achat-revente, on calcule nos propres routes (pas celles que tout le monde fait sur UEX) : 3 routes à plusieurs arrêts (gain max, gros chargement d\'une seule ressource, petit budget, ou « Vaut le voyage » quand un système voisin rapporte nettement plus) : plusieurs terminaux pour remplir ta soute, puis les meilleures ventes. Clique une route : elle s\'anime sur la carte du système (molette ou pincement pour zoomer) et la feuille de route détaille quoi acheter et vendre à chaque arrêt. « Prendre cette route » en fait ta route en cours, sur le site et dans l\'overlay. Cargo volé ? L\'interrupteur « Marchandises volées » ne garde que les terminaux sans questions (et passe le site en mode pirate).'],
-        arcade:['L\'arcade de bord','Trois jeux pour les trajets quantum : Soute (en solo ou en duel), Embuscade dans Pyro (escorte sans fin en F7A Hornet Mk II) et Assaut au sol, un char à piloter seul ou jusqu\'à 4 : pilote, anti-aérien, tourelle lourde, AA arrière. Invite ton équipage depuis « Jouer › Mode équipage ». Classements de la semaine et de tous les temps.'],
-        chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur avec « Nouvelle partie », puis jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire est prévenu à chaque coup (site et overlay). Deux vues : 3D et dessus.'],
-        music:['La radio de bord','Les stations créées par les joueurs. Ouvre-en une pour voir l\'album et choisir un titre, ou lance-la d\'un clic. Elle est rangée dans le coin « Hors service », en bas de la barre latérale (menu Plus sur téléphone). Ferme le lecteur : la musique continue, et un mini lecteur te suit en bas de l\'écran.'],
-        myradio:['Crée ta radio','La radio, c\'est vous : crée ta station avec ta pochette et jusqu\'à 10 morceaux (tes créations, Suno…). Un admin l\'écoute, puis elle passe à l\'antenne pour tous les joueurs, sur le site et dans l\'overlay.'],
-        jobs:['Le tableau des jobs','Primes, escortes, taxi, events… Les contrats publiés par les joueurs. Accepte-en un, joue, l\'organisateur valide ta mission.'],
-        crew:['Ma dispo','Un clic pour dire « je suis prêt » : crewman ou coursier, de 1 à 4 h. Tu apparais sur le site, dans l\'overlay et sur Discord, puis ça se coupe tout seul.'],
-        create:['Créer','Toutes les créations au même endroit, en tuiles : job, event, équipage, objet à vendre, blueprint, objet recherché, commande et ta radio. Puis une question par écran, avec l\'aperçu de ton annonce en direct.'],
-        company:['Mon entreprise','Ton profil de pilote : rangs jobber, coursier et vendeur, succès débloqués, cadres animés et ton shop.'],
-        online:['Joueurs en ligne','Qui est connecté maintenant, qui est dispo en crew ou en coursier. Un clic sur la bulle pour leur écrire.'],
-        msgs:['Messagerie','Tes conversations, les demandes de participation à tes jobs (à approuver d\'un clic) et les échanges avec les vendeurs.'],
-        settings:['Profil & réglages','Langue, sons, déconnexion… et le bouton pour revoir cette visite.'],
-        overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : alertes de jobs, messagerie, ta dispo et ta carrière, sans Alt+Tab. Installe-le depuis le Microsoft Store, lien dans la page Overlay du menu (Windows).']
+        nav:['Le menu du vaisseau','Tout le site tient ici : le Dashboard, le Market, les Jobs, le Commerce, la Raffinerie et ton entreprise. Le numéro de chaque rubrique est le même partout sur le site.'],
+        quick:['Ton activité, en grand','En haut du Dashboard : ce que tu fais maintenant. Ta route de commerce, ton prochain event avec son compte à rebours, ta livraison… avec les étapes faites, en cours et à venir.'],
+        deps:['Les tâches en cours','Tes départs et tes rendez-vous à l\'heure près : jobs, raffinages, livraisons. Un coup d\'œil suffit pour savoir ce qui t\'attend.'],
+        next:['La prochaine action','Une seule chose à faire, la plus urgente. Les actions importantes se valident en maintenant le bouton enfoncé : pas de fausse manœuvre.'],
+        activity:['L\'activité de la semaine','Ce que la communauté a fait ces 7 derniers jours : jobs, livraisons, aUEC gagnés. Le pouls du \'verse.'],
+        market:['Le Market','Les objets, les blueprints et les demandes des joueurs, rangés comme des caisses dans un hangar. Ouvre une caisse pour voir l\'annonce et contacter le vendeur.'],
+        jobs:['Le tableau des jobs','Primes, escortes, taxi, events… les contrats publiés par les joueurs. Maintiens « Rejoindre » pour monter à bord ; l\'organisateur valide ta mission à la fin.'],
+        trade:['Commerce','Ton activité, ton vaisseau, ta position : on calcule nos propres routes. La première part de là où tu es, pour gagner de l\'argent sans voyager loin. La carte suit ton vaisseau, puis montre tout le trajet.'],
+        refinery:['Raffinerie','Du minerai déposé en jeu ? Note quoi, où et le temps restant : le compte à rebours s\'affiche sur le site et dans l\'overlay, et une alerte te prévient quand c\'est prêt.'],
+        create:['Créer','Un job, un event, un équipage, un objet à vendre, une commande, ta radio… Toutes les créations partent de ce bouton, une question par écran.'],
+        msgs:['La messagerie','Tes conversations, les demandes pour rejoindre tes jobs (à accepter d\'un clic) et les échanges avec les vendeurs.'],
+        online:['Les joueurs en ligne','Qui est connecté, qui est dispo en équipage ou en coursier. Un clic pour lui écrire.'],
+        music:['La radio de bord','En bas du menu, « Hors service » : les stations créées par les joueurs. Lance-en une pendant tes trajets quantum.'],
+        myradio:['Crée ta radio','La radio, c\'est vous : ta station avec ta pochette et jusqu\'à 10 morceaux. Un admin l\'écoute, puis elle passe à l\'antenne pour tous.'],
+        arcade:['L\'arcade','Des jeux pour les trajets : Soute, Embuscade dans Pyro, Assaut au sol, et des échecs Drake en différé contre un autre joueur.'],
+        chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur, puis jouez chacun à votre rythme.'],
+        pilot:['Ton profil','Ton pseudo RSI, la langue, les sons, la couleur du site (Ambre, Cobalt, Radar, Soleil)… et le bouton pour revoir cette visite.'],
+        company:['Mon entreprise','Ton dossier de pilote : tes rangs, tes succès, tes cadres animés et ton shop.'],
+        overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : ton dashboard, les jobs, le commerce, la messagerie, sans Alt+Tab. À installer depuis le Microsoft Store (page Overlay, dans la FAQ).']
       }
     },
     en:{
-      k:'Guided tour', skip:'Skip the tutorial', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', dur:'2 minutes · 15 steps',
-      hiT:'Welcome aboard', hiS:'Couriers United is player-run jobs, crews that form live, couriers who deliver and careers to climb. Want the one-minute tour?',
-      byeT:'Ready for launch', byeS:'You know the essentials. Set yourself available, take your first job and start your career. You can replay this tour any time from your settings.',
-      byeGo:'See the jobs', replay:'Replay the guided tour',
-      nwK:'What\'s new', nwHey:'Hey', nwOne:'New feature on the site', nwMany:'{n} new features on the site', nwSee:'Show me', nwSkip:'Skip', nwEnd:'Finish', nwLong:'long time no see!', nwLongS:'{n} new features since your last visit. Want to see them?', nwLongGo:'Show me what\'s new', nwLater:'Later', nwMore:'+ {n} more',
+      k:'Guided tour', skip:'Skip the tour', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', later:'Later',
+      boot:['Link established · Couriers United spaceport', 'Pilot identification', 'Flight plan · 5 chapters · 2 minutes'],
+      pilot:'Pilot', guest:'guest',
+      hiT:'Welcome aboard', hiS:'Player-run jobs, crews that form live, trade routes computed for you and careers to climb. Let us show you around the ship.',
+      byeK:'End of the tour', byeT:'Ready for launch', byeS:'You know the ship. Take your first job, run a route or form a crew: your career starts now. You can replay this tour from your profile, at the bottom of the menu.',
+      byeGo:'See the jobs', replay:'Replay the guided tour', target:'Target', chap:'Chapter',
+      nwK:'What\'s new', nwHey:'Hey', nwOne:'New feature on the site', nwMany:'{n} new features on the site', nwSee:'Show me', nwSkip:'Skip', nwEnd:'Finish', nwLong:'long time no see!', nwLongS:'{n} new features since your last visit. Here are the essentials in a few steps.', nwMore:'and {n} more', nwLongGo:'Show me', nwLater:'Later',
+      chaps:['The bridge', 'Market and jobs', 'Onboard tools', 'Life aboard', 'In game'],
       steps:{
-        nav:['Your navigation','The whole site lives in this menu: Dashboard, Market, Jobs and My company. It follows you everywhere.'],
-        quick:['Quick actions','Your 3 shortcuts from the dashboard: go available for a crew, "Trade" for trading and your cargo, and "Refinery" to track your ores. Everything else is under the Create button.'],
-        refinery:['Refinery','Just dropped ore off in game? Note where, what and the time remaining: a countdown shows in your Priorities, on the site and in the overlay. When it\'s ready, a notification stays on screen until you click it.'],
-        trade:['Trade','Trading or cargo to offload: pick your activity, your ship or commodity, then your location. For trading, we compute our own routes (not the ones everyone runs on UEX): 3 multi-stop routes (max profit, single-commodity bulk haul, small budget, or "Worth the trip" when a neighbouring system pays much more): several terminals to fill your hold, then the best sales. Click a route: it animates on the system map (scroll or pinch to zoom) and the route sheet details what to buy and sell at each stop. "Take this route" makes it your current route, on the site and in the overlay. Stolen cargo? The "Stolen goods" switch keeps only no-questions-asked terminals (and turns the site into pirate mode).'],
-        arcade:['The onboard arcade','Three games for quantum travel: Cargo Hold (solo or head-to-head), Pyro Ambush (endless escort in an F7A Hornet Mk II) and Ground Assault, a tank to drive alone or with up to 4: driver, anti-air, heavy turret, rear AA. Invite your crew from "Play › Crew mode". Weekly and all-time leaderboards.'],
-        chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 and by correspondence: challenge a player with "New game", then you each play at your own pace, even over several days. Your opponent is notified on every move (website and overlay). Two views: 3D and top.'],
-        music:['The onboard radio','Stations created by players. Open one to see the album and pick a track, or start it in one click. It lives in the "Off duty" corner at the bottom of the sidebar (More menu on phones). Close the player: the music keeps going and a mini player follows you at the bottom of the screen.'],
-        myradio:['Create your radio','The radio is yours: create your station with your cover and up to 10 tracks (your own music, Suno…). An admin listens to it, then it goes on air for every player, on the site and in the overlay.'],
-        jobs:['The job board','Bounties, escorts, taxi, events… Contracts posted by players. Accept one, play, the host approves your mission.'],
-        crew:['My availability','One click to say "I\'m ready": crewman or courier, for 1 to 4 h. You show up on the site, in the overlay and on Discord, then it turns itself off.'],
-        create:['Create','Everything you can create, in one place as tiles: job, event, crew, item for sale, blueprint, wanted item, order and your radio. Then one question per screen, with a live preview of your listing.'],
-        company:['My company','Your pilot file: jobber, courier and seller ranks, unlocked achievements, animated frames and your shop.'],
-        online:['Players online','Who\'s connected now, who\'s available as crew or courier. Click the bubble to message them.'],
-        msgs:['Messages','Your conversations, join requests on your jobs (approve in one click) and chats with sellers.'],
-        settings:['Profile & settings','Language, sounds, sign-out… and the button to replay this tour.'],
-        overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: job alerts, messages, your availability and your career, no Alt+Tab. Install it from Microsoft Store, linked on the Overlay page in the menu (Windows).']
+        nav:['The ship\'s menu','The whole site lives here: Dashboard, Market, Jobs, Trade, Refinery and your company. Each section keeps the same number everywhere on the site.'],
+        quick:['Your activity, up front','At the top of the Dashboard: what you\'re doing now. Your trade route, your next event with its countdown, your delivery… with the steps done, in progress and to come.'],
+        deps:['Ongoing tasks','Your departures and appointments to the minute: jobs, refining, deliveries. One glance tells you what\'s next.'],
+        next:['Next action','One thing to do, the most urgent. Important actions are confirmed by holding the button down: no mistakes.'],
+        activity:['This week\'s activity','What the community did over the last 7 days: jobs, deliveries, aUEC earned. The pulse of the \'verse.'],
+        market:['The Market','Items, blueprints and player requests, stacked like crates in a hangar. Open a crate to see the listing and contact the seller.'],
+        jobs:['The job board','Bounties, escorts, taxi, events… contracts posted by players. Hold "Join" to get aboard; the host approves your mission at the end.'],
+        trade:['Trade','Your activity, your ship, your location: we compute our own routes. The first one starts where you are, to make money without travelling far. The map follows your ship, then shows the whole trip.'],
+        refinery:['Refinery','Dropped ore off in game? Note what, where and the time left: the countdown shows on the site and in the overlay, and an alert tells you when it\'s ready.'],
+        create:['Create','A job, an event, a crew, an item to sell, an order, your radio… Everything starts from this button, one question per screen.'],
+        msgs:['Messages','Your conversations, requests to join your jobs (accept in one click) and chats with sellers.'],
+        online:['Players online','Who\'s connected, who\'s available as crew or courier. One click to message them.'],
+        music:['The onboard radio','At the bottom of the menu, "Off duty": stations made by players. Play one during your quantum jumps.'],
+        myradio:['Create your radio','The radio is yours: your station with your cover and up to 10 tracks. An admin listens to it, then it goes on air for everyone.'],
+        arcade:['The arcade','Games for the trip: Cargo Hold, Pyro Ambush, Ground Assault, and Drake chess by correspondence against another player.'],
+        chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 by correspondence: challenge a player, then you each play at your own pace.'],
+        pilot:['Your profile','Your RSI handle, language, sounds, the site colour (Amber, Cobalt, Radar, Sun)… and the button to replay this tour.'],
+        company:['My company','Your pilot file: your ranks, achievements, animated frames and your shop.'],
+        overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: your dashboard, jobs, trade and messages, no Alt+Tab. Install it from Microsoft Store (Overlay page, in the FAQ).']
       }
     }
   };
-  // étapes : cible = premier sélecteur visible ; prep = navigation avant de viser
+
+  function go(k){ try{ w.CU && w.CU.go(k); }catch(e){} }
+  function nav(k){ return ['.sp-navm .navi[data-go="' + k + '"]', '.spx.sp-tabbar .tab[data-go="' + k + '"]']; }
+  function on(k){ try{ return w.CU && w.CU.current && w.CU.current() === k; }catch(e){ return false; } }
+  // étapes : ch = chapitre ; sel = cible (premier sélecteur visible) ; prep = navigation avant de viser ;
+  // tap = le curseur clique d'abord ce bouton (tapIf : seulement si utile), puis afterTap fait ce que le clic ferait
   var TOUR_STEPS = [
     { k:'hi' },
-    { k:'nav',      sel:['#cuNav'], prep:function(){ go('orders'); } },
-    { k:'quick',    sel:['#cuDeck .cu-dk-qa', '.cu-dk-qa'], prep:function(){ go('orders'); } },
-    // tap : un curseur clique d'abord le bouton (on comprend comment ouvrir l'outil), puis afterTap le déplie
-    // Commerce : on montre le clic sur « Commerce » dans le menu, puis le parcours se joue tout seul (CUTrade.demo)
-    { k:'trade',    sel:['#cuTradePage:not([hidden]) .ds-fn-stage', '#cuNav .cu-nav-btn[data-k="trade"]'], tap:['#cuNav .cu-nav-btn[data-k="trade"]'],
-      tapIf:function(){ var b = d.querySelector('#cuNav .cu-nav-btn[data-k="trade"]'), pg = d.getElementById('cuTradePage'); return !!(b && b.offsetParent) && !(pg && !pg.hidden); },
-      prep:function(){ var b = d.querySelector('#cuNav .cu-nav-btn[data-k="trade"]'); if(!(b && b.offsetParent)){ go('trade'); peek(true); } },
-      afterTap:function(){ go('trade'); peek(true); } },
-    // Raffinerie : on montre le clic sur l'action rapide du dashboard, puis la page du parcours
-    { k:'refinery', sel:['#cuRefPage:not([hidden]) .ds-fn-stage', '#cuDeck .cu-dk-q[data-dk="q-refinery"]'], tap:['#cuDeck .cu-dk-q[data-dk="q-refinery"]'],
-      prep:function(){ var pg = d.getElementById('cuRefPage'); if(!(pg && !pg.hidden)) go('orders'); },
-      tapIf:function(){ var b = d.querySelector('#cuDeck .cu-dk-q[data-dk="q-refinery"]'), pg = d.getElementById('cuRefPage'); return !!(b && b.offsetParent) && !(pg && !pg.hidden); },
-      afterTap:function(){ go('refinery'); } },
-    { k:'music',    sel:['.cu-mp-pop:not([hidden])', '#cuNav .cu-off-b[data-k="radio"]', '#cuNav .cu-nav-btn[data-k="more"]'], tap:['#cuNav .cu-off-b[data-k="radio"]'],
-      tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="radio"]'); return !!(b && b.offsetParent) && !(w.CUMusic && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
-    // radios des joueurs : la carte « Crée ta radio » (ou « Ma radio ») en bas de la liste des stations
-    { k:'myradio',  sel:['.cu-mp-pop:not([hidden]) .cu-mp-mk', '.cu-mp-pop:not([hidden])', '#cuNav .cu-off-b[data-k="radio"]', '#cuNav .cu-nav-btn[data-k="more"]'], tap:['#cuNav .cu-off-b[data-k="radio"]'],
-      prep:function(){ if(w.CUMusic && w.CUMusic.panelOpen()) radioCard(); },
-      tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="radio"]'); return !!(b && b.offsetParent) && !(w.CUMusic && w.CUMusic.panelOpen()); }, afterTap:function(){ radioCard(); } },
-    // arcade : sur ordinateur seulement (sur téléphone, le bouton n'existe pas : l'étape est sautée)
-    { k:'arcade',   sel:['#cuArcPage:not([hidden]) .cu-arc-grid', '#cuNav .cu-off-b[data-k="arcade"]'], tap:['#cuNav .cu-off-b[data-k="arcade"]'],
-      tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="arcade"]'); return !!(b && b.offsetParent); }, afterTap:function(){ if(w.CUArcade && w.CUArcade.desktop()) go('arcade'); } },
-    // échecs : la borne de l'arcade (on montre le clic sur « Arcade » si la page n'est pas déjà affichée, comme pour l'étape précédente)
-    { k:'chess',    sel:['#cuArcPage:not([hidden]) .cu-arc-gc.is-chess'], tap:['#cuNav .cu-off-b[data-k="arcade"]'],
-      prep:function(){ var pg = d.getElementById('cuArcPage'); if(pg && !pg.hidden && pg.querySelector('.cu-chs') && w.CUArcade) w.CUArcade.lobby(); },
-      tapIf:function(){ var b = d.querySelector('#cuNav .cu-off-b[data-k="arcade"]'), pg = d.getElementById('cuArcPage'); return !!(b && b.offsetParent) && !(pg && !pg.hidden && pg.querySelector('.cu-arc-gc.is-chess')); },
-      afterTap:function(){ if(w.CUArcade && w.CUArcade.desktop()) go('arcade'); } },
-    { k:'jobs',     sel:['#cuNav .cu-nav-btn[data-k="jobs"]'] },
-    { k:'crew',     sel:['#cuCrew'], prep:function(){ go('jobs'); try{ w.CUJobs && w.CUJobs.setTab && w.CUJobs.setTab('board'); }catch(e){} } },
-    { k:'create',   sel:['.create-wrap:not([hidden]) > .btn-primary:not([hidden])', '#cuCreate', '.cu-create'] },
-    { k:'company',  sel:['#cuNav .cu-nav-btn[data-k="company"]'] },
-    { k:'online',   sel:['#onlineBadgeBtn'] },
-    { k:'msgs',     sel:['#messagesBtn'] },
-    { k:'settings', sel:['.avatar-gear-btn'] },
-    { k:'overlay',  sel:['#cuNav .cu-nav-btn[data-k="ingame"]', '#cuNav .cu-nav-btn[data-k="more"]'] },
+    { k:'nav',      ch:0, sel:['.spx.sp-nav .navs', '.spx.sp-tabbar'], prep:function(){ go('orders'); } },
+    { k:'quick',    ch:0, sel:['.sp-main .sp-mission'], prep:function(){ go('orders'); } },
+    { k:'deps',     ch:0, sel:['.sp-main .sp-grid > section.plate:not(.sp-mission)'], prep:function(){ go('orders'); } },
+    { k:'next',     ch:0, sel:['.sp-main .sp-next'], prep:function(){ go('orders'); }, tap:['.sp-main .sp-next [data-hold]'], noClick:true },
+    { k:'activity', ch:0, sel:['.sp-main .sp-actw'], prep:function(){ go('orders'); } },
+    { k:'market',   ch:1, sel:['.sp-main .sp-crates', '.sp-main .sp-mk'], tap:nav('market'), tapIf:function(){ return !on('market'); }, afterTap:function(){ go('market'); } },
+    { k:'jobs',     ch:1, sel:['.sp-main .sp-jlist > .sp-jcard', '.sp-main .sp-jlist'], tap:nav('jobs'), tapIf:function(){ return !on('jobs'); }, afterTap:function(){ go('jobs'); } },
+    // Commerce : le clic sur « Commerce », puis le parcours se joue tout seul (CUTrade.demo) jusqu'à la carte de la route
+    { k:'trade',    ch:2, sel:['body.sp-tmap .sp-trade .ds-fn-step:not([hidden])', '.sp-trade:not([hidden])'], live:true, tap:nav('trade'), tapIf:function(){ return !on('trade'); }, afterTap:function(){ go('trade'); peek(true); }, prep:function(){ if(on('trade')) peek(true); }, wide:true },
+    { k:'refinery', ch:2, sel:['#cuRefPage:not([hidden]) .ds-fn-rail', '#cuRefPage:not([hidden]) .ds-fn-stage'], tap:nav('refinery'), tapIf:function(){ return !on('refinery'); }, afterTap:function(){ go('refinery'); try{ w.scrollTo(0, 0); }catch(e){} } },
+    { k:'create',   ch:3, sel:['.spx.sp-top [data-act="create"]', '.spx.sp-top .sp-mplus'], prep:function(){ go('orders'); } },
+    { k:'msgs',     ch:3, sel:['.spx.sp-top .messages-btn'] },
+    { k:'online',   ch:3, sel:['.spx.sp-top .sp-onl'] },
+    { k:'music',    ch:3, sel:['.cu-mp-pop:not([hidden])', '.sp-navf .navi[data-go="radio"]'], tap:['.sp-navf .navi[data-go="radio"]'],
+      tapIf:function(){ return !(w.CUMusic && w.CUMusic.panelOpen && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
+    { k:'myradio',  ch:3, sel:['.cu-mp-pop:not([hidden]) .cu-mp-mk', '.cu-mp-pop:not([hidden])'], prep:function(){ radioCard(); } },
+    { k:'arcade',   ch:3, sel:['#cuArcPage:not([hidden]) .cu-arc-grid', '.sp-navf .navi[data-go="arcade"]'], tap:['.sp-navf .navi[data-go="arcade"]'],
+      tapIf:function(){ return !on('arcade'); }, afterTap:function(){ if(w.CUArcade && w.CUArcade.desktop()) go('arcade'); } },
+    { k:'chess',    ch:3, sel:['#cuArcPage:not([hidden]) .cu-arc-gc.is-chess'], prep:function(){ var pg = d.getElementById('cuArcPage'); if(pg && !pg.hidden && pg.querySelector('.cu-chs') && w.CUArcade) w.CUArcade.lobby(); }, news:true },
+    { k:'pilot',    ch:3, sel:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], prep:function(){ go('orders'); } },
+    { k:'company',  ch:3, sel:nav('company'), news:true },
+    { k:'overlay',  ch:4, scene:true },
     { k:'bye' }
   ];
   var STEPS = TOUR_STEPS, NEWS = null;   // NEWS = nouveautés en cours de présentation (sinon : visite complète)
@@ -111,190 +118,233 @@
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function uid(){ try{ return session && session.user ? session.user.id : null; }catch(e){ return null; } }
   function prof(){ try{ return profile || null; }catch(e){ return null; } }
-  function go(k){ try{ w.CU && w.CU.go(k); }catch(e){} }
   function LSK(){ return 'cu-tour-done:' + (uid() || '-'); }
   function doneLocal(){ try{ return localStorage.getItem(LSK()) === '1'; }catch(e){ return false; } }
   function visible(el){ if(!el || el.hidden) return false; var r = el.getBoundingClientRect(); if(r.width < 4 || r.height < 4) return false; var cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; }
   function find(sels){ for(var i = 0; i < (sels || []).length; i++){ var list = d.querySelectorAll(sels[i]); for(var j = 0; j < list.length; j++){ if(visible(list[j])) return list[j]; } } return null; }
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function name(){ var p = prof(); return p ? (p.rsi_handle || p.discord_username || '') : ''; }
+  function ripple(el, big){ try{ if(!w.CUQ || !w.CUQ.ripple) return; var r = el ? el.getBoundingClientRect() : null; w.CUQ.ripple(r ? r.left + r.width / 2 : w.innerWidth / 2, r ? r.top + r.height / 2 : w.innerHeight / 2, big); }catch(e){} }
+  function decrypt(el, txt){ if(!el) return; if(!reduced && w.CUQ && w.CUQ.decrypt) try{ w.CUQ.decrypt(el, txt, 520); return; }catch(e){} el.textContent = txt; }
 
-  var root = null, hole = null, card = null, i = 0, target = null, running = false, raf = 0, busy = false;
+  // le logo 2027 du site (même SVG que le menu), pour la séquence d'ouverture
+  var LOGO = '';
+  try{ fetch('/cu-logo-2027-live.svg?v=1').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ LOGO = t || ''; }).catch(function(){}); }catch(e){}
+
+  var root = null, hole = null, card = null, link = null, tag = null, i = 0, target = null, running = false, busy = false;
 
   function build(){
-    root = d.createElement('div'); root.className = 'cu-tour' + (reduced ? ' is-reduced' : ''); root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T().k);
-    root.innerHTML = '<div class="cu-tour-hole is-none" aria-hidden="true"><i class="cu-tour-scan"></i><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b></div>' +
-      '<div class="cu-tour-card" aria-live="polite"></div>' +
-      '<button type="button" class="cu-tour-skip" data-t="skip"><span>' + esc(T().skip) + '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
-    hole = root.querySelector('.cu-tour-hole'); card = root.querySelector('.cu-tour-card');
+    root = d.createElement('div'); root.className = 'cu-tv' + (reduced ? ' is-reduced' : ''); root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T().k);
+    root.innerHTML =
+      '<div class="cu-tv-hole is-none" aria-hidden="true"><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b><i class="cu-tv-sweep"></i></div>' +
+      '<span class="cu-tv-tag" aria-hidden="true"></span>' +
+      '<svg class="cu-tv-link" aria-hidden="true"><path d=""/><circle r="3.5"/></svg>' +
+      '<div class="cu-tv-card" aria-live="polite"></div>' +
+      '<button type="button" class="cu-tv-skip" data-t="skip"><span>' + esc(T().skip) + '</span><kbd>Échap</kbd></button>';
+    hole = root.querySelector('.cu-tv-hole'); card = root.querySelector('.cu-tv-card'); link = root.querySelector('.cu-tv-link'); tag = root.querySelector('.cu-tv-tag');
     root.addEventListener('click', function(e){
       var b = e.target.closest('[data-t]'); if(!b) return;
       var a = b.getAttribute('data-t');
-      if(a === 'skip') finish(true); else if(a === 'next') next(); else if(a === 'prev') prev(); else if(a === 'end') finish(false);
-      else if(a === 'jobs'){ finish(false); go('jobs'); }
+      if(a === 'skip') finish(); else if(a === 'next') next(); else if(a === 'prev') prev(); else if(a === 'end') finish();
+      else if(a === 'jobs'){ finish(); go('jobs'); }
+      else if(a === 'dot'){ var n = +b.getAttribute('data-n'); if(n && n !== i) show(n, n > i ? 1 : -1); }
     });
-    d.body.appendChild(root);
+    d.body.appendChild(root); d.body.classList.add('cu-tv-on');
     requestAnimationFrame(function(){ root.classList.add('on'); });
   }
   function count(){ return STEPS.filter(function(s){ return s.k !== 'hi' && s.k !== 'bye'; }).length; }
+  // progression : un segment par étape, regroupés par chapitre
   function bar(){
-    var n = count(), cur = Math.min(Math.max(i, 0), n);
-    var h = '<div class="cu-tour-bar" aria-hidden="true">';
-    for(var k = 1; k <= n; k++) h += '<i class="' + (k < cur ? 'done' : k === cur ? 'cur' : '') + '"></i>';
+    var n = count(), h = '<div class="cu-tv-bar" aria-hidden="true">', last = -1;
+    for(var k = 1; k <= n; k++){
+      var s = STEPS[k], ch = s && s.ch != null ? s.ch : 0;
+      if(last !== -1 && ch !== last) h += '<span class="gap"></span>';
+      last = ch;
+      h += '<i class="' + (k < i ? 'done' : k === i ? 'cur' : '') + '" data-t="dot" data-n="' + k + '"></i>';
+    }
     return h + '</div>';
   }
-  function hudSvg(){
-    return '<svg class="cu-tour-radar" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="38"/><circle cx="60" cy="60" r="20"/>' +
-      '<path d="M60 2v116M2 60h116" class="ax"/><path class="sw" d="M60 60 L60 4 A56 56 0 0 1 108 32 Z"/><circle class="bl" cx="86" cy="38" r="3"/><circle class="bl b2" cx="38" cy="82" r="2.4"/></svg>';
-  }
-  function name(){ var p = prof(); return p ? (p.rsi_handle || p.discord_username || '') : ''; }
-
-  function renderCard(s){
-    var t = T(), n = count(), last = i === STEPS.length - 1;
-    var html;
-    if(s.k === 'hi' && NEWS && NEWS.length > 2){
-      // retour après une longue absence : une phrase et les titres seulement (pas tous les textes, la fenêtre déborderait) ;
-      // la visite qui suit ne montre que les parties nouvelles
-      var Ll = lang(), shown = NEWS.slice(0, 5);
-      html = '<div class="cu-tour-in cu-tour-hi is-news is-long">' + hudSvg() +
-        '<div class="cu-tour-k"><i></i>' + esc(t.nwK) + ' · ' + esc(t.nwMany.replace('{n}', NEWS.length)) + '</div>' +
-        '<h2>' + esc(t.nwHey) + (name() ? ' <span>' + esc(name()) + '</span>' : '') + ', ' + esc(t.nwLong) + '</h2>' +
-        '<p>' + esc(t.nwLongS.replace('{n}', NEWS.length)) + '</p>' +
-        '<ul class="cu-tour-nwl">' + shown.map(function(x, k){ var c = x[Ll] || x.fr; return '<li style="--i:' + k + '">' + esc(c.t) + '</li>'; }).join('') +
-          (NEWS.length > shown.length ? '<li class="more" style="--i:' + shown.length + '">' + esc(t.nwMore.replace('{n}', NEWS.length - shown.length)) + '</li>' : '') + '</ul>' +
-        '<div class="cu-tour-big"><button type="button" class="btn-primary" data-t="next">' + esc(t.nwLongGo) + ' ›</button>' +
-        '<button type="button" class="btn-secondary" data-t="skip">' + esc(t.nwLater) + '</button></div></div>';
-    } else if(s.k === 'hi' && NEWS){
-      // fenêtre « nouveauté » : on salue le joueur, on nomme la (les) fonctionnalité(s), Voir / Passer
-      var L = lang();
-      html = '<div class="cu-tour-in cu-tour-hi is-news">' + hudSvg() +
-        '<div class="cu-tour-k"><i></i>' + esc(t.nwK) + ' · ' + esc(NEWS.length > 1 ? t.nwMany.replace('{n}', NEWS.length) : t.nwOne) + '</div>' +
-        '<h2>' + esc(t.nwHey) + (name() ? ' <span>' + esc(name()) + '</span>' : '') + ',</h2>' +
-        NEWS.map(function(x){ var c = x[L] || x.fr; return '<div class="cu-tour-nw"><b>' + esc(c.t) + '</b><p>' + esc(c.s) + '</p></div>'; }).join('') +
-        '<div class="cu-tour-big"><button type="button" class="btn-primary" data-t="next">' + esc(t.nwSee) + ' ›</button>' +
-        '<button type="button" class="btn-secondary" data-t="skip">' + esc(t.nwSkip) + '</button></div></div>';
-    } else if(s.k === 'hi'){
-      html = '<div class="cu-tour-in cu-tour-hi">' + hudSvg() +
-        '<div class="cu-tour-k"><i></i>' + esc(t.k) + ' · ' + esc(t.dur) + '</div>' +
-        '<h2>' + esc(t.hiT) + (name() ? ',<br><span>' + esc(name()) + '</span>' : '') + '</h2><p>' + esc(t.hiS) + '</p>' +
-        '<div class="cu-tour-big"><button type="button" class="btn-primary" data-t="next">' + esc(t.go) + ' ›</button>' +
-        '<button type="button" class="btn-secondary" data-t="skip">' + esc(t.skip) + '</button></div></div>';
-    } else if(s.k === 'bye'){
-      html = '<div class="cu-tour-in cu-tour-hi is-bye">' + hudSvg() +
-        '<div class="cu-tour-k"><i></i>' + esc(t.k) + ' · ' + n + '/' + n + '</div>' +
-        '<h2>' + esc(t.byeT) + '</h2><p>' + esc(t.byeS) + '</p>' + bar() +
-        '<div class="cu-tour-big"><button type="button" class="btn-primary" data-t="jobs">' + esc(t.byeGo) + ' ›</button>' +
-        '<button type="button" class="btn-secondary" data-t="end">' + esc(t.end) + '</button></div></div>';
-    } else {
-      var st = t.steps[s.k];
-      html = '<div class="cu-tour-in">' +
-        '<div class="cu-tour-k"><i></i>' + esc(NEWS ? t.nwK : t.k) + '<em>' + (i < 10 ? '0' : '') + i + ' / ' + (n < 10 ? '0' : '') + n + '</em></div>' +
-        '<h3>' + esc(st[0]) + '</h3><p>' + esc(st[1]) + '</p>' + bar() +
-        '<div class="cu-tour-nav"><button type="button" class="btn-secondary btn-sm" data-t="prev"' + (i <= 1 ? ' disabled' : '') + '>‹ ' + esc(t.prev) + '</button>' +
-        '<button type="button" class="btn-primary btn-sm" data-t="next">' + (last ? esc(t.nwEnd) : esc(t.next) + ' ›') + '</button></div>' +
-        '<button type="button" class="cu-tour-skipm" data-t="skip">' + esc(t.skip) + ' ✕</button></div>';
+  // séquence d'ouverture / de fin : radar et anneaux, journal de bord qui s'écrit, titre qui arrive comme un signal
+  function sceneHtml(kind){
+    var t = T(), nm = name();
+    var rings = '<div class="cu-tv-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="sw"></b></div>';
+    if(kind === 'hi'){
+      return '<div class="cu-tv-scene is-hi">' + rings +
+        '<div class="cu-tv-logo" aria-hidden="true">' + LOGO + '</div>' +
+        '<ol class="cu-tv-log">' +
+          '<li style="--i:0"><span>' + esc(t.boot[0]) + '</span><b>OK</b></li>' +
+          '<li style="--i:1"><span>' + esc(t.boot[1]) + '</span><b>' + esc(nm || t.guest) + '</b></li>' +
+          '<li style="--i:2"><span>' + esc(t.boot[2]) + '</span><b>›</b></li></ol>' +
+        '<h2 class="cu-tv-big" data-dec="' + esc(t.hiT) + '">' + esc(t.hiT) + '</h2>' +
+        (nm ? '<div class="cu-tv-who"><span>' + esc(t.pilot) + '</span><b>' + esc(nm) + '</b></div>' : '') +
+        '<p>' + esc(t.hiS) + '</p>' +
+        '<div class="cu-tv-acts"><button type="button" class="btn-primary" data-t="next">' + esc(t.go) + ' ›</button><button type="button" class="btn-secondary" data-t="skip">' + esc(t.later) + '</button></div></div>';
     }
-    card.classList.toggle('is-modal', s.k === 'hi' || s.k === 'bye');
+    if(kind === 'overlay'){
+      var st = t.steps.overlay;
+      return '<div class="cu-tv-scene is-ov">' + rings +
+        '<div class="cu-tv-k"><i></i>' + esc(t.chap) + ' 05 · ' + esc(t.chaps[4]) + '<em>' + pad(i) + ' / ' + pad(count()) + '</em></div>' +
+        '<div class="cu-tv-ovmock" aria-hidden="true"><div class="g"></div><div class="p l"><i></i><i></i><i></i><i></i></div><div class="p r"><i></i><i></i></div><div class="pill"></div></div>' +
+        '<h2 class="cu-tv-big" data-dec="' + esc(st[0]) + '">' + esc(st[0]) + '</h2><p>' + esc(st[1]) + '</p>' + bar() +
+        '<div class="cu-tv-acts"><button type="button" class="btn-secondary" data-t="prev">‹ ' + esc(t.prev) + '</button><button type="button" class="btn-primary" data-t="next">' + esc(t.next) + ' ›</button></div></div>';
+    }
+    // fin : compte à rebours en volets, puis les étoiles s'étirent (vitesse quantique)
+    return '<div class="cu-tv-scene is-bye">' + rings + '<div class="cu-tv-warp" aria-hidden="true">' + Array.apply(null, Array(36)).map(function(_, k){ return '<i style="--a:' + (k * 10) + 'deg;--d:' + ((k * 37) % 9) / 10 + 's"></i>'; }).join('') + '</div>' +
+      '<div class="cu-tv-k"><i></i>' + esc(t.byeK) + '</div>' +
+      '<div class="cu-tv-cd" aria-hidden="true"><b>3</b><b>2</b><b>1</b></div>' +
+      '<h2 class="cu-tv-big" data-dec="' + esc(t.byeT) + '">' + esc(t.byeT) + '</h2><p>' + esc(t.byeS) + '</p>' +
+      '<div class="cu-tv-acts"><button type="button" class="btn-primary" data-t="jobs">' + esc(t.byeGo) + ' ›</button><button type="button" class="btn-secondary" data-t="end">' + esc(t.end) + '</button></div></div>';
+  }
+  function newsHtml(){
+    var t = T(), L = lang();
+    if(NEWS.length > 2){
+      // retour après une longue absence : une phrase et les titres seulement ; la visite qui suit ne montre que les parties nouvelles
+      var shown = NEWS.slice(0, 5);
+      return '<div class="cu-tv-scene is-news"><div class="cu-tv-k"><i></i>' + esc(t.nwK) + ' · ' + esc(t.nwMany.replace('{n}', NEWS.length)) + '</div>' +
+        '<h2 class="cu-tv-big">' + esc(t.nwHey) + (name() ? ' <span>' + esc(name()) + '</span>' : '') + ', ' + esc(t.nwLong) + '</h2>' +
+        '<p>' + esc(t.nwLongS.replace('{n}', NEWS.length)) + '</p>' +
+        '<ul class="cu-tv-nwl">' + shown.map(function(x, k){ var c = x[L] || x.fr; return '<li style="--i:' + k + '">' + esc(c.t) + '</li>'; }).join('') +
+          (NEWS.length > shown.length ? '<li class="more" style="--i:' + shown.length + '">' + esc(t.nwMore.replace('{n}', NEWS.length - shown.length)) + '</li>' : '') + '</ul>' +
+        '<div class="cu-tv-acts"><button type="button" class="btn-primary" data-t="next">' + esc(t.nwLongGo) + ' ›</button><button type="button" class="btn-secondary" data-t="skip">' + esc(t.nwLater) + '</button></div></div>';
+    }
+    return '<div class="cu-tv-scene is-news"><div class="cu-tv-k"><i></i>' + esc(t.nwK) + ' · ' + esc(NEWS.length > 1 ? t.nwMany.replace('{n}', NEWS.length) : t.nwOne) + '</div>' +
+      '<h2 class="cu-tv-big">' + esc(t.nwHey) + (name() ? ' <span>' + esc(name()) + '</span>' : '') + ',</h2>' +
+      NEWS.map(function(x){ var c = x[L] || x.fr; return '<div class="cu-tv-nw"><b>' + esc(c.t) + '</b><p>' + esc(c.s) + '</p></div>'; }).join('') +
+      '<div class="cu-tv-acts"><button type="button" class="btn-primary" data-t="next">' + esc(t.nwSee) + ' ›</button><button type="button" class="btn-secondary" data-t="skip">' + esc(t.nwSkip) + '</button></div></div>';
+  }
+  function renderCard(s){
+    var t = T(), n = count(), last = i === STEPS.length - 1, scene = !!(s.k === 'hi' || s.k === 'bye' || s.scene);
+    var html;
+    if(s.k === 'hi' && NEWS) html = newsHtml();
+    else if(s.k === 'hi') html = sceneHtml('hi');
+    else if(s.k === 'bye') html = sceneHtml('bye');
+    else if(s.scene) html = sceneHtml(s.k);
+    else {
+      var st = t.steps[s.k], ch = s.ch || 0;
+      html = '<div class="cu-tv-in">' +
+        '<div class="cu-tv-k"><i></i>' + esc(NEWS ? t.nwK : t.chap + ' ' + pad(ch + 1) + ' · ' + t.chaps[ch]) + '</div>' +
+        '<div class="cu-tv-head"><span class="cu-tv-n" aria-hidden="true">' + pad(i) + '</span><h3 data-dec="' + esc(st[0]) + '">' + esc(st[0]) + '</h3></div>' +
+        '<p>' + esc(st[1]) + '</p>' + bar() +
+        '<div class="cu-tv-nav"><button type="button" class="btn-secondary btn-sm" data-t="prev"' + (i <= 1 ? ' disabled' : '') + '>‹ ' + esc(t.prev) + '</button>' +
+        '<span class="cu-tv-of">' + pad(i) + ' / ' + pad(n) + '</span>' +
+        '<button type="button" class="btn-primary btn-sm" data-t="next">' + (last ? esc(t.nwEnd) : esc(t.next) + ' ›') + '</button></div></div>';
+    }
+    card.classList.toggle('is-scene', scene);
+    root.classList.toggle('is-scene', scene);
+    root.setAttribute('data-k', s.k);
     card.innerHTML = html;
-    root.classList.toggle('is-modal', s.k === 'hi' || s.k === 'bye');
+    var h = card.querySelector('[data-dec]'); if(h) decrypt(h, h.getAttribute('data-dec'));
     var f = card.querySelector('[data-t="next"], [data-t="jobs"]'); if(f) try{ f.focus({ preventScroll:true }); }catch(e){}
   }
 
-  // projecteur + carte autour de la cible
+  // cadre à équerres autour de la cible + console à côté + fil qui les relie
   function place(){
     if(!root) return;
     var vw = w.innerWidth, vh = w.innerHeight, mobile = vw < 700;
-    // la page peut redessiner l'élément visé (rendu des Jobs…) : on le retrouve par son sélecteur
-    if(target && !target.isConnected){ var st0 = STEPS[i]; target = st0 && st0.sel ? find(st0.sel) : null; }
+    var st0 = STEPS[i];
+    if(target && (!target.isConnected || (st0 && st0.live && !busy))){ var nt = st0 && st0.sel ? find(st0.sel) : null; if(nt || !target.isConnected) target = nt; }   // la page a redessiné l'élément (ou le parcours a avancé) : on le retrouve
     if(!target){
-      hole.classList.add('is-none');
+      hole.classList.add('is-none'); tag.classList.remove('on'); link.classList.remove('on');
       hole.style.left = (vw / 2) + 'px'; hole.style.top = (vh / 2) + 'px'; hole.style.width = '0px'; hole.style.height = '0px';
       card.style.left = ''; card.style.top = ''; card.removeAttribute('data-side');
       return;
     }
-    var r = target.getBoundingClientRect(), pad = 8;
-    var x = Math.max(4, r.left - pad), y = Math.max(4, r.top - pad), ww = Math.min(vw - 8, r.width + pad * 2), hh = Math.min(vh - 8, r.height + pad * 2);
+    var r = target.getBoundingClientRect(), pad0 = 10;
+    var x = Math.max(4, r.left - pad0), y = Math.max(4, r.top - pad0), ww = Math.min(vw - 8 - x, r.width + pad0 * 2), hh = Math.min(vh - 8 - y, r.height + pad0 * 2);
     hole.classList.remove('is-none');
     hole.style.left = x + 'px'; hole.style.top = y + 'px'; hole.style.width = ww + 'px'; hole.style.height = hh + 'px';
-    if(mobile){ card.style.left = ''; card.style.top = ''; card.setAttribute('data-side', (y + hh / 2) > vh * 0.55 ? 'top' : 'bottom'); return; }
-    var cw = card.offsetWidth || 360, ch = card.offsetHeight || 220, gap = 18, side, cx, cy;
-    if(x + ww + gap + cw < vw - 12){ side = 'right'; cx = x + ww + gap; cy = y + hh / 2 - ch / 2; }
-    else if(y + hh + gap + ch < vh - 12){ side = 'bottom'; cx = x + ww / 2 - cw / 2; cy = y + hh + gap; }
-    else if(y - gap - ch > 12){ side = 'top'; cx = x + ww / 2 - cw / 2; cy = y - gap - ch; }
-    else { side = 'left'; cx = x - gap - cw; cy = y + hh / 2 - ch / 2; }
-    cx = Math.max(12, Math.min(vw - cw - 12, cx)); cy = Math.max(12, Math.min(vh - ch - 84, cy));
+    tag.textContent = T().target + ' · ' + pad(i); tag.style.left = x + 'px'; tag.style.top = Math.max(4, y - 22) + 'px'; tag.classList.add('on');
+    if(mobile){ card.style.left = ''; card.style.top = ''; card.setAttribute('data-side', (y + hh / 2) > vh * 0.55 ? 'top' : 'bottom'); link.classList.remove('on'); return; }
+    var cw = card.offsetWidth || 400, ch = card.offsetHeight || 260, gap = 46, side, cx, cy;
+    if(x + ww + gap + cw < vw - 16){ side = 'right'; cx = x + ww + gap; cy = y + hh / 2 - ch / 2; }
+    else if(x - gap - cw > 16){ side = 'left'; cx = x - gap - cw; cy = y + hh / 2 - ch / 2; }
+    else if(y + hh + gap + ch < vh - 16){ side = 'bottom'; cx = x + ww / 2 - cw / 2; cy = y + hh + gap; }
+    else if(y - gap - ch > 16){ side = 'top'; cx = x + ww / 2 - cw / 2; cy = y - gap - ch; }
+    else { side = 'over'; cx = vw - cw - 28; cy = vh - ch - 28; }   // cible plein écran (carte du commerce) : la console se pose dans un coin
+    cx = Math.max(16, Math.min(vw - cw - 16, cx)); cy = Math.max(16, Math.min(vh - ch - 16, cy));
     card.setAttribute('data-side', side); card.style.left = cx + 'px'; card.style.top = cy + 'px';
+    // le fil : du bord de la console au bord du cadre, en équerre
+    var ax, ay, bx, by, path;
+    if(side === 'right'){ ax = cx; ay = Math.max(cy + 24, Math.min(cy + ch - 24, y + hh / 2)); bx = x + ww; by = Math.max(y + 8, Math.min(y + hh - 8, ay)); path = 'M' + ax + ' ' + ay + 'H' + (ax + bx) / 2 + 'V' + by + 'H' + bx; }
+    else if(side === 'left'){ ax = cx + cw; ay = Math.max(cy + 24, Math.min(cy + ch - 24, y + hh / 2)); bx = x; by = Math.max(y + 8, Math.min(y + hh - 8, ay)); path = 'M' + ax + ' ' + ay + 'H' + (ax + bx) / 2 + 'V' + by + 'H' + bx; }
+    else if(side === 'bottom'){ ax = Math.max(cx + 24, Math.min(cx + cw - 24, x + ww / 2)); ay = cy; bx = Math.max(x + 8, Math.min(x + ww - 8, ax)); by = y + hh; path = 'M' + ax + ' ' + ay + 'V' + (ay + by) / 2 + 'H' + bx + 'V' + by; }
+    else if(side === 'top'){ ax = Math.max(cx + 24, Math.min(cx + cw - 24, x + ww / 2)); ay = cy + ch; bx = Math.max(x + 8, Math.min(x + ww - 8, ax)); by = y; path = 'M' + ax + ' ' + ay + 'V' + (ay + by) / 2 + 'H' + bx + 'V' + by; }
+    if(path){ link.querySelector('path').setAttribute('d', path); var c = link.querySelector('circle'); c.setAttribute('cx', bx); c.setAttribute('cy', by); link.classList.add('on'); }
+    else link.classList.remove('on');
   }
-  function loop(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(function(){ place(); }); }
 
   // Commerce : le parcours se joue tout seul le temps de son étape (CUTrade.demo), puis redevient celui du joueur
   var peeked = false;
+  function peek(v){ if(v === peeked) return; peeked = v; try{ w.CUTrade && w.CUTrade.demo(v); }catch(e){} }
   // radio : un extrait en fondu pendant l'étape, puis la radio redevient comme le joueur l'avait laissée
-  // (le panneau radio s'ouvre depuis « Hors service » ; on le referme seulement si c'est la visite qui l'a ouvert)
   var musicPanel = false;
-  function music(on){
+  function music(v){
     var M = w.CUMusic; if(!M) return;
     try{
-      if(on){ if(!M.panelOpen()){ M.panel(true, { lang:function(){ return LANGX(); } }); musicPanel = true; } M.preview(true); }
+      if(v){ if(!M.panelOpen()){ M.panel(true, { lang:lang }); musicPanel = true; } M.preview(true); }
       else{ M.preview(false); if(musicPanel){ musicPanel = false; M.panel(false); } }
     }catch(e){}
   }
-  // panneau radio ouvert sur la liste des stations, carte « Crée ta radio » à l'écran
   function radioCard(){
     var M = w.CUMusic; if(!M) return;
-    try{ M.preview(false); if(!M.panelOpen()){ M.panel(true, { lang:function(){ return LANGX(); } }); musicPanel = true; }
+    try{ M.preview(false); if(!M.panelOpen()){ M.panel(true, { lang:lang }); musicPanel = true; }
       var bk = d.querySelector('.cu-mp-pop [data-mp="back"]'); if(bk) bk.click();
       var c = d.querySelector('.cu-mp-pop .cu-mp-mk'); if(c) c.scrollIntoView({ block:'nearest' }); }catch(e){}
   }
-  function LANGX(){ try{ return LANG === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
-  function peek(on){ if(on === peeked) return; peeked = on; try{ w.CUTrade && w.CUTrade.demo(on); }catch(e){} }
+
   async function show(n, dir){
     if(busy) return; busy = true;
     i = n; var s = STEPS[i];
-    card.classList.add('out');
+    card.classList.add('out'); root.classList.remove('is-hit');
     if(s.k !== 'trade') peek(false);
-    if(s.k !== 'music' && s.k !== 'myradio') music(false); else if(s.k === 'myradio' && w.CUMusic) w.CUMusic.preview(false);
+    if(s.k !== 'music' && s.k !== 'myradio') music(false); else if(s.k === 'myradio' && w.CUMusic) try{ w.CUMusic.preview(false); }catch(e){}
     if(s.prep){ try{ s.prep(); }catch(e){} }
     target = null;
     if(s.tap){
-      var tp = null, open = s.tapIf ? !s.tapIf() : false;
-      for(var k0 = 0; k0 < 20 && !tp; k0++){ tp = find(s.tap); if(!tp) await wait(100); }
-      if(tp && !open && w.CUKit && w.CUKit.tap){
-        // 1) projecteur + explication sur le bouton, 2) le curseur clique, 3) l'outil se déplie et le projecteur le suit
-        try{ var rt = tp.getBoundingClientRect(); if(rt.top < 0 || rt.bottom > w.innerHeight) tp.scrollIntoView({ block:'center', behavior:'auto' }); }catch(e){}
-        target = tp; renderCard(s); place(); card.classList.remove('out');
-        var mine = i; await wait(reduced ? 0 : 450);
+      var tp = null, need = s.tapIf ? s.tapIf() : true;
+      for(var k0 = 0; k0 < 15 && !tp; k0++){ tp = find(s.tap); if(!tp) await wait(100); }
+      if(tp && need && w.CUKit && w.CUKit.tap){
+        // 1) cadre + explication sur le bouton, 2) le curseur clique, 3) l'écran s'ouvre et le cadre le suit
+        try{ var rt = tp.getBoundingClientRect(); if(rt.top < 0 || rt.bottom > w.innerHeight) tp.scrollIntoView({ block:'center' }); }catch(e){}
+        if(s.noClick){ target = find(s.sel) || tp; }
+        else target = tp;
+        renderCard(s); place(); card.classList.remove('out'); ripple(tp);
+        var mine = i; await wait(reduced ? 0 : 520);
         if(!running || i !== mine){ busy = false; return; }
         tapping = true; await w.CUKit.tap(tp); tapping = false;
         if(!running || i !== mine){ busy = false; return; }
         if(queued){ var q = queued; queued = 0; if(s.afterTap){ try{ s.afterTap(); }catch(e){} } busy = false; return q > 0 ? next() : prev(); }   // Suivant / Précédent cliqué pendant l'animation
+        if(s.afterTap){ try{ s.afterTap(); }catch(e){} }
+        if(s.noClick){ busy = false; return; }   // bouton à maintenir : on montre le geste, sans valider l'action
+        target = null; card.classList.add('out'); await wait(reduced ? 60 : 480);
       }
+      else if(s.afterTap && need){ try{ s.afterTap(); }catch(e){} }
     }
-    if(s.afterTap){ try{ s.afterTap(); }catch(e){} }
-    if(s.tap && target && s.sel && s.sel.length > 1){ target = null; await wait(reduced ? 60 : 400); }   // après le clic : le projecteur passe du bouton au panneau qu'il ouvre
     if(s.sel){
-      for(var k = 0; k < 20 && !target; k++){ target = find(s.sel); if(!target) await wait(100); }
-      if(!target){ busy = false; if(i + (dir || 1) > STEPS.length - 1){ finish(false); return; } return show(Math.max(1, i + (dir || 1)), dir); }   // élément absent (mobile, droits…) : on saute l'étape
+      for(var k = 0; k < 25 && !target; k++){ target = find(s.sel); if(!target) await wait(100); }
+      if(!target){ busy = false; var nx = i + (dir || 1); if(nx > STEPS.length - 1){ finish(); return; } return show(Math.max(1, nx), dir); }   // élément absent (téléphone, droits…) : étape sautée
       try{ var r0 = target.getBoundingClientRect(); if(r0.top < 0 || r0.bottom > w.innerHeight) target.scrollIntoView({ block:'center', behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
     }
-    await wait(reduced ? 0 : 160);
+    await wait(reduced ? 0 : 180);
     renderCard(s); place();
-    requestAnimationFrame(function(){ card.classList.remove('out'); place(); });
-    setTimeout(place, 350); setTimeout(place, 900);
+    requestAnimationFrame(function(){ card.classList.remove('out'); place(); root.classList.add('is-hit'); });
+    ripple(target, s.k === 'hi' || s.k === 'bye' || s.scene);
+    setTimeout(place, 380); setTimeout(place, 1000);
     busy = false;
   }
   var tapping = false, queued = 0;
-  function next(){ if(tapping){ queued = 1; return; } if(i < STEPS.length - 1) show(i + 1, 1); else finish(false); }
+  function next(){ if(tapping){ queued = 1; return; } if(i < STEPS.length - 1) show(i + 1, 1); else finish(); }
   function prev(){ if(tapping){ queued = -1; return; } if(i > 1) show(i - 1, -1); }
   function onKey(e){
     if(!running) return;
-    if(e.key === 'Escape'){ e.preventDefault(); finish(true); }
+    if(e.key === 'Escape'){ e.preventDefault(); finish(); }
     else if(e.key === 'ArrowRight' || (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button')))){ e.preventDefault(); next(); }
     else if(e.key === 'ArrowLeft'){ e.preventDefault(); prev(); }
   }
   // nouveautés : la plus récente vue (ou passée) est retenue sur le profil, donc sur tous les appareils et dans l'overlay
   function NSK(){ return 'cu-news-seen:' + (uid() || '-'); }
   function pendingNews(){
-    // vue sur le profil OU sur cet appareil (si la colonne news_seen manque encore) = vue
     if(!w.CU_NEWS_PENDING) return [];
     var p = prof(), a = w.CU_NEWS_PENDING(p && p.news_seen || null), b = null;
     try{ b = localStorage.getItem(NSK()); }catch(e){}
@@ -319,20 +369,19 @@
   }
   function finish(){
     if(!running) return; running = false; markDone(); peek(false); music(false);
-    d.removeEventListener('keydown', onKey, true); w.removeEventListener('resize', loop); w.removeEventListener('scroll', loop, true);
-    var r = root; root = null; r.classList.remove('on'); r.classList.add('bye');
-    setTimeout(function(){ r.remove(); }, reduced ? 0 : 420);
+    d.removeEventListener('keydown', onKey, true); w.removeEventListener('resize', place); w.removeEventListener('scroll', place, true);
+    var r = root; root = null; r.classList.remove('on'); r.classList.add('bye'); d.body.classList.remove('cu-tv-on');
+    setTimeout(function(){ r.remove(); }, reduced ? 0 : 520);
   }
   function start(news){
     if(running || !uid()) return; running = true;
     NEWS = news && news.length ? news : null;
-    STEPS = NEWS ? newsSteps(NEWS) : TOUR_STEPS;
+    STEPS = NEWS ? newsSteps(NEWS) : TOUR_STEPS.filter(function(s){ return !s.news; });
     build(); i = 0;
-    d.addEventListener('keydown', onKey, true); w.addEventListener('resize', loop); w.addEventListener('scroll', loop, true);
+    d.addEventListener('keydown', onKey, true); w.addEventListener('resize', place); w.addEventListener('scroll', place, true);
     show(0, 1);
-    clearInterval(start.t); start.t = setInterval(function(){ if(running) place(); else clearInterval(start.t); }, 700);   // suit l'élément si la page bouge
+    clearInterval(start.t); start.t = setInterval(function(){ if(running) place(); else clearInterval(start.t); }, 600);   // suit l'élément si la page bouge
   }
-
   // étapes d'une (ou plusieurs) nouveauté(s) : celles de la visite complète, citées par leur clé dans cu-news.js
   function newsSteps(news){
     var keys = [];
@@ -351,7 +400,7 @@
     var block = ['#bootOverlay', '#rsiGateOverlay'].some(function(s){ var el = d.querySelector(s); return el && !el.hidden; });
     if(block || d.hidden) return false;
     if(d.querySelector('.cu-crew-ov, .cu-jmodal, .modal-overlay:not([hidden])')) return false;
-    return !!d.querySelector('#cuNav');
+    return !!d.querySelector('.spx.sp-nav .navs, .spx.sp-tabbar .tab');
   }
   var okSince = 0;
   setInterval(function(){
@@ -360,17 +409,9 @@
     else okSince = 0;
   }, 400);
 
-  // « Revoir la visite guidée » dans le panneau réglages
-  function addReplay(){
-    var panel = d.getElementById('settingsPanel'); if(!panel || panel.querySelector('.cu-tour-replay')) return;
-    var b = d.createElement('button'); b.type = 'button'; b.className = 'btn-secondary cu-tour-replay';
-    b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 1.5"/></svg><span></span>';
-    b.addEventListener('click', function(e){ e.stopPropagation(); panel.hidden = true; start(); });
-    var lo = panel.querySelector('.btn-logout'); if(lo) panel.insertBefore(b, lo.previousElementSibling && lo.previousElementSibling.tagName === 'HR' ? lo.previousElementSibling : lo); else panel.appendChild(b);
-  }
-  function label(){ var b = d.querySelector('.cu-tour-replay span'); if(b) b.textContent = T().replay; }
-  if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ addReplay(); label(); }); else { addReplay(); label(); }
+  // « Revoir la visite guidée » : la ligne du menu du pilote (cu-me.js, data-me="tour") porte ce libellé
+  function label(){ [].forEach.call(d.querySelectorAll('.cu-tour-replay .cu-me-l'), function(b){ if(b.textContent !== T().replay) b.textContent = T().replay; }); }
   setInterval(label, 1500);
 
-  w.CUTour = { start:function(){ start(); }, news:function(all){ start(all ? (w.CU_NEWS || []).slice(0, 1) : pendingNews()); }, stop:function(){ finish(true); }, TX:TX };
+  w.CUTour = { start:function(){ start(); }, news:function(all){ start(all ? (w.CU_NEWS || []).slice(0, 1) : pendingNews()); }, stop:function(){ finish(); }, TX:TX };
 })();

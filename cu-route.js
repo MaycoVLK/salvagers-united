@@ -542,10 +542,11 @@
         if(cam.cx == null){ cam.cx = x; cam.cy = y; }
         var z;
         if(k < .78){ cam.cx += (x - cam.cx) * .14; cam.cy += (y - cam.cy) * .14; z = clampZ({ x:cam.cx - cam.w * visFr() / 2, y:cam.cy - cam.w * AR / 2, w:cam.w, h:cam.w * AR }); cam.last = z; }
-        else { var u = Math.min(1, (k - .78) / .22); u = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; var A = cam.last || cam.f, F = cam.f;
+        else { var u = Math.min(1, (k - .78) / .22); u = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; if(!cam.f2){ var Zs = Z; fit(r); cam.f2 = Z; Z = Zs; }   // vue d'ensemble recalculée maintenant : la colonne d'infos est en place
+          var A = cam.last || cam.f, F = cam.f2;
           z = { x:A.x + (F.x - A.x) * u, y:A.y + (F.y - A.y) * u, w:A.w + (F.w - A.w) * u, h:A.h + (F.h - A.h) * u }; }
         Z = z; sv.setAttribute('viewBox', Z.x.toFixed(1) + ' ' + Z.y.toFixed(1) + ' ' + Z.w.toFixed(1) + ' ' + Z.h.toFixed(1));
-        if(k >= 1){ Z = cam.f; cam = null; redrawMap(); }   // fin du vol : vue d'ensemble, textes redessinés à la bonne taille
+        if(k >= 1){ Z = cam.f2 || cam.f; cam = null; redrawMap(); }   // fin du vol : vue d'ensemble, textes redessinés à la bonne taille
       }
       var reached = 0; geo.at.forEach(function(ix, j){ if(geo.len[ix] <= want + 0.5) reached = j; });
       [].forEach.call(el.querySelectorAll('[data-stop]'), function(g){ var j = +g.getAttribute('data-stop'); g.setAttribute('opacity', j <= reached ? '1' : '.3'); g.classList.toggle('is-done', j <= reached); g.classList.toggle('is-now', j === reached && k < 1); });

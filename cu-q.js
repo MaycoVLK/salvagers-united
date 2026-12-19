@@ -109,7 +109,7 @@
     // échos radar
     if(now > term.next){ term.rip.push({ x:TO + Math.floor(Math.random() * cols) * TG, y:TO + Math.floor(Math.random() * rows) * TG, t:now }); term.next = now + 2200 + Math.random() * 2600; }
     for(var k = term.rip.length - 1; k >= 0; k--){
-      var R = term.rip[k], p = (now - R.t) / (R.big ? 3000 : 2800); if(p >= 1){ term.rip.splice(k, 1); continue; }
+      var R = term.rip[k], p = (now - R.t) / (R.big ? 3000 : 2800); if(p >= 1){ term.rip.splice(k, 1); continue; } if(p < 0) continue;
       var rr = (1 - Math.pow(1 - p, 2)) * (R.big ? 900 : 520), bw = 26, lo = rr - bw, hi = rr + bw;
       // onde : un anneau doux, puis les points de la grille qu'elle traverse s'allument
       ctx.globalAlpha = (1 - p) * .14; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(R.x, R.y, rr, 0, 6.2832); ctx.stroke();
@@ -512,5 +512,7 @@
   try{ if(!root.getAttribute('data-da')) root.setAttribute('data-da', localStorage.getItem(KEY) || DEF); }catch(e){ root.setAttribute('data-da', DEF); }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
 
-  w.CUQ = { da:da, set:set, skin:skin, skins:SKINS, pal:palSet, pals:PALS, warp:warp, decrypt:decrypt, rails:rails, enter:enter, palette:openPal };
+  // un halo sur la grille du style Terminal, à un point de l'écran (visite guidée : il part de l'élément montré)
+  function ripple(x, y, big){ if(!isTerm() || rm() || !on()) return; term.rip.push({ x:TO + Math.round((x - TO) / TG) * TG, y:TO + Math.round((y - TO) / TG) * TG, t:performance.now(), big:big ? 1 : 0 }); if(term.rip.length > 6) term.rip.shift(); }
+  w.CUQ = { da:da, set:set, skin:skin, skins:SKINS, pal:palSet, pals:PALS, warp:warp, decrypt:decrypt, rails:rails, enter:enter, palette:openPal, ripple:ripple };
 })();

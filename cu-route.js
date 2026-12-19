@@ -494,19 +494,15 @@
       var fr = visFr(), wd = Math.max(x1 - x0, 380), ht = Math.max(y1 - y0, 250), ratio = fr / AR, mw = maxW();
       if(wd / ht > ratio) ht = wd / ratio; else wd = ht * ratio;
       var full = wd / fr; if(full > mw){ full = mw; wd = full * fr; ht = full * AR; }
-      Z = clampZ({ x:(x0 + x1) / 2 - wd / 2 - full * insL(), y:(y0 + y1) / 2 - ht / 2, w:full, h:full * AR });
+      Z = clampZ({ x:(x0 + x1) / 2 - wd / 2, y:(y0 + y1) / 2 - ht / 2, w:full, h:full * AR });
     }
     // dézoom maximal : toute la carte tient, en largeur comme en hauteur
-    // colonnes d'infos posées sur la carte : à droite (--rt-inset-r) et, dans l'overlay, à gauche (--rt-inset-l) ; la route est cadrée entre les deux
-    function insets(){ var b = el.querySelector('[data-map]'), r = 0, l = 0; try{ if(b){ var cs = getComputedStyle(b); r = parseFloat(cs.getPropertyValue('--rt-inset-r')) || 0; l = parseFloat(cs.getPropertyValue('--rt-inset-l')) || 0; } }catch(e){} if(!(pxW > 0) || r + l >= pxW * .75) return { r:0, l:0 }; return { r:r / pxW, l:l / pxW }; }
-    function visFr(){ var i = insets(); return 1 - i.r - i.l; }
-    function insL(){ return insets().l; }
-    function maxW(){ var W = Lo ? Lo.x1 - Lo.x0 : 1520, H = Lo ? Lo.y1 - Lo.y0 : 980; return Math.max(W / Math.max(.3, visFr()), H / AR); }   // dézoom max : toute la carte tient dans la partie visible
+    function visFr(){ var b = el.querySelector('[data-map]'), v = 0; try{ v = b ? parseFloat(getComputedStyle(b).getPropertyValue('--rt-inset-r')) || 0 : 0; }catch(e){} return pxW > 0 && v > 0 && v < pxW * .7 ? 1 - v / pxW : 1; }
+    function maxW(){ var W = Lo ? Lo.x1 - Lo.x0 : 1520, H = Lo ? Lo.y1 - Lo.y0 : 980; return Math.max(W, H / AR); }
     function clampZ(z){
       var x0 = Lo ? Lo.x0 : -260, x1 = Lo ? Lo.x1 : 1260, y0 = Lo ? Lo.y0 : -160, y1 = Lo ? Lo.y1 : 820;
       z.w = Math.max(160, Math.min(maxW(), z.w)); z.h = z.w * AR;
-      var ins = insets(), il = ins.l * z.w, ir = ins.r * z.w, vw = z.w - il - ir;   // la carte peut glisser sous les colonnes d'infos
-      z.x = vw >= x1 - x0 ? (x0 + x1) / 2 - vw / 2 - il : Math.max(x0 - il, Math.min(x1 - z.w + ir, z.x));   // plus grand que la carte : centrée dans la partie visible
+      z.x = z.w >= x1 - x0 ? (x0 + x1) / 2 - z.w / 2 : Math.max(x0, Math.min(x1 - z.w, z.x));   // plus grand que la carte : centrée
       z.y = z.h >= y1 - y0 ? (y0 + y1) / 2 - z.h / 2 : Math.max(y0, Math.min(y1 - z.h, z.y));
       return z;
     }
@@ -545,12 +541,11 @@
       if(cam && sv){
         if(cam.cx == null){ cam.cx = x; cam.cy = y; }
         var z;
-        if(k < .78){ cam.cx += (x - cam.cx) * .14; cam.cy += (y - cam.cy) * .14; z = clampZ({ x:cam.cx - cam.w * visFr() / 2 - cam.w * insL(), y:cam.cy - cam.w * AR / 2, w:cam.w, h:cam.w * AR }); cam.last = z; }
-        else { var u = Math.min(1, (k - .78) / .22); u = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; if(!cam.f2){ var Zs = Z; fit(r); cam.f2 = Z; Z = Zs; }   // vue d'ensemble recalculée maintenant : les colonnes d'infos sont en place
-          var A = cam.last || cam.f, F = cam.f2;
+        if(k < .78){ cam.cx += (x - cam.cx) * .14; cam.cy += (y - cam.cy) * .14; z = clampZ({ x:cam.cx - cam.w * visFr() / 2, y:cam.cy - cam.w * AR / 2, w:cam.w, h:cam.w * AR }); cam.last = z; }
+        else { var u = Math.min(1, (k - .78) / .22); u = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; var A = cam.last || cam.f, F = cam.f;
           z = { x:A.x + (F.x - A.x) * u, y:A.y + (F.y - A.y) * u, w:A.w + (F.w - A.w) * u, h:A.h + (F.h - A.h) * u }; }
         Z = z; sv.setAttribute('viewBox', Z.x.toFixed(1) + ' ' + Z.y.toFixed(1) + ' ' + Z.w.toFixed(1) + ' ' + Z.h.toFixed(1));
-        if(k >= 1){ Z = cam.f2 || cam.f; cam = null; redrawMap(); }   // fin du vol : vue d'ensemble, textes redessinés à la bonne taille
+        if(k >= 1){ Z = cam.f; cam = null; redrawMap(); }   // fin du vol : vue d'ensemble, textes redessinés à la bonne taille
       }
       var reached = 0; geo.at.forEach(function(ix, j){ if(geo.len[ix] <= want + 0.5) reached = j; });
       [].forEach.call(el.querySelectorAll('[data-stop]'), function(g){ var j = +g.getAttribute('data-stop'); g.setAttribute('opacity', j <= reached ? '1' : '.3'); g.classList.toggle('is-done', j <= reached); g.classList.toggle('is-now', j === reached && k < 1); });

@@ -1249,3 +1249,38 @@ html.cu-ovengine body.sp-on.cu-shell{ padding:20px 28px 48px !important; }
 html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-map{ left:0 !important; }
 html.cu-ovengine body.sp-on :is(#cuJobModal.sp-jf, .cu-dlg.cu-rd.is-page){ left:0 !important; top:0 !important; }
 @media (min-width:900px){ html.cu-ovengine body.sp-on :is(.cu-jmodal, .cu-dlg.cu-rd.is-page){ left:0 !important; } }
+
+/* 7.1 Commerce dans l'overlay (plein écran) : les 3 routes en colonne à gauche, posées sur la carte, en cartes complètes
+   (trajet départ → arrivée, gain, durée, gain à l'heure) ; la feuille de la route choisie reste à droite ; la route est cadrée entre les deux */
+@media (min-width:1100px){
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-map{ --rt-inset-l:400px; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-res{ position:fixed !important; left:28px; top:168px; z-index:6; width:356px; max-height:calc(100vh - 196px); overflow:auto !important; scrollbar-width:none;
+    display:flex !important; flex-direction:column !important; gap:10px !important; padding:0 !important; margin:0 !important; will-change:auto !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-res > .cu-rt-rc{ position:relative; display:flex !important; flex-direction:column; gap:10px !important; padding:16px 18px 14px 20px !important; opacity:1 !important;
+    background:linear-gradient(90deg, rgba(10,9,7,.94), rgba(10,9,7,.86)) !important; box-shadow:inset 0 0 0 1px var(--line, rgba(255,255,255,.1)) !important; backdrop-filter:blur(6px); }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc header{ display:flex !important; align-items:center; gap:8px; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc header b{ font-size:12px !important; letter-spacing:.14em !important; text-transform:uppercase; color:var(--muted) !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-rank{ font-size:11px !important; color:var(--muted); }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-tag{ display:inline-flex !important; margin-left:auto; }
+  /* le trajet, en clair */
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-path{ display:grid !important; gap:8px; min-width:0; margin:0 !important; font-size:15px; font-weight:700; color:var(--text, #eee); letter-spacing:.02em; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-path > span{ max-width:15ch !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-path > b{ font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-path svg{ opacity:.85; }
+  /* gain en grand à gauche, durée et gain à l'heure à droite */
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-gain{ display:flex !important; flex-wrap:wrap; align-items:baseline; gap:6px; margin:0 !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-gain b{ font-size:28px !important; line-height:1 !important; color:var(--ok, #4ee08a) !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-gain small{ display:inline !important; font-size:11px; color:var(--muted); letter-spacing:.08em; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts{ display:flex !important; gap:22px !important; margin:0 !important; padding:10px 0 0 !important; border:0 !important; border-top:1px solid var(--line, rgba(255,255,255,.1)) !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts > div{ display:flex !important; align-items:baseline; gap:8px; padding:0 !important; border:0 !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts dt{ display:block !important; font-size:9px !important; letter-spacing:.16em; text-transform:uppercase; color:var(--faint, #777) !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts dd{ font-size:13px !important; color:var(--text, #eee) !important; margin:0; white-space:nowrap; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc .ds-fn-facts > div + div dd::after{ content:none; }
+  /* la route choisie : trait d'accent, fond teinté, lueur ; les autres un ton en dessous */
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc:not(.is-best) :is(.ds-fn-path, .ds-fn-gain b){ opacity:.78; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc:not(.is-best):hover{ transform:translateX(4px); box-shadow:inset 0 0 0 1px var(--line-2, rgba(255,255,255,.2)) !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc.is-best{ background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, rgba(10,9,7,.94)), rgba(10,9,7,.9) 70%) !important;
+    box-shadow:inset 3px 0 0 var(--accent), inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 30px -12px var(--accent) !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc.is-best header b{ color:var(--accent) !important; }
+  html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-rc.is-best .ds-fn-rank{ color:var(--accent); }
+}

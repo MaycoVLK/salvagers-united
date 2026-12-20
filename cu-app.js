@@ -235,6 +235,8 @@ const UEX_ITEM_CATEGORIES = [
   75, // Décorations
   62,63,65 // Boissons, nourriture, contenants
 ];
+// Catégories dont on ne garde que certains objets (le reste ne se commande pas chez un coursier)
+const UEX_ITEM_PICK = { 74:/^MPUV-1[CPT] Module$/i };   // Modules : les modules MPUV (cargo 1C, passagers 1P, 1T)
 let uexCatalogReady = false;
 
 // --- CATÉGORIES D'OBJETS (alignées sur les catégories d'items UEX ; l'id UEX est stocké dans category_id) ---
@@ -245,7 +247,7 @@ const ITEM_CATEGORY_GROUPS = [
   { key:'clothing',   fr:'Vêtements',              en:'Clothing',              cats:[[8,'Footwear'],[9,'Gloves'],[10,'Hats'],[11,'Jackets'],[12,'Jumpsuits'],[13,'Legwear'],[14,'Shirts']] },
   { key:'vweapons',   fr:'Armes de vaisseau',      en:'Ship Weapons',          cats:[[32,'Guns'],[35,'Turrets'],[34,'Missiles'],[33,'Missile Racks'],[80,'Torpedo Tubes'],[79,'Point Defense Cannon'],[70,'Bombs'],[90,'Bomb Racks']] },
   { key:'systems',    fr:'Systèmes de vaisseau',   en:'Ship Systems',          cats:[[21,'Power Plants'],[19,'Coolers'],[23,'Shield Generators'],[22,'Quantum Drives'],[81,'Batteries'],[84,'Gravity Generators'],[103,'Life Support Generators']] },
-  { key:'utility',    fr:'Utilitaires de vaisseau',en:'Ship Utility',          cats:[[29,'Mining Laser Heads'],[30,'Mining Modules'],[110,'Salvage Beams'],[31,'Scraper Beams'],[67,'Tractor Beams'],[109,'Fabricators'],[25,'Docking Collars'],[26,'External Fuel Tanks'],[27,'Fuel Nozzles'],[28,'Gadgets']] },
+  { key:'utility',    fr:'Utilitaires de vaisseau',en:'Ship Utility',          cats:[[29,'Mining Laser Heads'],[30,'Mining Modules'],[110,'Salvage Beams'],[31,'Scraper Beams'],[67,'Tractor Beams'],[109,'Fabricators'],[74,'Modules'],[25,'Docking Collars'],[26,'External Fuel Tanks'],[27,'Fuel Nozzles'],[28,'Gadgets']] },
   { key:'avionics',   fr:'Avionique & propulsion', en:'Avionics & Propulsion', cats:[[83,'Radar'],[82,'Flight Blades'],[86,'Jump Modules']] },
   { key:'misc',       fr:'Divers',                 en:'Miscellaneous',         cats:[[16,'Consumables'],[62,'Drinks'],[63,'Foods'],[65,'Containers'],[75,'Decorations'],[36,'Commodities'],[38,'Other']] }
 ];
@@ -2121,11 +2123,11 @@ async function loadUexCatalog(){
       }
     }catch(e){}
     try{
-      const itemResults = await Promise.all(UEX_ITEM_CATEGORIES.map(async id => {
+      const itemResults = await Promise.all(UEX_ITEM_CATEGORIES.concat(Object.keys(UEX_ITEM_PICK).map(Number)).map(async id => {
         try{
           const res = await uexFetch(`items?id_category=${id}`);
           const data = await res.json();
-          return ((data && data.data) ? data.data : []).map(it => ({ ...it, _cat: id }));
+          return ((data && data.data) ? data.data : []).filter(it => !UEX_ITEM_PICK[id] || UEX_ITEM_PICK[id].test(it.name || '')).map(it => ({ ...it, _cat: id }));
         }catch(e){ return []; }
       }));
       const seen = new Set();

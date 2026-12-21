@@ -20,7 +20,7 @@
   // site chargé DANS l'overlay : c'est l'overlay qui tient le SOS (une seule fenêtre, une seule alerte)
   try{ if(w.parent !== w && w.parent.CURescue && /[?&]overlay=1/.test(location.search)){ w.CURescue = Object.assign({}, w.parent.CURescue, { init:function(){}, feed:function(){}, auth:function(){} }); return; } }catch(e){}
   var TX = {
-    fr:{ sos:'SOS', close:'Fermer', where:'Où es-tu <span>à terre</span> ?', whereS:'Choisis le plus proche. Tu pourras préciser juste après.', game:'Le jeu te situe ici', gameS:'Visible par toi seul',
+    fr:{ sos:'SOS', close:'Fermer', where:'Où es-tu <span>à terre</span> ?', whereS:'Choisis le plus proche. Tu pourras préciser juste après.', game:'Le jeu te situe ici', here:'Tu es ici', spot:'Le jeu indique', gameS:'Visible par toi seul',
       space:'Dans l\'espace', offer:'Combien tu <span>offres</span> ?', offerS:'Tu paieras dans le jeu, une fois debout.', change:'Changer', precise:'Précise l\'endroit', precisePh:'Avant-poste, grotte, vaisseau…',
       zone:'Autour de toi', calm:'Zone calme', hot:'Hostiles', send:'Maintenir · lancer le SOS', sending:'Envoi…', other:'Autre montant', back:'Retour', free:'Gratuit',
       on0:'Aucun autre pilote en ligne pour l\'instant', on1:'1 pilote en ligne va recevoir ton appel', onN:'{n} pilotes en ligne vont recevoir ton appel',
@@ -36,7 +36,7 @@
       gone:'{n} a annulé son SOS.', expired:'Personne n\'a pu venir. Ton SOS s\'est fermé, tu peux le relancer.', okCancel:'SOS annulé.', okLeave:'Le SOS est relancé auprès des autres pilotes.', okTake:'SOS accepté. Invite {n} dans ton groupe.',
       pillCall:'SOS en cours', pillCome:'{n} arrive', pillRun:'Va chercher {n}',
       err:'Ça n\'a pas marché. Réessaie.', e:{ rescue_active:'Tu as déjà un SOS en cours.', rescue_limit:'Trop de SOS en une heure. Réessaie plus tard.', job_not_open:'Trop tard : un autre secouriste a accepté.', job_full:'Trop tard : un autre secouriste a accepté.', own_job:'C\'est ton propre SOS.', jobs_category_check:'Le secourisme n\'est pas encore activé sur le serveur.', blocked:'Action impossible avec ce joueur.' } },
-    en:{ sos:'SOS', close:'Close', where:'Where are you <span>down</span>?', whereS:'Pick the closest one. You can be more precise right after.', game:'The game places you here', gameS:'Only visible to you',
+    en:{ sos:'SOS', close:'Close', where:'Where are you <span>down</span>?', whereS:'Pick the closest one. You can be more precise right after.', game:'The game places you here', here:'You are here', spot:'The game says', gameS:'Only visible to you',
       space:'In space', offer:'How much do you <span>offer</span>?', offerS:'You pay in game, once you\'re back up.', change:'Change', precise:'Be more precise', precisePh:'Outpost, cave, ship…',
       zone:'Around you', calm:'Area clear', hot:'Hostiles', send:'Hold · send the SOS', sending:'Sending…', other:'Other amount', back:'Back', free:'Free',
       on0:'No other pilot online right now', on1:'1 pilot online will get your call', onN:'{n} pilots online will get your call',
@@ -260,13 +260,18 @@
   function facts(j, more){ var t = T(); return '<dl class="cu-rs-facts"><div><dt>' + esc(t.place) + '</dt><dd>' + esc(placeOf(j) || '—') + '</dd></div><div><dt>' + esc(t.reward) + '</dt><dd class="acc">' + esc(money(j.reward)) + '</dd></div>' + more + '</dl>'; }
   function askBtn(act, label, sure){ return '<button type="button" class="cu-rs-quiet' + (R.ask ? ' is-sure' : '') + '" data-rs="' + act + '">' + esc(R.ask ? sure : label) + '</button>'; }
 
+  /* le lieu lu dans le jeu est MONTRÉ au joueur (repère « Tu es ici ») ; il ne remplit jamais le formulaire : c'est le joueur qui choisit et écrit ce qui part */
+  function here(){ var l = C.overlay && R.loc; if(!l) return ''; for(var i = l.length - 1; i >= 0; i--) for(var s in MAP) for(var k = 0; k < MAP[s].length; k++){ var p = MAP[s][k], hit = [p[0]].concat(p[1]).filter(function(n){ return n.toLowerCase() === l[i].toLowerCase(); })[0]; if(hit) return hit; } return ''; }
+  function hereC(n){ return here() === n ? ' is-here' : ''; }
+  function hereT(n, t){ return here() === n ? '<em class="cu-rs-here">' + esc(t.here) + '</em>' : ''; }
+  function spot(t){ var h = here(), l = C.overlay && R.loc ? R.loc[R.loc.length - 1] : ''; return l && l !== h ? '<small class="cu-rs-spot"><i></i>' + esc(t.spot) + ' <b>' + esc(l) + '</b></small>' : ''; }
   function whereHtml(t){
     var g = R.loc && C.overlay ? '<div class="cu-rs-game" title="' + esc(t.gameS) + '"><i></i><span>' + esc(t.game) + '</span><b>' + R.loc.slice(-3).map(esc).join(' <em>›</em> ') + '</b><small>' + esc(t.gameS) + '</small></div>' : '';
     return '<h2 class="cu-rs-q">' + t.where + '</h2>' + (g || '<p class="cu-rs-lead">' + esc(t.whereS) + '</p>') +
       '<div class="cu-rs-sys" role="tablist">' + Object.keys(MAP).map(function(s){ return '<button type="button" role="tab" aria-selected="' + (F.sys === s) + '" data-rs="sys" data-v="' + s + '">' + s + '</button>'; }).join('') + '</div>' +
       '<div class="cu-rs-map n' + MAP[F.sys].length + '">' + MAP[F.sys].map(function(p, i){
-        return '<div class="cu-rs-pl" style="--i:' + i + '"><button type="button" class="cu-rs-p" data-rs="body" data-v="' + esc(p[0]) + '"><i class="orb o' + (i % 6) + '" aria-hidden="true"></i><b>' + esc(p[0]) + '</b></button>' +
-          (p[1].length ? '<div class="cu-rs-mo">' + p[1].map(function(m){ return '<button type="button" data-rs="body" data-v="' + esc(m) + '"><i aria-hidden="true"></i>' + esc(m) + '</button>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div>' +
+        return '<div class="cu-rs-pl" style="--i:' + i + '"><button type="button" class="cu-rs-p' + hereC(p[0]) + '" data-rs="body" data-v="' + esc(p[0]) + '"><i class="orb o' + (i % 6) + '" aria-hidden="true"></i><b>' + esc(p[0]) + '</b>' + hereT(p[0], t) + '</button>' +
+          (p[1].length ? '<div class="cu-rs-mo">' + p[1].map(function(m){ return '<button type="button" class="' + hereC(m) + '" data-rs="body" data-v="' + esc(m) + '"><i aria-hidden="true"></i>' + esc(m) + hereT(m, t) + '</button>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div>' +
       '<button type="button" class="cu-rs-space" data-rs="body" data-v="">' + svg('<path d="M12 3l1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-1.8z"/>') + esc(t.space) + ' · ' + esc(F.sys) + '</button>';
   }
   function offerHtml(t){
@@ -275,7 +280,7 @@
       '<h2 class="cu-rs-q">' + t.offer + '</h2><p class="cu-rs-lead">' + esc(t.offerS) + '</p>' +
       '<div class="cu-rs-pay">' + amounts.map(function(a){ return '<button type="button" data-rs="pay" data-v="' + a + '" aria-pressed="' + (F.pay === a) + '"><b>' + num(a) + '</b><small>aUEC</small></button>'; }).join('') +
         '<label class="' + (own ? 'on' : '') + '"><input type="text" inputmode="numeric" autocomplete="off" data-rs-in="pay" value="' + (own ? num(F.pay) : '') + '" placeholder="' + esc(t.other) + '" aria-label="' + esc(t.other) + '"><small>aUEC</small></label></div>' +
-      '<div class="cu-rs-two"><label class="cu-rs-f"><span>' + esc(t.precise) + '</span><input type="text" maxlength="50" autocomplete="off" data-rs-in="note" value="' + esc(F.note) + '" placeholder="' + esc(t.precisePh) + '"></label>' +
+      '<div class="cu-rs-two"><label class="cu-rs-f"><span>' + esc(t.precise) + '</span><input type="text" maxlength="50" autocomplete="off" data-rs-in="note" value="' + esc(F.note) + '" placeholder="' + esc(t.precisePh) + '">' + spot(t) + '</label>' +
         '<div class="cu-rs-f"><span>' + esc(t.zone) + '</span><div class="cu-rs-seg"><button type="button" data-rs="hot" data-v="0" aria-pressed="' + !F.hot + '">' + esc(t.calm) + '</button><button type="button" class="is-hot" data-rs="hot" data-v="1" aria-pressed="' + F.hot + '">' + esc(t.hot) + '</button></div></div></div>' +
       hold('send', t.send) + '<p class="cu-rs-on' + (n ? '' : ' is-0') + '"><i></i>' + esc(n > 1 ? t.onN.replace('{n}', n) : n === 1 ? t.on1 : t.on0) + '</p>';
   }

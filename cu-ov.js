@@ -109,15 +109,13 @@ function shipsOf(j){ return j && Array.isArray(j.ships) ? j.ships : []; }
 function holds(j, tk){ return !!tk && tk.status !== 'abandoned' && !(tk.status === 'rejected' && !!j && (j.category === 'event' || shipsOf(j).length > 0)); }
 
 /* ------------------------------------------------------------------ zones cliquables en jeu (envoyées à l'appli quand elles changent) */
-var live = false;
-if(API && API.rects){
-  var lastRects = '';
-  setInterval(function(){
-    var out = [];
-    [].forEach.call(d.querySelectorAll(live ? '#con, #ovTour .tcard, .cu-dlg-box' : '#dock, #ovRoute:not([hidden]), #ovStack .cu-mp-pill:not([hidden]), #nts > .cu-nt, .cu-notice'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
-    var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
-  }, 150);
+var live = false, lastRects = '';
+function pushRects(){
+  if(!API || !API.rects) return; var out = [];
+  [].forEach.call(d.querySelectorAll(live ? '#con, #swoosh .z, #ovTour .tcard, .cu-dlg-box' : '#dock, #ovRoute:not([hidden]), #ovStack .cu-mp-pill:not([hidden]), #nts > .cu-nt, .cu-notice'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
+  var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
 }
+if(API && API.rects) setInterval(pushRects, 150);
 
 /* ------------------------------------------------------------------ sons (mêmes synthés que le site) */
 var ac = null, master = null;
@@ -140,6 +138,15 @@ var SOUNDS = {
   ok:function(){ note({ type:'sine', f:1568, dur:.05, g:.12 }); },
   ach:function(){ [659, 784, 988, 1319].forEach(function(f, i){ note({ type:'triangle', f:f, dur:.16, g:.22, at:i * .09 }); }); note({ type:'sine', f:1568, dur:.5, g:.14, at:.38 }); }
 };
+/* souffle du changement de format : du bruit filtré qui monte (grand) ou descend (compact) */
+function whoosh(up){
+  if(!CFG.snd) return; var a = audio(); if(!a) return;
+  try{ if(a.state === 'suspended') a.resume(); var n = Math.floor(a.sampleRate * .55), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0), t0 = a.currentTime; for(var i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+    var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(up ? 260 : 1500, t0); f.frequency.exponentialRampToValueAtTime(up ? 1900 : 240, t0 + .45);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.2, t0 + .2); g.gain.exponentialRampToValueAtTime(.0001, t0 + .53);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t0); }catch(e){}
+}
 function play(kind){ if(!CFG.snd) return; var a = audio(); if(!a) return; try{ if(a.state === 'suspended') a.resume(); (SOUNDS[kind] || SOUNDS.comms)(); }catch(e){} }
 var CATK = { direct_message:'comms', client_marketplace:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
   client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job', client_order_removed:'alert', crew_expired:'job' };
@@ -512,8 +519,46 @@ d.addEventListener('click', function(e){
 function setFmt(v, inSet){
   if(v === CFG.fmt) return; var w = ew(), pid = null, open = false;
   if(ready && w) try{ open = !w.document.getElementById('messagesPanel').hidden || w.document.body.classList.contains('msg-mobile-open'); if(open){ pid = w.eval('currentMsgThreadPartnerId'); w.closeMessagesPanel(); if(w.document.body.classList.contains('msg-mobile-open')) w.CU.go(w.CU.current()); } }catch(e){}
-  CFG.fmt = v; lsSet('cuo-fmt', v); applyCfg(); paintBar(); if(inSet) paintSet();
-  if(open) setTimeout(function(){ try{ if(pid) w.openMsgThreadWithUser(pid); else w.onMessagesBtnClick(); }catch(e){} }, 300);
+  CFG.fmt = v; lsSet('cuo-fmt', v);
+  swoosh(function(){
+    applyCfg(); paintBar(); if(inSet) paintSet();
+    if(open) setTimeout(function(){ try{ if(pid) w.openMsgThreadWithUser(pid); else w.onMessagesBtnClick(); }catch(e){} }, 60);
+  });
+}
+/* changement de format : la fenêtre se vide, file d'un cadre à l'autre avec sa traînée, puis un trait de lumière redessine le contenu.
+   Le site change de mise en page (un gros calcul) pendant que rien ne bouge : le mouvement, lui, reste fluide. */
+var SW = 0;
+function swoosh(apply){
+  var con = $('con'), seq = ++SW, old = $('swoosh'); if(old) old.remove(); con.style.opacity = '';
+  if(!live || !con.animate || (API && !root.classList.contains('glass')) || matchMedia('(prefers-reduced-motion: reduce)').matches){ apply(); return; }
+  var a = con.getBoundingClientRect(), box = d.createElement('div'), px = function(r){ return { left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px' }; };
+  box.id = 'swoosh'; box.innerHTML = '<div class="z"></div><i class="t"></i><i class="t"></i><i class="t"></i><div class="g"><span>' + logo() + '</span></div><div class="l"></div>';
+  var z = box.querySelector('.z'), g = box.querySelector('.g'), l = box.querySelector('.l'), ts = box.querySelectorAll('.t'), E = 'cubic-bezier(.72,0,.12,1)';
+  [z, g].concat([].slice.call(ts)).forEach(function(e){ Object.assign(e.style, px(a)); }); d.body.appendChild(box);
+  g.animate([{ opacity:0 }, { opacity:1 }], { duration:90, fill:'both' });
+  setTimeout(function(){
+    if(seq !== SW) return; con.style.opacity = '0'; apply(); var b = con.getBoundingClientRect(), right = b.left + b.width / 2 > a.left + a.width / 2, grow = b.width > a.width;
+    box.classList.toggle('is-grow', grow); Object.assign(z.style, px({ left:Math.min(a.left, b.left), top:Math.min(a.top, b.top), width:Math.max(a.right, b.right) - Math.min(a.left, b.left), height:Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top) })); pushRects();
+    var zr = z.getBoundingClientRect(), n = 9, k;
+    for(k = 0; k < n; k++){   // traits de vitesse, dans le sens du mouvement
+      var s = d.createElement('i'), w = 220 + (k * 137) % 340; s.className = 's'; s.style.cssText = 'left:' + zr.left + 'px;top:' + (zr.top + zr.height * (k + .5 + ((k * 7) % 5 - 2) * .12) / n) + 'px;width:' + w + 'px;height:' + (k % 3 ? 1 : 3) + 'px;' + (right ? '' : '--d:-90deg;'); box.insertBefore(s, g);
+      s.animate([{ transform:'translateX(' + (right ? -w : zr.width) + 'px)', opacity:0 }, { opacity:.9, offset:.35 }, { transform:'translateX(' + (right ? zr.width : -w) + 'px)', opacity:0 }], { duration:430 + (k % 4) * 45, delay:50 + (k * 5 % n) * 14, easing:'cubic-bezier(.5,0,.3,1)', fill:'both' });
+    }
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      if(seq !== SW) return; whoosh(grow);
+      var move = g.animate([px(a), px(b)], { duration:460, easing:E, fill:'both' });
+      [].forEach.call(ts, function(e, i){ e.animate([Object.assign({ opacity:.75 - i * .2 }, px(a)), Object.assign({ opacity:0 }, px(b))], { duration:460, delay:45 * (i + 1), easing:E, fill:'both' }); });
+      g.firstChild.animate([{ transform:'none' }, { transform:'skewX(' + (right ? -16 : 16) + 'deg) scale(1.08)', offset:.45 }, { transform:'none' }], { duration:460, easing:'ease-in-out' });
+      move.onfinish = function(){
+        if(seq !== SW) return; con.style.opacity = '';
+        // le trait de lumière repart du bord d'arrivée et découvre la page
+        var o = { duration:380, easing:'cubic-bezier(.3,0,.2,1)', fill:'both' }, full = 'inset(0 0 0 0)';
+        Object.assign(l.style, px({ left:b.left, top:b.top, width:3, height:b.height }));
+        l.animate([{ transform:'translateX(' + (right ? b.width : 0) + 'px)', opacity:1 }, { opacity:1, offset:.8 }, { transform:'translateX(' + (right ? 0 : b.width) + 'px)', opacity:0 }], o);
+        g.animate([{ clipPath:full }, { clipPath:right ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)' }], o).onfinish = function(){ if(seq === SW){ box.remove(); pushRects(); } };
+      };
+    }); });
+  }, 100);
 }
 function setLang(v, push){
   if(CFG.lang === v) return; CFG.lang = v; if(push) lsSet('su-lang', v); applyCfg(); paintAll();

@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      tour:'Relancer la visite guidée', tourS:'2 min · 17 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'2 min · 18 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -30,6 +30,9 @@
           ['Et la preuve pour une prime ?','Quand le job demande une preuve, tu envoies une capture d\'écran une fois la mission faite. L\'organisateur la valide ou la refuse.'],
           ['Quand suis-je payé ?','Quand l\'organisateur a validé ta mission, il te paie la récompense en aUEC, dans le jeu.'],
           ['Je publie un job, je fais quoi ensuite ?','Suis-le dans « Mes jobs publiés » : qui l\'a accepté, les preuves à valider, ton co-organisateur éventuel, puis clôture-le quand c\'est fini.'],
+          ['Je suis à terre, comment appeler les secours ?','Appuie sur « SOS » (en haut de Jobs, dans Créer, ou en haut de l\'overlay). Choisis où tu es, la prime que tu offres, puis maintiens le bouton. Tous les pilotes en ligne sont prévenus et le premier qui accepte a la mission. Accepte ensuite son invitation de groupe dans le jeu : c\'est comme ça qu\'il te retrouve.'],
+          ['Et une fois debout ?','Maintiens « Je suis debout » : la mission compte pour ton secouriste, et tu lui paies la prime en aUEC, dans le jeu. Si personne ne vient, ton SOS se ferme tout seul au bout de 15 minutes et tu peux le relancer. Un seul SOS à la fois par joueur.'],
+          ['Comment devenir secouriste ?','Rien à demander : reste connecté au site ou à l\'overlay. Quand un pilote tombe, une carte rouge s\'affiche avec le lieu et la prime. « J\'y vais » (Alt+J dans l\'overlay), puis invite-le dans ton groupe en jeu.'],
           ['Si j\'abandonne une mission ?','Tu peux te retirer tant qu\'elle n\'est pas validée, mais ça se voit dans ton historique et ça bloque le succès « Parole tenue ».'],
           ['Comment publier un job ou une annonce ?','Avec « Créer » : une page avec toutes les créations en tuiles (job, event, équipage, objet à vendre, blueprint, objet recherché, commande, ta radio). Choisis-en une, puis une question par écran (le type, l\'essentiel, l\'équipage, les détails…), « Continuer » pour passer à la suite, et l\'aperçu à côté te montre l\'annonce telle que les joueurs la verront. La barre d\'étapes en haut rappelle tes choix : un clic dessus pour revenir en arrière.']
         ]},
@@ -104,12 +107,14 @@
           ['À quoi servent les rangs et les succès ?','Ils s\'affichent dans « Mon entreprise » et sur ton profil, et débloquent des cadres animés (radar, réticule, convoi, pavillon noir, formation…) pour ta bannière et ton shop.']
         ]},
         { id:'overlay', t:'Overlay', s:'Couriers United sans quitter le jeu.', q:[
-          ['C\'est quoi l\'overlay ?','Une petite app Windows (2,5 Mo) qui pose Couriers United par-dessus Star Citizen : Dashboard, Marché, Jobs et Mon entreprise, la messagerie, « Ma dispo » et ton suivi de carrière. Tout se fait dedans, sans Alt+Tab.'],
+          ['C\'est quoi l\'overlay ?','Une petite app Windows (6,5 Mo) qui pose Couriers United par-dessus Star Citizen : Dashboard, Marché, Jobs et Mon entreprise, la messagerie, « Ma dispo » et ton suivi de carrière. Tout se fait dedans, sans Alt+Tab.'],
           ['Comment l\'installer ?','Depuis le Microsoft Store : page Overlay du menu › « Obtenir sur le Microsoft Store » (ou cherche « Couriers United Overlay » dans le Store). Lance-la depuis le menu Démarrer et connecte-toi avec le même compte Discord que sur le site. Sans accès au Store, un fichier .exe reste disponible sous le bouton : il n\'est pas signé, donc Windows peut afficher « Windows a protégé votre ordinateur » (Informations complémentaires › Exécuter quand même).'],
           ['Comment je mets l\'overlay à jour ?','Rien à réinstaller. Terminal replié, l\'overlay se met à jour tout seul quand une nouvelle version sort (sauf si la radio joue ou si une visite est en cours). Terminal ouvert, un bouton « Mise à jour » apparaît en haut : un clic, quelques secondes, et tu retrouves le même écran (la radio reprend). Tu peux aussi forcer la mise à jour depuis les réglages (⚙ › Mettre à jour l\'overlay).'],
           ['Quels sont les raccourcis ?','Alt+F6 ouvre ou ferme le terminal, Alt+M la messagerie, Alt+J prend le dernier job alerté, Échap te ramène au jeu.'],
           ['Il faut les droits administrateur ?','Non : l\'overlay tourne avec les droits normaux de Windows. Seul cas particulier : si tu lances Star Citizen en administrateur, Windows empêche l\'overlay de lire Alt+M et Alt+J (Alt+F6 marche toujours, et l\'overlay te prévient). Lance le jeu normalement pour tout retrouver.'],
           ['Qu\'est-ce que ça apporte en plus du site ?','Des alertes en jeu (nouveau job, message, commande, mission validée), l\'annonce de tes succès et nouveaux rangs au moment où ils tombent, et tous les formulaires (job, event, annonce, commande) directement dans l\'overlay.'],
+          ['Comment relier l\'overlay au jeu ?','Dans l\'overlay : ⚙ › Lien avec le jeu. Dans Star Citizen, Options › Comms, FOIP, VR & Head Tracking, tout en bas : mets Game Telemetry sur Yes, clique sur la ligne Passphrase pour copier le code, puis colle-le dans l\'overlay. C\'est à faire une seule fois. Il faut la version 0.5.8 de l\'overlay (mise à jour par le Microsoft Store).'],
+          ['Que voit l\'overlay une fois relié ?','Seulement si tu es à terre, mort ou réapparu, et le nom du lieu, affiché pour toi seul. Il utilise le service officiel de Star Citizen, en lecture seule. Rien n\'est envoyé : c\'est toi qui choisis le lieu que tu partages dans un SOS. Ton code est chiffré sur ton PC et tu peux couper le lien quand tu veux.'],
           ['Il touche au jeu ?','Non. C\'est une fenêtre Windows séparée, comme Discord ou un navigateur : elle n\'injecte rien et ne lit pas la mémoire du jeu. Tu restes responsable de son usage au regard des conditions de Cloud Imperium Games.'],
           ['Je ne le vois pas en jeu.','Passe Star Citizen en Fenêtré ou Plein écran fenêtré (pas en plein écran exclusif), puis appuie sur Alt+F6.'],
           ['Les messages sont à jour ?','Oui : la messagerie, les notifications et la présence (pastille verte en ligne, grise hors ligne) se synchronisent en direct avec le site.']
@@ -131,7 +136,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      tour:'Replay the guided tour', tourS:'2 min · 17 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'2 min · 18 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
@@ -150,6 +155,9 @@
           ['When do I get paid?','Once the host approves your mission, they pay the reward in aUEC, in game.'],
           ['I posted a job, now what?','Follow it in "My posted jobs": who accepted, proofs to review, your co-host if any, then close it when it\'s done.'],
           ['How do I post a job or a listing?','With "Create": a page with everything as tiles (job, event, crew, item for sale, blueprint, wanted item, order, your radio). Pick one, then one question per screen (type, essentials, crew, details…), "Continue" to move on, and the preview next to it shows the listing as players will see it. The step bar at the top recalls your choices: click it to go back.'],
+          ['I\'m down, how do I call for a rescue?','Press "SOS" (at the top of Jobs, in Create, or at the top of the overlay). Pick where you are, the reward you offer, then hold the button. Every pilot online is alerted and the first to accept gets the mission. Then accept their party invite in game: that\'s how they find you.'],
+          ['And once I\'m back up?','Hold "I\'m back up": the mission counts for your rescuer, and you pay them the reward in aUEC, in game. If nobody comes, your SOS closes on its own after 15 minutes and you can send it again. One SOS at a time per player.'],
+          ['How do I become a rescuer?','Nothing to ask for: stay connected to the site or the overlay. When a pilot goes down, a red card shows the place and the reward. "I\'m going" (Alt+J in the overlay), then invite them to your party in game.'],
           ['What if I drop a mission?','You can withdraw as long as it isn\'t approved, but it shows in your history and blocks the "Word kept" achievement.']
         ]},
         { id:'crew', t:'My availability', s:'Crewman, courier or both: say you\'re ready.', q:[
@@ -223,12 +231,14 @@
           ['What are ranks and achievements for?','They show in "My company" and on your profile, and unlock animated frames (radar, reticle, convoy, black flag, formation…) for your banner and shop.']
         ]},
         { id:'overlay', t:'Overlay', s:'Couriers United without leaving the game.', q:[
-          ['What is the overlay?','A small Windows app (2.5 MB) that puts Couriers United on top of Star Citizen: Dashboard, Market, Jobs and My company, messages, "My availability" and your career tracker. Everything happens inside it, no Alt+Tab.'],
+          ['What is the overlay?','A small Windows app (6.5 MB) that puts Couriers United on top of Star Citizen: Dashboard, Market, Jobs and My company, messages, "My availability" and your career tracker. Everything happens inside it, no Alt+Tab.'],
           ['How do I install it?','From Microsoft Store: Overlay page in the menu › "Get it from Microsoft Store" (or search "Couriers United Overlay" in the Store). Launch it from the Start menu and sign in with the same Discord account as on the website. If you can\'t use the Store, an .exe file is still available below the button: it isn\'t signed, so Windows may show "Windows protected your PC" (More info › Run anyway).'],
           ['How do I update the overlay?','Nothing to reinstall. With the terminal folded, the overlay updates itself when a new version ships (unless the radio is playing or a tour is running). With the terminal open, an "Update" button shows up at the top: one click, a few seconds, and you are back on the same screen (the radio resumes). You can also force it from the settings (⚙ › Update the overlay).'],
           ['What are the shortcuts?','Alt+F6 opens or closes the terminal, Alt+M opens messages, Alt+J takes the last alerted job, Esc brings you back to the game.'],
           ['Does it need administrator rights?','No: the overlay runs with normal Windows rights. One special case: if you start Star Citizen as administrator, Windows prevents the overlay from reading Alt+M and Alt+J (Alt+F6 still works, and the overlay tells you). Start the game normally to get everything back.'],
           ['What does it add on top of the website?','In-game alerts (new job, message, order, approved mission), your achievements and new ranks announced the moment they drop, and every form (job, event, listing, order) right inside the overlay.'],
+          ['How do I link the overlay to the game?','In the overlay: ⚙ › Game link. In Star Citizen, Options › Comms, FOIP, VR & Head Tracking, at the very bottom: set Game Telemetry to Yes, click the Passphrase line to copy the code, then paste it in the overlay. You only do it once. It needs version 0.5.8 of the overlay (updated by Microsoft Store).'],
+          ['What does the overlay see once linked?','Only whether you are down, dead or respawned, and the name of the place, shown to you alone. It uses Star Citizen\'s official service, read-only. Nothing is sent: you choose the place you share in an SOS. Your code is encrypted on your PC and you can unlink at any time.'],
           ['Does it touch the game?','No. It\'s a separate Windows window, like Discord or a browser: it injects nothing and doesn\'t read the game\'s memory. You remain responsible for using it within Cloud Imperium Games\' terms.'],
           ['I can\'t see it in game.','Switch Star Citizen to Windowed or Borderless (not exclusive fullscreen), then press Alt+F6.'],
           ['Are messages up to date?','Yes: messages, notifications and presence (green dot online, grey offline) sync live with the site.']

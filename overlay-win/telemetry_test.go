@@ -1,0 +1,109 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+type teleRec struct {
+	mu sync.Mutex
+	m  []teleMsg
+}
+
+func (r *teleRec) add(m teleMsg) { r.mu.Lock(); r.m = append(r.m, m); r.mu.Unlock() }
+func (r *teleRec) all() []teleMsg {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]teleMsg(nil), r.m...)
+}
+func (r *teleRec) wait(t *testing.T, what string, ok func(teleMsg) bool) {
+	t.Helper()
+	for end := time.Now().Add(6 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		for _, m := range r.all() {
+			if ok(m) {
+				return
+			}
+		}
+	}
+	t.Fatalf("jamais reçu : %s ; reçu : %+v", what, r.all())
+}
+func st(s string) func(teleMsg) bool { return func(m teleMsg) bool { return m.State == s } }
+
+// Contre le faux serveur OFFICIEL du SDK de CIG (crate sc-telemetry-mock) : TELE_MOCK=http://127.0.0.1:port
+func TestOfficialMock(t *testing.T) {
+	url := os.Getenv("TELE_MOCK")
+	if url == "" {
+		t.Skip("TELE_MOCK absent")
+	}
+	r := &teleRec{}
+	c := newTelemetry(url, r.add)
+	c.retry = 200 * time.Millisecond
+	go c.run()
+	c.setCode("mauvais-code")
+	r.wait(t, "code refusé", st("bad"))
+	c.setCode(" test-pass ")
+	r.wait(t, "connecté", st("on"))
+	r.wait(t, "à terre", func(m teleMsg) bool {
+		return m.Event == "downed" && strings.Join(m.Loc, ">") == "Stanton>Crusader>Daymar"
+	})
+	r.wait(t, "mort", func(m teleMsg) bool { return m.Event == "dead" })
+	r.wait(t, "réapparu", func(m teleMsg) bool { return m.Event == "respawn" })
+	n := 0
+	for _, m := range r.all() {
+		if m.Event == "downed" {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("« à terre » reçu %d fois", n)
+	}
+	c.setCode("")
+	r.wait(t, "déconnecté", st("off"))
+}
+
+func TestGameClosed(t *testing.T) {
+	r := &teleRec{}
+	c := newTelemetry("http://127.0.0.1:1", r.add)
+	c.retry = 50 * time.Millisecond
+	go c.run()
+	c.setCode("x")
+	r.wait(t, "jeu fermé", st("wait"))
+}
+
+// un service qui répond puis se tait : on repasse en attente au lieu de rester « connecté »
+func TestSilence(t *testing.T) {
+	s := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+		w.Header().Set("Content-Type", "application/grpc")
+		w.Write([]byte{0, 0, 0, 0, 4, 0x0a, 0x02, 0x08, 0x07})
+		w.(http.Flusher).Flush()
+		<-q.Context().Done()
+	}))
+	s.Config.Protocols = new(http.Protocols)
+	s.Config.Protocols.SetUnencryptedHTTP2(true)
+	s.Start()
+	defer s.CloseClientConnections()
+	r := &teleRec{}
+	c := newTelemetry(s.URL, r.add)
+	c.quiet, c.retry = 200*time.Millisecond, time.Hour
+	go c.run()
+	c.setCode("x")
+	r.wait(t, "connecté", st("on"))
+	r.wait(t, "silence", st("wait"))
+	c.setCode("")
+	r.wait(t, "arrêt", st("off"))
+}
+
+func TestGarbage(t *testing.T) {
+	for _, b := range [][]byte{nil, {0xff}, {0x32, 0xff, 0xff, 0xff, 0xff, 0x0f}, {0x2a, 0x05, 0x0a}, {0x32, 0x03, 0x12, 0x01, 0x32}} {
+		parseFrame(b)
+	}
+}
+func FuzzFrame(f *testing.F) {
+	f.Add([]byte{0x2a, 4, 0x0a, 2, 8, 6})
+	f.Fuzz(func(t *testing.T, b []byte) { parseFrame(b) })
+}

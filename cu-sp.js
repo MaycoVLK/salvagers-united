@@ -102,13 +102,14 @@
     ore:'M15 11L31 7L41 20L36 37L17 41L7 26Z M15 11L22 25L36 37 M22 25L7 26', armor:'M24 4L40 10V24C40 34 33 41 24 44C15 41 8 34 8 24V10Z M8 20H40',
     gun:'M4 18H40V26H20L16 38H9L11 26H4Z M40 20H46', comp:'M10 10H38V38H10Z M18 18H30V30H18Z M24 3V10 M24 38V45 M3 24H10 M38 24H45',
     craft:'M8 40L28 20 M28 8L40 20L32 28L20 16Z', crew:'M16 16A6 6 0 1 1 15.9 16Z M32 16A6 6 0 1 1 31.9 16Z M4 40C4 31 10 27 16 27S28 31 28 40 M24 40C24 31 28 27 32 27S44 31 44 40',
+    rescue:'M19 7H29V19H41V29H29V41H19V29H7V19H19Z',
     bounty:'M24 6A18 18 0 1 1 23.9 6Z M24 14A10 10 0 1 1 23.9 14Z M24 2V12 M24 36V46 M2 24H12 M36 24H46', home:'M6 22L24 8L42 22V42H6Z M18 42V28H30V42',
     trade:'M6 16H40 M32 8L40 16L32 24 M42 32H8 M16 24L8 32L16 40', event:'M8 12H40V40H8Z M8 20H40 M16 6V14 M32 6V14 M17 30L22 35L31 26',
     pin:'M24 42C24 42 11 29 11 19A13 13 0 0 1 37 19C37 29 24 42 24 42Z M24 14A5 5 0 1 1 23.9 14Z', check:'M9 25L19 35L39 13',
     taxi:'M24 6L38 40L24 32L10 40Z', radio:'M7 18H41V40H7Z M14 18L33 8 M30 24A5 5 0 1 1 29.9 24Z M13 25H20 M13 32H20', arcade:'M14 17H34A8 8 0 0 1 42 25V30A6 6 0 0 1 31 33L29 30H19L17 33A6 6 0 0 1 6 30V25A8 8 0 0 1 14 17Z M15 21V29 M11 25H19 M31 24H33 M35 28H37', msg:'M6 8H42V34H18L8 42V34H6Z', refinery:'M17 6H31 M21 6V19L10 41H38L27 19V6 M15 31H33', search:'M20 8A12 12 0 1 1 19.9 8Z M29 29L42 42', more:'M10 24H12 M23 24H25 M36 24H38', bp:'M8 8H40V40H8Z M8 18H40 M18 18V40 M24 26H34 M24 32H32'
   };
   function pic(k, size, style){ return '<svg class="pic" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 48 48" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '><path d="' + (IC[k] || k) + '"></path></svg>'; }
-  var JOB_IC = { event:'event', bounty:'bounty', crew:'crew', taxi:'taxi', escort:'escort', cargo:'cargo', mining:'ore', salvage:'craft', other:'gate' };
+  var JOB_IC = { event:'event', bounty:'bounty', crew:'crew', taxi:'taxi', escort:'escort', cargo:'cargo', mining:'ore', salvage:'craft', rescue:'rescue', other:'gate' };
   var GROUP_IC = { weapons:'gun', armor:'armor', undersuits:'armor', clothing:'armor', vweapons:'gun', systems:'comp', utility:'craft', avionics:'comp', misc:'cargo' };
   function catIc(catId){ try{ var c = ITEM_CATEGORY_BY_ID[catId]; return c ? (GROUP_IC[c.group.key] || 'cargo') : 'cargo'; }catch(e){ return 'cargo'; } }
   function catGroup(catId){ try{ var c = ITEM_CATEGORY_BY_ID[catId]; return c ? c.group : null; }catch(e){ return null; } }
@@ -592,18 +593,20 @@
   }
 
   /* ================================================================== 03 · JOBS */
-  var JCATS = ['event', 'bounty', 'crew', 'taxi', 'escort', 'cargo', 'mining', 'salvage', 'other'];
+  var JCATS = ['event', 'bounty', 'crew', 'taxi', 'escort', 'cargo', 'mining', 'salvage', 'rescue', 'other'];
+  // appel à l'aide : toujours à portée de main en tête de Jobs
+  function sosBtn(){ return w.CURescue ? '<button type="button" class="btn s sp-sos" data-act="sos" title="' + (L() === 'en' ? 'I\'m down: call for a rescue' : 'Je suis à terre : appeler les secours') + '">' + pic('rescue', 18) + 'SOS</button>' : ''; }
   function todoN(){ try{ return w.CUJobs.mine().filter(function(i){ return i.state === 'todo'; }).length; }catch(e){ return 0; } }
   function jobsHtml(){
     var t = T(), js = jobsS(), CJ = w.CUJobs;
-    var catLbl = function(c){ try{ return (L() === 'en' ? { event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' } : { event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' })[c]; }catch(e){ return c; } };
-    var all = ((js && js.jobs) || []).filter(function(j){ return j.status === 'open' || j.status === 'full'; });
+    var catLbl = function(c){ try{ return (L() === 'en' ? { event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', rescue:'Rescue', other:'Other' } : { event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', rescue:'Secourisme', other:'Autre' })[c]; }catch(e){ return c; } };
+    var all = ((js && js.jobs) || []).filter(function(j){ return (j.status === 'open' || j.status === 'full') && !(w.CURescue && w.CURescue.stale(j)); });
     var list = all.filter(function(j){ return !S.jtype || j.category === S.jtype; }).sort(function(a, b){
-      var x = a.starts_at ? new Date(a.starts_at).getTime() : 9e15, y = b.starts_at ? new Date(b.starts_at).getTime() : 9e15; return x - y; });
+      var x0 = (b.category === 'rescue') - (a.category === 'rescue'); if(x0) return x0;   /* un pilote à terre passe devant */ var x = a.starts_at ? new Date(a.starts_at).getTime() : 9e15, y = b.starts_at ? new Date(b.starts_at).getTime() : 9e15; return x - y; });
     var counts = {}; all.forEach(function(j){ counts[j.category] = (counts[j.category] || 0) + 1; });
     var uid = me();
     var html = '<div class="scr sp-jobs2">' +
-      ttlHtml(numOf('jobs'), t.nav.jobs, esc(t.jb.k), '<button type="button" class="btn p" data-act="postJob">' + esc(t.jb.post) + ' ' + ARR + '</button>') +
+      ttlHtml(numOf('jobs'), t.nav.jobs, esc(t.jb.k), sosBtn() + '<button type="button" class="btn p" data-act="postJob">' + esc(t.jb.post) + ' ' + ARR + '</button>') +
       '<div class="sp-jbar">' + seg(t.jb.tabs, 0, 'jtab', [0, cntOf('courier_pending'), todoN()]) +
       '<div class="sp-jchips"><button type="button" class="chip' + (!S.jtype ? ' on' : '') + '" data-jtype="">' + esc(t.jb.all) + '<span class="c">' + all.length + '</span></button>' +
         JCATS.filter(function(c){ return counts[c]; }).map(function(c){ return '<button type="button" class="chip' + (S.jtype === c ? ' on' : '') + '" data-jtype="' + c + '">' + pic(JOB_IC[c], 18) + esc(catLbl(c)) + '<span class="c">' + counts[c] + '</span></button>'; }).join('') + '</div></div>' +
@@ -618,7 +621,7 @@
         else if(guest() || !CJ || !CJ.canJoin(j)) cta = '<button type="button" class="btn s sp-jcta" data-job="' + esc(j.id) + '">' + esc(t.jb.view) + ' ' + ARR + '</button>';
         else if(CJ.needsShip(j)) cta = '<button type="button" class="btn s sp-jcta" data-job="' + esc(j.id) + '">' + esc(t.jb.ship) + ' ' + ARR + '</button>';
         else cta = holdBtn('join:' + j.id, t.jb.join, 'on-a sp-jhold');
-        return '<article class="sp-jcard' + (red ? ' is-red' : '') + (aboard ? ' is-in' : '') + '" role="button" tabindex="0" data-job="' + esc(j.id) + '" style="--i:' + Math.min(n, 12) + '">' +
+        return '<article class="sp-jcard' + (red ? ' is-red' : '') + (aboard ? ' is-in' : '') + (j.category === 'rescue' ? ' is-sos' : '') + '" role="button" tabindex="0" data-job="' + esc(j.id) + '" style="--i:' + Math.min(n, 12) + '">' +
           '<div class="sp-jimg">' + (CJ && CJ.cover ? safe(function(){ return CJ.cover(j, 'sp-jcov'); }) : pic(JOB_IC[j.category] || 'gate', 48)) +
             '<span class="sp-jtag">' + pic(JOB_IC[j.category] || 'gate', 14) + esc(catLbl(j.category)) + '</span>' + (j.is_pirate ? '<span class="sp-jtag red">' + esc(t.jb.pirate) + '</span>' : '') + '</div>' +
           '<div class="sp-jmain">' +
@@ -801,7 +804,7 @@
   function paintTtl(){
     if(!ttl) return;
     var k = cur(), title = titleOf();
-    var html = k === 'jobs' ? ttlHtml(numOf(k), T().nav.jobs, esc(T().jb.k), guest() ? '' : '<button type="button" class="btn p" data-act="postJob">' + esc(T().jb.post) + ' ' + ARR + '</button>') : ttlHtml(numOf(k), title, esc(subOf(k)), '');
+    var html = k === 'jobs' ? ttlHtml(numOf(k), T().nav.jobs, esc(T().jb.k), guest() ? '' : sosBtn() + '<button type="button" class="btn p" data-act="postJob">' + esc(T().jb.post) + ' ' + ARR + '</button>') : ttlHtml(numOf(k), title, esc(subOf(k)), '');
     if(ttl.__h !== html){ ttl.innerHTML = html; ttl.__h = html; }
   }
 
@@ -918,6 +921,7 @@
     if(a.indexOf('go:') === 0){ go(a.slice(3)); return; }
     if(a.indexOf('join:') === 0){ if(w.CUJobs && w.CUJobs.accept) w.CUJobs.accept(a.slice(5)).then(function(){ soon(); }); return; }
     if(a.indexOf('job:') === 0){ var id = a.slice(4); if(w.CU && w.CU.current() !== 'jobs') w.CU.go('jobs'); setTimeout(function(){ if(w.CUJobs) w.CUJobs.open(id); }, 60); return; }
+    if(a === 'sos'){ if(guest()){ call('needLogin', 'generic'); return; } if(w.CURescue) w.CURescue.open(); return; }
     if(a === 'postJob'){ if(guest()){ call('needLogin', 'generic'); return; } if(w.CUJobs) w.CUJobs.form(); return; }
     if(a === 'order'){ if(guest()){ call('needLogin', 'generic'); return; } call('openCreateOrder'); return; }
     if(a === 'sell'){ if(guest()){ call('needLogin', 'sell'); return; } call('openSellerCreateOption', 'listing'); return; }

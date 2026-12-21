@@ -8,7 +8,8 @@
 //     (pastille, alertes, panneaux) : le reste de l'écran n'appartient pas à la fenêtre, la souris
 //     va directement au jeu et Windows n'a presque rien à composer par-dessus le jeu ;
 //   - sans rien à afficher, la forme est vide : la fenêtre ne coûte plus rien ;
-//   - aucune lecture de la mémoire du jeu, aucune injection (compatible Easy Anti-Cheat).
+//   - aucune lecture de la mémoire du jeu, aucune injection (compatible Easy Anti-Cheat) ;
+//   - si le joueur le demande, lecture de la télémétrie officielle de Star Citizen, sur ce PC (telemetry.go).
 package main
 
 import (
@@ -27,7 +28,7 @@ import (
 )
 
 const (
-	version = "0.5.7"
+	version = "0.5.8"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -107,6 +108,7 @@ const (
 	msgTopmost  = wmApp + 6
 	msgLogin    = wmApp + 7
 	msgElev     = wmApp + 8
+	msgTele     = wmApp + 9
 	wmHotkey    = 0x0312
 	modAlt      = 0x0001
 	modNoRepeat = 0x4000
@@ -168,7 +170,7 @@ const bridge = `(function(){
   }
   var L = {};
   function send(o){ try{ window.chrome.webview.postMessage(JSON.stringify(o)); }catch(e){} }
-  window.__cuoEmit = function(ch){ (L[ch] || []).forEach(function(f){ try{ f(); }catch(e){} }); };
+  window.__cuoEmit = function(ch, data){ (L[ch] || []).forEach(function(f){ try{ f(data); }catch(e){} }); };
   window.cuOverlay = {
     app:true, native:true, version:"` + version + `",
     hit:function(){}, mode:function(v){ send({ t:'mode', v:!!v }); },
@@ -176,6 +178,7 @@ const bridge = `(function(){
     open:function(u){ send({ t:'open', u:String(u) }); }, login:function(u){ send({ t:'login', u:String(u) }); },
     ready:function(){ send({ t:'ready' }); }, retry:function(){ send({ t:'retry' }); }, quit:function(){ send({ t:'quit' }); },
     info:function(){ return Promise.resolve({ version:"` + version + `" }); },
+    tele:{ set:function(code){ send({ t:'tele', u:String(code || '') }); }, ask:function(){ send({ t:'teleAsk' }); } },   // télémétrie du jeu : la page donne le code, elle ne peut pas le relire
     on:function(c, f){ (L[c] = L[c] || []).push(f); }
   };
 })();`
@@ -224,6 +227,14 @@ func onMessage(raw string) {
 		atomic.StoreInt32(&ready, 1)
 		if loginMode {
 			endLogin()
+		}
+	case "tele":
+		if !loginMode && len(m.U) <= 200 {
+			setTeleCode(strings.TrimSpace(m.U))
+		}
+	case "teleAsk":
+		if tele != nil {
+			tele.repeat()
 		}
 	case "retry":
 		load()
@@ -441,6 +452,9 @@ func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 			pPostMessageW.Call(hwnd, msgPanel, 0, 0)
 		}
 		return 0
+	case msgTele:
+		flushTele()
+		return 0
 	case msgElev:
 		emit("cu:elev")
 		return 0
@@ -614,6 +628,7 @@ func main() {
 	selfElevated = windows.GetCurrentProcessToken().IsElevated()
 	hotkeys()
 	go keyLoop()
+	startTelemetry()
 
 	var m msgT
 	for {

@@ -33,6 +33,7 @@
         activity:['L\'activité de la semaine','Ce que la communauté a fait ces 7 derniers jours : jobs, livraisons, aUEC gagnés. Le pouls du \'verse.'],
         market:['Le Market','Les objets, les blueprints et les demandes des joueurs, rangés comme des caisses dans un hangar. Ouvre une caisse pour voir l\'annonce et contacter le vendeur.'],
         jobs:['Le tableau des jobs','Primes, escortes, taxi, events… les contrats publiés par les joueurs. Maintiens « Rejoindre » pour monter à bord ; l\'organisateur valide ta mission à la fin.'],
+        sos:['À terre ? Appelle les secours','Deux gestes : où tu es, combien tu offres. Tous les pilotes en ligne reçoivent ton appel, le premier qui accepte vient te relever.'],
         trade:['Commerce','Ton activité, ton vaisseau, ta position : on calcule nos propres routes. La première part de là où tu es, pour gagner de l\'argent sans voyager loin. La carte suit ton vaisseau, puis montre tout le trajet.'],
         refinery:['Raffinerie','Du minerai déposé en jeu ? Note quoi, où et le temps restant : le compte à rebours s\'affiche sur le site et dans l\'overlay, et une alerte te prévient quand c\'est prêt.'],
         create:['Créer','Un job, un event, un équipage, un objet à vendre, une commande, ta radio… Toutes les créations partent de ce bouton, une question par écran.'],
@@ -64,6 +65,7 @@
         activity:['This week\'s activity','What the community did over the last 7 days: jobs, deliveries, aUEC earned. The pulse of the \'verse.'],
         market:['The Market','Items, blueprints and player requests, stacked like crates in a hangar. Open a crate to see the listing and contact the seller.'],
         jobs:['The job board','Bounties, escorts, taxi, events… contracts posted by players. Hold "Join" to get aboard; the host approves your mission at the end.'],
+        sos:['Down? Call for a rescue','Two steps: where you are, how much you offer. Every pilot online gets your call, and the first to accept comes to get you.'],
         trade:['Trade','Your activity, your ship, your location: we compute our own routes. The first one starts where you are, to make money without travelling far. The map follows your ship, then shows the whole trip.'],
         refinery:['Refinery','Dropped ore off in game? Note what, where and the time left: the countdown shows on the site and in the overlay, and an alert tells you when it\'s ready.'],
         create:['Create','A job, an event, a crew, an item to sell, an order, your radio… Everything starts from this button, one question per screen.'],
@@ -94,6 +96,7 @@
     { k:'activity', ch:0, sel:['.sp-main .sp-actw'], prep:function(){ go('orders'); } },
     { k:'market',   ch:1, sel:['.sp-main .sp-crates', '.sp-main .sp-mk'], tap:nav('market'), tapIf:function(){ return !on('market'); }, afterTap:function(){ go('market'); } },
     { k:'jobs',     ch:1, sel:['.sp-main .sp-jlist > .sp-jcard', '.sp-main .sp-jlist'], tap:nav('jobs'), tapIf:function(){ return !on('jobs'); }, afterTap:function(){ go('jobs'); } },
+    { k:'sos',      ch:1, sel:['.sp-main .sp-sos'], prep:function(){ if(!on('jobs')) go('jobs'); } },
     // Commerce : le clic sur « Commerce », puis le parcours se joue tout seul (CUTrade.demo) jusqu'à la carte de la route
     { k:'trade',    ch:2, sel:['body.sp-tmap .sp-trade .ds-fn-step:not([hidden])', '.sp-trade:not([hidden])'], live:true, tap:nav('trade'), tapIf:function(){ return !on('trade'); }, afterTap:function(){ go('trade'); peek(true); }, prep:function(){ if(on('trade')) peek(true); }, wide:true },
     { k:'refinery', ch:2, sel:['#cuRefPage:not([hidden]) .ds-fn-rail', '#cuRefPage:not([hidden]) .ds-fn-stage'], tap:nav('refinery'), tapIf:function(){ return !on('refinery'); }, afterTap:function(){ go('refinery'); try{ w.scrollTo(0, 0); }catch(e){} } },

@@ -89,7 +89,7 @@
 .ds-tile > header small, .cu-dk-t > header small{ font-family:var(--f-mono); font-size:var(--fs-xs); letter-spacing:.1em; color:var(--muted); text-transform:uppercase; }
 
 /* ---------- 3. Titre de section HUD (petit carré lumineux + majuscules espacées) ---------- */
-.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3, .cu-jf-pvh, .cu-ovd-h h2, .cu-dlg-box h2{
+.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3, .cu-jf-pvh, .cu-dlg-box h2{
   margin:0 !important; display:flex; align-items:center; gap:10px; font-family:var(--f-hud) !important; font-weight:700 !important; font-size:var(--fs-xs) !important;
   line-height:1.2 !important; letter-spacing:.2em !important; text-transform:uppercase; color:var(--text-2) !important; }
 .ds-h::before, .cu-dk-t h3::before, #view-admin-dash .ax-kpi-l::before, #view-admin-dash .ax-ch h3::before{ content:""; width:7px; height:7px; flex:none; background:var(--accent); box-shadow:var(--glow); }

@@ -2,7 +2,7 @@
 // (titre, description, image) propre à ce job pour Discord, X, WhatsApp… Les joueurs reçoivent la page normale.
 const L = require('./_lib.js');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CAT = { event: 'Event', bounty: 'Bounty', crew: 'Crew', taxi: 'Taxi', escort: 'Escort', cargo: 'Supply', mining: 'Mining', salvage: 'Salvage', other: 'Job' };
+const CAT = { event: 'Event', bounty: 'Bounty', crew: 'Crew', taxi: 'Taxi', escort: 'Escort', cargo: 'Supply', mining: 'Mining', salvage: 'Salvage', rescue: 'Rescue', other: 'Job' };
 const num = n => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 function setMeta(html, attr, key, value) {

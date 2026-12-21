@@ -22,6 +22,8 @@ Vitrine vivante (toutes les briques rendues) : `/ds.html`
 | `cu-safety.js` | Menu ⋯ Signaler / Bloquer. |
 | `cu-radio.js` | `CURadio` : radios des joueurs. Éditeur « Ma radio » (fenêtre `.cu-dlg.cu-rd` : pochette, nom, genre, 10 morceaux, droits), validation admin (`.cu-rv`), stations validées ajoutées au lecteur (`CUMusic.addStations`, dans la même liste que les stations officielles, + carte « Crée ta radio » `.cu-mp-mk` en dernier). Fichiers sur Cloudflare R2 via `/api/radio` (liens signés), fiche en base `player_radios`. Site : démarrage automatique ; overlay : `CURadio.init({ sb, lang, toast, onCreate })`. |
 | `cu-rescue.js` · `cu-rescue.css` | `CURescue` : SOS, suivi, pastille et alertes de secours (site + overlay). Chargé avant `cu-jobs.js`. |
+| `cu-ov.js` · `cu-ov.css` | L'overlay en jeu : fenêtre (grand / compact) qui contient le site, pastille, alertes, réglages, visite. |
+| `cu-live.js` | `CULive` : personnage ou vaisseau en direct (barre `#deck`, pastille `#mini`), affichage local seulement. |
 | `cu-gamelink.js` | `CUGameLink` : écran « Lien avec le jeu » de l'overlay (télémétrie). |
 | `cu-ovfilm.js` · `cu-ovfilm.css` | `CUOvFilm.mount(el, { lang })` : le film de présentation de l'overlay (page Overlay). |
 | `cu-funnel.js` | `CUFunnel` : parcours en étapes (brique « Funnel » ci-dessous). Chargé avant `cu-trade.js`. |
@@ -64,7 +66,7 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Activité de la semaine | emplacement `.cu-act-slot` rempli par `cu-activity.js` → `.cu-act` | accueil visiteur, tableau vide, dashboard |
 | Prochain event du joueur | `CUKit.nextEvent(jobs, inscriptions, uid)` (même règle site + overlay) | dashboard, overlay |
 | Carte (annonce, blueprint, objet recherché, gestion du shop) | `CUKit.card({ kind, side, media, tags, title, body, by, acts })` → `.ds-card` (en-tête / visuel / corps / pied) | marketplace, blueprints, objets recherchés, Mon entreprise, aperçu du formulaire |
-| Joueurs en ligne | `.ol-sec` / `.ol-row` (groupes Crew / Courier / En ligne) | panneau « en ligne » du site, onglet « En ligne » de l'overlay |
+| Joueurs en ligne | `.ol-sec` / `.ol-row` (groupes Crew / Courier / En ligne) | panneau « en ligne » du site |
 | Funnel (une question par écran) | `CUFunnel.create(el, { lang, steps:[{ key, label }], render(key, body, f) })` (cu-funnel.js) → `.ds-fn` : barre d'étapes `.ds-fn-rail` (se remplit, rappelle les choix, retour en arrière au clic), question `.ds-fn-k` + `.ds-fn-q` (mot clé en `<span>` accent), recherche `.ds-fn-search`, grands choix `.ds-fn-choice`, cartes photo `.ds-fn-mc` (image allégée `CUFunnel.img(url, largeur)` → `/_vercel/image`, WebP, rien dans la base), liste `.ds-fn-row`, quantité `.ds-fn-qty` + `.ds-fn-chips`, radar d'attente `.ds-fn-scan`, 3 résultats au plus `.ds-fn-rc` (le 1er `.is-best`, gain en vert qui défile `CUFunnel.count`), liens de bas `.ds-fn-more`. Formulaire existant découpé en étapes : `CUFunnel.paginate(form, { lang, groups:[{ el, label, check, sum }], foot })` → `.ds-fn-part` + `.ds-fn-nav` (Retour / Continuer), aperçu en direct conservé à côté ; `rail:{ host, before }` → page pleine (`.ds-fn-page`) : barre d'étapes en tête de page, sans carte ni ancien titre, aperçu à droite (annonce, blueprint, objet recherché, commande ; job / event en page pleine à côté de la barre latérale). Rien sur toute la largeur : chaque étape tient dans 680 px (notes = trait d'accent à gauche, actions secondaires = lien `.ds-fn-link`). Une seule couleur d'accent, vert réservé aux gains, pas d'étiquettes | Commerce, créations d'annonces |
 | Page « Créer » | bouton Créer → page `create` (cu-shell.js) : toutes les créations en tuiles `CUFunnel.choices(list, 'is-grid')`, puis le parcours choisi ; chaque parcours de création affiche « Créer · <type> » en tête de barre (`pre:CU.createStep(clé)`) pour revenir aux tuiles ; titre de la barre du haut = titre du parcours (`data-fn-fr` / `data-fn-en` sur la section) | site |
 | Commerce | `CUTrade.mount(el, { lang, onEscort, start:'trade' \| 'sell' })` (cu-trade.js, données `/api/uex` : vehicles, places, commodities, trade, plan) : choix de l'activité, puis Achat-revente (vaisseau → position → 3 routes) ou Où vendre ma cargaison ? (ressource → position → SCU → 3 routes) ; peu à acheter sur place → routes en 2 trajets (`/api/uex?q=hop` : départ → achat dans un lieu voisin → vente, `.ds-fn-path.is-3`) ; page `trade` du site (`CUTrade.open(mode)`), panneau de l'accueil de l'overlay ; exemple joué des visites guidées `CUTrade.demo(true)`. Route choisie : `CUSell.setActive(info)` → bandeau `.cu-sell-now` (`CUSell.now()`, cu-sell.js) sur la page, le dashboard et l'overlay réduit | menu (site), actions rapides (site + overlay) |
@@ -105,9 +107,9 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 
 ## 4. Mettre en ligne une nouvelle fonctionnalité (pas un correctif)
 
-1. Ajouter ses étapes à la visite guidée complète : `cu-tour.js` (site) et `TOUR` dans `overlay.html` (5e colonne = clé).
+1. Ajouter ses étapes à la visite guidée complète : `cu-tour.js` (site) et `TSTEPS` / `TOUR` dans `cu-ov.js` (`k` = clé).
    **Règle : dès qu'une étape (visite guidée ou nouveauté, site ou overlay) suppose de cliquer sur un onglet ou un bouton,
-   on montre le clic avec `CUKit.tap` (options `tap` / `tapIf` / `afterTap` d'une étape de `cu-tour.js` ; overlay : `TOUR_TAP[clé]`)
+   on montre le clic avec `CUKit.tap` (options `tap` / `tapIf` / `afterTap` d'une étape de `cu-tour.js` ; overlay : `go`, le bouton du menu est cliqué tout seul)
    avant d'afficher la suite. Jamais de saut direct, jamais une autre animation de clic.**
 2. Ajouter une entrée **en tête** de `cu-news.js` (`id` unique, `at`, `fr`/`en` : nom + une phrase, clés `site` / `overlay`).
 3. Au prochain chargement, chaque joueur qui a déjà fait la visite voit « Hey <joueur>, nouvelle fonctionnalité » → Voir / Passer.
@@ -168,7 +170,7 @@ En DA Quantum, `cu-sp.js` remplace le cadre du site par celui du prototype « Sp
 | Bouger la souris sur une carte | Rien d'incliné par défaut (plaques à plat) ; `.q-tiltable` pour l'activer au cas par cas | — |
 | Survoler l'action principale | Reflet qui balaie, enfoncement au clic (bouton magnétique seulement sur `.q-magnet`) | partout |
 | Changer d'onglet | **Pastille d'accent** `.q-rail` qui glisse sous l'onglet actif avec un léger dépassement | `.tabs`, `.tabs-client` |
-| Ctrl K / ⌘K | **Barre de commande** : chercher un écran, une action, un objet ; ↑↓ Entrée Échap | partout (pas dans l'overlay en jeu) |
+| Ctrl K / ⌘K | **Barre de commande** : chercher un écran, une action, un objet ; ↑↓ Entrée Échap | partout |
 | Changer de page | **saut quantique** des étoiles (`CUQ.warp`), **balayage** `.q-scan`, numéro + **titre décrypté** (`CUQ.decrypt`), grands blocs qui **entrent en cascade** (`CUQ.enter` → `.q-rise`, titre qui se resserre, scène qui s'allume), chiffres qui défilent | toutes les pages |
 | Confirmer une action dangereuse | **Maintenir** « Confirmer » dans `cuConfirm(…, { danger })` (jauge `.q-hold`) ; Entrée au clavier reste possible | fenêtres de confirmation |
 
@@ -184,7 +186,7 @@ Toutes ont leur équivalent « mouvement réduit » (état final directement, pa
 
 Un style change la palette, les textures (fond, encarts, boutons) et la police des titres, jamais la construction des pages.
 
-- **Le site ne garde que le style Terminal** (l'ADN du site, décision du 18/12/2026) : `html[data-skin="terminal"]` est posé d'office par le script en tête de `index.html`, il n'y a plus de choix de style. L overlay en jeu prend aussi le style Terminal (`cu-ovsp.css` § 8 : fond console à grille de points dans les deux panneaux, équerres, boutons à rayures, rail actif en lueur ; écran transparent autour), avec la couleur choisie sur le site. `CUQ.skin()` reste disponible pour les planches.
+- **Le site ne garde que le style Terminal** (l'ADN du site, décision du 18/12/2026) : `html[data-skin="terminal"]` est posé d'office par le script en tête de `index.html`, il n'y a plus de choix de style. L'overlay en jeu affiche le site lui-même dans une fenêtre au même style (`cu-ov.css`), avec la couleur choisie sur le site. `CUQ.skin()` reste disponible pour les planches.
 - Feuille : `cu-skin.css`, chargée après `cu-sp.css` (site) et `cu-q.css` (overlay). Un style = un bloc `html[data-skin="…"]` qui surcharge les jetons (`--accent`, `--ink`, `--line`, `--tile-bg`, `--f-hud`…), puis quelques textures.
 - **Spatioport** (base) : quai sombre, ciel étoilé animé, accent ambre `#ffa43a`.
 - **Palettes** : chaque style peut prendre une palette, `html[data-pal="cobalt" | "radar" | "soleil"]` via `CUQ.pal(nom)` (vide = ambre d'origine), mémorisée dans `localStorage['cu-pal:terminal']` (lue aussi par l'overlay). « Soleil » (jaune `#ffd43b`) remplace l'ancienne « Braise » ; une ancienne valeur `braise` est lue comme `soleil`. En Spatioport la palette change fond, surfaces, textes et accent ; en Terminal seul l'accent change et la console teinte le reste à partir de lui (`--t-bg`, `--t-panel`…).

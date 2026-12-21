@@ -24,7 +24,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 
 ## Chaque nouvelle fonctionnalité (pas les correctifs)
 1. Une entrée en tête de `cu-news.js` (popup des nouveautés).
-2. Des étapes dans la visite guidée du site (`cu-tour.js`) et dans celle de l'overlay (`overlay.html`).
+2. Des étapes dans la visite guidée du site (`cu-tour.js`) et dans celle de l'overlay (`TSTEPS`/`TOUR`, `cu-ov.js`).
 3. Une mise à jour de la FAQ (`cu-faq.js`).
 4. Dans les animations de nouveauté et les visites guidées, chaque clic est montré avec `CUKit.tap`.
 
@@ -53,11 +53,12 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Vercel Hobby : **12 fonctions `/api` maximum**, on y est. Une nouvelle route = regrouper dans une fonction existante.
 
 ## Overlay Windows (`overlay-win/`)
-- App Go + WebView2. Version actuelle 0.5.8. Pas de droits administrateur (exigence du Microsoft Store).
+- App Go + WebView2. Version actuelle 0.5.9. Pas de droits administrateur (exigence du Microsoft Store).
 - Publiée sur le Microsoft Store : ID `9P38WKDVHFBH`, fiche https://apps.microsoft.com/detail/9P38WKDVHFBH
 - Paquet MSIX : `overlay-win/msix/pack.ps1` (ou `Fabriquer-le-paquet.bat`), à lancer sur le PC de Victor.
 - Le `.exe` de secours est dans `download/`.
-- Télémétrie officielle du jeu (`telemetry.go`, `cu-gamelink.js`) : lecture seule. **Ne jamais envoyer, enregistrer ni pré-remplir** ce qui vient du jeu (lieu, état du joueur) : conditions développeur de CIG. Le joueur choisit lui-même ce qu'il partage.
+- **La page de l'overlay** (`overlay.html`, `cu-ov.js`, `cu-ov.css`, `cu-live.js`) : une fenêtre avec LE SITE dedans (iframe `/?overlay=1`), jamais une copie de ses écrans. L'overlay n'ajoute que la barre d'état en direct, le SOS, les réglages, la pastille et les alertes. Une nouveauté du site y est donc d'office ; la vérifier aussi en « grand » et en « compact » (446 px, mise en page téléphone). Radio, SOS et lien avec le jeu vivent dans la page de l'overlay (ils continuent quand le site est déchargé).
+- Télémétrie officielle du jeu (`telemetry.go`, `cu-gamelink.js`, `cu-live.js`) : lecture seule. **Ne jamais envoyer, enregistrer ni pré-remplir** ce qui vient du jeu (lieu, état du joueur, vaisseau) : affichage local seulement : conditions développeur de CIG. Le joueur choisit lui-même ce qu'il partage.
 
 ## Secourisme
 - Un SOS est un job `category = 'rescue'` (`cu-rescue.js` partagé site + overlay, `sql/2026-12-21-secourisme.sql`) : 1 secouriste, 1 SOS à la fois, fermé après 15 min sans réponse.

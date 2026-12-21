@@ -416,5 +416,8 @@
   function label(){ [].forEach.call(d.querySelectorAll('.cu-tour-replay .cu-me-l'), function(b){ if(b.textContent !== T().replay) b.textContent = T().replay; }); }
   setInterval(label, 1500);
 
+  // site affiché dans l'overlay : la visite est celle de l'overlay
+  var OV = null; try{ if(w.parent !== w && /[?&]overlay=1\b/.test(location.search)) OV = w.parent.CUOverlay || null; }catch(e){}
+  if(OV){ w.CUTour = { start:OV.tour, news:OV.news, stop:function(){}, TX:TX }; return; }
   w.CUTour = { start:function(){ start(); }, news:function(all){ start(all ? (w.CU_NEWS || []).slice(0, 1) : pendingNews()); }, stop:function(){ finish(); }, TX:TX };
 })();

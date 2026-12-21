@@ -9,12 +9,12 @@ Performances : la fenêtre est découpée à la forme exacte de ce qui est affic
 panneaux). Le reste de l'écran n'appartient pas à la fenêtre : la souris va au jeu et Windows n'a
 presque rien à composer par-dessus le jeu. Aucune lecture de la mémoire du jeu, aucune injection.
 
-Raccourcis : Alt+F6 (terminal), Alt+M (messagerie), Alt+J (prendre le dernier job alerté), Échap (retour au jeu).
+Raccourcis : Alt+F6 (ouvrir / fermer), Alt+M (messagerie), Alt+J (prendre le dernier job alerté), Échap (retour au jeu).
 
-## Télémétrie du jeu (0.5.8, facultatif)
+## Télémétrie du jeu (facultatif ; 0.5.8 : secourisme, 0.5.9 : état en direct)
 
 `telemetry.go` lit le service officiel de Star Citizen 5.0 (`127.0.0.1:2942`, gRPC) : événements « à terre / mort / réapparu »
-et nom du lieu, rien d'autre. `telemetry_windows.go` chiffre le code du joueur (DPAPI) et transmet à la page (`cu:tele`).
+nom du lieu, et état du personnage ou du vaisseau (`teleHud`), envoyé à la page au rythme qu'elle demande (`tele.hud(ms)`, 0 = rien). `telemetry_windows.go` chiffre le code du joueur (DPAPI) et transmet à la page (`cu:tele`).
 Règles de CIG (`LICENSES/LicenseRef-StarCitizen-Developer-Terms.txt` du SDK) : lecture seule, aucune donnée hors du PC,
 aucune action automatique, gratuit. Les schémas peuvent changer à chaque patch : comparer `types.proto` aux numéros de `parseFrame`.
 

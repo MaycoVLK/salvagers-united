@@ -1,9 +1,9 @@
 package main
 
 // Télémétrie officielle de Star Citizen (5.0 et +) : le jeu héberge un petit service gRPC sur ce PC (127.0.0.1:2942).
-// On y lit deux choses seulement, pour le secourisme :
-//   - les événements « à terre », « mort », « réapparu » ;
-//   - le nom du lieu où se trouve le joueur, montré au joueur lui-même.
+// On y lit, pour le montrer au joueur lui-même et à personne d'autre :
+//   - les événements « à terre », « mort », « réapparu » (secourisme) et le nom du lieu ;
+//   - l'état du personnage, ou celui du vaisseau quand le joueur est aux commandes (teleHud), au rythme demandé par la page.
 // Règles (conditions développeur de CIG) : lecture seule, aucune action envoyée au jeu, et rien ne quitte ce PC.
 // Le code du joueur est chiffré par Windows (DPAPI) et n'est jamais rendu à la page.
 //
@@ -14,8 +14,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"io"
+	"math"
 	"net/http"
 	"strings"
 	"sync"
@@ -34,6 +36,46 @@ type teleMsg struct {
 	State string   `json:"state,omitempty"` // off : pas de code · wait : jeu fermé ou option désactivée · bad : code refusé · on : connecté
 	Event string   `json:"event,omitempty"` // downed · dead · respawn · spawn
 	Loc   []string `json:"loc,omitempty"`   // du plus large au plus précis : système, planète, lune, lieu
+	Hud   *teleHud `json:"hud,omitempty"`   // état du personnage ou du vaisseau
+}
+
+// état affiché dans l'overlay ; les niveaux sont en pourcentage, -1 = le jeu ne donne pas cette valeur
+type teleHud struct {
+	Game int       `json:"g"` // 1 menu principal, 2 chargement, 3 en jeu
+	P    *telePers `json:"p,omitempty"`
+	V    *teleShip `json:"v,omitempty"` // seulement aux commandes d'un véhicule
+}
+type telePers struct {
+	Name   string `json:"n,omitempty"`
+	Health int    `json:"hp"`
+	Oxygen int    `json:"o2"`
+	Hunger int    `json:"hg"`
+	Thirst int    `json:"th"`
+	Temp   int    `json:"tc"` // température du corps, dixièmes de degré
+	Heart  int    `json:"hr"`
+	Uec    int64  `json:"uec"`
+	Crime  int    `json:"cs"`
+	Move   int    `json:"mv"` // 1 à pied, 2 dans le vide, 3 assis
+	Armis  bool   `json:"arm,omitempty"`
+}
+type teleShip struct {
+	Name    string `json:"n"`
+	Maker   string `json:"m,omitempty"`
+	Type    int    `json:"t"` // 1 vaisseau, 2 sol, 3 gravlev, 4 bateau
+	Hull    int    `json:"hull"`
+	Shield  int    `json:"sh"`
+	Faces   []int  `json:"shf,omitempty"`
+	Speed   int    `json:"spd"`
+	H2      int    `json:"h2"`
+	Quantum int    `json:"qf"`
+	Alt     int    `json:"alt"`
+	Mode    int    `json:"mode"` // 1 NAV, 2 SCM, 3 furtif
+	Gear    int    `json:"gear"` // 1 rentré, 2 sort, 3 sorti, 4 rentre
+	Landed  bool   `json:"land,omitempty"`
+	QState  int    `json:"qs"` // 3 calibrage, 4 en saut, 5 refroidissement
+	QDest   string `json:"qd,omitempty"`
+	QEta    int    `json:"qe"`
+	QCal    int    `json:"qc"`
 }
 
 var errTeleAuth = errors.New("code refusé")
@@ -49,6 +91,9 @@ type telemetry struct {
 	code   string
 	state  string
 	loc    []string
+	every  time.Duration // rythme de l'état demandé par la page ; 0 = pas affiché, donc pas envoyé
+	hudKey string
+	hudAt  time.Time
 	kick   chan struct{}
 	cancel context.CancelFunc
 }
@@ -75,6 +120,33 @@ func (t *telemetry) setCode(code string) {
 	}
 }
 
+// la page dit à quel rythme elle affiche l'état (ms ; 0 = plus du tout)
+func (t *telemetry) setEvery(ms int) {
+	if ms != 0 {
+		ms = min(max(ms, 200), 5000)
+	}
+	t.mu.Lock()
+	t.every = time.Duration(ms) * time.Millisecond
+	t.hudKey, t.hudAt = "", time.Time{}
+	t.mu.Unlock()
+}
+
+// envoie l'état s'il est temps et s'il a changé
+func (t *telemetry) sendHud(h *teleHud) {
+	t.mu.Lock()
+	if t.every == 0 || time.Since(t.hudAt) < t.every {
+		t.mu.Unlock()
+		return
+	}
+	b, _ := json.Marshal(h)
+	same := string(b) == t.hudKey
+	t.hudKey, t.hudAt = string(b), time.Now()
+	t.mu.Unlock()
+	if !same {
+		t.send(teleMsg{Hud: h})
+	}
+}
+
 // renvoie l'état courant à la page (à son chargement)
 func (t *telemetry) repeat() {
 	t.mu.Lock()
@@ -88,7 +160,7 @@ func (t *telemetry) setState(s string) {
 	same := t.state == s
 	t.state = s
 	if s != "on" {
-		t.loc = nil
+		t.loc, t.hudKey = nil, ""
 	}
 	t.mu.Unlock()
 	if !same {
@@ -204,6 +276,7 @@ func (t *telemetry) stream(parent context.Context, code string) error {
 		for _, e := range f.events {
 			t.send(teleMsg{Event: e, Loc: t.loc})
 		}
+		t.sendHud(&f.hud)
 	}
 }
 
@@ -232,10 +305,18 @@ type teleFrame struct {
 	actor  bool
 	loc    []string
 	events []string
+	hud    teleHud
+}
+
+// une valeur lue : nombre entier (v), nombre à virgule (f) ou sous-message / texte (sub)
+type pbVal struct {
+	v   uint64
+	f   float64
+	sub []byte
 }
 
 // parcourt les champs d'un message ; s'arrête sans paniquer sur des données abîmées
-func pbEach(b []byte, fn func(field int, v uint64, sub []byte)) {
+func pbEach(b []byte, fn func(field int, x pbVal)) {
 	for len(b) > 0 {
 		k, n := binary.Uvarint(b)
 		if n <= 0 {
@@ -249,24 +330,26 @@ func pbEach(b []byte, fn func(field int, v uint64, sub []byte)) {
 			if n <= 0 {
 				return
 			}
-			fn(field, v, nil)
+			fn(field, pbVal{v: v})
 			b = b[n:]
 		case 1:
 			if len(b) < 8 {
 				return
 			}
+			fn(field, pbVal{f: math.Float64frombits(binary.LittleEndian.Uint64(b))})
 			b = b[8:]
 		case 2:
 			l, n := binary.Uvarint(b)
 			if n <= 0 || l > uint64(len(b)-n) {
 				return
 			}
-			fn(field, 0, b[n:n+int(l)])
+			fn(field, pbVal{sub: b[n : n+int(l)]})
 			b = b[n+int(l):]
 		case 5:
 			if len(b) < 4 {
 				return
 			}
+			fn(field, pbVal{f: float64(math.Float32frombits(binary.LittleEndian.Uint32(b)))})
 			b = b[4:]
 		default:
 			return
@@ -274,51 +357,207 @@ func pbEach(b []byte, fn func(field int, v uint64, sub []byte)) {
 	}
 }
 
+// arrondi sûr : une valeur folle (NaN, infini) devient -1
+func round(f float64) int {
+	if math.IsNaN(f) || math.Abs(f) > 1e12 {
+		return -1
+	}
+	return int(math.Round(f))
+}
+func pct(f float64) int { return max(-1, min(100, round(f*100))) }
+
+// Gauge { current, max }
+func gauge(b []byte) (cur, top float64) {
+	pbEach(b, func(k int, x pbVal) {
+		if k == 1 {
+			cur = x.f
+		} else if k == 2 {
+			top = x.f
+		}
+	})
+	return
+}
+func level(b []byte) int {
+	c, m := gauge(b)
+	if m <= 0 {
+		return -1
+	}
+	return max(0, pct(c/m))
+}
+
 var teleEvents = map[uint64]string{1: "spawn", 2: "dead", 5: "respawn", 6: "downed"}
 
 func parseFrame(b []byte) (f teleFrame) {
-	pbEach(b, func(field int, _ uint64, sub []byte) {
+	pbEach(b, func(field int, x pbVal) {
 		switch field {
 		case 1: // header.sequence
-			pbEach(sub, func(k int, v uint64, _ []byte) {
+			pbEach(x.sub, func(k int, x pbVal) {
 				if k == 1 {
-					f.seq = v
+					f.seq = x.v
+				}
+			})
+		case 3: // vehicle.state
+			pbEach(x.sub, func(k int, x pbVal) {
+				if k == 2 {
+					f.hud.V = parseShip(x.sub)
 				}
 			})
 		case 5: // events.events[].type
-			pbEach(sub, func(k int, _ uint64, ev []byte) {
+			pbEach(x.sub, func(k int, x pbVal) {
 				if k != 1 {
 					return
 				}
-				pbEach(ev, func(k int, v uint64, _ []byte) {
-					if name := teleEvents[v]; k == 1 && name != "" {
+				pbEach(x.sub, func(k int, x pbVal) {
+					if name := teleEvents[x.v]; k == 1 && name != "" {
 						f.events = append(f.events, name)
 					}
 				})
 			})
-		case 6: // actor.state.location.hierarchy[].display_name
+		case 6: // actor
 			f.actor = true
-			pbEach(sub, func(k int, _ uint64, state []byte) {
-				if k != 2 {
-					return
+			f.hud.P, f.loc = parseActor(x.sub)
+		case 9: // game.state
+			pbEach(x.sub, func(k int, x pbVal) {
+				if k == 1 {
+					f.hud.Game = int(x.v)
 				}
-				pbEach(state, func(k int, _ uint64, loc []byte) {
-					if k != 6 {
-						return
-					}
-					pbEach(loc, func(k int, _ uint64, name []byte) {
-						if k != 1 {
-							return
-						}
-						pbEach(name, func(k int, _ uint64, s []byte) {
-							if k == 2 && len(s) > 0 && len(f.loc) < 8 {
-								f.loc = append(f.loc, string(s))
-							}
-						})
-					})
-				})
 			})
 		}
 	})
 	return
+}
+
+func parseActor(b []byte) (*telePers, []string) {
+	p := &telePers{Health: -1, Oxygen: -1, Hunger: -1, Thirst: -1, Temp: -1}
+	var loc []string
+	pbEach(b, func(k int, x pbVal) {
+		switch k {
+		case 1: // vitals
+			pbEach(x.sub, func(k int, x pbVal) {
+				switch k {
+				case 1:
+					p.Health = level(x.sub)
+				case 2:
+					p.Oxygen = level(x.sub)
+				case 3:
+					p.Hunger = level(x.sub)
+				case 4:
+					p.Thirst = level(x.sub)
+				case 5:
+					c, _ := gauge(x.sub)
+					p.Temp = round(c * 10)
+				case 7:
+					p.Heart = max(0, round(x.f))
+				}
+			})
+		case 2: // state
+			pbEach(x.sub, func(k int, x pbVal) {
+				switch k {
+				case 1:
+					p.Move = int(x.v)
+				case 4:
+					p.Uec = int64(x.v)
+				case 6: // location
+					pbEach(x.sub, func(k int, x pbVal) {
+						if k == 3 {
+							p.Armis = x.v != 0
+						}
+						if k != 1 {
+							return
+						}
+						pbEach(x.sub, func(k int, x pbVal) {
+							if k == 2 && len(x.sub) > 0 && len(loc) < 8 {
+								loc = append(loc, string(x.sub))
+							}
+						})
+					})
+				case 8:
+					p.Crime = int(x.v)
+				case 9:
+					p.Name = string(x.sub)
+				}
+			})
+		}
+	})
+	return p, loc
+}
+
+func parseShip(b []byte) *teleShip {
+	s := &teleShip{Hull: -1, Shield: -1, H2: -1, Quantum: -1, Alt: -1, QEta: -1, QCal: -1}
+	pbEach(b, func(k int, x pbVal) {
+		switch k {
+		case 1:
+			s.Name = string(x.sub)
+		case 3:
+			s.Maker = string(x.sub)
+		case 4:
+			s.Type = int(x.v)
+		case 8: // flight
+			pbEach(x.sub, func(k int, x pbVal) {
+				switch k {
+				case 1: // state
+					pbEach(x.sub, func(k int, x pbVal) {
+						if k == 1 {
+							s.Landed = x.v != 0
+						} else if k == 2 {
+							s.Gear = int(x.v)
+						}
+					})
+				case 3: // instruments
+					s.H2 = 0 // proto3 : un réservoir vide n'est pas transmis
+					pbEach(x.sub, func(k int, x pbVal) {
+						switch k {
+						case 1:
+							s.Speed = max(0, round(x.f))
+						case 2:
+							s.H2 = pct(x.f)
+						case 3:
+							s.Quantum = pct(x.f)
+						case 6:
+							s.Alt = max(0, round(x.f))
+						}
+					})
+				}
+			})
+		case 10: // shields
+			s.Shield = 0
+			pbEach(x.sub, func(k int, x pbVal) {
+				if k == 1 {
+					s.Shield = pct(x.f)
+				} else if k == 2 && x.sub != nil { // liste compacte de float
+					for b := x.sub; len(b) >= 4 && len(s.Faces) < 6; b = b[4:] {
+						s.Faces = append(s.Faces, pct(float64(math.Float32frombits(binary.LittleEndian.Uint32(b)))))
+					}
+				} else if k == 2 && len(s.Faces) < 6 {
+					s.Faces = append(s.Faces, pct(x.f))
+				}
+			})
+		case 11:
+			s.Hull = pct(x.f)
+		case 12:
+			pbEach(x.sub, func(k int, x pbVal) {
+				if k == 1 {
+					s.Mode = int(x.v)
+				}
+			})
+		case 13: // quantum_travel
+			pbEach(x.sub, func(k int, x pbVal) {
+				switch k {
+				case 1:
+					s.QState = int(x.v)
+				case 3:
+					s.QCal = pct(x.f)
+				case 4:
+					pbEach(x.sub, func(k int, x pbVal) {
+						if k == 2 {
+							s.QDest = string(x.sub)
+						}
+					})
+				case 5:
+					s.QEta = max(0, round(x.f))
+				}
+			})
+		}
+	})
+	return s
 }

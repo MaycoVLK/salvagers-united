@@ -16,6 +16,10 @@
 (function(){
   'use strict';
   var d = document, w = window;
+  // site affiché dans l'overlay : un seul lecteur pour les deux, celui de l'overlay (la musique continue quand le site est déchargé)
+  try{ if(w.parent !== w && w.parent.CUMusic && /[?&]overlay=1/.test(location.search)){ var PM = w.parent.CUMusic, at = function(f){ return function(){ PM.doc(d); return PM[f].apply(null, arguments); }; };
+    w.CUMusic = Object.assign({}, PM, { hooks:function(){}, panel:at('panel'), panelOpen:at('panelOpen'), panelEl:at('panelEl') }); return; } }catch(e){}
+  var PD = d;   // document qui affiche le panneau
   // une station = un album : dossier, artiste, genre, pochette de la station (mosaïque si chaque titre a la sienne), titres
   // toutes les stations viennent des joueurs (cu-radio.js -> addStations) : plus de station « officielle » codée ici
   var STATIONS = [];
@@ -315,10 +319,11 @@
     if(!io) io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }); pillVis(); }, { threshold:.25 });
     io.observe(el);
   }
+  function here(v){ return !!v.el.ownerDocument.defaultView; }   // écran d'une page déchargée (site dans l'overlay) : oublié
   function pillVis(){
     seen.forEach(function(el){ if(!el.isConnected) seen.delete(el); });
     var shown = seen.size > 0;
-    var fl = false;
+    var fl = false; pills = pills.filter(here);
     pills.forEach(function(v){ v.el.hidden = !S.started || !on0() || (!v.o.always && shown); if(!v.el.hidden && v.el.parentNode === d.body) fl = true; });
     if(d.body) d.body.classList.toggle('cu-mp-pill-on', fl);   // le site laisse la place au mini lecteur flottant (téléphone)
   }
@@ -326,7 +331,7 @@
   function mount(host, o){
     if(!host) return null;
     o = o || {};
-    var el = d.createElement('div'); el.className = 'cu-mp'; host.innerHTML = ''; host.appendChild(el);
+    var el = host.ownerDocument.createElement('div'); el.className = 'cu-mp'; host.innerHTML = ''; host.appendChild(el);
     var v = { el:el, o:o, kind:'player', sig:'' };
     el.addEventListener('click', onClick(v)); el.addEventListener('input', onInput);
     views.push(v); watch(el); paint(); paintVol();
@@ -335,7 +340,7 @@
   function pill(host, o){
     if(!host) return null;
     o = o || {};
-    var el = d.createElement('div'); el.className = 'cu-mp-pill'; el.hidden = true; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Radio');
+    var el = host.ownerDocument.createElement('div'); el.className = 'cu-mp-pill'; el.hidden = true; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Radio');
     host.appendChild(el);
     var v = { el:el, o:o, kind:'pill', sig:'' };
     el.addEventListener('click', onClick(v));
@@ -346,20 +351,21 @@
   /* panneau radio (site) : le lecteur s'ouvre par-dessus la page, sans place réservée sur le dashboard.
      Ordinateur : à côté de la barre latérale ; téléphone : feuille au-dessus de la barre d'onglets. Échap / clic dehors pour fermer. */
   var pop = null, popO = null, popV = null;
+  function doc(x){ if(PD === x) return; PD = x; pop = popV = null; views = views.filter(here); }
   function panel(on, o){
     if(on === undefined) on = !(pop && !pop.hidden);
     if(!on){ if(pop && !pop.hidden){ pop.hidden = true; pop.classList.remove('is-in'); if(popO && popO.onClose) try{ popO.onClose(); }catch(e){} } return; }
     popO = o || popO || {};
     var x = L(popO);
     if(!pop){
-      pop = d.createElement('div'); pop.className = 'cu-mp-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog');
+      pop = PD.createElement('div'); pop.className = 'cu-mp-pop'; pop.hidden = true; pop.setAttribute('role', 'dialog');
       pop.innerHTML = '<div class="cu-mp-pop-h"><b></b><button type="button" class="cu-mp-b cu-mp-px" data-pop="x"></button></div><div class="cu-mp-pop-b"></div>';
-      d.body.appendChild(pop);
+      PD.body.appendChild(pop);
       pop.querySelector('[data-pop="x"]').innerHTML = IC.x;
       pop.addEventListener('click', function(e){ if(e.target.closest('[data-pop="x"]')) panel(false); });
       mount(pop.querySelector('.cu-mp-pop-b'), { lang:function(){ return popO && popO.lang ? (typeof popO.lang === 'function' ? popO.lang() : popO.lang) : 'fr'; } }); popV = views[views.length - 1];
-      d.addEventListener('keydown', function(e){ if(e.key === 'Escape' && pop && !pop.hidden) panel(false); });
-      d.addEventListener('pointerdown', function(e){
+      PD.addEventListener('keydown', function(e){ if(e.key === 'Escape' && pop && !pop.hidden) panel(false); });
+      PD.addEventListener('pointerdown', function(e){
         if(!pop || pop.hidden || pop.contains(e.target) || (e.target.closest && e.target.closest('[data-mp-panel], .cu-mp-pill, .cu-tour'))) return;
         if(pv) return;   // visite guidée en cours sur la radio
         panel(false);
@@ -393,6 +399,6 @@
   }
   function hooks(o){ HK = o || {}; gen0++; paint(); }
 
-  w.CUMusic = { stations:STATIONS, addStations:addStations, hooks:hooks, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview, game:game,
+  w.CUMusic = { doc:doc, stations:STATIONS, addStations:addStations, hooks:hooks, mount:mount, pill:pill, panel:panel, panelOpen:panelOpen, panelEl:function(){ return pop; }, toggle:toggle, next:next, prev:prev, play:play, preview:preview, game:game,
     refresh:paint, playing:playing, started:function(){ return S.started; }, title:function(lang){ var x = TX[lang === 'en' ? 'en' : 'fr']; return x.k; } };
 })();

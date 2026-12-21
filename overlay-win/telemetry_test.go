@@ -48,6 +48,17 @@ func TestOfficialMock(t *testing.T) {
 	r.wait(t, "code refusé", st("bad"))
 	c.setCode(" test-pass ")
 	r.wait(t, "connecté", st("on"))
+	c.setEvery(200)
+	r.wait(t, "personnage", func(m teleMsg) bool {
+		return m.Hud != nil && m.Hud.V == nil && m.Hud.P != nil && m.Hud.P.Name == "Nomad" && m.Hud.P.Uec == 123456 && m.Hud.P.Health == 80 && m.Hud.P.Temp == 368 && m.Hud.Game == 3
+	})
+	r.wait(t, "vaisseau", func(m teleMsg) bool {
+		if m.Hud == nil || m.Hud.V == nil {
+			return false
+		}
+		v := m.Hud.V
+		return v.Name == "Drake Cutlass Black" && v.Maker == "Drake Interplanetary" && v.Hull == 92 && v.Shield == 75 && len(v.Faces) == 4 && v.Faces[1] == 50 && v.Speed == 212 && v.H2 == 64 && v.Quantum == 40 && v.Alt == -1 && v.Mode == 1 && v.Gear == 1 && v.QState == 4 && v.QDest == "Crusader" && v.QEta == 102
+	})
 	r.wait(t, "à terre", func(m teleMsg) bool {
 		return m.Event == "downed" && strings.Join(m.Loc, ">") == "Stanton>Crusader>Daymar"
 	})

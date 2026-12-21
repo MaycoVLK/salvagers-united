@@ -148,7 +148,7 @@ html[data-skin="terminal"] .spx .plate.hot::before{
     linear-gradient(var(--a), var(--a)) 100% 100% / 1px 12px no-repeat,
     radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--a) 14%, var(--t-panel2)), var(--t-panel) 60%);
 }
-html[data-skin="terminal"] body.sp-on :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .career-stat, .cu-panel, .ds-tile, .cu-dk-t, .ax-card, .ax-kpi, .cu-act, .cu-rk-card, .cu-faq-cat, .shop-section, .order-card, .cu-co-card, .cu-arc-gc, .cu-chs-card, .cu-ovd, .cu-rf-card):not(.spx *){
+html[data-skin="terminal"] body.sp-on :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .career-stat, .cu-panel, .ds-tile, .cu-dk-t, .ax-card, .ax-kpi, .cu-act, .cu-rk-card, .cu-faq-cat, .shop-section, .order-card, .cu-co-card, .cu-arc-gc, .cu-chs-card, .cu-rf-card):not(.spx *){
   background:
     linear-gradient(var(--accent), var(--accent)) 0 0 / 12px 1px no-repeat,
     linear-gradient(var(--accent), var(--accent)) 0 0 / 1px 12px no-repeat,

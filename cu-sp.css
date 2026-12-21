@@ -674,7 +674,7 @@ body.sp-on{
   --tile-bg:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--accent) 11%, #121317), #0c0d10 62%);
   --panel:#0e0f12; --panel-2:#121317; --bg2:#0b0c0f; --pop-bg:#0c0d10;
 }
-body.sp-on :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .career-stat, .cu-panel, #clientHomeStats, #clientOrderAgain, #clientHistoryWrap, .mk-cta-slim, .ds-tile, .cu-dk-t, .ax-card, .ax-kpi, .cu-act, .cu-rk-card, .cu-faq-cat, .shop-section, .order-card, .cu-co-card, .cu-arc-gc, .cu-chs-card, .cu-ovd, .cu-rf-card):not(.spx *){
+body.sp-on :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .career-stat, .cu-panel, #clientHomeStats, #clientOrderAgain, #clientHistoryWrap, .mk-cta-slim, .ds-tile, .cu-dk-t, .ax-card, .ax-kpi, .cu-act, .cu-rk-card, .cu-faq-cat, .shop-section, .order-card, .cu-co-card, .cu-arc-gc, .cu-chs-card, .cu-rf-card):not(.spx *){
   background:var(--tile-bg) !important; border:0 !important; border-radius:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important;
 }
 body.sp-on :is(.card, .ds-tile, .cu-dk-t, .ax-card, .cu-act, .order-card):not(.spx *)::before, body.sp-on :is(.card, .ds-tile, .cu-dk-t, .order-card):not(.spx *)::after{ border-color:transparent !important; }

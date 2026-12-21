@@ -64,6 +64,8 @@
     // job / event : arpège « mission »
     job:function(){ [523, 784, 1046].forEach(function(f, i){ note({ type:'sawtooth', f:f, at:i * .075, dur:.1, g:.12, lp:2200 }); }); note({ type:'triangle', f:1568, at:.23, dur:.16, g:.12 }); },
     // alerte : double bourdonnement grave
+    // pilote à terre : trois appels montants, puis une réponse grave
+    sos:function(){ [0, .2, .4].forEach(function(at){ note({ type:'triangle', f:740, to:988, at:at, dur:.13, g:.3 }); }); note({ type:'square', f:247, at:.62, dur:.22, g:.12, lp:900 }); },
     alert:function(){ note({ type:'square', f:196, dur:.12, g:.16, lp:900 }); note({ type:'square', f:196, at:.18, dur:.16, g:.16, lp:900 }); },
     // confirmation discrète (interface)
     ok:function(){ note({ type:'sine', f:1568, dur:.05, g:.12 }); }
@@ -105,6 +107,7 @@
     job:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
     alert:'<path d="M12 3 22 20H2z"/><path d="M12 10v4M12 17v.01"/>',
     ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    sos:'<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/>',
     err:'<path d="M6 6l12 12M18 6 6 18"/>'
   };
   var KICK = {
@@ -125,8 +128,9 @@
     el.setAttribute('role', o.kind === 'err' ? 'alert' : 'status');
     el.style.setProperty('--life', ms + 'ms');
     el.innerHTML = '<span class="cu-nt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square">' + (IC[kind] || IC.comms) + '</svg></span>' +
-      '<div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.kicker || KICK[L()][kind] || '') + '</div>') +
-      (o.title ? '<div class="cu-nt-t">' + esc(o.title) + '</div>' : '') + (o.text ? '<div class="cu-nt-x">' + esc(o.text) + '</div>' : '') + '</div>' +
+      '<div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.kicker || o.k || KICK[L()][kind] || '') + '</div>') +
+      (o.title ? '<div class="cu-nt-t">' + esc(o.title) + '</div>' : '') + (o.text ? '<div class="cu-nt-x">' + esc(o.text) + '</div>' : '') +
+      (o.buttons && o.buttons.length ? '<div class="cu-nt-a">' + o.buttons.map(function(b, i){ return '<button type="button" class="' + (b.primary ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-i="' + i + '">' + esc(b.label) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
       '<button type="button" class="cu-nt-close" aria-label="' + (L() === 'en' ? 'Close' : 'Fermer') + '">✕</button><i class="cu-nt-life"></i>';
     var gone = false, timer = null, left = ms, startAt = 0;
     var close = function(){ if(gone) return; gone = true; clearTimeout(timer); el.classList.add('out'); setTimeout(function(){ el.remove(); }, reduced ? 0 : 220); };
@@ -135,6 +139,7 @@
     el.addEventListener('mouseleave', function(){ el.classList.remove('hold'); run(); });
     el.addEventListener('click', function(e){
       if(e.target.closest('.cu-nt-close')){ close(); return; }
+      var bi = e.target.closest('[data-i]'); if(bi){ var bt = o.buttons[+bi.getAttribute('data-i')]; close(); if(bt && bt.fn) bt.fn(); return; }
       if(o.action){ close(); try{ o.action(); }catch(err){ console.error(err); } }
     });
     st.insertBefore(el, st.firstChild);
@@ -205,14 +210,14 @@
       if(chatOpenWith(m.sender_id)) return;                // la conversation est déjà sous les yeux
       try{ var p = await sb.from('profiles').select('rsi_handle,discord_username').eq('id', m.sender_id).maybeSingle(); who = p && p.data ? (p.data.rsi_handle || p.data.discord_username) : ''; }catch(e){}
       var c = m.content || '', text = c;
-      if(c.indexOf('::job::') === 0){ try{ var j = JSON.parse(c.slice(7)); text = t.jobAcc + ' : ' + (j.t || ''); kind = 'job'; }catch(e){} }
+      if(c.indexOf('::job::') === 0){ try{ var j = JSON.parse(c.slice(7)); if(j.c === 'rescue') return; text = t.jobAcc + ' : ' + (j.t || ''); kind = 'job'; }catch(e){} }
       else { try{ if(parseUpvoteContent(c)) text = t.upv; }catch(e){} try{ if(parseBpRequestContent(c)) text = t.seller_blueprint_request[1]; }catch(e){} }
       return show({ kind:kind, title:t.msgFrom.replace('{n}', who || '—'), text:text.length > 110 ? text.slice(0, 107) + '…' : text,
         action:function(){ try{ openMsgThreadWithUser(m.sender_id); }catch(e){} } });
     }
     var tx = t[cat] || t.other, title = tx[0], text = tx[1], action = null;
     if(cat === 'jobs'){
-      try{ var jr = await sb.from('jobs').select('title').eq('id', n.ref_id).maybeSingle(); if(jr && jr.data) text = jr.data.title; }catch(e){}
+      try{ var jr = await sb.from('jobs').select('title,category').eq('id', n.ref_id).maybeSingle(); if(jr && jr.data && jr.data.category === 'rescue') return; if(jr && jr.data) text = jr.data.title; }catch(e){}
       action = function(){ if(window.CUJobs) window.CUJobs.link(n.ref_id); };
     }
     else if(cat === 'chess'){

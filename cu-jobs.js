@@ -36,7 +36,7 @@
       stM:{ active:'En cours', validated:'Validées', earned:'aUEC gagnés', abandoned:'Abandons' },
       all:'Tous', legal:'Légal', pirate:'Pirate', anySys:'Tous les systèmes', anywhere:'Partout',
       ph:'Rechercher un job, une cible, un lieu…',
-      cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' },
+      cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', rescue:'Secourisme', other:'Autre' },
       status:{ open:'Ouvert', full:'Complet', completed:'Terminé', cancelled:'Annulé' },
       tstatusRej:'Participation refusée', rejHint:'L\'organisateur a refusé ta place. Tu peux rejoindre un autre vaisseau ci-dessus.', tstatus:{ approved:'Participation confirmée', accepted:'Acceptée', submitted:'Preuve envoyée', validated:'Validée', rejected:'Preuve refusée', abandoned:'Abandonnée' },
       reward:'Récompense', perSlot:'par joueur', slots:'Places', target:'Cible', by:'Publié par', proofReq:'Preuve demandée',
@@ -82,7 +82,7 @@
       stM:{ active:'In progress', validated:'Approved', earned:'aUEC earned', abandoned:'Abandoned' },
       all:'All', legal:'Lawful', pirate:'Pirate', anySys:'All systems', anywhere:'Anywhere',
       ph:'Search a job, a target, a place…',
-      cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' },
+      cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', rescue:'Rescue', other:'Other' },
       status:{ open:'Open', full:'Full', completed:'Done', cancelled:'Cancelled' },
       tstatusRej:'Participation declined', rejHint:'The host declined your seat. You can join another ship above.', tstatus:{ approved:'Participation confirmed', accepted:'Accepted', submitted:'Proof sent', validated:'Approved', rejected:'Proof rejected', abandoned:'Abandoned' },
       reward:'Reward', perSlot:'per player', slots:'Slots', target:'Target', by:'Posted by', proofReq:'Proof required',
@@ -118,7 +118,7 @@
   function T(){ return TXT[window.CU.lang()]; }
   function esc(s){ return window.CU.esc(s); }
 
-  var CATS = ['event','bounty','crew','taxi','escort','cargo','mining','salvage','other'];
+  var CATS = ['event','bounty','crew','taxi','escort','cargo','mining','salvage','rescue','other'];
   var FLEET = CATS.slice();   // tous les types ont les mêmes options : vaisseaux et places, date et heure, co-organisateur (seul l'event les exige)
   var CAT_IC = {
     event:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="m10 14.5 1.6 1.6 3-3"/>',
@@ -129,12 +129,13 @@
     cargo:'<path d="M4 8h16v12H4z"/><path d="M7 8V5h10v3"/><path d="M12 11v6M9 14h6"/>',
     mining:'<path d="M12 3 20 9 12 21 4 9z"/><path d="M4 9h16M9 9l3 12 3-12"/>',
     salvage:'<path d="M14.5 5.5a4 4 0 0 0-5.4 5l-5.6 5.6 2.4 2.4 5.6-5.6a4 4 0 0 0 5-5.4l-2.4 2.4-2-.4-.4-2z"/>',
+    rescue:'<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/>',
     other:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>'
   };
   function icon(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (CAT_IC[k] || CAT_IC.other) + '</svg>'; }
 
   /* Illustration HUD par type de job (affichée quand l'annonce n'a pas de photo) */
-  var ART_CODE = { event:'EVT', bounty:'TGT', crew:'CRW', taxi:'NAV', escort:'ESC', cargo:'SUP', mining:'ORE', salvage:'SLV', other:'GEN' };
+  var ART_CODE = { event:'EVT', bounty:'TGT', crew:'CRW', taxi:'NAV', escort:'ESC', cargo:'SUP', mining:'ORE', salvage:'SLV', rescue:'SOS', other:'GEN' };
   var ART_DECO = {
     event:'<g class="ja-d">' + [0,1,2,3,4,5,6].map(function(i){ return '<rect x="' + (130 + i * 32) + '" y="126" width="22" height="10" class="' + (i === 3 ? '' : 'dd') + '"/>'; }).join('') + '</g>',
     bounty:'<g class="ja-d"><circle cx="240" cy="80" r="52"/><circle cx="240" cy="80" r="70" class="dd"/><path d="M240 2v30M240 128v30M150 80h40M290 80h40"/></g>',
@@ -144,6 +145,7 @@
     cargo:'<g class="ja-d"><rect x="120" y="96" width="36" height="36"/><rect x="324" y="96" width="36" height="36"/><rect x="324" y="58" width="36" height="36" class="dd"/></g>',
     mining:'<g class="ja-d"><path d="M100 140 130 100 160 120 190 90" class="dd"/><path d="M290 90 320 120 350 100 380 140" class="dd"/></g>',
     salvage:'<g class="ja-d"><path d="M110 120h50l12-18M370 120h-50l-12-18" class="dd"/><path d="M130 60l20 10M350 60l-20 10"/></g>',
+    rescue:'<g class="ja-d"><circle cx="240" cy="80" r="46"/><circle cx="240" cy="80" r="64" class="dd"/><path d="M70 128h70l10-22 14 34 12-24h24M290 128h120"/></g>',
     other:'<g class="ja-d"><circle cx="240" cy="80" r="62" class="dd"/></g>'
   };
   function artHtml(cat){
@@ -183,6 +185,7 @@
     var p = S.people[id]; return p ? (p.rsi_handle || p.discord_username || '—') : '—';
   }
 
+  function rsStale(j){ return !!(window.CURescue && window.CURescue.stale(j)); }   // SOS resté sans réponse plus de 15 min
   var lastAll = 0;
   async function loadAll(){
     if(S.loading) return; S.loading = true; lastAll = Date.now();
@@ -211,6 +214,7 @@
       }
       await loadPeople(S.jobs.map(function(j){ return j.poster_id; }).concat(S.jobs.map(function(j){ return j.cohost_id; }).filter(Boolean)));
       S.ready = true;
+      if(window.CURescue) window.CURescue.feed(S.jobs, S.myTakes);
       render(); dashBox(); eventsBox(); dot();
       try{ d.dispatchEvent(new Event('cu:jobs')); }catch(e){}
     }catch(e){ console.warn('jobs', e); }
@@ -250,7 +254,7 @@
   function filtered(){
     var q = S.q.trim().toLowerCase();
     return S.jobs.filter(function(j){
-      if(j.status === 'cancelled' || j.status === 'completed') return false;   // terminé : il quitte le board (il reste dans « Mes jobs »)
+      if(j.status === 'cancelled' || j.status === 'completed' || rsStale(j)) return false;   // terminé : il quitte le board (il reste dans « Mes jobs »)
       if(S.cat && j.category !== S.cat) return false;
       if(S.mode === 'legal' && j.is_pirate) return false;
       if(S.mode === 'pirate' && !j.is_pirate) return false;
@@ -259,7 +263,7 @@
       return true;
     }).sort(function(a, b){
       var o = { open:0, full:1, completed:2 };
-      return (o[a.status] - o[b.status]) || (new Date(b.created_at) - new Date(a.created_at));
+      return (o[a.status] - o[b.status]) || ((b.category === 'rescue') - (a.category === 'rescue')) || (new Date(b.created_at) - new Date(a.created_at));
     });
   }
   function whenTxt(iso, long){
@@ -347,7 +351,8 @@
       if(x.status === 'abandoned' || seen[x.job_id]) return;
       var j = S.jobs.find(function(y){ return y.id === x.job_id; }); if(!j) return;
       var live = j.status === 'open' || j.status === 'full', act = null;
-      if(live && x.status === 'rejected' && !isGroup(j)) act = 'resend';
+      if(j.category === 'rescue'){ /* SOS : pas de preuve à envoyer, c'est le pilote secouru qui confirme */ }
+      else if(live && x.status === 'rejected' && !isGroup(j)) act = 'resend';
       else if(live && x.status === 'accepted' && !isGroup(j)) act = 'send';
       out.push({ j:j, role:'take', take:x, act:act, state:act ? 'todo' : (live && x.status !== 'validated' && holds(j, x)) ? 'live' : 'hist',
         at:j.starts_at || x.updated_at || j.created_at });
@@ -445,6 +450,7 @@
 
   async function openJob(id){
     var t = T(), j = S.jobs.find(function(x){ return x.id === id; }); if(!j) return;
+    if(window.CURescue && window.CURescue.owns(j)){ markRead(); window.CURescue.open(); return; }   // SOS en cours (le mien, ou celui que j'ai accepté) : l'écran de suivi
     var mine = j.poster_id === me(), take = S.myTakes[id], guest = window.CU.isGuest();
     var mgr = mine || (!!j.cohost_id && j.cohost_id === me());   // auteur ou co-organisateur
     var takers = [];
@@ -575,6 +581,7 @@
   function openForm(preset, edit, prefill){
     var t = T();
     if(window.CU.isGuest()){ try{ needLogin('generic'); }catch(e){} return; }
+    if(preset === 'rescue' && !edit && window.CURescue){ window.CURescue.open(); return; }   // secourisme : deux gestes, pas le long formulaire
     var m = modal(
       '<h2 class="cu-jd-t">' + esc(edit ? (edit.category === 'event' ? t.fEditEv : t.fEdit) : t.fT) + '</h2>' + (edit ? '<p class="cu-jhint">' + esc(t.fEditHint) + '</p>' : '') +
       '<div class="cu-jf-wrap"><form class="cu-jform' + (edit ? ' is-edit' : '') + '" id="cuJobForm" novalidate>' +
@@ -670,6 +677,7 @@
       f.querySelector('.cu-jw-l').textContent = c === 'event' ? t.fWhen : t.fWhenOpt;
       if(c === 'event' && !shipBox.children.length && !edit) shipRow(); if(!edit) f.querySelector('input[name=proof]').checked = (c === 'bounty'); if(!photo) showPrev(); };
     f.addEventListener('change', function(e){
+      if(e.target.name === 'cat' && e.target.value === 'rescue' && !edit && window.CURescue){ closeModal(); window.CURescue.open(); return; }
       if(e.target.name === 'cat') syncCat();
       if(e.target.name === 'photo'){
         var fl = e.target.files && e.target.files[0];
@@ -896,6 +904,7 @@
     if(a === 'mode'){ S.mode = v; render(); return; }
     if(a === 'profile'){ closeModal(); try{ openPublicProfile(u); }catch(err){} return; }
     if(a === 'msg'){ closeModal(); try{ openMsgThreadWithUser(u); }catch(err){} return; }
+    if(a === 'accept' && window.CURescue && window.CURescue.state()){ var rj = S.jobs.find(function(x){ return x.id === id; }); if(rj && rj.category === 'rescue'){ b.disabled = true; if(await window.CURescue.take(rj)) closeModal(); else { b.disabled = false; loadAll(); } return; } }
     if(a === 'accept'){ var shp = b.getAttribute('data-ship'); var args = shp ? { p_job:id, p_ship:shp } : { p_job:id }; if(await rpc('job_accept', args, t.okAccept)){ pirateMode(id); closeModal(); openJob(id); } return; }
     if(a === 'abandon'){ if(await rpc('job_abandon', { p_job:id }, t.okAbandon, t.confirmAbandon)) closeModal(); return; }
     if(a === 'ok'){ var gj = S.jobs.find(function(x){ return x.id === id; }); if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:true }, isGroup(gj) ? t.okApprove : t.okValid)){ closeModal(); openJob(id); } return; }
@@ -988,17 +997,25 @@
     var orig = window.loadClientDashboard;
     if(typeof orig === 'function') window.loadClientDashboard = function(){ var r = orig.apply(this, arguments); setTimeout(function(){ if(Date.now() - lastAll > 30000) loadAll(); }, 50); return r; };   // le dashboard se recharge souvent : les jobs suivent au plus toutes les 30 s
     var origL = window.setLang;
-    if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); var s = $('cuD-jobs'); if(s) s.__h = null; var ev = $('cuD-events'); if(ev) ev.__h = null; dashBox(); eventsBox(); return r; };
+    if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); if(window.CURescue) window.CURescue.repaint(); var s = $('cuD-jobs'); if(s) s.__h = null; var ev = $('cuD-events'); if(ev) ev.__h = null; dashBox(); eventsBox(); return r; };
+    // secourisme : même module que l'overlay (cu-rescue.js), nourri par les jobs déjà chargés ici
+    if(window.CURescue) window.CURescue.init({ sb:sb, me:me, lang:function(){ return window.CU.lang(); }, host:function(){ return d.body; }, toast:toast,
+      who:function(id){ return loadPeople([id]).then(function(){ return nameOf(id); }); }, online:function(){ var x = $('onlineCountLabel'); return x ? parseInt(x.textContent, 10) || 0 : 0; },
+      alert:function(o){ if(window.CUNotify){ if(o.sound) window.CUNotify.play(o.sound); return window.CUNotify.show(o); } }, chat:function(id){ try{ openMsgThreadWithUser(id); }catch(e){} },
+      play:function(k){ if(window.CUNotify) window.CUNotify.play(k); }, login:function(){ try{ needLogin('generic'); }catch(e){} }, changed:function(j, mine){ window.CUJobs.merge(j, mine); }, see:function(j){ openLink(j.id); }, muted:function(){ return window.cuOverlayMuted === true; } });
     setTimeout(loadAll, 600);
     var bgN = 0;   // page Jobs affichée : 90 s ; ailleurs (encadré du dashboard, pastille) : 3 min — chaque requête compte dans les logs Supabase
     setInterval(function(){ if(window.CU.quiet()) return; bgN++; if(!el.hidden) loadAll(); else if(bgN % 2) return; else if($('clientTabDeliveries') && !$('clientTabDeliveries').hidden) loadAll(); else dot(); }, 180000);   // les nouveaux jobs arrivent aussi en temps réel : 3 min suffisent en fond
     window.CU.onWake(function(){ if(!el.hidden) loadAll(); else dot(); });
     window.CUJobs = { state:function(){ return S; },
+      // SOS reçu en temps réel : la liste suit sans relire la base
+      merge:function(j, mine){ if(!j || !S.ready) return; var o = S.jobs.find(function(x){ return x.id === j.id; }); if(o) Object.assign(o, j); else S.jobs.unshift(j);
+        loadPeople([j.poster_id]).then(function(){ render(); dashBox(); try{ d.dispatchEvent(new Event('cu:jobs')); }catch(e){} }); if(mine) loadAll(); },
       cover:function(j, cls){ return coverHtml(j, cls); },
       canJoin:function(j){ return !!j && !window.CU.isGuest() && j.status === 'open' && j.poster_id !== me() && j.cohost_id !== me() && !holds(j, S.myTakes[j.id]); },
       needsShip:function(j){ return shipsOf(j).length > 0; },
       // rejoindre depuis la liste (bouton à maintenir) : même appel que le bouton « Accepter » de la fiche
-      accept:async function(id){ if(await rpc('job_accept', { p_job:id }, T().okAccept)){ pirateMode(id); try{ render(); }catch(e){} return true; } return false; }, mine:function(){ return S.ready ? myItems() : []; }, open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c, prefill){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c, null, prefill); },
+      accept:async function(id){ var rj = S.jobs.find(function(x){ return x.id === id; }); if(rj && rj.category === 'rescue' && window.CURescue) return window.CURescue.take(rj); if(await rpc('job_accept', { p_job:id }, T().okAccept)){ pirateMode(id); try{ render(); }catch(e){} return true; } return false; }, mine:function(){ return S.ready ? myItems() : []; }, open:openJob, reload:loadAll, link:openLink, courier:openCourier, form:function(c, prefill){ if(window.CU.current() !== 'jobs') window.CU.go('jobs'); openForm(c, null, prefill); },
       tab:function(){ return S.tab; },
       setTab:function(t){ if(t === 'posted' || t === 'missions'){ S.mf = t === 'posted' ? 'host' : 'take'; t = 'mine'; } if(['board','mine','courier'].indexOf(t) === -1) t = 'board'; S.tab = t; render(); try{ d.dispatchEvent(new Event('cu:nav')); }catch(err){} } };
     msgHooks();

@@ -202,7 +202,7 @@ html[data-da="quantum"] .cu-nav-btn .cu-dot{ background:var(--danger); }
 html[data-da="quantum"] :is(.ds-tile, .cu-dk-t, .cu-act){ border-color:var(--line) !important; }
 html[data-da="quantum"] :is(.ds-tile, .cu-dk-t)::after{ display:none; }
 html[data-da="quantum"] :is(.ds-tile, .cu-dk-t)::before{ background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%); }
-html[data-da="quantum"] :is(.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3, .cu-jf-pvh, .cu-ovd-h h2, .cu-dlg-box h2){
+html[data-da="quantum"] :is(.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3, .cu-jf-pvh, .cu-dlg-box h2){
   font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.12rem !important; letter-spacing:.04em !important; color:var(--q-ink) !important;
 }
 html[data-da="quantum"] :is(.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3)::before{ width:12px; height:2px; }

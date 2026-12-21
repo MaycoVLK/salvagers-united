@@ -1,6 +1,7 @@
 # Couriers United Overlay (Windows)
 
-App Windows légère (Go + WebView2, déjà présent dans Windows 10/11) : environ 2,5 Mo.
+App Windows légère (Go + WebView2, déjà présent dans Windows 10/11) : environ 6,5 Mo
+(dont 4 Mo pour le client HTTP/2 qui lit la télémétrie du jeu).
 Elle affiche `/overlay.html` du site par-dessus Star Citizen. Tout le contenu vient du site :
 une mise à jour du site met l'overlay à jour, sans réinstaller.
 
@@ -9,6 +10,17 @@ panneaux). Le reste de l'écran n'appartient pas à la fenêtre : la souris va a
 presque rien à composer par-dessus le jeu. Aucune lecture de la mémoire du jeu, aucune injection.
 
 Raccourcis : Alt+F6 (terminal), Alt+M (messagerie), Alt+J (prendre le dernier job alerté), Échap (retour au jeu).
+
+## Télémétrie du jeu (0.5.8, facultatif)
+
+`telemetry.go` lit le service officiel de Star Citizen 5.0 (`127.0.0.1:2942`, gRPC) : événements « à terre / mort / réapparu »
+et nom du lieu, rien d'autre. `telemetry_windows.go` chiffre le code du joueur (DPAPI) et transmet à la page (`cu:tele`).
+Règles de CIG (`LICENSES/LicenseRef-StarCitizen-Developer-Terms.txt` du SDK) : lecture seule, aucune donnée hors du PC,
+aucune action automatique, gratuit. Les schémas peuvent changer à chaque patch : comparer `types.proto` aux numéros de `parseFrame`.
+
+Tests (sous Linux, sans Windows) : copier `telemetry.go` et `telemetry_test.go` dans un dossier avec un `go.mod`, puis `go test -race .` ;
+`TELE_MOCK=http://127.0.0.1:port` lance aussi l'essai contre le faux serveur officiel (crate `sc-telemetry-mock` du SDK
+github.com/cig-oss/starcitizen-sdk).
 
 ## Construire l'exe (depuis Linux)
 
@@ -20,6 +32,7 @@ Dépendances (code source public, cloné à côté du repo, dans `../../vendor-g
 
 Puis :
 
+    # sans gcc mingw : ajouter --preprocessor=cpp --preprocessor-arg=-E --preprocessor-arg=-xc-header --preprocessor-arg=-DRC_INVOKED
     x86_64-w64-mingw32-windres app.rc -O coff -o rsrc_windows_amd64.syso
     GOOS=windows GOARCH=amd64 CGO_ENABLED=0 GOFLAGS=-mod=mod GOPROXY=off \
       go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/CouriersUnitedOverlay.exe .

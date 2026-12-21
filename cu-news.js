@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-21-secourisme', at:'2026-12-21',
+    fr:{ t:'À terre ? Appelle les secours', s:'Un bouton SOS sur le site et dans l\'overlay : où tu es, combien tu offres, et ton appel part à tous les pilotes en ligne. Le premier qui accepte vient te relever. Dans l\'overlay, relie Star Citizen une fois et il te le propose dès que tu tombes.' },
+    en:{ t:'Down? Call for a rescue', s:'An SOS button on the site and in the overlay: where you are, how much you offer, and your call goes out to every pilot online. The first to accept comes to get you. In the overlay, link Star Citizen once and it offers it the moment you go down.' },
+    site:['sos'], overlay:['sos', 'link'] },
   { id:'2026-12-14-cu-routes', at:'2026-12-14',
     fr:{ t:'Commerce : des routes rien qu\'à nous', s:'Les routes en tête de UEX, tout le monde les fait : les stocks sont vides à l\'arrivée. L\'achat-revente croise maintenant lui-même les prix de chaque ressource dans chaque terminal, se fie au stock moyen, écarte les stocks presque vides et fait passer les routes de tout le monde après les autres. Et quand un membre prend une route, ce qu\'il va acheter est réservé 90 minutes : on ne vous envoie plus à deux au même terminal.' },
     en:{ t:'Trade: routes of our own', s:'Everyone runs the top UEX routes: stocks are empty when you arrive. Trading now crosses the prices of every commodity at every terminal itself, trusts the average stock, skips nearly empty stocks and puts the routes everyone runs after the others. And when a member takes a route, what they will buy is held for 90 minutes: we no longer send two of you to the same terminal.' },

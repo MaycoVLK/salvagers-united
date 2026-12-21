@@ -598,10 +598,10 @@ function newsPending(all){ return (window.CU_NEWS_PENDING ? window.CU_NEWS_PENDI
 /* zone d'une étape, en coordonnées de l'overlay */
 function zone(sels){
   for(var i = 0; i < (sels || []).length; i++){
-    var s = sels[i], inSite = s.charAt(0) === '@', w = ew(), doc = inSite ? ready && w && w.document : d, o = inSite ? engine.getBoundingClientRect() : { left:0, top:0 }; if(!doc) continue;
+    var s = sels[i], inSite = s.charAt(0) === '@', w = ew(), doc = inSite ? ready && w && w.document : d, o = inSite ? engine.getBoundingClientRect() : { left:0, top:0 }, z = inSite ? o.width / engine.offsetWidth || 1 : 1; if(!doc) continue;
     var els = doc.querySelectorAll(inSite ? s.slice(1) : s);
     for(var j = 0; j < els.length; j++){ var r = els[j].getBoundingClientRect(); if(r.width < 5 || r.height < 5) continue;
-      var L = r.left + o.left, T2 = r.top + o.top, R = r.right + o.left, B = r.bottom + o.top;
+      var L = r.left * z + o.left, T2 = r.top * z + o.top, R = r.right * z + o.left, B = r.bottom * z + o.top;
       if(inSite){ L = Math.max(L, o.left); T2 = Math.max(T2, o.top); R = Math.min(R, o.right); B = Math.min(B, o.bottom); if(R - L < 5 || B - T2 < 5) continue; }
       return { left:L, top:T2, right:R, bottom:B, width:R - L, height:B - T2, el:els[j] }; }
   }

@@ -57,7 +57,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Publiée sur le Microsoft Store : ID `9P38WKDVHFBH`, fiche https://apps.microsoft.com/detail/9P38WKDVHFBH
 - Paquet MSIX : `overlay-win/msix/pack.ps1` (ou `Fabriquer-le-paquet.bat`), à lancer sur le PC de Victor.
 - Le `.exe` de secours est dans `download/`.
-- **La page de l'overlay** (`overlay.html`, `cu-ov.js`, `cu-ov.css`, `cu-live.js`) : une fenêtre avec LE SITE dedans (iframe `/?overlay=1`), jamais une copie de ses écrans. L'overlay n'ajoute que la barre d'état en direct, le SOS, les réglages, la pastille et les alertes. Une nouveauté du site y est donc d'office ; la vérifier aussi en « grand » et en « compact » (446 px, mise en page téléphone). Radio, SOS et lien avec le jeu vivent dans la page de l'overlay (ils continuent quand le site est déchargé).
+- **La page de l'overlay** (`overlay.html`, `cu-ov.js`, `cu-ov.css`, `cu-live.js`) : une fenêtre avec LE SITE dedans (iframe `/?overlay=1`), jamais une copie de ses écrans. L'overlay n'ajoute que la barre d'état en direct, le SOS, les réglages, la pastille et les alertes. Une nouveauté du site y est donc d'office ; la vérifier aussi en « grand » et en « compact » (540-640 px, mise en page téléphone agrandie de 12 %). Radio, SOS et lien avec le jeu vivent dans la page de l'overlay (ils continuent quand le site est déchargé).
 - Télémétrie officielle du jeu (`telemetry.go`, `cu-gamelink.js`, `cu-live.js`) : lecture seule. **Ne jamais envoyer, enregistrer ni pré-remplir** ce qui vient du jeu (lieu, état du joueur, vaisseau) : affichage local seulement : conditions développeur de CIG. Le joueur choisit lui-même ce qu'il partage.
 
 ## Secourisme

@@ -1249,3 +1249,133 @@ html.cu-ovengine body.sp-on.cu-shell{ padding:20px 28px 48px !important; }
 html.cu-ovengine body.sp-on.sp-tmap .sp-trade .cu-rt-map{ left:0 !important; }
 html.cu-ovengine body.sp-on :is(#cuJobModal.sp-jf, .cu-dlg.cu-rd.is-page){ left:0 !important; top:0 !important; }
 @media (min-width:900px){ html.cu-ovengine body.sp-on :is(.cu-jmodal, .cu-dlg.cu-rd.is-page){ left:0 !important; } }
+
+/* =====================================================================
+   8. PASSE DE CORRECTIONS (21/12/2026) — pastilles, alignements, textes coupés
+   ===================================================================== */
+/* --- pastilles : une seule forme partout (point ambre dans les menus, nombre sur l'enveloppe et les onglets) --- */
+.spx .navi .ping, .spx .navi .ping:empty{ display:none; }
+.spx .navi .ping.on{ display:block; grid-column:3; justify-self:end; width:8px; height:8px; margin:0 4px 0 0; }
+.spx .navi .ping.on::before{ display:block; width:8px; height:8px; margin:0 !important; }
+.spx .sp-segn{ font-style:normal; font-family:var(--f-mono); font-weight:700; font-size:11px; line-height:16px; min-width:16px; padding:0 4px; box-sizing:border-box; text-align:center; margin-left:8px; color:#07080a; background:var(--a); }
+.spx .seg button[aria-pressed="true"] .sp-segn{ color:var(--a); background:#07080a; }
+.spx .sp-fresh{ position:absolute; left:10px; top:10px; z-index:2; padding:3px 7px; font-family:var(--f-mono); font-weight:700; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:#07080a; background:var(--a); }
+.spx .sp-fresh ~ .st.ok{ left:auto !important; right:10px; }
+body.sp-on .cu-rf-board .ds-h em, body.sp-on .cu-mj-sec h3 em{ display:inline-block; min-width:18px; padding:1px 5px !important; margin-left:8px; text-align:center; line-height:1.4; letter-spacing:0; color:#07080a !important; background:var(--accent) !important; clip-path:none; }
+/* --- barre du haut et menu --- */
+.spx .sp-onl{ white-space:nowrap; flex:none; }
+.spx .navi .l{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (min-width:900px){ html[data-skin="terminal"] .spx.sp-nav .navs .navi .l{ letter-spacing:.09em !important; } }
+.spx .crate .bod > span:last-child{ position:relative; min-width:0; }
+.spx .crate .bod > span:last-child > .mono{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.spx .crate .see{ position:absolute; right:0; bottom:0; background:linear-gradient(90deg, transparent, #0e0f12 14px); padding-left:18px; }
+/* --- pages au grand titre (Classement, Gestion, FAQ) et parcours : de l'air sous la barre du haut, numéro calé sur la première ligne du titre --- */
+body.sp-on.sp-nottl .spx.sp-top{ margin-bottom:26px; }
+#axRefresh{ padding:0 !important; }
+body.sp-on .cu-sec-h{ align-items:flex-start !important; }
+body.sp-on .cu-sec-h > .cu-sec-k{ align-self:flex-start !important; margin-top:2px; }
+/* onglets avec réglette glissante : le texte actif est sur l'aplat ambre, il doit rester sombre */
+html[data-da="quantum"] :is(#sp-spec#sp-spec, .tabs, .tabs-client) .tab-btn.active{ color:var(--on-accent) !important; text-shadow:none !important; }   /* #sp-spec : seulement pour passer devant « #courierDash > .tabs » (cu-q.css) */
+/* --- raffinerie : la pastille flottante ne masque plus rien --- */
+body.sp-norf > .cu-rf-pill, body.cu-modal-open > .cu-rf-pill, body.sp-dr-open > .cu-rf-pill{ display:none !important; }
+/* --- messagerie : le champ d'écriture reste en bas, la pastille reste visible derrière un nom long --- */
+body.sp-on .msg-conv-name{ display:flex !important; align-items:center; gap:7px; min-width:0; }
+body.sp-on .msg-conv-name .nm{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body.sp-on .msg-conv-name .new-order-dot{ position:static !important; flex:none; width:8px; height:8px; background:var(--accent) !important; box-shadow:0 0 8px var(--accent) !important; }
+body.sp-on .msg-conv-row.unread .nm{ font-weight:700; }
+body.sp-on .msg-conv-row.unread .msg-conv-preview{ color:var(--text-2) !important; }
+@media (min-width:900px){
+  body.sp-on #messagesPanel #msgThreadView:not([hidden]){ height:100% !important; max-height:none !important; }
+}
+/* --- téléphone --- */
+@media (max-width:899.98px){
+  body.sp-on.sp-nottl .spx.sp-top{ margin-bottom:18px; }
+  html[data-skin="terminal"] .spx .ib.sp-mplus.sp-mplus{ color:#07080a !important; background:var(--a) !important; box-shadow:none !important; }
+  .spx .sp-macts .cnt{ top:-5px; right:-5px; min-width:18px; height:18px; font-size:10px; }
+  html[data-skin="terminal"] body.sp-on .spx.sp-tabbar{ background:var(--t-deep, #0b0906) !important; }
+  .spx.sp-tabbar .tab .ping{ display:block; top:8px; right:calc(50% - 22px); padding:0; }
+  .spx.sp-tabbar .tab .ping::before{ content:none; }
+  .spx .sp-mgrid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .spx .sp-mgrid .prow{ min-width:0; position:relative; }
+  .spx .sp-mgrid .prow .l{ font-size:15px; min-width:0; }
+  .spx .sp-mping{ position:absolute; top:10px; right:12px; width:7px; height:7px; border-radius:50%; background:var(--a); box-shadow:0 0 8px var(--a); }
+  /* étapes de l'activité : chaque libellé tient dans sa colonne */
+  .spx .sp-steps > div{ min-width:0; }
+  .spx .sp-steps .cd{ font-size:13px !important; letter-spacing:.02em !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .spx .sp-steps .mono{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* barre d'étapes des parcours : l'étape en cours en entier, les autres réduites à leur numéro */
+  body.sp-on .ds-fn-rail{ display:flex !important; }
+  body.sp-on .ds-fn-seg{ flex:1 1 0; justify-content:center; }
+  body.sp-on .ds-fn-seg.is-on{ flex:3 1 auto; justify-content:flex-start; }
+  body.sp-on .ds-fn-seg:not(.is-on) > span{ display:none !important; }
+  body.sp-on .ds-fn-seg.is-on > span{ overflow:visible; }
+  /* classement : les périodes sur une ligne, à la taille du doigt */
+  body.sp-on .cu-rk-bar{ align-items:stretch; }
+  body.sp-on .cu-rk-bar > :not(.cu-rk-kinds){ width:100%; display:flex; }
+  body.sp-on .cu-rk-bar > :not(.cu-rk-kinds) button{ flex:1; min-width:0; min-height:38px !important; padding:0 6px !important; white-space:nowrap; letter-spacing:.02em !important; }
+  /* chrono de raffinage flottant : une seule ligne, il masque moins la page */
+  body.sp-on > .cu-rf-pill{ padding:4px 12px 6px 4px !important; gap:4px !important; }
+  body.sp-on > .cu-rf-pill .cu-rf-pt{ display:none; }
+}
+
+/* titres sur plusieurs lignes : le numéro reste en face de la première */
+html[data-da="quantum"] body.sp-on .cu-hero{ align-items:start; }
+html[data-da="quantum"] body.sp-on .cu-hero::before{ align-self:start; margin-top:4px; }
+/* Jobs : le même en-tête sur les trois onglets (Tableau, Livraisons, Mes jobs) */
+body.sp-on #cuJobsPage .cu-hero{ display:none !important; }
+body.sp-on .cu-jtabs .tab-btn em{ background:var(--accent); color:#07080a; }
+body.sp-on .cu-tdot{ background:var(--accent); box-shadow:0 0 8px var(--accent); }
+body.sp-on .tab-btn.active .cu-tdot{ background:#07080a; box-shadow:none; }
+/* commandes à livrer : le point « nouveau » appartient à sa carte (il s'affichait en haut de l'écran) */
+.mk-avl{ position:relative; }
+/* prochaine action : le bouton reste en bas de la carte, sans trou au milieu */
+.spx .sp-next .hold{ margin-top:auto; }
+@media (max-width:899.98px){ .spx .sp-next{ min-height:0; } .spx .sp-next .hold{ margin-top:12px; } }
+/* étiquettes sur fond d'alerte : texte lisible */
+body.sp-on .cu-jstatus.s-pend, body.sp-on .cu-jstatus.s-t-submitted{ color:#07080a !important; background:var(--accent) !important; border-color:var(--accent) !important; }
+/* pied de page : liens et boutons sur la même ligne */
+.spx .sp-foot-l{ align-items:center; }
+.spx .sp-foot-l :is(a, button){ display:inline-flex; align-items:center; min-height:28px !important; height:auto; padding:0 !important; line-height:1; }
+/* menu du pilote : toutes les lignes sur la même marge */
+body.sp-on #settingsPanel .cu-me-quick{ padding:4px 0 0 !important; gap:0 !important; }
+body.sp-on #settingsPanel .cu-me-row.is-out .cu-me-l{ font-family:var(--f-body) !important; font-weight:500 !important; font-size:14px !important; letter-spacing:0 !important; text-transform:none !important; }
+@media (max-width:899.98px){
+  /* messagerie plein écran : la barre d'onglets recouvrait le champ d'écriture, on ne pouvait pas répondre */
+  body.msg-mobile-open .spx.sp-tabbar, body.msg-mobile-open > .cu-rf-pill, body.msg-mobile-open .cu-mp-pill.is-float{ display:none !important; }
+  /* onglets sur une ligne : ils défilent au doigt */
+  .spx .seg button{ white-space:nowrap; flex:none; }
+  .spx .sp-jbar{ min-width:0; }
+}
+body.sp-on .tab-btn .notif-dot{ position:static !important; display:none; margin-left:8px; width:7px; height:7px; background:var(--accent) !important; box-shadow:none !important; }
+body.sp-on .tab-btn .notif-dot.show{ display:inline-block; }
+body.sp-on .tab-btn.active .notif-dot{ background:#07080a !important; }
+body.sp-on .mk-avl > .new-order-dot{ background:var(--accent) !important; box-shadow:0 0 8px var(--accent) !important; }
+/* petits écrans d'ordinateur (900-1280 px) : le contenu passait sous le menu de gauche */
+@media (min-width:900px) and (max-width:1279.98px){
+  html[data-da]:not(.cu-ovengine) body.sp-on.cu-shell{ padding:0 24px 64px calc(244px + 24px) !important; }
+  html[data-da].cu-ovengine body.sp-on.cu-shell{ padding:20px 28px 48px !important; }
+  .spx .sp-mission{ grid-template-columns:minmax(0, 1fr) minmax(0, 320px); }
+  .spx .sp-mission h1{ font-size:46px !important; word-break:normal; overflow-wrap:break-word; hyphens:none; }
+  .spx .dep{ grid-template-columns:84px minmax(0, 1fr) auto !important; }
+  .spx .dep > :nth-child(2), .spx .dep > :nth-child(4){ display:none !important; }
+  .spx .sp-steps .cd{ font-size:13px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .spx .sp-steps > div{ min-width:0; }
+  .spx .sp-next .cd{ font-size:28px !important; }
+  html[data-da="quantum"] body.sp-on .cu-hero-t{ font-size:2.1rem !important; }
+}
+/* un mot ne se coupe plus en deux dans le grand titre */
+.spx .sp-mc h1{ word-break:normal; overflow-wrap:break-word; }
+.spx .sp-next .cd{ word-break:normal; overflow-wrap:break-word; }
+/* aperçu d'un job : la ligne du lieu était rognée en haut */
+.cu-job-meta{ line-height:1.5; }
+@media (max-width:899.98px){
+  /* formulaire en page : la croix ne recouvre plus la barre d'étapes, la barre d'onglets ne recouvre plus la page */
+  body.sp-on #cuJobModal.sp-jf .ds-fn-rail{ padding:10px 66px 0 0 !important; box-sizing:border-box; }
+  body.cu-modal-open .spx.sp-tabbar{ display:none !important; }
+  .spx.sp-tabbar .tab .ping{ top:9px !important; }
+}
+/* classement : tes places passent sous le titre quand la largeur manque */
+@media (min-width:900px) and (max-width:1279.98px){
+  html[data-da="quantum"] body.sp-on .cu-rk-hero .cu-hero-copy{ grid-template-columns:minmax(0,1fr) !important; grid-template-areas:"t" "k" "a" !important; row-gap:12px; }
+  html[data-da="quantum"] body.sp-on .cu-rk-hero .cu-rk-me{ grid-area:a !important; justify-self:start; margin:6px 0 0 !important; }
+}

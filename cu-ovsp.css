@@ -316,3 +316,45 @@ html[data-skin="terminal"] #ov .cu-car-bar{ background:color-mix(in srgb, var(--
 html[data-skin="terminal"] #nts .cu-nt, html[data-skin="terminal"] #ovToasts .cu-nt{ background:var(--o-plate) !important; }
 /* sous la pastille : route en cours, mini lecteur radio, raffinerie — même matière que les panneaux */
 html[data-skin="terminal"] #ovStack :is(.cu-mp-pill, .ov-route){ border-radius:0 !important; background:var(--o-plate) !important; box-shadow:inset 0 0 0 1px var(--line-2) !important; }
+
+/* =====================================================================
+   9. PASSE DE CORRECTIONS (21/12/2026)
+   ===================================================================== */
+/* messagerie : un nom long se coupe, la pastille et l'heure restent sur la ligne */
+#ov .mrow .grow{ min-width:0; }
+#ov .mrow .mn{ min-width:0; }
+#ov .mrow .mn .nm{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#ov .mrow .mn :is(em, time){ flex:none; white-space:nowrap; }
+/* pastilles : même ambre partout */
+html[data-skin="terminal"] #dock .dk-msg b{ color:var(--t-on) !important; background:var(--accent) !important; }
+html[data-skin="terminal"] #ov .rb em{ min-width:16px; box-sizing:border-box; text-align:center; font-weight:700; font-size:10px !important; }
+/* rail lisible */
+html[data-da="quantum"] #ov .rb{ font-size:10px !important; letter-spacing:.03em !important; }
+html[data-da="quantum"] #ov .rail .rsec{ font-size:9.5px; letter-spacing:.06em; }
+/* sections sans numéro (radio) */
+#ov .cu-sec-k:empty{ display:none; }
+/* onglets : tous visibles dans la largeur du panneau */
+html[data-da="quantum"] #ov .tabs{ max-width:100%; }
+html[data-da="quantum"] #ov .tabs .tab-btn{ padding:0 13px !important; letter-spacing:.03em !important; }
+/* cartes du marché : titre sur deux lignes au plus, sans mordre sur le prix */
+html[data-da="quantum"] #ov .ov-cards .ds-card-t{ display:-webkit-box !important; -webkit-box-orient:vertical; -webkit-line-clamp:2 !important; overflow:hidden !important; min-height:0 !important; line-height:1.2 !important; padding:0 !important; flex:none; }
+/* visite guidée : mêmes équerres, même console et même voile que celle du site */
+#ovTour .spot{ border:0 !important; box-shadow:0 0 0 9999px rgba(5,4,2,.7), inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 40px -6px color-mix(in srgb, var(--accent) 45%, transparent) !important;
+  background:linear-gradient(var(--accent), var(--accent)) 0 0 / 20px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 20px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 0 / 20px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 0 / 2px 20px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 20px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) 0 100% / 2px 20px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 100% / 20px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 20px no-repeat; }
+#ovTour .spot::before, #ovTour .spot::after{ display:none !important; }
+#ovTour .spot.none{ background:none; box-shadow:0 0 0 9999px rgba(5,4,2,.8) !important; }
+#ovTour.is-wide .spot{ box-shadow:0 0 0 9999px rgba(5,4,2,.3), inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent) !important; }
+#ovTour .tcard{ width:min(400px, calc(100vw - 24px)); padding:20px 22px 18px; border:0 !important;
+  background:linear-gradient(var(--accent), var(--accent)) 0 0 / 16px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 16px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 100% / 16px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 16px no-repeat,
+    radial-gradient(circle, color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1.4px) 0 0 / 18px 18px, linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 120px), var(--t-panel, #14110b) !important;
+  box-shadow:inset 0 0 0 1px var(--line-2), 0 30px 90px -20px rgba(0,0,0,.95) !important; clip-path:none !important; }
+#ovTour h3{ font-size:1.35rem; line-height:1.1; margin:14px 0 8px; text-shadow:0 0 24px color-mix(in srgb, var(--accent) 30%, transparent); }
+#ovTour p{ font-size:.95rem; }
+#ovTour .tnext.btn-primary{ background:repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0,0,0,.07) 7px 14px), var(--accent) !important; color:var(--t-on, #120c02) !important; }
+/* écrans de 768 à 860 px de haut : le rail se resserre pour garder toutes les rubriques visibles */
+@media (max-height:860px){
+  html[data-da="quantum"] #ov .rail{ gap:0 !important; padding:8px 8px !important; scrollbar-width:none; }
+  html[data-da="quantum"] #ov .rb{ padding:4px 0 !important; gap:3px !important; font-size:9px !important; }
+  html[data-da="quantum"] #ov .rb .ic{ width:36px !important; height:36px !important; }
+}

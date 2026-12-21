@@ -833,7 +833,22 @@ async function markCategoryRead(category){
 }
 function toggleDot(id, show){ const el = $(id); if(el) el.classList.toggle('show', !!show); }
 // --- MESSAGERIE : pastilles par message (mêmes principes que markListingSeen, mais génériques à toute catégorie) ---
-const msgUnreadSets = { client_marketplace:new Set(), seller_marketplace:new Set(), seller_resource_offer:new Set(), direct_message:new Set() };
+// rempli par refreshNotifBadges : une entrée par catégorie qui s'affiche dans la messagerie
+const MSG_CATS = ['direct_message','client_marketplace','seller_marketplace','client_resource_offer','seller_resource_offer','client_blueprint_request','seller_blueprint_request'];
+const msgUnreadSets = {}; MSG_CATS.forEach(c => { msgUnreadSets[c] = new Set(); });
+// Notifications de messagerie dont le message ou la demande n'existe plus (supprimé, bloqué…) : plus rien à ouvrir,
+// donc la pastille resterait allumée pour toujours. On les marque lues, sauf les toutes récentes (le message peut encore arriver).
+async function cleanupStaleMsgNotifs(knownIds){
+  try{
+    const limit = new Date(Date.now() - 5*60000).toISOString();
+    const { data, error } = await sb.from('notifications').select('id,ref_id').eq('user_id',session.user.id).in('category',MSG_CATS).eq('read',false).lt('created_at',limit);
+    if(error) return;
+    const stale = (data||[]).filter(n => !n.ref_id || !knownIds.has(n.ref_id)).map(n => n.id);
+    if(!stale.length) return;
+    await sb.from('notifications').update({read:true}).in('id', stale);
+    refreshNotifBadges();
+  }catch(e){}
+}
 async function loadMsgUnreadSet(category){
   if(!session) return new Set();
   const { data } = await sb.from('notifications').select('ref_id').eq('user_id',session.user.id).eq('category',category).eq('read',false).not('ref_id','is',null);
@@ -862,11 +877,17 @@ async function refreshNotifBadges(){
   // de façon répétée, ça fait gonfler énormément le volume de logs côté Supabase). Remplacé par UNE seule
   // requête qui récupère toutes les notifications non lues de l'utilisateur, et on compte par catégorie
   // localement en JS (gratuit, pas de requête réseau en plus).
-  const { data: unreadRows } = await sb.from('notifications').select('category').eq('user_id',session.user.id).eq('read',false);
-  const cnt = {};
-  (unreadRows||[]).forEach(r => { cnt[r.category] = (cnt[r.category]||0) + 1; });
+  const { data: unreadRows, error: unreadErr } = await sb.from('notifications').select('category,ref_id').eq('user_id',session.user.id).eq('read',false);
+  if(unreadErr) return;   // coupure réseau : on garde les pastilles telles quelles au lieu de tout éteindre
+  const cnt = {}, fresh = { client_new_listing:new Set(), client_resources:new Set() };
+  MSG_CATS.forEach(c => msgUnreadSets[c].clear());
+  (unreadRows||[]).forEach(r => {
+    cnt[r.category] = (cnt[r.category]||0) + 1;
+    if(r.ref_id && msgUnreadSets[r.category]) msgUnreadSets[r.category].add(r.ref_id);
+    if(r.ref_id && fresh[r.category]) fresh[r.category].add(r.ref_id);
+  });
   // partagé avec le titre de l'onglet (cu-notify.js) et la pastille Jobs (cu-jobs.js) : pas de requête en plus
-  window.CU_UNREAD = { at:Date.now(), cnt };
+  window.CU_UNREAD = { at:Date.now(), cnt, fresh };
   const sellerCnt = isSeller ? (cnt['seller_marketplace']||0) : 0;
   // Pas de garde-fou "isSeller" ici (contrairement à seller_marketplace ci-dessus) : la pastille par
   // conversation dans la messagerie (loadMsgUnreadSet) ne filtre déjà pas selon ce flag, donc si on le
@@ -1483,6 +1504,10 @@ async function loadMsgConversations(){
     if(old && old.items.length === 0 && !groups[id]) groups[id] = old;
   });
   msgConversationsCache = groups;
+  if(![inqRes, offRes, bpReqRes, dmRes].some(r => !r || r.error)){
+    const known = new Set(); Object.keys(groups).forEach(id => groups[id].items.forEach(it => known.add(it.id)));
+    if(Array.from(unreadIds).some(id => !known.has(id))) cleanupStaleMsgNotifs(known);
+  }
   const counterpartIds = Object.keys(groups);
   if(!counterpartIds.length){ box.innerHTML = `<p class="muted">${d.msgNoConversations}</p>`; return; }
   const { data: people } = await sb.from('profiles').select('id,discord_username,rsi_handle,avatar_url').in('id', counterpartIds);
@@ -1497,7 +1522,7 @@ async function loadMsgConversations(){
       <div class="msg-conv-row${g.unread?' unread':''}" data-uid="${g.id}" onclick="openMsgThread('${g.id}')">
         <div class="msg-conv-avatar-w"><div class="msg-conv-avatar">${avatarHtml}</div><i class="cu-pres${onlineUserIds.has(g.id) ? ' on' : ''}" aria-hidden="true"></i></div>
         <div class="msg-conv-info">
-          <div class="msg-conv-name">${name}${g.unread ? '<span class="new-order-dot" style="position:relative; top:auto; right:auto; display:inline-block; margin-left:6px;"></span>' : ''}</div>
+          <div class="msg-conv-name"><span class="nm">${escHtml(name)}</span>${g.unread ? '<span class="new-order-dot"></span>' : ''}</div>
           <div class="msg-conv-preview">${msgConvPreviewHtml(latest, uid)}</div>
         </div>
       </div>`;
@@ -1552,6 +1577,7 @@ async function openMsgThread(counterpartId){
     }
   }
   g.unread = false;
+  document.querySelectorAll('.msg-conv-row').forEach(r => { if(r.dataset.uid !== String(counterpartId)) return; r.classList.remove('unread'); const dt = r.querySelector('.new-order-dot'); if(dt) dt.remove(); });
   refreshNotifBadges();
 }
 async function renderMsgThreadItems(g){

@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      tour:'Relancer la visite guidée', tourS:'2 min · 13 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'2 min · 17 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -131,7 +131,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      tour:'Replay the guided tour', tourS:'2 min · 13 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'2 min · 17 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
@@ -272,11 +272,11 @@
       '<button type="button" class="btn-secondary cu-faq-tour" data-tour><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span>' + esc(t.tour) + '</span><em>' + esc(t.tourS) + '</em></button>' +
       '</div>' + window.CU.sceneHtml('faqComms', t.cap) + '</header>' +
       '<div class="cu-faq-body"><nav class="cu-faq-nav" aria-label="' + esc(t.cats) + '"><div class="cu-faq-nav-h">' + esc(t.cats) + ' <em>' + esc(t.count.replace('{n}', total)) + '</em></div>' +
-      t.sec.map(function(s, i){ return '<button type="button" data-go="' + s.id + '"><span>0' + (i + 1) + '</span>' + esc(s.t) + '<em>' + s.q.filter(Boolean).length + '</em></button>'; }).join('') +
+      t.sec.map(function(s, i){ return '<button type="button" data-go="' + s.id + '"><span>' + (i < 9 ? '0' : '') + (i + 1) + '</span>' + esc(s.t) + '<em>' + s.q.filter(Boolean).length + '</em></button>'; }).join('') +
       '</nav><div class="cu-faq-main">' +
       t.sec.map(function(s, i){
         return '<section class="cu-faq-sec" id="cuFaq-' + s.id + '">' +
-          '<header class="cu-sec-h"><span class="cu-sec-k">0' + (i + 1) + '</span><div class="cu-sec-tt"><h2>' + esc(s.t) + '</h2><p>' + esc(s.s) + '</p></div></header>' +
+          '<header class="cu-sec-h"><span class="cu-sec-k">' + (i < 9 ? '0' : '') + (i + 1) + '</span><div class="cu-sec-tt"><h2>' + esc(s.t) + '</h2><p>' + esc(s.s) + '</p></div></header>' +
           '<div class="cu-faq">' + s.q.filter(Boolean).map(function(q){ return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div></section>';
       }).join('') +
       '<p class="cu-faq-none" id="cuFaqNone" hidden>' + esc(t.none) + '</p></div></div>';

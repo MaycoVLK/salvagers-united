@@ -390,7 +390,8 @@
     var map = {
       market: dotOn('dotTabMarketplace') || dotOn('dotTabResources') || dotOn('dotTabBlueprints'),
       orders: dotOn('dotTabDeliveries'), jobs: dotOn('dotTabPending'),
-      company: dotOn('dotNavSeller'), admin: dotOn('dotNavAdmin')
+      /* demandes d'achat et offres : elles s'ouvrent dans la messagerie, c'est l'enveloppe qui les signale (plus « Mon entreprise », où il n'y avait rien à lire) */
+      admin: dotOn('dotNavAdmin')
     };
     d.querySelectorAll('#cuNav .cu-nav-btn').forEach(function(b){ var k = b.getAttribute('data-k'); b.classList.toggle('has-dot', !!(map[k] || extraDots[k])); });
   }

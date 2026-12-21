@@ -282,7 +282,7 @@
     var t = T(), mine = j.poster_id === me(), take = S.myTakes[j.id];
     var flag = j.is_pirate ? '<span class="cu-flag pirate">' + esc(t.pirate) + '</span>' : '<span class="cu-flag legal">' + esc(t.legal) + '</span>';
     var badge = j.status !== 'open' ? '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>' :
-      (take && take.status !== 'abandoned' ? '<span class="cu-jstatus s-mine">' + esc(stName(j, take.status)) + '</span>' : (mine && S.pendingByJob && S.pendingByJob[j.id] ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', S.pendingByJob[j.id])) + '</span>' : ''));
+      (take && take.status !== 'abandoned' ? '<span class="cu-jstatus s-mine">' + esc(stName(j, take.status)) + '</span>' : (mine && S.pendingByJob && S.pendingByJob[j.id] ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', S.pendingByJob[j.id]).replace(/\(s\)/g, S.pendingByJob[j.id] > 1 ? 's' : '')) + '</span>' : ''));
     return '<article class="cu-job c-' + j.category + (j.is_pirate ? ' is-pirate' : '') + ' st-' + j.status + '" data-id="' + j.id + '" tabindex="0">' + coverHtml(j) +
       '<div class="cu-job-top"><span class="cu-job-cat">' + icon(j.category) + esc(t.cat[j.category] || j.category) + '</span>' + voiceHtml(j) + flag + '</div>' +
       '<h3 class="cu-job-t">' + esc(j.title) + '</h3>' +
@@ -319,7 +319,7 @@
     if(!list.length) return head + '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(t.emptyPosted) + '</b></div><button type="button" class="btn-secondary" data-j="new">' + esc(t.post) + '</button></div>';
     return head + '<div class="cu-jlist">' + list.map(function(j){
       var p = S.pendingByJob && S.pendingByJob[j.id];
-      var sub = (p ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', p)) + '</span>' : '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>') + slotsHtml(j);
+      var sub = (p ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', p).replace(/\(s\)/g, p > 1 ? 's' : '')) + '</span>' : '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>') + slotsHtml(j);
       return rowHtml(j, sub);
     }).join('') + '</div>';
   }
@@ -358,7 +358,7 @@
     var t = T(), m = t.mj, j = it.j, x = it.take;
     var role = '<span class="cu-mj-role r-' + it.role + '">' + esc(it.role === 'host' ? m.rHost : it.role === 'co' ? m.rCo : m.rTake) + '</span>';
     var st;
-    if(it.pend) st = '<span class="cu-jstatus s-pend">' + esc(m.aProofs.replace('{n}', it.pend)) + '</span>';
+    if(it.pend) st = '<span class="cu-jstatus s-pend">' + esc(m.aProofs.replace('{n}', it.pend).replace(/\(s\)/g, it.pend > 1 ? 's' : '')) + '</span>';
     else if(it.act) st = '<span class="cu-jstatus s-proof">' + esc(it.act === 'send' ? m.aSend : m.aResend) + '</span>';
     else if(x && j.status !== 'cancelled') st = '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span>';
     else st = '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>';
@@ -962,9 +962,9 @@
       body = '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(t.dashNewT) + '</b><p>' + esc(t.dashNewS) + '</p></div><button type="button" class="btn-secondary" data-dj="1">' + esc(t.dashGo) + ' ›</button></div>';
     } else {
       var pend = Object.keys(S.pendingByJob || {}).reduce(function(a, k){ return a + S.pendingByJob[k]; }, 0);
-      body = statStrip([[t.stM.active, fmtN(active.length)], [t.stP.active, fmtN(mine.length)], [t.pending.replace('{n}', '').trim(), fmtN(pend), pend ? 'pirate' : ''], [t.stM.earned, fmtN(s.earned || 0)]]) +
+      body = statStrip([[t.stM.active, fmtN(active.length)], [t.stP.active, fmtN(mine.length)], [t.pending.replace('{n}', '').replace(/\(s\)/g, pend > 1 ? 's' : '').trim(), fmtN(pend), pend ? 'pirate' : ''], [t.stM.earned, fmtN(s.earned || 0)]]) +
         '<div class="cu-jlist">' + active.slice(0, 3).map(function(x){ var j = S.jobs.find(function(y){ return y.id === x.job_id; }); return j ? rowHtml(j, '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span>') : ''; }).join('') +
-        mine.slice(0, 3).map(function(j){ var p = S.pendingByJob && S.pendingByJob[j.id]; return rowHtml(j, p ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', p)) + '</span>' : slotsHtml(j)); }).join('') + '</div>';
+        mine.slice(0, 3).map(function(j){ var p = S.pendingByJob && S.pendingByJob[j.id]; return rowHtml(j, p ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', p).replace(/\(s\)/g, p > 1 ? 's' : '')) + '</span>' : slotsHtml(j)); }).join('') + '</div>';
     }
     var html = head + body;
     if(sec.__h !== html){ sec.innerHTML = html; sec.__h = html; }

@@ -101,7 +101,7 @@
     }).join('');
     var free = Math.max(0, N - T), hidden = Math.max(0, list.length - max);
     return '<div class="cu-man"><ul>' + rows + '</ul>' + (hidden ? '<p class="cu-man-more">' + esc((hidden > 1 ? t.moreP : t.more).replace('{n}', hidden)) + '</p>' : '') +
-      '<div class="cu-man-t"><span><b>' + T + '/' + N + '</b> ' + esc(t.aboard) + '</span><span class="' + (free ? 'free' : 'full') + '">' + esc(free ? t.free.replace('{n}', free) : t.full) + '</span></div></div>';
+      '<div class="cu-man-t"><span><b>' + T + '/' + N + '</b> ' + esc(t.aboard) + '</span><span class="' + (free ? 'free' : 'full') + '">' + esc(free ? t.free.replace('{n}', free).replace(/\(s\)/g, free > 1 ? 's' : '') : t.full) + '</span></div></div>';
   }
   function cd(iso, lang){
     var t = KT[lang === 'en' ? 'en' : 'fr'], ms = new Date(iso).getTime() - Date.now();

@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="/cu-ds.css?v=57">
 <link rel="stylesheet" href="/cu-q.css?v=3">
 <link rel="stylesheet" href="/cu-skin.css?v=6">
-<link rel="stylesheet" href="/cu-ovsp.css?v=10">
-<script>/* direction artistique (design system 2 « Quantum » par défaut, cu-q.js) */ try{ document.documentElement.setAttribute('data-da', localStorage.getItem('cu-da') || 'quantum'); }catch(e){ document.documentElement.setAttribute('data-da', 'quantum'); }</script>
+<link rel="stylesheet" href="/cu-ovsp.css?v=11">
+<script>/* direction artistique : toujours la nouvelle, comme le site (un ancien choix mémorisé est ignoré) */ document.documentElement.setAttribute('data-da', 'quantum');</script>
 <script>/* style Terminal, comme le site (cu-skin.css + cu-ovsp.css § 8), avec la couleur choisie sur le site (cu-pal:terminal), posés avant les styles */ document.documentElement.setAttribute('data-skin', 'terminal'); try{ var cuPl = localStorage.getItem('cu-pal:terminal'); if(cuPl === 'braise') cuPl = 'soleil'; if(/^(cobalt|radar|soleil)$/.test(cuPl || '')) document.documentElement.setAttribute('data-pal', cuPl); }catch(e){}</script>
 <style>
 /* =====================================================================
@@ -464,7 +464,7 @@ html.app .webnote, html.live .webnote{ display:none; }
 <script src="/cu-q.js?v=14"></script>
 <script src="/cu-safety.js?v=2"></script>
 <script src="/cu-crew.js?v=7"></script>
-<script src="/cu-career.js?v=12"></script>
+<script src="/cu-career.js?v=13"></script>
 <script src="/cu-sell.js?v=13"></script>
 <script src="/cu-funnel.js?v=5"></script>
 <script src="/cu-route.js?v=12"></script>
@@ -534,7 +534,7 @@ applyCfg();
 var TX = {
   fr:{
     nav:{ home:'Dashboard', market:'Marché', jobs:'Jobs', company:'Mon entreprise', msg:'Messages', site:'Site', arcade:'Arcade', off:'Hors service', radio:'Radio' }, delivery:'Livraison',
-    jobTabs:{ board:'Tableau', posted:'Mes jobs publiés', missions:'Mes missions', courier:'Livraisons coursier' }, runTabs:{ open:'Commandes disponibles', mine:'Mes livraisons' },
+    jobTabs:{ board:'Tableau', posted:'Publiés', missions:'Missions', courier:'Livraisons' }, runTabs:{ open:'Commandes disponibles', mine:'Mes livraisons' },
     co:{ k:'Mon entreprise', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
     duty:{ k:'Livraisons', on:'Disponible', off:'Indisponible', t:'Disponible pour livrer', hOn:'Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.', hOff:'Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.' },
     myOrdersT:['Mes commandes', 'Tes livraisons en cours, côté client'], postedT:['Mes jobs publiés', 'Les jobs que tu organises'], missionsT:['Mes missions', 'Les jobs que tu as pris'], runsT:['Livraisons coursier', 'Prends une commande et suis-la jusqu\'à la remise'],
@@ -586,7 +586,7 @@ var TX = {
     webnote:'Mode navigateur : cette page est faite pour l\'app Couriers United Overlay (Windows), affichée par-dessus Star Citizen.' },
   en:{
     nav:{ home:'Dashboard', market:'Market', jobs:'Jobs', company:'My company', msg:'Messages', site:'Website', arcade:'Arcade', off:'Off duty', radio:'Radio' }, delivery:'Delivery',
-    jobTabs:{ board:'Board', posted:'My posted jobs', missions:'My missions', courier:'Courier runs' }, runTabs:{ open:'Available orders', mine:'My deliveries' },
+    jobTabs:{ board:'Board', posted:'Posted', missions:'Missions', courier:'Runs' }, runTabs:{ open:'Available orders', mine:'My deliveries' },
     co:{ k:'My company', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
     duty:{ k:'Deliveries', on:'Available', off:'Unavailable', t:'Available for delivery', hOn:'Customers see you as available. Switch it off when you stop delivering.', hOff:'Show clients you\'re ready to take on deliveries right now.' },
     myOrdersT:['My orders', 'Your deliveries in progress, as a customer'], postedT:['My posted jobs', 'The jobs you host'], missionsT:['My missions', 'The jobs you took'], runsT:['Courier runs', 'Take an order and follow it to the hand-over'],
@@ -1012,7 +1012,7 @@ function siteDialog(msg, onYes){
 // quand le formulaire est envoyé ou fermé.
 var siteFlow = '', focusT = 0;
 function openSite(fn, flow){
-  siteFlow = flow || ''; siteOpen = true; $('center').classList.add('site'); $('center').classList.add('loading');
+  siteFlow = flow || ''; siteOpen = true; $('center').classList.remove('page');   /* la barre « Retour » revient pour un formulaire ouvert depuis le dashboard */ $('center').classList.add('site'); $('center').classList.add('loading');
   var w = ew(); if(w) try{ w.cuOverlayMuted = false; }catch(e){}
   renderRail(); renderTop();
   if(fn) withEngine(function(w){ try{ w.document.documentElement.classList.add('cu-ovengine'); }catch(e){} fn(w); setTimeout(function(){ $('center').classList.remove('loading'); }, 350); if(siteFlow !== 'siteGo' && siteFlow !== 'trade' && !sitePage()) watchFocus(); });   // pages complètes (marché, boutique) : retour manuel
@@ -1033,8 +1033,9 @@ function openTrade(){
   if(siteOpen && siteFlow === 'trade'){ closeSite(); return; }
   S.sellOpen = false; lsSet('cuo-sell', '');
   openSite(function(w){ try{ w.CU.go('trade'); }catch(e){} }, 'trade');
+  $('center').classList.add('page');   // Commerce est une rubrique : on en sort par le rail, comme les autres
 }
-function closeSite(){ clearInterval(focusT); siteOpen = false; siteFlow = ''; $('center').classList.remove('site', 'loading', 'page'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); refreshView(); }
+function closeSite(){ clearInterval(focusT); siteOpen = false; siteFlow = ''; $('center').classList.remove('site', 'loading', 'page'); var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderRail(); if(live) renderMain(); refreshView(); }
 function watchFocus(){
   clearInterval(focusT);
   var t0 = Date.now(), seen = null, isModal = false, miss = 0;
@@ -1268,7 +1269,7 @@ function mkCard(kind, l, mine){
       body:(l.price_turnkey ? mkPrice(l.price_turnkey, '', m.ready) : '') + (l.price_client_mats ? mkPrice(l.price_client_mats, '', m.yourMats) : ''), by:mine ? '' : mkBy(l.seller_id) });
   }
   return K.card({ el:'div', cls:'is-wanted', kind:esc(m.kWant), title:l.item_name,
-    body:'<div class="ds-qty"><b>×' + (l.quantity || 1) + '</b><span>' + esc(m.wantedQty) + '</span></div>' + (l.price ? mkPrice(l.price, '', m.offered) : '<div class="ds-price tbd"><b>' + esc(m.nego) + '</b></div>') + (l.note ? '<p class="ds-card-note">' + esc(l.note) + '</p>' : ''),
+    body:'<div class="ds-qty"><b>×' + (l.quantity || 1) + '</b><span>' + esc(m.wantedQty.replace(/\(s\)/g, (l.quantity || 1) > 1 ? 's' : '')) + '</span></div>' + (l.price ? mkPrice(l.price, '', m.offered) : '<div class="ds-price tbd"><b>' + esc(m.nego) + '</b></div>') + (l.note ? '<p class="ds-card-note">' + esc(l.note) + '</p>' : ''),
     by:mine ? '' : mkBy(l.seller_id), acts:mine ? '<button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(m.manage) + '</button>' : '<button type="button" class="btn-primary btn-sm" data-a="mkSite" data-v="resources">' + esc(m.haveIt) + '</button>' });
 }
 function mkGrid(kind, list, mine, emptyTx){ return list.length ? '<div class="ov-cards">' + list.map(function(l){ return mkCard(kind, l, mine); }).join('') + '</div>' : empty(emptyTx); }
@@ -1305,7 +1306,7 @@ function prioItems(k, takes, ev){
     else if(st === 'accepted' && !grp) items.push({ w:2, hot:true, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.send });
     else if(st === 'submitted') items.push({ w:1, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.wait });
   });
-  var un = unreadTotal(); if(un) items.push({ w:2, a:'msgs', ic:'msg', t:k.msgs.replace('{n}', un), s:'Alt+M' });
+  var un = unreadTotal(); if(un) items.push({ w:2, a:'msgs', ic:'msg', t:k.msgs.replace('{n}', un).replace(/\(s\)/g, un > 1 ? 's' : ''), s:'Alt+M' });
   if(ev && new Date(ev.starts_at).getTime() - Date.now() < 24 * 3600000 && new Date(ev.starts_at).getTime() > Date.now()) items.push({ w:2, a:'job', id:ev.id, ic:'event', t:ev.title, s:k.ev.replace('{t}', ovShort(ev.starts_at)), at:ev.starts_at });
   if(window.CURefinery) window.CURefinery.prio(CFG.lang).forEach(function(r){ items.push({ w:r.w, a:'refinery', ic:'refinery', t:r.t, s:r.loc, rf:r }); });
   return items.sort(function(a, b){ return b.w - a.w; });
@@ -1401,7 +1402,7 @@ function ovPrio(k, takes, ev){
     else if(st === 'accepted' && !grp) items.push({ w:2, hot:true, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.send });
     else if(st === 'submitted') items.push({ w:1, a:'job', id:o.j.id, ic:o.j.category, t:o.j.title, s:k.wait });
   });
-  var un = unreadTotal(); if(un) items.push({ w:2, a:'msgs', ic:'msg', t:k.msgs.replace('{n}', un), s:'Alt+M' });
+  var un = unreadTotal(); if(un) items.push({ w:2, a:'msgs', ic:'msg', t:k.msgs.replace('{n}', un).replace(/\(s\)/g, un > 1 ? 's' : ''), s:'Alt+M' });
   if(ev && new Date(ev.starts_at).getTime() - Date.now() < 24 * 3600000 && new Date(ev.starts_at).getTime() > Date.now()) items.push({ w:2, a:'job', id:ev.id, ic:'event', t:ev.title, s:k.ev.replace('{t}', ovShort(ev.starts_at)) });
   if(window.CURefinery) window.CURefinery.prio(CFG.lang).forEach(function(r){ items.push({ w:r.w, a:'refinery', ic:'refinery', t:r.t, s:r.loc, rf:r }); });
   items.sort(function(a, b){ return b.w - a.w; }); items = items.slice(0, 6);
@@ -1461,9 +1462,9 @@ function jobsHtml(){
   var mine = S.mine.filter(function(j){ return ['open','full'].indexOf(j.status) !== -1; });
   var takes = activeTakes().filter(function(o){ return !isMine(o.j); });   // un job que j'organise n'apparaît qu'une fois
   var counts = { posted:mine.length, missions:takes.length, courier:S.pending.length };
-  var out = '<section>' + secHead('01', x.jobsT[0], x.jobsT[1], '<button type="button" class="btn-primary btn-sm" data-a="newJob">' + ic('plus') + esc(x.postJob) + '</button>') + tabsHtml('jobTab', S.jobTab, keys, x.jobTabs, counts);
+  var out = '<section>' + secHead('03', x.jobsT[0], x.jobsT[1], '<button type="button" class="btn-primary btn-sm" data-a="newJob">' + ic('plus') + esc(x.postJob) + '</button>') + tabsHtml('jobTab', S.jobTab, keys, x.jobTabs, counts);
   if(S.jobTab === 'posted'){
-    out += mine.length ? '<div class="grid">' + mine.map(function(j){ var p = S.proofs[j.id]; return jobCard(j, p ? '<div class="row"><span class="state">' + esc(x.proofs.replace('{n}', p)) + '</span></div>' : ''); }).join('') + '</div>' : empty(x.noMine);
+    out += mine.length ? '<div class="grid">' + mine.map(function(j){ var p = S.proofs[j.id]; return jobCard(j, p ? '<div class="row"><span class="state">' + esc(x.proofs.replace('{n}', p).replace(/\(s\)/g, p > 1 ? 's' : '')) + '</span></div>' : ''); }).join('') + '</div>' : empty(x.noMine);
   } else if(S.jobTab === 'missions'){
     out += takes.length ? '<div class="grid">' + takes.map(function(o){ return jobCard(o.j, '<div class="row">' + stLabel(o.tk.status, o.j) + '</div>'); }).join('') + '</div>' : empty(x.noMine);
   } else if(S.jobTab === 'courier'){
@@ -1490,7 +1491,7 @@ function marketHtml(){
   if(['list','bp','want'].indexOf(S.mkTab) === -1) S.mkTab = 'list';
   var data = { list:S.listings.filter(function(l){ return l.seller_id !== uid; }), bp:S.bps.filter(function(l){ return l.seller_id !== uid; }), want:S.wants.filter(function(l){ return l.seller_id !== uid; }) };
   var add = { list:['newListing', x.newListing], bp:['newBp', m.newBp], want:['wanted', x.wanted] }[S.mkTab];
-  return '<section>' + secHead('01', m.t[0], m.t[1], '<button type="button" class="btn-primary btn-sm" data-a="' + add[0] + '">' + ic('plus') + esc(add[1]) + '</button><button type="button" class="mk-link" data-a="mkSite" data-v="' + MK_SITE[S.mkTab] + '">' + esc(m.all[S.mkTab]) + ' ›</button>') +
+  return '<section>' + secHead('02', m.t[0], m.t[1], '<button type="button" class="btn-primary btn-sm" data-a="' + add[0] + '">' + ic('plus') + esc(add[1]) + '</button><button type="button" class="mk-link" data-a="mkSite" data-v="' + MK_SITE[S.mkTab] + '">' + esc(m.all[S.mkTab]) + ' ›</button>') +
     tabsHtml('mkTab', S.mkTab, ['list','bp','want'], m.tabs, { list:data.list.length, bp:data.bp.length, want:data.want.length }) +
     mkGrid(S.mkTab, data[S.mkTab], false, m.none[S.mkTab]) + '</section>';
 }
@@ -1508,11 +1509,11 @@ function companyHtml(){
     out += dutyBar() + '<dl class="cu-strip" style="margin-top:16px"><div><dt>' + S.myRuns.length + '</dt><dd>' + esc(x.runsLive) + '</dd></div><div><dt>' + done + '</dt><dd>' + esc(x.runsDone) + '</dd></div>' +
       '<div><button type="button" class="sv" data-a="goRuns"><dt' + (S.pending.length ? ' class="ok"' : '') + '>' + S.pending.length + '</dt><dd>' + esc(x.runTabs.open) + '</dd></button></div>' +
       '<div><button type="button" class="sv" data-a="goRuns"><dt>›</dt><dd>' + esc(x.jobTabs.courier) + '</dd></button></div></dl>' +
-      '<div style="height:18px"></div>' + secHead('02', x.runTabs.mine, '') + (S.myRuns.length ? '<div class="grid">' + S.myRuns.map(function(o){ return orderCard(o, 'mine'); }).join('') + '</div>' : empty(x.noDel));
+      '<div style="height:18px"></div>' + secHead('06', x.runTabs.mine, '') + (S.myRuns.length ? '<div class="grid">' + S.myRuns.map(function(o){ return orderCard(o, 'mine'); }).join('') + '</div>' : empty(x.noDel));
   } else {
     var m = x.mk; if(['list','bp','want'].indexOf(S.myTab) === -1) S.myTab = 'list';
     var mine = { list:S.myListings, bp:S.myBps, want:S.myWants }, add = { list:['newListing', x.newListing], bp:['newBp', m.newBp], want:['wanted', x.wanted] }[S.myTab];
-    out += secHead('01', x.shopT[0], x.shopT[1], '<button type="button" class="btn-primary btn-sm" data-a="' + add[0] + '">' + ic('plus') + esc(add[1]) + '</button><button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(x.myShop) + '</button>') +
+    out += secHead('06', x.shopT[0], x.shopT[1], '<button type="button" class="btn-primary btn-sm" data-a="' + add[0] + '">' + ic('plus') + esc(add[1]) + '</button><button type="button" class="btn-secondary btn-sm" data-a="siteGo" data-v="company">' + esc(x.myShop) + '</button>') +
       tabsHtml('myTab', S.myTab, ['list','bp','want'], m.tabs, { list:mine.list.length, bp:mine.bp.length, want:mine.want.length }) +
       mkGrid(S.myTab, mine[S.myTab], true, m.mine[S.myTab]);
   }
@@ -1641,7 +1642,7 @@ function renderComms(focus){
     '<div class="mlist">' + (list.length ? list.map(function(g){
       var last = lastOf(g);
       return '<button type="button" class="mrow' + (g.unread ? ' unread' : '') + '" data-a="thread" data-v="' + g.id + '">' + avHtml(g.id, true) +
-        '<span class="grow"><span class="mn">' + esc(nameOf(g.id)) + (g.unread ? '<em>' + g.unread + '</em>' : '') + '<time>' + esc(last ? ago(last.at) : '') + '</time></span><span class="mp">' + esc(last ? last.text : '') + '</span></span></button>';
+        '<span class="grow"><span class="mn"><span class="nm">' + esc(nameOf(g.id)) + '</span>' + (g.unread ? '<em>' + (g.unread > 99 ? '99+' : g.unread) + '</em>' : '') + '<time>' + esc(last ? ago(last.at) : '') + '</time></span><span class="mp">' + esc(last ? last.text : '') + '</span></span></button>';
     }).join('') : '<div style="padding:8px">' + empty(x.noConv) + '</div>') + '</div></div>';
 }
 function bubble(m){
@@ -1730,7 +1731,7 @@ function renderRail(){
   if(narrow) items.push('msg');
   function rb(k){
     var on = (!siteOpen || sitePage()) && S.view === k && !S.detail;
-    var badge = k === 'msg' && u ? '<em>' + u + '</em>' : k === 'jobs' && isCourier() && S.pending.length ? '<em style="background:var(--ok);color:#03140c">' + S.pending.length + '</em>' : '';
+    var badge = k === 'msg' && u ? '<em>' + (u > 99 ? '99+' : u) + '</em>' : k === 'jobs' && isCourier() && S.pending.length ? '<em style="background:var(--ok);color:#03140c">' + S.pending.length + '</em>' : '';
     return '<button type="button" class="rb' + (on ? ' on' : '') + '" data-a="view" data-v="' + k + '"><span class="ic">' + ic(k) + '</span>' + esc(x.nav[k]) + badge + '</button>';
   }
   // « Hors service » en bas du rail, comme sur le site : l'arcade (la radio est sur l'accueil)
@@ -1764,7 +1765,8 @@ async function renderMain(){
     if(window.CUArcade){ if(!main.querySelector('#cuArcPage')){ main.innerHTML = ''; window.CUArcade.mount(main, ARC_HOST); } else window.CUArcade.mount(main, ARC_HOST); }
     return;
   }
-  if(spOn() && !S.detail && !tourOn && (S.view === 'home' || S.view === 'refinery')){ var pk = S.view === 'home' ? 'dash' : 'refinery'; if(!(siteOpen && siteFlow === pk)) openPage(pk); return; }
+  if(spOn() && siteOpen && !sitePage()) return;   // Commerce ou formulaire affiché : une alerte ou une synchro ne doit pas ramener au dashboard
+  if(spOn() && !S.detail && (S.view === 'home' || S.view === 'refinery')){ var pk = S.view === 'home' ? 'dash' : 'refinery'; if(!(siteOpen && siteFlow === pk)) openPage(pk); return; }
   var html;
   if(S.detail) html = await detailHtml(S.detail);
   else if(S.view === 'jobs') html = jobsHtml();
@@ -1780,7 +1782,7 @@ async function renderMain(){
 /* radio de bord (Spatioport) : sa propre page, ouverte depuis « Hors service » en bas du rail */
 function radioHtml(){
   var en = CFG.lang === 'en';
-  return '<div class="sp-radio">' + secHead('07', window.CUMusic.title(CFG.lang), en ? 'Stations made by players. Pick one, or create yours.' : 'Les stations créées par les joueurs. Lance-en une, ou crée la tienne.') +
+  return '<div class="sp-radio">' + secHead('', window.CUMusic.title(CFG.lang), en ? 'Stations made by players. Pick one, or create yours.' : 'Les stations créées par les joueurs. Lance-en une, ou crée la tienne.') +
     '<section class="sp-sec ov-mp"><div id="ovMusic"></div></section></div>';
 }
 /* arcade de bord (cu-arcade.js) : même arcade que le site, branchée sur la session de l'overlay */
@@ -1899,7 +1901,7 @@ function renderDock(){
       tip = ev.title; now.ev = ev.id;
     }
     if(act) html += '<span class="dk" data-k="act">' + ic('bounty') + '<b>' + act + '</b></span>';
-    if(u) html += '<span class="dk dk-msg" data-k="u">' + ic('comms') + '<b>' + u + '</b></span>';
+    if(u) html += '<span class="dk dk-msg" data-k="u">' + ic('comms') + '<b>' + (u > 99 ? '99+' : u) + '</b></span>';
     if(cs && cs.mine) html += '<span class="dk dk-crew"><i></i><b>' + esc(cs.mine.as_courier ? 'COURIER' : 'CREW') + '</b></span>';
     if(!ev && !act && !u && !(cs && cs.mine)) html += '<span class="dk"><small>' + esc(x.nothing) + '</small></span>';
     now.act = act; now.u = u;
@@ -1923,7 +1925,7 @@ function showTerminal(v){
   $('ov').hidden = !v; if(!v) $('setp').hidden = true;
   clearTimeout(engineIdle);
   if(!v) engineIdle = setTimeout(unloadEngine, 90000);   // performances : le site complet ne tourne pas en fond pendant le jeu
-  if(!v && tourOn){ tourOn = false; clearInterval(tourT); var tb = $('ovTour'); if(tb) tb.remove(); if(S.sellPeek){ S.sellPeek = false; if(window.CUTrade) window.CUTrade.demo(false); } }   // terminal replié en pleine visite : elle reprendra à la prochaine ouverture
+  if(!v && tourOn){ tourOn = false; clearInterval(tourT); var tb = $('ovTour'); if(tb) tb.remove(); tourDemoSet(false); }   // terminal replié en pleine visite : elle reprendra à la prochaine ouverture
   if(v && typeof lastBg === 'number' && Date.now() - lastBg > 60000){ lastBg = Date.now(); refresh(); }   // replié longtemps : on rattrape tout à l'ouverture
   if(v){ tourMaybe(); [].forEach.call(d.querySelectorAll('#nts .cu-nt'), function(n){ n.remove(); }); renderAll(); refreshView(); ensureLive(); syncMsgs(); loadConvs().then(function(){ msgsChanged([]); if(S.thread && threadShown(S.thread)) renderThreadItems(true); }); }
   else{ var w = ew(); if(w) try{ w.cuOverlayMuted = true; }catch(e){} renderDock(); arcLeave(); }
@@ -2060,41 +2062,39 @@ var TOUR = {
   fr:{ skip:'Passer la visite', next:'Suivant', go:'C\'est parti', done:'Terminer', prev:'Précédent', replay:'Revoir la visite guidée',
     nw:{ k:'Nouveauté', hey:'Hey', one:'Nouvelle fonctionnalité dans le terminal', many:'{n} nouvelles fonctionnalités dans le terminal', see:'Voir', skip:'Passer', long:'ça fait longtemps !', longS:'{n} nouveautés depuis ta dernière visite. Tu veux les voir ?', longGo:'Voir les nouveautés', later:'Plus tard', more:'+ {n} autres' },
     steps:[
-      [null, 'Bienvenue dans le terminal', 'L\'overlay garde Couriers United à portée de main, sans quitter Star Citizen. Petit tour en une minute.'],
-      ['#rail', 'Les rubriques', 'Jobs, livraisons, marché, ton entreprise : tout le site, rangé ici. Un clic et la rubrique s\'ouvre au centre.'],
-      ['#main', 'Le centre', 'Les annonces et leurs fiches s\'affichent ici. Accepter un job, publier un event, répondre à une commande : tout se fait sans ouvrir le navigateur.'],
-      ['#main .cu-dk-qa', 'Actions rapides', 'Depuis l\'accueil : te mettre dispo pour un équipage, « Commerce » pour l\'achat-revente et ta cargaison, « Raffinerie » pour suivre tes minerais, sans quitter le jeu.', null, 'quick'],
-      ['#main .ov-sellp', 'Commerce', 'Un clic sur « Commerce » ouvre le parcours en plein écran : achat-revente ou cargaison à écouler, puis ton vaisseau ou ta ressource et ta position. En achat-revente, nos propres routes (pas celles que tout le monde fait sur UEX) : 3 routes à plusieurs arrêts pour remplir ta soute puis vendre au mieux (dans un système voisin si ça vaut le voyage), animées sur la carte du système (molette pour zoomer), avec quoi acheter et vendre à chaque arrêt. « Prendre cette route » en fait ta route en cours : elle reste affichée même terminal replié, avec le lieu et le gain. Cargo volé ? L\'interrupteur « Marchandises volées » ne garde que les terminaux sans questions, et l\'overlay passe en mode pirate.', null, 'sell'],
-      ['#main .ov-rfp', 'Raffinerie', 'Tu viens de déposer du minerai ? Un clic sur « Raffinerie » : le minerai, la raffinerie (avec son bonus ou malus pour ce minerai), le temps restant, et c\'est lancé. Le compte à rebours s\'affiche dans Priorités et en haut à droite même terminal replié ; quand c\'est prêt, une notification reste jusqu\'à ce que tu cliques dessus.', null, 'refinery'],
-      ['#main .ov-mp', 'La radio de bord', 'En bas du rail, « Radio » : les stations créées par les joueurs. Lance-en une d\'un clic, ou ouvre-la pour voir l\'album et choisir un titre. Terminal réduit, un mini lecteur reste sous la pastille pour couper ou changer de titre sans l\'ouvrir.', null, 'music'],
-      ['#main .ov-mp .cu-mp-mk', 'Crée ta radio', 'La radio, c\'est vous : crée ta station avec ta pochette et jusqu\'à 10 morceaux (tes créations, Suno…). Un admin l\'écoute, puis elle passe à l\'antenne pour tous les joueurs.', null, 'myradio'],
-      ['#main .cu-arc-grid', 'Arcade de bord', 'Soute, Embuscade dans Pyro et Assaut au sol, sans quitter le jeu. Le terminal s\'élargit pour jouer ; Échap te ramène au jeu. Soute se joue en duel, Assaut au sol jusqu\'à 4 dans le même char : invite ton équipage, ils montent à bord même en pleine partie. Classements de la semaine et de tous les temps, les mêmes que sur le site.', null, 'arcade'],
-      ['#main .cu-arc-gc.is-chess', 'Échecs Drake Interplanetary', 'Un échiquier en 3D, en 1 contre 1 et en différé : défie un joueur avec « Nouvelle partie », puis jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire est prévenu à chaque coup, ici comme sur le site.', null, 'chess'],
-      ['#comms', 'La messagerie', 'Tes conversations avec les autres joueurs. Les nouveaux messages arrivent en direct, même terminal fermé, avec une alerte discrète.'],
-      ['#career', 'Ta carrière', 'Ta progression de jobber, coursier ou vendeur, et tes succès. Un nouveau succès s\'affiche à l\'instant où tu l\'obtiens.'],
+      [null, 'Bienvenue dans le terminal', 'Couriers United par-dessus Star Citizen, sans Alt+Tab. Le tour prend une minute.'],
+      ['#rail', 'Les rubriques', 'Tout le site est rangé ici. Un clic, et la rubrique s\'ouvre juste à côté.'],
+      ['#center', 'Ton dashboard', 'Le même que sur le site : ce que tu fais maintenant, tes tâches en cours et ta prochaine action.', null, 'quick'],
+      ['#center', 'Commerce', 'Le parcours s\'ouvre en plein écran et calcule trois routes depuis ta position. Celle que tu prends reste affichée en jeu, terminal replié.', null, 'sell'],
+      ['#center', 'Raffinerie', 'Le minerai, le lieu, le temps restant. Le compte à rebours reste à l\'écran et une alerte te prévient quand c\'est prêt.', null, 'refinery'],
+      ['#main .ov-mp', 'La radio de bord', 'Les stations créées par les joueurs. Terminal replié, un mini lecteur reste sous la pastille.', null, 'music'],
+      ['#main .ov-mp .cu-mp-mk', 'Crée ta radio', 'Ta station, ta pochette et jusqu\'à 10 morceaux. Un admin l\'écoute, puis elle passe à l\'antenne.', null, 'myradio'],
+      ['#main .cu-arc-grid', 'L\'arcade', 'Trois jeux pour les trajets, en solo, en duel ou en équipage. Échap te ramène au jeu.', null, 'arcade'],
+      ['#main .cu-arc-gc.is-chess', 'Échecs Drake', 'En 1 contre 1 et en différé : défie un joueur, puis jouez chacun à votre rythme.', null, 'chess'],
+      ['#comms', 'La messagerie', 'Tes conversations et les joueurs en ligne. Les nouveaux messages arrivent même terminal replié.'],
+      ['#career', 'Ta carrière', 'Tes rangs de jobber, de coursier et de vendeur, et tes succès.'],
       [null, 'Les raccourcis', 'Garde les mains sur le HOTAS :', 'keys'],
       ['#bSet', 'Les réglages', 'Largeur, opacité, sons, alertes et langue. Tu peux aussi y relancer cette visite.'],
-      ['#bClose', 'Retour au jeu', 'Cette croix (ou Échap) replie le terminal. Il ne reste qu\'une petite pastille ; la souris retourne au jeu.']
+      ['#bClose', 'Retour au jeu', 'Cette croix (ou Échap) replie le terminal. Il ne reste que la pastille.']
     ],
     keys:[['Alt+F6','ouvrir / fermer le terminal'],['Alt+M','la messagerie'],['Alt+J','prendre le dernier job alerté'],['Échap','retour au jeu']] },
   en:{ skip:'Skip the tour', next:'Next', go:'Let\'s go', done:'Finish', prev:'Back', replay:'Replay the guided tour',
     nw:{ k:'What\'s new', hey:'Hey', one:'New feature in the terminal', many:'{n} new features in the terminal', see:'Show me', skip:'Skip', long:'long time no see!', longS:'{n} new features since your last visit. Want to see them?', longGo:'Show me what\'s new', later:'Later', more:'+ {n} more' },
     steps:[
-      [null, 'Welcome to the terminal', 'The overlay keeps Couriers United at hand without leaving Star Citizen. Quick one-minute tour.'],
-      ['#rail', 'Sections', 'Jobs, deliveries, market, your company: the whole site, right here. One click opens the section in the center.'],
-      ['#main', 'The center', 'Listings and their details show up here. Take a job, post an event, answer an order: all without opening your browser.'],
-      ['#main .cu-dk-qa', 'Quick actions', 'From home: go available for a crew, "Trade" for trading and your cargo, "Refinery" to track your ores, without leaving the game.', null, 'quick'],
-      ['#main .ov-sellp', 'Trade', 'Click "Trade" to open the flow full screen: trading or cargo to offload, then your ship or commodity and your location. For trading, our own routes (not the ones everyone runs on UEX): 3 multi-stop routes to fill your hold then sell at the best price (in a neighbouring system if it\'s worth the trip), animated on the system map (scroll to zoom), with what to buy and sell at each stop. "Take this route" makes it your current route: it stays on screen even with the terminal folded, with the place and the earnings. Stolen cargo? The "Stolen goods" switch keeps only no-questions-asked terminals, and the overlay goes pirate mode.', null, 'sell'],
-      ['#main .ov-rfp', 'Refinery', 'Just dropped ore off? Click "Refinery": ore, refinery (with its bonus or penalty for that ore), time remaining, and it\'s running. The countdown shows in Priorities and top right even with the terminal folded; when it\'s ready, a notification stays until you click it.', null, 'refinery'],
-      ['#main .ov-mp', 'The onboard radio', 'At the bottom of the rail, "Radio": stations created by players. Start one in a click, or open it to see the album and pick a track. With the terminal folded, a mini player stays under the pill so you can pause or skip without opening it.', null, 'music'],
-      ['#main .ov-mp .cu-mp-mk', 'Create your radio', 'The radio is yours: create your station with your cover and up to 10 tracks (your own music, Suno…). An admin listens to it, then it goes on air for every player.', null, 'myradio'],
-      ['#main .cu-arc-grid', 'Onboard arcade', 'Cargo Hold, Pyro Ambush and Ground Assault, without leaving the game. The terminal widens to play; Esc takes you back to the game. Cargo Hold plays as a duel, Ground Assault with up to 4 in the same tank: invite your crew, they climb aboard even mid-run. Weekly and all-time leaderboards, the same as on the website.', null, 'arcade'],
-      ['#main .cu-arc-gc.is-chess', 'Drake Interplanetary chess', 'A 3D chessboard, 1 vs 1 and by correspondence: challenge a player with "New game", then you each play at your own pace, even over several days. Your opponent is notified on every move, here and on the website.', null, 'chess'],
-      ['#comms', 'Messages', 'Your conversations with other players. New messages arrive live, even with the terminal closed, with a discreet alert.'],
-      ['#career', 'Your career', 'Your jobber, courier or seller progress, and your achievements. A new achievement shows up the moment you earn it.'],
+      [null, 'Welcome to the terminal', 'Couriers United on top of Star Citizen, no Alt+Tab. The tour takes a minute.'],
+      ['#rail', 'Sections', 'The whole site lives here. One click opens the section right next to it.'],
+      ['#center', 'Your dashboard', 'The same as on the site: what you\'re doing now, your ongoing tasks and your next action.', null, 'quick'],
+      ['#center', 'Trade', 'The flow opens full screen and computes three routes from your location. The one you take stays on screen in game, terminal folded.', null, 'sell'],
+      ['#center', 'Refinery', 'The ore, the place, the time left. The countdown stays on screen and an alert tells you when it\'s ready.', null, 'refinery'],
+      ['#main .ov-mp', 'The onboard radio', 'Stations made by players. With the terminal folded, a mini player stays under the pill.', null, 'music'],
+      ['#main .ov-mp .cu-mp-mk', 'Create your radio', 'Your station, your cover and up to 10 tracks. An admin listens to it, then it goes on air.', null, 'myradio'],
+      ['#main .cu-arc-grid', 'The arcade', 'Three games for the trip, solo, head-to-head or as a crew. Esc takes you back to the game.', null, 'arcade'],
+      ['#main .cu-arc-gc.is-chess', 'Drake chess', '1 vs 1 by correspondence: challenge a player, then you each play at your own pace.', null, 'chess'],
+      ['#comms', 'Messages', 'Your conversations and the players online. New messages arrive even with the terminal folded.'],
+      ['#career', 'Your career', 'Your jobber, courier and seller ranks, and your achievements.'],
       [null, 'Shortcuts', 'Keep your hands on the HOTAS:', 'keys'],
       ['#bSet', 'Settings', 'Width, opacity, sounds, alerts and language. You can replay this tour from here too.'],
-      ['#bClose', 'Back to the game', 'This cross (or Esc) folds the terminal away. Only a small pill stays; your mouse goes back to the game.']
+      ['#bClose', 'Back to the game', 'This cross (or Esc) folds the terminal away. Only the pill stays.']
     ],
     keys:[['Alt+F6','open / close the terminal'],['Alt+M','messages'],['Alt+J','take the last alerted job'],['Esc','back to the game']] }
 };
@@ -2132,7 +2132,7 @@ function tourGo(i){
   var seq = ++tourSeq, tapEl = tourTapEl(i);
   if(tapEl && window.CUKit && window.CUKit.tap){
     // « Commerce » : projecteur sur le bouton, un curseur le clique, puis le parcours se déplie et se joue tout seul
-    tourPrep(i, true); tourTapSel = TOUR_TAP[tourSteps()[i][4]]; tourI = i; tourRender(); tourPlace();
+    tourPrep(i, true); tourTapSel = tapSel(tourSteps()[i][4]); tourI = i; tourRender(); tourPlace();
     setTimeout(function(){
       if(seq !== tourSeq || !tourOn) return;
       window.CUKit.tap(tapEl).then(function(){ if(seq !== tourSeq || !tourOn) return; tourTapSel = null; tourPrep(i); tourPlace(); });
@@ -2142,35 +2142,34 @@ function tourGo(i){
   tourTapSel = null; tourPrep(i);
   tourI = i; tourRender(); tourPlace();
 }
-var TOUR_TAP = { sell:'#main :is(.cu-dk-q, .sp-q)[data-a="sellWhere"]', refinery:'#main :is(.cu-dk-q, .sp-q)[data-a="refinery"]', music:'#main .ov-mp .cu-mp-play', radio:'#rail .rb[data-v="radio"]', arcade:'#rail .rb[data-v="arcade"]', chess:'#rail .rb[data-v="arcade"]' }, tourTapSel = null, tourSeq = 0;
-/* le bouton à « cliquer » (CUKit.tap) avant l'étape : Commerce (si le parcours n'est pas déjà ouvert), radio (si elle ne joue pas déjà) */
-function tourTapEl(i){
-  var k = (tourSteps()[i] || [])[4];
-  if(k === 'music' && radioRail() && S.view !== 'radio'){ tourPrep(i, true); return d.querySelector(TOUR_TAP.radio); }   // Spatioport : la radio s'ouvre depuis le bas du rail
-  if(!TOUR_TAP[k] || (k === 'sell' && S.sellPeek) || (k === 'refinery' && S.rfPeek) || (k === 'music' && (!window.CUMusic || window.CUMusic.playing())) || ((k === 'arcade' || k === 'chess') && (S.view === 'arcade' || !window.CUArcade))) return null;
-  tourPrep(i, true); return d.querySelector(TOUR_TAP[k]);
-}
+var TOUR_TAP = { sell:'#rail .rb[data-a="sellWhere"]', refinery:'#rail .rb[data-a="refinery"]', music:'#rail .rb[data-v="radio"]', arcade:'#rail .rb[data-v="arcade"]', chess:'#rail .rb[data-v="arcade"]' }, tourTapSel = null, tourSeq = 0;
+var TOUR_VIEW = { quick:'home', sell:'trade', refinery:'refinery', music:'radio', myradio:'radio', arcade:'arcade', chess:'arcade' };
+function tapSel(k){ return TOUR_TAP[k] || null; }
+/* rubrique affichée en ce moment (pages du site comprises) */
+function curView(){ return siteOpen ? (siteFlow === 'dash' ? 'home' : siteFlow) : S.view; }
+/* le bouton du rail à « cliquer » (CUKit.tap) avant l'étape, sauf si la rubrique est déjà ouverte */
+function tourTapEl(i){ var k = (tourSteps()[i] || [])[4], sel = tapSel(k); return sel && curView() !== TOUR_VIEW[k] ? d.querySelector(sel) : null; }
 function radioRail(){ return d.documentElement.getAttribute('data-da') === 'quantum' && !!window.CUMusic; }
 function tourAvail(i){ if(tourTapEl(i)) return true; tourPrep(i); return !!tourTarget(i); }
-/* étapes « Actions rapides » / « Commerce » : accueil affiché, parcours déplié et joué tout seul (CUTrade.demo), puis tout redevient comme avant */
+/* ouvre la rubrique de l'étape ; Commerce se joue tout seul (CUTrade.demo du site) le temps de son étape */
+var tourDemo = false;
+function tourDemoSet(v){ if(tourDemo === v) return; tourDemo = v; withEngine(function(w){ try{ if(w.CUTrade) w.CUTrade.demo(v); }catch(e){} }); }
 function tourPrep(i, noPeek){
-  var k = (tourSteps()[i] || [])[4] || '', peek = k === 'sell' && !noPeek;
-  // pendant ces étapes, l'outil du joueur est replié (même s'il l'avait laissé ouvert) : on montre le clic qui le déroule
-  var shut = k === 'quick' || k === 'sell';
-  if(!!S.sellShut !== shut){ S.sellShut = shut; if(S.view === 'home' && !(k && (S.view !== 'home' || S.detail || siteOpen))) renderMain(); }
-  // Raffinerie : même principe (panneau replié pendant les étapes voisines, déplié après le clic montré)
-  var rpeek = k === 'refinery' && !noPeek, rshut = k === 'quick' || k === 'sell' || k === 'refinery';
-  if(!!S.rfPeek !== rpeek || !!S.rfShut !== rshut){ S.rfPeek = rpeek; S.rfShut = rshut; if(S.view === 'home' && !(k && (S.view !== 'home' || S.detail || siteOpen))) renderMain(); }
-  if(!k && !tourNews && S.view === 'arcade'){ arcLeave(); S.view = 'home'; S.detail = null; renderRail(); renderMain(); }   // visite complète : retour à l'accueil après l'arcade (la messagerie réapparaît)
-  if(k === 'myradio'){ var bk = d.querySelector('#main .ov-mp [data-mp="back"]'); if(bk) bk.click(); var mk = d.querySelector('#main .ov-mp .cu-mp-mk'); if(mk) try{ mk.scrollIntoView({ block:'nearest' }); }catch(e){} }   // radio : la liste des stations, carte « Crée ta radio »
-  var arcK = k === 'arcade' || k === 'chess', radK = radioRail() && (k === 'music' || k === 'myradio');
-  var want = arcK && !noPeek ? 'arcade' : radK && !noPeek ? 'radio' : 'home';   // les étapes arcade / échecs s'affichent dans la vue Arcade (après le clic sur le rail)
-  if(arcK && !noPeek && S.view === 'arcade' && window.CUArcade && d.querySelector('#main .cu-chs')) window.CUArcade.lobby();   // échecs ouverts : on revient aux bornes
-  if(k && (S.view !== want || S.detail || siteOpen) && !((arcK || radK) && noPeek)){ if(siteOpen) closeSite(); if(S.view === 'arcade' && want !== 'arcade') arcLeave(); S.view = want; S.detail = null; S.ask = null; renderRail(); renderMain(); }
-  if(!!S.sellPeek !== peek){ S.sellPeek = peek; if(S.view === 'home') renderMain(); if(window.CUTrade) window.CUTrade.demo(peek); }
-  // radio : un extrait en fondu une fois le bouton « cliqué », puis la radio redevient comme le joueur l'avait laissée
-  if(window.CUMusic) window.CUMusic.preview(k === 'music' && !noPeek);
-  if(k){ var el = d.querySelector(tourSteps()[i][0]); if(el) try{ el.scrollIntoView({ block:'nearest' }); }catch(e){} }
+  var st = tourSteps()[i] || [], k = st[4] || '', want = TOUR_VIEW[k] || '', now = curView();
+  if(i < 0 || (!want && !tourNews)) want = now === 'trade' || now === 'arcade' || now === 'radio' || (i > 0 && now !== 'home') ? 'home' : '';   // hors rubrique et à la fin : retour au dashboard (la messagerie réapparaît)
+  if(window.CUMusic) window.CUMusic.preview(k === 'music' && !noPeek);   // radio : un extrait en fondu, puis elle redevient comme le joueur l'avait laissée
+  if(noPeek) return;
+  if(want !== 'trade') tourDemoSet(false);
+  if(want && now !== want){
+    if(S.view === 'arcade' && want !== 'arcade') arcLeave();
+    S.detail = null; S.ask = null;
+    if(want === 'trade') openTrade();
+    else { S.view = want; if(siteOpen) closeSite(); else { renderRail(); renderMain(); } }
+  }
+  if(want === 'trade') tourDemoSet(true);
+  if(k === 'chess' && window.CUArcade && d.querySelector('#main .cu-chs')) window.CUArcade.lobby();   // échecs ouverts : on revient aux bornes
+  if(k === 'myradio'){ var bk = d.querySelector('#main .ov-mp [data-mp="back"]'); if(bk) bk.click(); }
+  if(k && st[0]){ var el = d.querySelector(st[0]); if(el && st[0].indexOf('#main ') === 0) try{ el.scrollIntoView({ block:'nearest' }); }catch(e){} }
 }
 function tourRender(){
   var x = tx(), steps = tourSteps(), st = steps[tourI], n = steps.length, c = d.querySelector('#ovTour .tcard'); if(!c) return;
@@ -2210,8 +2209,10 @@ function tourNewsCard(c, x, n){
   var nb = c.querySelector('.btn-primary'); if(nb) try{ nb.focus({ preventScroll:true }); }catch(e){}
 }
 function tourPlace(){
-  var box = $('ovTour'); if(!box) return;
+  var box = $('ovTour'); if(!box) return; box.classList.toggle('is-wide', curView() === 'trade');
   var spot = box.querySelector('.spot'), c = box.querySelector('.tcard'), r = tourTarget(tourI), W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, x, y, P = 6, G = 14;
+  // zone très large (Commerce en plein écran, arcade) : la carte se pose dans le coin du bas, sans cacher ce qu'elle décrit
+  var wide = r && r.width > W * .55;
   if(!r){
     spot.classList.add('none');
     var ref = $('ovL').getBoundingClientRect();   // carte centrée sur le terminal
@@ -2219,7 +2220,8 @@ function tourPlace(){
   } else {
     spot.classList.remove('none');
     spot.style.left = (r.left - P) + 'px'; spot.style.top = (r.top - P) + 'px'; spot.style.width = (r.width + P * 2) + 'px'; spot.style.height = (r.height + P * 2) + 'px';
-    if(r.right + G + cw < W - 8){ x = r.right + G; y = r.top; }
+    if(wide){ x = r.left + 28; y = H - ch - 40; }
+    else if(r.right + G + cw < W - 8){ x = r.right + G; y = r.top; }
     else if(r.left - G - cw > 8){ x = r.left - G - cw; y = r.top; }
     else if(r.bottom + G + ch < H - 8){ x = r.left + (r.width - cw) / 2; y = r.bottom + G; }
     else if(r.top - G - ch > 8){ x = r.left + (r.width - cw) / 2; y = r.top - G - ch; }
@@ -2233,10 +2235,10 @@ function tourEnd(){
   var box = $('ovTour'); if(box){ box.style.transition = 'opacity .25s'; box.style.opacity = '0'; setTimeout(function(){ if(box.parentNode) box.remove(); }, 260); }
 }
 function tourMaybe(){
-  if(!live || !me() || siteOpen || tourOn) return;
+  if(!live || !me() || (siteOpen && !sitePage()) || tourOn) return;
   // 1re ouverture : la visite complète ; ensuite, les nouveautés pas encore vues (cu-news.js)
   setTimeout(function(){
-    if(!live || tourOn || siteOpen) return;
+    if(!live || tourOn || (siteOpen && !sitePage())) return;
     if(lsGet('cuo-tour', '') !== 'done') tourStart();
     else { var nw = newsPending(); if(nw.length) tourStart(nw); }
   }, 700);
@@ -2248,7 +2250,7 @@ async function refresh(){
   if(!me() || busy) return; busy = true;
   try{
     await Promise.all([loadJobs(), loadConvs(), loadOrders(), loadCareer()]);
-    if(live && !siteOpen){ var typing = d.activeElement && (d.activeElement.tagName === 'INPUT'); renderTop(); renderRail(); if(!typing) renderMain(); if(commsVisible() && !typing) renderComms(); }
+    if(live && (!siteOpen || sitePage())){ var typing = d.activeElement && (d.activeElement.tagName === 'INPUT'); renderTop(); renderRail(); if(!typing) renderMain(); if(commsVisible() && !typing) renderComms(); }
     renderDock();
   }finally{ busy = false; }
 }

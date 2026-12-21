@@ -38,7 +38,7 @@
       roles:{ admin:'Admin', courier:'Coursier', seller:'Vendeur', client:'Pilote' }, online:'en ligne', settings:'Profil et réglages',
       // pont
       mp:{ dep:'Départ', gate:'Portail', jump:'Saut', arr:'Arrivée' },
-      arr:'Arrivée dans', start:'Départ dans', live:'En cours', follow:'Suivre en direct', see:'Voir', open:'Ouvrir',
+      arr:'Arrivée dans', start:'Départ dans', live:'En cours', since:'Parti depuis', follow:'Suivre en direct', see:'Voir', open:'Ouvrir',
       route:{ k:'Route en cours · Trade', s1:'Chargé', s2:'Trajet', s3:'Vente', done:'Route terminée', go:'Voir dans Trade' },
       job:{ k:'Contrat', ev:'Event', s1:'Inscrit', s2:'Rassemblement', s3:'Départ', go:'Voir le contrat' },
       cour:{ k:'Course client', s:{ accepted:'Achat', purchased:'Acheté', in_transit:'En vol', ready:'Remise' } },
@@ -55,7 +55,7 @@
       pr:{ review:'{n} preuve(s) à vérifier', send:'Envoie ta preuve', resend:'Preuve refusée : renvoie-la', evSoon:'Event dans {t}', ready:'Commande prête à être remise', transit:'Commande en vol vers toi', rf:'Raffinerie prête', rfS:'Récupère ton minerai' },
       orders:'Commandes en cours',
       // market
-      mk:{ k:'{n} objets en soute', segs:['Objets', 'Recherchés', 'Blueprints'], all:'Tout', man:'Manifeste', search:'Chercher un objet…', none:'Rien en soute pour le moment.', sell:'Vendre un objet', want:'Poster un recherché', see:'Voir →', have:'J\'en ai →', craft:'Fabriqué', wanted:'Recherché', nego:'À négocier' },
+      mk:{ k:'{n} objets en soute', k1:'1 objet en soute', fresh:'Nouveau', segs:['Objets', 'Recherchés', 'Blueprints'], all:'Tout', man:'Manifeste', search:'Chercher un objet…', none:'Rien en soute pour le moment.', sell:'Vendre un objet', want:'Poster un recherché', see:'Voir →', have:'J\'en ai →', craft:'Fabriqué', wanted:'Recherché', nego:'À négocier' },
       // jobs
       jb:{ k:'Payés en aUEC, en jeu', post:'Poster un job', tabs:['Tableau', 'Livraisons coursier', 'Mes jobs'], all:'Tous', none:'Aucun job ouvert. Publie le premier.', code:'Contrat', pay:'Prime', when:'Départ', crew:'Équipage', open:'Voir le contrat et rejoindre', mine:'Gérer mon contrat', anywhere:'Partout', noPay:'Sans prime', pick:'Choisis un contrat dans le tableau.', pirate:'Pirate', in:'Tu es à bord', join:'Maintenir · rejoindre', ship:'Choisir un vaisseau', view:'Voir', full:'Complet', seats:'places', by:'par' },
       // trade
@@ -69,7 +69,7 @@
       quai:'BAY', cmd:'Where to? An item, a player, an action…', create:'+ Create', msg:'Messages', pirate:'Pirate mode', login:'Sign in',
       roles:{ admin:'Admin', courier:'Courier', seller:'Seller', client:'Pilot' }, online:'online', settings:'Profile and settings',
       mp:{ dep:'Departure', gate:'Gateway', jump:'Jump', arr:'Arrival' },
-      arr:'Arrival in', start:'Departure in', live:'Ongoing', follow:'Follow live', see:'View', open:'Open',
+      arr:'Arrival in', start:'Departure in', live:'Ongoing', since:'Started', follow:'Follow live', see:'View', open:'Open',
       route:{ k:'Current route · Trade', s1:'Loaded', s2:'Trip', s3:'Sale', done:'Route done', go:'View in Trade' },
       job:{ k:'Contract', ev:'Event', s1:'Signed up', s2:'Rally point', s3:'Departure', go:'View contract' },
       cour:{ k:'Client run', s:{ accepted:'Buying', purchased:'Bought', in_transit:'In flight', ready:'Handover' } },
@@ -86,7 +86,7 @@
       next:'Next action', nextNone:'Nothing waiting', nextNoneS:'A good time to start something.',
       pr:{ review:'{n} proof(s) to check', send:'Send your proof', resend:'Proof rejected: send it again', evSoon:'Event in {t}', ready:'Order ready for handover', transit:'Order flying to you', rf:'Refinery ready', rfS:'Collect your ore' },
       orders:'Orders in progress',
-      mk:{ k:'{n} items in the hold', segs:['Items', 'Wanted', 'Blueprints'], all:'All', man:'Manifest', search:'Search an item…', none:'Nothing in the hold right now.', sell:'Sell an item', want:'Post a wanted item', see:'View →', have:'I have it →', craft:'Crafted', wanted:'Wanted', nego:'Negotiable' },
+      mk:{ k:'{n} items in the hold', k1:'1 item in the hold', fresh:'New', segs:['Items', 'Wanted', 'Blueprints'], all:'All', man:'Manifest', search:'Search an item…', none:'Nothing in the hold right now.', sell:'Sell an item', want:'Post a wanted item', see:'View →', have:'I have it →', craft:'Crafted', wanted:'Wanted', nego:'Negotiable' },
       jb:{ k:'Paid in aUEC, in game', post:'Post a job', tabs:['Board', 'Courier runs', 'My jobs'], all:'All', none:'No open job. Post the first one.', code:'Contract', pay:'Reward', when:'Departure', crew:'Crew', open:'View contract and join', mine:'Manage my contract', anywhere:'Anywhere', noPay:'No reward', pick:'Pick a contract on the board.', pirate:'Pirate', in:'You are aboard', join:'Hold · join', ship:'Pick a ship', view:'View', full:'Full', seats:'seats', by:'by' },
       tr:{ k:'Trading · Where to sell' },
       co:{ since:'SINCE', segs:['Shop', 'Career', 'Achievements'], hint:['Your listings online', 'Three careers, one profile', 'Verified by the site'], stats:['sales', 'deliveries', 'missions', 'achievements'], add:'+ New listing', custom:'Customize', shop:'View my shop', noShop:'No shop yet', noShopS:'Open your shop: your listings will show here.', openShop:'Open my shop', none:'No listing online.', next:'{n} more for {r}', max:'Max rank', kinds:{ seller:'Seller', courier:'Courier', jobber:'Jobber' }, logistics:'Logistics', all:'See all' },
@@ -153,9 +153,14 @@
     return null;
   }
   function numOf(k){ var i = navKeys().indexOf(k); return i < 0 ? '' : pad(i + 1); }
+  // « {n} preuve(s) » : accord au singulier / pluriel
+  function pl(s, n){ return String(s).replace('{n}', n).replace(/\(s\)/g, n > 1 ? 's' : ''); }
+  function cntOf(c){ try{ return (w.CU_UNREAD && w.CU_UNREAD.cnt[c]) || 0; }catch(e){ return 0; } }
   function dotOn(k){ var b = d.querySelector('#cuNav .cu-nav-btn[data-k="' + k + '"]'); return !!(b && b.classList.contains('has-dot')); }
   function go(k){
     closeMore();
+    // la fenêtre radio ne reste pas posée sur la page suivante (la musique, elle, continue)
+    if(k !== 'radio') try{ if(w.CUMusic && w.CUMusic.panelOpen()) w.CUMusic.panel(false); }catch(e){}
     if(k === 'pirate'){ if(w.CUSell && w.CUSell.setHot) w.CUSell.setHot(!hot()); paintNav(); return; }
     if(k === 'me'){ if(guest()){ call('loginDiscord'); return; } call('toggleSettings'); setTimeout(paintNav, 0); return; }
     if(k === 'more'){ toggleMore(); return; }
@@ -188,7 +193,7 @@
       '<div class="navs">';
     keys.forEach(function(x, i){
       var onK = x === k;
-      html += '<button type="button" class="navi' + (onK ? ' on' : '') + '" data-go="' + x + '"' + (onK ? ' aria-current="page"' : '') + '><span class="n">' + pad(i + 1) + '</span><span class="l">' + esc(t.nav[x]) + '</span><span class="ping">' + (dotOn(x) ? '•' : '') + '</span></button>';
+      html += '<button type="button" class="navi' + (onK ? ' on' : '') + '" data-go="' + x + '"' + (onK ? ' aria-current="page"' : '') + '><span class="n">' + pad(i + 1) + '</span><span class="l">' + esc(t.nav[x]) + '</span><span class="ping' + (dotOn(x) ? ' on' : '') + '"></span></button>';
     });
     html += '</div>';
     if(navMain.__h !== html){ navMain.innerHTML = html; navMain.__h = html; }
@@ -209,7 +214,8 @@
   }
 
   /* ------------------------------------------------------------------ barre de commande */
-  function unreadN(){ try{ var n = msgUnreadSets.direct_message.size + msgUnreadSets.client_marketplace.size + msgUnreadSets.seller_marketplace.size + msgUnreadSets.seller_resource_offer.size; return n; }catch(e){ return 0; } }
+  function unreadN(){ try{ return Object.keys(msgUnreadSets).reduce(function(n, c){ return n + msgUnreadSets[c].size; }, 0); }catch(e){ return 0; } }
+  function n99(n){ return n > 99 ? '99+' : String(n); }
   function onlineN(){ var el = $('onlineCountLabel'); return el ? (el.textContent || '0').trim() : '0'; }
   function titleOf(){
     var t = T(), k = cur(), o = own();
@@ -227,7 +233,7 @@
         '<div class="sp-macts">' +
           (guest() ? '<button type="button" class="btn p sm" data-go="me">' + esc(t.login) + '</button>' :
             '<button type="button" class="ib sp-mplus" data-act="create" aria-label="' + esc(t.createS) + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3V15M3 9H15" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></button>' +
-            '<span style="position:relative;display:inline-flex"><button type="button" class="ib messages-btn' + (msgOpen ? ' on' : '') + '" data-act="msg" aria-label="' + esc(t.msg) + '" aria-expanded="' + msgOpen + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3H16V13H7L3 16V13H2Z" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>' + (u ? '<span class="dot" aria-hidden="true"></span>' : '') + '</span>' +
+            '<span style="position:relative;display:inline-flex"><button type="button" class="ib messages-btn' + (msgOpen ? ' on' : '') + '" data-act="msg" aria-label="' + esc(t.msg) + '" aria-expanded="' + msgOpen + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3H16V13H7L3 16V13H2Z" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>' + (u ? '<span class="cnt">' + n99(u) + '</span>' : '') + '</span>' +
             '<button type="button" class="sp-mav' + (vis('settingsPanel') ? ' on' : '') + '" data-go="me" aria-label="' + esc(t.settings) + '" aria-expanded="' + vis('settingsPanel') + '">' + (pm && pm.avatar_url ? '<img src="' + esc(pm.avatar_url) + '" alt="">' : '<span class="cd">' + esc(initials(nm)) + '</span>') + '</button>') +
         '</div>';
       if(top.__h !== mh){ top.innerHTML = mh; top.__h = mh; }
@@ -237,8 +243,8 @@
       '<div class="sp-cur">' + (mobile() ? '<span class="cd" style="font-size:22px">' + esc(titleOf()) + '</span>' : '') + '</div>' +
       '<button type="button" class="cmd" data-act="cmd" aria-label="' + esc(t.cmd) + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M11 11L15 15" stroke="currentColor" stroke-width="2"></path></svg><span>' + esc(t.cmd) + '</span><kbd>Ctrl K</kbd></button>' +
       '<div class="sp-acts">' +
-        '<button type="button" class="sp-onl" data-act="online" aria-label="' + esc(t.online) + '"><i></i><b>' + esc(onlineN()) + '</b><span>' + esc(t.online) + '</span></button>' +
-        (guest() ? '' : '<span style="position:relative;display:inline-flex"><button type="button" class="ib messages-btn' + (msgOpen ? ' on' : '') + '" data-act="msg" aria-label="' + esc(t.msg) + '" aria-expanded="' + msgOpen + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3H16V13H7L3 16V13H2Z" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>' + (u ? '<span class="cnt">' + u + '</span>' : '') + '</span>') +
+        (guest() && onlineN() === '0' ? '' : '<button type="button" class="sp-onl" data-act="online" aria-label="' + esc(t.online) + '"><i></i><b>' + esc(onlineN()) + '</b><span>' + esc(t.online) + '</span></button>') +
+        (guest() ? '' : '<span style="position:relative;display:inline-flex"><button type="button" class="ib messages-btn' + (msgOpen ? ' on' : '') + '" data-act="msg" aria-label="' + esc(t.msg) + '" aria-expanded="' + msgOpen + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 3H16V13H7L3 16V13H2Z" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg></button>' + (u ? '<span class="cnt">' + n99(u) + '</span>' : '') + '</span>') +
         (guest() ? '<button type="button" class="btn p sm" data-go="me">' + esc(t.login) + '</button>' : '<button type="button" class="btn p sm" data-act="create">' + esc(t.create) + '</button>') +
       '</div>';
     if(top.__h !== html){ top.innerHTML = html; top.__h = html; }
@@ -253,20 +259,21 @@
     var inMore = keys.indexOf(k) === -1;
     var html = keys.map(function(x){
       var onK = x === k || (x === 'more' && inMore);
-      return '<button type="button" class="tab' + (onK ? ' on' : '') + '" data-go="' + x + '">' + pic(MIC[x], 22) + esc(t.nav[x]) + (dotOn(x) ? '<i class="ping"></i>' : '') + '</button>';
+      return '<button type="button" class="tab' + (onK ? ' on' : '') + '" data-go="' + x + '">' + pic(MIC[x], 22) + esc(t.nav[x]) + (dotOn(x) || (x === 'more' && moreKeys().some(dotOn)) ? '<i class="ping"></i>' : '') + '</button>';
     }).join('');
     if(tabbar.__h !== html){ tabbar.innerHTML = html; tabbar.__h = html; }
   }
+  function moreKeys(){ return navKeys().filter(function(k){ return MTABS.indexOf(k) === -1; }); }
   function toggleMore(){
     if(!moreEl) return;
     if(!moreEl.hidden){ closeMore(); return; }
-    var t = T(), keys = navKeys().filter(function(k){ return MTABS.indexOf(k) === -1; }).concat(['faq', 'ingame']);
+    var t = T(), keys = moreKeys().concat(['faq', 'ingame']);
     moreEl.innerHTML = '<div class="veil" data-go="close"></div><div class="sheet" role="dialog" aria-label="' + esc(t.nav.more) + '"><div class="k" style="padding:18px 20px 8px">' + esc(t.nav.more) + '</div>' +
-      '<div class="sp-mgrid">' + keys.map(function(k){ return '<button type="button" class="prow" data-go="' + k + '"><span class="mono n">' + (numOf(k) || '') + '</span><span class="cd l">' + esc(t.nav[k]) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="sp-mgrid">' + keys.map(function(k){ return '<button type="button" class="prow" data-go="' + k + '"><span class="mono n">' + (numOf(k) || '') + '</span><span class="cd l">' + esc(t.nav[k]) + '</span>' + (dotOn(k) ? '<i class="sp-mping"></i>' : '') + '</button>'; }).join('') + '</div>' +
       '<div class="k" style="padding:16px 20px 8px">' + esc(t.off) + '</div><div class="sp-mgrid">' +
         (w.CUMusic ? '<button type="button" class="prow" data-go="radio">' + pic(IC.radio, 20) + '<span class="cd l">' + esc(t.radio) + '</span></button>' : '') +
         (arcadeOn() ? '<button type="button" class="prow" data-go="arcade">' + pic(IC.arcade, 20) + '<span class="cd l">' + esc(t.arcade) + '</span></button>' : '') +
-        '<button type="button" class="prow" data-act="online"><i class="sp-mdot"></i><span class="cd l">' + esc(onlineN()) + ' ' + esc(t.online) + '</span></button>' +
+        (guest() && onlineN() === '0' ? '' : '<button type="button" class="prow" data-act="online"><i class="sp-mdot"></i><span class="cd l">' + esc(onlineN()) + ' ' + esc(t.online) + '</span></button>') +
         (guest() ? '' : '<button type="button" class="prow" data-act="profile">' + pic('M24 22A8 8 0 1 0 23.9 22Z M8 42C10 33 16 29 24 29S38 33 40 42', 20) + '<span class="cd l">' + esc(t.prof) + '</span></button>') +
       '</div>' +
       (!guest() && (hot() || inPirateJob()) ? '<div style="padding:14px 20px"><button type="button" class="tog" role="switch" aria-checked="' + hot() + '" data-go="pirate"><span class="sw"><i></i></span><span>' + esc(t.pirate) + '</span></button></div>' : '') + '</div>';
@@ -283,8 +290,8 @@
   function ttlHtml(n, title, sub, right){
     return '<div class="ttl sp-ttl2' + (n ? '' : ' no-n') + '">' + (n ? '<span class="q" aria-hidden="true">' + n + '</span>' : '') + '<h1 class="cd">' + esc(title) + '</h1>' + (sub ? '<div class="k sp-ttl-sub">' + sub + '</div>' : '') + (right ? '<div class="sp-ttl-r">' + right + '</div>' : '') + '</div>';
   }
-  function seg(list, idx, attr){
-    return '<div class="seg" role="group" data-seg="' + attr + '"><span class="pill"></span>' + list.map(function(l, i){ return '<button type="button" aria-pressed="' + (i === idx) + '" data-' + attr + '="' + i + '">' + esc(l) + '</button>'; }).join('') + '</div>';
+  function seg(list, idx, attr, bad){
+    return '<div class="seg" role="group" data-seg="' + attr + '"><span class="pill"></span>' + list.map(function(l, i){ return '<button type="button" aria-pressed="' + (i === idx) + '" data-' + attr + '="' + i + '">' + esc(l) + (bad && bad[i] ? '<em class="sp-segn">' + n99(bad[i]) + '</em>' : '') + '</button>'; }).join('') + '</div>';
   }
   // bouton à maintenir (prototype) : la jauge se remplit tant qu'on appuie ; au clavier, Entrée valide directement
   function holdBtn(actv, label, cls, done){
@@ -355,7 +362,7 @@
     var jn = jl.find(function(j){ return new Date(j.starts_at).getTime() > Date.now() - 6 * 3600000; });
     if(jn){
       var started = new Date(jn.starts_at).getTime() < Date.now();
-      return { kind:'job', k:(jn.category === 'event' ? t.job.ev : t.job.k) + ' ' + shortId(jn.id) + ' · ' + (started ? t.live : short(jn.starts_at)), a:jn.title, b:'', eta:new Date(jn.starts_at).getTime(), cdl:started ? t.live : t.start,
+      return { kind:'job', k:(jn.category === 'event' ? t.job.ev : t.job.k) + ' ' + shortId(jn.id) + ' · ' + (started ? t.live : short(jn.starts_at)), a:jn.title, b:'', eta:new Date(jn.starts_at).getTime(), up:started, cdl:started ? t.since : t.start,
         steps:[[t.job.s1, (jn.taken || 0) + '/' + (jn.slots || 1), 2], [t.job.s2, jn.location || (jn.system || ''), started ? 2 : 1], [t.job.s3, hhmm(jn.starts_at), started ? 1 : 0]],
         sys:[jn.system && jn.system !== 'Any' ? jn.system : '', '', ''], btn:t.job.go, act:'job:' + jn.id, far:jn.system === 'Pyro', pirate:jn.is_pirate };
     }
@@ -399,11 +406,11 @@
   }
   function missionHtml(m){
     if(!m) return idleHtml();
-    var t = T(), etaTxt = m.eta ? cdStr(m.eta - Date.now()) : '';
+    var t = T(), etaTxt = m.eta ? cdStr(m.up ? Date.now() - m.eta : m.eta - Date.now()) : '';
     return '<section class="plate hot lk sp-mission" style="grid-column:span 12">' +
       '<div class="sp-mc"><span class="k" style="display:flex;align-items:center;gap:8px"><span class="lamp"></span>' + esc(m.k) + '</span>' +
       '<h1 class="cd" style="margin:0;font-size:' + (String(m.a).length > 22 ? 52 : 72) + 'px">' + esc(m.a) + (m.b ? ' <span class="acc" style="text-shadow:var(--glow)">→ ' + esc(m.b) + '</span>' : '') + '</h1>' +
-      (m.eta ? '<div style="display:flex;align-items:center;gap:14px;margin-top:4px"><span class="k">' + esc(m.cdl) + '</span><span data-sp-cd="' + m.eta + '">' + flap(etaTxt, .1) + '</span></div>' : '') +
+      (m.eta ? '<div style="display:flex;align-items:center;gap:14px;margin-top:4px"><span class="k">' + esc(m.cdl) + '</span><span data-sp-cd="' + m.eta + '"' + (m.up ? ' data-up="1"' : '') + '>' + flap(etaTxt, .1) + '</span></div>' : '') +
       '<div class="sp-steps">' + m.steps.map(function(s, i){
         var c = s[2] === 2 ? 'var(--ink)' : s[2] === 1 ? 'var(--a)' : 'var(--line2)';
         return '<div style="border-top:3px solid ' + c + ';padding-top:8px"><div class="cd' + (s[2] === 1 ? ' acc' : '') + '" style="font-size:17px' + (s[2] === 0 ? ';color:var(--mute)' : '') + '">' + pad(i + 1) + ' ' + esc(s[0]) + '</div><div class="mono" style="font-size:11px;color:' + (s[2] === 0 ? 'var(--faint)' : 'var(--mute)') + '">' + esc(s[1]) + '</div></div>';
@@ -413,9 +420,11 @@
   // messages non lus reçus de joueurs (messages directs) : une petite requête, au plus une fois par minute
   var unr = { at:0, rows:[], other:0 };
   function loadUnread(){
-    if(!me() || Date.now() - unr.at < 60000) return; unr.at = Date.now();
+    // relu tout de suite dès que la liste des non-lus change, sinon au plus une fois par minute
+    var sig = ''; try{ sig = Object.keys(msgUnreadSets).map(function(c){ return Array.from(msgUnreadSets[c]).join(); }).join('|'); }catch(e){}
+    if(!me() || (sig === unr.sig && Date.now() - unr.at < 60000)) return; unr.at = Date.now(); unr.sig = sig;
     var ids = [], other = 0;
-    try{ ids = Array.from(msgUnreadSets.direct_message || []); other = (msgUnreadSets.client_marketplace ? msgUnreadSets.client_marketplace.size : 0) + (msgUnreadSets.seller_marketplace ? msgUnreadSets.seller_marketplace.size : 0) + (msgUnreadSets.seller_resource_offer ? msgUnreadSets.seller_resource_offer.size : 0); }catch(e){}
+    try{ ids = Array.from(msgUnreadSets.direct_message || []); other = unreadN() - ids.length; }catch(e){}
     unr.other = other;
     if(!ids.length){ unr.rows = []; return; }
     try{
@@ -451,7 +460,7 @@
     unr.rows.forEach(function(x){
       out.push({ w:1, at:new Date(x.last.created_at).getTime(), time:hhmm(x.last.created_at), bay:'MSG', dest:x.name + (x.n > 1 ? ' · ' + x.n : '') + ' — ' + String(x.last.content || '').slice(0, 60), type:t.types.msg, icon:IC.msg, stc:'st board', st:t.st.unread, act:'msg:' + x.uid });
     });
-    if(unr.other) out.push({ w:1, at:now, time:hhmm(new Date()), bay:'MSG', dest:t.unreadN.replace('{n}', unr.other), type:t.types.msg, icon:IC.msg, stc:'st board', st:t.st.unread, act:'msg' });
+    if(unr.other) out.push({ w:1, at:now, time:hhmm(new Date()), bay:'MSG', dest:pl(t.unreadN, unr.other), type:t.types.msg, icon:IC.msg, stc:'st board', st:t.st.unread, act:'msg' });
     return out.sort(function(a, b){ return a.w - b.w || a.at - b.at; }).slice(0, 8);
   }
   function nextDeparture(){
@@ -460,7 +469,7 @@
   function nextAction(){
     var t = T(), out = [];
     try{ (w.CUJobs && w.CUJobs.mine ? w.CUJobs.mine() : []).filter(function(i){ return i.state === 'todo'; }).forEach(function(i){
-      out.push({ w:3, k:t.next, t:i.j.title, s:i.pend ? t.pr.review.replace('{n}', i.pend) : i.act === 'resend' ? t.pr.resend : t.pr.send, act:'job:' + i.j.id, b:T().open }); }); }catch(e){}
+      out.push({ w:3, k:t.next, t:i.j.title, s:i.pend ? pl(t.pr.review, i.pend) : i.act === 'resend' ? t.pr.resend : t.pr.send, act:'job:' + i.j.id, b:T().open }); }); }catch(e){}
     orders().forEach(function(o){
       if(o.status === 'ready' || o.status === 'in_transit') out.push({ w:o.status === 'ready' ? 3 : 2, t:itemsTxt(o), s:o.status === 'ready' ? t.pr.ready : t.pr.transit, act:'orders', b:t.ord.go });
     });
@@ -521,6 +530,24 @@
     var dt = mkData();
     if(!dt.list.length) call(fn);
   }
+  /* pastille du Market : les annonces arrivées depuis la dernière visite portent « Nouveau » le temps de la visite,
+     et ouvrir le Market suffit à éteindre la pastille (avant, il fallait survoler chaque annonce une à une : elle ne s'éteignait jamais) */
+  var freshIds = {}, seenT = 0, seenFor = null;
+  function seen(o){
+    var cats = [];
+    if(o === 'market'){ cats = ['client_new_listing', 'client_resources']; try{ var f = w.CU_UNREAD && w.CU_UNREAD.fresh; if(f) cats.forEach(function(c){ f[c].forEach(function(id){ freshIds[id] = 1; }); }); }catch(e){} }
+    else freshIds = {};
+    if(o === 'pont') cats = ['client_orders'];
+    else if(!o && cur() === 'jobs' && d.querySelector('#courierPendingPane')) cats = ['courier_pending'];
+    if(!cats.some(cntOf)){ if(seenFor !== o){ clearTimeout(seenT); seenT = 0; } seenFor = o; return; }
+    if(seenFor === o && seenT) return;
+    clearTimeout(seenT); seenFor = o;
+    seenT = setTimeout(function(){
+      seenT = 0; if(d.hidden || S.scr !== o) return;
+      if(o === null && !vis('courierPendingPane')) return;
+      cats.filter(cntOf).forEach(function(c){ call('markCategoryRead', c); });
+    }, 2500);
+  }
   function mkHtml(){
     var t = T(), dt = mkData(), q = S.mkQ.toLowerCase().trim();
     var groups = {}, all = dt.list;
@@ -529,7 +556,7 @@
     var gl = []; try{ gl = ITEM_CATEGORY_GROUPS.filter(function(g){ return groups[g.key]; }); }catch(e){}
     var right = seg(t.mk.segs, S.mkSeg, 'mkseg');
     var html = '<div class="scr" style="padding:28px 0;display:flex;flex-direction:column;gap:22px">' +
-      ttlHtml(numOf('market'), t.nav.market, esc(t.mk.k.replace('{n}', num(all.length))), right) +
+      ttlHtml(numOf('market'), t.nav.market, esc(all.length === 1 ? t.mk.k1 : t.mk.k.replace('{n}', num(all.length))), right) +
       '<div class="sp-mk"><aside style="display:flex;flex-direction:column;gap:4px"><span class="k" style="padding:0 12px 8px">' + esc(t.mk.man) + '</span>' +
         '<button type="button" class="chip' + (!S.mkCat ? ' on' : '') + '" data-mkcat="">' + pic('cargo', 20) + esc(t.mk.all) + '<span class="c">' + all.length + '</span></button>' +
         gl.map(function(g){ return '<button type="button" class="chip' + (S.mkCat === g.key ? ' on' : '') + '" data-mkcat="' + g.key + '">' + pic(GROUP_IC[g.key] || 'cargo', 20) + esc(L() === 'en' ? g.en : g.fr) + '<span class="c">' + groups[g.key] + '</span></button>'; }).join('') +
@@ -545,7 +572,7 @@
     var t = T(), s = sellers[x.seller_id] || {}, pyro = s.location_system === 'Pyro', name = s.shop_name || (s.rsi_handle || s.discord_username || '');
     var kind = S.mkSeg === 1 ? 'want' : S.mkSeg === 2 ? 'bp' : 'item';
     return '<button type="button" class="crate lk" data-crate="' + esc(x.id) + '" data-kind="' + kind + '" aria-label="' + esc(x.item_name) + '">' +
-      '<span class="vis">' + (pyro ? '<span class="st red" style="position:absolute;right:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">PYRO</span>' : '') +
+      '<span class="vis">' + (freshIds[x.id] && x.seller_id !== me() ? '<span class="sp-fresh">' + esc(t.mk.fresh) + '</span>' : '') + (pyro ? '<span class="st red" style="position:absolute;right:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">PYRO</span>' : '') +
         (S.mkSeg === 1 ? '<span class="st ok" style="position:absolute;left:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">×' + (x.quantity || 1) + '</span>' : '') +
         (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="" loading="lazy">' : pic(S.mkSeg === 2 ? 'bp' : catIc(x.category_id), 76)) + '</span>' +
       '<span class="bod"><span class="cd" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.item_name) + '</span>' +
@@ -566,6 +593,7 @@
 
   /* ================================================================== 03 · JOBS */
   var JCATS = ['event', 'bounty', 'crew', 'taxi', 'escort', 'cargo', 'mining', 'salvage', 'other'];
+  function todoN(){ try{ return w.CUJobs.mine().filter(function(i){ return i.state === 'todo'; }).length; }catch(e){ return 0; } }
   function jobsHtml(){
     var t = T(), js = jobsS(), CJ = w.CUJobs;
     var catLbl = function(c){ try{ return (L() === 'en' ? { event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' } : { event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' })[c]; }catch(e){ return c; } };
@@ -576,7 +604,7 @@
     var uid = me();
     var html = '<div class="scr sp-jobs2">' +
       ttlHtml(numOf('jobs'), t.nav.jobs, esc(t.jb.k), '<button type="button" class="btn p" data-act="postJob">' + esc(t.jb.post) + ' ' + ARR + '</button>') +
-      '<div class="sp-jbar">' + seg(t.jb.tabs, 0, 'jtab') +
+      '<div class="sp-jbar">' + seg(t.jb.tabs, 0, 'jtab', [0, cntOf('courier_pending'), todoN()]) +
       '<div class="sp-jchips"><button type="button" class="chip' + (!S.jtype ? ' on' : '') + '" data-jtype="">' + esc(t.jb.all) + '<span class="c">' + all.length + '</span></button>' +
         JCATS.filter(function(c){ return counts[c]; }).map(function(c){ return '<button type="button" class="chip' + (S.jtype === c ? ' on' : '') + '" data-jtype="' + c + '">' + pic(JOB_IC[c], 18) + esc(catLbl(c)) + '<span class="c">' + counts[c] + '</span></button>'; }).join('') + '</div></div>' +
       '<div class="sp-jlist">' + (list.length ? list.map(function(j, n){
@@ -773,7 +801,7 @@
   function paintTtl(){
     if(!ttl) return;
     var k = cur(), title = titleOf();
-    var html = ttlHtml(numOf(k), title, esc(subOf(k)), '');
+    var html = k === 'jobs' ? ttlHtml(numOf(k), T().nav.jobs, esc(T().jb.k), guest() ? '' : '<button type="button" class="btn p" data-act="postJob">' + esc(T().jb.post) + ' ' + ARR + '</button>') : ttlHtml(numOf(k), title, esc(subOf(k)), '');
     if(ttl.__h !== html){ ttl.innerHTML = html; ttl.__h = html; }
   }
 
@@ -823,19 +851,24 @@
     if(o !== 'trade' && tradeHost && !tradeHost.hidden) tradeHost.hidden = true;
     flags();
     S.scr = o;
+    // le Dashboard et la page Raffinerie affichent déjà les raffinages : la pastille flottante n'y masque plus rien
+    d.body.classList.toggle('sp-norf', o === 'pont' || cur() === 'refinery');
     paintNav(); paintTop(); paintTabbar(); paintFoot();
     if(!o){
+      seen(null);
       main.hidden = true; paintTtl(); lastScr = null; lastHtml = '';
       // l'écran a déjà son propre en-tête de quai (Classement, FAQ, Gestion…) : pas de doublon
       // l'écran a son propre en-tête, ou c'est un parcours (il commence par sa barre d'étapes, comme Trade)
       var own2 = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head, #app .ds-fn-rail'), function(h){ return h.offsetParent && h.getClientRects().length; });
       ttl.hidden = own2;
-      if(!own2) requestAnimationFrame(function(){ if(S.scr) return; var again = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head, #app .ds-fn-rail'), function(h){ return h.offsetParent; }); if(again) ttl.hidden = true; });
+      d.body.classList.toggle('sp-nottl', own2);
+      if(!own2) requestAnimationFrame(function(){ if(S.scr) return; var again = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head, #app .ds-fn-rail'), function(h){ return h.offsetParent; }); if(again){ ttl.hidden = true; d.body.classList.add('sp-nottl'); } });
       return;
     }
     ttl.hidden = true; main.hidden = false;
     if(o === 'trade'){ main.hidden = true; lastScr = 'trade'; lastHtml = ''; tradeShow(); return; }
     if(o === 'market') mkEnsure();
+    seen(o);
     if(o === 'pont'){ loadCourier(); loadUnread(); }
     if(o === 'co') loadCareer();
     var html = o === 'pont' ? pontHtml() : o === 'market' ? mkHtml() : o === 'jobs' ? jobsHtml() : coHtml();
@@ -844,6 +877,8 @@
     if(html !== lastHtml || o !== lastScr){
       // on garde le champ de recherche du Market tel qu'il est (focus, curseur)
       var q = box.querySelector('[data-mkq]'), focused = q && d.activeElement === q, pos = focused ? q.selectionStart : 0;
+      // les cartes de commande sont prêtées au pont : on les rend à leur page avant de redessiner, sinon elles sont détruites (« Commandes en cours » restait vide)
+      if(box.querySelector('#clientCurrentOrders')) restoreOrders();
       var kept = {}; [].forEach.call(box.querySelectorAll('[data-sp-keep]'), function(n){ kept[n.getAttribute('data-sp-keep')] = n; n.remove(); });
       if(o === lastScr && box.firstElementChild){ box.innerHTML = html; var s1 = box.querySelector('.scr'); if(s1) s1.classList.add('sp-still'); }
       else box.innerHTML = html;
@@ -936,7 +971,7 @@
   function tick(){
     if(!main || main.hidden) return;
     [].forEach.call(main.querySelectorAll('[data-sp-cd]'), function(el){
-      var s = cdStr(+el.getAttribute('data-sp-cd') - Date.now()), is = el.querySelectorAll('.flp i');
+      var dt = +el.getAttribute('data-sp-cd') - Date.now(), s = cdStr(el.hasAttribute('data-up') ? -dt : dt), is = el.querySelectorAll('.flp i');
       if(is.length !== s.length){ el.innerHTML = flap(s, 0); return; }
       for(var i = 0; i < s.length; i++) if(is[i].textContent !== s[i]){ is[i].textContent = s[i]; is[i].style.animation = 'none'; void is[i].offsetWidth; is[i].style.animation = ''; is[i].style.animationDelay = '0s'; }
     });

@@ -106,7 +106,7 @@
     try{
       var items = window.CUJobs && window.CUJobs.mine ? window.CUJobs.mine() : [];
       items.filter(function(i){ return i.state === 'todo'; }).forEach(function(i){
-        out.push({ k:'job', id:i.j.id, ic:'jobs', w:3, t:i.j.title, s:i.pend ? t.pr.review.replace('{n}', i.pend) : i.act === 'resend' ? t.pr.resend : t.pr.send, hot:true });
+        out.push({ k:'job', id:i.j.id, ic:'jobs', w:3, t:i.j.title, s:i.pend ? t.pr.review.replace('{n}', i.pend).replace(/\(s\)/g, i.pend > 1 ? 's' : '') : i.act === 'resend' ? t.pr.resend : t.pr.send, hot:true });
       });
     }catch(e){}
     activeOrders().forEach(function(o){

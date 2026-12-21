@@ -1251,6 +1251,16 @@ html.cu-ovengine[data-skin="terminal"] body.sp-on .spx.sp-nav{ background:color-
 html.cu-ovengine body.sp-on .spx.sp-foot{ display:none !important; }
 html.cu-ovengine[data-skin="terminal"] body.sp-on .spx.sp-top{ border-image:linear-gradient(var(--t-bg), var(--t-bg)) fill 0 / / 0 100vw; -webkit-backdrop-filter:none; backdrop-filter:none; }
 html.cu-ovengine[data-skin="terminal"] .spx .sp-brand{ background:none; }
+/* overlay en compact : barre de navigation plus grande, de l'air autour des pages */
+@media (max-width:899.98px){
+  html.cu-ovengine{ --tabbar-h:88px; }
+  html.cu-ovengine body.sp-on .spx.sp-tabbar{ left:14px; right:14px; bottom:14px; height:80px; }
+  html.cu-ovengine .spx.sp-tabbar .tab{ gap:9px; font-size:18px; letter-spacing:.02em; min-width:0; }
+  html.cu-ovengine .spx.sp-tabbar .tab svg{ width:28px; height:28px; }
+  html.cu-ovengine .spx.sp-tabbar .tab .ping{ top:12px !important; right:calc(50% - 26px) !important; width:9px; height:9px; }
+  html.cu-ovengine body.sp-on.cu-shell{ padding-left:20px !important; padding-right:20px !important; padding-bottom:124px !important; }
+  html.cu-ovengine body.sp-on .spx.sp-top{ margin-left:-20px; margin-right:-20px; padding:0 20px; height:68px; }
+}
 
 /* =====================================================================
    8. PASSE DE CORRECTIONS (21/12/2026) — pastilles, alignements, textes coupés

@@ -1,6 +1,6 @@
 /* =====================================================================
    COURIERS UNITED · Nouveautés (« Hey <joueur>, nouvelle fonctionnalité sur le site »)
-   Une seule liste, lue par le site (cu-tour.js) et par l'overlay (overlay.html).
+   Une seule liste, lue par le site (cu-tour.js) et par l'overlay (cu-ov.js).
    À chaque fonctionnalité mise en ligne (pas pour un correctif) :
      1. ajouter ses étapes à la visite guidée complète (cu-tour.js et la visite de l'overlay) ;
      2. ajouter une entrée EN TÊTE de la liste ci-dessous, en citant ces étapes par leur clé.
@@ -12,9 +12,13 @@
      at      : date de mise en ligne (AAAA-MM-JJ)
      fr / en : t = nom de la fonctionnalité, s = une phrase qui donne envie
      (la nouveauté est aussi épinglée 7 jours en tête de « Cette semaine dans le 'verse », cu-activity.js)
-     site    : clés des étapes de cu-tour.js · overlay : clés (5e colonne) des étapes de la visite de l'overlay
+     site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-22-overlay', at:'2026-12-22',
+    fr:{ t:'Un overlay tout neuf', s:'Le site en entier, par-dessus Star Citizen : même menu, mêmes pages, même messagerie. En haut, ton personnage en direct, et ton vaisseau dès que tu prends les commandes. En compact, il se range à droite comme un téléphone.' },
+    en:{ t:'A brand new overlay', s:'The whole site on top of Star Citizen: same menu, same pages, same messages. At the top, your character live, and your ship as soon as you take the controls. In compact, it tucks to the right like a phone.' },
+    site:['overlay'], overlay:['live', 'fmt'] },
   { id:'2026-12-21-secourisme', at:'2026-12-21',
     fr:{ t:'À terre ? Appelle les secours', s:'Un bouton SOS sur le site et dans l\'overlay : où tu es, combien tu offres, et ton appel part à tous les pilotes en ligne. Le premier qui accepte vient te relever. Dans l\'overlay, relie Star Citizen une fois et il te le propose dès que tu tombes.' },
     en:{ t:'Down? Call for a rescue', s:'An SOS button on the site and in the overlay: where you are, how much you offer, and your call goes out to every pilot online. The first to accept comes to get you. In the overlay, link Star Citizen once and it offers it the moment you go down.' },

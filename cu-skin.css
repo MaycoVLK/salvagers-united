@@ -2,7 +2,7 @@
    COURIERS UNITED · STYLES GLOBAUX (skins)
    Un style change la palette, les textures (fond, boutons, encarts) et la police des titres.
    Il ne change jamais la construction des pages : mêmes écrans, mêmes composants (cu-sp.css, cu-q.css).
-   Site : toujours « Terminal » (posé dans index.html, l ADN du site) ; overlay : Spatioport (cu-ovsp.css). API : CUQ.skin('spatioport' | 'terminal') → html[data-skin], mémorisé dans localStorage 'cu-skin'.
+   Site : toujours « Terminal » (posé dans index.html, l ADN du site) ; overlay : Terminal aussi (cu-ov.css). API : CUQ.skin('spatioport' | 'terminal') → html[data-skin], mémorisé dans localStorage 'cu-skin'.
    « Spatioport » est le style de base (aucun attribut, ou data-skin="spatioport").
    Règles de perf : aucune :has(), rien d'animé en boucle ici.
    ===================================================================== */

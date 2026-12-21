@@ -42,7 +42,9 @@ func dpapi(in []byte, protect bool) []byte {
 func startTelemetry() {
 	tele = newTelemetry(teleURL, func(m teleMsg) {
 		teleMu.Lock()
-		if len(teleQueue) < 64 {
+		if n := len(teleQueue); m.Hud != nil && n > 0 && teleQueue[n-1].Hud != nil {
+			teleQueue[n-1] = m // fenêtre occupée : seul le dernier état compte
+		} else if n < 64 {
 			teleQueue = append(teleQueue, m)
 		}
 		teleMu.Unlock()

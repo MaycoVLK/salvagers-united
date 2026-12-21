@@ -85,6 +85,11 @@
        hôte = { lang(), client(), me(), name(), toast(msg, bad), show() (affiche l'arcade), shown() } */
   var HOST = null;
   function L(){ try{ if(HOST) return HOST.lang(); return window.CU && window.CU.lang ? window.CU.lang() : 'fr'; }catch(e){ return 'fr'; } }
+  // overlay en jeu, format compact : le joueur est déjà sur son PC, il suffit de passer en grand
+  if(/[?&]overlay=1\b/.test(location.search)){
+    Object.assign(TX.fr, { desk:'Les jeux d\'action demandent le grand format', deskS:'Passe l\'overlay en grand (bouton en haut à droite) pour y jouer. Les échecs se jouent aussi ici.', stDesk:'À jouer en grand format.' });
+    Object.assign(TX.en, { desk:'Action games need the large format', deskS:'Switch the overlay to large (button at the top right) to play them. Chess works here too.', stDesk:'Play it in large format.' });
+  }
   function T(){ return TX[L()]; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
   function fmt(n){ try{ return new Intl.NumberFormat(L() === 'fr' ? 'fr-FR' : 'en-GB').format(Math.round(n || 0)); }catch(e){ return String(Math.round(n || 0)); } }

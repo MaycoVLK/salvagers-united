@@ -28,7 +28,7 @@ import (
 )
 
 const (
-	version = "0.5.8"
+	version = "0.5.9"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -178,7 +178,7 @@ const bridge = `(function(){
     open:function(u){ send({ t:'open', u:String(u) }); }, login:function(u){ send({ t:'login', u:String(u) }); },
     ready:function(){ send({ t:'ready' }); }, retry:function(){ send({ t:'retry' }); }, quit:function(){ send({ t:'quit' }); },
     info:function(){ return Promise.resolve({ version:"` + version + `" }); },
-    tele:{ set:function(code){ send({ t:'tele', u:String(code || '') }); }, ask:function(){ send({ t:'teleAsk' }); } },   // télémétrie du jeu : la page donne le code, elle ne peut pas le relire
+    tele:{ set:function(code){ send({ t:'tele', u:String(code || '') }); }, ask:function(){ send({ t:'teleAsk' }); }, hud:function(ms){ send({ t:'teleHud', d:+ms || 0 }); } },   // télémétrie du jeu : la page donne le code, elle ne peut pas le relire
     on:function(c, f){ (L[c] = L[c] || []).push(f); }
   };
 })();`
@@ -231,6 +231,10 @@ func onMessage(raw string) {
 	case "tele":
 		if !loginMode && len(m.U) <= 200 {
 			setTeleCode(strings.TrimSpace(m.U))
+		}
+	case "teleHud":
+		if tele != nil {
+			tele.setEvery(int(m.D))
 		}
 	case "teleAsk":
 		if tele != nil {

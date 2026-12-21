@@ -7,20 +7,20 @@
 (function(){
   'use strict';
   var d = document;
-  var DL = '/download/CouriersUnitedOverlay.exe', VER = '0.5.8';
+  var DL = '/download/CouriersUnitedOverlay.exe', VER = '0.5.9';
   var STORE = 'https://apps.microsoft.com/detail/9P38WKDVHFBH?mode=direct';   // ouvre l'app Microsoft Store sous Windows
   var TXT = {
     fr:{
       k:'Overlay en jeu · Windows 10/11', a:'Le site,', b:'sans quitter le jeu.',
-      l:'Une fenêtre légère posée par-dessus Star Citizen : jobs, dispo crew, livraisons, messagerie et carrière, à un raccourci de toi. Fini les Alt+Tab au milieu d\'un vol.',
+      l:'Couriers United en entier par-dessus Star Citizen, avec ton personnage et ton vaisseau en direct. Un raccourci l\'ouvre, un raccourci le range.',
       dl:'Obtenir sur le Microsoft Store', how:'Voir comment ça marche', meta:'v{v} · gratuit · Windows 10/11', alt:'Pas de Store ? Télécharger le .exe', cap:'Terminal · Alt+F6',
       s1:['01','Ce que ça change','Tout ce que tu fais sur le site, directement dans le cockpit.'],
       feats:[
         ['sos','À terre ? On vient','L\'overlay voit quand tu tombes et te propose un SOS. Le premier pilote qui accepte vient te relever.'],
         ['bell','Alertes en jeu','Nouveau job, message, commande, mission validée : une carte apparaît sur ton écran. Alt+J prend le dernier job alerté.'],
-        ['form','Tout faire sans Alt+Tab','Publier un job, organiser un event, accepter une livraison, répondre à un acheteur : les formulaires s\'ouvrent dans l\'overlay.'],
-        ['chat','Messagerie en direct','Tes conversations dans la colonne de droite, avec la présence en ligne et des réponses rapides. Alt+M pour l\'ouvrir.'],
-        ['rank','Suivi de carrière','Tes rangs jobber, coursier et vendeur, ta progression et ton prochain objectif. Chaque succès débloqué s\'annonce en jeu.'],
+        ['form','Le site en entier','Même menu, mêmes pages, mêmes formulaires. En compact, il se range à droite comme un téléphone et le jeu reste visible.'],
+        ['chat','Messagerie en direct','Un message arrive en jeu, tu réponds en un clic. Alt+M ouvre toutes tes conversations.'],
+        ['rank','Ton état en direct','Santé, oxygène, faim, soif. Aux commandes, ton vaisseau prend la place : coque, boucliers, carburant, saut quantique.'],
         ['shield','Léger et discret','6,5 Mo, basé sur WebView2 (déjà dans Windows). Hors de ses panneaux, la souris reste au jeu. Il ne modifie jamais le jeu.']
       ],
       s2:['02','Site ou overlay ?','Les mêmes données, au bon endroit.'],
@@ -36,13 +36,13 @@
         ['Installe-le','Clique sur « Obtenir sur le Microsoft Store », puis « Obtenir » dans le Store. Gratuit, aucun avertissement Windows.'],
         ['Lance-le','Depuis le menu Démarrer : « Couriers United Overlay ». Le Store le garde à jour.'],
         ['Connecte-toi','Avec le même compte Discord que sur le site. Une pastille Couriers United apparaît en jeu.'],
-        ['Joue en fenêtré','Star Citizen en Fenêtré ou Plein écran fenêtré, puis Alt+F6 pour ouvrir le terminal.']
+        ['Joue en fenêtré','Star Citizen en Fenêtré ou Plein écran fenêtré, puis Alt+F6 pour ouvrir l\'overlay.']
       ],
       s4:['04','Raccourcis','Les mains restent sur le clavier.'],
-      keys:[['Alt+F6','Ouvrir / fermer le terminal'],['Alt+M','Ouvrir la messagerie'],['Alt+J','Prendre le dernier job alerté'],['Échap','Revenir au jeu']],
+      keys:[['Alt+F6','Ouvrir / fermer l\'overlay'],['Alt+M','Ouvrir la messagerie'],['Alt+J','Prendre le dernier job alerté'],['Échap','Revenir au jeu']],
       s5:['05','Questions','Les réponses courtes.'],
       faq:[
-        ['Est-ce que ça touche au jeu ?','Non. C\'est une fenêtre Windows séparée, comme Discord ou un navigateur : elle n\'injecte rien dans le jeu et ne lit pas sa mémoire. Si tu relies le jeu pour l\'alerte « à terre », il utilise le service officiel de Star Citizen, en lecture seule, et rien ne quitte ton PC. Tu restes responsable de son usage au regard des conditions de Cloud Imperium Games.'],
+        ['Est-ce que ça touche au jeu ?','Non. C\'est une fenêtre Windows séparée, comme Discord ou un navigateur : elle n\'injecte rien dans le jeu et ne lit pas sa mémoire. Si tu relies le jeu pour voir ton état en direct, il utilise le service officiel de Star Citizen, en lecture seule, et rien ne quitte ton PC. Tu restes responsable de son usage au regard des conditions de Cloud Imperium Games.'],
         ['Ça marche en plein écran exclusif ?','Non : choisis Fenêtré ou Plein écran fenêtré dans les options graphiques de Star Citizen, sinon Windows ne peut rien afficher par-dessus le jeu.'],
         ['Il faut le mettre à jour ?','Non : l\'overlay affiche le contenu du site, donc il suit les nouveautés tout seul, et le Microsoft Store met l\'app à jour quand une nouvelle version sort.'],
         ['Je n\'ai pas accès au Microsoft Store.','Télécharge le fichier .exe juste sous le bouton (6,5 Mo). Il n\'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur », clique sur Informations complémentaires › Exécuter quand même.'],
@@ -52,15 +52,15 @@
     },
     en:{
       k:'In-game overlay · Windows 10/11', a:'The site,', b:'without leaving the game.',
-      l:'A lightweight window on top of Star Citizen: jobs, crew availability, deliveries, messages and career, one shortcut away. No more Alt+Tab mid-flight.',
+      l:'All of Couriers United on top of Star Citizen, with your character and your ship live. One shortcut opens it, one shortcut puts it away.',
       dl:'Get it from Microsoft Store', how:'See how it works', meta:'v{v} · free · Windows 10/11', alt:'No Store? Download the .exe', cap:'Terminal · Alt+F6',
       s1:['01','What it changes','Everything you do on the site, right in the cockpit.'],
       feats:[
         ['sos','Down? We\'re coming','The overlay sees when you go down and offers an SOS. The first pilot to accept comes to get you.'],
         ['bell','In-game alerts','New job, message, order, approved mission: a card pops up on your screen. Alt+J takes the last alerted job.'],
-        ['form','No more Alt+Tab','Post a job, host an event, accept a delivery, reply to a buyer: forms open inside the overlay.'],
-        ['chat','Live messages','Your conversations in the right column, with online presence and quick replies. Alt+M to open.'],
-        ['rank','Career tracker','Your jobber, courier and seller ranks, your progress and your next goal. Every unlocked achievement is announced in game.'],
+        ['form','The whole site','Same menu, same pages, same forms. In compact, it tucks to the right like a phone and the game stays visible.'],
+        ['chat','Live messages','A message lands in game, you answer in one click. Alt+M opens all your conversations.'],
+        ['rank','Your status, live','Health, oxygen, food, water. At the controls, your ship takes over: hull, shields, fuel, quantum travel.'],
         ['shield','Light and discreet','6.5 MB, built on WebView2 (already in Windows). Outside its panels, the mouse stays in the game. It never modifies the game.']
       ],
       s2:['02','Website or overlay?','Same data, in the right place.'],
@@ -79,7 +79,7 @@
         ['Play windowed','Star Citizen in Windowed or Borderless, then Alt+F6 to open the terminal.']
       ],
       s4:['04','Shortcuts','Hands stay on the keyboard.'],
-      keys:[['Alt+F6','Open / close the terminal'],['Alt+M','Open messages'],['Alt+J','Take the last alerted job'],['Esc','Back to the game']],
+      keys:[['Alt+F6','Open / close the overlay'],['Alt+M','Open messages'],['Alt+J','Take the last alerted job'],['Esc','Back to the game']],
       s5:['05','Questions','Short answers.'],
       faq:[
         ['Does it touch the game?','No. It\'s a separate Windows window, like Discord or a browser: it injects nothing into the game and doesn\'t read its memory. If you link the game for the "you\'re down" alert, it uses Star Citizen\'s official service, read-only, and nothing leaves your PC. You remain responsible for using it within Cloud Imperium Games\' terms.'],

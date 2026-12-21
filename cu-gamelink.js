@@ -1,6 +1,6 @@
 /* =====================================================================
    COURIERS UNITED · Overlay relié au jeu (télémétrie officielle de Star Citizen, 5.0 et +)
-   L'appli Windows (0.5.8+) lit le service local du jeu et transmet ici trois choses : l'état de la liaison, les événements
+   L'appli Windows (0.5.8+ ; état en direct 0.5.9+, cu-live.js) lit le service local du jeu et transmet ici trois choses : l'état de la liaison, les événements
    « à terre / mort / réapparu », et le nom du lieu. Rien n'est enregistré ni envoyé depuis cette page : le lieu est montré au joueur.
    Le code du joueur part directement dans l'appli, qui le chiffre : la page ne le garde pas et ne peut pas le relire.
 
@@ -11,16 +11,16 @@
   'use strict';
   var d = document, C = null, root = null, st = 'off', loc = [], tried = false, STORE = 'https://apps.microsoft.com/detail/9P38WKDVHFBH?mode=direct';
   var TX = {
-    fr:{ t:'Relie l\'overlay <span>au jeu</span>', t2:'Ton overlay est <span>relié</span>', s:'Quand tu tombes à terre, l\'overlay le voit et te propose d\'appeler les secours.', close:'Fermer', set:'Lien avec le jeu', open:'Relier', see:'Voir',
+    fr:{ t:'Relie l\'overlay <span>au jeu</span>', t2:'Ton overlay est <span>relié</span>', s:'Ton personnage et ton vaisseau s\'affichent en direct, et l\'overlay te propose d\'appeler les secours quand tu tombes.', close:'Fermer', set:'Lien avec le jeu', open:'Relier', see:'Voir',
       s1:'Ouvre les options du jeu', s1p:'Options', s1q:'Comms, FOIP, VR & Head Tracking', s2:'Active la télémétrie, tout en bas', s3:'Copie ton code, colle-le ici', s3b:'Un clic sur la ligne « Passphrase » du jeu le copie.',
       ph:'Colle ton code', go:'Relier', yes:'Yes', st:{ off:'Pas encore relié', wait:'Code enregistré. En attente du jeu…', waitS:'Lance Star Citizen et vérifie que Game Telemetry est sur Yes.', bad:'Ce code n\'est pas le bon', badS:'Recopie-le depuis le jeu, puis colle-le à nouveau.', on:'Overlay relié au jeu', onS:'Tout est prêt. Si tu tombes, on s\'en occupe.' },
       here:'Tu es ici', cut:'Couper le lien', cutOk:'Lien coupé. Le code est effacé de ton PC.', priv:'Lecture seule, et rien ne quitte ton PC. Ton code est chiffré par Windows. Projet de fans, ni approuvé ni soutenu par RSI ou Cloud Imperium Games.',
-      old:'Mets l\'appli à jour', oldS:'Le lien avec le jeu demande la version 0.5.8 de l\'overlay. Le Microsoft Store l\'installe tout seul, ou tout de suite d\'ici.', store:'Ouvrir le Store', more:'Confidentialité et contact' },
-    en:{ t:'Link the overlay <span>to the game</span>', t2:'Your overlay is <span>linked</span>', s:'When you go down, the overlay sees it and offers to call for a rescue.', close:'Close', set:'Game link', open:'Link', see:'View',
+      old:'Mets l\'appli à jour', oldS:'Le lien avec le jeu demande la version 0.5.9 de l\'overlay. Le Microsoft Store l\'installe tout seul, ou tout de suite d\'ici.', store:'Ouvrir le Store', more:'Confidentialité et contact' },
+    en:{ t:'Link the overlay <span>to the game</span>', t2:'Your overlay is <span>linked</span>', s:'Your character and your ship show up live, and the overlay offers to call for a rescue when you go down.', close:'Close', set:'Game link', open:'Link', see:'View',
       s1:'Open the game options', s1p:'Options', s1q:'Comms, FOIP, VR & Head Tracking', s2:'Turn on telemetry, at the very bottom', s3:'Copy your code, paste it here', s3b:'One click on the "Passphrase" line in the game copies it.',
       ph:'Paste your code', go:'Link', yes:'Yes', st:{ off:'Not linked yet', wait:'Code saved. Waiting for the game…', waitS:'Start Star Citizen and check that Game Telemetry is set to Yes.', bad:'That code isn\'t right', badS:'Copy it again from the game, then paste it here.', on:'Overlay linked to the game', onS:'All set. If you go down, we\'ve got you.' },
       here:'You are here', cut:'Unlink', cutOk:'Unlinked. The code is erased from your PC.', priv:'Read-only, and nothing leaves your PC. Your code is encrypted by Windows. Fan project, neither endorsed nor supported by RSI or Cloud Imperium Games.',
-      old:'Update the app', oldS:'The game link needs version 0.5.8 of the overlay. Microsoft Store installs it on its own, or right now from here.', store:'Open the Store', more:'Privacy and contact' }
+      old:'Update the app', oldS:'The game link needs version 0.5.9 of the overlay. Microsoft Store installs it on its own, or right now from here.', store:'Open the Store', more:'Privacy and contact' }
   };
   function T(){ return TX[C && C.lang() === 'en' ? 'en' : 'fr']; }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }

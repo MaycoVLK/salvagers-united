@@ -2611,16 +2611,9 @@ button:disabled, button[aria-disabled="true"]{ opacity:.4 !important; cursor:not
 .cu-faq-tour em{ font-style:normal; font-family:var(--f-mono); font-size:.7rem; letter-spacing:.06em; text-transform:none; color:var(--muted); padding-left:12px; border-left:1px solid var(--line-2); }
 @media (max-width:699.98px){ .cu-faq-tour{ width:100%; justify-content:center; } }
 
-/* =====================================================================
-   SITE DANS L'OVERLAY (/?overlay=1) : l'overlay affiche seulement le formulaire ou la fiche,
-   sans menu, barre du haut ni bandeaux : l'overlay fournit son propre en-tête « ‹ Retour ».
-   ===================================================================== */
-html.cu-ovengine #cuNav, html.cu-ovengine #cuMore, html.cu-ovengine .app-topbar, html.cu-ovengine .topbar,
-html.cu-ovengine .mk-news, html.cu-ovengine footer, html.cu-ovengine .site-footer, html.cu-ovengine .cu-tour,
-html.cu-ovengine #onlinePanel, html.cu-ovengine #settingsPanel, html.cu-ovengine #messagesPanel{ display:none !important; }
-html.cu-ovengine body.cu-shell{ padding:16px 16px 40px !important; }
+/* ===== SITE DANS L'OVERLAY (/?overlay=1) : le site entier, sans pied de page (le reste : cu-sp.css § 7) ===== */
+html.cu-ovengine :is(footer, .site-footer){ display:none !important; }
 html.cu-ovengine body{ scrollbar-width:thin; }
-html.cu-ovengine .cu-hero, html.cu-ovengine .cu-ph{ margin-top:0 !important; }
 
 /* =====================================================================
    PAGE OVERLAY (cu-ovpage.js)

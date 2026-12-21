@@ -471,7 +471,7 @@
   }
   function closePal(){ if(!pal || pal.hidden) return; pal.hidden = true; try{ if(palBack && palBack.focus) palBack.focus(); }catch(e){} }
   d.addEventListener('keydown', function(e){
-    if((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K') && on() && d.body.classList.contains('cu-shell') && !root.classList.contains('cu-ovengine')){
+    if((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K') && on() && d.body.classList.contains('cu-shell')){
       e.preventDefault(); if(pal && !pal.hidden) closePal(); else openPal();
     }
   });

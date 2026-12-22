@@ -1,0 +1,233 @@
+/* =====================================================================
+   COURIERS UNITED · STYLES AU CHOIX DU JOUEUR : Néon, Casse, Rétro 79 (cu-look.js)
+   Posés PAR-DESSUS Terminal (cu-skin.css), qui reste le style d'origine et la base commune.
+   Règle : ici, on ne touche qu'aux couleurs, au fond, à la matière, à la typo et aux animations.
+   Jamais à la place des éléments : ni grille, ni largeur, ni ordre, ni menu.
+   1. Jetons communs  2. Palettes  3. Transition de page  4. Néon  5. Casse  6. Rétro 79  7. Overlay  8. Mouvement réduit
+   ---------------------------------------------------------------------
+   Jetons d'une palette (--l-*) : bg0 fond profond · bg1 fond du décor · panel encart · ink texte · mute texte discret · a accent · a2 second · on texte sur l'accent
+   Jetons lus par les autres feuilles, avec leur valeur d'origine en repli (Terminal ne les définit pas) :
+   --ks surface sombre · --kd la même en « r g b » · --kw encre translucide · --kl blanc translucide · --kon texte sur l'accent · --kink texte clair
+   ===================================================================== */
+@font-face{ font-family:'LK Chakra'; src:url('/fonts/chakra-petch-latin-700-normal.woff2') format('woff2'); font-weight:700 900; font-display:swap; size-adjust:80%; }
+@font-face{ font-family:'LK Chakra'; src:url('/fonts/chakra-petch-latin-600-normal.woff2') format('woff2'); font-weight:400 600; font-display:swap; size-adjust:80%; }
+@font-face{ font-family:'LK Chakra T'; src:url('/fonts/chakra-petch-latin-500-normal.woff2') format('woff2'); font-weight:400 500; font-display:swap; size-adjust:98%; }
+@font-face{ font-family:'LK Chakra T'; src:url('/fonts/chakra-petch-latin-700-normal.woff2') format('woff2'); font-weight:600 900; font-display:swap; size-adjust:98%; }
+@font-face{ font-family:'LK Tech'; src:url('/fonts/share-tech-mono-latin-400-normal.woff2') format('woff2'); font-weight:400 900; font-display:swap; size-adjust:108%; }
+@font-face{ font-family:'LK Stencil'; src:url('/fonts/saira-stencil-one-latin-400-normal.woff2') format('woff2'); font-weight:400 900; font-display:swap; size-adjust:80%; }
+@font-face{ font-family:'LK Saira'; src:url('/fonts/saira-condensed-latin-500-normal.woff2') format('woff2'); font-weight:400 500; font-display:swap; size-adjust:112%; }
+@font-face{ font-family:'LK Saira'; src:url('/fonts/saira-condensed-latin-600-normal.woff2') format('woff2'); font-weight:600; font-display:swap; size-adjust:112%; }
+@font-face{ font-family:'LK Saira'; src:url('/fonts/saira-condensed-latin-700-normal.woff2') format('woff2'); font-weight:700 900; font-display:swap; size-adjust:112%; }
+@font-face{ font-family:'LK Right'; src:url('/fonts/righteous-latin-400-normal.woff2') format('woff2'); font-weight:400 900; font-display:swap; size-adjust:84%; }
+@font-face{ font-family:'LK DM'; src:url('/fonts/dm-sans-latin-400-normal.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face{ font-family:'LK DM'; src:url('/fonts/dm-sans-latin-500-normal.woff2') format('woff2'); font-weight:500; font-display:swap; }
+@font-face{ font-family:'LK DM'; src:url('/fonts/dm-sans-latin-700-normal.woff2') format('woff2'); font-weight:600 900; font-display:swap; }
+
+/* ---------- 1. Jetons communs : les jetons du site lisent ceux de la palette ---------- */
+html[data-look]:not(.cu-pirate){ --accent:var(--l-a); }
+html[data-look][data-skin]{
+  --t-bg:var(--l-bg0); --t-deep:var(--l-deep); --t-panel:var(--l-panel); --t-panel2:var(--l-panel2); --t-on:var(--l-on);
+  --q-ink:var(--l-ink); --q-void:var(--l-bg0); --text:var(--l-ink); --text-2:var(--l-ink2); --muted:var(--l-mute); --faint:var(--l-faint);
+  --line:var(--l-line); --line-2:var(--l-line2); --tile-bg:var(--lk-tile, linear-gradient(var(--l-panel), var(--l-panel))); --pop-bg:var(--l-panel);
+  --on-accent:var(--l-on); --ks:var(--l-panel); --kon:var(--l-on); --kink:var(--l-ink);
+  background-color:var(--l-bg0) !important; background-image:none !important;
+}
+html[data-look] .spx, html[data-look] body.sp-on #cuJobModal:not(.sp-jf){ --bg:var(--l-bg0); --ink:var(--l-ink); --ink2:var(--l-ink2); --mute:var(--l-mute); --faint:var(--l-faint); --line:var(--l-line); --line2:var(--l-line2); }
+html[data-look] body.sp-on{ --bg2:var(--l-deep); --panel:var(--l-panel); --panel-2:var(--l-panel2); --pop-bg:var(--l-panel); --line:var(--l-line); --line-2:var(--l-line2); --text:var(--l-ink); --text-2:var(--l-ink2); --muted:var(--l-mute); --faint:var(--l-faint); --q-ink:var(--l-ink); --on-accent:var(--l-on); --tile-bg:var(--lk-tile, linear-gradient(var(--l-panel), var(--l-panel))); }
+html[data-look] body::after{ content:none; }   /* pas de lignes de balayage : elles sont à Terminal */
+.cu-set{ position:fixed; inset:0; width:100vw; height:100vh; z-index:-3; pointer-events:none; }
+
+/* ---------- 2. Palettes ---------- */
+html[data-look="neon"]{ --l-ink:#fff; --l-ink2:#ddd6ee; --l-mute:#b9b0d2; --l-faint:#8f86ab; --l-line:color-mix(in srgb, var(--l-a2) 24%, transparent); --l-line2:color-mix(in srgb, var(--l-a2) 48%, transparent); --l-deep:color-mix(in srgb, var(--l-bg0) 82%, #000); --l-panel:color-mix(in srgb, var(--l-bg0) 94%, var(--l-a2)); --l-panel2:color-mix(in srgb, var(--l-bg0) 88%, var(--l-a2)); --ok:#3dffb0; --warn:#ffd23c; }
+html[data-look="neon"][data-pal]{ --l-bg0:#0a0614; --l-bg1:#241042; --l-glow:#a11d6d; --l-b1:#1a0d33; --l-b2:#0e0820; --l-a:#ff5aa7; --l-a2:#2be4ff; --l-on:#22000f; --kd:13 9 26; }
+html[data-look="neon"][data-pal="acide"]{ --l-bg0:#04110d; --l-bg1:#0b3328; --l-glow:#2f7a3a; --l-b1:#0a2a20; --l-b2:#051610; --l-a:#b6ff3c; --l-a2:#ff7be2; --l-on:#142200; --kd:6 22 17; }
+html[data-look="neon"][data-pal="elec"]{ --l-bg0:#050a1c; --l-bg1:#12235e; --l-glow:#3f4fd0; --l-b1:#0e1a48; --l-b2:#070d28; --l-a:#8aa2ff; --l-a2:#ffd23c; --l-on:#04092a; --kd:8 14 36; }
+
+html[data-look="casse"]{ --l-ink:#f3efdf; --l-ink2:#dcd8c4; --l-mute:#c5c3ae; --l-faint:#a19f8b; --l-line:rgba(0,0,0,.42); --l-line2:rgba(243,239,223,.24); --l-on:#14150f; --l-a2:var(--l-plate); --l-deep:var(--l-b2); --l-panel:var(--l-bg0); --l-panel2:color-mix(in srgb, var(--l-bg0) 88%, #fff); --kw:243 239 223; --ok:#7fe08a; --warn:#ffd447; }
+html[data-look="casse"][data-pal]{ --l-bg0:#1a1c14; --l-bg1:#363b2b; --l-b2:#14160f; --l-plate:#ddd5bb; --l-a:#c9ef3a; --l-rust:#8c4a22; --kd:26 28 20; }
+html[data-look="casse"][data-pal="rouille"]{ --l-bg0:#1f120c; --l-bg1:#50301f; --l-b2:#170c07; --l-plate:#e6d6bd; --l-a:#ffb52b; --l-rust:#a8501d; --kd:31 18 12; }
+html[data-look="casse"][data-pal="marine"]{ --l-bg0:#11181d; --l-bg1:#30414d; --l-b2:#0c1216; --l-plate:#d5dcdc; --l-a:#ff8a5c; --l-rust:#7a4a34; --kd:17 24 29; }
+
+html[data-look="retro"]{ --l-ink2:color-mix(in srgb, var(--l-ink) 86%, var(--l-panel)); --l-mute:color-mix(in srgb, var(--l-ink) 74%, var(--l-panel)); --l-faint:color-mix(in srgb, var(--l-ink) 66%, var(--l-panel)); --l-line:color-mix(in srgb, var(--l-ink) 15%, transparent); --l-line2:color-mix(in srgb, var(--l-ink) 30%, transparent); --l-on:#fff9ec; --l-a2:var(--l-c4); --l-deep:color-mix(in srgb, var(--l-ink) 6%, var(--l-panel)); --l-panel2:var(--l-panel); --l-dark:#2a130a; --l-cream:#fff9ec; --ok:#1c6b47; --warn:#8a5600; --danger:#b3261e; }
+html[data-look="retro"][data-pal]{ --l-bg0:#f6e7c6; --l-panel:#fff7e2; --l-ink:#33190e; --l-nav:#33190e; --l-c1:#e4572a; --l-c2:#f2ac2f; --l-c3:#e98a2b; --l-c4:#17645f; --l-a:#b93a12; --l-hero:#17645f; --kd:255 247 226; --kw:51 25 14; --kl:51 25 14; }
+html[data-look="retro"][data-pal="lagon"]{ --l-bg0:#e3f0e6; --l-panel:#f7fdf6; --l-ink:#0d2a3a; --l-nav:#0d2a3a; --l-c1:#f28a5b; --l-c2:#f7c65d; --l-c3:#58b7a6; --l-c4:#0d5f8a; --l-a:#0d5f8a; --l-hero:#0d5f8a; --kd:247 253 246; --kw:13 42 58; --kl:13 42 58; }
+html[data-look="retro"][data-pal="prune"]{ --l-bg0:#f7e3dc; --l-panel:#fff5f0; --l-ink:#35102a; --l-nav:#35102a; --l-c1:#d9527a; --l-c2:#f0a13a; --l-c3:#ee7d57; --l-c4:#7a2454; --l-a:#7a2454; --l-hero:#7a2454; --kd:255 245 240; --kw:53 16 42; --kl:53 16 42; }
+/* Rétro 79 de nuit : dans l'overlay, par-dessus le jeu. Mêmes bandes, mêmes formes, fond sombre pour ne pas éblouir */
+html[data-look="retro"][data-pal]:is(.cu-ovengine, .q-noski){ --l-bg0:color-mix(in srgb, var(--l-nav) 78%, #000); --l-panel:color-mix(in srgb, var(--l-nav) 88%, #fff); --l-ink:#fff3dc; --l-a:var(--l-c2); --l-on:#2a130a; --kd:44 24 16; --kw:255 243 220; --kl:255 243 220; --ok:#7fdcb0; --warn:#ffd447; --danger:#ff8a78; }
+
+/* le SOS et les actions à risque gardent leur rouge dans tous les styles */
+html[data-look][data-skin] .spx .btn.s.sp-sos{ color:#fff !important; background:#c4271c !important; box-shadow:none !important; } html[data-look][data-skin] .spx .btn.s.sp-sos:hover{ background:#a81d13 !important; }
+/* pied de page et mentions : posés sur un fond, le décor passe derrière */
+html[data-look] body.sp-on .spx.sp-foot{ padding:26px 28px 24px; border-top:0; background:var(--tile-bg); opacity:1; } html[data-look] .spx.sp-foot *{ opacity:1; }
+html[data-look] body.sp-on .ds-fn-search input{ background:none !important; }
+html[data-look] .spx .flp{ gap:0; } html[data-look] .spx .flp i{ width:.58em !important; background:none; font-size:17px; } html[data-look] .spx .flp i::after{ content:none; }
+
+html[data-look] body.sp-on #settingsPanel .cu-me-back, html[data-look] body.sp-on #settingsPanel .cu-me-k{ color:var(--l-ink2) !important; }
+html[data-look="casse"][data-skin] body.sp-on :is(.btn-primary, .btn-secondary, .btn-cancel):not(#_#_#_){ text-transform:none !important; letter-spacing:.015em !important; }
+/* titres et boutons des écrans d'avant : la casse suit le style */
+html:is([data-look="neon"], [data-look="retro"])[data-skin] body.sp-on :is(.cu-hero-t, h2, h3, .btn-primary, .btn-secondary, .btn-cancel, .tab-btn, .lb-s-d):not(#_#_#_){ text-transform:none !important; }
+
+/* ---------- 3. Transition de page : jouée une fois sur la zone de contenu, jamais sur le menu ---------- */
+.cu-wipe{ position:fixed; left:244px; right:0; top:68px; bottom:0; z-index:45; overflow:hidden; pointer-events:none; } .cu-wipe i{ position:absolute; left:0; right:0; visibility:hidden; will-change:transform; }
+@media (max-width:899px){ .cu-wipe{ left:0; } }
+
+/* =====================================================================
+   4. NÉON : une ville la nuit, sous la pluie
+   ===================================================================== */
+html[data-look="neon"][data-skin]{ --f-hud:'LK Chakra', 'CU Hud', sans-serif; --f-head:var(--f-hud); --f-body:'LK Chakra T', 'CU Sans', sans-serif; --f-mono:'LK Tech', 'CU Mono', monospace;
+  --lk-cut:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); --lk-sk:polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  --lk-tube:linear-gradient(var(--l-a2), var(--l-a2)) 0 0 / 100% 2px no-repeat, linear-gradient(90deg, var(--l-a2), transparent 40%) 0 100% / 100% 2px no-repeat;
+  --lk-hot:linear-gradient(var(--accent), var(--accent)) 0 0 / 100% 3px no-repeat, linear-gradient(90deg, var(--accent), transparent 60%) 0 100% / 100% 2px no-repeat;
+  --lk-pane:color-mix(in srgb, var(--l-bg0) 88%, transparent); --lk-tile:var(--lk-tube), linear-gradient(var(--lk-pane), var(--lk-pane)); --corners:var(--lk-tube); --stripes:linear-gradient(transparent, transparent); }
+html[data-look="neon"] :is(.spx .cd, .spx .btn, .spx .navi .l, .spx .seg button, .spx .hold, .spx .st, .spx .sp-sub, .ds-fn-q, .ds-fn-row b, .ds-fn-choice b, .ds-fn-seg b, .btn-primary, .btn-secondary){ text-transform:none !important; letter-spacing:.01em !important; }
+html[data-look="neon"] .spx .k{ letter-spacing:.06em; }
+html[data-look="neon"] .spx .plate::before{ clip-path:var(--lk-cut); box-shadow:none; background:var(--lk-tube), var(--lk-pane); }
+html[data-look="neon"] .spx .plate.hot::before{ background:var(--lk-hot), var(--lk-pane); }
+html[data-look="neon"] .spx :is(.sp-jcard, .crate){ background:var(--lk-tube), var(--lk-pane) !important; }
+html[data-look="neon"] .spx :is(.sp-mission h1, .ttl h1), html[data-look="neon"] body.sp-on .ds-fn-q{ text-shadow:0 0 34px color-mix(in srgb, var(--accent) 80%, transparent), 2px 0 0 color-mix(in srgb, var(--accent) 70%, transparent), -2px 0 0 color-mix(in srgb, var(--l-a2) 60%, transparent); }
+html[data-look="neon"] .spx .sp-mission h1{ animation:lkFlick 7s steps(1) infinite; } @keyframes lkFlick{ 0%, 91%, 94%, 97%, 100%{ opacity:1; } 92%, 95.5%{ opacity:.45; } }
+html[data-look="neon"] .spx.nav{ background:color-mix(in srgb, var(--l-bg0) 88%, transparent) !important; border-right:2px solid var(--accent) !important; }
+html[data-look="neon"] .spx .navi::before{ clip-path:none; transform-origin:0 50%; transform:skewX(-14deg) scaleX(0); left:12px; right:8px; background:var(--a); box-shadow:-6px 0 0 var(--l-a2), 0 0 26px color-mix(in srgb, var(--a) 55%, transparent); }
+html[data-look="neon"] .spx .navi.on::before{ transform:skewX(-14deg) scaleX(1); }
+html[data-look="neon"] .spx .navi.on, html[data-look="neon"] .spx .navi.on :is(.n, .pic, .ping){ color:var(--l-on); text-shadow:none; }
+html[data-look="neon"] .spx :is(.btn, .hold, .seg, .seg .pill, .st, .chip, .cmd, .srch, .ib, .sp-onl, .sp-av), html[data-look="neon"][data-skin] body.sp-on :is(.btn-primary, .btn-secondary):not(#_#_#_){ clip-path:var(--lk-sk) !important; }
+html[data-look="neon"] .spx .btn.p, html[data-look="neon"][data-skin] body.sp-on .btn-primary:not(#_#_#_){ background:linear-gradient(100deg, #fff 45%, transparent 45.5%) 100% 0 / 240% 100% no-repeat, var(--a, var(--accent)) !important; box-shadow:none; transition:background-position .28s, color .2s; }
+html[data-look="neon"] .spx .btn.p:hover, html[data-look="neon"][data-skin] body.sp-on .btn-primary:not(#_#_#_):hover{ background-position:0 0, 0 0 !important; color:#0a0614 !important; filter:none; }
+html[data-look="neon"] .spx .btn.s, html[data-look="neon"] .spx .hold.on-a, html[data-look="neon"] body.sp-on .btn-secondary:not(#_#_#_){ color:var(--l-a2) !important; background:color-mix(in srgb, var(--l-a2) 14%, transparent) !important; box-shadow:none !important; }
+html[data-look="neon"] .spx .btn.s:hover, html[data-look="neon"] body.sp-on .btn-secondary:not(#_#_#_):hover{ color:#0a0614 !important; background:var(--l-a2) !important; }
+html[data-look="neon"] .spx .hold.on-a .f, html[data-look="neon"] .spx .seg .pill{ background:var(--a); }
+html[data-look="neon"] .spx :is(.ib, .sp-onl, .cmd){ background:color-mix(in srgb, var(--l-a2) 12%, var(--l-bg0)) !important; box-shadow:none !important; }
+html[data-look="neon"] .spx .sp-next{ clip-path:var(--lk-cut); } html[data-look="neon"] .spx .sp-next .hold{ background:var(--l-bg0); box-shadow:none; }
+html[data-look="neon"] .cu-wipe i:nth-child(-n+3){ visibility:visible; animation:lkNeW .46s steps(1) both; } html[data-look="neon"] .cu-wipe i:nth-child(1){ top:16%; height:36px; background:var(--accent); } html[data-look="neon"] .cu-wipe i:nth-child(2){ top:44%; height:12px; background:var(--l-a2); animation-delay:.07s; } html[data-look="neon"] .cu-wipe i:nth-child(3){ top:70%; height:56px; background:var(--l-a2); animation-delay:.13s; }
+@keyframes lkNeW{ 0%{ opacity:.9; transform:translateX(-30%); } 25%{ opacity:.7; transform:translateX(24%); } 50%{ opacity:.5; transform:translateX(-10%); } 70%, 100%{ opacity:0; } }
+html[data-look="neon"] .spx .scr:not(.sp-still){ animation:lkNeP .46s steps(1) both; } html[data-look="neon"] .spx .scr:not(.sp-still) > *{ animation:none; }
+html[data-look="neon"] .q-rise{ animation:lkNeP .46s steps(1) both !important; }
+@keyframes lkNeP{ 0%{ clip-path:inset(0 0 100% 0); transform:translateX(-40px); } 14%{ clip-path:inset(8% 0 62% 0); transform:translateX(34px); } 30%{ clip-path:inset(46% 0 12% 0); transform:translateX(-22px); } 46%{ clip-path:inset(10% 0 40% 0); transform:translateX(12px); } 62%{ clip-path:inset(0 0 24% 0); transform:translateX(-6px); } 78%, 100%{ clip-path:none; transform:none; } }
+html[data-look="neon"] .cu-nt:not(.out){ animation:lkNeA .5s steps(1) both; } @keyframes lkNeA{ 0%{ transform:translateX(-110%); } 20%{ transform:translateX(26px) skewX(-12deg); } 40%{ transform:translateX(-12px) skewX(8deg); opacity:.5; } 60%{ transform:translateX(6px); opacity:1; } 80%, 100%{ transform:none; } }
+
+/* =====================================================================
+   5. CASSE : le hangar des récupérateurs
+   ===================================================================== */
+html[data-look="casse"][data-skin]{ --f-hud:'LK Stencil', 'CU Hud', sans-serif; --f-head:var(--f-hud); --f-body:'LK Saira', 'CU Sans', sans-serif; --f-mono:'LK Saira', 'CU Mono', sans-serif; --stripes:linear-gradient(transparent, transparent); --cut:0px; --clip-sm:none;
+  --lk-b:radial-gradient(circle at 40% 35%, #b9b8a8 0 1.5px, #55564a 2px 4px, #0d0e09 4.5px 5px, transparent 5.5px);
+  --lk-bolts:var(--lk-b) 5px 5px / 14px 14px no-repeat, var(--lk-b) calc(100% - 5px) 5px / 14px 14px no-repeat, var(--lk-b) 5px calc(100% - 5px) / 14px 14px no-repeat, var(--lk-b) calc(100% - 5px) calc(100% - 5px) / 14px 14px no-repeat;
+  --lk-haz:repeating-linear-gradient(-45deg, var(--accent) 0 14px, #14150f 14px 28px); --lk-lift:0 6px 0 rgba(0,0,0,.36), inset 0 2px 0 rgba(255,255,255,.1); --lk-tile:var(--lk-bolts), linear-gradient(var(--l-panel), var(--l-panel)); --corners:var(--lk-bolts); }
+html[data-look="casse"] .spx{ --clip-s:none; }
+html[data-look="casse"] :is(.spx .cd, .spx .btn, .spx .navi .l, .spx .seg button, .spx .hold, .ds-fn-q, .ds-fn-choice b, .btn-primary, .btn-secondary){ letter-spacing:.015em !important; }
+html[data-look="casse"] :is(.spx .btn, .spx .hold, .spx .seg button, .btn-primary, .btn-secondary, .spx .navi .l){ text-transform:none !important; }
+html[data-look="casse"] .spx .navi .l{ font-family:var(--f-body); font-weight:600; font-size:19px; letter-spacing:.02em !important; }
+html[data-look="casse"] .spx .k, html[data-look="casse"] .spx .mono{ letter-spacing:.02em !important; } html[data-look="casse"] .spx .k{ font-size:14px; font-weight:600; text-transform:none; }
+html[data-look="casse"] .spx :is(.acc, .cd .acc, .ttl h1){ text-shadow:none !important; }
+html[data-look="casse"] .spx .plate::before{ border-radius:4px; background:var(--lk-bolts), var(--l-panel); box-shadow:var(--lk-lift); }
+/* la tôle claire : la mission en cours et les cartes de contrat */
+html[data-look="casse"] .spx :is(.sp-mission, .sp-jcard){ --ink:#14150f; --ink2:#2f3025; --mute:#4d4c40; --faint:#5f5e50; --line:rgba(20,21,15,.26); --line2:rgba(20,21,15,.5); --a:#14150f; --kw:20 21 15; --kink:#14150f; --kon:#f3efdf; --t-on:#f3efdf; color:#14150f; }
+html[data-look="casse"] .spx .plate.sp-mission::before{ background:var(--lk-bolts), repeating-linear-gradient(-45deg, transparent 0 18px, rgba(20,21,15,.07) 18px 36px) 100% 0 / 45% 100% no-repeat, var(--l-plate); }
+html[data-look="casse"] .spx .sp-mission .lamp{ background:var(--accent); box-shadow:0 0 0 2px #14150f; animation:none; }
+html[data-look="casse"] .spx .sp-jcard{ background:var(--l-plate) !important; border-radius:4px; box-shadow:var(--lk-lift) !important; }
+html[data-look="casse"] .spx .sp-jimg{ --a:var(--accent); --ink:#f3efdf; --ink2:#dcd8c4; --mute:#c5c3ae; --kon:#14150f; color:#f3efdf; background:radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 22%, var(--l-bg0)), var(--l-bg0) 72%); }
+html[data-look="casse"] .spx .crate{ background:var(--l-panel) !important; border-radius:4px; box-shadow:var(--lk-lift); }
+html[data-look="casse"] .spx.nav{ background:var(--l-bg0) !important; border-right:0 !important; box-shadow:7px 0 0 rgba(0,0,0,.28); }
+html[data-look="casse"] .spx .sp-brand{ border-bottom:0; background:var(--lk-haz) 0 100% / 100% 9px no-repeat !important; }
+html[data-look="casse"] .spx .navi::before{ transform:none; clip-path:none; border-radius:3px; top:3px; bottom:5px; background:rgba(255,255,255,.05); box-shadow:inset 0 -4px 0 rgba(0,0,0,.4); transition:none; }
+html[data-look="casse"] .spx .navi:hover::before{ background:rgba(255,255,255,.1); }
+html[data-look="casse"] .spx .navi.on::before{ background:var(--a); box-shadow:none; transform:translateY(3px); } html[data-look="casse"] .spx .navi.on > *{ translate:0 3px; }
+html[data-look="casse"] .spx .navi.on, html[data-look="casse"] .spx .navi.on :is(.n, .pic, .ping){ color:var(--l-on); text-shadow:none; }
+html[data-look="casse"] .spx .btn, html[data-look="casse"][data-skin] body.sp-on :is(.btn-primary, .btn-secondary):not(#_#_#_){ border-radius:3px !important; clip-path:none !important; box-shadow:0 4px 0 rgba(0,0,0,.5) !important; transition:transform .07s, box-shadow .07s, background .15s; }
+html[data-look="casse"] .spx .btn:hover, html[data-look="casse"][data-skin] body.sp-on :is(.btn-primary, .btn-secondary):not(#_#_#_):hover{ transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.5) !important; filter:none; }
+html[data-look="casse"] .spx .btn:active, html[data-look="casse"][data-skin] body.sp-on :is(.btn-primary, .btn-secondary):not(#_#_#_):active{ transform:translateY(4px); box-shadow:none !important; }
+html[data-look="casse"] .spx .btn.p, html[data-look="casse"][data-skin] body.sp-on .btn-primary:not(#_#_#_){ background:var(--a, var(--accent)) !important; }
+html[data-look="casse"] .spx .btn.s, html[data-look="casse"] body.sp-on .btn-secondary:not(#_#_#_){ color:#f3efdf !important; background:color-mix(in srgb, var(--l-bg1) 72%, #8b8c78) !important; }
+html[data-look="casse"] .spx .sp-mission .btn.s, html[data-look="casse"] .spx .sp-jcard .btn.s{ background:#14150f !important; }
+html[data-look="casse"] .spx .hold{ border-radius:3px; box-shadow:0 4px 0 rgba(0,0,0,.5) !important; } html[data-look="casse"] .spx .hold.on-a{ color:#f3efdf; background:color-mix(in srgb, var(--l-bg1) 72%, #8b8c78); } html[data-look="casse"] .spx .hold.on-a .f, html[data-look="casse"] .spx .seg .pill{ background:var(--a); }
+html[data-look="casse"] .spx .seg{ background:var(--l-b2); border-radius:3px; } html[data-look="casse"] .spx .seg .pill{ border-radius:2px; }
+html[data-look="casse"] .spx :is(.ib, .sp-onl, .cmd){ border-radius:3px; background:var(--l-b2) !important; box-shadow:inset 0 3px 0 rgba(0,0,0,.4) !important; }
+html[data-look="casse"] .spx .sp-next{ clip-path:none; border-radius:4px; background:var(--lk-bolts), var(--a); box-shadow:var(--lk-lift); } html[data-look="casse"] .spx .sp-next .hold{ background:#14150f; }
+html[data-look="casse"] .spx .st{ font-size:14px; letter-spacing:.01em; border-radius:2px; }
+html[data-look="casse"] body.sp-on .spx.sp-top{ border-image:linear-gradient(var(--l-bg0), var(--l-bg0)) fill 0 / / 0 100vw; -webkit-backdrop-filter:none; backdrop-filter:none; }
+html[data-look="casse"] .cu-wipe i:first-child{ visibility:visible; top:0; bottom:0; background:linear-gradient(transparent 0 93%, rgba(0,0,0,.6) 93%), repeating-linear-gradient(var(--l-b2) 0 5px, color-mix(in srgb, var(--l-bg1) 74%, #aaa) 5px 8px, color-mix(in srgb, var(--l-bg1) 88%, #aaa) 8px 46px); animation:lkCaW .56s both; }
+@keyframes lkCaW{ 0%{ transform:none; } 30%{ transform:none; animation-timing-function:cubic-bezier(.7, 0, .8, .4); } 100%{ transform:translateY(-102%); } }
+html[data-look="casse"] .spx .scr:not(.sp-still){ animation:lkCaP .28s .52s linear both; } html[data-look="casse"] .spx .scr:not(.sp-still) > *{ animation:none; } html[data-look="casse"] .q-rise{ animation:none !important; }
+@keyframes lkCaP{ 0%, 100%{ transform:none; } 20%{ transform:translate(3px, -7px); } 45%{ transform:translate(-3px, 5px); } 70%{ transform:translate(2px, -3px); } }
+html[data-look="casse"] .cu-nt:not(.out){ animation:lkCaA .62s both; } @keyframes lkCaA{ 0%{ transform:translateY(-190px); animation-timing-function:cubic-bezier(.6, 0, .9, .5); } 48%{ transform:none; } 62%{ transform:translateY(-14px) rotate(-1.2deg); } 78%{ transform:none; } 88%{ transform:translateY(-4px); } 100%{ transform:none; } }
+
+/* =====================================================================
+   6. RÉTRO 79 : l'affiche spatiale des années 70 (clair sur le site, de nuit dans l'overlay)
+   ===================================================================== */
+html[data-look="retro"][data-skin]{ --f-hud:'LK Right', 'CU Hud', sans-serif; --f-head:var(--f-hud); --f-body:'LK DM', 'CU Sans', sans-serif; --f-mono:'LK DM', 'CU Mono', sans-serif; --glow:none; --stripes:linear-gradient(transparent, transparent); --corners:linear-gradient(transparent, transparent); --cut:0px; --clip-sm:none; --lk-r:24px; color-scheme:light; }
+html[data-look="retro"]:is(.cu-ovengine, .q-noski){ color-scheme:dark; }
+html[data-look="retro"] .spx{ --clip-s:none; --glow:none; --red:var(--danger); }
+html[data-look="retro"] :is(.spx .cd, .spx .btn, .spx .navi .l, .spx .seg button, .spx .hold, .spx .st, .spx .sp-sub, .spx .k, .ds-fn-q, .ds-fn-row b, .ds-fn-choice b, .ds-fn-seg b, .btn-primary, .btn-secondary){ text-transform:none !important; letter-spacing:0 !important; }
+html[data-look="retro"] .spx .mono{ letter-spacing:0 !important; font-weight:500; } html[data-look="retro"] .spx .k{ font-size:13.5px; font-weight:500; }
+html[data-look="retro"] .spx :is(.acc, .cd .acc, .ttl h1, .navi.on), html[data-look="retro"] body.sp-on .ds-fn-q span{ text-shadow:none !important; }
+html[data-look="retro"] .spx .plate{ border-radius:var(--lk-r); } html[data-look="retro"] .spx .plate::before{ border-radius:var(--lk-r); background:var(--l-panel); box-shadow:none; }
+html[data-look="retro"] .spx .navi .l{ font-family:var(--f-body); font-weight:500; font-size:17px; } html[data-look="retro"] .spx .navi.on .l{ font-weight:700; }
+/* aplat de couleur : la mission en cours */
+html[data-look="retro"] .spx .sp-mission{ --ink:var(--l-cream); --ink2:#f3ecda; --mute:#e6ecdf; --faint:#d6ddd0; --line:rgba(255,255,255,.22); --line2:rgba(255,255,255,.32); --a:#ffd27a; --kw:255 249 236; --kink:#fff9ec; --kon:#2a130a; --t-on:#2a130a; color:var(--l-cream); }
+html[data-look="retro"] .spx .plate.sp-mission::before{ background:radial-gradient(circle at calc(100% - 118px) 104%, var(--l-hero) 0 44px, var(--l-cream) 44.5px 68px, var(--l-c1) 68.5px 100px, var(--l-c3) 100.5px 132px, var(--l-c2) 132.5px 164px, transparent 164.5px), var(--l-hero); }
+html[data-look="retro"] .spx .sp-mr{ border-left:0; }
+html[data-look="retro"] .spx.nav{ --ink:#fff7e2; --ink2:#f0e2c8; --mute:#e3d3b8; --faint:#bfa98f; --line:rgba(255,247,226,.16); --line2:rgba(255,247,226,.3); --kw:255 247 226; --kink:#fff7e2; --a:var(--l-c2); --kon:#2a130a; color:#fff7e2; background:var(--l-nav) !important; border-right:0 !important; }
+html[data-look="retro"] .spx.sp-nav{ border-radius:0 0 54px 0; }
+html[data-look="retro"] .spx .navi::before{ clip-path:none; left:14px; right:0; border-radius:26px 0 0 26px; background:linear-gradient(90deg, transparent calc(100% - 18px), var(--l-c3) calc(100% - 18px) calc(100% - 12px), var(--l-c1) calc(100% - 12px) calc(100% - 6px), #fff7e2 calc(100% - 6px)), var(--a); box-shadow:none; }
+html[data-look="retro"] .spx .navi.on, html[data-look="retro"] .spx .navi.on :is(.n, .pic, .ping){ color:#2a130a; }
+html[data-look="retro"] .spx :is(.btn, .hold), html[data-look="retro"][data-skin] body.sp-on :is(.btn-primary, .btn-secondary):not(#_#_#_){ border-radius:26px !important; clip-path:none !important; }
+html[data-look="retro"] .spx .btn, html[data-look="retro"][data-skin] body.sp-on :is(.btn-primary, .btn-secondary):not(#_#_#_){ transition:transform .35s cubic-bezier(.3, 2.4, .5, 1), background .15s; } html[data-look="retro"] .spx .btn:hover, html[data-look="retro"][data-skin] body.sp-on :is(.btn-primary, .btn-secondary):not(#_#_#_):hover{ transform:scale(1.05) rotate(-1.2deg); filter:none; } html[data-look="retro"] .spx .btn:active{ transform:scale(.95); }
+html[data-look="retro"] .spx .btn.p, html[data-look="retro"][data-skin] body.sp-on .btn-primary:not(#_#_#_){ background:var(--a, var(--accent)) !important; box-shadow:none !important; }
+html[data-look="retro"] .spx .btn.s, html[data-look="retro"] body.sp-on .btn-secondary:not(#_#_#_){ color:#2a130a !important; background:var(--l-c2) !important; box-shadow:none !important; }
+html[data-look="retro"] .spx .hold.on-a{ color:var(--l-ink); background:var(--l-deep); box-shadow:inset 0 0 0 2px var(--l-line2); } html[data-look="retro"] .spx .hold.on-a .f, html[data-look="retro"] .spx .seg .pill{ background:var(--a); }
+html[data-look="retro"] .spx .seg{ border-radius:24px; background:var(--l-panel); box-shadow:none; } html[data-look="retro"] .spx .seg .pill{ border-radius:20px; }
+html[data-look="retro"] .spx :is(.ib, .sp-onl, .cmd, .srch){ border-radius:24px; background:var(--l-panel) !important; box-shadow:none !important; } html[data-look="retro"] .spx .cmd kbd{ border-radius:8px; }
+html[data-look="retro"] .spx .sp-next{ --a:var(--l-c2); --kon:#2a130a; --t-on:#2a130a; --kw:42 19 10; --ink:#2a130a; --mute:#4d2c14; clip-path:none; border-radius:var(--lk-r); color:#2a130a; } html[data-look="retro"] .spx .sp-next .hold{ background:#2a130a; box-shadow:none; }
+html[data-look="retro"] .spx .st{ font-size:13px; border-radius:14px; padding:6px 12px; } html[data-look="retro"] .spx .st.board{ background:var(--a); }
+html[data-look="retro"] .spx :is(.sp-jcard, .crate){ border-radius:var(--lk-r); background:var(--l-panel) !important; box-shadow:none !important; overflow:hidden; } html[data-look="retro"] .spx .crate :is(.vis, .bod){ clip-path:none; background:none; box-shadow:none; }
+html[data-look="retro"] .spx :is(.sp-jimg, .sp-dk-vis, .crate .vis){ background:radial-gradient(circle at 50% 118%, var(--l-hero) 0 34%, var(--l-cream) 34.5% 46%, var(--l-c1) 46.5% 62%, var(--l-c3) 62.5% 78%, var(--l-c2) 78.5%) !important; }
+html[data-look="retro"] .spx :is(.acc, .sp-price):not(.btn){ color:color-mix(in oklab, var(--a) 84%, var(--ink)); }
+/* couleur de shop choisie par le joueur : foncée sur le papier clair pour rester lisible */
+html[data-look="retro"]:not(.cu-ovengine) .spx .scr[style*="--shop"]{ --shop-a:color-mix(in oklab, var(--shop) 52%, #2a130a); }
+html[data-look="retro"] .spx .sp-mission .acc{ color:var(--a); }
+html[data-look="retro"] .spx .sp-jimg{ --a:#2a130a; --ink:#2a130a; } html[data-look="retro"] .cu-arc-vdur .ds-tag{ --tone:var(--accent); }
+html[data-look="retro"] .spx .crate .vis::before{ content:none; } html[data-look="retro"] .spx .crate .vis svg{ color:#2a130a; filter:none; }
+html[data-look="retro"] .spx .chip{ border-radius:20px; } html[data-look="retro"] .spx :is(.ib, .messages-btn, .sp-mav, .sp-av, .av){ border-radius:50% !important; clip-path:none !important; overflow:visible; } html[data-look="retro"] .spx :is(.sp-mav, .sp-av, .av) img{ border-radius:50%; } html[data-look="retro"] .spx .lk::after{ content:none; }
+html[data-look="retro"] body.sp-on .spx.sp-top{ border-image:linear-gradient(var(--l-bg0), var(--l-bg0)) fill 0 / / 0 100vw; -webkit-backdrop-filter:none; backdrop-filter:none; } html[data-look="retro"] body.sp-on .spx.sp-top::after{ content:none; }
+/* îlots de nuit : ce qui montre l'espace ou le jeu (cartes, photos, bornes d'arcade, film, visite) reste sombre, même en clair */
+html[data-look="retro"]:not(.cu-ovengine):not(.q-noski) :is(.ovf, .cu-tv, .cu-arc-vis, .cu-arc-vdur, .cu-arc-vtags, .cu-arc-stage, .ds-fn-mc, .cu-rt-map, .cu-chs-board, .cu-chs-stage, body.sp-tmap .sp-trade){ --l-panel:#22130c; --l-ink:#fff3dc; --accent:var(--l-c2); --a:var(--l-c2); --on-accent:#2a130a; --t-on:#2a130a; --text:#fff3dc; --q-ink:#fff3dc; --ink:#fff3dc; --text-2:#e8d8bd; --ink2:#e8d8bd; --muted:#c9b699; --mute:#c9b699; --faint:#a3906f; --line:rgba(255,243,220,.16); --line-2:rgba(255,243,220,.32); --line2:rgba(255,243,220,.32);
+  --t-bg:#140a06; --t-deep:#1a0e08; --t-panel:#22130c; --t-panel2:#2a190f; --bg:#140a06; --bg2:#1a0e08; --panel:#22130c; --panel-2:#2a190f; --pop-bg:#22130c; --tile-bg:#22130c; --ok:#7fdcb0; --warn:#ffd447; --danger:#ff8a78; --ks:initial; --kd:initial; --kink:initial; --kon:initial; --kl:initial; --kw:255 243 220; color:var(--text); }
+/* pages en étapes (Trade, Raffinerie, Créer) et écrans d'avant : papier plein, coins ronds */
+html[data-look="retro"] body.sp-on :is(.ds-fn-choice, .ds-fn-opt, .ds-fn-rc){ border-radius:var(--lk-r) !important; clip-path:none !important; background:var(--l-panel) !important; box-shadow:none !important; }
+html[data-look="retro"] body.sp-on .ds-fn-rows::before{ border-radius:var(--lk-r); background:var(--l-panel); box-shadow:none; }
+html[data-look="retro"] body.sp-on .ds-fn-search{ border-radius:28px; clip-path:none !important; background:var(--l-panel) !important; box-shadow:none !important; }
+html[data-look="retro"] body.sp-on .ds-fn-rail{ padding:4px 10px; border-radius:var(--lk-r); background:var(--l-panel); } html[data-look="retro"] body.sp-on.sp-tmap .ds-fn-rail{ -webkit-mask:none; mask:none; } html[data-look="retro"] body.sp-on .ds-fn-seg{ box-shadow:none !important; background:none !important; } html[data-look="retro"] body.sp-on .ds-fn-seg::before{ text-shadow:none !important; }
+html[data-look="retro"][data-skin] body.sp-on :is(.btn-cancel, .cu-ovp-dl, .mk-btn, .tab-btn):not(#_#_#_){ border-radius:22px !important; clip-path:none !important; }
+html[data-look="retro"][data-skin] body.sp-on :is(.tabs, .tabs-client, .lb-seg){ border-radius:24px !important; clip-path:none !important; background:var(--l-panel) !important; }
+html[data-look="retro"][data-skin] body.sp-on :is(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea):not(.ds-fn-search input):not(.srch input):not(.composer input){ border-radius:14px !important; clip-path:none !important; }
+html[data-look="retro"] body.sp-on :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .career-stat, .cu-panel, .ds-tile, .cu-dk-t, .ax-card, .ax-kpi, .cu-act, .cu-rk-card, .cu-faq-cat, .shop-section, .order-card, .cu-co-card, .cu-chs-card, .cu-rf-it):not(.spx *){ border-radius:20px !important; clip-path:none !important; }
+html[data-look="retro"] :is(.cu-nt, .cu-rf-pill, .settings-panel, .spx.sp-foot, .lk-l){ border-radius:20px !important; clip-path:none !important; } html[data-look="retro"] .lk-l{ overflow:hidden; } html[data-look="retro"] .lk-p{ border-radius:12px; } html[data-look="retro"] .lk-sw{ border-radius:9px; }
+html[data-look="retro"] .cu-wipe i{ visibility:visible; top:0; bottom:0; right:auto; width:130%; animation:lkReW .72s cubic-bezier(.6, 0, .2, 1) both; } html[data-look="retro"] .cu-wipe i:nth-child(1){ background:var(--l-c1); } html[data-look="retro"] .cu-wipe i:nth-child(2){ background:var(--l-c3); animation-delay:.05s; } html[data-look="retro"] .cu-wipe i:nth-child(3){ background:var(--l-c2); animation-delay:.12s; } html[data-look="retro"] .cu-wipe i:nth-child(4){ background:var(--l-c4); animation-delay:.18s; }
+@keyframes lkReW{ 0%{ transform:translateX(-101%); border-radius:0 450px 450px 0; } 50%{ transform:none; border-radius:0; } 51%{ border-radius:450px 0 0 450px; } 100%{ transform:translateX(101%); border-radius:450px 0 0 450px; } }
+html[data-look="retro"] .spx .scr:not(.sp-still){ animation:none; } html[data-look="retro"] .spx .scr:not(.sp-still) > *{ animation:lkReQ .5s .4s cubic-bezier(.3, 1.7, .5, 1) both; } html[data-look="retro"] .q-rise{ animation:lkReQ .5s .4s cubic-bezier(.3, 1.7, .5, 1) both !important; }
+@keyframes lkReQ{ from{ transform:translateY(40px) scale(.96); opacity:0; } to{ transform:none; opacity:1; } }
+html[data-look="retro"] .cu-nt:not(.out){ animation:lkReA .8s cubic-bezier(.3, 1.7, .5, 1) both; } @keyframes lkReA{ from{ transform:translateX(-120%) rotate(-12deg); } to{ transform:none; } }
+
+/* ---------- 7. Overlay en jeu : même matière sur la fenêtre, la pastille et les alertes (cu-ov.css lit --cut, --corners et --stripes) ---------- */
+html.q-noski[data-look="neon"]{ --cut:var(--lk-sk); } html.q-noski[data-look="casse"], html.q-noski[data-look="retro"]{ --cut:none; }
+html.q-noski[data-look] #boot, html.q-noski[data-look] #login{ background:var(--t-bg); }
+html.q-noski[data-look="neon"] #con{ border-top:3px solid var(--accent); } html.q-noski[data-look="neon"] #con > .co{ display:none; }
+html.q-noski[data-look="casse"] #con{ border-radius:5px; box-shadow:0 0 0 6px var(--l-bg1), 0 0 0 8px rgba(0,0,0,.5), 0 40px 120px -20px rgba(0,0,0,.8); } html.q-noski[data-look="casse"] #con > .co{ display:none; } html.q-noski[data-look="casse"] #bar{ background:var(--lk-haz) 0 100% / 100% 6px no-repeat; border-bottom:0; }
+html.q-noski[data-look="casse"] #dock{ background:color-mix(in srgb, var(--l-bg0) 94%, transparent); border-radius:4px; box-shadow:0 4px 0 rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.1); }
+html.q-noski[data-look="retro"] #con{ border-radius:34px; overflow:hidden; } html.q-noski[data-look="retro"] #con > .co{ display:none; } html.q-noski[data-look="retro"] #bar{ background:linear-gradient(var(--l-c1) 0 25%, var(--l-c3) 25% 50%, var(--l-c2) 50% 75%, var(--l-c4) 75%) 0 100% / 100% 8px no-repeat; border-bottom:0; padding-right:22px; }
+html.q-noski[data-look="retro"] #dock{ border-radius:23px; overflow:hidden; } html.q-noski[data-look="retro"] :is(.ov-btn, .ov-sos, .ov-upd, .lv-go, .ov-seg, .ov-seg button, .lv-hd, .dk.is-msg b){ border-radius:20px; } html.q-noski[data-look="retro"] .ov-ib{ border-radius:50%; } html.q-noski[data-look="retro"] :is(#setp, .ov-dlg > div, #ovTour .tcard, #ovTour .spot){ border-radius:24px; }
+html.q-noski[data-look="retro"] .lv-g u{ height:7px; border-radius:4px; -webkit-mask:none; mask:none; }
+html.q-noski[data-look="retro"] :is(#nts, #ovToasts) .cu-nt :is(.btn-primary, .btn-secondary){ border-radius:18px !important; } html.q-noski[data-look="retro"] :is(#nts, #ovToasts) .cu-nt, html.q-noski[data-look="retro"] #ovStack > :not(#dock){ border-radius:22px !important; } html.q-noski[data-look="casse"] :is(#nts, #ovToasts) .cu-nt{ border-radius:4px !important; }
+html.q-noski:is([data-look="neon"], [data-look="retro"]) :is(.ov-btn, .lv-go, .lv-n b, .ov-seg button){ text-transform:none; letter-spacing:.01em; }
+html.cu-ovengine[data-look][data-skin]{ background:none !important; } html.cu-ovengine[data-look] body.sp-on .spx.sp-top{ border-image:linear-gradient(var(--t-bg), var(--t-bg)) fill 0 / / 0 100vw; }
+html.cu-ovengine[data-look="retro"] .spx.sp-nav{ border-radius:0; } html.cu-ovengine[data-look="casse"] .spx .sp-brand{ background:none !important; } @media (min-width:900px){ html.cu-ovengine[data-look="retro"] body.sp-on .spx.sp-nav{ background:color-mix(in srgb, var(--l-nav) 70%, transparent) !important; } }
+
+/* téléphone : la mission tient sur toute la largeur, les bandes passeraient sous le texte */
+@media (max-width:899.98px){
+  html[data-look="retro"] .spx .plate.sp-mission::before{ background:linear-gradient(90deg, var(--l-c1) 0 25%, var(--l-c3) 25% 50%, var(--l-c2) 50% 75%, var(--l-cream) 75%) 0 100% / 100% 7px no-repeat, var(--l-hero); }
+  html[data-look="casse"] .spx .plate.sp-mission::before{ background:var(--lk-bolts), var(--l-plate); }
+  html[data-look="retro"] body.sp-on .spx.sp-tabbar{ --ink:#fff7e2; --mute:#e3d3b8; --a:var(--l-c2); border-radius:34px; clip-path:none; background:var(--l-nav) !important; box-shadow:none; } html[data-look="retro"] .spx.sp-tabbar .tab{ text-transform:none; letter-spacing:0; } html[data-look="retro"] .spx.sp-tabbar .tab.on{ color:var(--l-c2); } html[data-look="retro"] .spx.sp-tabbar .tab.on::before{ top:auto; bottom:7px; left:38%; right:38%; border-radius:2px; box-shadow:none; }
+  html[data-look="neon"] .spx.sp-tabbar .tab{ text-transform:none; letter-spacing:0; } html[data-look="casse"] .spx.sp-tabbar .tab{ font-family:var(--f-body); font-weight:600; font-size:14px; text-transform:none; letter-spacing:0; }
+}
+
+/* ---------- 8. Mouvement réduit ---------- */
+@media (prefers-reduced-motion:reduce){ html[data-look] :is(.spx .scr, .spx .scr > *, .q-rise, .cu-nt, .sp-mission h1){ animation:none !important; } }

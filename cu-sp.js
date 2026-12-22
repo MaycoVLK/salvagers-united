@@ -329,7 +329,7 @@
     [].forEach.call((scope || d).querySelectorAll('.spx .seg'), function(sg){
       var b = sg.querySelector('button[aria-pressed="true"]'), p = sg.querySelector('.pill'); if(!b || !p) return;
       p.style.width = b.offsetWidth + 'px'; p.style.transform = 'translateX(' + (b.offsetLeft - 3) + 'px)';
-      [].forEach.call(sg.querySelectorAll('button'), function(x){ x.style.color = x === b ? '#07080a' : ''; });
+      [].forEach.call(sg.querySelectorAll('button'), function(x){ x.style.color = x === b ? 'var(--kon, #07080a)' : ''; });
     });
   }
 
@@ -386,12 +386,12 @@
   function holoRoute(m){
     var red = m && m.far;
     return '<div class="sp-holo" aria-hidden="true"><svg viewBox="0 0 520 240" preserveAspectRatio="xMidYMid meet">' +
-      '<path d="M40 190 C 150 40, 260 40, 300 130 S 430 230, 500 80" fill="none" stroke="rgba(236,232,225,.14)" stroke-width="2"></path>' +
+      '<path d="M40 190 C 150 40, 260 40, 300 130 S 430 230, 500 80" fill="none" stroke="rgb(var(--kw, 236 232 225) / .14)" stroke-width="2"></path>' +
       '<path class="route-dash" d="M40 190 C 150 40, 260 40, 300 130 S 430 230, 500 80" fill="none" stroke="var(--a)" stroke-width="2"></path>' +
-      '<circle cx="40" cy="190" r="22" fill="none" stroke="rgba(236,232,225,.3)"></circle><circle cx="40" cy="190" r="6" fill="#ece8e1"></circle>' +
+      '<circle cx="40" cy="190" r="22" fill="none" stroke="rgb(var(--kw, 236 232 225) / .3)"></circle><circle cx="40" cy="190" r="6" fill="var(--kink, #ece8e1)"></circle>' +
       '<g class="gate"><circle cx="300" cy="130" r="20" fill="none" stroke="var(--a)" stroke-width="2" stroke-dasharray="10 6"></circle></g><circle cx="300" cy="130" r="5" fill="var(--a)"></circle>' +
       '<circle cx="500" cy="80" r="26" fill="none" stroke="' + (red ? 'var(--red)' : 'var(--a)') + '" stroke-opacity=".5"></circle><circle cx="500" cy="80" r="7" fill="none" stroke="' + (red ? 'var(--red)' : 'var(--a)') + '" stroke-width="2.5"></circle>' +
-      '</svg><span class="ship"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M16 8L0 15L4 8L0 1Z" fill="#ece8e1"></path></svg></span>' +
+      '</svg><span class="ship"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M16 8L0 15L4 8L0 1Z" fill="var(--kink, #ece8e1)"></path></svg></span>' +
       (m ? '<span class="mono sp-hl" style="left:4%;top:86%">' + esc((m.sys[0] || T().mp.dep).toUpperCase()) + '</span><span class="mono sp-hl" style="left:53%;top:66%;color:var(--a)">' + esc((m.sys[1] || T().mp.jump).toUpperCase()) + '</span>' +
         '<span class="mono sp-hl" style="left:84%;top:40%;color:' + (red ? 'var(--red)' : 'var(--a)') + '">' + esc((m.sys[2] || m.b || T().mp.arr).toUpperCase()) + '</span>' : '') + '</div>';
   }
@@ -668,7 +668,7 @@
     var sh = S.shop || {}, col = /^#[0-9a-f]{6}$/i.test(sh.theme_color || '') ? sh.theme_color : '';
     var texCls = ''; try{ var P = (0, eval)('SHOP_TEXTURE_PRESETS'), nt = (0, eval)('normTex'); var pr = P.find(function(x){ return x.key === nt(sh.texture || 'dots'); }); texCls = pr ? pr.cls : ''; }catch(er){}
     var logo = sh.logo_url || p.avatar_url;
-    var html = '<div class="scr" style="padding:36px 0;display:flex;flex-direction:column;gap:28px' + (col ? ';--a:' + col : '') + '">' +
+    var html = '<div class="scr" style="padding:36px 0;display:flex;flex-direction:column;gap:28px' + (col ? ';--shop:' + col + ';--a:var(--shop-a, ' + col + ')' : '') + '">' +
       '<section class="plate hot sp-cohead">' + (texCls ? '<div class="sp-cotex shop-texture-host"><div class="shop-texture-layer ' + texCls + '"></div></div>' : '') +
       '<div class="sp-coav">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '<span class="cd" style="font-size:72px;color:var(--a);text-shadow:var(--glow)">' + esc(initials(name)) + '</span>') +
         (since ? '<span class="mono" style="position:absolute;bottom:10px;font-size:10px;letter-spacing:.14em;color:var(--mute)">' + esc(t.co.since) + ' ' + since + '</span>' : '') + '</div>' +
@@ -692,7 +692,7 @@
       var K = [['seller', c.sales, 'cargo'], ['courier', c.deliveries, 'taxi'], ['jobber', c.jobs, 'bounty']];
       html += '<div class="sp-ranks">' + K.map(function(k){
         var r = rankOf(k[0], k[1]), segs = '';
-        for(var i = 0; i < 10; i++) segs += '<i style="flex:1;height:12px;background:' + (i < Math.round(r.pct / 10) ? 'var(--a)' : 'rgba(236,232,225,.1)') + ';clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)"></i>';
+        for(var i = 0; i < 10; i++) segs += '<i style="flex:1;height:12px;background:' + (i < Math.round(r.pct / 10) ? 'var(--a)' : 'rgb(var(--kw, 236 232 225) / .1)') + ';clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)"></i>';
         var nxt = r.next ? t.co.next.replace('{n}', Math.max(0, (r.nextAt || 0) - (k[1] || 0))).replace('{r}', rankLbl(r.next)) : t.co.max;
         return '<div class="plate lk" style="padding:24px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">' + esc(t.co.kinds[k[0]]) + ' · ' + num(k[1]) + '</span>' + pic(k[2], 26, 'color:var(--a)') + '</div>' +
           '<div class="cd" style="font-size:46px">' + esc(rankLbl(r.key)) + '</div><span style="display:flex;gap:4px">' + segs + '</span><div style="font-size:14px;color:var(--mute)">' + esc(nxt) + '</div></div>';

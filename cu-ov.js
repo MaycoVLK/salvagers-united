@@ -30,8 +30,7 @@ function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v === null 
 function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 var CFG = { lang:lsGet('su-lang', (navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en'), fmt:lsGet('cuo-fmt', 'large') === 'compact' ? 'compact' : 'large',
   op:(function(v){ return ['70', '85', '100'].indexOf(v) !== -1 ? v : '85'; })(lsGet('cuo-op', '85')), snd:lsGet('cuo-snd', '1') === '1', jobAlerts:lsGet('cuo-jobs', '1') === '1', mini:lsGet('cuo-mini', '1') === '1' };
-function applyCfg(){ root.setAttribute('data-fmt', CFG.fmt); root.setAttribute('data-op', CFG.op); root.lang = CFG.lang;
-  var p = lsGet('cu-pal:terminal', ''); if(p === 'braise') p = 'soleil'; if(/^(cobalt|radar|soleil)$/.test(p)) root.setAttribute('data-pal', p); else root.removeAttribute('data-pal'); }
+function applyCfg(){ root.setAttribute('data-fmt', CFG.fmt); root.setAttribute('data-op', CFG.op); root.lang = CFG.lang; }
 applyCfg();
 
 /* ------------------------------------------------------------------ textes FR / EN */
@@ -45,7 +44,7 @@ var TX = {
     cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', rescue:'Secourisme', other:'Autre' },
     errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.' },
     upd:{ b:'Mise à jour', t:'Nouvelle version disponible : un clic l\'installe, tu restes sur le même écran', set:'Recharger l\'overlay' },
-    s:{ fmt:'Format', fmts:[['large', 'Grand'], ['compact', 'Compact']], op:'Opacité', mini:'Mon état, en jeu', snd:'Sons', jobs:'Alerte nouveaux jobs', lang:'Langue', on:'Oui', off:'Non', logout:'Se déconnecter', test:'Tester une alerte', keys:'Raccourcis' },
+    s:{ look:'Style, sur le site et ici', fmt:'Format', fmts:[['large', 'Grand'], ['compact', 'Compact']], op:'Opacité', mini:'Mon état, en jeu', snd:'Sons', jobs:'Alerte nouveaux jobs', lang:'Langue', on:'Oui', off:'Non', logout:'Se déconnecter', test:'Tester une alerte', keys:'Raccourcis' },
     car:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } },
     elev:'Star Citizen tourne en administrateur : Windows bloque alors Alt+M et Alt+J pour l\'overlay. Alt+F6 marche toujours. Pour tout retrouver, lance le jeu normalement (sans les droits administrateur).',
     notif:{ seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
@@ -63,7 +62,7 @@ var TX = {
     cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', rescue:'Rescue', other:'Other' },
     errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.' },
     upd:{ b:'Update', t:'New version available: one click installs it, you stay on the same screen', set:'Reload the overlay' },
-    s:{ fmt:'Format', fmts:[['large', 'Large'], ['compact', 'Compact']], op:'Opacity', mini:'My status, in game', snd:'Sounds', jobs:'New job alerts', lang:'Language', on:'On', off:'Off', logout:'Sign out', test:'Test an alert', keys:'Shortcuts' },
+    s:{ look:'Style, on the site and here', fmt:'Format', fmts:[['large', 'Large'], ['compact', 'Compact']], op:'Opacity', mini:'My status, in game', snd:'Sounds', jobs:'New job alerts', lang:'Language', on:'On', off:'Off', logout:'Sign out', test:'Test an alert', keys:'Shortcuts' },
     car:{ jobber:'Jobber', courier:'Courier', seller:'Seller', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } },
     elev:'Star Citizen is running as administrator: Windows blocks Alt+M and Alt+J for the overlay. Alt+F6 still works. To get everything back, start the game normally (without administrator rights).',
     notif:{ seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
@@ -427,6 +426,7 @@ function paintSet(){
   $('setp').innerHTML = '<h2>' + esc(x.set) + '</h2>' + (API && window.CUGameLink ? window.CUGameLink.row() : '') + line(s.fmt, seg('fmt', CFG.fmt, s.fmts)) +
     (root.classList.contains('glass') ? line(s.op, seg('op', CFG.op, [['70', '70 %'], ['85', '85 %'], ['100', '100 %']])) : '') + (API ? line(s.mini, seg('mini', CFG.mini ? 1 : 0, yn)) : '') +
     line(s.snd, seg('snd', CFG.snd ? 1 : 0, yn)) + line(s.jobs, seg('jobs', CFG.jobAlerts ? 1 : 0, yn)) + line(s.lang, seg('lang', CFG.lang, [['fr', 'FR'], ['en', 'EN']])) +
+    '<h3>' + esc(s.look) + '</h3><div id="ovLook">' + CULook.picker(CFG.lang) + '</div>' +
     '<h3>' + esc(s.keys) + '</h3><dl>' + tx().keys.map(function(k){ return '<div><dt>' + k[0].split('+').map(function(p){ return '<kbd>' + esc(p) + '</kbd>'; }).join('') + '</dt><dd>' + esc(k[1]) + '</dd></div>'; }).join('') + '</dl>' +
     '<div class="ov-acts"><button type="button" class="ov-btn" data-a="tour">' + esc(tx().replay) + '</button><button type="button" class="ov-btn" data-a="test">' + esc(s.test) + '</button><button type="button" class="ov-btn' + (updReady ? ' is-p' : '') + '" data-a="update">' + esc(updReady ? x.upd.b : x.upd.set) + '</button>' + (me() ? '<button type="button" class="ov-btn is-q" data-a="logout">' + esc(s.logout) + '</button>' : '') + '</div>';
 }
@@ -496,6 +496,7 @@ d.addEventListener('click', function(e){
   // clic à côté de la fenêtre : retour au jeu (un élément retiré de la page pendant le clic n'est pas « à côté »)
   if(live && root.contains(e.target) && !e.target.closest('#con, #ovTour, .cu-dlg')){ release(); return; }
   if(e.target.closest('#ovRoute')){ if(e.target.closest('[data-sell="done"]')) window.CUSell.clear(); else go('trade'); return; }
+  if(CULook.click(e)) return;
   if(!e.target.closest('#setp, #bSet')) toggleSet(false);
   var b = e.target.closest('[data-a]'); if(!b) return;
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
@@ -566,7 +567,8 @@ function setLang(v, push){
   var w = ew(); if(push && ready && w) try{ w.setLang(v); }catch(e){}
 }
 // langue et couleur changées depuis le site affiché dedans : l'overlay suit
-window.addEventListener('storage', function(e){ if(e.key === 'su-lang' && e.newValue) setLang(e.newValue === 'fr' ? 'fr' : 'en'); else if(e.key === 'cu-pal:terminal') applyCfg(); });
+window.addEventListener('storage', function(e){ if(e.key === 'su-lang' && e.newValue) setLang(e.newValue === 'fr' ? 'fr' : 'en'); });
+window.addEventListener('cu-look', function(){ if(!$('setp').hidden) paintSet(); });
 d.addEventListener('keydown', function(e){
   if(tourOn){ tourKey(e); return; }
   if(e.key === 'Escape'){ var g = d.querySelector('.ov-dlg'); if(g) g.remove(); else if(!$('setp').hidden) toggleSet(false); else release(); }
@@ -589,7 +591,7 @@ var TSTEPS = [
   { s:['@.sp-trade', '#stage'], go:'trade', k:'sell' }, { s:['@.spx.scr', '@#cuRefPage', '#stage'], go:'refinery', k:'refinery' },
   { s:['@.cu-mp-pop'], go:'radio', k:'music' }, { s:['@.cu-mp-pop .cu-mp-mk', '@.cu-mp-pop'], go:'radio', k:'myradio' },
   { s:['@.cu-arc-grid'], go:'arcade', k:'arcade' }, { s:['@.cu-arc-gc.is-chess'], go:'arcade', k:'chess' },
-  { s:['@.messages-btn'], go:'orders' }, { s:['#bSos'], k:'sos' }, { s:['#bSet'], k:'link' }, { s:['#bFmt'], k:'fmt' }, { keys:true }, { s:['#bClose'] }
+  { s:['@.messages-btn'], go:'orders' }, { s:['#bSos'], k:'sos' }, { s:['#bSet'], k:'link' }, { s:['#ovLook'], k:'look' }, { s:['#bFmt'], k:'fmt' }, { keys:true }, { s:['#bClose'] }
 ];
 var TOUR = {
   fr:{ skip:'Passer', next:'Suivant', go:'C\'est parti', done:'Terminer', prev:'Précédent', replay:'Revoir la visite',
@@ -608,6 +610,7 @@ var TOUR = {
       ['Tes messages', 'Toutes tes conversations sont ici. En jeu, un message arrive en alerte et tu réponds en un clic.'],
       ['SOS', 'À terre ? Tu dis où tu es et combien tu offres. Le premier pilote qui accepte vient te relever.'],
       ['Relie Star Citizen', 'Dans les réglages, une seule fois. L\'overlay affiche alors ton état et te propose les secours quand tu tombes.'],
+      ['Ton style', 'Terminal, Néon, Casse ou Rétro 79, chacun avec ses couleurs. Le site prend le même.'],
       ['Grand ou compact', 'En compact, l\'overlay se range à droite, comme un téléphone. Le jeu reste visible.'],
       ['Les raccourcis', 'Garde les mains sur le HOTAS.'],
       ['Retour au jeu', 'Cette croix, Échap ou un clic à côté. Il ne reste que la pastille.']
@@ -629,6 +632,7 @@ var TOUR = {
       ['Your messages', 'All your conversations are here. In game, a message comes as an alert and you answer in one click.'],
       ['SOS', 'Down? Say where you are and how much you offer. The first pilot to accept comes to get you.'],
       ['Link Star Citizen', 'In settings, only once. The overlay then shows your status and offers a rescue when you go down.'],
+      ['Your style', 'Terminal, Neon, Scrapyard or Retro 79, each with its own colours. The site takes the same one.'],
       ['Large or compact', 'In compact, the overlay tucks to the right, like a phone. The game stays visible.'],
       ['Shortcuts', 'Keep your hands on the HOTAS.'],
       ['Back to the game', 'This cross, Esc, or a click outside. Only the pill stays.']
@@ -681,6 +685,13 @@ function tourGo(i){
     return;
   }
   if(st.go !== 'radio') try{ w.CUMusic.panel(false); }catch(e){}
+  if(st.k !== 'look') toggleSet(false);
+  else if($('setp').hidden){   // le bouton des réglages est « cliqué », puis le choix du style s'affiche
+    tourTap = ['#bSet']; tourRender(); tourPlace();
+    var openSet = function(){ if(seq !== tourSeq || !tourOn) return; tourTap = null; toggleSet(true); $('ovLook').scrollIntoView({ block:'nearest' }); tourPlace(); };
+    if(window.CUKit && window.CUKit.tap) setTimeout(function(){ if(seq === tourSeq && tourOn) window.CUKit.tap($('bSet')).then(openSet, openSet); }, 420); else openSet();
+    return;
+  }
   tourRender(); tourPlace();
 }
 /* Commerce se joue tout seul et la radio fait entendre un extrait, le temps de leur étape */

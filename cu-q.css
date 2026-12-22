@@ -36,7 +36,7 @@ html[data-da="quantum"]{
 
   --bg:#07080a; --bg2:#0b0c0f;
   --panel:#0f1013; --panel-2:#15171b;
-  --line:rgba(236,232,225,.11); --line-2:rgba(236,232,225,.24);
+  --line:rgb(var(--kw, 236 232 225) / .11); --line-2:rgb(var(--kw, 236 232 225) / .24);
   --border:var(--line); --border-2:var(--line-2); --hull:var(--panel);
   --text:var(--q-ink); --text-2:#bdb9b1; --muted:#8e939a; --faint:#5d6269;
   --accent-dim:color-mix(in srgb, var(--accent) 32%, transparent);
@@ -60,12 +60,12 @@ html[data-da="quantum"]{
 /* ---------- 3. Fond : ciel étoilé (canvas de cu-q.js) + horizon d'une planète ---------- */
 html[data-da="quantum"]{ background:var(--bg); }
 html[data-da="quantum"] body{ background:transparent !important; }
-html[data-da="quantum"] body::before{ opacity:.35 !important; background:repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px) !important; }
+html[data-da="quantum"] body::before{ opacity:.35 !important; background:repeating-linear-gradient(0deg, rgb(var(--kl, 255 255 255) / .018) 0 1px, transparent 1px 3px) !important; }
 .q-sky, .q-limb{ display:none; }
 html[data-da="quantum"] .q-sky{ display:block; position:fixed; inset:0; width:100vw; height:100vh; z-index:-2; pointer-events:none; }
 html[data-da="quantum"] .q-limb{
   display:block; position:fixed; z-index:-1; pointer-events:none; left:50%; bottom:calc(-1 * (210vmax - 11vh)); width:210vmax; height:210vmax; margin-left:-105vmax; border-radius:50%;
-  background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #0b0b0c) 0, #07080a 16%);
+  background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, var(--ks, #0b0b0c)) 0, var(--ks, #07080a) 16%);
   box-shadow:0 -1px 0 color-mix(in srgb, var(--accent) 70%, #fff), 0 -16px 60px color-mix(in srgb, var(--accent) 30%, transparent), 0 -80px 240px color-mix(in srgb, var(--accent) 12%, transparent);
   opacity:.65;
 }
@@ -73,8 +73,8 @@ html[data-da="quantum"] .q-limb{
 html[data-da="quantum"].cu-ovengine :is(.q-sky, .q-limb), html[data-da="quantum"].q-noski :is(.q-sky, .q-limb){ display:none; }
 html[data-da="quantum"] ::selection{ background:var(--accent); color:var(--on-accent); }
 html[data-da="quantum"] :focus-visible{ outline:2px solid var(--q-ink); outline-offset:3px; }
-html[data-da="quantum"] ::-webkit-scrollbar-thumb{ background:rgba(236,232,225,.14); }
-html[data-da="quantum"] *{ scrollbar-color:rgba(236,232,225,.14) transparent; }
+html[data-da="quantum"] ::-webkit-scrollbar-thumb{ background:rgb(var(--kw, 236 232 225) / .14); }
+html[data-da="quantum"] *{ scrollbar-color:rgb(var(--kw, 236 232 225) / .14) transparent; }
 
 /* ---------- 4. Typographie ----------
    Trois voix : CU Cond (titres, boutons, chiffres-titres), Barlow (texte), JetBrains Mono (données). */
@@ -96,13 +96,13 @@ html[data-da="quantum"] :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .modal
   background:var(--tile-bg), var(--bg2) !important; border:1px solid var(--line) !important;
 }
 /* pas de clip-path ni de backdrop-filter sur les panneaux : ils contiennent des listes de suggestions et des éléments fixes */
-html[data-da="quantum"] :is(.settings-panel, .messages-panel, .online-panel, .create-menu, .modal-card, .ls-sheet){ background:rgba(12,13,16,.97) !important; box-shadow:0 30px 80px rgba(0,0,0,.6) !important; }
+html[data-da="quantum"] :is(.settings-panel, .messages-panel, .online-panel, .create-menu, .modal-card, .ls-sheet){ background:rgb(var(--kd, 12 13 16) / .97) !important; box-shadow:0 30px 80px rgba(0,0,0,.6) !important; }
 
 /* ---------- 6. Boutons ----------
    PRINCIPAL : plaque d'accent, reflet qui balaie au survol, enfoncement au clic (et attraction magnétique, cu-q.js).
    SECONDAIRE : contour neutre ; l'accent est réservé à l'action principale et aux états actifs. */
 html:where([data-da="quantum"]) button{ font-family:var(--f-hud); font-weight:700; font-size:.98rem; letter-spacing:.05em; color:var(--q-ink); border-color:var(--line-2); }
-html:where([data-da="quantum"]) button:hover{ background:rgba(236,232,225,.06); border-color:rgba(236,232,225,.4); }
+html:where([data-da="quantum"]) button:hover{ background:rgb(var(--kw, 236 232 225) / .06); border-color:rgb(var(--kw, 236 232 225) / .4); }
 
 html[data-da="quantum"] :is(.btn-primary, .mk-btn:not(.ghost):not(.mute), .tt-btn:not(.ghost), .ls-go, .sotd-btn, .guest-login-btn, .msg-compose-send,
   .ld-buy .mkt-interest-btn, .ld-buy .tt-guest-btn, .cu-btn-primary){
@@ -120,14 +120,14 @@ html[data-da="quantum"] :is(.btn-primary, .mk-btn:not(.ghost):not(.mute), .tt-bt
 html[data-da="quantum"] :is(.btn-secondary, .mk-btn.ghost, .tt-btn.ghost, .lb-btn, .ax-btn, .mkt-filter-btn, .mkt-cat-btn, .sd-sort-btn, .rb-btn,
   .shop-upvote-btn, .discord-cta-btn, .tag-toggle-btn, .sound-preview-btn, .cbn-view-btn, .mk-relbtn, .tt-guest-btn,
   .mkt-interest-btn, .ld-share, .shop-share-btn, .shop-edit-gear-btn, .listing-tags-toggle, .purchase-route-toggle, .cu-btn){
-  background:rgba(236,232,225,.03) !important; color:var(--q-ink) !important; border:1px solid var(--line-2) !important;
+  background:rgb(var(--kw, 236 232 225) / .03) !important; color:var(--q-ink) !important; border:1px solid var(--line-2) !important;
   font-family:var(--f-hud) !important; font-weight:700 !important; clip-path:var(--clip-sm);
   transition:background .2s, border-color .2s, transform .12s var(--ease) !important;
 }
 html[data-da="quantum"] :is(.btn-secondary, .mk-btn.ghost, .tt-btn.ghost, .lb-btn, .ax-btn, .mkt-filter-btn, .mkt-cat-btn, .sd-sort-btn, .rb-btn,
   .shop-upvote-btn, .discord-cta-btn, .tag-toggle-btn, .sound-preview-btn, .cbn-view-btn, .mk-relbtn, .tt-guest-btn,
   .mkt-interest-btn, .ld-share, .shop-share-btn, .shop-edit-gear-btn, .listing-tags-toggle, .purchase-route-toggle, .cu-btn):hover{
-  background:rgba(236,232,225,.08) !important; border-color:rgba(236,232,225,.5) !important; color:#fff !important;
+  background:rgb(var(--kw, 236 232 225) / .08) !important; border-color:rgb(var(--kw, 236 232 225) / .5) !important; color:#fff !important;
 }
 html[data-da="quantum"] :is(.btn-secondary, .lb-btn, .ax-btn, .cu-btn, .mk-btn.ghost):active{ transform:translateY(2px); }
 html[data-da="quantum"] :is(.lb-btn.on, .ax-btn.on, .sd-sort-btn.on, .tag-toggle-btn.on, .tag-toggle-btn.active, .mkt-cat-btn.on, .shop-upvote-btn.on, .shop-upvote-btn.voted){
@@ -143,17 +143,17 @@ html[data-da="quantum"] :is(.mk-link, .mk-more, .back, .ls-later, .lb-all, .hist
 }
 html[data-da="quantum"] :is(.gear-btn, .messages-btn, .avatar-gear-btn, .online-badge-btn, .modal-close, .ls-x, .biz-x, .swi-x, .shop-ad-x,
   .msg-mobile-back-btn, .boot-confirm-close, .msg-thread-back, .msg-thread-clear){
-  background:rgba(236,232,225,.04) !important; border-color:var(--line) !important; color:var(--text-2) !important; clip-path:var(--clip-sm);
+  background:rgb(var(--kw, 236 232 225) / .04) !important; border-color:var(--line) !important; color:var(--text-2) !important; clip-path:var(--clip-sm);
 }
 html[data-da="quantum"] :is(.gear-btn, .messages-btn, .avatar-gear-btn, .online-badge-btn, .modal-close, .ls-x, .biz-x, .swi-x, .shop-ad-x, .msg-mobile-back-btn, .boot-confirm-close):hover{
-  background:rgba(236,232,225,.09) !important; border-color:var(--line-2) !important; color:var(--q-ink) !important;
+  background:rgb(var(--kw, 236 232 225) / .09) !important; border-color:var(--line-2) !important; color:var(--q-ink) !important;
 }
 html[data-da="quantum"] .online-badge-dot{ background:var(--accent) !important; box-shadow:0 0 8px var(--accent) !important; }
-html[data-da="quantum"] :is(.lb-seg, .ax-seg, .dt-ampm-toggle, .lang-row){ border-color:var(--line); background:rgba(236,232,225,.03); clip-path:var(--clip-sm); }
+html[data-da="quantum"] :is(.lb-seg, .ax-seg, .dt-ampm-toggle, .lang-row){ border-color:var(--line); background:rgb(var(--kw, 236 232 225) / .03); clip-path:var(--clip-sm); }
 html[data-da="quantum"] :is(.lb-seg, .ax-seg, .dt-ampm-toggle) button, html[data-da="quantum"] .lang-btn{ font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.9rem !important; letter-spacing:.05em !important; }
 html[data-da="quantum"] :is(.mkt-tag, .listing-tag, .mk-chip, .lb-chip, .status-pill, .chip){ font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.68rem !important; letter-spacing:.1em !important; }
 html[data-da="quantum"] .mk-chip{ clip-path:var(--clip-sm); }
-html[data-da="quantum"] .mk-chip:is(.on, :hover){ color:var(--q-ink) !important; border-color:var(--line-2) !important; background:rgba(236,232,225,.08) !important; }
+html[data-da="quantum"] .mk-chip:is(.on, :hover){ color:var(--q-ink) !important; border-color:var(--line-2) !important; background:rgb(var(--kw, 236 232 225) / .08) !important; }
 
 /* ---------- 7. Onglets : texte simple, rail d'accent qui glisse (cu-q.js pose .q-rail) ---------- */
 html[data-da="quantum"] :is(.tabs, .tabs-client):not([hidden]){ position:relative; border-bottom:1px solid var(--line) !important; }
@@ -170,7 +170,7 @@ html[data-da="quantum"] :is(.tabs, .tabs-client).q-has-rail .tab-btn.active{ box
   transition:transform .42s var(--q-spring), width .42s var(--q-spring); }
 
 /* ---------- 8. Navigation : barre du haut et rail ---------- */
-html[data-da="quantum"] body.cu-shell .app-topbar{ background:rgba(7,8,10,.9); border-bottom:1px solid var(--line); }
+html[data-da="quantum"] body.cu-shell .app-topbar{ background:rgb(var(--kd, 7 8 10) / .9); border-bottom:1px solid var(--line); }
 html[data-da="quantum"] body.cu-shell .app-topbar::after{ content:none; }
 html[data-da="quantum"] body.cu-shell .app-topbar #pageTitle:not([hidden]){
   font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.75rem !important; letter-spacing:.01em !important; color:var(--q-ink) !important; text-shadow:none !important;
@@ -182,10 +182,10 @@ html[data-da="quantum"] .cu-sec-title::before{ width:4px; height:26px; }
 html[data-da="quantum"] .cu-rail-brand::before, html[data-da="quantum"] .cu-rail-brand::after{ display:none; }
 html[data-da="quantum"] .cu-nav-btn{ font-family:var(--f-hud); font-weight:700; font-size:1.02rem; letter-spacing:.05em; color:var(--muted); }
 @media (max-width:1199.98px){ html[data-da="quantum"] .cu-nav-btn{ font-size:.8rem; letter-spacing:.02em; } }
-@media (max-width:899.98px){ html[data-da="quantum"] body.cu-shell .cu-nav{ background:rgba(7,8,10,.96) !important; border-top:1px solid var(--line); } }
+@media (max-width:899.98px){ html[data-da="quantum"] body.cu-shell .cu-nav{ background:rgb(var(--kd, 7 8 10) / .96) !important; border-top:1px solid var(--line); } }
 html[data-da="quantum"] .cu-ic{ border-color:transparent; }
 html[data-da="quantum"] body.cu-shell .cu-nav-btn{ border-color:transparent; }
-html[data-da="quantum"] body.cu-shell .cu-nav-btn:hover{ background:rgba(236,232,225,.05); }
+html[data-da="quantum"] body.cu-shell .cu-nav-btn:hover{ background:rgb(var(--kw, 236 232 225) / .05); }
 html[data-da="quantum"] body.cu-shell .cu-nav-btn.on{ background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 80%); border-color:transparent; }
 html[data-da="quantum"] .cu-nav-btn:hover{ color:var(--q-ink); }
 html[data-da="quantum"] .cu-nav-btn:hover .cu-ic{ border-color:var(--line); }
@@ -193,7 +193,7 @@ html[data-da="quantum"] .cu-nav-btn.on{ color:var(--q-ink); text-shadow:none; }
 html[data-da="quantum"] .cu-nav-btn.on .cu-ic{ clip-path:var(--clip-sm); }
 html[data-da="quantum"] .cu-nav-btn .cu-dot{ background:var(--danger); }
 @media (min-width:900px){
-  html[data-da="quantum"] body.cu-shell .cu-nav{ background:rgba(7,8,10,.88) !important; border-right:1px solid var(--line); }
+  html[data-da="quantum"] body.cu-shell .cu-nav{ background:rgb(var(--kd, 7 8 10) / .88) !important; border-right:1px solid var(--line); }
   html[data-da="quantum"] body.cu-shell .cu-nav::after{ content:none; }
   html[data-da="quantum"] .cu-rail-sec{ font-family:var(--f-mono) !important; letter-spacing:.16em !important; }
 }
@@ -218,15 +218,15 @@ html[data-da="quantum"] :is(.ds-price, .ds-qty, .cu-dk-cd, .cu-num){ font-family
 /* ---------- 10. Flottants : toasts, bandeaux, dialogues ---------- */
 html[data-da="quantum"] .toast{
   font-family:var(--f-hud) !important; font-weight:700; font-size:1.02rem !important; letter-spacing:.04em !important; text-transform:none;
-  background:rgba(12,13,16,.94) !important; color:var(--q-ink) !important; border:1px solid var(--line-2) !important; clip-path:var(--clip-sm);
+  background:rgb(var(--kd, 12 13 16) / .94) !important; color:var(--q-ink) !important; border:1px solid var(--line-2) !important; clip-path:var(--clip-sm);
   box-shadow:inset 3px 0 0 var(--accent), 0 20px 60px rgba(0,0,0,.6) !important; animation:qDock .55s var(--q-spring) both !important;
 }
 html[data-da="quantum"] :is(.modal-overlay, .ls-back){ background:rgba(3,3,5,.72) !important; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 html[data-da="quantum"] .modal-overlay:not([hidden]) .modal-card, html[data-da="quantum"] .ls-sheet{ animation:qBoot .5s var(--ease) both !important; }
 html[data-da="quantum"] :is(.messages-panel.msg-panel-anim, .online-panel.msg-panel-anim, .create-menu:not([hidden]), .settings-panel:not([hidden])){ animation:qDrop .32s var(--ease) both !important; }
-html[data-da="quantum"] :is(.create-menu button, .settings-panel .nav-row button):hover{ background:rgba(236,232,225,.08) !important; color:#fff !important; }
+html[data-da="quantum"] :is(.create-menu button, .settings-panel .nav-row button):hover{ background:rgb(var(--kw, 236 232 225) / .08) !important; color:#fff !important; }
 html[data-da="quantum"] .create-menu button:hover .icon{ color:var(--accent) !important; }
-html[data-da="quantum"] #boot{ background:rgba(7,8,10,.94) !important; }
+html[data-da="quantum"] #boot{ background:rgb(var(--kd, 7 8 10) / .94) !important; }
 
 /* ---------- 11. Micro-interactions (cu-q.js) ---------- */
 /* réticule de verrouillage : un seul élément qui glisse d'une cible à l'autre */
@@ -288,7 +288,7 @@ html[data-da="quantum"] #view-login .login-card h2{ font-size:1.6rem; }
   html[data-da="quantum"] body.cu-shell .cu-nav{
     left:0 !important; top:0 !important; bottom:0 !important; width:var(--q-nav) !important; padding:0 0 14px !important; gap:2px !important;
     align-items:stretch !important; overflow-x:hidden !important; overflow-y:auto !important; isolation:isolate;
-    border:0 !important; border-right:1px solid var(--line) !important; background:rgba(8,9,11,.9) !important; box-shadow:none !important; clip-path:none !important;
+    border:0 !important; border-right:1px solid var(--line) !important; background:rgb(var(--kd, 8 9 11) / .9) !important; box-shadow:none !important; clip-path:none !important;
   }
   html[data-da="quantum"] body.cu-shell .cu-nav::before, html[data-da="quantum"] body.cu-shell .cu-nav::after{ content:none !important; }
   /* marque : logo 2027 + mot-symbole */
@@ -367,7 +367,7 @@ html[data-da="quantum"] #view-login .login-card h2{ font-size:1.6rem; }
 /* ---------- 13.2 Barre de commande : quai + titre · « Où vas-tu ? » · actions ---------- */
 html[data-da="quantum"] body.cu-shell .app-topbar{
   height:68px; margin:0 0 30px; gap:18px; border-bottom:0 !important; background:none !important;
-  border-image:linear-gradient(rgba(7,8,10,.86), rgba(7,8,10,.86)) fill 0 / / 0 100vw; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-image:linear-gradient(rgb(var(--kd, 7 8 10) / .86), rgb(var(--kd, 7 8 10) / .86)) fill 0 / / 0 100vw; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
 }
 html[data-da="quantum"] body.cu-shell .app-topbar::after{ content:"" !important; left:-100vw !important; right:-100vw !important; bottom:0 !important; height:1px !important; background:var(--line) !important; }
 html[data-da="quantum"] .cu-sec-title{ order:1; display:flex !important; align-items:baseline; gap:10px; min-width:200px; flex:0 1 auto;
@@ -379,9 +379,9 @@ html[data-da="quantum"] .cu-sec-title:not([data-q-n])::before{ content:"" !impor
 /* barre de commande */
 .q-cmd{ display:none; }
 html[data-da="quantum"] .q-cmd{ order:2; appearance:none; cursor:pointer; flex:1 1 auto; max-width:560px; margin:0 auto; height:42px; display:flex; align-items:center; gap:12px; padding:0 14px;
-  color:var(--muted); background:rgba(236,232,225,.04); border:0; box-shadow:inset 0 0 0 1px var(--line-2); clip-path:var(--clip-sm); font-family:var(--f-body); font-size:.95rem; text-align:left;
+  color:var(--muted); background:rgb(var(--kw, 236 232 225) / .04); border:0; box-shadow:inset 0 0 0 1px var(--line-2); clip-path:var(--clip-sm); font-family:var(--f-body); font-size:.95rem; text-align:left;
   transition:box-shadow .2s, background .2s, color .2s; min-width:0; }
-html[data-da="quantum"] .q-cmd:hover{ background:rgba(236,232,225,.07); box-shadow:inset 0 0 0 1px rgba(236,232,225,.4); color:var(--q-ink); }
+html[data-da="quantum"] .q-cmd:hover{ background:rgb(var(--kw, 236 232 225) / .07); box-shadow:inset 0 0 0 1px rgb(var(--kw, 236 232 225) / .4); color:var(--q-ink); }
 html[data-da="quantum"] .q-cmd span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 html[data-da="quantum"] .q-cmd kbd{ font-family:var(--f-mono); font-size:.68rem; padding:3px 7px; border:1px solid var(--line-2); color:var(--text-2); background:none; }
 html[data-da="quantum"] .q-cmd svg{ flex:none; }
@@ -391,7 +391,7 @@ html[data-da="quantum"] body.cu-shell .app-topbar .topbar-actions{ order:3; marg
 /* palette de commande */
 .q-pal{ position:fixed; inset:0; z-index:90; display:flex; justify-content:center; align-items:flex-start; padding:12vh 16px 0; background:rgba(3,3,5,.62); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); animation:qFade .2s both; }
 .q-pal[hidden]{ display:none; }
-.q-pal-box{ width:min(640px, 100%); background:rgba(12,13,16,.98); box-shadow:inset 0 0 0 1px var(--line-2), 0 40px 120px rgba(0,0,0,.75), 0 0 80px -30px var(--accent); clip-path:var(--clip); animation:qDrop .32s var(--ease) both; }
+.q-pal-box{ width:min(640px, 100%); background:rgb(var(--kd, 12 13 16) / .98); box-shadow:inset 0 0 0 1px var(--line-2), 0 40px 120px rgba(0,0,0,.75), 0 0 80px -30px var(--accent); clip-path:var(--clip); animation:qDrop .32s var(--ease) both; }
 .q-pal-in{ display:flex; align-items:center; gap:12px; padding:0 18px; height:60px; border-bottom:1px solid var(--line); color:var(--muted); }
 .q-pal-in input{ all:unset; flex:1; min-width:0; height:auto !important; min-height:0 !important; padding:0 !important; margin:0 !important; border:0 !important; background:none !important; box-shadow:none !important; clip-path:none !important; outline:none !important;
   font-family:var(--f-body) !important; font-weight:400 !important; font-size:1.1rem !important; letter-spacing:0 !important; text-transform:none !important; color:var(--q-ink) !important; }
@@ -413,7 +413,7 @@ html[data-da="quantum"] body.cu-shell .app-topbar .topbar-actions{ order:3; marg
 
 /* ---------- 13.3 En-tête d'écran (.cu-hero) : grand numéro de quai en contour, titre, actions à droite ---------- */
 html[data-da="quantum"] .cu-hero{ display:grid !important; grid-template-columns:auto minmax(0,1fr) !important; align-items:end; gap:18px 20px; padding:0 0 28px !important; margin:0 0 6px !important; border-bottom:0; animation:none; }
-html[data-da="quantum"] .cu-hero::before{ content:attr(data-q-n); grid-column:1; grid-row:1; align-self:end; font-family:var(--f-hud); font-weight:800; font-size:4.6rem; line-height:.78; color:transparent; -webkit-text-stroke:1.5px rgba(236,232,225,.45); }
+html[data-da="quantum"] .cu-hero::before{ content:attr(data-q-n); grid-column:1; grid-row:1; align-self:end; font-family:var(--f-hud); font-weight:800; font-size:4.6rem; line-height:.78; color:transparent; -webkit-text-stroke:1.5px rgb(var(--kw, 236 232 225) / .45); }
 html[data-da="quantum"] .cu-hero:not([data-q-n])::before{ content:none; }
 html[data-da="quantum"] .cu-hero:not([data-q-n]){ grid-template-columns:minmax(0,1fr) !important; }
 html[data-da="quantum"] .cu-hero::after{ content:none !important; }
@@ -434,7 +434,7 @@ html[data-da="quantum"] .cu-hero .cu-scene{ display:none !important; }
 
 /* le pont (dashboard) : la mission en cours sur une plaque chaude, la route à droite */
 html[data-da="quantum"] .cu-hero.cu-home-head{ position:relative; isolation:isolate; grid-template-columns:minmax(0,1fr) minmax(0,520px) !important; align-items:stretch; gap:0; padding:0 !important; margin:0 0 30px !important; min-height:300px; overflow:hidden; clip-path:var(--clip);
-  background:radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--accent) 14%, #121317), #0c0d10 60%); box-shadow:inset 0 0 0 1px var(--line); }
+  background:radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--accent) 14%, var(--ks, #121317)), var(--ks, #0c0d10) 60%); box-shadow:inset 0 0 0 1px var(--line); }
 html[data-da="quantum"] .cu-hero.cu-home-head::before{ content:none; }
 html[data-da="quantum"] .cu-home-head .cu-hero-copy{ padding:28px 30px; grid-template-columns:minmax(0,1fr); grid-template-areas:"k" "t" "l" "a"; align-content:start; row-gap:0; }
 html[data-da="quantum"] .cu-home-head .cu-kicker{ margin:0 0 16px; }
@@ -468,9 +468,9 @@ html[data-da="quantum"] .cu-strip dd{ margin:0; font-family:var(--f-mono); font-
 
 /* ---------- 13.5 Sections numérotées : grand numéro de quai en contour ---------- */
 html[data-da="quantum"] .cu-sec-h{ align-items:flex-end !important; gap:22px; margin:0 0 30px; padding-bottom:16px; border-bottom:0; }
-html[data-da="quantum"] .cu-sec-h::after{ left:0; right:0; width:auto; height:1px; bottom:0; background:linear-gradient(90deg, var(--accent), rgba(236,232,225,.16) 160px, rgba(236,232,225,.06)); box-shadow:none; }
+html[data-da="quantum"] .cu-sec-h::after{ left:0; right:0; width:auto; height:1px; bottom:0; background:linear-gradient(90deg, var(--accent), rgb(var(--kw, 236 232 225) / .16) 160px, rgb(var(--kw, 236 232 225) / .06)); box-shadow:none; }
 html[data-da="quantum"] .cu-sec-k{ background:none !important; padding:0 !important; margin:0 !important; align-self:flex-end !important;
-  font-family:var(--f-hud) !important; font-weight:800; font-size:4.6rem !important; line-height:.78 !important; color:transparent !important; -webkit-text-stroke:1.5px rgba(236,232,225,.55); }
+  font-family:var(--f-hud) !important; font-weight:800; font-size:4.6rem !important; line-height:.78 !important; color:transparent !important; -webkit-text-stroke:1.5px rgb(var(--kw, 236 232 225) / .55); }
 html[data-da="quantum"] .cu-sec-tt h2{ font-size:2.3rem !important; letter-spacing:.01em !important; line-height:.9; }
 html[data-da="quantum"] .cu-sec-tt p{ margin-top:8px; color:var(--muted); font-size:1rem; }
 html[data-da="quantum"] .cu-sec-h .mk-link{ align-self:flex-end; }
@@ -509,7 +509,7 @@ html[data-da="quantum"] #app section:not([hidden]){ animation:none; }
 
 /* ---------- 14.1 Onglets : segment, la pastille d'accent glisse (rail .q-rail de cu-q.js) ---------- */
 html[data-da="quantum"] :is(.tabs, .tabs-client):not([hidden]){ display:inline-flex; width:auto !important; max-width:100%; width:max-content !important; align-self:flex-start; justify-self:start; flex:none !important; gap:0 !important; padding:3px !important; margin-bottom:26px; isolation:isolate;
-  border:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-sm); background:rgba(8,9,11,.6) !important; overflow-x:auto; scrollbar-width:none; }
+  border:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-sm); background:rgb(var(--kd, 8 9 11) / .6) !important; overflow-x:auto; scrollbar-width:none; }
 html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn{ height:38px !important; padding:0 16px !important; border:0 !important; background:none !important; box-shadow:none !important;
   font-family:var(--f-hud) !important; font-weight:800 !important; font-size:1.02rem !important; letter-spacing:.03em !important; text-transform:uppercase; color:var(--muted) !important; z-index:1; transition:color .25s; white-space:nowrap; }
 html[data-da="quantum"] :is(.tabs, .tabs-client) .tab-btn:hover{ color:var(--q-ink) !important; }
@@ -529,13 +529,13 @@ html[data-da="quantum"] .ds-card-k > *{ pointer-events:auto; }
 html[data-da="quantum"] .ds-card-kind{ font-family:var(--f-mono) !important; font-size:.62rem !important; letter-spacing:.12em !important; color:var(--muted) !important; }
 html[data-da="quantum"] .ds-card-kind svg{ display:none; }
 html[data-da="quantum"] .ds-card-media{ position:relative; overflow:hidden; border:0 !important; clip-path:polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px);
-  background:radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 20%, #14161a) 0, #0b0c0f 70%) !important; }
+  background:radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 20%, var(--ks, #14161a)) 0, var(--ks, #0b0c0f) 70%) !important; }
 html[data-da="quantum"] .ds-card-media::before{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.7;
-  background:linear-gradient(rgba(236,232,225,.05) 1px, transparent 1px) 0 0/100% 22px, linear-gradient(90deg, rgba(236,232,225,.05) 1px, transparent 1px) 0 0/22px 100%; }
+  background:linear-gradient(rgb(var(--kw, 236 232 225) / .05) 1px, transparent 1px) 0 0/100% 22px, linear-gradient(90deg, rgb(var(--kw, 236 232 225) / .05) 1px, transparent 1px) 0 0/22px 100%; }
 html[data-da="quantum"] .ds-card-media > *{ position:relative; z-index:1; }
 html[data-da="quantum"] .ds-card-media > :is(svg, .ds-ph, .card-ph){ filter:drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 60%, transparent)); transition:transform .6s var(--ease); }
 html[data-da="quantum"] .ds-card:hover .ds-card-media > :is(svg, .ds-ph, .card-ph){ transform:scale(1.12) rotate(-4deg); }
-html[data-da="quantum"] .ds-card-b, html[data-da="quantum"] .ds-card-f{ background:#0e0f12 !important; box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line); }
+html[data-da="quantum"] .ds-card-b, html[data-da="quantum"] .ds-card-f{ background:var(--ks, #0e0f12) !important; box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line); }
 html[data-da="quantum"] .ds-card-b{ flex:1; padding:14px 16px 8px !important; border:0 !important; }
 html[data-da="quantum"] .ds-card-f{ padding:8px 16px 14px !important; border:0 !important; clip-path:polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line), inset 0 -1px 0 var(--line); }
 html[data-da="quantum"] .ds-card-b:last-child{ clip-path:polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); box-shadow:inset 1px 0 0 var(--line), inset -1px 0 0 var(--line), inset 0 -1px 0 var(--line); }
@@ -548,7 +548,7 @@ html[data-da="quantum"] .ds-card.is-link .ds-card-f{ display:flex; align-items:c
 
 /* ---------- 14.3 Jobs : le tableau des départs ---------- */
 html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid){ display:flex !important; flex-direction:column; gap:0 !important; position:relative; isolation:isolate; }
-html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid)::before{ content:""; position:absolute; inset:0; z-index:-1; clip-path:var(--clip); background:linear-gradient(180deg, rgba(22,24,28,.92), rgba(12,13,16,.94)); box-shadow:inset 0 0 0 1px var(--line); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid)::before{ content:""; position:absolute; inset:0; z-index:-1; clip-path:var(--clip); background:linear-gradient(180deg, rgb(var(--kd, 22 24 28) / .92), rgb(var(--kd, 12 13 16) / .94)); box-shadow:inset 0 0 0 1px var(--line); }
 html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job{
   display:grid !important; grid-template-columns:132px minmax(0,1fr) 180px 210px; column-gap:20px; row-gap:3px; align-items:center; align-content:center;
   min-height:76px; padding:14px 20px !important; margin:0 !important; border:0 !important; border-top:1px solid var(--line) !important; border-radius:0 !important;
@@ -575,7 +575,7 @@ html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw{ grid-column:3; gri
 html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw b{ font-family:var(--f-mono) !important; font-weight:700 !important; font-size:1.1rem !important; color:var(--accent) !important; }
 html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-rw small{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.08em; color:var(--muted); }
 html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots{ grid-column:4; grid-row:1 / span 2; justify-self:end; display:flex; align-items:center; gap:4px; }
-html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots i{ width:12px !important; height:18px !important; border:0 !important; background:rgba(236,232,225,.12) !important; clip-path:polygon(3px 0, 100% 0, 100% 100%, 0 100%, 0 3px); }
+html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots i{ width:12px !important; height:18px !important; border:0 !important; background:rgb(var(--kw, 236 232 225) / .12) !important; clip-path:polygon(3px 0, 100% 0, 100% 100%, 0 100%, 0 3px); }
 html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots i.on{ background:var(--q-ink) !important; }
 html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-slots b{ margin-left:6px; font-family:var(--f-mono); font-size:.78rem; color:var(--text-2); }
 html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-by{ grid-column:4; justify-self:end; margin:0 !important; padding:0 !important; border:0 !important; }
@@ -592,7 +592,7 @@ html[data-da="quantum"] .cu-jgrid:not(.cu-evgrid) .cu-job-by{ grid-column:4; jus
 /* ---------- 14.4 Parcours (trade, créations) : rail d'étapes numéroté ---------- */
 html[data-da="quantum"] .ds-fn-rail{ counter-reset:qstep; gap:0 !important; }
 html[data-da="quantum"] .ds-fn-seg{ counter-increment:qstep; display:grid !important; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; column-gap:12px; row-gap:2px; align-items:end;
-  padding:12px 14px !important; color:var(--muted); box-shadow:inset 0 -2px 0 rgba(236,232,225,.1); transition:color .2s, box-shadow .3s; }
+  padding:12px 14px !important; color:var(--muted); box-shadow:inset 0 -2px 0 rgb(var(--kw, 236 232 225) / .1); transition:color .2s, box-shadow .3s; }
 html[data-da="quantum"] .ds-fn-seg::before{ content:counter(qstep, decimal-leading-zero); grid-column:1; grid-row:1 / span 2; font-family:var(--f-hud); font-weight:800; font-size:2.1rem; line-height:.8; color:transparent; -webkit-text-stroke:1.2px var(--muted); }
 html[data-da="quantum"] .ds-fn-seg.is-done::before{ -webkit-text-stroke-color:var(--text-2); }
 html[data-da="quantum"] .ds-fn-seg[data-fn-pre]::before{ content:"+"; }
@@ -614,6 +614,3 @@ html[data-da="quantum"] .ds-fn-search input{ border:0 !important; background:non
 }
 
 /* ---------- Menu › Apparence : aperçu des deux styles (visible quelle que soit la DA) ---------- */
-.cu-me-c.cu-me-da-quantum i{ background:radial-gradient(1.2px 1.2px at 18% 30%, #fff 99%, transparent), radial-gradient(1px 1px at 62% 22%, #fff 99%, transparent), radial-gradient(1.4px 1.4px at 80% 64%, var(--c) 99%, transparent), radial-gradient(1px 1px at 38% 70%, #fff 99%, transparent),
-  radial-gradient(120% 90% at 50% 160%, color-mix(in srgb, var(--c) 45%, #07080a) 0 48%, transparent 50%), #07080a; }
-.cu-me-c.cu-me-da-terminal i{ background:repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px), linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, #050709), color-mix(in srgb, var(--c) 12%, #050709)); }

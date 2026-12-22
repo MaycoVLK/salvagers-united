@@ -1,7 +1,7 @@
 /* =====================================================================
    COURIERS UNITED · Menu du joueur (avatar en haut à droite)
    Carte d'identité + raccourcis (Profil, Mon entreprise), puis des lignes de réglages qui ouvrent des sous-menus
-   (Apparence : style du site Quantum / Terminal, couleur, mode ; Sons) avec une transition latérale ; Aide (visite, nouveautés, FAQ, overlay) ; Déconnexion.
+   (Apparence : style et palette du site, cu-look.js ; Sons) avec une transition latérale ; Aide (visite, nouveautés, FAQ, overlay) ; Déconnexion.
    Le panneau (#settingsPanel) est dans index.html ; cu-app.js continue de remplir ses id historiques
    (chipName, chipRoleLabel, panel-lang-*, panelSound*, themePicker) et d'ouvrir / fermer le panneau.
    Clavier : Échap revient au menu principal, puis ferme. Styles : cu-ds.css, section « MENU DU JOUEUR ».
@@ -11,17 +11,16 @@
   var d = document, w = window;
   var TX = {
     fr:{ profile:'Profil et réglages', company:'Mon entreprise', kPrefs:'Réglages', kHelp:'Aide', lang:'Langue', theme:'Apparence', sound:'Sons',
-      news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kColor:'Couleur du terminal', kDa:'Style du site', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Couleur du site', pals:{ '':'Ambre', cobalt:'Cobalt', radar:'Radar', soleil:'Soleil' }, kMode:'Mode', volume:'Volume',
+      news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kStyle:'Style du site', kMode:'Mode', volume:'Volume',
       on:'Activés', off:'Coupés', sndT:'Sons de notification', sndS:'Messages, échanges, livraisons, jobs.',
       hot:'Marchandises volées', hotS:'Mode pirate : « Où vendre » ne garde que les terminaux sans questions.', hotOn:'Activé', hotOff:'Désactivé',
-      colors:{ orange:'Orange', vert:'Vert', bleu:'Bleu', violet:'Violet', blanc:'Blanc', jaune:'Jaune' }, pirate:'Pirate' },
+      pirate:'Pirate' },
     en:{ profile:'Profile & settings', company:'My company', kPrefs:'Settings', kHelp:'Help', lang:'Language', theme:'Appearance', sound:'Sounds',
-      news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kColor:'Terminal colour', kDa:'Site style', das:{ quantum:'Quantum', terminal:'Terminal' }, kPal:'Site colour', pals:{ '':'Amber', cobalt:'Cobalt', radar:'Radar', soleil:'Sun' }, kMode:'Mode', volume:'Volume',
+      news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kStyle:'Site style', kMode:'Mode', volume:'Volume',
       on:'On', off:'Off', sndT:'Notification sounds', sndS:'Messages, trades, deliveries, jobs.',
       hot:'Stolen goods', hotS:'Pirate mode: "Where to sell" keeps only no-questions-asked terminals.', hotOn:'On', hotOff:'Off',
-      colors:{ orange:'Orange', vert:'Green', bleu:'Blue', violet:'Purple', blanc:'White', jaune:'Yellow' }, pirate:'Pirate' }
+      pirate:'Pirate' }
   };
-  var SW = { orange:'#ffa43a', vert:'#3cf08c', bleu:'#4fc8ff', violet:'#c07bff', blanc:'#f2f2f2', jaune:'#ffd447' };
   var IC = {
     profile:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-4 3.8-6 7.5-6s6.6 2 7.5 6"/>',
     company:'<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
@@ -39,7 +38,6 @@
   function $(id){ return d.getElementById(id); }
   function panel(){ return $('settingsPanel'); }
   function close(){ var p = panel(); if(p) p.hidden = true; }
-  function color(){ return d.documentElement.getAttribute('data-color') || 'orange'; }
   function soundOn(){ try{ return localStorage.getItem('su-sound') !== 'off'; }catch(e){ return true; } }
   function vol(){ var s = $('panelSoundVolumeSlider'); return s ? +s.value : 60; }
   function hot(){ return !!(w.CUSell && w.CUSell.hot && w.CUSell.hot()); }
@@ -53,23 +51,10 @@
     var p = panel(); if(!p) return; var t = L();
     [].forEach.call(p.querySelectorAll('[data-t]'), function(el){ var v = t[el.getAttribute('data-t')]; if(v != null && el.textContent !== v) el.textContent = v; });
     [].forEach.call(p.querySelectorAll('[data-ic]'), function(el){ if(!el.firstChild) el.innerHTML = '<svg viewBox="0 0 24 24">' + (IC[el.getAttribute('data-ic')] || '') + '</svg>'; });
-    var c = color(), tv = p.querySelector('[data-v="theme"]');
-    if(tv) tv.innerHTML = '<i class="cu-me-dot" style="--c:' + (hot() ? '#ff3a30' : 'var(--accent)') + '"></i>' + esc(hot() ? t.pirate : t.pals[w.CUQ && w.CUQ.pal ? w.CUQ.pal() : ''] || t.pals['']);
+    var lg = t === TX.en ? 'en' : 'fr', tv = p.querySelector('[data-v="theme"]');
+    if(tv) tv.innerHTML = '<i class="cu-me-dot" style="--c:' + (hot() ? '#ff3a30' : 'var(--accent)') + '"></i>' + esc(hot() ? t.pirate : w.CULook ? w.CULook.label(lg) : '');
     var sv = p.querySelector('[data-v="sound"]'); if(sv) sv.textContent = soundOn() ? t.on + ' · ' + vol() + ' %' : t.off;
-    var box = $('cuMeSw');
-    if(box) box.innerHTML = Object.keys(SW).map(function(k, i){
-      return '<button type="button" class="cu-me-c' + (k === c ? ' on' : '') + '" data-col="' + k + '" style="--c:' + SW[k] + ';--i:' + i + '" aria-pressed="' + (k === c) + '">' +
-        '<i aria-hidden="true"></i><span>' + esc(t.colors[k]) + '</span></button>'; }).join('');
-    // le site ne garde que le style Terminal (l'ADN du site) : le joueur choisit seulement sa couleur (ambre d'origine ou une palette)
-    var kc = p.querySelector('[data-t="kColor"]'); if(kc){ kc.hidden = false; kc.textContent = t.kPal; kc.setAttribute('data-t', 'kPal'); }
-    var kp = p.querySelector('[data-t="kPal"]'); if(kp){ kp.hidden = false; kp.textContent = t.kPal; }
-    var pb = $('cuMeSw'), pc = w.CUQ && w.CUQ.pal ? w.CUQ.pal() : '';
-    if(pb){
-      pb.hidden = false;
-      var PC = { '':'#ffa43a', cobalt:'#4d8dff', radar:'#b8f24a', soleil:'#ffd43b' };
-      pb.innerHTML = ['', 'cobalt', 'radar', 'soleil'].map(function(k, i){ var on = k === pc;
-        return '<button type="button" class="cu-me-c' + (on ? ' on' : '') + '" data-palpick="' + k + '" style="--c:' + PC[k] + ';--i:' + i + '" aria-pressed="' + on + '"><i aria-hidden="true"></i><span>' + esc(t.pals[k]) + '</span></button>'; }).join('');
-    }
+    var box = $('cuMeSw'); if(box && w.CULook) box.innerHTML = w.CULook.picker(lg);   // style du site et palette (cu-look.js)
     var hb = $('cuMeHot'); if(hb) hb.innerHTML = sw(hot(), t.hot, hot() ? t.hotOn : t.hotOff, 'data-hot') + '<p class="cu-me-hint">' + esc(t.hotS) + '</p>';
     var sb = $('cuMeSnd'); if(sb) sb.innerHTML = sw(soundOn(), t.sndT, soundOn() ? t.on : t.off, 'data-snd-on') + '<p class="cu-me-hint">' + esc(t.sndS) + '</p>';
     var vl = p.querySelector('.cu-me-vol'); if(vl) vl.classList.toggle('is-off', !soundOn());
@@ -99,12 +84,10 @@
   function onClick(e){
     var p = panel(), b;
     // tout clic qui redessine le panneau reste dans le panneau (sinon cu-app.js le prendrait pour un clic à côté)
-    if(e.target.closest('[data-sub], [data-back], [data-col], [data-hot], [data-snd-on], [data-dapick], [data-palpick]')) e.stopPropagation();
+    if(e.target.closest('[data-sub], [data-back], [data-look-pick], [data-pal-pick], [data-hot], [data-snd-on]')) e.stopPropagation();
     if((b = e.target.closest('[data-sub]'))){ view(b.getAttribute('data-sub')); return; }
     if(e.target.closest('[data-back]')){ view('main', p.getAttribute('data-at')); return; }
-    if((b = e.target.closest('[data-col]'))){ try{ applyColor(b.getAttribute('data-col')); }catch(err){} if(hot() && w.CUSell) w.CUSell.setHot(false); paint(); return; }
-    if((b = e.target.closest('[data-palpick]'))){ if(w.CUQ && w.CUQ.pal) w.CUQ.pal(b.getAttribute('data-palpick')); paint(); return; }
-    if((b = e.target.closest('[data-dapick]'))){ if(w.CUQ) w.CUQ.set(b.getAttribute('data-dapick')); paint(); return; }
+    if(w.CULook && w.CULook.click(e)){ if(hot() && w.CUSell) w.CUSell.setHot(false); paint(); return; }
     if(e.target.closest('[data-hot]')){ if(w.CUSell) w.CUSell.setHot(!hot()); paint(); return; }
     if(e.target.closest('[data-snd-on]')){ try{ toggleNotifSound(); }catch(err){} paint(); return; }
     if((b = e.target.closest('[data-me]'))){
@@ -137,7 +120,7 @@
     new MutationObserver(function(){ var a = d.querySelector('.avatar-gear-btn'); if(a){ a.classList.toggle('is-open', !p.hidden); a.setAttribute('aria-expanded', String(!p.hidden)); } }).observe(p, { attributes:true, attributeFilter:['hidden'] });
     var oSL = w.setLang;
     if(typeof oSL === 'function') w.setLang = function(){ var r = oSL.apply(this, arguments); paint(); return r; };
-    w.addEventListener('cu-hot', paint);
+    w.addEventListener('cu-hot', paint); w.addEventListener('cu-look', paint);
     var src = $('chipAvatarImg'); if(src) new MutationObserver(avatar).observe(src, { attributes:true, attributeFilter:['src', 'hidden'] });
     paint();
   }

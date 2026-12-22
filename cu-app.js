@@ -10729,7 +10729,7 @@ function subscribeProfileChannel(){
     .on('postgres_changes', { event:'UPDATE', schema:'public', table:'profiles', filter:`id=eq.${session.user.id}` }, (payload) => {
       const wasCourierOrAdmin = profile && (profile.is_courier || profile.role === 'admin');
       const wasSellerOrAdmin = profile && (profile.is_seller || profile.role === 'admin');
-      profile = payload.new;
+      profile = payload.new; lookSync();
       // Si le rôle vient de changer (ex: candidature coursier/vendeur acceptée), on réabonne les canaux
       // "orders" scopés par rôle (voir subscribeDataChannels) pour que le nouveau coursier/vendeur reçoive
       // désormais le flux qui le concerne, sans attendre un rechargement complet de la page.
@@ -11321,10 +11321,12 @@ async function notifyDiscordPurchased(order){
 }
 
 // --- AUTH BOOTSTRAP ---
+// style choisi par le joueur (cu-look.js) : le même sur tous ses appareils et dans l'overlay
+function lookSync(){ if(window.CULook) CULook.sync(profile, v => { if(session) sb.from('profiles').update({ ui_look: v }).eq('id', session.user.id).then(() => {}, () => {}); }); }
 async function loadProfile(){
   if(!session) { profile = null; return; }
   const { data } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
-  profile = data;
+  profile = data; lookSync();
 }
 
 async function initAuth(){

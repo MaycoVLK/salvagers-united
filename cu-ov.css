@@ -59,7 +59,7 @@ html[data-fmt="compact"] #engine{ right:auto; bottom:auto; width:calc(100% / 1.1
 html[data-fmt="large"] .is-c, html[data-fmt="compact"] .is-l{ display:none; }
 .ov-sos{ all:unset; box-sizing:border-box; cursor:pointer; position:relative; height:40px; padding:0 14px 0 11px; display:flex; align-items:center; gap:8px; color:var(--low); clip-path:var(--cut); background:color-mix(in srgb, var(--low) 14%, transparent); transition:background .15s, color .15s; }
 .ov-sos svg{ width:18px; height:18px; fill:currentColor; } .ov-sos b{ font-family:var(--f-hud); font-weight:700; font-size:19px; letter-spacing:.08em; line-height:1; }
-.ov-sos:hover, .ov-sos.is-live{ color:#fff; background:var(--low); } .ov-sos.is-ok{ color:#06130c; background:var(--ok); }
+.ov-sos:hover, .ov-sos.is-live{ color:#fff; background:var(--low); } .ov-sos.is-ok{ color:var(--kon, #06130c); background:var(--ok); }
 .ov-upd{ all:unset; box-sizing:border-box; cursor:pointer; height:40px; padding:0 14px; display:flex; align-items:center; gap:8px; color:var(--t-on); background:var(--accent); clip-path:var(--cut); } .ov-upd b{ font-family:var(--f-hud); font-weight:700; font-size:16px; }
 
 /* trois faces superposées : personnage, vaisseau, liaison. On passe de l'une à l'autre en basculant */

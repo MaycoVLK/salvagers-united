@@ -24,11 +24,11 @@ html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"]{
   --text:#e8ecf4; --text-2:#b3bccb; --muted:#8791a3; --faint:#566072; --pop-bg:#0d111a; --on-accent:#050812; --warn:#9fe3ff;
 }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#e8ecf4; --ink2:#b3bccb; --mute:#8791a3; --faint:#566072; --line:rgba(200,215,255,.1); --line2:rgba(200,215,255,.24); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #080b12) 0, #06080d 16%); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .spx .nav{ background:rgba(7,9,15,.92); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgba(17,22,34,.92), rgba(9,12,19,.94)); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #0f1524), #090c13 60%); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:#090c13 !important; }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, var(--ks, #080b12)) 0, var(--ks, #06080d) 16%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .spx .nav{ background:rgb(var(--kd, 7 9 15) / .92); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgb(var(--kd, 17 22 34) / .92), rgb(var(--kd, 9 12 19) / .94)); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, var(--ks, #0f1524)), var(--ks, #090c13) 60%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:var(--ks, #090c13) !important; }
 /* RADAR */
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"]:not(.cu-pirate){ --accent:#b8f24a; }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"]{
@@ -37,11 +37,11 @@ html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"]{
   --text:#e9eee2; --text-2:#b6bfab; --muted:#889280; --faint:#58614f; --pop-bg:#0f130c; --on-accent:#0a1004; --warn:#ffd447;
 }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#e9eee2; --ink2:#b6bfab; --mute:#889280; --faint:#58614f; --line:rgba(215,235,190,.1); --line2:rgba(215,235,190,.24); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #0a0c08) 0, #070906 16%); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx .nav{ background:rgba(8,10,7,.92); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgba(20,25,16,.92), rgba(11,14,9,.94)); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #10140c), #0b0e09 60%); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:#0b0e09 !important; }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, var(--ks, #0a0c08)) 0, var(--ks, #070906) 16%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx .nav{ background:rgb(var(--kd, 8 10 7) / .92); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgb(var(--kd, 20 25 16) / .92), rgb(var(--kd, 11 14 9) / .94)); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, var(--ks, #10140c)), var(--ks, #0b0e09) 60%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:var(--ks, #0b0e09) !important; }
 /* BRAISE */
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"]:not(.cu-pirate){ --accent:#ffd43b; }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"]{
@@ -50,11 +50,11 @@ html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"]{
   --text:#f5f1e2; --text-2:#c6bfa6; --muted:#979078; --faint:#615b48; --pop-bg:#14120b; --on-accent:#1a1400; --warn:#ffb35c;
 }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#f5f1e2; --ink2:#c6bfa6; --mute:#979078; --faint:#615b48; --line:rgba(255,225,130,.1); --line2:rgba(255,225,130,.24); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, #0c0b07) 0, #090805 16%); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx .nav{ background:rgba(11,10,6,.92); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgba(26,23,14,.92), rgba(14,13,8,.94)); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, #19160c), #0d0c08 60%); }
-html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:#0d0c08 !important; }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .q-limb{ background:radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 12%, var(--ks, #0c0b07)) 0, var(--ks, #090805) 16%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx .nav{ background:rgb(var(--kd, 11 10 6) / .92); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] :is(.spx .plate::before, .spx .sp-jcard){ background:linear-gradient(180deg, rgb(var(--kd, 26 23 14) / .92), rgb(var(--kd, 14 13 8) / .94)); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx .plate.hot::before{ background:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--a) 14%, var(--ks, #19160c)), var(--ks, #0d0c08) 60%); }
+html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] :is(.spx.sp-dr .drawer, body.sp-on #cuJobModal:not(.sp-jf) > .cu-jmodal-card){ background:var(--ks, #0d0c08) !important; }
 
 /* ---------- Palettes · Terminal : seul l'accent change, la console teinte tout le reste à partir de lui ---------- */
 html[data-skin="terminal"][data-pal="cobalt"]:not(.cu-pirate){ --accent:#4d8dff; }
@@ -191,7 +191,7 @@ html[data-skin="terminal"] .spx .hold.on-a .f{ background:repeating-linear-gradi
 html[data-skin="terminal"] .spx .seg .pill{ background:repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0,0,0,.07) 7px 14px), var(--a); }
 html[data-skin="terminal"] .spx .seg button[aria-pressed="true"]{ color:var(--t-on); }
 html[data-skin="terminal"] .spx .chip.on{ color:var(--a); }
-html[data-skin="terminal"] .spx :is(.ib, .sp-onl, .cmd){ background:rgba(20,18,15,.8) !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
+html[data-skin="terminal"] .spx :is(.ib, .sp-onl, .cmd){ background:rgb(var(--kd, 20 18 15) / .8) !important; box-shadow:inset 0 0 0 1px var(--line) !important; }
 html[data-skin="terminal"] body.sp-on #cuJobModal [data-j="accept"]{ color:var(--a) !important; background:color-mix(in srgb, var(--a) 5%, transparent) !important; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--a) 40%, transparent) !important; }
 /* pages historiques gardées dans la nouvelle DA (formulaires, gestion…) : mêmes boutons */
 html[data-skin="terminal"] body.sp-on .btn-primary{ background:repeating-linear-gradient(-45deg, transparent 0 7px, rgba(0,0,0,.07) 7px 14px), var(--accent) !important; color:var(--t-on) !important; }
@@ -206,5 +206,4 @@ html[data-skin="terminal"] .spx :is(.seg button, .chip, .btn, .hold .t, .navi .l
 html[data-skin="terminal"] .spx .seg button{ justify-content:center; }
 html[data-skin="terminal"] .spx .hold .t{ display:flex; justify-content:center; }
 html[data-skin="terminal"] .spx .navi .l{ display:flex; }
-/* couleurs du style : les quatre pastilles sur une ligne */
-#cuMeSw{ grid-template-columns:repeat(4, minmax(0, 1fr)) !important; }
+

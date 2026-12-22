@@ -44,7 +44,7 @@
         arcade:['L\'arcade','Des jeux pour les trajets : Soute, Embuscade dans Pyro, Assaut au sol, et des échecs Drake en différé contre un autre joueur.'],
         chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur, puis jouez chacun à votre rythme.'],
         pilot:['Ton profil','Ton pseudo RSI, la langue, les sons, le style du site… et le bouton pour revoir cette visite.'],
-        style:['Ton Couriers United à toi','Quatre styles : Terminal, Néon, Casse, Rétro. Chacun a ses couleurs, son fond et ses animations. L\'overlay suit ton choix.'],
+        style:['Ton Couriers United à toi','Quatre styles : Terminal, Néon, Matériel de bord, Rétro. Chacun a ses couleurs, son fond et ses animations. L\'overlay suit ton choix.'],
         company:['Mon entreprise','Ton dossier de pilote : tes rangs, tes succès, tes cadres animés et ton shop.'],
         overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : ton dashboard, les jobs, le commerce, la messagerie, sans Alt+Tab. À installer depuis le Microsoft Store (page Overlay, dans la FAQ).']
       }
@@ -77,7 +77,7 @@
         arcade:['The arcade','Games for the trip: Cargo Hold, Pyro Ambush, Ground Assault, and Drake chess by correspondence against another player.'],
         chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 by correspondence: challenge a player, then you each play at your own pace.'],
         pilot:['Your profile','Your RSI handle, language, sounds, the site style… and the button to replay this tour.'],
-        style:['Make Couriers United yours','Four styles: Terminal, Neon, Scrapyard, Retro. Each has its own colours, background and animations. The overlay follows your choice.'],
+        style:['Make Couriers United yours','Four styles: Terminal, Neon, Ship hardware, Retro. Each has its own colours, background and animations. The overlay follows your choice.'],
         company:['My company','Your pilot file: your ranks, achievements, animated frames and your shop.'],
         overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: your dashboard, jobs, trade and messages, no Alt+Tab. Install it from Microsoft Store (Overlay page, in the FAQ).']
       }

@@ -429,7 +429,7 @@
         var c = s[2] === 2 ? 'var(--ink)' : s[2] === 1 ? 'var(--a)' : 'var(--line2)';
         return '<div style="border-top:3px solid ' + c + ';padding-top:8px"><div class="cd' + (s[2] === 1 ? ' acc' : '') + '" style="font-size:17px' + (s[2] === 0 ? ';color:var(--mute)' : '') + '">' + pad(i + 1) + ' ' + esc(s[0]) + '</div><div class="mono" style="font-size:11px;color:' + (s[2] === 0 ? 'var(--faint)' : 'var(--mute)') + '">' + esc(s[1]) + '</div></div>';
       }).join('') + '</div></div>' +
-      '<div class="sp-mr" data-holo="' + (m.kind === 'job' ? JOB_HO[m.cat] || 'ship' : 'hauler') + '">' + holoRoute(m) + '<div class="sp-mb">' + (m.btn2 ? '<button type="button" class="btn s sm" data-act="' + m.act2 + '">' + esc(m.btn2) + '</button>' : '') + '<button type="button" class="btn s sm" data-act="' + m.act + '">' + esc(m.btn) + ' ' + ARR + '</button></div></div></section>';
+      '<div class="sp-mr" data-holo="' + (m.kind === 'job' ? JOB_HO[m.cat] || 'ship' : 'hauler') + '">' + holoRoute(m) + '<i class="sp-knob" aria-hidden="true"></i><div class="sp-mb">' + (m.btn2 ? '<button type="button" class="btn s sm" data-act="' + m.act2 + '">' + esc(m.btn2) + '</button>' : '') + '<button type="button" class="btn s sm" data-act="' + m.act + '">' + esc(m.btn) + ' ' + ARR + '</button></div></div></section>';
   }
   // messages non lus reçus de joueurs (messages directs) : une petite requête, au plus une fois par minute
   var unr = { at:0, rows:[], other:0 };

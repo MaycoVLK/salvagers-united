@@ -1,5 +1,5 @@
 /* =====================================================================
-   COURIERS UNITED · CUHolo, les objets 3D filaires du style Rétro (chargé par cu-look.js, seulement avec ce style)
+   COURIERS UNITED · CUHolo, les objets 3D filaires du style Rétro et les petits écrans animés de Rétro et de Matériel de bord (chargé par cu-look.js, seulement avec ces styles)
    ---------------------------------------------------------------------
    Dessin maison en canvas 2D, sans bibliothèque : des pièces (extrusions, révolutions), triées de l'arrière vers l'avant.
    Où : partout où un élément porte data-holo="objet" (cu-sp.js), plus la liste HOSTS. Le canvas est ajouté DANS l'élément :
@@ -123,6 +123,14 @@ var FLAT = {
     // bords fondus
     g.globalCompositeOperation = 'destination-in'; var q = g.createLinearGradient(0, 0, W, 0); q.addColorStop(0, 'transparent'); q.addColorStop(.12, '#000'); q.addColorStop(.88, '#000'); q.addColorStop(1, 'transparent'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
   },
+  // écran rétro-éclairé du module « prochaine action » : ce qu'il y a à faire défile, au-dessus d'un vumètre
+  lcd:function(g, W, H, t, C, r, bg, b, el){
+    var cs = getComputedStyle(el), ink = cs.getPropertyValue('--b-li').trim(), p = 11 * r, s = [].map.call(el.querySelectorAll(':scope > .cd, :scope > div:not(.cd)'), function(e){ return e.textContent.trim(); }).join(' · ').toUpperCase() + ' · ';
+    g.save(); g.beginPath(); g.rect(p, p, W - 2 * p, H - 2 * p); g.clip(); g.fillStyle = ink; g.font = '700 ' + 13 * r + "px 'LK B612M', monospace"; g.textBaseline = 'middle'; while(s.length < 60) s += s;
+    var w1 = g.measureText(s).width, x = p - (t * 34 * r) % w1; g.fillText(s, x, p + 13 * r); g.fillText(s, x + w1, p + 13 * r);
+    var n = 30, bw = (W - 2 * p - 12 * r) / n, h = H - 2 * p - 34 * r; if(h > 4) for(var i = 0; i < n; i++){ var v = .5 + .5 * Math.sin(Math.floor(t * 9 + i * 3.7) * 12.9898 + i * 4.1) * Math.sin(t * 1.7 + i * .5), k = Math.max(1, Math.round(v * h / (4 * r))); for(var q = 0; q < k; q++) g.fillRect(p + 6 * r + i * bw, H - p - 4 * r - (q + 1) * 4 * r + r, bw - 2.5 * r, 3 * r); }
+    g.restore();
+  },
   route:function(g, W, H, t, C, r, bg, b){
     var R = H * .3, A = [W * .25, H * .64], B = [W * .8, H * .34];
     [[A, R, 1], [B, R * .62, -1]].forEach(function(q){ solid(g, W, H, 'globe', t * .25 * q[2], C, r, bg, { x:q[0][0] / W, y:q[0][1] / H, s:q[1] / (Math.min(W, H) * .4), lw:.8, b:b }); });
@@ -134,7 +142,7 @@ var FLAT = {
 function playing(){ return d.body.classList.contains('cu-mp-playing') || !!d.querySelector('.sp-offs.on'); }
 
 /* ---------- où : [sélecteur, objet, réglages] ; data-holo dans la page l'emporte ---------- */
-var HOSTS = [
+var HOSTS = { retro:[
   ['.spx .sp-mission .sp-mr', 'ship', { w:1.2, s:1.02, y0:.75, sp:.22, pad:1.75, py:-.72, cy:.46, drag:1 }],
   ['.spx .crate .vis:not(:has(img))', 'crate', { y0:.5, sp:.25 }],
   ['.spx .sp-jimg:not(:has(img))', 'crates', { y0:.7, sp:.25, s:.92 }],
@@ -145,16 +153,21 @@ var HOSTS = [
   ['body.sp-on .ds-fn-choices:not(.is-grid) > .ds-fn-choice[data-fn-pick]', '', { y0:.6, sp:.3, s:.86 }],
   ['html.q-noski #deck .lv-p', 'pilot', { y0:.2, sp:.6, lw:.8, w:.66, s:.8, cy:.52 }],
   ['body.sp-on .cu-rf-fn:has(.ds-fn-rows)', 'crystal', { y0:.3, sp:.3, drag:1 }]
-];
+],
+// Matériel de bord : seulement de petits écrans, dans leurs cadres
+bord:[
+  ['.spx .sp-next', 'lcd', {}],
+  ['.spx [data-holo="tape"]', 'tape', {}]
+] };
 var PICK = { trade:'route', buy:'route', route:'route', sell:'crates', vente:'crates' };
-var LIST = [], born = {}, seed = 0, t0 = performance.now(), last = 0, scanAt = 0, raf = 0, on = false, drag = null, calm = false;
+var look = '', LIST = [], born = {}, seed = 0, t0 = performance.now(), last = 0, scanAt = 0, raf = 0, on = false, drag = null, calm = false;
 try{ calm = w.matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
 function scan(){
   LIST = LIST.filter(function(x){ return x.c.isConnected; });
-  HOSTS.forEach(function(h){
+  (HOSTS[look] || []).forEach(function(h){
     [].forEach.call(d.querySelectorAll(h[0]), function(el){
       if(el.querySelector(':scope > .cu-holo')) return;
-      var n = el.getAttribute('data-holo') || h[1] || PICK[el.getAttribute('data-fn-pick')]; if(!n || !(M[n] || FLAT[n])) return;
+      var n = look === 'bord' ? h[1] : el.getAttribute('data-holo') || h[1] || PICK[el.getAttribute('data-fn-pick')]; if(!n || !(M[n] || FLAT[n])) return;
       var c = d.createElement('canvas'); c.className = 'cu-holo is-' + n; c.setAttribute('aria-hidden', 'true'); el.appendChild(c);
       var id = (el.closest('[data-crate], [data-job]') || el); id = h[0] + (id.getAttribute('data-crate') || id.getAttribute('data-job') || '') + n;
       LIST.push({ c:c, el:el, n:n, o:h[2], id:id, off:0, e:0, i:seed++ });
@@ -174,7 +187,7 @@ function draw(now){
     var g = x.c.getContext('2d'), b = Math.max(0, Math.min(1, (now - born[x.id]) / 1300)), over = !o.drag && x.el.matches(':hover') && x.el.closest('button, [role="button"]');
     x.e += ((over ? 1 : 0) - x.e) * .16; if(!calm && !(drag && drag.x === x)) x.off += dt * (o.sp || .3) * (1 - x.e * .5);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
-    if(FLAT[x.n]) FLAT[x.n](g, W, H, calm ? 3 : t, C, q, bg, b);
+    if(FLAT[x.n]) FLAT[x.n](g, W, H, calm ? 3 : t, C, q, bg, b, x.el);
     else {
       solid(g, W, H, x.n, (o.y0 || .6) + x.off, C, q, bg, { w:o.w, s:o.s, y:o.cy, pad:o.pad, py:o.py, lw:o.lw, b:b, e:x.e });
       // de temps en temps, l'image décroche une fraction de seconde
@@ -188,7 +201,7 @@ function stop(){ on = false; cancelAnimationFrame(raf); LIST.forEach(function(x)
 d.addEventListener('pointerdown', function(e){ var c = e.target.closest && e.target.closest('.cu-holo'); if(!c) return; LIST.forEach(function(x){ if(x.c === c && x.o.drag){ drag = { x:x, p:e.clientX }; c.classList.add('is-drag'); e.preventDefault(); } }); });
 w.addEventListener('pointermove', function(e){ if(drag){ drag.x.off += (e.clientX - drag.p) * .011; drag.p = e.clientX; } });
 w.addEventListener('pointerup', function(){ if(drag){ drag.x.c.classList.remove('is-drag'); drag = null; } });
-function sync(){ if(w.CULook && w.CULook.get().look === 'retro') start(); else stop(); }
+function sync(){ var k = w.CULook ? w.CULook.get().look : ''; if(k !== look) stop(); look = k; if(HOSTS[k]) start(); }
 w.addEventListener('cu-look', sync); sync();
 w.CUHolo = {
   // nouvelle page : les objets se remontent

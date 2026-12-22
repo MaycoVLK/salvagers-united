@@ -1,6 +1,7 @@
+B612, B612 Mono (c) 2012 The B612 Project Authors (https://github.com/polarsys/b612)
+Handjet (c) 2018 The Handjet Project Authors (https://github.com/rosettatype/Handjet/)
+Michroma (c) 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
 Chakra Petch (c) 2018 The Chakra Petch Project Authors
-Saira Condensed (c) 2016 The Saira Project Authors, Reserved Font Name "Saira"
-Saira Stencil One (c) 2019 The Saira Stencil Project Authors
 Share Tech Mono (c) 2012 Carrois Type Design, Reserved Font Name 'Share'
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

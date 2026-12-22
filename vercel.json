@@ -83,7 +83,7 @@
       ]
     },
     {
-      "source": "/fonts/(.*)",
+      "source": "/(fonts|looks)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

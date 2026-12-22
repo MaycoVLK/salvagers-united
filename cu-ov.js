@@ -139,7 +139,9 @@ var SOUNDS = {
 };
 /* souffle du changement de format : du bruit filtré qui monte (grand) ou descend (compact) */
 function whoosh(up){
-  if(!CFG.snd) return; var a = audio(); if(!a) return;
+  if(!CFG.snd) return; var a = audio(); if(!a) return; var lk = window.CULook ? CULook.get().look : '';
+  if(lk === 'retro'){ note({ type:'sine', f:up ? 220 : 1400, dur:.24, g:.12 }); note({ type:'sine', f:up ? 1400 : 220, dur:.2, g:.12, at:.56 }); return; }
+  if(lk === 'bord'){ [[.3, 92, .5], [.36, 58, .42], [.72, 120, .34]].forEach(function(q){ note({ type:'triangle', f:q[1], dur:.12, g:q[2], at:q[0] }); }); }
   try{ if(a.state === 'suspended') a.resume(); var n = Math.floor(a.sampleRate * .55), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0), t0 = a.currentTime; for(var i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
     var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.1;
     f.frequency.setValueAtTime(up ? 260 : 1500, t0); f.frequency.exponentialRampToValueAtTime(up ? 1900 : 240, t0 + .45);
@@ -533,13 +535,20 @@ function swoosh(apply){
   var con = $('con'), seq = ++SW, old = $('swoosh'); if(old) old.remove(); con.style.opacity = '';
   if(!live || !con.animate || (API && !root.classList.contains('glass')) || matchMedia('(prefers-reduced-motion: reduce)').matches){ apply(); return; }
   var a = con.getBoundingClientRect(), box = d.createElement('div'), px = function(r){ return { left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px' }; };
-  box.id = 'swoosh'; box.innerHTML = '<div class="z"></div><i class="t"></i><i class="t"></i><i class="t"></i><div class="g"><span>' + logo() + '</span></div><div class="l"></div>';
+  var lk = window.CULook ? CULook.get().look : ''; box.id = 'swoosh'; if(lk) box.className = 'is-' + lk; box.innerHTML = '<div class="z"></div><i class="t"></i><i class="t"></i><i class="t"></i><div class="g"><span>' + logo() + '</span></div><div class="l"></div>';
   var z = box.querySelector('.z'), g = box.querySelector('.g'), l = box.querySelector('.l'), ts = box.querySelectorAll('.t'), E = 'cubic-bezier(.72,0,.12,1)';
   [z, g].concat([].slice.call(ts)).forEach(function(e){ Object.assign(e.style, px(a)); }); d.body.appendChild(box);
   g.animate([{ opacity:0 }, { opacity:1 }], { duration:90, fill:'both' });
   setTimeout(function(){
-    if(seq !== SW) return; con.style.opacity = '0'; apply(); var b = con.getBoundingClientRect(), right = b.left + b.width / 2 > a.left + a.width / 2, grow = b.width > a.width;
+    if(seq !== SW) return; if(lk) con.style.animation = 'none'; con.style.opacity = '0'; apply(); var b = con.getBoundingClientRect(), right = b.left + b.width / 2 > a.left + a.width / 2, grow = b.width > a.width;
     box.classList.toggle('is-grow', grow); Object.assign(z.style, px({ left:Math.min(a.left, b.left), top:Math.min(a.top, b.top), width:Math.max(a.right, b.right) - Math.min(a.left, b.left), height:Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top) })); pushRects();
+    if(lk){   // chaque style a son mouvement ; celui-ci est celui de Terminal
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        if(seq !== SW) return; whoosh(grow);
+        CULook.morph({ box:box, g:g, con:con, a:a, b:b, grow:grow, right:right, logo:logo(), alive:function(){ return seq === SW; }, show:function(){ con.style.animation = 'none'; con.style.opacity = ''; }, end:function(){ box.remove(); pushRects(); } });
+      }); });
+      return;
+    }
     var zr = z.getBoundingClientRect(), n = 9, k;
     for(k = 0; k < n; k++){   // traits de vitesse, dans le sens du mouvement
       var s = d.createElement('i'), w = 220 + (k * 137) % 340; s.className = 's'; s.style.cssText = 'left:' + zr.left + 'px;top:' + (zr.top + zr.height * (k + .5 + ((k * 7) % 5 - 2) * .12) / n) + 'px;width:' + w + 'px;height:' + (k % 3 ? 1 : 3) + 'px;' + (right ? '' : '--d:-90deg;'); box.insertBefore(s, g);
@@ -610,7 +619,7 @@ var TOUR = {
       ['Tes messages', 'Toutes tes conversations sont ici. En jeu, un message arrive en alerte et tu réponds en un clic.'],
       ['SOS', 'À terre ? Tu dis où tu es et combien tu offres. Le premier pilote qui accepte vient te relever.'],
       ['Relie Star Citizen', 'Dans les réglages, une seule fois. L\'overlay affiche alors ton état et te propose les secours quand tu tombes.'],
-      ['Ton style', 'Terminal, Néon, Casse ou Rétro, chacun avec ses couleurs. Le site prend le même.'],
+      ['Ton style', 'Terminal, Néon, Matériel de bord ou Rétro, chacun avec ses couleurs. Le site prend le même.'],
       ['Grand ou compact', 'En compact, l\'overlay se range à droite, comme un téléphone. Le jeu reste visible.'],
       ['Les raccourcis', 'Garde les mains sur le HOTAS.'],
       ['Retour au jeu', 'Cette croix, Échap ou un clic à côté. Il ne reste que la pastille.']
@@ -632,7 +641,7 @@ var TOUR = {
       ['Your messages', 'All your conversations are here. In game, a message comes as an alert and you answer in one click.'],
       ['SOS', 'Down? Say where you are and how much you offer. The first pilot to accept comes to get you.'],
       ['Link Star Citizen', 'In settings, only once. The overlay then shows your status and offers a rescue when you go down.'],
-      ['Your style', 'Terminal, Neon, Scrapyard or Retro, each with its own colours. The site takes the same one.'],
+      ['Your style', 'Terminal, Neon, Ship hardware or Retro, each with its own colours. The site takes the same one.'],
       ['Large or compact', 'In compact, the overlay tucks to the right, like a phone. The game stays visible.'],
       ['Shortcuts', 'Keep your hands on the HOTAS.'],
       ['Back to the game', 'This cross, Esc, or a click outside. Only the pill stays.']

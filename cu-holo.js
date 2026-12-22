@@ -151,6 +151,8 @@ var HOSTS = { retro:[
   ['.spx .sp-nav-w', 'wave', {}],
   ['.spx [data-holo="tape"]', 'tape', {}],
   ['body.sp-on .ds-fn-choices:not(.is-grid) > .ds-fn-choice[data-fn-pick]', '', { y0:.6, sp:.3, s:.86 }],
+  ['#messagesPanel #msgListView', 'helm', { y0:.5, sp:.35, s:.86 }],
+  ['#onlinePanel .ol-head', 'globe', { y0:.2, sp:.8, lw:.8 }],
   ['html.q-noski #deck .lv-p', 'pilot', { y0:.2, sp:.6, lw:.8, w:.66, s:.8, cy:.52 }],
   ['body.sp-on .cu-rf-fn:has(.ds-fn-rows)', 'crystal', { y0:.3, sp:.3, drag:1 }]
 ],

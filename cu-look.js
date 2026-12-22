@@ -52,7 +52,7 @@
   }
   // objets 3D et petits écrans animés : chargés seulement par les styles qui s'en servent
   var hs = null;
-  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=2'; hs.async = true; (d.head || root).appendChild(hs); }
+  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=3'; hs.async = true; (d.head || root).appendChild(hs); }
   function get(){ return { look:cur.look, pal:cur.pal }; }
   function put(v){ var n = parse(v), same = str(n) === str(cur); cur = n; try{ if(localStorage.getItem(KEY) !== str(n)) localStorage.setItem(KEY, str(n)); }catch(e){} if(!same) paint(); return !same; }
   // choix du joueur : posé tout de suite, puis enregistré sur son profil

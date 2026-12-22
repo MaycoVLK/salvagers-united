@@ -34,25 +34,14 @@
   var SKIN_KEY = 'cu-skin', SKINS = ['spatioport', 'terminal'];
   function skinOf(){ var v = root.getAttribute('data-skin'); return SKINS.indexOf(v) < 0 ? 'spatioport' : v; }
   function isTerm(){ return skinOf() === 'terminal'; }   // Terminal : la console ambrée (grille de points animée) à la place du ciel étoilé
+  function look(){ return w.CULook ? w.CULook.get().look : ''; }   // styles au choix du joueur (cu-look.js) : leur propre fond
   function skin(name){
     if(name === undefined) return skinOf();
     name = SKINS.indexOf(name) < 0 ? 'spatioport' : name;
     try{ localStorage.setItem(SKIN_KEY, name); }catch(e){}
     root.setAttribute('data-skin', name);
-    palApply(palOf(name));
     if(!on()) set('quantum'); else start();
     try{ w.dispatchEvent(new CustomEvent('cu-skin', { detail:name })); }catch(e){}
-  }
-  // palette de couleurs du style (cu-skin.css), mémorisée pour chaque style
-  var PALS = ['cobalt', 'radar', 'soleil'];   // « soleil » remplace l'ancienne « braise »
-  function palOf(sk){ try{ var v = localStorage.getItem('cu-pal:' + (sk || skinOf())); if(v === 'braise') v = 'soleil'; return PALS.indexOf(v) < 0 ? '' : v; }catch(e){ return ''; } }
-  function palApply(v){ if(v) root.setAttribute('data-pal', v); else root.removeAttribute('data-pal'); }
-  function palSet(v){
-    if(v === undefined) return PALS.indexOf(root.getAttribute('data-pal')) < 0 ? '' : root.getAttribute('data-pal');
-    v = PALS.indexOf(v) < 0 ? '' : v;
-    try{ if(v) localStorage.setItem('cu-pal:' + skinOf(), v); else localStorage.removeItem('cu-pal:' + skinOf()); }catch(e){}
-    palApply(v);
-    try{ w.dispatchEvent(new CustomEvent('cu-pal', { detail:v })); }catch(e){}
   }
   function accent(){ return (getComputedStyle(root).getPropertyValue('--accent') || '#ffa43a').trim() || '#ffa43a'; }
 
@@ -134,7 +123,7 @@
   }
   function frame(now, once){
     if(!ctx) return;
-    if(isTerm()){ if(once) ctx.clearRect(0, 0, W, H); else frameTerm(now); return; }
+    if(isTerm()){ if(look()){ warpT0 = 0; w.CULook.frame(ctx, W, H, now, once); } else if(once) ctx.clearRect(0, 0, W, H); else frameTerm(now); return; }
     var dt = Math.min(50, now - (last || now)); last = now;
     var wf = 0;
     if(warpT0){ var t = now - warpT0, a = warpMs * .3, b = warpMs * .55; wf = t < a ? t / a : t < b ? 1 : t < warpMs ? 1 - (t - b) / (warpMs - b) : 0; wf *= warpF; if(t >= warpMs) warpT0 = 0; }
@@ -177,7 +166,7 @@
     w.addEventListener('resize', size);
     d.addEventListener('visibilitychange', kick);
     // la couleur du joueur change : les étoiles d'accent suivent
-    new MutationObserver(function(){ colors(); if(rm()) frame(performance.now(), true); }).observe(root, { attributes:true, attributeFilter:['data-color', 'class', 'data-skin', 'data-pal'] });
+    new MutationObserver(function(){ colors(); if(rm()) frame(performance.now(), true); }).observe(root, { attributes:true, attributeFilter:['data-color', 'class', 'data-skin', 'data-pal', 'data-look'] });
   }
   function warp(force, ms){
     if(!cv || rm() || !on()) return;
@@ -215,6 +204,7 @@
     // Spatioport (cu-sp.js) : le titre de section est masqué, on ne le décrypte pas (sinon 25 réécritures qui redessinent l’écran)
     var sp = d.body.classList.contains('sp-on');
     if(sp){ el.__q = 1; el.textContent = t; el.__q = 0; } else decrypt(el, t);
+    if(!first && w.CULook) w.CULook.turn();
     warp(1, first ? 2100 : 1300); scan();
     setTimeout(enter, 30);
   }
@@ -270,7 +260,7 @@
   }
 
   /* ---------- réticule de verrouillage ---------- */
-  var LOCK = '.ds-tile, .cu-dk-t, .ds-card, .ds-fn-rc, .ds-fn-choice, .ds-fn-mc, .cu-arc-gc, .cu-jship, .cu-chs-card, .ol-row, .cu-me-c, .q-lockable';
+  var LOCK = '.ds-tile, .cu-dk-t, .ds-card, .ds-fn-rc, .ds-fn-choice, .ds-fn-mc, .cu-arc-gc, .cu-jship, .cu-chs-card, .ol-row, .q-lockable';
   var lk = null, tgt = null, lraf = 0;
   function lockEl(){ if(!lk){ lk = d.createElement('div'); lk.className = 'q-lock'; lk.setAttribute('aria-hidden', 'true'); d.body.appendChild(lk); } return lk; }
   function place(el, pad, instant){
@@ -514,5 +504,5 @@
 
   // un halo sur la grille du style Terminal, à un point de l'écran (visite guidée : il part de l'élément montré)
   function ripple(x, y, big){ if(!isTerm() || rm() || !on()) return; term.rip.push({ x:TO + Math.round((x - TO) / TG) * TG, y:TO + Math.round((y - TO) / TG) * TG, t:performance.now(), big:big ? 1 : 0 }); if(term.rip.length > 6) term.rip.shift(); }
-  w.CUQ = { da:da, set:set, skin:skin, skins:SKINS, pal:palSet, pals:PALS, warp:warp, decrypt:decrypt, rails:rails, enter:enter, palette:openPal, ripple:ripple };
+  w.CUQ = { da:da, set:set, skin:skin, skins:SKINS, warp:warp, decrypt:decrypt, rails:rails, enter:enter, palette:openPal, ripple:ripple };
 })();

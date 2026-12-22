@@ -20,6 +20,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 ## Design
 - Se comporter en vrai expert UX/UI (hiérarchie claire, lisible, UX moderne) en gardant la direction artistique du site (Quantum, et Terminal au choix).
 - **Un seul jeu de briques** partagé par le site et l'overlay (`cu-ds.css`, `cu-ui.css`, `CUKit`), habillé par deux directions artistiques : **Quantum** (design system 2, par défaut : `cu-q.css` + `cu-q.js`, `html[data-da="quantum"]`) et **Terminal** (historique). Voir `DESIGN-SYSTEM.md`. Un écran doit marcher dans les deux. Réutiliser les composants, supprimer le code devenu obsolète.
+- **Styles au choix du joueur** : Terminal, Néon, Matériel de bord, Rétro (`cu-look.js`, `cu-looks.css`, voir `DESIGN-SYSTEM.md`). Un style ne change jamais la construction des pages. Un style a **toutes** ses animations à lui, y compris grand / compact dans l'overlay (jetons `--an-*`, `CULook.turn`, `CULook.morph`). Un nouvel écran se vérifie dans les quatre, sans couleur en dur (`--ks`, `--kd`, `--kw`, `--kon`, `--kink`).
 - Textes toujours en **FR et EN**.
 
 ## Chaque nouvelle fonctionnalité (pas les correctifs)

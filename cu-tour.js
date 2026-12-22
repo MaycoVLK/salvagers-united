@@ -43,7 +43,8 @@
         myradio:['Crée ta radio','La radio, c\'est vous : ta station avec ta pochette et jusqu\'à 10 morceaux. Un admin l\'écoute, puis elle passe à l\'antenne pour tous.'],
         arcade:['L\'arcade','Des jeux pour les trajets : Soute, Embuscade dans Pyro, Assaut au sol, et des échecs Drake en différé contre un autre joueur.'],
         chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur, puis jouez chacun à votre rythme.'],
-        pilot:['Ton profil','Ton pseudo RSI, la langue, les sons, la couleur du site (Ambre, Cobalt, Radar, Soleil)… et le bouton pour revoir cette visite.'],
+        pilot:['Ton profil','Ton pseudo RSI, la langue, les sons, le style du site… et le bouton pour revoir cette visite.'],
+        style:['Ton Couriers United à toi','Quatre styles : Terminal, Néon, Matériel de bord, Rétro. Chacun a ses couleurs, son fond et ses animations. L\'overlay suit ton choix.'],
         company:['Mon entreprise','Ton dossier de pilote : tes rangs, tes succès, tes cadres animés et ton shop.'],
         overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : ton dashboard, les jobs, le commerce, la messagerie, sans Alt+Tab. À installer depuis le Microsoft Store (page Overlay, dans la FAQ).']
       }
@@ -75,7 +76,8 @@
         myradio:['Create your radio','The radio is yours: your station with your cover and up to 10 tracks. An admin listens to it, then it goes on air for everyone.'],
         arcade:['The arcade','Games for the trip: Cargo Hold, Pyro Ambush, Ground Assault, and Drake chess by correspondence against another player.'],
         chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 by correspondence: challenge a player, then you each play at your own pace.'],
-        pilot:['Your profile','Your RSI handle, language, sounds, the site colour (Amber, Cobalt, Radar, Sun)… and the button to replay this tour.'],
+        pilot:['Your profile','Your RSI handle, language, sounds, the site style… and the button to replay this tour.'],
+        style:['Make Couriers United yours','Four styles: Terminal, Neon, Ship hardware, Retro. Each has its own colours, background and animations. The overlay follows your choice.'],
         company:['My company','Your pilot file: your ranks, achievements, animated frames and your shop.'],
         overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: your dashboard, jobs, trade and messages, no Alt+Tab. Install it from Microsoft Store (Overlay page, in the FAQ).']
       }
@@ -110,6 +112,7 @@
       tapIf:function(){ return !on('arcade'); }, afterTap:function(){ if(w.CUArcade && w.CUArcade.desktop()) go('arcade'); } },
     { k:'chess',    ch:3, sel:['#cuArcPage:not([hidden]) .cu-arc-gc.is-chess'], prep:function(){ var pg = d.getElementById('cuArcPage'); if(pg && !pg.hidden && pg.querySelector('.cu-chs') && w.CUArcade) w.CUArcade.lobby(); }, news:true },
     { k:'pilot',    ch:3, sel:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], prep:function(){ go('orders'); } },
+    { k:'style',    ch:3, sel:['#settingsPanel:not([hidden]) .cu-me-view.is-on', '#settingsPanel:not([hidden])'], tap:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], tapIf:function(){ return !stylesOpen(); }, afterTap:function(){ styles(true); } },
     { k:'company',  ch:3, sel:nav('company'), news:true },
     { k:'overlay',  ch:4, scene:true },
     { k:'bye' }
@@ -296,11 +299,20 @@
       var c = d.querySelector('.cu-mp-pop .cu-mp-mk'); if(c) c.scrollIntoView({ block:'nearest' }); }catch(e){}
   }
 
+  // style du site : le menu du joueur s'ouvre sur « Apparence » le temps de l'étape
+  function stylesOpen(){ var p = d.getElementById('settingsPanel'); return !!p && !p.hidden && p.getAttribute('data-at') === 'theme'; }
+  function styles(v){
+    var p = d.getElementById('settingsPanel'); if(!p) return;
+    if(!v){ if(stylesOpen()) p.hidden = true; return; }
+    p.hidden = false; if(w.CUMe){ w.CUMe.paint(); w.CUMe.view('theme'); }
+  }
+
   async function show(n, dir){
     if(busy) return; busy = true;
     i = n; var s = STEPS[i];
     card.classList.add('out'); root.classList.remove('is-hit');
     if(s.k !== 'trade') peek(false);
+    if(s.k !== 'style') styles(false);
     if(s.k !== 'music' && s.k !== 'myradio') music(false); else if(s.k === 'myradio' && w.CUMusic) try{ w.CUMusic.preview(false); }catch(e){}
     if(s.prep){ try{ s.prep(); }catch(e){} }
     target = null;
@@ -371,7 +383,7 @@
     try{ sb.from('profiles').update({ tour_done_at:new Date().toISOString() }).eq('id', id).then(function(){}, function(){}); }catch(e){}
   }
   function finish(){
-    if(!running) return; running = false; markDone(); peek(false); music(false);
+    if(!running) return; running = false; markDone(); peek(false); music(false); styles(false);
     d.removeEventListener('keydown', onKey, true); w.removeEventListener('resize', place); w.removeEventListener('scroll', place, true);
     var r = root; root = null; r.classList.remove('on'); r.classList.add('bye'); d.body.classList.remove('cu-tv-on');
     setTimeout(function(){ r.remove(); }, reduced ? 0 : 520);

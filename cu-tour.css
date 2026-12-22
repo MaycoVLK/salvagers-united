@@ -32,7 +32,7 @@
 @keyframes cuTvSweep{ to{ left:110%; } }
 
 /* étiquette au-dessus du cadre */
-.cu-tv-tag{ position:fixed; z-index:2; padding:3px 8px; font:700 10px/1.2 var(--f-hud, monospace); letter-spacing:.2em; text-transform:uppercase; color:var(--t-on, #120c02);
+.cu-tv-tag{ position:fixed; z-index:2; padding:3px 8px; font:700 10px/1.2 var(--f-hud, monospace); letter-spacing:.2em; text-transform:uppercase; color:var(--t-on, var(--kon, #120c02));
   background:repeating-linear-gradient(-45deg, transparent 0 6px, rgba(0,0,0,.08) 6px 12px), var(--tv-a); opacity:0; transform:translateY(4px);
   transition:opacity .3s, transform .4s var(--tv-ease), left .6s var(--tv-ease), top .6s var(--tv-ease); pointer-events:none; }
 .cu-tv-tag.on{ opacity:1; transform:none; }
@@ -118,7 +118,7 @@
 .cu-tv-who span{ color:var(--tv-mute); } .cu-tv-who b{ color:var(--tv-a); }
 /* overlay : petite maquette de l'écran de jeu avec les deux panneaux */
 .cu-tv-ovmock{ position:relative; width:min(420px, 100%); aspect-ratio:16 / 8; margin:6px 0 2px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--tv-line);
-  background:radial-gradient(120% 90% at 70% 20%, #3a2a18, #120d08 60%), #0a0806; }
+  background:radial-gradient(120% 90% at 70% 20%, #3a2a18, var(--ks, #120d08) 60%), var(--ks, #0a0806); }
 .cu-tv-ovmock .g{ position:absolute; inset:0; background:radial-gradient(circle at 60% 70%, rgba(255,190,120,.18), transparent 40%), linear-gradient(180deg, transparent 60%, rgba(0,0,0,.5)); }
 .cu-tv-ovmock .p{ position:absolute; top:8%; bottom:8%; display:flex; flex-direction:column; gap:6%; padding:3%; background:color-mix(in srgb, var(--tv-bg) 92%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tv-a) 45%, transparent); animation:cuTvPanel .8s var(--tv-ease) both .2s; }
 .cu-tv-ovmock .p.l{ left:3%; width:30%; } .cu-tv-ovmock .p.r{ right:3%; width:22%; animation-delay:.4s; }
@@ -133,7 +133,7 @@
 .cu-tv-cd b:nth-child(1){ animation-delay:.2s; } .cu-tv-cd b:nth-child(2){ animation-delay:.9s; } .cu-tv-cd b:nth-child(3){ animation-delay:1.6s; animation-name:cuTvFlapLast; }
 @keyframes cuTvFlap{ 0%{ opacity:0; transform:rotateX(90deg); } 25%, 75%{ opacity:1; transform:none; } 100%{ opacity:0; transform:rotateX(-90deg); } }
 @keyframes cuTvFlapLast{ 0%{ opacity:0; transform:rotateX(90deg); } 25%, 70%{ opacity:1; transform:none; } 100%{ opacity:0; transform:scale(1.8); } }
-.cu-tv-cd::after{ content:"GO"; position:absolute; inset:0; display:grid; place-items:center; font:700 34px/1 var(--f-hud, monospace); letter-spacing:.1em; color:var(--t-on, #120c02); background:var(--tv-a); box-shadow:0 0 40px var(--tv-a); opacity:0; animation:cuTvUp .4s ease both 2.3s; }
+.cu-tv-cd::after{ content:"GO"; position:absolute; inset:0; display:grid; place-items:center; font:700 34px/1 var(--f-hud, monospace); letter-spacing:.1em; color:var(--t-on, var(--kon, #120c02)); background:var(--tv-a); box-shadow:0 0 40px var(--tv-a); opacity:0; animation:cuTvUp .4s ease both 2.3s; }
 .cu-tv-warp{ position:fixed; left:50%; top:50%; width:0; height:0; z-index:-1; pointer-events:none; }
 .cu-tv-warp i{ position:absolute; left:0; top:0; width:38vmax; height:2px; transform-origin:0 50%; transform:rotate(var(--a)) translateX(4vmax) scaleX(0);
   background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--tv-a) 80%, #fff)); opacity:0; animation:cuTvWarp 1.1s cubic-bezier(.5,0,.9,.4) infinite; animation-delay:calc(2.3s + var(--d)); }

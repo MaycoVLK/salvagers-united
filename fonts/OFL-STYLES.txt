@@ -2,8 +2,6 @@ Chakra Petch (c) 2018 The Chakra Petch Project Authors
 Saira Condensed (c) 2016 The Saira Project Authors, Reserved Font Name "Saira"
 Saira Stencil One (c) 2019 The Saira Stencil Project Authors
 Share Tech Mono (c) 2012 Carrois Type Design, Reserved Font Name 'Share'
-Righteous (c) 2011 Brian J. Bonislawsky DBA Astigmatic, Reserved Font Name "Righteous"
-DM Sans (c) 2014 The DM Sans Project Authors
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

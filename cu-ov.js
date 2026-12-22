@@ -610,7 +610,7 @@ var TOUR = {
       ['Tes messages', 'Toutes tes conversations sont ici. En jeu, un message arrive en alerte et tu réponds en un clic.'],
       ['SOS', 'À terre ? Tu dis où tu es et combien tu offres. Le premier pilote qui accepte vient te relever.'],
       ['Relie Star Citizen', 'Dans les réglages, une seule fois. L\'overlay affiche alors ton état et te propose les secours quand tu tombes.'],
-      ['Ton style', 'Terminal, Néon, Casse ou Rétro 79, chacun avec ses couleurs. Le site prend le même.'],
+      ['Ton style', 'Terminal, Néon, Casse ou Rétro, chacun avec ses couleurs. Le site prend le même.'],
       ['Grand ou compact', 'En compact, l\'overlay se range à droite, comme un téléphone. Le jeu reste visible.'],
       ['Les raccourcis', 'Garde les mains sur le HOTAS.'],
       ['Retour au jeu', 'Cette croix, Échap ou un clic à côté. Il ne reste que la pastille.']
@@ -632,7 +632,7 @@ var TOUR = {
       ['Your messages', 'All your conversations are here. In game, a message comes as an alert and you answer in one click.'],
       ['SOS', 'Down? Say where you are and how much you offer. The first pilot to accept comes to get you.'],
       ['Link Star Citizen', 'In settings, only once. The overlay then shows your status and offers a rescue when you go down.'],
-      ['Your style', 'Terminal, Neon, Scrapyard or Retro 79, each with its own colours. The site takes the same one.'],
+      ['Your style', 'Terminal, Neon, Scrapyard or Retro, each with its own colours. The site takes the same one.'],
       ['Large or compact', 'In compact, the overlay tucks to the right, like a phone. The game stays visible.'],
       ['Shortcuts', 'Keep your hands on the HOTAS.'],
       ['Back to the game', 'This cross, Esc, or a click outside. Only the pill stays.']

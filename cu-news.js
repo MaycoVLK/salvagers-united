@@ -16,8 +16,8 @@
    ===================================================================== */
 window.CU_NEWS = [
   { id:'2026-12-22-styles', at:'2026-12-22',
-    fr:{ t:'Choisis ton style', s:'Néon et sa ville sous la pluie, Casse et son hangar de récupérateurs, Rétro 79 et son affiche des années 70, ou Terminal comme avant. Trois couleurs ou plus par style, avec leur fond et leurs animations. Rien ne change de place, et l\'overlay suit ton choix.' },
-    en:{ t:'Pick your style', s:'Neon and its rainy city, Scrapyard and its salvage hangar, Retro 79 and its seventies poster, or Terminal as before. Three or more colours per style, each with its own background and animations. Nothing moves, and the overlay follows your choice.' },
+    fr:{ t:'Choisis ton style', s:'Néon et sa ville sous la pluie, Casse et son hangar de récupérateurs, Rétro et son terminal cathodique où tout est dessiné en lumière, avec des objets 3D qui tournent, ou Terminal comme avant. Trois couleurs ou plus par style, avec leur fond et leurs animations. Rien ne change de place, et l\'overlay suit ton choix.' },
+    en:{ t:'Pick your style', s:'Neon and its rainy city, Scrapyard and its salvage hangar, Retro and its cathode-ray terminal drawn entirely in light, with spinning 3D objects, or Terminal as before. Three or more colours per style, each with its own background and animations. Nothing moves, and the overlay follows your choice.' },
     site:['style'], overlay:['look'] },
   { id:'2026-12-22-overlay', at:'2026-12-22',
     fr:{ t:'Un overlay tout neuf', s:'Le site en entier, par-dessus Star Citizen : même menu, mêmes pages, même messagerie. En haut, ton personnage en direct, et ton vaisseau dès que tu prends les commandes. En compact, il se range à droite comme un téléphone.' },

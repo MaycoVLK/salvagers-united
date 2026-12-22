@@ -20,7 +20,7 @@
           ['C\'est gratuit ?','Oui, entièrement. Tu te connectes avec Discord et tu ne paies rien au site. Les récompenses et les achats se règlent en aUEC, dans le jeu.'],
           ['Dois-je avoir un compte pour regarder ?','L\'accueil, le marché, les blueprints et les objets recherchés se consultent sans compte. Les jobs, la dispo crew, les livraisons et la messagerie demandent une connexion Discord (un clic).'],
           ['Qu\'est-ce que vous voyez de mon compte Discord ?','Seulement ton pseudo, ton avatar et ton identifiant Discord (pour le bot qui t\'envoie un rappel en message privé). Jamais ton mot de passe ni tes messages.'],
-          ['Comment changer le style du site ?','Clique sur ton nom, puis « Apparence » : Terminal, Néon, Casse ou Rétro 79, chacun avec ses couleurs. Les pages et le menu ne bougent pas. Ton choix te suit sur tes appareils et dans l\'overlay, où il se change aussi depuis les réglages. Rétro 79 est clair sur le site et sombre dans l\'overlay, pour ne pas t\'éblouir en jeu.'],
+          ['Comment changer le style du site ?','Clique sur ton nom, puis « Apparence » : Terminal, Néon, Casse ou Rétro, chacun avec ses couleurs. Les pages et le menu ne bougent pas. Ton choix te suit sur tes appareils et dans l\'overlay, où il se change aussi depuis les réglages. Rétro est clair sur le site et sombre dans l\'overlay, pour ne pas t\'éblouir en jeu.'],
           ['C\'est un site officiel ?','Non. C\'est un projet communautaire, non affilié à Cloud Imperium Games. Star Citizen® est une marque de Cloud Imperium Rights LLC.']
         ]},
         { id:'jobs', t:'Jobs', s:'Contrats entre joueurs : primes, events, taxi, escortes…', q:[
@@ -146,7 +146,7 @@
           ['Is it free?','Yes, completely. You sign in with Discord and pay nothing to the site. Rewards and purchases are settled in aUEC, in game.'],
           ['Do I need an account to browse?','The home page, market, blueprints and wanted items are open to everyone. Jobs, crew availability, deliveries and messages need a Discord sign-in (one click).'],
           ['What do you see from my Discord account?','Only your username, avatar and Discord ID (so the bot can send you a reminder by DM). Never your password or your messages.'],
-          ['How do I change the site style?','Click your name, then "Appearance": Terminal, Neon, Scrapyard or Retro 79, each with its own colours. Pages and menu stay where they are. Your choice follows you across your devices and in the overlay, where you can also change it from the settings. Retro 79 is light on the site and dark in the overlay, so it doesn\'t dazzle you in game.'],
+          ['How do I change the site style?','Click your name, then "Appearance": Terminal, Neon, Scrapyard or Retro, each with its own colours. Pages and menu stay where they are. Your choice follows you across your devices and in the overlay, where you can also change it from the settings. Retro is light on the site and dark in the overlay, so it doesn\'t dazzle you in game.'],
           ['Is this an official site?','No. It\'s a community project, not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.']
         ]},
         { id:'jobs', t:'Jobs', s:'Player contracts: bounties, events, taxi, escorts…', q:[

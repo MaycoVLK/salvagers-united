@@ -25,9 +25,9 @@
     { k:'casse', fr:'Casse', en:'Scrapyard', pals:[
       { k:'olive', fr:'Olive', en:'Olive', c:['#363b2b', '#c9ef3a', '#ddd5bb'] }, { k:'rouille', fr:'Rouille', en:'Rust', c:['#50301f', '#ffb52b', '#e6d6bd'] },
       { k:'marine', fr:'Marine', en:'Navy', c:['#30414d', '#ff8a5c', '#d5dcdc'] }] },
-    { k:'retro', fr:'Rétro 79', en:'Retro 79', pals:[
-      { k:'desert', fr:'Désert', en:'Desert', c:['#f6e7c6', '#b93a12', '#17645f'] }, { k:'lagon', fr:'Lagon', en:'Lagoon', c:['#e3f0e6', '#0d5f8a', '#f28a5b'] },
-      { k:'prune', fr:'Prune', en:'Plum', c:['#f7e3dc', '#7a2454', '#f0a13a'] }] }
+    { k:'retro', fr:'Rétro', en:'Retro', pals:[
+      { k:'vert', fr:'Vert', en:'Green', c:['#04140b', '#2bff88', '#1a8f50'] }, { k:'ambre', fr:'Ambre', en:'Amber', c:['#140c03', '#ffb13d', '#94651f'] },
+      { k:'glacier', fr:'Glacier', en:'Ice', c:['#050e14', '#a6e9ff', '#5c8595'] }] }
   ];
   function find(a, k){ for(var i = 0; i < a.length; i++) if(a[i].k === k) return a[i]; return null; }
   function parse(v){
@@ -47,8 +47,12 @@
   function paint(){
     if(cur.look) root.setAttribute('data-look', cur.look); else root.removeAttribute('data-look');
     if(cur.pal) root.setAttribute('data-pal', cur.pal); else root.removeAttribute('data-pal');
+    if(cur.look === 'retro') holo();
     still(); try{ w.dispatchEvent(new CustomEvent('cu-look', { detail:get() })); }catch(e){}
   }
+  // objets 3D du style Rétro : chargés seulement si on l'utilise
+  var hs = null;
+  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=1'; hs.async = true; (d.head || root).appendChild(hs); }
   function get(){ return { look:cur.look, pal:cur.pal }; }
   function put(v){ var n = parse(v), same = str(n) === str(cur); cur = n; try{ if(localStorage.getItem(KEY) !== str(n)) localStorage.setItem(KEY, str(n)); }catch(e){} if(!same) paint(); return !same; }
   // choix du joueur : posé tout de suite, puis enregistré sur son profil
@@ -57,7 +61,7 @@
     if(pal === undefined) try{ pal = localStorage.getItem(KEY + ':' + L.k) || ''; }catch(e){}   // on retrouve la palette qu'on avait dans ce style
     var was = cur.look; put(L.k + ':' + (pal || '')); mine = Date.now();
     try{ localStorage.setItem(KEY + ':' + L.k, cur.pal); }catch(e){}
-    if(was !== cur.look) turn();
+    if(was !== cur.look){ if(cur.look === 'retro') tube(); else turn(); }
     if(saveTo) try{ saveTo(str(cur)); }catch(e){}
   }
   // profil chargé ou modifié ailleurs (temps réel) : son style s'applique ici aussi
@@ -75,8 +79,50 @@
   function turn(){
     if(!cur.look || calm() || d.hidden || !d.body) return;
     if(wipe) wipe.remove(); clearTimeout(wipeT);
+    if(cur.look === 'retro'){ beam(); return; }
     wipe = d.createElement('div'); wipe.className = 'cu-wipe'; wipe.setAttribute('aria-hidden', 'true'); wipe.innerHTML = '<i></i><i></i><i></i><i></i>';
     d.body.appendChild(wipe); wipeT = setTimeout(function(){ if(wipe) wipe.remove(); wipe = null; }, 1300);
+  }
+
+  // Rétro · l'écran cathodique s'allume : un point, une ligne, puis l'image s'ouvre (première page de la visite, ou style choisi)
+  function tube(){
+    if(calm() || !d.body || root.classList.contains('q-noski') || root.classList.contains('cu-ovengine')) return;
+    var e = d.createElement('div'); e.className = 'cu-tube'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<i></i><i></i><b></b>'; d.body.appendChild(e);
+    if(w.CUHolo) w.CUHolo.again(420); setTimeout(function(){ e.remove(); }, 1000);
+  }
+  // Rétro · changement de page : l'écran décroche, la page se trace en fil de fer, puis le faisceau l'imprime de haut en bas
+  var BOX = '.spx .plate, .spx .sp-next, .spx .crate, .spx .sp-jcard, .spx .btn, .spx .hold, .spx .seg, .spx .srch, .ds-fn-choice, .ds-fn-rail, .ds-fn-rows, .ds-fn-search, .ds-tile, .card, .cu-panel, .cu-faq-cat, .ax-card, .btn-primary, .btn-secondary, .lb-slot, .career-stat, .sp-cohead',
+    TXT = '.spx .ttl h1, .spx h1, .spx h3.cd, .spx .cd, .ds-fn-q, #app h2, #app h3, .cu-hero-t', GL = 'ABCDEFGHKLMNPRSTUVXYZ0123456789#%/<>=+*';
+  function beam(){
+    var side = w.innerWidth > 899 ? 244 : 0, tp = w.innerWidth > 899 ? 68 : 60, BW = w.innerWidth - side, BH = w.innerHeight - tp, r = Math.min(1.5, w.devicePixelRatio || 1);
+    wipe = d.createElement('div'); wipe.className = 'cu-wipe is-beam'; wipe.setAttribute('aria-hidden', 'true'); var c = d.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(BW * r); c.height = Math.round(BH * r); wipe.appendChild(c); d.body.appendChild(wipe);
+    var me = wipe, col = v('--l-a'), bg = v('--l-bg0'), t0 = performance.now(), box = [], txt = [], at = -1, D = 780;
+    if(w.CUHolo) w.CUHolo.again(260);
+    function seen(el){ var q = el.getBoundingClientRect(); return q.width > 24 && q.height > 14 && q.bottom > tp && q.top < w.innerHeight && q.left >= side - 4 && !el.closest('.cu-wipe, .sp-nav, .sp-top, .sp-tabbar, .cu-notifs') ? [q.left - side, q.top - tp, q.width, q.height] : null; }
+    function look(){
+      box = []; txt = []; [].slice.call(d.querySelectorAll(BOX), 0, 160).forEach(function(el){ var q = box.length < 60 && seen(el); if(q) box.push(q); });
+      [].slice.call(d.querySelectorAll(TXT), 0, 160).forEach(function(el){ var q = txt.length < 40 && !el.children.length && seen(el); if(q){ q.push(parseFloat(getComputedStyle(el).fontSize) || 16, Math.min(28, el.textContent.trim().length)); txt.push(q); } });
+    }
+    (function step(){
+      if(me !== wipe || !me.isConnected) return;
+      var t = performance.now() - t0; if(t >= D){ me.remove(); if(wipe === me) wipe = null; return; }
+      if(at < 0 || (t < 230 && t - at > 70)){ at = t; look(); }
+      var y = Math.max(0, (t - 250) / (D - 280)); y = y * y * (3 - 2 * y) * (BH + 30);
+      g.setTransform(r, 0, 0, r, 0, 0); g.globalAlpha = 1; g.shadowBlur = 0; g.clearRect(0, 0, BW, BH); g.fillStyle = bg; g.fillRect(0, y, BW, BH - y);
+      g.save(); g.beginPath(); g.rect(0, y, BW, BH); g.clip(); g.strokeStyle = g.fillStyle = col; g.lineWidth = 1.5;
+      box.forEach(function(q, i){
+        // chaque cadre part du coin haut gauche, des deux côtés à la fois
+        var p = Math.max(0, Math.min(1, (t - 40 - i * 7) / 300)), l = p * (q[2] + q[3]), a = Math.min(l, q[2]), b = l - a, e = Math.min(l, q[3]), f = l - e; if(!p) return;
+        g.globalAlpha = .75; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] + a, q[1]); if(b) g.lineTo(q[0] + q[2], q[1] + b); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] + e); if(f) g.lineTo(q[0] + f, q[1] + q[3]); g.stroke();
+        if(p < 1){ g.globalAlpha = 1; g.fillRect(q[0] + a - 3, q[1] + b - 3, 6, 6); g.fillRect(q[0] + f - 3, q[1] + e - 3, 6, 6); }
+      });
+      txt.forEach(function(q, i){ var n = Math.min(q[5], Math.floor((t - 90 - i * 5) / 13)), s = ''; if(n < 1) return; for(var k = 0; k < n; k++) s += GL[(Math.random() * GL.length) | 0]; g.globalAlpha = .85; g.font = q[4] + "px 'LK Pip', monospace"; g.textBaseline = 'middle'; g.fillText(s, q[0], q[1] + Math.min(q[3], q[4] * 1.1) / 2, q[2]); g.fillRect(q[0] + Math.min(q[2], g.measureText(s).width) + 4, q[1] + 2, q[4] * .45, Math.min(q[3], q[4]) - 4); });
+      g.restore();
+      // décrochage du tout début : bandes de bruit
+      if(t < 130) for(var k = 0; k < 9; k++){ g.globalAlpha = .12 + Math.random() * .5; g.fillStyle = col; g.fillRect(0, Math.random() * BH, BW, 1 + Math.random() * (k < 2 ? 46 : 5)); }
+      if(y > 0 && y < BH){ var q = g.createLinearGradient(0, y - 90, 0, y); q.addColorStop(0, 'transparent'); q.addColorStop(1, col); g.fillStyle = q; g.globalAlpha = .3; g.fillRect(0, y - 90, BW, 90); g.globalAlpha = 1; g.fillStyle = col; g.fillRect(0, y - 1.5, BW, 3); g.fillStyle = '#fff'; g.globalAlpha = .7; g.fillRect(0, y - .5, BW, 1); }
+      requestAnimationFrame(step);
+    })();
   }
 
   /* ---------- fonds ---------- */
@@ -84,7 +130,7 @@
   function rng(s){ return function(){ s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
   function v(n){ return getComputedStyle(root).getPropertyValue(n).trim() || '#000'; }
   var set1 = null, C = {}, W = 0, H = 0;
-  function colors(){ ['bg0', 'bg1', 'b1', 'b2', 'glow', 'a', 'a2', 'rust', 'c1', 'c2', 'c3', 'c4'].forEach(function(k){ C[k] = v('--l-' + k); }); }
+  function colors(){ ['bg0', 'bg1', 'b1', 'b2', 'glow', 'a', 'a2', 'rust'].forEach(function(k){ C[k] = v('--l-' + k); }); }
   // décor fixe : dessiné une seule fois (et au redimensionnement), sur son propre calque
   function still(){
     if(root.classList.contains('q-noski') || root.classList.contains('cu-ovengine') || !d.body) return;   // dans l'overlay en jeu : pas de décor, le jeu est derrière
@@ -120,7 +166,7 @@
       sx.forEach(function(q){ seam(q, 0, q, H); for(y = 40; y < H; y += 76) bolt(q - 14, y); }); sy.forEach(function(q){ seam(0, q, W, q); for(x = 30; x < W; x += 80) bolt(x, q - 14); });
       for(y = 40; y < H; y += 76) bolt(W - 14, y);
     },
-    retro:function(g){ g.fillStyle = C.bg0; g.fillRect(0, 0, W, H); }
+    retro:function(){}   // le verre de l'écran est en CSS (.cu-set, body::after)
   };
   // partie vivante du fond : légère, à 30 images/s ; fixe = une seule image (mouvement réduit)
   var S = { rain:null, spark:[], next:0 };
@@ -142,11 +188,6 @@
         S.spark = S.spark.filter(function(q){ return t - q.t < 760; });
         S.spark.forEach(function(q){ var e = t - q.t; if(e < 0) return; var x = q.x + Math.cos(q.a) * q.v * e, y = q.y + Math.sin(q.a) * q.v * e + e * e * .00022; g.globalAlpha = 1 - e / 760; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(q.a) * 7, y - Math.sin(q.a) * 7 - e * .006); g.stroke(); });
       }
-    } else if(cur.look === 'retro'){
-      // les écrans dont le texte est posé directement sur le fond (Classement, FAQ, Gestion…) : les bandes se rangent dans le coin
-      var big = d.body.classList.contains('sp-own') && !once ? 1 : .46; S.k = S.k && !once ? S.k + (big - S.k) * .09 : big;
-      var s = S.k * Math.max(FW, FH) / 1440 * (once ? 1 : 1 + .055 * Math.sin(t / 2900)); g.globalAlpha = 1;
-      [[600, C.c1], [512, C.c2], [424, C.c3], [336, C.c4], [248, C.bg0]].forEach(function(q){ g.fillStyle = q[1]; g.beginPath(); g.arc(FW * .955, FH * 1.02, q[0] * s, 0, 6.2832); g.fill(); });
     }
     g.globalAlpha = 1;
   }
@@ -170,7 +211,7 @@
   function label(lang){ var L = find(LOOKS, cur.look), n = lang === 'en' ? 'en' : 'fr'; return L[n] + ' · ' + find(L.pals, cur.pal)[n]; }
 
   paint();
-  d.addEventListener('DOMContentLoaded', still);
+  d.addEventListener('DOMContentLoaded', function(){ still(); try{ if(cur.look === 'retro' && !sessionStorage.getItem('cu-tube')){ sessionStorage.setItem('cu-tube', '1'); tube(); } }catch(e){} });
   w.addEventListener('resize', still);
   w.CULook = { list:LOOKS, get:get, set:set, sync:sync, turn:turn, frame:frame, picker:picker, click:click, label:label };
 })();

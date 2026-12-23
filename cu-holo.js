@@ -68,10 +68,19 @@ var get = (n) => { if (cache[n]) return cache[n]; var m = M[n](), P = {}; m.f.fo
 var TW = null;   // deux couleurs (Néon) : la teinte d'une face dépend de son orientation
 function hx(h){ var n = parseInt(String(h).replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 function ease(p){ return p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, 3); }
+// encombrement d'un modèle sur un tour complet : il tient toujours dans son cadre, quel que soit l'angle
+var FIT = {};
+function fit(name, m, t, D, pad, py){
+  var id = name + (pad || ''), r = FIT[id]; if(r) return r; r = FIT[id] = { x:.01, t:.01, b:.01 };
+  var V = m.v, i, k, ct = Math.cos(t), st = Math.sin(t); if(pad){ V = V.slice(); for(i = 0; i < 12; i++) V.push([Math.cos(i / 12 * TAU) * pad * 1.16, py, Math.sin(i / 12 * TAU) * pad * 1.16]); }
+  for(k = 0; k < 24; k++){ var cy = Math.cos(k / 24 * TAU), sy = Math.sin(k / 24 * TAU); for(i = 0; i < V.length; i++){ var v = V[i], X = v[0] * cy + v[2] * sy, Z = v[2] * cy - v[0] * sy, Y = v[1] * ct - Z * st, q = D / (D - v[1] * st - Z * ct); r.x = Math.max(r.x, Math.abs(X * q)); r.t = Math.max(r.t, Y * q); r.b = Math.max(r.b, -Y * q); } }
+  return r;
+}
 // o : yaw, w, s, x, y (cadrage), pad (plateau), py, lw (trait), b = assemblage 0→1, e = éclaté 0→1
 function solid(g, W, H, name, yaw, C, dpr, bg, o){
   var m = get(name), s = Math.min(W / (o.w || 1), H) * .5 * (SC[name] || .7) * (o.s || 1), t = TILT[name] == null ? .22 : TILT[name], cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(t), st = Math.sin(t), D = 6;
-  var cx = W * (o.x || .5), c0 = H * (o.y || .5), b = o.b == null ? 1 : o.b, e = o.e || 0, i, k;
+  var cx = W * (o.x || .5), c0 = H * (o.y || .5), b = o.b == null ? 1 : o.b, e = o.e || 0, i, k, ft = fit(name, m, t, D, o.pad, o.py), mg = 4 * dpr, z1 = 1 + e * .4;
+  s = Math.min(s, (W / 2 - mg) / (ft.x * z1), (H - 2 * mg) / ((ft.t + ft.b) * z1)); if(!o.x) c0 = Math.max(mg + ft.t * s * z1, Math.min(H - mg - ft.b * s * z1, c0));
   function pr(x, y, z){ var X = x * cy + z * sy, Z = z * cy - x * sy, Y = y * ct - Z * st, Q = y * st + Z * ct, q = D / (D - Q); return [cx + X * s * q, c0 - Y * s * q, Q, X, Y]; }
   function ring(r, a){ g.strokeStyle = 'rgba(' + C + ',' + a + ')'; g.beginPath(); for(i = 0; i <= 72 * Math.min(1, b * 1.4); i++){ var p = pr(Math.cos(i / 72 * TAU) * r, o.py, Math.sin(i / 72 * TAU) * r); if(i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); } g.stroke(); }
   if(o.pad){
@@ -103,7 +112,7 @@ function solid(g, W, H, name, yaw, C, dpr, bg, o){
     var CC = C; if(TW){ var tw = Math.max(0, Math.min(1, .5 + nx / l * .55 + ny / l * .35)); CC = TW[0].map(function(a, n){ return Math.round(a + (TW[1][n] - a) * tw); }).join(','); }
     g.globalAlpha = al; g.fillStyle = bg; g.fill(); g.fillStyle = 'rgba(' + CC + ',' + (.03 + li * li * .4 + hot * .5).toFixed(3) + ')'; g.fill();
     var ed = Math.max(.25, Math.min(1, .62 + z * .3 + hot));
-    g.strokeStyle = 'rgba(' + CC + ',' + (ed * (TW ? .3 : .16)).toFixed(3) + ')'; g.lineWidth = 4.5 * dpr; g.stroke();
+    if(!TW){ g.strokeStyle = 'rgba(' + CC + ',' + (ed * .16).toFixed(3) + ')'; g.lineWidth = 4.5 * dpr; g.stroke(); }   // halo : Rétro seulement
     g.strokeStyle = 'rgba(' + CC + ',' + ed.toFixed(3) + ')'; g.lineWidth = (o.lw || 1.15) * dpr; g.stroke();
   }
   g.globalAlpha = 1;
@@ -150,7 +159,6 @@ function playing(){ return d.body.classList.contains('cu-mp-playing') || !!d.que
 
 /* ---------- où : [sélecteur, objet, réglages] ; data-holo dans la page l'emporte ---------- */
 var HOSTS = { neon:[
-  ['.cu-syn .hg', 'ship', { y0:.6, sp:.22, s:1.05, lw:1.3, slow:2 }],
   ['.spx .sp-mission .sp-mr', 'ship', { w:1.2, s:1.12, y0:.75, sp:.3, pad:1.75, py:-.72, cy:.46, lw:1.5, drag:1 }],
   ['.spx .crate .vis:not(:has(img))', 'crate', { y0:.5, sp:.45, lw:1.4 }],
   ['.spx .sp-jimg:not(:has(img))', 'crates', { y0:.7, sp:.4, s:.92, lw:1.3 }],
@@ -182,30 +190,42 @@ bord:[
 var PICK = { trade:'route', buy:'route', route:'route', sell:'crates', vente:'crates' };
 var look = '', LIST = [], born = {}, seed = 0, t0 = performance.now(), last = 0, scanAt = 0, raf = 0, on = false, drag = null, calm = false;
 try{ calm = w.matchMedia('(prefers-reduced-motion:reduce)').matches; }catch(e){}
+// Les pages se reconstruisent à chaque donnée reçue : l'objet garde son canvas (et son image) d'une version à l'autre, sinon il clignote.
 function scan(){
-  LIST = LIST.filter(function(x){ return x.c.isConnected; });
+  var free = {}; LIST = LIST.filter(function(x){
+    if(x.c.isConnected && x.el.matches(x.sel)) return true;      // toujours à sa place (une photo a pu arriver : elle remplace l'objet)
+    if(x.c.isConnected) x.c.remove(); (free[x.id] = free[x.id] || []).push(x); return false;
+  });
   (HOSTS[look] || []).forEach(function(h){
     [].forEach.call(d.querySelectorAll(h[0]), function(el){
       if(el.querySelector(':scope > .cu-holo')) return;
       var n = look === 'bord' ? h[1] : el.getAttribute('data-holo') || h[1] || PICK[el.getAttribute('data-fn-pick')]; if(!n || !(M[n] || FLAT[n])) return;
-      var c = d.createElement('canvas'); c.className = 'cu-holo is-' + n; c.setAttribute('aria-hidden', 'true'); el.appendChild(c);
       var id = (el.closest('[data-crate], [data-job]') || el); id = h[0] + (id.getAttribute('data-crate') || id.getAttribute('data-job') || '') + n;
-      LIST.push({ c:c, el:el, n:n, o:h[2], id:id, off:0, e:0, i:seed++ });
+      var x = free[id] && free[id].shift(); if(x){ x.el = el; el.appendChild(x.c); LIST.push(x); return; }
+      var c = d.createElement('canvas'); c.className = 'cu-holo is-' + n; c.setAttribute('aria-hidden', 'true'); el.appendChild(c);
+      LIST.push({ c:c, el:el, sel:h[0], n:n, o:h[2], id:id, off:0, e:0, i:seed++ });
     });
   });
 }
+// une page changée est relue avant d'être affichée
+var mo = w.MutationObserver ? new MutationObserver(function(L){
+  for(var i = 0; i < L.length; i++){ var m = L[i], k, n; for(k = 0; k < m.addedNodes.length; k++){ n = m.addedNodes[k]; if(n.nodeType === 1 && !(n.classList && (n.classList.contains('cu-holo') || n.classList.contains('cu-npop')))){ scan(); mo.takeRecords(); return; } } }
+}) : null;
+var INK = null, PACE = root.classList.contains('cu-ovengine') ? 49 : 31;   // dans l'overlay, le jeu passe avant : 20 images/s
+
+function inks(){ var cs = getComputedStyle(root); INK = { C:hx(cs.getPropertyValue('--l-c').trim() || '#2bff88').join(','), bg:cs.getPropertyValue('--l-bg0').trim() }; TW = null; if(look === 'neon'){ var A = hx(cs.getPropertyValue('--l-a').trim()), S = [206, 216, 232]; TW = [A, S]; INK.C = '170,180,200'; INK.bg = 'rgba(9, 11, 17, .94)'; } }
 function draw(now){
-  raf = requestAnimationFrame(draw); if(d.hidden || now - last < 31) return;
-  if(now > scanAt){ scanAt = now + 260; scan(); }
-  var dt = Math.min(.1, (now - last) / 1000), cs = getComputedStyle(root), C = hx(cs.getPropertyValue('--l-c').trim() || '#2bff88').join(','), bg = cs.getPropertyValue('--l-bg0').trim(), t = (now - t0) / 1000, vis = 0; last = now;
-  TW = look === 'neon' ? [hx(cs.getPropertyValue('--l-a').trim()), hx(cs.getPropertyValue('--l-a2').trim())] : null; if(TW) bg = 'rgba(10, 3, 30, .9)';
-  LIST.forEach(function(x){
-    var r = x.c.getBoundingClientRect(); if(r.width < 4 || (x.c.checkVisibility && !x.c.checkVisibility({ visibilityProperty:true })) || r.bottom < 0 || r.top > w.innerHeight || r.right < 0 || r.left > w.innerWidth) return;
-    var q = Math.min(2, Math.max(1, w.devicePixelRatio || 1)), W = Math.round(x.c.clientWidth * q), H = Math.round(x.c.clientHeight * q), o = x.o; if(x.done && x.done === W + C) return;
+  raf = requestAnimationFrame(draw); if(d.hidden || now - last < PACE) return;
+  if(now > scanAt){ scanAt = now + (mo ? 1500 : 260); scan(); inks(); }
+  var dt = Math.min(.1, (now - last) / 1000), C = INK.C, bg = INK.bg, t = (now - t0) / 1000, vis = 0; last = now;
+  // toutes les mesures d'abord, les dessins ensuite : une seule mise en page par image
+  var J = LIST.map(function(x){ var r = x.c.getBoundingClientRect(); return r.width < 4 || r.bottom < 0 || r.top > w.innerHeight || r.right < 0 || r.left > w.innerWidth || (x.c.checkVisibility && !x.c.checkVisibility({ visibilityProperty:true, opacityProperty:true })) ? null : [x.c.clientWidth, x.c.clientHeight]; });
+  LIST.forEach(function(x, n){
+    var z = J[n]; if(!z) return;
+    var q = Math.min(2, Math.max(1, w.devicePixelRatio || 1)), W, H; if(z[0] * z[1] * q * q > 9e5) q = Math.sqrt(9e5 / (z[0] * z[1])); W = Math.round(z[0] * q); H = Math.round(z[1] * q); var o = x.o; if(x.done && x.done === W + C) return;
     if(x.c.width !== W || x.c.height !== H){ x.c.width = W; x.c.height = H; }
     if(born[x.id] == null) born[x.id] = now + (calm ? -1e5 : 90 * vis);   // les objets d'une même page se montent l'un après l'autre
     vis++;
-    if(o.slow && (x.k = (x.k || 0) + 1) % o.slow && now - (born[x.id] || 0) > 1500){ vis++; return; }   // objet de décor : moins d'images par seconde
     var g = x.c.getContext('2d'), b = Math.max(0, Math.min(1, (now - born[x.id]) / 1300)), over = !o.drag && x.el.matches(':hover') && x.el.closest('button, [role="button"]');
     x.e += ((over ? 1 : 0) - x.e) * .16; if(!calm && !(drag && drag.x === x)) x.off += dt * (o.sp || .3) * (1 - x.e * .5);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
@@ -213,13 +233,13 @@ function draw(now){
     else {
       solid(g, W, H, x.n, (o.y0 || .6) + x.off, C, q, bg, { w:o.w, s:o.s, y:o.cy, pad:o.pad, py:o.py, lw:o.lw, b:b, e:x.e });
       // de temps en temps, l'image décroche une fraction de seconde
-      var gl = Math.sin(t * .7 + x.i * 2.1) * Math.sin(t * 2.3 + x.i); if(b >= 1 && gl > .93 && !calm) for(var i = 0; i < 3; i++){ var y = Math.random() * H, h = (6 + Math.random() * 22) * q; g.drawImage(x.c, 0, y, W, h, (Math.random() - .5) * 26 * q, y, W, h); }
+      var gl = Math.sin(t * .7 + x.i * 2.1) * Math.sin(t * 2.3 + x.i); if(look === 'retro' && b >= 1 && gl > .93 && !calm) for(var i = 0; i < 3; i++){ var y = Math.random() * H, h = (6 + Math.random() * 22) * q; g.drawImage(x.c, 0, y, W, h, (Math.random() - .5) * 26 * q, y, W, h); }
     }
     if(calm) x.done = W + C;
   });
 }
-function start(){ if(on) return; on = true; scanAt = 0; raf = requestAnimationFrame(draw); }
-function stop(){ on = false; cancelAnimationFrame(raf); LIST.forEach(function(x){ x.c.remove(); }); LIST = []; born = {}; }
+function start(){ inks(); if(on) return; on = true; scanAt = 0; if(mo && d.body) mo.observe(d.body, { childList:true, subtree:true }); raf = requestAnimationFrame(draw); }
+function stop(){ on = false; cancelAnimationFrame(raf); if(mo) mo.disconnect(); LIST.forEach(function(x){ x.c.remove(); }); LIST = []; born = {}; }
 d.addEventListener('pointerdown', function(e){ var c = e.target.closest && e.target.closest('.cu-holo'); if(!c) return; LIST.forEach(function(x){ if(x.c === c && x.o.drag){ drag = { x:x, p:e.clientX }; c.classList.add('is-drag'); e.preventDefault(); } }); });
 w.addEventListener('pointermove', function(e){ if(drag){ drag.x.off += (e.clientX - drag.p) * .011; drag.p = e.clientX; } });
 w.addEventListener('pointerup', function(){ if(drag){ drag.x.c.classList.remove('is-drag'); drag = null; } });

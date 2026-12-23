@@ -15,7 +15,7 @@
   'use strict';
   var d = document, w = window;
   var GAMES = ['soute', 'pyro', 'assaut'];
-  var V = '11';
+  var V = '12';
   var META = {
     soute:{ duel:true, role:{ fr:'Coursier', en:'Courier' }, t:{ fr:'Soute', en:'Cargo Hold' }, dur:'90 s',
       s:{ fr:'Une cargaison s\'est éparpillée dans le vide. Les caisses dérivent par le haut et le bas : attrape-les au faisceau tracteur de ton Ironclad Assault et dépose-les dans sa soute, toit ouvert. En solo ou en duel face à un autre joueur.',

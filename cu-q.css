@@ -208,7 +208,7 @@ html[data-da="quantum"] :is(.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #vie
 html[data-da="quantum"] :is(.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3)::before{ width:12px; height:2px; }
 html[data-da="quantum"] .ds-h em{ font-family:var(--f-mono); color:#fff; background:var(--danger); }
 html[data-da="quantum"] :is(.ds-live, .cu-dk-live, .cu-act-k i, .cu-jf-pvh i){ background:var(--accent); box-shadow:0 0 9px var(--accent); }
-html[data-da="quantum"] .cu-dk-live::after{ border-color:var(--accent); }
+
 html[data-da="quantum"] .cu-act-k{ color:var(--accent); }
 html[data-da="quantum"] .ds-tag{ font-family:var(--f-mono); letter-spacing:.08em; }
 html[data-da="quantum"] .ds-card{ transition:transform .5s var(--ease), border-color .3s; }

@@ -16,7 +16,7 @@
   var TX = {
     fr:{ s:{ what:'Activité', ship:'Vaisseau', from:'Position', res:'Ressource', qty:'Cargaison', routes:'Routes' },
       what:'Que veux-tu <span>faire</span> ?', trade:'Achat-revente', tradeS:'Achète ici, revends là-bas. Les routes les plus rentables depuis l\'endroit où tu es.',
-      sell:'Où vendre ma cargaison ?', sellS:'Ta soute est pleine : les meilleurs endroits pour la vendre, au plus près ou au meilleur prix.',
+      sellS:'Ta soute est pleine : les meilleurs endroits pour la vendre, au plus près ou au meilleur prix.',
       ship:'Avec quel <span>vaisseau</span> ?', shipPh:'Chercher un vaisseau', from:'Tu es <span>où</span> ?', fromPh:'Station, ville, avant-poste…',
       res:'Quelle <span>ressource</span> ?', resPh:'RMC, Quantainium, Laranite…', qty:'Combien de <span>SCU</span> ?', go:'Voir les routes',
       recent:'Récents', popular:'Les plus utilisés', here:'dernière position', none:'Aucun résultat',
@@ -37,7 +37,7 @@
       noHot:'Aucun terminal « sans questions » n\'a de prix relevé pour cette ressource. Ces lieux reprennent la marchandise volée :', hotD:'Marchandise volée', hotOk:'acceptée ici' },
     en:{ s:{ what:'Activity', ship:'Ship', from:'Location', res:'Commodity', qty:'Cargo', routes:'Routes' },
       what:'What do you want <span>to do</span>?', trade:'Trading', tradeS:'Buy here, sell there. The most profitable routes from where you are.',
-      sell:'Where to sell my cargo?', sellS:'Your hold is full: the best places to sell it, closest or at the best price.',
+      sellS:'Your hold is full: the best places to sell it, closest or at the best price.',
       ship:'Which <span>ship</span>?', shipPh:'Search a ship', from:'Where <span>are you</span>?', fromPh:'Station, city, outpost…',
       res:'Which <span>commodity</span>?', resPh:'RMC, Quantainium, Laranite…', qty:'How many <span>SCU</span>?', go:'See routes',
       recent:'Recent', popular:'Most used', here:'last location', none:'No match',

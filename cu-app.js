@@ -389,7 +389,6 @@ const ICON_CLOSE = `<svg class="icon" viewBox="0 0 16 16" shape-rendering="crisp
   <rect x="12" y="2" width="2" height="2"/><rect x="10" y="4" width="2" height="2"/><rect x="8" y="6" width="2" height="2"/>
   <rect x="6" y="8" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="12" width="2" height="2"/>
 </g></svg>`;
-const SHIP_SVG = `<svg class="ship-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 L20 20 L12 16 L4 20 Z"/></svg>`;
 
 const T = {
   fr: {
@@ -450,7 +449,7 @@ const T = {
     craftOnlyNote:"Objet non vendu en boutique — prix à négocier directement avec un crafteur/looter.",
     craftOnlyNotice:"Cet objet n'est pas disponible en boutique. Rapproche-toi d'un crafteur ou d'un looter, le prix sera à définir avec lui.",
     courierAdTitle:"Envie de rejoindre les coursiers Couriers United ?", courierAdSub:"Livre des commandes, gagne des aUEC et débloque des succès.", courierAdBtn:"JE VEUX ME LANCER DANS LA LIVRAISON",
-    sellerAdTitle:"Envie d'ouvrir ta propre boutique sur Couriers United ?", sellerAdSub:"Vends tes objets, gère ton stock et débloque des succès de vendeur.", sellerAdBtn:"JE VEUX OUVRIR MA BOUTIQUE", sellerPending:"Ta candidature est en attente de validation par l'administrateur.",
+    sellerAdTitle:"Envie d'ouvrir ta propre boutique sur Couriers United ?", sellerAdSub:"Vends tes objets, gère ton stock et débloque des succès de vendeur.", sellerAdBtn:"JE VEUX OUVRIR MA BOUTIQUE", 
     rsiTitle:"Pseudo RSI (Handle)", rsiHint:"Permet aux autres membres de t'ajouter facilement en jeu.", phRsiHandle:"ex: Mayco_SC", savedRsi:"PSEUDO RSI ENREGISTRÉ !",
     rsiGateTitle:"IDENTIFICATION PILOTE", rsiGateHint:"Renseigne ton pseudo RSI pour accéder au site. Ça permet aux autres membres de t'ajouter facilement en jeu pour échanger et livrer.", rsiGateBtn:"VALIDER ET ACCÉDER AU SITE",
     soundNotifTitle:"Sons de notification", soundNotifHint:"Joue un petit son quand tu reçois un message ou une nouvelle course (coursiers).", soundOn:"🔊 ACTIVÉS", soundOff:"🔇 COUPÉS", soundPreviewBtn:"▶ TESTER LE SON",
@@ -460,7 +459,7 @@ const T = {
     rankToNext:"Encore {n} livraison(s) avant {rank}", rankMaxed:"Rang maximum atteint !",
     lblDeadline:"Date et heure de livraison souhaitée (optionnel)", orderDeadline:"Deadline : ",
     viewMoreItems:"Voir {n} de plus", viewLessItems:"Voir moins",
-    viewProfileBtn:"VOIR PROFIL", viewShopBtn:"VOIR LA BOUTIQUE", marketplaceTitle:"Marketplace personnelle", marketplaceWip:"Bientôt disponible — chaque coursier/crafteur pourra proposer ici ses objets à la vente.",
+    viewProfileBtn:"VOIR PROFIL", marketplaceTitle:"Marketplace personnelle", marketplaceWip:"Bientôt disponible — chaque coursier/crafteur pourra proposer ici ses objets à la vente.",
     memberSearchPh:"Rechercher un membre...", noMembersFound:"Aucun membre ne correspond à cette recherche.",
     noAchvClient:"Pas de succès coursier pour ce membre (rôle client).",
     adminActionsTitle:"Actions admin", resetAchvBtn:"RÉINITIALISER LES SUCCÈS", resetRoleBtn:"RÉINITIALISER LE RÔLE",
@@ -510,7 +509,7 @@ const T = {
     sellerAchvDesc:{jawas_food:"Vends des fuses, des Cambio SRT Canister ou des Cambio-lite SRT Canister. Se valide aussi automatiquement côté coursier.", first_sale:"Conclus ta première vente.", first_courier_sale:"Fais livrer une vente par un coursier.", five_sales:"Conclus 5 ventes.", pockets_full:"Mets en ligne 15 annonces ou plus.", good_fences:"Valide une vente de plus de 2 000 000 aUEC en une seule fois.", crafter_confirmed:"Mets en vente un item crafté de qualité 800 ou plus.", not_stolen:"Valide la vente d'une bombe Colossus.", couldnt_be_bothered:"Mets en ligne une annonce sans photo.", your_wish:"Valide la proposition d'un client sur un de tes desired items.", crafterrrrr:"Ajoute 5 blueprints sur ta page de boutique.", made_with_love:"Ajoute 10 blueprints sur ta page de boutique.", better_than_wikelo:"Vends un item crafté de qualité 800 ou plus.", masta_thanks:"Termine la vente de 5 blueprints (craft livré au client)."},
     sellerRankLabels:{novice:"Novice", trader:"Négociant", merchant:"Marchand", tycoon:"Magnat"}, rankSales:"ventes",
     rankToNextSales:"Encore {n} vente(s) avant {rank}",
-    newListingTitle:"Ajouter un objet en vente", editListingTitle:"Modifier l'annonce", listingItemLbl:"Objet", phListingItem:"ex: Laranite brute", listingDescriptionLbl:"Description détaillée (optionnel)", phListingDescription:"ex: État, provenance, détails utiles à l'acheteur...", listingPriceLbl:"Prix de vente (aUEC)", listingQtyLbl:"Quantité", listingPhotoLbl:"Photo (optionnel)", uploadListingPhoto:"CHOISIR UNE PHOTO", addListingBtn:"METTRE EN VENTE", saveListingBtn:"ENREGISTRER LES MODIFICATIONS", listingSaved:"OBJET MIS EN VENTE !", listingUpdated:"ANNONCE MISE À JOUR !", listingPhotoKeepNote:"Photo actuelle conservée si tu n'en choisis pas une nouvelle.",
+    newListingTitle:"Ajouter un objet en vente", editListingTitle:"Modifier l'annonce", listingItemLbl:"Objet", phListingItem:"ex: Laranite brute", listingDescriptionLbl:"Description détaillée (optionnel)", phListingDescription:"ex: État, provenance, détails utiles à l'acheteur...", listingQtyLbl:"Quantité", listingPhotoLbl:"Photo (optionnel)", uploadListingPhoto:"CHOISIR UNE PHOTO", addListingBtn:"METTRE EN VENTE", saveListingBtn:"ENREGISTRER LES MODIFICATIONS", listingSaved:"OBJET MIS EN VENTE !", listingUpdated:"ANNONCE MISE À JOUR !", listingPhotoKeepNote:"Photo actuelle conservée si tu n'en choisis pas une nouvelle.",
     detailDescriptionLbl:"Description", detailNoDescription:"Aucune description fournie pour cette annonce.", detailEyebrowMarketplace:"ANNONCE MARKETPLACE", detailEyebrowBlueprint:"BLUEPRINT",
     deliveryAdTitle:"Besoin d'un coursier ?", deliveryAdText:"Cet objet peut t'être livré où tu veux dans l'univers via Couriers United, pour {price} de commission.",
     livePreviewTitle:"Aperçu pour les clients", livePreviewBadge:"Aperçu", livePreviewEmptyHint:"Remplis le formulaire pour voir l'aperçu…",
@@ -626,7 +625,7 @@ const T = {
     craftOnlyNote:"Not sold in shops — price to negotiate directly with a crafter/looter.",
     craftOnlyNotice:"This item isn't available in shops. Reach out to a crafter or a looter — the price will need to be set with them directly.",
     courierAdTitle:"Want to join the Couriers United couriers?", courierAdSub:"Deliver orders, earn aUEC and unlock achievements.", courierAdBtn:"I WANT TO START DELIVERING",
-    sellerAdTitle:"Want to open your own shop on Couriers United?", sellerAdSub:"Sell your items, manage your stock and unlock seller achievements.", sellerAdBtn:"I WANT TO OPEN MY SHOP", sellerPending:"Your application is pending admin review.",
+    sellerAdTitle:"Want to open your own shop on Couriers United?", sellerAdSub:"Sell your items, manage your stock and unlock seller achievements.", sellerAdBtn:"I WANT TO OPEN MY SHOP", 
     rsiTitle:"RSI Handle", rsiHint:"Lets other members add you easily in-game.", phRsiHandle:"e.g. Mayco_SC", savedRsi:"RSI HANDLE SAVED!",
     rsiGateTitle:"PILOT IDENTIFICATION", rsiGateHint:"Enter your RSI handle to access the site. It lets other members add you easily in-game for trading and deliveries.", rsiGateBtn:"CONFIRM AND ENTER THE SITE",
     soundNotifTitle:"Notification sounds", soundNotifHint:"Plays a short sound when you get a message or a new order (couriers).", soundOn:"🔊 ON", soundOff:"🔇 OFF", soundPreviewBtn:"▶ TEST SOUND",
@@ -636,7 +635,7 @@ const T = {
     rankToNext:"{n} more deliveries to reach {rank}", rankMaxed:"Maximum rank reached!",
     lblDeadline:"Desired delivery date & time (optional)", orderDeadline:"Deadline: ",
     viewMoreItems:"View {n} more", viewLessItems:"View less",
-    viewProfileBtn:"VIEW PROFILE", viewShopBtn:"VIEW SHOP", marketplaceTitle:"Personal marketplace", marketplaceWip:"Coming soon — every courier/crafter will be able to list their own items for sale here.",
+    viewProfileBtn:"VIEW PROFILE", marketplaceTitle:"Personal marketplace", marketplaceWip:"Coming soon — every courier/crafter will be able to list their own items for sale here.",
     memberSearchPh:"Search for a member...", noMembersFound:"No member matches this search.",
     noAchvClient:"No courier achievements for this member (client role).",
     adminActionsTitle:"Admin actions", resetAchvBtn:"RESET ACHIEVEMENTS", resetRoleBtn:"RESET ROLE",
@@ -686,7 +685,7 @@ const T = {
     sellerAchvDesc:{jawas_food:"Sell fuses, Cambio SRT Canisters or Cambio-lite SRT Canisters. Also unlocks automatically on the courier side.", first_sale:"Close your first sale.", first_courier_sale:"Have a sale delivered by a courier.", five_sales:"Close 5 sales.", pockets_full:"List 15 or more items for sale.", good_fences:"Close a single sale worth more than 2,000,000 aUEC.", crafter_confirmed:"List a crafted item with quality 800 or higher.", not_stolen:"Complete the sale of a Colossus bomb.", couldnt_be_bothered:"List an item with no photo.", your_wish:"Accept a client's offer on one of your desired items.", crafterrrrr:"Add 5 blueprints to your shop page.", made_with_love:"Add 10 blueprints to your shop page.", better_than_wikelo:"Sell a crafted item with quality 800 or higher.", masta_thanks:"Complete the sale of 5 blueprints (craft delivered to the client)."},
     sellerRankLabels:{novice:"Novice", trader:"Trader", merchant:"Merchant", tycoon:"Tycoon"}, rankSales:"sales",
     rankToNextSales:"{n} more sale(s) to reach {rank}",
-    newListingTitle:"List an item for sale", editListingTitle:"Edit listing", listingItemLbl:"Item", phListingItem:"e.g. Raw Laranite", listingDescriptionLbl:"Detailed description (optional)", phListingDescription:"e.g. Condition, origin, useful details for the buyer...", listingPriceLbl:"Sale price (aUEC)", listingQtyLbl:"Quantity", listingPhotoLbl:"Photo (optional)", uploadListingPhoto:"CHOOSE A PHOTO", addListingBtn:"LIST FOR SALE", saveListingBtn:"SAVE CHANGES", listingSaved:"ITEM LISTED!", listingUpdated:"LISTING UPDATED!", listingPhotoKeepNote:"Current photo kept unless you choose a new one.",
+    newListingTitle:"List an item for sale", editListingTitle:"Edit listing", listingItemLbl:"Item", phListingItem:"e.g. Raw Laranite", listingDescriptionLbl:"Detailed description (optional)", phListingDescription:"e.g. Condition, origin, useful details for the buyer...", listingQtyLbl:"Quantity", listingPhotoLbl:"Photo (optional)", uploadListingPhoto:"CHOOSE A PHOTO", addListingBtn:"LIST FOR SALE", saveListingBtn:"SAVE CHANGES", listingSaved:"ITEM LISTED!", listingUpdated:"LISTING UPDATED!", listingPhotoKeepNote:"Current photo kept unless you choose a new one.",
     detailDescriptionLbl:"Description", detailNoDescription:"No description provided for this listing.", detailEyebrowMarketplace:"MARKETPLACE LISTING", detailEyebrowBlueprint:"BLUEPRINT",
     deliveryAdTitle:"Need a courier?", deliveryAdText:"This item can be delivered anywhere in the verse via Couriers United, for {price} commission.",
     livePreviewTitle:"Preview for clients", livePreviewBadge:"Preview", livePreviewEmptyHint:"Fill in the form to see the preview…",
@@ -860,13 +859,6 @@ async function loadMsgUnreadSets(categories){
   if(!session) return new Set();
   const { data } = await sb.from('notifications').select('ref_id').eq('user_id',session.user.id).in('category',categories).eq('read',false).not('ref_id','is',null);
   return new Set((data||[]).map(n=>n.ref_id));
-}
-async function markMsgSeen(category, refId, cardEl){
-  const dot = cardEl.querySelector('.new-order-dot');
-  if(dot) dot.remove();
-  if(msgUnreadSets[category]) msgUnreadSets[category].delete(refId);
-  try{ await sb.from('notifications').update({read:true}).eq('user_id',session.user.id).eq('category',category).eq('ref_id',refId).eq('read',false); }catch(e){}
-  refreshNotifBadges();
 }
 async function refreshNotifBadges(){
   if(!session || !profile) return;
@@ -2128,13 +2120,6 @@ function openPendingShop(){
   try{ sessionStorage.removeItem('cu_pending_shop'); }catch(e){}
   openSellerShop(id);
 }
-async function copyShopLink(){
-  if(!shopViewingSellerId) return;
-  const url = window.location.origin + window.location.pathname + '?shop=' + shopViewingSellerId;
-  try{ await navigator.clipboard.writeText(url); }
-  catch(e){ const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); }
-  toastShow(T[LANG].shopLinkCopied);
-}
 
 // --- UEX CORP : catalogue (identique à avant) ---
 let uexLoading = null;
@@ -2357,43 +2342,6 @@ async function buildPurchaseRoute(order){
   });
   const systems = [...new Set(grouped.map(s => s.system).filter(Boolean))];
   return { stops: grouped, unresolved, systems, hasCommodity };
-}
-// Rend le schéma HTML de l'itinéraire d'achat pour une commande acceptée.
-function renderPurchaseRouteHtml(order, route){
-  const d = T[LANG];
-  if(!route.stops.length && !route.unresolved.length) return '';
-  const stopsHtml = route.stops.map((s, i) => `
-    <div class="route-stop">
-      <div class="route-stop-num">${i+1}</div>
-      <div class="route-stop-body">
-        <div class="route-stop-place">${s.place}${s.system ? ' — '+s.system : ''}</div>
-        <ul class="route-stop-items">${s.items.map(it => `<li>${it.name} x${it.qty} — ${fmt(it.price)}${it.terminal ? ' <span class="route-stop-terminal">('+it.terminal+')</span>' : ''}</li>`).join('')}</ul>
-      </div>
-    </div>
-    <div class="route-arrow">↓</div>
-  `).join('');
-  const dest = order.exact_location ? `${order.exact_location}, ${order.destination_system}` : (order.destination_system || '-');
-  const deliveryHtml = `
-    <div class="route-stop route-stop-delivery">
-      <div class="route-stop-num">${route.stops.length+1}</div>
-      <div class="route-stop-body">
-        <div class="route-stop-place">${d.routeDeliveryStop} — ${dest}</div>
-      </div>
-    </div>`;
-  const unresolvedHtml = (route.hasCommodity ? `<div class="route-unresolved">${d.commodityQualityShort}</div>` : '') + (route.unresolved.length ? `<div class="route-unresolved">${d.routeUnresolvedNote} ${route.unresolved.join(', ')}</div>` : '');
-  return `
-    <div class="purchase-route collapsed">
-      <div class="purchase-route-title" onclick="togglePurchaseRoute(this)">${d.purchaseRouteTitle}<span class="purchase-route-toggle">▸</span></div>
-      <div class="purchase-route-body">
-        ${stopsHtml}
-        ${deliveryHtml}
-        ${unresolvedHtml}
-      </div>
-    </div>`;
-}
-function togglePurchaseRoute(titleEl){
-  const wrap = titleEl.closest('.purchase-route');
-  if(wrap) wrap.classList.toggle('collapsed');
 }
 // Cache des itinéraires d'achat déjà calculés, par id de commande (pré-calculé pour toutes les commandes
 // acceptées afin qu'un changement de commande principale soit instantané).
@@ -2814,14 +2762,6 @@ function toggleHistory(){
   const box = $('clientHistoryList');
   box.hidden = !box.hidden;
   $('historyToggleIcon').textContent = box.hidden ? '▾' : '▴';
-}
-function toggleItemsList(btn){
-  const ul = btn.previousElementSibling;
-  const extras = ul.querySelectorAll('.extra-item');
-  if(!extras.length) return;
-  const isCurrentlyHidden = extras[0].hidden;
-  extras.forEach(li => { li.hidden = !isCurrentlyHidden; });
-  btn.textContent = isCurrentlyHidden ? T[LANG].viewLessItems : btn.dataset.moreLabel;
 }
 
 // --- MARKETPLACE (onglet client : parcourir les annonces) ---
@@ -3711,7 +3651,6 @@ function inquiryStatusBadge(status){
   const d = T[LANG];
   return `<span class="inquiry-status ${status}">${(d.inquiryStatus && d.inquiryStatus[status]) || status}</span>`;
 }
-function inquiryItemName(r, listing){ return listing ? listing.item_name : (r.snap_item_name || '—'); }
 function inquiryFinalPrice(r, listing){
   if(r.snap_price != null) return Number(r.snap_price);
   if(r.offer_price != null) return Number(r.offer_price);
@@ -3942,18 +3881,6 @@ const buildShipMesh = () => {
   add([[-1.1,.45,0],[-2.1,.45,0],[-2.3,1.4,0],[-1.6,1.4,0]], 'h', true);                                                                          // dérive
   return F;
 };
-// --- aplats de couleur : teinte du shop → ton (0 = presque noir … 1 = presque blanc), contours remplis en « evenodd » ---
-const vecRgb = hex => { const h = String(hex).replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-const vecTone = (c, t) => { const mix = (a, b, k) => 'rgb(' + Math.round(a[0] + (b[0] - a[0])*k) + ',' + Math.round(a[1] + (b[1] - a[1])*k) + ',' + Math.round(a[2] + (b[2] - a[2])*k) + ')', dk = [8, 8, 13], md = [c[0]*.42, c[1]*.42, c[2]*.42], hi = [Math.min(255, c[0]*.72 + 22), Math.min(255, c[1]*.72 + 22), Math.min(255, c[2]*.72 + 22)];
-  return t < .85 ? mix(dk, md, Math.pow(t/.85, 1.35)) : mix(md, hi, (t - .85)/.15); };
-const vecRing = (g, p, k) => { const n = p.length/2, ex = (v, m) => v <= 2 ? -80 : v*k >= m - 3 ? m + 80 : v*k; for(let i = 0; i < n; i++){ const x = ex(p[i*2], 1920), y = ex(p[i*2 + 1], 1080); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
-const vecStroke = (g, polys, k) => { g.beginPath(); polys.forEach(p => vecRing(g, p, k)); g.stroke(); };
-const vecPaint = (g, polys, k) => { g.beginPath(); polys.forEach(p => vecRing(g, p, k)); g.fill('evenodd'); };
-const flatCloud = (g, x, y, w, h, col, a, t, ph) => { const b = Math.sin(t*.45 + ph)*h*.05, P = [[-.5,0],[-.46,-.3],[-.32,-.48],[-.14,-.55 + b/h],[-.04,-.86],[.12,-.92],[.24,-.62 - b/h],[.4,-.42],[.47,-.2],[.5,0]].map(q => [x + q[0]*w, y + q[1]*h]);
-  g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = col; g.globalAlpha = a; g.fill();
-  g.beginPath(); g.moveTo(x - w*.5, y); g.lineTo(x + w*.5, y); g.lineTo(x + w*.34, y - h*.22); g.lineTo(x - w*.36, y - h*.2); g.closePath(); g.fillStyle = '#fff'; g.globalAlpha = a*.35; g.fill();
-  g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.strokeStyle = '#fff'; g.lineWidth = 2; g.globalAlpha = a*2.4; g.stroke(); };
-const vecFlat = (c, t) => { const hi = c.map(v => v*.35 + 95), dk = [16, 13, 26], q = Math.pow(t, 1.05)*.95; return 'rgb(' + dk.map((d, i) => Math.round(d + (hi[i] - d)*q)).join(',') + ')'; };
 function startPixelScene(layer, kind){
   const canvas = document.createElement('canvas'); canvas.style.cssText = 'position:absolute; inset:0; width:100%; height:100%;';
   let mount = layer;
@@ -4188,7 +4115,6 @@ function startPixelScene(layer, kind){
         const cv = document.createElement('canvas'); cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); const g = cv.getContext('2d');
         g.setTransform(dpr*sc, 0, 0, dpr*sc, dpr*(W/2 - cxI*sc), dpr*(H/2 - cyI*sc)); g.lineJoin = 'round'; g.lineCap = 'round';
         const path = pts => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); };
-        const mass = (pts, a, sa) => { path(pts); g.globalAlpha = 1; g.fillStyle = '#04080c'; g.fill(); g.globalAlpha = a; g.fillStyle = col; g.fill(); g.strokeStyle = col; g.globalAlpha = sa; g.lineWidth = 2; g.stroke(); };
         g.fillStyle = '#02060a'; g.globalAlpha = 1; g.fillRect(-300, -300, 2600, 1800);
         // ----- relief de la caverne : fond, parois à facettes éclairées côté faille, blocs, éboulis -----
         const grd = (x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); };
@@ -4289,10 +4215,6 @@ function startPixelScene(layer, kind){
     if(kind === 'forge2'){ const u = Math.max(3, Math.min(11, W*.02)); inst.S = { u, ax:W*.8, ay:H*.5, t:0, sparks:[], emb:[], hits:0, heat:1, ring:0, flash:0, last:-1, smoke:[], swing:0 }; }
     if(kind === 'fifteen'){ inst.S = { x:rnd(.2,.7)*W, y:rnd(.2,.7)*H, ang:rnd(0,6.283), state:'live', t:0, pop:0 }; }
   };
-  const newBullet = (anywhere) => {
-    const { W, H, p } = inst; const sp = Math.max(40, Math.min(90, Math.min(W,H)*.22)), a = rnd(0, 6.283);
-    return { x:rnd(.1,.9)*W, y:rnd(.1,.9)*H, vx:Math.cos(a)*sp*rnd(.7,1.2), vy:Math.sin(a)*sp*rnd(.7,1.2), r:4*p, age:0, life:rnd(5,8), hits:0, pop:0 };
-  };
   const newRoute = () => {
     const { W, H } = inst; const flip = Math.random() < .5, mir = Math.random() < .5;
     let nodes = [{x:rnd(.08,.16)*W, y:rnd(.7,.88)*H}, {x:rnd(.42,.58)*W, y:rnd(.12,.3)*H}, {x:rnd(.84,.92)*W, y:rnd(.65,.88)*H}];
@@ -4323,7 +4245,6 @@ function startPixelScene(layer, kind){
     ctx.fillStyle = '#fff'; ctx.globalAlpha = a*.8; P([[1.9,-.12],[1.2,-.36],[.7,-.36],[.95,-.06]]);                                         // cockpit
     ctx.restore();
   };
-  const drawFlyShip = (x, y, sz, fl) => drawShipSide(x, y, sz*.9, { fl });
   // grosse explosion : flash, boules de feu, ondes de choc, éclats, étincelles
   const boom = (x, y, sc) => {
     const P = inst.parts, p = inst.p;
@@ -4360,52 +4281,7 @@ function startPixelScene(layer, kind){
     if(b.neon && li > 0 && k !== 3 && k !== 5){ ctx.shadowBlur = 8; ctx.shadowColor = inst.color; ctx.globalAlpha = .4 + .12*Math.sin(t*2 + b.seed); ctx.fillRect(x + w - 2, top + h*.2, 2, h*.4); ctx.shadowBlur = 0; }
     if(b.sign && li === 0 && (k === 0 || k === 1 || k === 8 || k === 9)){ ctx.shadowBlur = 10; ctx.shadowColor = inst.color; ctx.globalAlpha = .3 + .15*Math.sin(t*3 + b.seed); ctx.fillRect(x + w*.2, top + h*.3, w*.6, Math.max(4, h*.04)); ctx.shadowBlur = 0; }
   };
-  // vue 3/4 arrière du cargo : soute ouverte, rampe, caisses déposées (point de vue à gauche de l'axe du vaisseau)
-  const drawRear = (S, aM) => {
-    const W = inst.W, R = S.R, cx = S.rcx, cy = S.rcy, gy = cy + .9*R, top = cy - .95*R, bot = cy + .5*R, hw = R, ct = S.ph === 2 ? S.t : (S.ph >= 3 ? 99 : -1);
-    const e3 = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
-    const P = pts => { ctx.beginPath(); pts.forEach((q,i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); };
-    ctx.save(); ctx.translate(cx, cy + .2*R); ctx.scale(S.zr, S.zr); ctx.translate(-cx, -(cy + .2*R)); ctx.shadowColor = inst.color; ctx.shadowBlur = 6; ctx.fillStyle = inst.color; ctx.strokeStyle = inst.color;
-    // sol en perspective
-    ctx.globalAlpha = .13*aM; ctx.fillRect(0, gy, W, 1); ctx.fillRect(0, gy + R*.16, W, 1); ctx.fillRect(0, gy + R*.4, W, 1);
-    ctx.globalAlpha = .07*aM; ctx.lineWidth = 1; ctx.beginPath(); for(let i=0;i<4;i++){ ctx.moveTo(cx - 4*R, cy + .3*R); ctx.lineTo(W, gy + i*R*.4); } ctx.stroke();
-    // flanc gauche (fuit vers la gauche)
-    ctx.globalAlpha = .38*aM; P([[cx-hw, top],[cx-1.9*R, top + .3*R],[cx-1.9*R, bot - .2*R],[cx-hw, bot]]);
-    ctx.fillStyle = '#000'; ctx.globalAlpha = .28*aM; P([[cx-hw, top],[cx-1.9*R, top + .3*R],[cx-1.9*R, bot - .2*R],[cx-hw, bot]]); ctx.fillStyle = inst.color;
-    ctx.globalAlpha = .55*aM; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx-hw, cy - .3*R); ctx.lineTo(cx-1.9*R, cy - .2*R); ctx.moveTo(cx-hw, cy + .1*R); ctx.lineTo(cx-1.9*R, cy + .05*R); ctx.stroke();
-    // dérive + face arrière
-    ctx.globalAlpha = .5*aM; P([[cx - .2*R, top],[cx - .1*R, top - .42*R],[cx + .1*R, top - .42*R],[cx + .2*R, top]]);
-    ctx.globalAlpha = .62*aM; P([[cx-hw, top + .2*R],[cx-hw + .2*R, top],[cx+hw - .2*R, top],[cx+hw, top + .2*R],[cx+hw, bot],[cx-hw, bot]]);
-    // jambes du train
-    ctx.lineWidth = Math.max(2.5, R*.07); ctx.globalAlpha = .7*aM; ctx.beginPath(); ctx.moveTo(cx - hw + .12*R, bot); ctx.lineTo(cx - hw - .05*R, gy); ctx.moveTo(cx + hw - .12*R, bot); ctx.lineTo(cx + hw + .05*R, gy); ctx.stroke();
-    ctx.fillRect(cx - hw - .2*R, gy, .3*R, 2); ctx.fillRect(cx + hw - .1*R, gy, .3*R, 2);
-    // moteurs
-    const fk = .8 + .2*Math.sin(S.t*14);
-    [-1,1].forEach(sd => { const ex = cx + sd*.78*R, ey = cy - .62*R; ctx.globalAlpha = .85*aM; ctx.beginPath(); ctx.arc(ex, ey, .17*R, 0, 6.283); ctx.fill(); ctx.fillStyle = '#000'; ctx.globalAlpha = .65*aM; ctx.beginPath(); ctx.arc(ex, ey, .11*R, 0, 6.283); ctx.fill(); ctx.fillStyle = '#fff'; ctx.globalAlpha = .35*aM*fk; ctx.beginPath(); ctx.arc(ex, ey, .06*R, 0, 6.283); ctx.fill(); ctx.fillStyle = inst.color; });
-    // ouverture de la soute
-    const ox0 = cx - .62*R, ox1 = cx + .62*R, oy0 = cy - .4*R, oy1 = cy + .42*R, ix0 = ox0 - .38*R, ix1 = ox1 - .38*R, iy0 = oy0 + .12*R, iy1 = oy1 - .1*R;
-    ctx.fillStyle = '#000'; ctx.globalAlpha = .7*aM; ctx.fillRect(ox0, oy0, ox1 - ox0, oy1 - oy0); ctx.fillStyle = inst.color;
-    ctx.globalAlpha = .2*aM; P([[ox0, oy0],[ox1, oy0],[ix1, iy0],[ix0, iy0]]); P([[ox0, oy1],[ox1, oy1],[ix1, iy1],[ix0, iy1]]); P([[ox0, oy0],[ix0, iy0],[ix0, iy1],[ox0, oy1]]);
-    ctx.globalAlpha = .55*aM; ctx.lineWidth = 1; ctx.beginPath(); for(let j=1;j<=3;j++){ const f = j/4, x = ox0 + (ix0 - ox0)*f; ctx.moveTo(x, oy0 + (iy0 - oy0)*f); ctx.lineTo(x, oy1 + (iy1 - oy1)*f); } ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.globalAlpha = .35*aM; ctx.fillRect(ox0 + 2, oy0 + 3, ox1 - ox0 - 4, 2); ctx.fillStyle = inst.color;
-    ctx.globalAlpha = .85*aM; ctx.lineWidth = 2; ctx.strokeRect(ox0, oy0, ox1 - ox0, oy1 - oy0);
-    // rampe
-    const rp = S.ramp; if(rp > 0.01){ const yE = oy1 + (gy - oy1)*rp, wE = .62*R + .25*R*rp; ctx.globalAlpha = .5*aM; P([[ox0, oy1],[ox1, oy1],[cx + wE, yE],[cx - wE, yE]]);
-      ctx.globalAlpha = .38*aM; ctx.lineWidth = 1; ctx.beginPath(); for(let j=1;j<5;j++){ const f = j/5, y = oy1 + (yE - oy1)*f, hwj = .62*R + (wE - .62*R)*f; ctx.moveTo(cx - hwj, y); ctx.lineTo(cx + hwj, y); } ctx.stroke(); }
-    // caisses
-    const cs = .42*R, spots = [[cx + 1.3*R, gy + .12*R],[cx + 1.74*R, gy + .12*R],[cx + 1.52*R, gy + .12*R - cs*.95]];
-    const cube = (x, y, c, al) => { ctx.globalAlpha = al*.78; ctx.fillRect(x - c/2, y - c/2, c, c);
-      ctx.fillStyle = '#fff'; ctx.globalAlpha = al*.3; P([[x - c/2, y - c/2],[x + c/2, y - c/2],[x + c/2 - c*.3, y - c/2 - c*.25],[x - c/2 - c*.3, y - c/2 - c*.25]]);
-      ctx.fillStyle = '#000'; ctx.globalAlpha = al*.38; P([[x - c/2, y - c/2],[x - c/2 - c*.3, y - c/2 - c*.25],[x - c/2 - c*.3, y + c/2 - c*.25],[x - c/2, y + c/2]]); ctx.fillStyle = inst.color;
-      ctx.globalAlpha = al*.9; ctx.lineWidth = 1; ctx.strokeRect(x - c/2, y - c/2, c, c); ctx.beginPath(); ctx.moveTo(x - c/2, y - c/2); ctx.lineTo(x + c/2, y + c/2); ctx.moveTo(x + c/2, y - c/2); ctx.lineTo(x - c/2, y + c/2); ctx.stroke(); };
-    for(let i=0;i<3;i++){ const u = (ct - (.9 + i*1.15))/1.5; if(u < 0) continue;
-      const xs = spots[i][0], ys = spots[i][1] - cs/2, xb = cx + .05*R, yb = gy - cs*.5, x0 = cx - .15*R, y0 = oy1 - cs*.45; let x, y, c;
-      if(u < .55){ const f = u/.55; x = x0 + (xb - x0)*f; y = y0 + (yb - y0)*Math.pow(f, 1.4); c = cs*(.62 + .38*f); }
-      else { const g = Math.min(1, (u - .55)/.45), eg = e3(g); x = xb + (xs - xb)*eg; y = yb + (ys - yb)*eg - Math.sin(Math.PI*g)*.3*R; c = cs;
-        if(g >= 1 && !S.land[i]){ S.land[i] = 1; burst(xs, ys + cs/2, 9, 55, .6, "dot"); } }
-      cube(x, y, c, aM*S.cfade); }
-    ctx.restore();
-  };
+  
   // ---------- mini moteur 3D : le même vaisseau sert à « Manœuvre » et « Livraison » ----------
   const v3 = { sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross:(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], norm:a=>{ const l = Math.hypot(a[0],a[1],a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; } };
   const rotShip = (v, roll, pitch, yaw) => { let x = v[0], y = v[1], z = v[2], c = Math.cos(roll), s = Math.sin(roll), t;
@@ -4419,14 +4295,6 @@ function startPixelScene(layer, kind){
   const LGT = v3.norm([-.45,.8,.4]);
   const polyPath = q => { ctx.beginPath(); q.forEach((a,i) => i ? ctx.lineTo(a[0], a[1]) : ctx.moveTo(a[0], a[1])); ctx.closePath(); };
   const projAll = (cm, ws) => { const out = []; for(let i=0;i<ws.length;i++){ const q = cm.proj(ws[i]); if(!q) return null; out.push(q); } return out; };
-  const addCube = (list, cm, c, sz, A) => {
-    const h = sz/2, X = [-1,1];
-    const faces = [[[0,1,0],[[-h,h,-h],[h,h,-h],[h,h,h],[-h,h,h]]],[[1,0,0],[[h,-h,-h],[h,h,-h],[h,h,h],[h,-h,h]]],[[-1,0,0],[[-h,-h,-h],[-h,h,-h],[-h,h,h],[-h,-h,h]]],[[0,0,1],[[-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]]],[[0,0,-1],[[-h,-h,-h],[h,-h,-h],[h,h,-h],[-h,h,-h]]]];
-    faces.forEach(fc => { const fcw = v3.add(c, [fc[0][0]*h, fc[0][1]*h, fc[0][2]*h]); if(v3.dot(fc[0], v3.sub(cm.pos, fcw)) <= 0) return; const q = projAll(cm, fc[1].map(v => v3.add(c, v))); if(!q) return;
-      const sh = Math.max(0, v3.dot(fc[0], LGT)), d = q.reduce((a,b) => a + b[2], 0)/q.length;
-      list.push({ d, f:() => { polyPath(q); ctx.fillStyle = inst.color; ctx.globalAlpha = (.3 + .5*sh)*A; ctx.fill(); ctx.fillStyle = '#000'; ctx.globalAlpha = (1 - sh)*.3*A; ctx.fill(); ctx.globalAlpha = .9*A; ctx.stroke(); ctx.fillStyle = inst.color;
-        if(fc[0][2] === 1 || fc[0][0] === 1){ ctx.globalAlpha = .55*A; ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); ctx.lineTo(q[2][0], q[2][1]); ctx.moveTo(q[1][0], q[1][1]); ctx.lineTo(q[3][0], q[3][1]); ctx.stroke(); } } }); });
-  };
   // boîte quelconque (hangars, tour, conteneurs) avec fenêtres éclairées optionnelles
   const addBox = (list, cm, c, d, A, o) => {
     o = o || {}; const hx = d[0]/2, hy = d[1]/2, hz = d[2]/2;
@@ -4439,13 +4307,6 @@ function startPixelScene(layer, kind){
           for(let i=0;i<cols;i++) for(let j=0;j<rows;j++){ const hsh = Math.sin((i*12.9 + j*78.2 + c[0]*3.1 + c[2])*43758.5); if(hsh - Math.floor(hsh) > .45*o.win + .25) continue; const u0 = (i + .25)/cols, u1 = (i + .7)/cols, v0 = (j + .3)/rows, v1 = (j + .65)/rows, P = (u, v) => [q[0][0] + (q[1][0] - q[0][0])*u + (q[3][0] - q[0][0])*v, q[0][1] + (q[1][1] - q[0][1])*u + (q[3][1] - q[0][1])*v];
             const a1 = P(u0, v0), a2 = P(u1, v0), a3 = P(u1, v1), a4 = P(u0, v1); ctx.globalAlpha = .45*A; ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.lineTo(a3[0], a3[1]); ctx.lineTo(a4[0], a4[1]); ctx.closePath(); ctx.fill(); }
           ctx.fillStyle = inst.color; } } }); });
-  };
-  const addPrism = (list, cm, c, r, h, n, A) => {
-    for(let i=0;i<n;i++){ const a0 = i/n*6.283, a1 = (i + 1)/n*6.283, am = (a0 + a1)/2, nm = [Math.cos(am), 0, Math.sin(am)], fcw = [c[0] + nm[0]*r, c[1], c[2] + nm[2]*r]; if(v3.dot(nm, v3.sub(cm.pos, fcw)) <= 0) continue;
-      const q = projAll(cm, [[c[0] + Math.cos(a0)*r, c[1] - h/2, c[2] + Math.sin(a0)*r],[c[0] + Math.cos(a1)*r, c[1] - h/2, c[2] + Math.sin(a1)*r],[c[0] + Math.cos(a1)*r, c[1] + h/2, c[2] + Math.sin(a1)*r],[c[0] + Math.cos(a0)*r, c[1] + h/2, c[2] + Math.sin(a0)*r]]); if(!q) continue;
-      const sh = Math.max(0, v3.dot(nm, LGT)), dp = q.reduce((a, b) => a + b[2], 0)/4; list.push({ d:dp, f:() => { polyPath(q); ctx.fillStyle = inst.color; ctx.globalAlpha = (.26 + .5*sh)*A; ctx.fill(); ctx.fillStyle = '#000'; ctx.globalAlpha = (1 - sh)*.34*A; ctx.fill(); ctx.globalAlpha = .55*A; ctx.stroke(); ctx.fillStyle = inst.color; } }); }
-    const tq = projAll(cm, Array.from({length:n}, (_, i) => [c[0] + Math.cos(i/n*6.283)*r, c[1] + h/2, c[2] + Math.sin(i/n*6.283)*r]));
-    if(tq) list.push({ d:tq.reduce((a, b) => a + b[2], 0)/n - .01, f:() => { polyPath(tq); ctx.fillStyle = inst.color; ctx.globalAlpha = .4*A; ctx.fill(); ctx.globalAlpha = .6*A; ctx.stroke(); } });
   };
   const ship3 = (list, cm, T, o) => {
     SHIP_MESH = SHIP_MESH || buildShipMesh();
@@ -5958,15 +5819,6 @@ function applyListingMode(isStock){
   if(tabStock) tabStock.classList.toggle('active', isStock);
   onListingStockModeChange();
 }
-// Appelé au clic sur un onglet : change de mode + déclenche l'animation "swoosh" pixel.
-function setListingMode(isStock, btnEl){
-  if($('listingStockMode').checked === isStock) return;
-  applyListingMode(isStock);
-  pixelSwoosh(btnEl || (isStock ? $('listingModeTabStock') : $('listingModeTabSingle')));
-  const fields = $('listingModeFields');
-  if(fields){ fields.classList.remove('mode-swoosh'); void fields.offsetWidth; fields.classList.add('mode-swoosh'); }
-  updateListingLivePreview();
-}
 function resetListingForm(){
   $('listingItem').value=''; $('listingCategory').value=''; $('listingDescription').value=''; $('listingPrice').value=''; $('listingQty').value='1'; $('listingPhotoInput').value=''; $('listingPhotoPreviewName').textContent=''; pendingListingPhotoFile = null;
   applyListingMode(true);
@@ -6329,19 +6181,12 @@ function blueprintCardHtml(bp, sellerMap, isOwner){
 }
 
 // --- PAGE DÉTAIL D'ANNONCE (marketplace / blueprint) --------------------------------------------------------
-function sellerBoxHtml(sellerId, seller){
-  const d = T[LANG];
-  if(!sellerId) return '';
-  const name = (seller && seller.shop_name) || (seller ? displayName(seller) : '—');
-  return `<div class="courier-box" onclick="openSellerShop('${sellerId}')" title="${d.viewShopBtn}"><div class="courier-box-name">${d.mktByLbl} ${name}</div></div>`;
-}
 function openListingDetail(id){
   const entry = listingDetailIndex[id];
   if(!entry || id === 'preview') return;
   if(entry.type === 'blueprint') renderBlueprintDetailView(entry);
   else renderListingDetailView(entry);
 }
-function closeListingDetail(){ routeApp(); }
 // ouvre la fiche d'une annonce / d'un blueprint même s'il n'est pas affiché sur la page (liens de l'overlay, notifications)
 async function openListingById(id, type){
   if(!id) return;
@@ -6367,41 +6212,6 @@ async function openListingById(id, type){
 // de la page détail (mêmes réglages que sur sa page boutique). Un jeton (listingDetailTextureToken) évite
 // qu'une réponse réseau en retard n'écrase l'encadré si le client a déjà ouvert une autre annonce entre-temps.
 let listingDetailTextureToken = 0;
-async function applyListingDetailShopTexture(sellerId){
-  const myToken = ++listingDetailTextureToken;
-  const frame = $('listingDetailPhotoFrame');
-  if(!frame) return;
-  const layer = frame.querySelector('.shop-texture-layer');
-  frame.style.removeProperty('--accent');
-  frame.style.removeProperty('--accent-dim');
-  if(layer) setShopTextureLayerClass(layer, DEFAULT_SHOP_TEXTURE);
-  if(!sellerId) return;
-  const { data: shop } = await sb.from('marketplace_shops').select('theme_color,texture').eq('id', sellerId).maybeSingle();
-  if(myToken !== listingDetailTextureToken) return; // une autre annonce a été ouverte entre-temps
-  if(!shop) return;
-  const hex = normalizeShopColor(shop.theme_color);
-  frame.style.setProperty('--accent', hex);
-  frame.style.setProperty('--accent-dim', hex + '55');
-  if(layer) setShopTextureLayerClass(layer, shop.texture || DEFAULT_SHOP_TEXTURE);
-}
-function renderListingDetailDeliveryAd(l){
-  const box = $('listingDetailDeliveryAd'); if(!box) return;
-  const d = T[LANG];
-  box.hidden = false;
-  const gross = (l.price || 0) * (l.quantity || 1);
-  const commission = computeCommission(gross);
-  const adLogo = `
-    <div class="logo-icon-wrap">
-      <svg class="logo-anim-hero" viewBox="0 0 1260 750" role="img" aria-label="Couriers United"><use href="#cuLogoStatic"/></svg>
-      <svg class="logo-star s1" viewBox="0 0 7 7" shape-rendering="crispEdges"><use href="#cuStar"/></svg>
-      <svg class="logo-star s2" viewBox="0 0 7 7" shape-rendering="crispEdges"><use href="#cuStar"/></svg>
-      <svg class="logo-star s3" viewBox="0 0 7 7" shape-rendering="crispEdges"><use href="#cuStar"/></svg>
-    </div>`;
-  box.innerHTML = `
-    <div class="courier-ad-icon">${adLogo}</div>
-    <div class="courier-ad-text"><strong>${d.deliveryAdTitle}</strong><p>${d.deliveryAdText.replace('{price}', fmt(commission))}</p></div>
-  `;
-}
 // Fiche détail d'une annonce ou d'un blueprint : photo à gauche, achat à droite, puis description, déroulé
 // d'un échange et autres annonces du même shop. Couleur du shop sur le bloc d'achat et la carte vendeur.
 const LD_DELIV_ICON = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="4" width="9" height="7"/><rect x="10" y="6" width="3" height="5"/><rect x="13" y="8" width="2" height="3"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/></g></svg>`;
@@ -7550,37 +7360,6 @@ async function openShopCard(shopId){
   }
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeShopCard(); });
-function shadeColor(hex, percent){
-  hex = (hex||'#ff8c1a').trim().replace('#','');
-  if(hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
-  const num = parseInt(hex,16) || 0xff8c1a;
-  let r=(num>>16)&255, g=(num>>8)&255, b=num&255;
-  const t = percent < 0 ? 0 : 255, p = Math.abs(percent);
-  r = Math.round((t-r)*p)+r; g = Math.round((t-g)*p)+g; b = Math.round((t-b)*p)+b;
-  return `rgb(${r},${g},${b})`;
-}
-function pixelFlameBurst(el){
-  if(!el) return;
-  const accent = (getComputedStyle(el).getPropertyValue('--accent') || '#ff8c1a').trim();
-  const colors = [accent, shadeColor(accent, 0.55), shadeColor(accent, -0.35), shadeColor(accent, 0.85)];
-  const rect = el.getBoundingClientRect();
-  const n = 18;
-  for(let i=0;i<n;i++){
-    const p = document.createElement('div');
-    p.className = 'pixel-flame-particle';
-    const originX = rect.left + rect.width * (0.15 + Math.random()*0.7);
-    const originY = rect.top + rect.height * 0.55;
-    p.style.left = originX+'px'; p.style.top = originY+'px';
-    p.style.background = colors[Math.floor(Math.random()*colors.length)];
-    const dx = (Math.random()-0.5) * 40;
-    const dy = -(28 + Math.random()*48);
-    p.style.setProperty('--dx', dx+'px');
-    p.style.setProperty('--dy', dy+'px');
-    p.style.animationDelay = (Math.random()*90)+'ms';
-    document.body.appendChild(p);
-    p.addEventListener('animationend', () => p.remove());
-  }
-}
 // Lit la texture actuellement affichée sur la bannière de la boutique ouverte (classe tex-* posée sur
 // le calque de texture réel), pour que l'animation du bouton upvote fasse écho au décor choisi par le
 // vendeur plutôt que d'avoir toujours le même effet.
@@ -7636,52 +7415,6 @@ function upvoteChargeFx(btn){
     ov.addEventListener('animationend', finish);
     setTimeout(finish, 1700);
   });
-}
-function shopUpvoteBurst(el){
-  if(!el) return;
-  const texKey = currentShopTextureKey();
-  const cfg = SHOP_UPVOTE_FX_CONFIG[texKey];
-  if(!cfg){ pixelFlameBurst(el); return; }
-  const accent = (getComputedStyle(el).getPropertyValue('--accent') || '#ff8c1a').trim();
-  const colors = [accent, shadeColor(accent, 0.55), shadeColor(accent, 0.9), shadeColor(accent, -0.3)];
-  const rect = el.getBoundingClientRect();
-  const originX = rect.left + rect.width/2;
-  const originY = rect.top + rect.height/2;
-  for(let i=0;i<cfg.count;i++){
-    const p = document.createElement('div');
-    p.className = 'shop-upvote-fx ' + cfg.cls;
-    let dx, dy;
-    if(cfg.spawn === 'radial'){
-      const angle = (Math.PI*2*i/cfg.count) + (Math.random()-0.5)*0.4;
-      const dist = cfg.distMin + Math.random()*(cfg.distMax-cfg.distMin);
-      dx = Math.cos(angle)*dist; dy = Math.sin(angle)*dist;
-    } else if(cfg.spawn === 'radial8'){
-      const angle = (Math.PI*2*(i % 8)/8);
-      const dist = cfg.distMin + Math.random()*(cfg.distMax-cfg.distMin);
-      dx = Math.cos(angle)*dist; dy = Math.sin(angle)*dist;
-    } else if(cfg.spawn === 'horizontal'){
-      const dir = i % 2 === 0 ? 1 : -1;
-      dx = dir * (cfg.distMin + Math.random()*(cfg.distMax-cfg.distMin));
-      dy = (Math.random()-0.5)*14;
-    } else if(cfg.spawn === 'diagonal'){
-      const dir = (i % 4 < 2) ? 1 : -1;
-      const updown = (i % 2 === 0) ? 1 : -1;
-      const dist = (cfg.distMin + Math.random()*(cfg.distMax-cfg.distMin)) / Math.SQRT2;
-      dx = dir*dist; dy = updown*dist;
-    } else {
-      const angle = Math.random()*Math.PI*2;
-      const dist = cfg.distMin + Math.random()*(cfg.distMax-cfg.distMin);
-      dx = Math.cos(angle)*dist; dy = Math.sin(angle)*dist;
-    }
-    p.style.left = originX+'px'; p.style.top = originY+'px';
-    const color = colors[Math.floor(Math.random()*colors.length)];
-    if(texKey === 'grid'){ p.style.borderColor = color; } else { p.style.background = color; }
-    p.style.setProperty('--dx', dx+'px');
-    p.style.setProperty('--dy', dy+'px');
-    p.style.animationDelay = (Math.random()*(texKey==='noise' ? 40 : 80))+'ms';
-    document.body.appendChild(p);
-    p.addEventListener('animationend', () => p.remove());
-  }
 }
 function openShopAllListings(){
   hideAllViews();
@@ -8659,13 +8392,6 @@ function switchCourierTab(tab){
   $('courierMinePane').hidden = tab!=='mine';
   $('courierAchPane').hidden = tab!=='ach';
 }
-// Pastille numérique sur "Propositions reçues" = nombre de propositions en attente d'une décision.
-function updateInquiriesBadge(rows){
-  const badge = $('inquiriesCountBadge'); if(!badge) return;
-  const pendingCount = (rows||[]).filter(r => r.status === 'pending').length;
-  badge.textContent = pendingCount;
-  badge.hidden = pendingCount === 0;
-}
 // --- DEMANDES DE RESSOURCES (seller demande à la communauté un item qu'il cherche à acheter) ---
 async function createResourceRequest(){
   if(!session) return;
@@ -9626,12 +9352,6 @@ const RANK_ICONS = {
 function getRank(deliveredCount){
   return COURIER_RANKS.find(r => deliveredCount >= r.min && deliveredCount <= r.max) || COURIER_RANKS[0];
 }
-function rankBadgeHtml(deliveredCount, size){
-  const r = getRank(deliveredCount || 0);
-  const label = (T[LANG].rankLabels && T[LANG].rankLabels[r.key]) || r.key;
-  const cls = size === 'md' ? 'rank-badge md' : 'rank-badge';
-  return `<span class="${cls}" title="${label}">${RANK_ICONS[r.key]}<span class="rank-label">${label}</span></span>`;
-}
 // Barre de progression animée (même style visuel que le rail des commandes) vers le rang suivant.
 // Barre de rang commune (coursier + vendeur) : segments façon jauge, remplissage animé, reflet qui balaye.
 window.__rkSeen = window.__rkSeen || {};
@@ -9672,18 +9392,6 @@ function rankProgressHtml(deliveredCount, prevCount){
     fromPct = Math.min(100, Math.max(0, Math.round(((prevCount - r.min)/span)*100)));
   }
   return rankBarHtml({ pct, isMax, curLabel, nextLabel, midText, curIcon: RANK_ICONS[r.key], nextIcon: RANK_ICONS[next.key], fromPct, kind:'courier', curKey:r.key, nextKey:next.key });
-}
-// Grosse mise en avant du rang (page de profil, profil public) : à la manière d'une médaille.
-function rankShowcaseHtml(deliveredCount){
-  const r = getRank(deliveredCount || 0);
-  const label = (T[LANG].rankLabels && T[LANG].rankLabels[r.key]) || r.key;
-  const d = T[LANG];
-  return `<div class="rank-showcase">${RANK_ICONS[r.key]}<div class="rank-name">${label}</div><div class="rank-sub">${deliveredCount||0} ${d.rankDeliveries}</div></div>`;
-}
-async function fetchDeliveredCount(courierId){
-  if(!courierId) return 0;
-  const { count } = await sb.from('orders').select('id', { count:'exact', head:true }).eq('courier_id', courierId).eq('status','delivered');
-  return count || 0;
 }
 function fillAvatar(imgEl, fallbackEl){
   if(!imgEl || !fallbackEl) return;
@@ -9853,12 +9561,6 @@ const SELLER_RANK_ICONS = {
 function getSellerRank(salesCount){
   return SELLER_RANKS.find(r => salesCount >= r.min && salesCount <= r.max) || SELLER_RANKS[0];
 }
-function sellerRankBadgeHtml(salesCount, size){
-  const r = getSellerRank(salesCount || 0);
-  const label = (T[LANG].sellerRankLabels && T[LANG].sellerRankLabels[r.key]) || r.key;
-  const cls = size === 'md' ? 'rank-badge md' : 'rank-badge';
-  return `<span class="${cls}" title="${label}">${SELLER_RANK_ICONS[r.key]}<span class="rank-label">${label}</span></span>`;
-}
 function sellerRankProgressHtml(salesCount){
   const d = T[LANG];
   const count = salesCount || 0;
@@ -9874,12 +9576,6 @@ function sellerRankProgressHtml(salesCount){
   const nextLabel = isMax ? curLabel : d.sellerRankLabels[next.key];
   const midText = isMax ? d.rankMaxed : d.rankToNextSales.replace('{n}', remaining).replace('{rank}', nextLabel);
   return rankBarHtml({ pct, isMax, curLabel, nextLabel, midText, curIcon: SELLER_RANK_ICONS[r.key], nextIcon: SELLER_RANK_ICONS[next.key], kind:'seller', curKey:r.key, nextKey:next.key });
-}
-function sellerRankShowcaseHtml(salesCount){
-  const r = getSellerRank(salesCount || 0);
-  const label = (T[LANG].sellerRankLabels && T[LANG].sellerRankLabels[r.key]) || r.key;
-  const d = T[LANG];
-  return `<div class="rank-showcase">${SELLER_RANK_ICONS[r.key]}<div class="rank-name">${label}</div><div class="rank-sub">${salesCount||0} ${d.rankSales}</div></div>`;
 }
 
 // --- STATISTIQUES & SUCCÈS DE BOUTIQUE (vendeur) ---
@@ -10217,15 +9913,6 @@ function renderSellerRequestCard(){
   const box = $('sellerRequestCard'); if(!box) return;
   box.hidden = true; box.innerHTML = '';
 }
-async function requestSeller(){
-  if(!session) return;
-  const { error } = await sb.from('profiles').update({ seller_request: 'pending' }).eq('id', session.user.id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  notifyAllAdmins('admin_seller_app', session.user.id);
-  await loadProfile();
-  renderSellerAd();
-  sweep();
-}
 async function requestCourier(){
   if(!session) return;
   const { error } = await sb.from('profiles').update({ courier_request: 'pending' }).eq('id', session.user.id);
@@ -10561,13 +10248,6 @@ async function renderOnlinePanelContent(){
 // la barre du haut (visible partout pour un coursier) et le bandeau en tête de Jobs › Courier runs.
 // L'overlay en jeu écrit la même colonne : le canal temps réel du profil remet tout à jour.
 function dutyCanUse(){ return !!(session && profile && (profile.is_courier || profile.role === 'admin')); }
-function dutyBtnHtml(on, withKicker){
-  const d = T[LANG];
-  return `<button type="button" class="cu-duty${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-duty title="${d.availForDeliveryTitle}" aria-label="${d.availForDeliveryTitle}">
-    <span class="cu-duty-led" aria-hidden="true"></span>
-    <span class="cu-duty-tx">${withKicker ? `<small>${d.dutyK}</small>` : ''}<b>${on ? d.dutyOn : d.dutyOff}</b></span>
-    <span class="cu-duty-sw" aria-hidden="true"><i></i></span></button>`;
-}
 // Plus de bouton coursier à part : la dispo coursier se règle dans « Ma dispo » (cu-crew.js : crewman, coursier ou les deux).
 function renderDutyTop(){ const slot = $('cuDutyTop'); if(slot) slot.remove(); }
 function renderCourierAvailToggle(){
@@ -10604,58 +10284,17 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 // --- SONS DE NOTIFICATION (messagerie + nouvelles courses coursier) ---
-const SND_MSG_B64 = ""; // ancien son mp3 retiré : les sons sont générés par cu-notify.js
-const SND_ORDER_B64 = "";
+// les sons eux-mêmes sont fabriqués par cu-notify.js
 let notifSoundEnabled = true;
 try{ notifSoundEnabled = (localStorage.getItem('su-sound') !== 'off'); }catch(e){}
 // Volume des sons de notif (0-100, slider dans le panneau réglages) : un seul réglage global pour les deux
 // sons (message + nouvelle course), par souci de simplicité pour la personne qui règle ça une fois.
 let notifVolume = 60;
 try{ const v = parseInt(localStorage.getItem('su-sound-volume'), 10); if(!isNaN(v)) notifVolume = Math.min(100, Math.max(0, v)); }catch(e){}
-let sndMsgEl = null, sndOrderEl = null;
-let notifAudioUnlocked = false;
-function initNotifSounds(){
-  return; // plus de fichiers audio : voir cu-notify.js (sons synthétisés)
-  try{
-    sndMsgEl = new Audio('data:audio/mpeg;base64,' + SND_MSG_B64);
-    sndOrderEl = new Audio('data:audio/mpeg;base64,' + SND_ORDER_B64);
-    sndMsgEl.volume = notifVolume / 100; sndOrderEl.volume = notifVolume / 100;
-    sndMsgEl.preload = 'auto'; sndOrderEl.preload = 'auto';
-  }catch(e){}
-  // Les navigateurs bloquent souvent la lecture audio déclenchée par un événement realtime
-  // (pas un vrai clic). On "débloque" donc la lecture dès la toute première interaction de
-  // la personne sur la page (clic, touche, tap), en jouant puis coupant aussitôt chaque son.
-  const unlock = () => {
-    if(notifAudioUnlocked) return;
-    notifAudioUnlocked = true;
-    [sndMsgEl, sndOrderEl].forEach(el => {
-      if(!el) return;
-      try{
-        const p = el.play();
-        if(p && p.catch) p.catch(()=>{});
-        el.pause(); el.currentTime = 0;
-      }catch(e){}
-    });
-    ['pointerdown','keydown'].forEach(ev => document.removeEventListener(ev, unlock));
-  };
-  ['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, unlock, { once:false, passive:true }));
-}
 function playNotifSound(category){
   if(!notifSoundEnabled) return;
   if(category === 'client_new_listing') return;
   if(window.CUNotify){ window.CUNotify.play(category === 'msg' ? 'comms' : ({direct_message:'comms',courier_pending:'courier',client_orders:'order',jobs:'job',client_order_removed:'alert'})[category] || (/marketplace|resource_offer|blueprint_request/.test(category) ? 'trade' : 'comms')); return; }
-  return;
-  // Pas de son pour les nouvelles annonces marketplace (la pastille rouge suffit) : on garde le son
-  // uniquement pour les nouveaux messages (chat) et les nouvelles livraisons à traiter (coursiers).
-  if(category === 'client_new_listing') return;
-  const el = category === 'courier_pending' ? sndOrderEl : sndMsgEl;
-  if(!el) return;
-  try{
-    const clone = el.cloneNode(true);
-    clone.volume = el.volume;
-    const p = clone.play();
-    if(p && p.catch) p.catch(err => console.warn('Son de notif bloqué par le navigateur :', err));
-  }catch(e){ console.warn('Son de notif erreur :', e); }
 }
 function updateSoundToggleBtn(){
   const btn = $('panelSoundToggleBtn'); if(!btn) return;
@@ -10681,8 +10320,6 @@ function updateSoundVolumeUI(){
 function onSoundVolumeInput(v){
   notifVolume = Math.min(100, Math.max(0, parseInt(v, 10) || 0));
   try{ localStorage.setItem('su-sound-volume', String(notifVolume)); }catch(e){}
-  if(sndMsgEl) sndMsgEl.volume = notifVolume / 100;
-  if(sndOrderEl) sndOrderEl.volume = notifVolume / 100;
   const val = $('panelSoundVolumeVal');
   if(val) val.textContent = notifVolume + '%';
 }
@@ -10690,13 +10327,6 @@ function onSoundVolumeInput(v){
 // de notif sont désactivés (sinon impossible de prévisualiser/régler le volume avant de les réactiver).
 function previewNotifSound(){
   if(window.CUNotify){ window.CUNotify.play('comms', true); return; }
-  if(!sndMsgEl) return;
-  try{
-    const clone = sndMsgEl.cloneNode(true);
-    clone.volume = notifVolume / 100;
-    const p = clone.play();
-    if(p && p.catch) p.catch(err => console.warn('Aperçu son bloqué par le navigateur :', err));
-  }catch(e){ console.warn('Aperçu son erreur :', e); }
 }
 
 function subscribeNotifChannel(){
@@ -11267,31 +10897,7 @@ async function adminResetRole(){
   openPublicProfile(viewingProfileId);
   loadAdmin();
 }
-async function updateRole(id, role){
-  const { error } = await sb.from('profiles').update({ role }).eq('id', id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  sweep();
-  if(id === session?.user?.id) await loadProfile();
-}
-async function toggleMemberFlag(id, field, value){
-  const { error } = await sb.from('profiles').update({ [field]: value }).eq('id', id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  sweep();
-  if(id === session?.user?.id) await loadProfile();
-}
 
-// --- DISCORD WEBHOOK ---
-async function notifyDiscord(order){
-  if(!DISCORD_WEBHOOK_URL) return;
-  const lines = (order.items||[]).map(it => `• ${it.name} x${it.qty} — ${fmt(it.price*it.qty)}`).join('\n') || '-';
-  const content = [
-    `📦 **Nouvelle commande** — ${order.destination_system}${order.exact_location ? ' ('+order.exact_location+')' : ''}`,
-    lines, `Total : ${fmt(order.total_price)}`
-  ].join('\n');
-  try{
-    await fetch(DISCORD_WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ content }) });
-  }catch(e){}
-}
 async function notifyDiscordPurchased(order){
   if(!DISCORD_WEBHOOK_URL){ console.warn('[notifyDiscordPurchased] DISCORD_WEBHOOK_URL empty'); return; }
   try{
@@ -11452,5 +11058,4 @@ async function restoreFormState(st){
 }
 addItem();
 applyLang();
-initNotifSounds();
 initAuth();

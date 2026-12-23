@@ -96,15 +96,15 @@
 .ds-h em, .cu-dk-t h3 em{ font-style:normal; font-family:var(--f-mono); letter-spacing:0; color:var(--on-accent); background:var(--danger); padding:1px 6px; font-size:var(--fs-xs); }
 
 /* ---------- 4. Voyants ---------- */
-.ds-live, .cu-dk-live, .cu-act-k i, .cu-jf-pvh i{ position:relative; flex:none; width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 9px var(--ok); animation:csBlip 2s ease-in-out infinite; }
-.cu-dk-live{ animation:none; } .cu-dk-live::after{ content:""; position:absolute; inset:-5px; border:1px solid var(--ok); border-radius:50%; animation:cuDkPing 1.8s ease-out infinite; }
+.ds-live, .cu-act-k i, .cu-jf-pvh i{ position:relative; flex:none; width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 9px var(--ok); animation:csBlip 2s ease-in-out infinite; }
+ 
 @keyframes cuDkPing{ from{ transform:scale(.4); opacity:1; } to{ transform:scale(1.6); opacity:0; } }
 .cu-act-k{ display:inline-flex; align-items:center; gap:8px; font-family:var(--f-mono); font-size:var(--fs-xs); letter-spacing:.12em; text-transform:uppercase; color:var(--ok); }
 
 /* ---------- 5. Tons d'état ----------
    Un composant lit --tone ; l'état change la valeur. « Plein / terminé / validé » = vert, partout. */
 :root{ --tone:var(--accent); }
-.is-full, .tone-ok{ --tone:var(--ok); }
+.is-full{ --tone:var(--ok); }
 .tone-warn{ --tone:var(--warn); }
 .tone-danger, .is-pirate{ --tone:var(--danger); }
 
@@ -132,7 +132,7 @@
 .cu-man-more{ margin:-4px 0 0; padding-left:var(--s3); font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); }
 
 /* tuile « Prochain event » (site + overlay) : anneau, équipage et bouton bien espacés */
-.cu-dk-ev, .ov-dk-ev{ gap:var(--s4); }
+.cu-dk-ev{ gap:var(--s4); }
 
 /* bouton indisponible : même rendu partout */
 :is(.btn-primary, .btn-secondary, .btn-cancel):disabled{ opacity:.42 !important; cursor:not-allowed !important; filter:saturate(.3); box-shadow:none !important; transform:none !important; }
@@ -584,7 +584,7 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 
 /* ---------- 9. Accessibilité / mouvement réduit ---------- */
 @media (prefers-reduced-motion:reduce){
-  .cu-slots i, .cu-man-r, .cu-act, .ds-live, .cu-act-k i, .cu-jf-pvh i, .cu-dk-live::after{ animation:none !important; }
+  .cu-slots i, .cu-man-r, .cu-act, .ds-live, .cu-act-k i, .cu-jf-pvh i{ animation:none !important; }
 }
 
 /* =====================================================================
@@ -1612,14 +1612,13 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
 .cu-me-quick button span:last-child{ overflow:hidden; text-overflow:ellipsis; }
 
 /* Nouveautés après une longue absence (cu-tour.js / overlay) : titres seuls, en liste compacte */
-.cu-tour-nwl{ list-style:none; margin:14px 0 4px; padding:0; display:flex; flex-direction:column; gap:6px; }
-.cu-tour-nwl li{ position:relative; padding:0 0 0 16px; font-family:var(--f-hud); font-weight:600; font-size:.86rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; animation:dsFnIn .4s var(--ease-out) both; animation-delay:calc(120ms + var(--i, 0) * 60ms); }
-.cu-tour-nwl li::before{ content:""; position:absolute; left:0; top:50%; width:6px; height:6px; margin-top:-3px; background:var(--ok); box-shadow:0 0 6px var(--ok); }
-.cu-tour-nwl li.more{ font-family:var(--f-mono); font-weight:400; text-transform:none; letter-spacing:.04em; color:var(--muted); }
-.cu-tour-nwl li.more::before{ background:var(--line-2); box-shadow:none; }
+
+
+
+
+
 /* filet de sécurité : la fenêtre ne dépasse jamais l'écran (téléphone) */
-.cu-tour-card{ max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; }
+
 #ovTour .tcard{ max-height:calc(100vh - 24px); overflow-y:auto; }
 .cu-rf-got{ font-family:var(--f-hud); font-weight:700; font-size:var(--fs-xs); letter-spacing:var(--ls-hud); text-transform:uppercase; color:var(--ok); white-space:nowrap; padding:4px 8px; border:1px solid color-mix(in srgb, var(--ok) 50%, transparent); }
 .cu-dk-pi.is-rf-ok:hover .cu-rf-got{ background:color-mix(in srgb, var(--ok) 14%, transparent); }

@@ -30,7 +30,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 4. Dans les animations de nouveauté et les visites guidées, chaque clic est montré avec `CUKit.tap`.
 
 ## Cache
-- Chaque fichier modifié voit son `?v=N` incrémenté dans `index.html` et `overlay.html`.
+- Chaque fichier modifié voit son `?v=N` incrémenté dans `index.html` et `overlay.html` (et dans `cu-look.js` pour `cu-holo.js` et `cu-neon.js`, dans `cu-neon.js` pour `cu-city.js`). **Obligatoire** : avec `?v=`, un fichier est gardé un an par le navigateur (`vercel.json`).
 - Les jeux de l'arcade sont chargés par `cu-arcade.js` avec sa propre version `V`.
 
 ## Sécurité

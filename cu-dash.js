@@ -29,7 +29,7 @@
       pr:{ review:'{n} preuve(s) à vérifier', send:'Envoie ta preuve', resend:'Preuve refusée : renvoie-la', order:'Commande', evSoon:'Event dans {t}', host:'Tu organises' },
       ost:{ pending:'en attente d\'un coursier', accepted:'coursier en route vers l\'achat', purchased:'achetée, livraison à venir', in_transit:'en transit vers toi', ready:'prête à être remise' },
       next:'Prochain event', noEv:'Aucun event prévu', noEvS:'Rassemble un équipage : publie le premier.', newEv:'+ Créer un event', open:'Voir l\'event', crewOn:'à bord', started:'En cours',
-      career:'Carrière', careerGo:'Mon entreprise ›', kinds:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur' }, units:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, unit1:{ jobber:'mission', courier:'livraison', seller:'vente' }, toNext:'{n} pour {r}', max:'Rang maximum',
+      career:'Carrière', careerGo:'Ma boutique ›', kinds:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur' }, units:{ jobber:'missions', courier:'livraisons', seller:'ventes' }, unit1:{ jobber:'mission', courier:'livraison', seller:'vente' }, toNext:'{n} pour {r}', max:'Rang maximum',
       quick:'Actions rapides', qa:[['crew','Me rendre dispo','Rejoins un équipage'],['where','Commerce','Achat-revente · Où vendre'],['refinery','Raffinerie','Un timer par minerai déposé']],
       market:'Nouveautés du marché', marketGo:'Tout le marché ›', mEmpty:'Pas encore d\'annonce aujourd\'hui.'
     },
@@ -41,7 +41,7 @@
       pr:{ review:'{n} proof(s) to review', send:'Send your proof', resend:'Proof rejected: send it again', order:'Order', evSoon:'Event in {t}', host:'You\'re hosting' },
       ost:{ pending:'waiting for a courier', accepted:'courier heading to buy', purchased:'bought, delivery coming', in_transit:'in transit to you', ready:'ready for handover' },
       next:'Next event', noEv:'No event planned', noEvS:'Gather a crew: post the first one.', newEv:'+ Create an event', open:'View event', crewOn:'aboard', started:'Live now',
-      career:'Career', careerGo:'My company ›', kinds:{ jobber:'Jobber', courier:'Courier', seller:'Seller' }, units:{ jobber:'missions', courier:'deliveries', seller:'sales' }, unit1:{ jobber:'mission', courier:'delivery', seller:'sale' }, toNext:'{n} to {r}', max:'Top rank',
+      career:'Career', careerGo:'My shop ›', kinds:{ jobber:'Jobber', courier:'Courier', seller:'Seller' }, units:{ jobber:'missions', courier:'deliveries', seller:'sales' }, unit1:{ jobber:'mission', courier:'delivery', seller:'sale' }, toNext:'{n} to {r}', max:'Top rank',
       quick:'Quick actions', qa:[['crew','Go available','Join a crew'],['where','Trade','Trading · Where to sell'],['refinery','Refinery','A timer for each ore you drop off']],
       market:'New on the market', marketGo:'Whole market ›', mEmpty:'No listing yet today.'
     }
@@ -67,7 +67,7 @@
     }catch(e){ C.market = C.market || []; }
     C.marketAt = Date.now();
   }
-  async function loadCareer(){   // mêmes chiffres que « Mon entreprise » (cu-company.js)
+  async function loadCareer(){   // mêmes chiffres que « Ma boutique » (cu-company.js)
     var uid = me(); if(!uid) return;
     var p = prof() || {}, st = null, out = { shop:false, jobs:0, jobsEarned:0, deliveries:0, delivEarned:0, sales:0, sellEarned:0, courier:!!(p.is_courier || p.role === 'admin') };
     try{ var js = jobsS(); st = js && js.stats; if(!st){ var r = await (window.CUKit && window.CUKit.jobStats ? window.CUKit.jobStats(uid) : sb.rpc('job_stats', { p_user:uid })); st = r && r.data; } }catch(e){}

@@ -26,13 +26,14 @@
       nwK:'Nouveauté', nwHey:'Hey', nwOne:'Nouvelle fonctionnalité sur le site', nwMany:'{n} nouvelles fonctionnalités sur le site', nwSee:'Voir', nwSkip:'Passer', nwEnd:'Terminer', nwLong:'ça fait longtemps !', nwLongS:'{n} nouveautés depuis ta dernière visite. On te montre l\'essentiel en quelques étapes.', nwMore:'et {n} autres', nwLongGo:'Me montrer', nwLater:'Plus tard',
       chaps:['Le pont', 'Le marché et les jobs', 'Les outils de bord', 'La vie à bord', 'En jeu'],
       steps:{
-        nav:['Le menu du vaisseau','Tout le site tient ici : le Dashboard, le Market, les Jobs, le Commerce, la Raffinerie et ton entreprise. Le numéro de chaque rubrique est le même partout sur le site.'],
+        nav:['Le menu du vaisseau','Tout le site tient ici : le Dashboard, le Market, les Jobs, le Commerce, la Raffinerie, ta boutique et ton organisation. Le numéro de chaque rubrique est le même partout sur le site.'],
         quick:['Ton activité, en grand','En haut du Dashboard : ce que tu fais maintenant. Ta route de commerce, ton prochain event avec son compte à rebours, ta livraison… avec les étapes faites, en cours et à venir.'],
         deps:['Les tâches en cours','Tes départs et tes rendez-vous à l\'heure près : jobs, raffinages, livraisons. Un coup d\'œil suffit pour savoir ce qui t\'attend.'],
         next:['La prochaine action','Une seule chose à faire, la plus urgente. Les actions importantes se valident en maintenant le bouton enfoncé : pas de fausse manœuvre.'],
         activity:['L\'activité de la semaine','Ce que la communauté a fait ces 7 derniers jours : jobs, livraisons, aUEC gagnés. Le pouls du \'verse.'],
         market:['Le Market','Les objets, les blueprints et les demandes des joueurs, rangés comme des caisses dans un hangar. Ouvre une caisse pour voir l\'annonce et contacter le vendeur.'],
         jobs:['Le tableau des jobs','Primes, escortes, taxi, events… les contrats publiés par les joueurs. Maintiens « Rejoindre » pour monter à bord ; l\'organisateur valide ta mission à la fin.'],
+        org:['Ton organisation','Ton QG : la prochaine sortie, les jobs réservés aux tiens, tes membres. Un lien collé sur ton Discord suffit pour les faire entrer.'],
         sos:['À terre ? Appelle les secours','Deux gestes : où tu es, combien tu offres. Tous les pilotes en ligne reçoivent ton appel, le premier qui accepte vient te relever.'],
         trade:['Commerce','Ton activité, ton vaisseau, ta position : on calcule nos propres routes. La première part de là où tu es, pour gagner de l\'argent sans voyager loin. La carte suit ton vaisseau, puis montre tout le trajet.'],
         refinery:['Raffinerie','Du minerai déposé en jeu ? Note quoi, où et le temps restant : le compte à rebours s\'affiche sur le site et dans l\'overlay, et une alerte te prévient quand c\'est prêt.'],
@@ -45,7 +46,7 @@
         chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur, puis jouez chacun à votre rythme.'],
         pilot:['Ton profil','Ton pseudo RSI, la langue, les sons, le style du site… et le bouton pour revoir cette visite.'],
         style:['Ton Couriers United à toi','Quatre styles : Terminal, Néon, Matériel de bord, Rétro. Chacun a ses couleurs, son fond et ses animations. L\'overlay suit ton choix.'],
-        company:['Mon entreprise','Ton dossier de pilote : tes rangs, tes succès, tes cadres animés et ton shop.'],
+        company:['Ma boutique','Ton dossier de pilote : tes rangs, tes succès, tes cadres animés et ton shop.'],
         overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : ton dashboard, les jobs, le commerce, la messagerie, sans Alt+Tab. À installer depuis le Microsoft Store (page Overlay, dans la FAQ).']
       }
     },
@@ -59,13 +60,14 @@
       nwK:'What\'s new', nwHey:'Hey', nwOne:'New feature on the site', nwMany:'{n} new features on the site', nwSee:'Show me', nwSkip:'Skip', nwEnd:'Finish', nwLong:'long time no see!', nwLongS:'{n} new features since your last visit. Here are the essentials in a few steps.', nwMore:'and {n} more', nwLongGo:'Show me', nwLater:'Later',
       chaps:['The bridge', 'Market and jobs', 'Onboard tools', 'Life aboard', 'In game'],
       steps:{
-        nav:['The ship\'s menu','The whole site lives here: Dashboard, Market, Jobs, Trade, Refinery and your company. Each section keeps the same number everywhere on the site.'],
+        nav:['The ship\'s menu','The whole site lives here: Dashboard, Market, Jobs, Trade, Refinery, your shop and your organization. Each section keeps the same number everywhere on the site.'],
         quick:['Your activity, up front','At the top of the Dashboard: what you\'re doing now. Your trade route, your next event with its countdown, your delivery… with the steps done, in progress and to come.'],
         deps:['Ongoing tasks','Your departures and appointments to the minute: jobs, refining, deliveries. One glance tells you what\'s next.'],
         next:['Next action','One thing to do, the most urgent. Important actions are confirmed by holding the button down: no mistakes.'],
         activity:['This week\'s activity','What the community did over the last 7 days: jobs, deliveries, aUEC earned. The pulse of the \'verse.'],
         market:['The Market','Items, blueprints and player requests, stacked like crates in a hangar. Open a crate to see the listing and contact the seller.'],
         jobs:['The job board','Bounties, escorts, taxi, events… contracts posted by players. Hold "Join" to get aboard; the host approves your mission at the end.'],
+        org:['Your organization','Your HQ: the next outing, the jobs reserved for your own, your members. One link pasted on your Discord is enough to let them in.'],
         sos:['Down? Call for a rescue','Two steps: where you are, how much you offer. Every pilot online gets your call, and the first to accept comes to get you.'],
         trade:['Trade','Your activity, your ship, your location: we compute our own routes. The first one starts where you are, to make money without travelling far. The map follows your ship, then shows the whole trip.'],
         refinery:['Refinery','Dropped ore off in game? Note what, where and the time left: the countdown shows on the site and in the overlay, and an alert tells you when it\'s ready.'],
@@ -78,7 +80,7 @@
         chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 by correspondence: challenge a player, then you each play at your own pace.'],
         pilot:['Your profile','Your RSI handle, language, sounds, the site style… and the button to replay this tour.'],
         style:['Make Couriers United yours','Four styles: Terminal, Neon, Ship hardware, Retro. Each has its own colours, background and animations. The overlay follows your choice.'],
-        company:['My company','Your pilot file: your ranks, achievements, animated frames and your shop.'],
+        company:['My shop','Your pilot file: your ranks, achievements, animated frames and your shop.'],
         overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: your dashboard, jobs, trade and messages, no Alt+Tab. Install it from Microsoft Store (Overlay page, in the FAQ).']
       }
     }
@@ -99,6 +101,7 @@
     { k:'market',   ch:1, sel:['.sp-main .sp-crates', '.sp-main .sp-mk'], tap:nav('market'), tapIf:function(){ return !on('market'); }, afterTap:function(){ go('market'); } },
     { k:'jobs',     ch:1, sel:['.sp-main .sp-jlist > .sp-jcard', '.sp-main .sp-jlist'], tap:nav('jobs'), tapIf:function(){ return !on('jobs'); }, afterTap:function(){ go('jobs'); } },
     { k:'sos',      ch:1, sel:['.sp-main .sp-sos'], prep:function(){ if(!on('jobs')) go('jobs'); } },
+    { k:'org',      ch:1, sel:['.cu-orgp .og-duo', '.cu-orgp .og-next', '.cu-orgp'], tap:nav('org'), tapIf:function(){ return !on('org'); }, afterTap:function(){ go('org'); } },
     // Commerce : le clic sur « Commerce », puis le parcours se joue tout seul (CUTrade.demo) jusqu'à la carte de la route
     { k:'trade',    ch:2, sel:['body.sp-tmap .sp-trade .ds-fn-step:not([hidden])', '.sp-trade:not([hidden])'], live:true, tap:nav('trade'), tapIf:function(){ return !on('trade'); }, afterTap:function(){ go('trade'); peek(true); }, prep:function(){ if(on('trade')) peek(true); }, wide:true },
     { k:'refinery', ch:2, sel:['#cuRefPage:not([hidden]) .ds-fn-rail', '#cuRefPage:not([hidden]) .ds-fn-stage'], tap:nav('refinery'), tapIf:function(){ return !on('refinery'); }, afterTap:function(){ go('refinery'); try{ w.scrollTo(0, 0); }catch(e){} } },

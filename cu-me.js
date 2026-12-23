@@ -1,6 +1,6 @@
 /* =====================================================================
    COURIERS UNITED · Menu du joueur (avatar en haut à droite)
-   Carte d'identité + raccourcis (Profil, Mon entreprise), puis des lignes de réglages qui ouvrent des sous-menus
+   Carte d'identité + raccourcis (Profil, Ma boutique), puis des lignes de réglages qui ouvrent des sous-menus
    (Apparence : style et palette du site, cu-look.js ; Sons) avec une transition latérale ; Aide (visite, nouveautés, FAQ, overlay) ; Déconnexion.
    Le panneau (#settingsPanel) est dans index.html ; cu-app.js continue de remplir ses id historiques
    (chipName, chipRoleLabel, panel-lang-*, panelSound*, themePicker) et d'ouvrir / fermer le panneau.
@@ -10,12 +10,12 @@
   'use strict';
   var d = document, w = window;
   var TX = {
-    fr:{ profile:'Profil et réglages', company:'Mon entreprise', kPrefs:'Réglages', kHelp:'Aide', lang:'Langue', theme:'Apparence', sound:'Sons',
+    fr:{ profile:'Profil et réglages', company:'Ma boutique', kPrefs:'Réglages', kHelp:'Aide', lang:'Langue', theme:'Apparence', sound:'Sons',
       news:'Nouveautés', faq:'FAQ', overlay:'Overlay en jeu', kStyle:'Style du site', kMode:'Mode', volume:'Volume',
       on:'Activés', off:'Coupés', sndT:'Sons de notification', sndS:'Messages, échanges, livraisons, jobs.',
       hot:'Marchandises volées', hotS:'Mode pirate : « Où vendre » ne garde que les terminaux sans questions.', hotOn:'Activé', hotOff:'Désactivé',
       pirate:'Pirate' },
-    en:{ profile:'Profile & settings', company:'My company', kPrefs:'Settings', kHelp:'Help', lang:'Language', theme:'Appearance', sound:'Sounds',
+    en:{ profile:'Profile & settings', company:'My shop', kPrefs:'Settings', kHelp:'Help', lang:'Language', theme:'Appearance', sound:'Sounds',
       news:'What\'s new', faq:'FAQ', overlay:'In-game overlay', kStyle:'Site style', kMode:'Mode', volume:'Volume',
       on:'On', off:'Off', sndT:'Notification sounds', sndS:'Messages, trades, deliveries, jobs.',
       hot:'Stolen goods', hotS:'Pirate mode: "Where to sell" keeps only no-questions-asked terminals.', hotOn:'On', hotOff:'Off',

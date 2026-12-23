@@ -47,7 +47,7 @@ var TX = {
     s:{ look:'Style, sur le site et ici', fmt:'Format', fmts:[['large', 'Grand'], ['compact', 'Compact']], op:'Opacité', mini:'Mon état, en jeu', snd:'Sons', jobs:'Alerte nouveaux jobs', lang:'Langue', on:'Oui', off:'Non', logout:'Se déconnecter', test:'Tester une alerte', keys:'Raccourcis' },
     car:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } },
     elev:'Star Citizen tourne en administrateur : Windows bloque alors Alt+M et Alt+J pour l\'overlay. Alt+F6 marche toujours. Pour tout retrouver, lance le jeu normalement (sans les droits administrateur).',
-    notif:{ seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
+    notif:{ org_request:['Organisation', 'Un joueur veut entrer dans ton organisation.'], org_in:['Bienvenue', 'Tu fais maintenant partie d\'une organisation.'], seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
       client_resource_offer:['Nouvelle offre', 'Un vendeur propose ton objet recherché.'], seller_resource_offer:['Ton offre a évolué', 'Du nouveau sur un objet recherché.'],
       seller_blueprint_request:['Demande de craft', 'Un joueur veut un de tes blueprints.'], client_blueprint_request:['Ta demande de craft', 'Le crafteur t\'a répondu.'],
       client_orders:['Ta commande', 'Le statut de ta livraison a changé.'], courier_pending:['Nouvelle livraison', 'Une commande attend un coursier.'],
@@ -65,7 +65,7 @@ var TX = {
     s:{ look:'Style, on the site and here', fmt:'Format', fmts:[['large', 'Large'], ['compact', 'Compact']], op:'Opacity', mini:'My status, in game', snd:'Sounds', jobs:'New job alerts', lang:'Language', on:'On', off:'Off', logout:'Sign out', test:'Test an alert', keys:'Shortcuts' },
     car:{ jobber:'Jobber', courier:'Courier', seller:'Seller', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } },
     elev:'Star Citizen is running as administrator: Windows blocks Alt+M and Alt+J for the overlay. Alt+F6 still works. To get everything back, start the game normally (without administrator rights).',
-    notif:{ seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
+    notif:{ org_request:['Organization', 'A player wants to join your organization.'], org_in:['Welcome', 'You\'re now part of an organization.'], seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
       client_resource_offer:['New offer', 'A seller offers your wanted item.'], seller_resource_offer:['Your offer changed', 'News about a wanted item.'],
       seller_blueprint_request:['Craft request', 'A player wants one of your blueprints.'], client_blueprint_request:['Your craft request', 'The crafter answered you.'],
       client_orders:['Your order', 'Your delivery status changed.'], courier_pending:['New delivery', 'An order is waiting for a courier.'],
@@ -363,6 +363,7 @@ async function onNotif(n){
     if(jr.data && jr.data.category === 'rescue') return;   // cu-rescue.js prévient déjà, avec le bon message
     if(jr.data) text = jr.data.title; act = function(){ openJob(n.ref_id); };
   }
+  else if(cat === 'org_request' || cat === 'org_in') act = function(){ go('org'); };
   else if(cat === 'courier_pending') act = function(){ go('jobs'); };
   else if(REQ_CATS.indexOf(cat) !== -1) act = openMsgs;
   else act = function(){ go('orders'); };
@@ -597,6 +598,7 @@ setInterval(function(){ if(!live) [].forEach.call(d.querySelectorAll('#dock [dat
    par CUKit.tap avant d'y aller, k = clé citée par cu-news.js (colonne overlay). */
 var TSTEPS = [
   {}, { s:['@.spx.sp-nav', '@.spx.sp-tabbar'], go:'orders' }, { s:['#deck'], k:'live' }, { s:['@.sp-mission', '#stage'], go:'orders', k:'quick' },
+  { s:['@.cu-orgp .og-duo', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', k:'org' },
   { s:['@.sp-trade', '#stage'], go:'trade', k:'sell' }, { s:['@.spx.scr', '@#cuRefPage', '#stage'], go:'refinery', k:'refinery' },
   { s:['@.cu-mp-pop'], go:'radio', k:'music' }, { s:['@.cu-mp-pop .cu-mp-mk', '@.cu-mp-pop'], go:'radio', k:'myradio' },
   { s:['@.cu-arc-grid'], go:'arcade', k:'arcade' }, { s:['@.cu-arc-gc.is-chess'], go:'arcade', k:'chess' },
@@ -610,6 +612,7 @@ var TOUR = {
       ['Le site, en entier', 'Même menu, mêmes pages, mêmes gestes. Si tu connais le site, tu connais l\'overlay.'],
       ['Toi, en direct', 'Santé, oxygène, faim, soif. Aux commandes, ton vaisseau prend la place : coque, boucliers, carburant. Rien ne quitte ton PC.'],
       ['Ton dashboard', 'Ce que tu fais maintenant, tes tâches en cours et ta prochaine action.'],
+      ['Ton organisation', 'La prochaine sortie, les jobs réservés aux tiens, qui est en ligne. Le tout sans quitter le jeu.'],
       ['Commerce', 'Trois routes calculées depuis ta position. Celle que tu prends reste affichée en jeu, overlay replié.'],
       ['Raffinerie', 'Le minerai, le lieu, le temps restant. Le compte à rebours reste à l\'écran et une alerte te prévient.'],
       ['La radio de bord', 'Les stations créées par les joueurs. La musique continue quand tu retournes en jeu.'],
@@ -632,6 +635,7 @@ var TOUR = {
       ['The whole site', 'Same menu, same pages, same moves. If you know the site, you know the overlay.'],
       ['You, live', 'Health, oxygen, food, water. At the controls, your ship takes over: hull, shields, fuel. Nothing leaves your PC.'],
       ['Your dashboard', 'What you\'re doing now, your ongoing tasks and your next action.'],
+      ['Your organization', 'The next outing, the jobs reserved for your own, who is online. All without leaving the game.'],
       ['Trade', 'Three routes computed from your location. The one you take stays on screen in game, overlay folded.'],
       ['Refinery', 'The ore, the place, the time left. The countdown stays on screen and an alert tells you when it\'s ready.'],
       ['The onboard radio', 'Stations made by players. The music keeps playing when you go back to the game.'],

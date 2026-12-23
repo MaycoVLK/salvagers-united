@@ -3,7 +3,7 @@
    Le site affiche tous ses écrans dans une seule page : sans aide, le bouton Retour du
    navigateur quitte le site. Ici, chaque écran visité est inscrit dans l'historique
    (history.pushState) et Retour / Suivant rouvrent l'écran correspondant
-   (marché, shop d'un joueur, fiche d'un objet, Jobs, Mon entreprise, etc.).
+   (marché, shop d'un joueur, fiche d'un objet, Jobs, Ma boutique, etc.).
    L'adresse affichée ne change pas : seuls les écrans sont mémorisés.
    ===================================================================== */
 (function(){

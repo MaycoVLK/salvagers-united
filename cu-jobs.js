@@ -66,7 +66,8 @@
       confirmClose:'Marquer ce job comme complété ?', pending:'{n} preuve(s) à vérifier',
       dashT:'Jobs', dashS:'Tes missions et les jobs que tu as publiés.', dashGo:'Tableau des jobs', dashNewT:'Nouveau : le tableau des jobs',
       dashNewS:'Primes, équipages, taxis : publie ou accepte des missions entre joueurs.', you:'toi', guestAccept:'Se connecter pour accepter',
-      err:{ self_review:'tu ne peux pas t\'approuver toi-même.', cohost_self:'tu es déjà l\'organisateur.', cohost_not_found:'joueur introuvable.', cohost_group_only:'réservé aux events et opérations avec vaisseaux.', bad_title:'le titre doit faire au moins 3 caractères.', event_needs_date:'un event a besoin d\'une date.', event_needs_ship:'un event a besoin d\'au moins un vaisseau.', ship_has_crew:'un vaisseau avec de l\'équipage à bord ne peut pas être retiré.', ship_required:'choisis un vaisseau.', ship_full:'ce vaisseau est complet.', ship_not_found:'ce vaisseau n\'existe plus.', own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', no_participant:'personne n\'a rejoint : tu peux seulement l\'annuler.', nothing_to_review:'rien à valider pour ce joueur.' }
+      org:{ k:'Pour qui', q:'Pour <span>qui</span> ?', all:'Tout le monde', allS:'Visible par tous les joueurs de CU.', onlyS:'Visible par tes membres seulement.', open:'Ouvrir à tous', openQ:'Ouvrir ce job à tous les joueurs de CU ? Il sera aussi annoncé sur le Discord de CU.', okOpen:'Le job est maintenant visible par tous.' },
+      err:{ cohost_not_in_org:'le co-organisateur doit être dans ton organisation.', org_outsiders:'un joueur extérieur à ton organisation a déjà une place : le job reste public.', no_org:'tu n\'es plus dans une organisation.', self_review:'tu ne peux pas t\'approuver toi-même.', cohost_self:'tu es déjà l\'organisateur.', cohost_not_found:'joueur introuvable.', cohost_group_only:'réservé aux events et opérations avec vaisseaux.', bad_title:'le titre doit faire au moins 3 caractères.', event_needs_date:'un event a besoin d\'une date.', event_needs_ship:'un event a besoin d\'au moins un vaisseau.', ship_has_crew:'un vaisseau avec de l\'équipage à bord ne peut pas être retiré.', ship_required:'choisis un vaisseau.', ship_full:'ce vaisseau est complet.', ship_not_found:'ce vaisseau n\'existe plus.', own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', no_participant:'personne n\'a rejoint : tu peux seulement l\'annuler.', nothing_to_review:'rien à valider pour ce joueur.' }
     },
     en:{
       k:'Jobs · player contracts', a:'The job', b:'board',
@@ -112,7 +113,8 @@
       confirmClose:'Mark this job as completed?', pending:'{n} proof(s) to review',
       dashT:'Jobs', dashS:'Your missions and the jobs you posted.', dashGo:'Job board', dashNewT:'New: the job board',
       dashNewS:'Bounties, crews, taxis: post or take missions between players.', you:'you', guestAccept:'Sign in to accept',
-      err:{ self_review:'you can\'t approve yourself.', cohost_self:'you are already the host.', cohost_not_found:'player not found.', cohost_group_only:'only for events and ship operations.', bad_title:'the title needs at least 3 characters.', event_needs_date:'an event needs a date.', event_needs_ship:'an event needs at least one ship.', ship_has_crew:'a ship with crew on board can\'t be removed.', ship_required:'pick a ship.', ship_full:'this ship is full.', ship_not_found:'this ship no longer exists.', own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', no_participant:'nobody joined: you can only cancel it.', nothing_to_review:'nothing to review for this player.' }
+      org:{ k:'Who for', q:'Who is it <span>for</span>?', all:'Everyone', allS:'Visible to every CU player.', onlyS:'Visible to your members only.', open:'Open to everyone', openQ:'Open this job to every CU player? It will also be announced on the CU Discord.', okOpen:'The job is now visible to everyone.' },
+      err:{ cohost_not_in_org:'the co-host has to be in your organization.', org_outsiders:'a player from outside your organization already has a seat: the job stays public.', no_org:'you\'re no longer in an organization.', self_review:'you can\'t approve yourself.', cohost_self:'you are already the host.', cohost_not_found:'player not found.', cohost_group_only:'only for events and ship operations.', bad_title:'the title needs at least 3 characters.', event_needs_date:'an event needs a date.', event_needs_ship:'an event needs at least one ship.', ship_has_crew:'a ship with crew on board can\'t be removed.', ship_required:'pick a ship.', ship_full:'this ship is full.', ship_not_found:'this ship no longer exists.', own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', no_participant:'nobody joined: you can only cancel it.', nothing_to_review:'nothing to review for this player.' }
     }
   };
   function T(){ return TXT[window.CU.lang()]; }
@@ -282,13 +284,14 @@
   }
   // langue parlée en vocal sur ce job (colonne voice_lang : fr, en ou both)
   function voiceHtml(j){ var v = j && j.voice_lang; if(!v) return ''; var lb = v === 'both' ? 'FR·EN' : v.toUpperCase(); return '<span class="cu-voice" title="' + esc(T().voiceT + ' : ' + (T().voice[v] || v)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' + lb + '</span>'; }
+  function lockHtml(j){ return j.org_id && window.CUOrg ? window.CUOrg.lock(j) : ''; }   // job réservé à une organisation : cadenas
   function cardHtml(j){
     var t = T(), mine = j.poster_id === me(), take = S.myTakes[j.id];
     var flag = j.is_pirate ? '<span class="cu-flag pirate">' + esc(t.pirate) + '</span>' : '<span class="cu-flag legal">' + esc(t.legal) + '</span>';
     var badge = j.status !== 'open' ? '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>' :
       (take && take.status !== 'abandoned' ? '<span class="cu-jstatus s-mine">' + esc(stName(j, take.status)) + '</span>' : (mine && S.pendingByJob && S.pendingByJob[j.id] ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', S.pendingByJob[j.id]).replace(/\(s\)/g, S.pendingByJob[j.id] > 1 ? 's' : '')) + '</span>' : ''));
     return '<article class="cu-job c-' + j.category + (j.is_pirate ? ' is-pirate' : '') + ' st-' + j.status + '" data-id="' + j.id + '" tabindex="0">' + coverHtml(j) +
-      '<div class="cu-job-top"><span class="cu-job-cat">' + icon(j.category) + esc(t.cat[j.category] || j.category) + '</span>' + voiceHtml(j) + flag + '</div>' +
+      '<div class="cu-job-top"><span class="cu-job-cat">' + icon(j.category) + esc(t.cat[j.category] || j.category) + '</span>' + lockHtml(j) + voiceHtml(j) + flag + '</div>' +
       '<h3 class="cu-job-t">' + esc(j.title) + '</h3>' +
       '<div class="cu-job-meta">' + esc(j.system && j.system !== 'Any' ? j.system : t.anywhere) + (j.location ? ' · ' + esc(j.location) : '') + '</div>' +
       (j.category === 'bounty' && j.target_handle ? '<div class="cu-job-target"><span>' + esc(t.target) + '</span><b>' + esc(j.target_handle) + '</b></div>' : '') +
@@ -452,7 +455,7 @@
     else if(mgr){
       // terminer : seulement si au moins un joueur a rejoint (hors auteur et co-organisateur), sinon on ne peut qu'annuler
       var crewN = takers.filter(function(x){ return x.taker_id !== j.poster_id && x.taker_id !== j.cohost_id && ['accepted','submitted','approved','validated'].indexOf(x.status) !== -1; }).length;
-      if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-primary" data-j="edit" data-id="' + id + '">' + esc(t.edit) + '</button><button type="button" class="btn-secondary" data-j="close" data-id="' + id + '"' + (crewN ? '' : ' disabled aria-disabled="true" aria-describedby="cuNoCrew" title="' + esc(t.noCrew) + '"') + '>' + esc(j.category === 'event' ? t.closeEv : t.close) + '</button>' +
+      if(j.status === 'open' || j.status === 'full') actions = '<button type="button" class="btn-primary" data-j="edit" data-id="' + id + '">' + esc(t.edit) + '</button>' + (mine && j.org_id ? '<button type="button" class="btn-secondary" data-j="openAll" data-id="' + id + '">' + esc(t.org.open) + '</button>' : '') + '<button type="button" class="btn-secondary" data-j="close" data-id="' + id + '"' + (crewN ? '' : ' disabled aria-disabled="true" aria-describedby="cuNoCrew" title="' + esc(t.noCrew) + '"') + '>' + esc(j.category === 'event' ? t.closeEv : t.close) + '</button>' +
         (mine ? '<button type="button" class="btn-cancel" data-j="cancelJob" data-id="' + id + '">' + esc(j.category === 'event' ? t.cancelEv : t.cancel) + '</button>' : '<button type="button" class="btn-secondary" data-j="msg" data-u="' + j.poster_id + '">' + esc(t.contact) + '</button>');
     } else {
       if(j.status === 'open' && !holds(j, take) && !shipsOf(j).length) actions = '<button type="button" class="btn-primary" data-j="accept" data-id="' + id + '">' + esc(t.accept) + '</button>';
@@ -500,7 +503,7 @@
       }).join('') : '<p class="cu-jhint">' + esc(t.noTakers) + '</p>') + '</section>';
     }
     modal(coverHtml(j, 'cu-jd-cover') +
-      '<div class="cu-jd-top"><span class="cu-job-cat">' + icon(j.category) + esc(t.cat[j.category]) + '</span>' + flag + '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>' + (j.proof_required ? '<span class="cu-jstatus s-proof">' + esc(t.proofReq) + '</span>' : '') + '</div>' +
+      '<div class="cu-jd-top"><span class="cu-job-cat">' + icon(j.category) + esc(t.cat[j.category]) + '</span>' + lockHtml(j) + flag + '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>' + (j.proof_required ? '<span class="cu-jstatus s-proof">' + esc(t.proofReq) + '</span>' : '') + '</div>' +
       '<h2 class="cu-jd-t">' + esc(j.title) + '</h2>' +
       '<div class="cu-jd-by">' + esc(t.by) + ' <button type="button" data-j="profile" data-u="' + j.poster_id + '">' + esc(nameOf(j.poster_id)) + '</button>' +
         (j.cohost_id ? ' &amp; <button type="button" data-j="profile" data-u="' + j.cohost_id + '">' + esc(nameOf(j.cohost_id)) + '</button> <span class="cu-cohost-tag">' + esc(t.cohost) + '</span>' : '') + '</div>' +
@@ -561,6 +564,9 @@
     var t = T();
     if(window.CU.isGuest()){ try{ needLogin('generic'); }catch(e){} return; }
     if(preset === 'rescue' && !edit && window.CURescue){ window.CURescue.open(); return; }   // secourisme : deux gestes, pas le long formulaire
+    var myOrg = window.CUOrg && window.CUOrg.ready() && (!edit || (edit.poster_id === me() && edit.category !== 'rescue')) ? window.CUOrg.mine() : null;
+    var orgOn = !!myOrg && (edit ? edit.org_id === myOrg.id : !!(prefill && prefill.org));
+    if(prefill && prefill.org && Object.keys(prefill).length === 1) prefill = null;   // ouvert depuis l'organisation : le brouillon reste utilisable
     var m = modal(
       '<h2 class="cu-jd-t">' + esc(edit ? (edit.category === 'event' ? t.fEditEv : t.fEdit) : t.fT) + '</h2>' + (edit ? '<p class="cu-jhint">' + esc(t.fEditHint) + '</p>' : '') +
       '<div class="cu-jf-wrap"><form class="cu-jform' + (edit ? ' is-edit' : '') + '" id="cuJobForm" novalidate>' +
@@ -596,6 +602,10 @@
             '<button type="button" class="mk-link cu-jphoto-del" hidden>' + esc(t.fPhotoDel) + '</button></div></div></div>' +
           '<label class="cu-check"><input type="checkbox" name="proof" checked> ' + esc(t.fProof) + '</label>' +
         '</details>' +
+        // 05 · pour qui (membre d'une organisation, auteur du job ; un SOS reste public) : public ou réservé, voir cu-org.js
+        (myOrg ? '<section class="cu-jf-sec cu-jorg"><div class="cu-jorg-c" role="radiogroup" aria-label="' + esc(t.org.k) + '">' +
+          '<label class="cu-jorg-o"><input type="radio" name="org" value="0"' + (orgOn ? '' : ' checked') + '><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><b>' + esc(t.org.all) + '</b><small>' + esc(t.org.allS) + '</small></span></label>' +
+          '<label class="cu-jorg-o"><input type="radio" name="org" value="1"' + (orgOn ? ' checked' : '') + '><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + window.CUOrg.glyph(myOrg) + '"/></svg><b>' + esc(myOrg.name) + '</b><small>' + esc(t.org.onlyS) + '</small></span></label></div></section>' : '') +
         '<div class="cu-jf-foot"><p class="cu-jhint">' + esc(t.fRules) + '</p><div class="cu-jact"><button type="submit" class="btn-primary">' + esc(edit ? t.fSave : t.fSubmit) + '</button><button type="button" class="btn-secondary" data-j="x">' + esc(t.fCancel) + '</button></div></div>' +
       '</form>' +
       '<aside class="cu-jf-pv" aria-label="' + esc(t.fPv) + '"><div class="cu-jf-pvh"><i></i>' + esc(t.fPv) + '</div><div class="cu-jf-pvc" id="cuJfPv" aria-hidden="true"></div><p class="cu-jhint">' + esc(t.fPvS) + '</p></aside></div>' +
@@ -705,7 +715,7 @@
           system:fd0.get('sys') || 'Any', location:String(fd0.get('loc') || '').trim() || null, target_handle:c === 'bounty' ? (String(fd0.get('target') || '').trim() || null) : null,
           slots:sh.length ? sh.reduce(function(a, x){ return a + x.slots; }, 0) : Math.min(20, Math.max(1, parseInt(fd0.get('slots'), 10) || 1)), taken:sh.reduce(function(a, x){ return a + (x.taken || 0); }, 0),
           ships:sh.map(function(x, i){ return { k:'s' + (i + 1), name:x.name, slots:x.slots, taken:x.taken || 0 }; }), starts_at:fleet && wv ? new Date(wv).toISOString() : null, status:'open', created_at:new Date().toISOString(),
-          voice_lang:voice, photo_url:photo ? URL.createObjectURL(photo) : (keepPhoto || null), proof_required:!!fd0.get('proof') };
+          voice_lang:voice, org_id:myOrg && fd0.get('org') === '1' ? myOrg.id : null, photo_url:photo ? URL.createObjectURL(photo) : (keepPhoto || null), proof_required:!!fd0.get('proof') };
         var h = ''; try{ h = cardHtml(j); }catch(err){ h = ''; }
         pvBox.innerHTML = h + (sh.length && window.CUKit ? '<div class="cu-jf-pvman">' + window.CUKit.manifest(j.ships, null, window.CU.lang()) + '</div>' : '');
       }, 60);
@@ -750,6 +760,7 @@
     }
     /* parcours en étapes (CUFunnel.paginate) : une question par écran, l'aperçu en direct reste à côté */
     var catLbl = function(){ var c = f.querySelector('input[name=cat]:checked'); return c ? t.cat[c.value] + (pirate ? ' · ' + t.pirate : '') : ''; };
+    if(myOrg) m.querySelector('.cu-jf').classList.add('has-org');   // une étape de plus : rail resserré
     var fn = window.CUFunnel ? window.CUFunnel.paginate(f, { lang:function(){ return window.CU.lang(); }, foot:f.querySelector('.cu-jf-foot'), rail:{ host:m.querySelector('.cu-jf'), before:m.querySelector('.cu-jf-wrap') },
       pre:!edit && window.CU.createStep ? Object.assign(window.CU.createStep(preset === 'event' ? 'event' : preset === 'mining' ? 'fleet' : 'job'), { go:function(){ closeModal(); window.CU.go('create'); } }) : null,
       groups:[
@@ -758,7 +769,8 @@
           check:function(){ var ok = checkTitle(true); if(!ok) try{ tIn.focus(); }catch(e){} return ok; }, sum:function(){ return tIn.value.trim().slice(0, 28); } },
         { el:f.querySelector('.cu-jfleet'), label:{ fr:'Équipage', en:'Crew' }, q:{ fr:'Ton <span>équipage</span> et l\'horaire', en:'Your <span>crew</span> and time' },
           skip:function(){ return !f.classList.contains('is-fleet'); }, sum:function(){ var n = shipBox.querySelectorAll('.cu-jshipr').length; return n ? n + ' ' + (n > 1 ? t.ships.toLowerCase() : t.fShip1) : ''; } },
-        { el:f.querySelector('.cu-jf-more'), label:{ fr:'Détails', en:'Details' }, q:{ fr:'Les <span>détails</span>', en:'The <span>details</span>' } }
+        { el:f.querySelector('.cu-jf-more'), label:{ fr:'Détails', en:'Details' }, q:{ fr:'Les <span>détails</span>', en:'The <span>details</span>' } },
+        { el:f.querySelector('.cu-jorg'), label:{ fr:TXT.fr.org.k, en:TXT.en.org.k }, q:{ fr:TXT.fr.org.q, en:TXT.en.org.q }, sum:function(){ var o = f.querySelector('input[name=org]:checked'); return !o ? '' : o.value === '1' ? myOrg.name : t.org.all; } }
       ] }) : null;
     if(fn){ f.querySelector('.cu-jmode-f').addEventListener('click', function(){ setTimeout(fn.repaint, 0); }); f.addEventListener('change', function(e){ if(e.target.name === 'cat') fn.repaint(); }); }
     f.addEventListener('input', function(){ renderPv(); saveDraft(); });
@@ -781,6 +793,8 @@
         proof_required: !!fd.get('proof'),
         voice_lang: voice
       };
+      var toOrg = !!myOrg && fd.get('org') === '1';
+      if(!edit && toOrg) row.org_id = myOrg.id;
       if(FLEET.indexOf(cat) !== -1){
         var ships = [].map.call(shipBox.querySelectorAll('.cu-jshipr'), function(r){ var o = { name:r.querySelector('.sn').value.trim(), slots:Math.min(50, Math.max(1, parseInt(r.querySelector('.ss').value, 10) || 1)) }; if(r.getAttribute('data-k')) o.k = r.getAttribute('data-k'); return o; })
           .filter(function(x){ return x.name; });
@@ -806,6 +820,8 @@
         btn.disabled = false;
         if(ur.error){ toast(t.errGeneric + (/job_update/.test(ur.error.message || '') ? t.errV5 : errMsg(ur.error)), true); return; }
         if(voice !== (edit.voice_lang || null)){ try{ await sb.rpc('job_set_voice', { p_job:edit.id, p_lang:voice }); }catch(err){} }
+        // partage : public ou réservé à mon organisation (auteur uniquement)
+        if(myOrg && toOrg !== orgOn){ var og = await sb.rpc('job_set_org', { p_job:edit.id, p_org:toOrg }); if(og && og.error) toast(t.errGeneric + errMsg(og.error), true); }
         // co-organisateur ajouté, changé ou retiré depuis le formulaire (auteur uniquement)
         var coNew = coGet();
         if(coNew !== undefined && (coNew || null) !== (edit.cohost_id || null)){
@@ -888,6 +904,7 @@
     if(a === 'abandon'){ if(await rpc('job_abandon', { p_job:id }, t.okAbandon, t.confirmAbandon)) closeModal(); return; }
     if(a === 'ok'){ var gj = S.jobs.find(function(x){ return x.id === id; }); if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:true }, isGroup(gj) ? t.okApprove : t.okValid)){ closeModal(); openJob(id); } return; }
     if(a === 'ko'){ if(await rpc('job_review', { p_job:id, p_taker:u, p_ok:false }, t.okReject)){ closeModal(); openJob(id); } return; }
+    if(a === 'openAll'){ if(await rpc('job_set_org', { p_job:id, p_org:false }, t.org.okOpen, t.org.openQ)){ closeModal(); openJob(id); } return; }
     if(a === 'cancelJob'){ if(await rpc('job_set_status', { p_job:id, p_status:'cancelled' }, t.okCancel, t.confirmCancel)) closeModal(); return; }
     if(a === 'close'){ var cj = S.jobs.find(function(x){ return x.id === id; }), ev = cj && cj.category === 'event'; if(await rpc('job_set_status', { p_job:id, p_status:'completed' }, ev ? t.okCloseEv : t.okClose, ev ? t.confirmCloseEv : t.confirmClose)) closeModal(); return; }
   }

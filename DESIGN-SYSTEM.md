@@ -205,3 +205,9 @@ Un style change la palette, les textures (fond, encarts, boutons) et la police d
 - **Ajouter un style** : une entrée dans `LOOKS` (`cu-look.js`), un décor dans `SET` et `frame`, un bloc de jetons `--l-*` et de matières dans `cu-looks.css`.
 - Le mode pirate garde la main sur l'accent (`:not(.cu-pirate)`).
 - Règles : pas de `:has()` ; seul le canvas du fond tourne en boucle, et jamais dans l'overlay.
+
+## Organisations (`cu-org.js`, `cu-org.css`, 23/12/2026)
+- Page `org` : accueil sans organisation, fiche d'invitation, création en 3 étapes (`CUFunnel`), QG / Membres / Discord. Encart « Organisations » de la Gestion dans le même fichier.
+- `CUOrg.lock(job)` pose l'étiquette cadenas + sigle d'un job réservé : la même partout (cartes, fiche, aperçu). `CUOrg.emblem(org, 'is-s' | 'is-xl')` dessine l'emblème ou le logo.
+- Onglets : `.seg` avec sa `<span class="pill">`, placée par `CUSp.pills(el)`.
+- Une étape déjà remplie d'un parcours porte `.has-v` (`cu-funnel.js`).

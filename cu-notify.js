@@ -73,7 +73,7 @@
   var CAT = {
     direct_message:'comms', client_marketplace:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
     client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job',
-    client_order_removed:'alert', chess:'courier', radio_ok:'courier', radio_ko:'alert', radio_pending:'job'
+    client_order_removed:'alert', chess:'courier', radio_ok:'courier', radio_ko:'alert', radio_pending:'job', org_request:'job', org_in:'courier'
   };
   // Plusieurs onglets du site ouverts : un seul joue le son (le premier visible), pas tous en même temps.
   function claim(kind){
@@ -168,6 +168,8 @@
       radio_ok:['Ta radio est à l\'antenne', 'Elle est dans la liste des stations de tous les joueurs.'],
       radio_ko:['Ta radio a été refusée', 'Ouvre « Ma radio » pour voir le motif et la corriger.'],
       radio_pending:['Radio à valider', 'Un joueur a envoyé sa radio : écoute-la dans la console de gestion.'],
+      org_request:['Organisation', 'Un joueur veut entrer dans ton organisation.'],
+      org_in:['Bienvenue', 'Tu fais maintenant partie d\'une organisation.'],
       other:['Notification', 'Du nouveau sur Couriers United.']
     },
     en:{
@@ -187,6 +189,8 @@
       radio_ok:['Your radio is on air', 'It\'s in every player\'s station list.'],
       radio_ko:['Your radio was declined', 'Open "My radio" to see the reason and fix it.'],
       radio_pending:['Radio to review', 'A player sent their radio: listen to it in the admin console.'],
+      org_request:['Organization', 'A player wants to join your organization.'],
+      org_in:['Welcome', 'You\'re now part of an organization.'],
       other:['Notification', 'News on Couriers United.']
     }
   };
@@ -228,6 +232,7 @@
     else if(cat === 'crew_expired'){ kind = 'job'; action = function(){ if(window.CUCrew) window.CUCrew.resume(); }; return show({ kind:kind, title:title, text:text, action:action, ms:300000 }); }
     else if(cat === 'radio_ok' || cat === 'radio_ko'){ action = function(){ if(window.CURadio) window.CURadio.editor(); }; }
     else if(cat === 'radio_pending') action = function(){ if(window.CURadio) window.CURadio.review(); };
+    else if(cat === 'org_request' || cat === 'org_in'){ if(window.CUOrg) window.CUOrg.load(); action = function(){ if(window.CUOrg) window.CUOrg.open(cat === 'org_request' ? 'mem' : 'qg'); }; }
     else if(cat === 'courier_pending') action = function(){ if(window.CUJobs) window.CUJobs.courier(); };
     else if(cat === 'client_orders' || cat === 'client_order_removed') action = function(){ window.CU.go('orders'); };
     else if(/marketplace|resource_offer|blueprint_request/.test(cat)) action = function(){ try{ if(isMobileMsgUI()) openMobileMessages(); else openMessagesPanel(); }catch(e){} };

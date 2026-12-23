@@ -182,7 +182,7 @@
         ['jobber','courier'].forEach(function(k){ if(k !== S.kind || S.per !== 'all'){ var key = k + ':all'; if(!S.data[key]){ var r = range('all'); sb.rpc('leaderboard_people', { p_kind:k, p_from:r.from, p_to:r.to }).then(function(res){ S.data[key] = { at:Date.now(), v:res && !res.error ? res.data : null }; renderMe(); }, function(){}); } } });
       }
     });
-    // « Visiter » depuis le classement / l'annuaire : la boutique (ou My company) s'ouvre en haut de page, pas au scroll de l'annuaire
+    // « Visiter » depuis le classement / l'annuaire : la boutique (ou My shop) s'ouvre en haut de page, pas au scroll de l'annuaire
     var oSS = window.openSellerShop;
     if(typeof oSS === 'function') window.openSellerShop = function(){
       var fromRank = !el.hidden, r = oSS.apply(this, arguments);

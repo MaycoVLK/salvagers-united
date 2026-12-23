@@ -48,6 +48,10 @@
       "destination": "/terms.html"
     },
     {
+      "source": "/o/:slug",
+      "destination": "/index.html"
+    },
+    {
       "source": "/ds",
       "destination": "/ds.html"
     },

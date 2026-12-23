@@ -63,3 +63,10 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 
 ## Secourisme
 - Un SOS est un job `category = 'rescue'` (`cu-rescue.js` partagé site + overlay, `sql/2026-12-21-secourisme.sql`) : 1 secouriste, 1 SOS à la fois, fermé après 15 min sans réponse.
+
+## Organisations
+- Une organisation par joueur, rôles chef / officier / membre (`cu-org.js`, `sql/2026-12-23-organisations.sql`). Tables fermées : tout passe par les fonctions `org_*` et `admin_org*`.
+- Un job réservé = `jobs.org_id` rempli. La règle de lecture est `cu_job_visible` : **toute nouvelle fonction SQL qui lit `jobs` en contournant la RLS doit l'appliquer** (déjà fait : `job_roster`, `public_activity`, `leaderboard_people`, `job_discord_*`). Un job réservé ne part jamais sur le Discord de CU et ne compte pas dans le classement public.
+- Le bot annonce sur le serveur de l'organisation, dans le salon qu'elle a choisi. Il faut « Public Bot » activé dans le portail développeur Discord.
+- Lien d'invitation : `/o/<nom>-<code>` (réécriture dans `vercel.json`).
+- Aux jobs, on n'ajoute rien d'autre que « public ou mon organisation » (demande de Victor, 23/12/2026).

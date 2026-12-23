@@ -316,27 +316,6 @@
       '<span class="cu-jrow-t"><b>' + esc(j.title) + '</b><small>' + esc(t.cat[j.category]) + ' · ' + esc(j.system && j.system !== 'Any' ? j.system : t.anywhere) + (j.is_pirate ? ' · ' + esc(t.pirate) : '') + '</small></span>' +
       '<span class="cu-jrow-s">' + sub + '</span><span class="cu-jrow-r">' + fmtN(j.reward) + ' <small>aUEC</small></span><span class="cu-jrow-go">›</span></button>';
   }
-  function postedHtml(){
-    var t = T(), s = S.stats || {}, list = S.jobs.filter(function(j){ return j.poster_id === me() || j.cohost_id === me(); });
-    var active = list.filter(function(j){ return j.status === 'open' || j.status === 'full'; }).length;
-    var head = statStrip([[t.stP.posted, fmtN(s.posted || list.length)], [t.stP.active, fmtN(active)], [t.stP.completed, fmtN(s.completed || 0), 'ok'], [t.stP.paid, fmtN(s.paid || 0)]]);
-    if(!list.length) return head + '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(t.emptyPosted) + '</b></div><button type="button" class="btn-secondary" data-j="new">' + esc(t.post) + '</button></div>';
-    return head + '<div class="cu-jlist">' + list.map(function(j){
-      var p = S.pendingByJob && S.pendingByJob[j.id];
-      var sub = (p ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', p).replace(/\(s\)/g, p > 1 ? 's' : '')) + '</span>' : '<span class="cu-jstatus s-' + j.status + '">' + esc(t.status[j.status]) + '</span>') + slotsHtml(j);
-      return rowHtml(j, sub);
-    }).join('') + '</div>';
-  }
-  function missionsHtml(){
-    var t = T(), s = S.stats || {};
-    var head = statStrip([[t.stM.active, fmtN(s.active || 0)], [t.stM.validated, fmtN(s.validated || 0), 'ok'], [t.stM.earned, fmtN(s.earned || 0)], [t.stM.abandoned, fmtN(s.abandoned || 0)]]);
-    var rows = S.myTakeRows.filter(function(x){ return x.status !== 'abandoned'; });
-    if(!rows.length) return head + '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(t.emptyMissions) + '</b></div><button type="button" class="btn-secondary" data-j="tab" data-v="board">' + esc(t.tabs.board) + ' ›</button></div>';
-    return head + '<div class="cu-jlist">' + rows.map(function(x){
-      var j = S.jobs.find(function(y){ return y.id === x.job_id; }); if(!j) return '';
-      return rowHtml(j, '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span>');
-    }).join('') + '</div>';
-  }
   /* « Mes jobs » : ce que j'organise + ce à quoi je participe, triés par urgence */
   function myItems(){
     var out = [], seen = {}, uid = me();

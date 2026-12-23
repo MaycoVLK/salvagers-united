@@ -309,31 +309,6 @@
     }catch(e){ console.error(e); }
     top();
   }
-  function coBar(){
-    var on = activeKey() === 'company', bar = $('cuCoBar');
-    if(!on){ if(bar) bar.hidden = true; return; }
-    if(!bar){
-      var anchor = $('view-client-dash'); if(!anchor) return;
-      bar = d.createElement('header'); bar.id = 'cuCoBar'; bar.className = 'cu-cobar';
-      anchor.parentNode.insertBefore(bar, anchor);
-      bar.addEventListener('click', function(e){ var b = e.target.closest('button[data-co]'); if(b) goCo(b.getAttribute('data-co')); });
-    }
-    var t = T().co, cur = coCurrent() || 'shop'; coSub = cur;
-    var p = null; try{ p = profile; }catch(e){}
-    var name = p ? (p.rsi_handle || p.discord_username || '') : '';
-    var av = p && p.avatar_url ? '<img loading="lazy" decoding="async" src="' + esc(p.avatar_url) + '" alt="">' : '<span>' + esc((name || '?').charAt(0).toUpperCase()) + '</span>';
-    var dotFor = { shop: dotOn('dotNavSeller'), courier: dotOn('dotTabPending'), profile:false };
-    var html = '<div class="cu-cobar-id"><span class="cu-cobar-av">' + av + '</span><div class="cu-cobar-tt"><div class="cu-kicker"><i></i>' + esc(t.k) + '</div>' +
-      '<h1>' + esc(name || t.k) + '</h1><p>' + esc(t.lead) + '</p></div></div>' +
-      '<nav class="cu-cotabs" aria-label="' + esc(t.k) + '">' + coTabs().map(function(k){
-        return '<button type="button" class="cu-cotab' + (k === cur ? ' on' : '') + (dotFor[k] ? ' has-dot' : '') + '" data-co="' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '>' +
-          '<span class="cu-ic">' + svg(k === 'shop' ? 'seller' : k === 'courier' ? 'courier' : 'profile') + '</span>' + esc(t[k]) + '<i class="cu-dot"></i></button>';
-      }).join('') + '</nav>';
-    if(bar.__h !== html){ bar.innerHTML = html; bar.__h = html; }
-    bar.hidden = false;
-    d.body.classList.toggle('cu-co-courier', cur === 'courier');
-    d.body.classList.toggle('cu-co-profile', cur === 'profile');
-  }
 
   function sync(){
     var nav = $('cuNav'); if(!nav) return;

@@ -152,9 +152,11 @@
   function loop(now){
     raf = 0;
     if(!on() || d.hidden || !cv) return;
+    if(isTerm() && look() && look() !== 'bord'){ warpT0 = 0; frame(now, 1); return; }   // Néon et Rétro ont leur propre décor : rien à animer ici, la boucle s'arrête
     if(!isTerm() || warpT0 || now - lastT >= 32){ lastT = now; frame(now); }   // Terminal : 30 images/s suffisent
     raf = requestAnimationFrame(loop);
   }
+  w.addEventListener('cu-look', function(){ lastT = 0; kick(); });   // nouveau style : le fond repart, ou s'efface
   function kick(){ if(!raf && cv && on() && !rm() && !d.hidden) raf = requestAnimationFrame(function(t){ last = t; loop(t); }); }
   function sky(){
     if(noSky() || cv) return;

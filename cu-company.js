@@ -242,9 +242,7 @@
       tc.hidden = false;
     } else if(!tc.__h){ tc.innerHTML = '<div class="cu-tc-load"></div>'; }
   }
-  // textes d'index.html (const T globale, masquée ici par la fonction T locale)
-  function LANGX(){ try{ return LANG; }catch(e){ return 'fr'; } }
-  function idxT(){ try{ return (0, eval)('T')[LANGX()] || {}; }catch(e){ return {}; } }
+  
 
   /* ------------------------------------------------------------------ rendu */
   var head = null;

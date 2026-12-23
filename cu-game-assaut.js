@@ -43,7 +43,6 @@
     var rs = mul32(seed), PH = [rs() * 6.28, rs() * 6.28, rs() * 6.28, rs() * 6.28, rs() * 6.28];
     function R(a, b){ return a + Math.random() * (b - a); }
     function ground(x){ return GROUND - (16 * Math.sin(x * .0031 + PH[0]) + 10 * Math.sin(x * .0083 + PH[1]) + 4.5 * Math.sin(x * .021 + PH[2]) + 1.6 * Math.sin(x * .057 + PH[3])); }
-    function slope(x){ return Math.atan2(ground(x + 6) - ground(x - 6), 12); }
     function hash(n){ n = Math.sin(n * 127.1 + seed * .0001) * 43758.5453; return n - Math.floor(n); }
 
     /* ---------- précalculs : décor + sprites lumineux (une seule fois) ---------- */

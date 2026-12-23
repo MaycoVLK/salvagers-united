@@ -52,9 +52,9 @@
   }
   // objets 3D et petits écrans animés : chargés seulement par les styles qui s'en servent
   var hs = null;
-  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=6'; hs.async = true; (d.head || root).appendChild(hs); }
+  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=7'; hs.async = true; (d.head || root).appendChild(hs); }
   var ns = null;   // la ville vivante du Néon
-  function neon(){ if(ns) return; ns = d.createElement('script'); ns.src = '/cu-neon.js?v=3'; ns.async = true; (d.head || root).appendChild(ns); }
+  function neon(){ if(ns) return; ns = d.createElement('script'); ns.src = '/cu-neon.js?v=4'; ns.async = true; (d.head || root).appendChild(ns); }
   function get(){ return { look:cur.look, pal:cur.pal }; }
   function put(v){ var n = parse(v), same = str(n) === str(cur); cur = n; try{ if(localStorage.getItem(KEY) !== str(n)) localStorage.setItem(KEY, str(n)); }catch(e){} if(!same) paint(); return !same; }
   // choix du joueur : posé tout de suite, puis enregistré sur son profil

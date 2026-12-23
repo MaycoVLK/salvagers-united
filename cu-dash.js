@@ -53,7 +53,6 @@
 
   /* ------------------------------------------------------------------ données */
   function jobsS(){ try{ return window.CUJobs && window.CUJobs.state ? window.CUJobs.state() : null; }catch(e){ return null; } }
-  function crewS(){ try{ return window.CUCrew && window.CUCrew.state ? window.CUCrew.state() : null; }catch(e){ return null; } }
   function online(){ try{ return onlineUserIds.size; }catch(e){ return 0; } }
   function orders(){ try{ return clientOrdersCache || []; }catch(e){ return []; } }
   function activeOrders(){ return orders().filter(function(o){ return ['delivered','cancelled'].indexOf(o.status) === -1; }); }

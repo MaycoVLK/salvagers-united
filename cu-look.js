@@ -23,8 +23,8 @@
       { k:'area18', fr:'Area 18', en:'Area 18', c:['#0a0614', '#ff5aa7', '#2be4ff'] }, { k:'acide', fr:'Acide', en:'Acid', c:['#04110d', '#b6ff3c', '#ff7be2'] },
       { k:'elec', fr:'Électrique', en:'Electric', c:['#050a1c', '#8aa2ff', '#ffd23c'] }] },
     { k:'bord', fr:'Matériel de bord', en:'Ship hardware', s:{ fr:'Bord', en:'Hardware' }, pals:[
-      { k:'navette', fr:'Navette', en:'Shuttle', c:['#e6e0d1', '#ff9a2e', '#c8341c'] }, { k:'secours', fr:'Secours', en:'Rescue', c:['#cfd6cf', '#a9d64a', '#e06a1e'] },
-      { k:'nuit', fr:'Nuit', en:'Night', c:['#454740', '#bfe6da', '#dba11f'] }] },
+      { k:'navette', fr:'Navette', en:'Shuttle', c:['#e6e0d1', '#e77732', '#b3b5aa'] }, { k:'secours', fr:'Secours', en:'Rescue', c:['#cfd6cf', '#d97135', '#adbc95'] },
+      { k:'nuit', fr:'Nuit', en:'Night', c:['#454740', '#dcab35', '#a5b4b0'] }] },
     { k:'retro', fr:'Rétro', en:'Retro', pals:[
       { k:'vert', fr:'Vert', en:'Green', c:['#04140b', '#2bff88', '#1a8f50'] }, { k:'ambre', fr:'Ambre', en:'Amber', c:['#140c03', '#ffb13d', '#94651f'] },
       { k:'glacier', fr:'Glacier', en:'Ice', c:['#050e14', '#a6e9ff', '#5c8595'] }] }
@@ -52,7 +52,7 @@
   }
   // objets 3D et petits écrans animés : chargés seulement par les styles qui s'en servent
   var hs = null;
-  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=3'; hs.async = true; (d.head || root).appendChild(hs); }
+  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=4'; hs.async = true; (d.head || root).appendChild(hs); }
   function get(){ return { look:cur.look, pal:cur.pal }; }
   function put(v){ var n = parse(v), same = str(n) === str(cur); cur = n; try{ if(localStorage.getItem(KEY) !== str(n)) localStorage.setItem(KEY, str(n)); }catch(e){} if(!same) paint(); return !same; }
   // choix du joueur : posé tout de suite, puis enregistré sur son profil
@@ -196,11 +196,19 @@
   // décor fixe : dessiné une seule fois (et au redimensionnement), sur son propre calque
   function still(){
     if(root.classList.contains('q-noski') || root.classList.contains('cu-ovengine') || !d.body) return;   // dans l'overlay en jeu : pas de décor, le jeu est derrière
+    device(cur.look === 'bord');
     if(!cur.look){ if(set1){ set1.remove(); set1 = null; } return; }
     if(!set1){ set1 = d.createElement('canvas'); set1.className = 'cu-set'; set1.setAttribute('aria-hidden', 'true'); d.body.insertBefore(set1, d.body.firstChild); }
     colors(); W = w.innerWidth; H = w.innerHeight;
     var r = Math.min(1.5, w.devicePixelRatio || 1), g; set1.width = Math.round(W * r); set1.height = Math.round(H * r);
     g = set1.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); SET[cur.look](g);
+  }
+  // Matériel de bord : la page est un appareil. Derrière, la gaine, les câbles, l'objectif et le tube, dans les gouttières ; devant, le cadre vissé (cu-looks.css)
+  var dev = null, CODE = '<svg viewBox="0 0 74 14" preserveAspectRatio="none">' + [2,1,1,3,1,2,1,1,2,3,1,1,2,1,3,1,1,2,2,1,1,3,1,2].reduce(function(o, n, i){ return { x:o.x + n + 1 + i % 2, h:o.h + '<path d="M' + o.x + ' 0h' + n + 'v14h-' + n + 'z"/>' }; }, { x:0, h:'' }).h + '</svg>';
+  function device(on){
+    if(!on){ if(dev) dev.forEach(function(e){ e.remove(); }); dev = null; return; } if(dev) return;
+    function ld(c, t, y){ return '<i class="ld" style="--c:' + c + ';--t:' + t + 's;--d:-' + (t * .37).toFixed(1) + 's' + (y ? ';top:' + y + 'px' : '') + '"></i>'; }
+    dev = ['<i class="g"></i><div class="r"><i class="cb"></i><i class="oe"></i><div class="et">' + CODE + 'CU-09 // 28V<br>PWR 98.7 %</div>' + ld('#c8581a', 3.4, 186) + '<i class="lp"></i></div>', '<div class="bt">' + CODE + '<span>CU-09</span><span>COMM UNIT</span><em></em>' + ld('#c8581a', 3.4) + ld('#c8581a', 5.2) + ld('#4f9a2a', 7.6) + ld('#b4301c', 4.3) + '</div>'].map(function(h, i){ var e = d.createElement('div'); e.className = i ? 'cu-frm' : 'cu-dev'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = h; d.body.appendChild(e); return e; });
   }
   var SET = {
     neon:function(g){
@@ -232,7 +240,7 @@
       }
     } else if(cur.look === 'bord' && !once){
       // le vaisseau tourne : la lumière d'une étoile passe lentement sur la tôle
-      var p = (t % 17000) / 17000, lx = -FH + p * (FW + FH * 2.2), lg = g.createLinearGradient(lx, 0, lx + FH * .9, FH * .5); lg.addColorStop(0, 'transparent'); lg.addColorStop(.5, 'rgba(255,214,160,.13)'); lg.addColorStop(1, 'transparent'); g.fillStyle = lg; g.fillRect(0, 0, FW, FH);
+      var p = (t % 17000) / 17000, lx = -FH + p * (FW + FH * 2.2), lg = g.createLinearGradient(lx, 0, lx + FH * .9, FH * .5); lg.addColorStop(0, 'transparent'); lg.addColorStop(.5, 'rgba(255,214,160,.07)'); lg.addColorStop(1, 'transparent'); g.fillStyle = lg; g.fillRect(0, 0, FW, FH);
     }
     g.globalAlpha = 1;
   }

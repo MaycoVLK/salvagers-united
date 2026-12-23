@@ -189,7 +189,7 @@ function draw(now){
     var g = x.c.getContext('2d'), b = Math.max(0, Math.min(1, (now - born[x.id]) / 1300)), over = !o.drag && x.el.matches(':hover') && x.el.closest('button, [role="button"]');
     x.e += ((over ? 1 : 0) - x.e) * .16; if(!calm && !(drag && drag.x === x)) x.off += dt * (o.sp || .3) * (1 - x.e * .5);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
-    if(FLAT[x.n]) FLAT[x.n](g, W, H, calm ? 3 : t, C, q, bg, b, x.el);
+    if(FLAT[x.n]) FLAT[x.n](g, W, H, calm ? 3 : t, look === 'bord' && x.n === 'tape' ? '18,20,15' : C, q, bg, b, x.el);
     else {
       solid(g, W, H, x.n, (o.y0 || .6) + x.off, C, q, bg, { w:o.w, s:o.s, y:o.cy, pad:o.pad, py:o.py, lw:o.lw, b:b, e:x.e });
       // de temps en temps, l'image décroche une fraction de seconde

@@ -503,7 +503,7 @@
   function pontHtml(){
     var t = T(), m = mission(), deps = departures(), nx = nextAction();
     var tz = ''; try{ tz = new Intl.DateTimeFormat('fr-FR', { timeZoneName:'short' }).formatToParts(new Date()).filter(function(p){ return p.type === 'timeZoneName'; })[0].value; }catch(e){}
-    var html = '<div class="scr sp-grid">' + missionHtml(m) +
+    var html = '<div class="scr sp-grid">' + missionHtml(m) + (w.CUOrg && w.CUOrg.brief ? w.CUOrg.brief() : '') +
       '<section class="plate" style="grid-column:span 8;padding-bottom:6px"><div style="display:flex;align-items:center;gap:14px;padding:20px 18px 14px"><span class="cd" style="font-size:26px">' + esc(t.dep) + '</span><span class="sp-tape" data-holo="tape" aria-hidden="true"></span><span class="mono" style="margin-left:auto;font-size:13px;color:var(--mute)" data-sp-clock>' + hhmm(new Date()) + ' ' + esc(tz) + '</span></div>' +
       (deps.length ? deps.map(function(r, i){
         return '<div class="dep' + (r.kin ? ' is-org" style="' + r.kin.css + '" title="' + esc(r.kin.n) : '') + '" role="button" tabindex="0" data-act="' + r.act + '">' + flap(r.time, .3 + i * .08) + '<span class="mono" style="font-size:13px;color:var(--mute)">' + esc(r.bay) + '</span>' +

@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-23-orgs-brief', at:'2026-12-23',
+    fr:{ t:'L\'ordre du jour de ton organisation', s:'Un titre, un mot, une photo : le chef ou un officier l\'écrit, et tous les membres le voient au QG et sur leur dashboard. Le QG change aussi : la prochaine sortie avec son équipage et ses places libres, et la semaine jour par jour.' },
+    en:{ t:'Your organization\'s order of the day', s:'A title, a few words, a photo: the leader or an officer writes it, and every member sees it at the HQ and on their dashboard. The HQ changes too: the next outing with its crew and free seats, and the week day by day.' },
+    site:['orgbrief'], overlay:['brief'] },
   { id:'2026-12-23-bord', at:'2026-12-23',
     fr:{ t:'Matériel de bord fait peau neuve', s:'Tôles crème usées, gaines rouges, tubes allumés, radar à lunette de métal et cadran dont l\'aiguille cherche : le style a été entièrement refait d\'après l\'idée d\'un joueur. Sur le site et dans l\'overlay, en trois couleurs.' },
     en:{ t:'Ship hardware, rebuilt', s:'Worn cream panels, red hoses, glowing tubes, a metal-rimmed radar scope and a gauge with a restless needle: the style has been rebuilt from a player\'s idea. On the site and in the overlay, in three colours.' },

@@ -251,6 +251,7 @@ body.sp-on.cu-shell{ --a:var(--accent); }
 body.sp-on .spx.sp-nav{ position:fixed; left:0; top:0; bottom:0; width:244px; z-index:60; flex-direction:column; border-right:1px solid var(--line); background:rgb(var(--kd, 8 9 11) / .92); overflow-y:auto; overflow-x:hidden; scrollbar-width:none; isolation:isolate; }
 body.sp-on .spx.sp-nav::-webkit-scrollbar{ display:none; }
 .spx .sp-brand{ height:68px; flex:none; display:flex; align-items:center; gap:12px; padding:0 18px; border-bottom:1px solid var(--line); cursor:pointer; }
+.spx .sp-bro{ min-width:0; } .spx .sp-bro .cd{ font-size:20px; line-height:1; letter-spacing:.02em; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; } .spx .sp-brand .sp-bro .cd.is-l{ font-size:16px !important; line-height:1.05; } .spx .sp-brand .sp-bro .cd.is-xl{ font-size:14px !important; line-height:1.05; } .spx .sp-bro .mono{ margin-top:4px; font-size:8.5px !important; letter-spacing:.14em !important; white-space:nowrap; color:var(--a); }
 .spx .sp-brand .sp-lg{ width:74px; height:48px; flex:none; display:block; overflow:hidden; }
 .spx .sp-brand .sp-pirate-logo, .spx .sp-mlogo .sp-pirate-logo{ width:74px; height:44px; object-fit:contain; flex:none; image-rendering:pixelated; filter:drop-shadow(0 0 10px rgba(255,75,62,.5)); }
 .spx .navs{ display:flex; flex-direction:column; padding:14px 0; gap:2px; }
@@ -1179,6 +1180,7 @@ body.sp-on :is(.ds-fn-mc, .ds-fn-choice):hover{ transform:translateY(-3px); }
   .spx.sp-top .sp-mlogo .sp-lg{ width:44px; height:30px; }
   .spx .sp-mwm{ display:flex; flex-direction:column; gap:2px; text-align:left; min-width:0; }
   .spx .sp-mwm b{ font-size:19px; letter-spacing:.03em; line-height:.9; white-space:nowrap; }
+  .spx .sp-mlogo .lk-logo{ width:36px; height:36px; } .spx.sp-top .sp-mlogo{ flex:0 1 auto; } .spx .sp-mlogo .lk-logo ~ .sp-mwm{ overflow:hidden; } .spx .sp-mlogo .lk-logo ~ .sp-mwm b{ font-size:16px !important; overflow:hidden; text-overflow:ellipsis; } .spx .sp-mlogo .lk-logo ~ .sp-mwm i{ letter-spacing:.12em; }
   .spx .sp-mwm i{ font-style:normal; font-size:8px; letter-spacing:.42em; color:var(--a); }
   .spx .sp-macts{ display:flex; align-items:center; gap:8px; flex:none; }
   .spx .sp-macts .ib{ width:42px; height:42px; }

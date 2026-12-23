@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-23-orgs-theme', at:'2026-12-23',
+    fr:{ t:'Le site aux couleurs de ton organisation', s:'Le chef part d\'un des quatre styles, choisit ses couleurs, et tout le site change en direct, logo compris. Ses membres le trouvent dans le choix du style, sur le site et dans l\'overlay. Et l\'annuaire montre maintenant toutes les organisations, avec leur description.' },
+    en:{ t:'The site in your organization\'s colours', s:'The leader starts from one of the four styles, picks the colours, and the whole site changes live, logo included. Members find it in the style picker, on the site and in the overlay. And the directory now shows every organization, with its description.' },
+    site:['orgtheme', 'orgdir'], overlay:['look'] },
   { id:'2026-12-23-orgs', at:'2026-12-23',
     fr:{ t:'Ton organisation a son QG', s:'Crée-la en une minute, colle ton lien sur ton Discord et tes membres sont dedans. Un job ou un event peut maintenant être ouvert à tous, ou réservé aux tiens. Et le bot peut l\'annoncer sur votre propre serveur.' },
     en:{ t:'Your organization has its HQ', s:'Create it in a minute, paste your link on your Discord and your members are in. A job or event can now be open to everyone, or reserved for your own. And the bot can announce it on your own server.' },

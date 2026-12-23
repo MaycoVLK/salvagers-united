@@ -97,8 +97,8 @@ function warp(){
 var rz = 0, vw = w.innerWidth, vh = w.innerHeight;
 function start(){ if(live) return; live = true; if(!over) build(); }
 function stop(){ live = false; pal = ''; if(hov) hov.classList.remove('n-lit'); hov = null; if(S){ S.remove(); S = null; } card(null); no++; if(wk){ wk.terminate(); wk = null; } }
-var pal = '';
-function sync(){ var g = w.CULook ? w.CULook.get() : {}; if(g.look !== 'neon'){ stop(); return; } start(); if(pal !== g.pal){ pal = g.pal; draw(); } }
+var pal = '', pt = 0;   // pt : pendant l'essai d'un thème d'organisation, la ville attend que la couleur se pose
+function sync(){ var g = w.CULook ? w.CULook.get() : {}; if(g.look !== 'neon'){ stop(); return; } start(); var k = g.sig || g.pal; if(pal !== k){ var first = !pal; pal = k; clearTimeout(pt); if(first) draw(); else pt = setTimeout(draw, g.org ? 260 : 0); } }
 if(fine) d.addEventListener('pointermove', move, { passive:true });
 d.addEventListener('pointerdown', tap, { passive:true });
 w.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ if(w.innerWidth !== vw || Math.abs(w.innerHeight - vh) > 140){ vw = w.innerWidth; vh = w.innerHeight; draw(); } }, 220); });   // la barre d'adresse d'un téléphone qui rentre ne fait pas tout repeindre

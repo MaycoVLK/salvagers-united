@@ -39,7 +39,10 @@
         ]},
         { id:'org', t:'Organisations', s:'Ton groupe, vos sorties, votre Discord.', q:[
           ['Comment créer mon organisation ?','Menu « Organisation », puis « Créer mon organisation » : un nom, un emblème (ou ton logo), et qui peut entrer. À la fin tu reçois un lien : colle-le sur ton Discord, un clic et tes membres sont dedans.'],
-          ['Qui peut entrer ?','Tu choisis : sur invitation (avec ton lien), sur demande (tu acceptes ou tu refuses), ou porte ouverte. Les deux dernières s\'affichent dans la liste « Elles recrutent ». Tu changes d\'avis quand tu veux avec « ⋯ ».'],
+          ['Qui peut entrer ?','Tu choisis : sur invitation (avec ton lien), sur demande (tu acceptes ou tu refuses), ou porte ouverte. Tu changes d\'avis quand tu veux avec « ⋯ ».'],
+          ['Comment créer le thème de mon organisation ?','Réservé au chef : « ⋯ », puis « Thème ». Choisis un des quatre styles, puis ses couleurs (une pour Terminal et Rétro, trois pour Néon et Matériel de bord). Tout le site change en direct pendant que tu choisis. « Enregistrer » le donne à tes membres.'],
+          ['Où trouver le thème de mon organisation ?','Dans ton profil, « Apparence » : il s\'ajoute aux quatre styles, avec le nom de ton organisation. L\'overlay suit. Lui seul remplace le logo de Couriers United par celui de ton organisation. Si tu la quittes, tu retrouves ton style d\'avant.'],
+          ['Où voir toutes les organisations ?','Onglet « Annuaire » de ta page Organisation, ou directement sur cette page si tu n\'en as pas. Clique sur une organisation pour lire sa description.'],
           ['Comment réserver un job ou un event à mon organisation ?','Crée-le comme d\'habitude : la dernière étape demande « Pour qui ? ». Tout le monde, ou ton organisation. Un job réservé porte un cadenas et personne d\'autre ne le voit. Il manque du monde ? « Ouvrir à tous » sur sa fiche.'],
           ['Un job réservé compte-t-il pour ma carrière ?','Oui, pour tes rangs et tes succès. Il ne compte pas dans le classement public, pour que celui-ci reste juste pour tous.'],
           ['Comment recevoir nos jobs sur notre propre Discord ?','Onglet « Discord » de ton organisation (chef et officiers) : invite le bot, puis colle le lien du salon où il doit annoncer. Rien de ce qui est réservé ne part sur le serveur de Couriers United.'],
@@ -175,7 +178,10 @@
         ]},
         { id:'org', t:'Organizations', s:'Your group, your outings, your Discord.', q:[
           ['How do I create my organization?','"Organization" in the menu, then "Create my organization": a name, an emblem (or your logo), and who can get in. At the end you get a link: paste it on your Discord, one click and your members are in.'],
-          ['Who can get in?','Your choice: by invite (with your link), on request (you accept or decline), or open door. The last two appear in the "Recruiting now" list. Change your mind any time with "⋯".'],
+          ['Who can get in?','Your choice: by invite (with your link), on request (you accept or decline), or open door. Change your mind any time with "⋯".'],
+          ['How do I create my organization\'s theme?','Leader only: "⋯", then "Theme". Pick one of the four styles, then its colours (one for Terminal and Retro, three for Neon and Ship hardware). The whole site changes live as you choose. "Save" gives it to your members.'],
+          ['Where do I find my organization\'s theme?','In your profile, "Appearance": it joins the four styles, under your organization\'s name. The overlay follows. It is the only one that replaces the Couriers United logo with your organization\'s. If you leave, you get your previous style back.'],
+          ['Where can I see every organization?','"Directory" tab of your Organization page, or right on that page if you have none. Click an organization to read its description.'],
           ['How do I reserve a job or event for my organization?','Create it as usual: the last step asks "Who is it for?". Everyone, or your organization. A reserved job wears a padlock and nobody else sees it. Short of people? "Open to everyone" on its page.'],
           ['Does a reserved job count for my career?','Yes, for your ranks and achievements. It does not count in the public leaderboard, so that it stays fair for everyone.'],
           ['How do we get our jobs on our own Discord?','"Discord" tab of your organization (leader and officers): invite the bot, then paste the link of the channel where it should announce. Nothing reserved goes to the Couriers United server.'],

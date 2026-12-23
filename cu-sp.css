@@ -836,7 +836,8 @@ body.sp-on :is(.cu-mp-pop, .cu-mp) .cu-mp-play{ background:var(--accent) !import
 body.sp-on :is(.cu-rk-row, .lb-row, .rk-row){ border:0 !important; border-top:1px solid var(--line) !important; background:none !important; transition:background .2s; }
 body.sp-on :is(.cu-rk-row, .lb-row, .rk-row):hover{ background:color-mix(in oklab, var(--accent) 7%, transparent) !important; }
 body.sp-on :is(.cu-rk-n, .lb-rank){ font-family:var(--f-hud) !important; font-weight:800 !important; color:var(--muted); }
-body.sp-on :is(.cu-rk-pod, .lb-podium) > *{ background:var(--tile-bg) !important; border:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip); }
+body.sp-on .cu-rk-pod > .cu-rk-step{ background:var(--tile-bg) !important; border:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip); }
+body.sp-on .cu-rk-podium{ padding-top:26px; }
 
 /* ---------- 4.10 Gestion ---------- */
 body.sp-on #view-admin-dash :is(.ax-kpi-v, .ax-big, .ax-n){ font-family:var(--f-hud) !important; font-weight:800 !important; letter-spacing:0 !important; color:var(--q-ink) !important; }

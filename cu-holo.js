@@ -1,5 +1,5 @@
 /* =====================================================================
-   COURIERS UNITED · CUHolo, les objets 3D filaires du style Rétro et les petits écrans animés de Rétro et de Matériel de bord (chargé par cu-look.js, seulement avec ces styles)
+   COURIERS UNITED · CUHolo, les objets 3D filaires de Rétro et de Néon (deux couleurs), et les petits écrans animés de Rétro, Néon et Matériel de bord (chargé par cu-look.js, seulement avec ces styles)
    ---------------------------------------------------------------------
    Dessin maison en canvas 2D, sans bibliothèque : des pièces (extrusions, révolutions), triées de l'arrière vers l'avant.
    Où : partout où un élément porte data-holo="objet" (cu-sp.js), plus la liste HOSTS. Le canvas est ajouté DANS l'élément :
@@ -65,6 +65,7 @@ var get = (n) => { if (cache[n]) return cache[n]; var m = M[n](), P = {}; m.f.fo
   R.forEach(function(q){ var c = [0, 0, 0], nb = 0; q[0].forEach(function(f){ f.forEach(function(i){ m.v[i].forEach(function(z, k){ c[k] += z; }); nb++; }); }); c = c.map(function(z, k){ return z / nb - mid[k]; });
     q[0].forEach(function(f){ var z = 0; f.forEach(function(i){ z += m.v[i][ax] / f.length; }); f.c = c; f.h = 1 - (z - lo[ax]) / ((hi[ax] - lo[ax]) || 1); f.k = [c[0] * .5 + rnd() - .5, c[1] * .5 + rnd() - .5, c[2] * .5 + rnd() - .5]; }); });
   return cache[n] = m; };
+var TW = null;   // deux couleurs (Néon) : la teinte d'une face dépend de son orientation
 function hx(h){ var n = parseInt(String(h).replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 function ease(p){ return p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.pow(1 - p, 3); }
 // o : yaw, w, s, x, y (cadrage), pad (plateau), py, lw (trait), b = assemblage 0→1, e = éclaté 0→1
@@ -99,10 +100,11 @@ function solid(g, W, H, name, yaw, C, dpr, bg, o){
     var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; if(nz < 0){ nx = -nx; ny = -ny; nz = -nz; }
     var li = Math.max(0, (nx * -.45 + ny * .75 + nz * .5) / l), hot = al < 1 ? 1 - al : 0;
     g.beginPath(); for(i = 0; i < q.length; i++) if(i) g.lineTo(q[i][0], q[i][1]); else g.moveTo(q[i][0], q[i][1]); g.closePath();
-    g.globalAlpha = al; g.fillStyle = bg; g.fill(); g.fillStyle = 'rgba(' + C + ',' + (.03 + li * li * .4 + hot * .5).toFixed(3) + ')'; g.fill();
+    var CC = C; if(TW){ var tw = Math.max(0, Math.min(1, .5 + nx / l * .55 + ny / l * .35)); CC = TW[0].map(function(a, n){ return Math.round(a + (TW[1][n] - a) * tw); }).join(','); }
+    g.globalAlpha = al; g.fillStyle = bg; g.fill(); g.fillStyle = 'rgba(' + CC + ',' + (.03 + li * li * .4 + hot * .5).toFixed(3) + ')'; g.fill();
     var ed = Math.max(.25, Math.min(1, .62 + z * .3 + hot));
-    g.strokeStyle = 'rgba(' + C + ',' + (ed * .16).toFixed(3) + ')'; g.lineWidth = 4.5 * dpr; g.stroke();
-    g.strokeStyle = 'rgba(' + C + ',' + ed.toFixed(3) + ')'; g.lineWidth = (o.lw || 1.15) * dpr; g.stroke();
+    g.strokeStyle = 'rgba(' + CC + ',' + (ed * (TW ? .3 : .16)).toFixed(3) + ')'; g.lineWidth = 4.5 * dpr; g.stroke();
+    g.strokeStyle = 'rgba(' + CC + ',' + ed.toFixed(3) + ')'; g.lineWidth = (o.lw || 1.15) * dpr; g.stroke();
   }
   g.globalAlpha = 1;
 }
@@ -115,6 +117,11 @@ var FLAT = {
     var on = playing(), amp = FLAT.amp = (FLAT.amp || .25) + ((on ? 1 : .25) - (FLAT.amp || .25)) * .05;
     [[.18, 5], [1, 1.5]].forEach(function(q){ g.strokeStyle = 'rgba(' + C + ',' + q[0] + ')'; g.lineWidth = q[1] * r; g.beginPath();
       for(var i = 0; i <= 90; i++){ var x = i / 90, e = Math.sin(x * Math.PI), y = Math.sin(x * 17 + t * 5) * .5 + Math.sin(x * 41 - t * 8) * .28 * Math.sin(t * 1.3 + x * 3) + Math.sin(x * 7 + t * 2) * .3; g.lineTo(x * W, H / 2 + y * e * H * .42 * amp); } g.stroke(); });
+  },
+  // l'égaliseur du Néon : il ondule doucement, et s'emballe quand la radio joue
+  eq:function(g, W, H, t, C, r){
+    var on = playing(), a = FLAT.eqa = (FLAT.eqa || .2) + ((on ? 1 : .22) - (FLAT.eqa || .2)) * .06, n = 22, bw = W / n, i, q = g.createLinearGradient(0, 0, W, 0); q.addColorStop(0, 'rgb(' + (TW ? TW[0] : C) + ')'); q.addColorStop(1, 'rgb(' + (TW ? TW[1] : C) + ')'); g.fillStyle = q;
+    for(i = 0; i < n; i++){ var v = Math.abs(Math.sin(t * (on ? 5.2 : 1.6) + i * .55) * .55 + Math.sin(t * (on ? 9.1 : 2.3) - i * 1.3) * .35) * a + .05, h = Math.max(2 * r, v * H * .62), x = i * bw + bw * .18; g.globalAlpha = 1; g.fillRect(x, H * .66 - h, bw * .64, h); g.globalAlpha = .22; g.fillRect(x, H * .69, bw * .64, h * .45); } g.globalAlpha = 1;
   },
   // le ruban de données qui défile : un décor, illisible exprès, jamais une information
   tape:function(g, W, H, t, C, r){
@@ -142,7 +149,17 @@ var FLAT = {
 function playing(){ return d.body.classList.contains('cu-mp-playing') || !!d.querySelector('.sp-offs.on'); }
 
 /* ---------- où : [sélecteur, objet, réglages] ; data-holo dans la page l'emporte ---------- */
-var HOSTS = { retro:[
+var HOSTS = { neon:[
+  ['.spx .sp-mission .sp-mr', 'ship', { w:1.2, s:1.12, y0:.75, sp:.3, pad:1.75, py:-.72, cy:.46, lw:1.5, drag:1 }],
+  ['.spx .crate .vis:not(:has(img))', 'crate', { y0:.5, sp:.45, lw:1.4 }],
+  ['.spx .sp-jimg:not(:has(img))', 'crates', { y0:.7, sp:.4, s:.92, lw:1.3 }],
+  ['.spx .sp-dk-vis:not(.has-img)', 'crate', { y0:.6, sp:.4, lw:1.5, drag:1 }],
+  ['.spx .sp-next', 'crystal', { y0:.2, sp:.6 }],
+  ['.spx .sp-nav-w', 'eq', {}],
+  ['body.sp-on .ds-fn-choices:not(.is-grid) > .ds-fn-choice[data-fn-pick]', '', { y0:.6, sp:.4, s:.92, lw:1.5 }],
+  ['#onlinePanel .ol-head', 'globe', { y0:.2, sp:.9, lw:.8 }],
+  ['body.sp-on .cu-rf-fn:has(.ds-fn-rows)', 'crystal', { y0:.3, sp:.4, drag:1 }]
+], retro:[
   ['.spx .sp-mission .sp-mr', 'ship', { w:1.2, s:1.02, y0:.75, sp:.22, pad:1.75, py:-.72, cy:.46, drag:1 }],
   ['.spx .crate .vis:not(:has(img))', 'crate', { y0:.5, sp:.25 }],
   ['.spx .sp-jimg:not(:has(img))', 'crates', { y0:.7, sp:.25, s:.92 }],
@@ -180,6 +197,7 @@ function draw(now){
   raf = requestAnimationFrame(draw); if(d.hidden || now - last < 31) return;
   if(now > scanAt){ scanAt = now + 260; scan(); }
   var dt = Math.min(.1, (now - last) / 1000), cs = getComputedStyle(root), C = hx(cs.getPropertyValue('--l-c').trim() || '#2bff88').join(','), bg = cs.getPropertyValue('--l-bg0').trim(), t = (now - t0) / 1000, vis = 0; last = now;
+  TW = look === 'neon' ? [hx(cs.getPropertyValue('--l-a').trim()), hx(cs.getPropertyValue('--l-a2').trim())] : null; if(TW) bg = 'rgba(10, 3, 30, .9)';
   LIST.forEach(function(x){
     var r = x.c.getBoundingClientRect(); if(r.width < 4 || (x.c.checkVisibility && !x.c.checkVisibility({ visibilityProperty:true })) || r.bottom < 0 || r.top > w.innerHeight || r.right < 0 || r.left > w.innerWidth) return;
     var q = Math.min(2, Math.max(1, w.devicePixelRatio || 1)), W = Math.round(x.c.clientWidth * q), H = Math.round(x.c.clientHeight * q), o = x.o; if(x.done && x.done === W + C) return;

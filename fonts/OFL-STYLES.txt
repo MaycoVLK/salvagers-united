@@ -2,6 +2,7 @@ B612, B612 Mono (c) 2012 The B612 Project Authors (https://github.com/polarsys/b
 Handjet (c) 2018 The Handjet Project Authors (https://github.com/rosettatype/Handjet/)
 Michroma (c) 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
 Chakra Petch (c) 2018 The Chakra Petch Project Authors
+Rajdhani (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)
 Share Tech Mono (c) 2012 Carrois Type Design, Reserved Font Name 'Share'
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

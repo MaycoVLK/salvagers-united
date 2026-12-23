@@ -5,7 +5,7 @@
    (data-da="terminal", sans fond animé) est retirée : un ancien choix mémorisé est remis à zéro, pour le site et l'overlay. */ document.documentElement.setAttribute('data-da', 'quantum'); try{ if(localStorage.getItem('cu-da') !== 'quantum') localStorage.setItem('cu-da', 'quantum'); }catch(e){}</script>
 <script>/* base commune de tous les styles (cu-skin.css) ; le style et la palette du joueur : cu-look.js, posé avant les feuilles : pas de flash */ document.documentElement.setAttribute('data-skin', 'terminal');</script>
 <script>/* site chargé DANS l'overlay en jeu : pas de menu ni de barre du haut, seulement le contenu */ if(/[?&]overlay=1\b/.test(location.search)) document.documentElement.classList.add('cu-ovengine');</script>
-<script src="/cu-look.js?v=11"></script>
+<script src="/cu-look.js?v=12"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Couriers United — Star Citizen player marketplace, blueprints & deliveries</title>
@@ -43,8 +43,8 @@
 <link rel="stylesheet" href="/cu-rescue.css?v=3">
 <link rel="stylesheet" href="/cu-ovfilm.css?v=2">
 <link rel="stylesheet" href="/cu-tour.css?v=3">
-<link rel="stylesheet" href="/cu-org.css?v=3">
-<link rel="stylesheet" href="/cu-looks.css?v=13">
+<link rel="stylesheet" href="/cu-org.css?v=4">
+<link rel="stylesheet" href="/cu-looks.css?v=14">
 </head>
 <body class="cu-shell">
 <div class="scan-sweep" id="sweep"></div>
@@ -1394,7 +1394,7 @@
 <script src="/cu-arcade.js?v=19"></script>
 <script src="/cu-dash.js?v=22"></script>
 <script src="/cu-activity.js?v=4"></script>
-<script src="/cu-news.js?v=41"></script>
+<script src="/cu-news.js?v=42"></script>
 <script src="/cu-tour.js?v=39"></script>
 <script src="/cu-me.js?v=9"></script>
 <script src="/cu-sp.js?v=18" defer></script>

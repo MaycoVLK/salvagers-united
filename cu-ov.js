@@ -159,8 +159,9 @@ function show(o){
   var box = $('nts'), el = d.createElement('div'), life = o.ms || 9000;
   if(live){ box = $('ovToasts') || box; }
   el.className = 'cu-nt k-' + (o.kind || 'comms') + (o.small ? ' is-small' : '');
+    var kn = o.job && window.CULook && CULook.kin && CULook.kin(o.job); if(kn){ el.classList.add('is-org'); el.style.cssText = kn.css; }   // job de mon organisation : ses couleurs
   el.style.setProperty('--life', life + 'ms');
-  el.innerHTML = '<span class="cu-nt-ic">' + ic(o.icon || o.kind) + '</span><div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.k || '') + '</div>') +
+  el.innerHTML = '<span class="cu-nt-ic">' + ic(o.icon || o.kind) + '</span><div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.k || '') + (kn ? kn.html : '') + '</div>') +
     (o.title ? '<div class="cu-nt-t">' + esc(o.title) + '</div>' : '') + (o.text ? '<div class="cu-nt-x">' + esc(o.text) + '</div>' : '') +
     (o.buttons && o.buttons.length ? '<div class="cu-nt-a">' + o.buttons.map(function(b, i){ return '<button type="button" class="' + (b.primary ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-i="' + i + '">' + esc(b.label) + '</button>'; }).join('') + '</div>' : '') +
     '</div><button type="button" class="cu-nt-close" aria-label="Fermer">✕</button><span class="cu-nt-life"></span>';
@@ -251,7 +252,7 @@ async function takeJob(j){
 }
 function alertJob(j){
   S.lastJob = j; var x = t();
-  show({ kind:'job', icon:j.category, k:x.newJob + ' · ' + (x.cat[j.category] || j.category), title:j.title,
+  show({ job:j, kind:'job', icon:j.category, k:x.newJob + ' · ' + (x.cat[j.category] || j.category), title:j.title,
     text:(j.reward ? num(j.reward) + ' aUEC' + (j.slots > 1 ? ' ' + x.perPlayer : '') + ' · ' : '') + (j.system && j.system !== 'Any' ? j.system : x.anywhere),
     ms:14000, action:function(){ openJob(j.id); },
     buttons:[{ label:(shipsOf(j).length ? x.see : x.take) + (API ? ' · Alt+J' : ''), primary:true, fn:function(){ takeJob(j); } }] });

@@ -120,6 +120,18 @@
     return { name:t.n || '', html:'<span class="lk-logo" aria-hidden="true">' + (t.l ? '<img src="' + esc(t.l) + '" alt="">' : '<svg viewBox="0 0 24 24"><path d="' + esc(t.p || '') + '"/></svg>') + '</span>' };
   }
 
+  /* ---------- « un des nôtres » : jobs réservés à mon organisation, et SOS d'un de ses membres ----------
+     Donné par cu-org.js, gardé pour l'overlay. kin(job) → null, ou { n nom, c couleur, html étiquette, css jetons --og-* } ; même repère partout. */
+  var MK = 'cu-org-me', ME = null; try{ ME = JSON.parse(localStorage.getItem(MK) || 'null'); }catch(e){}
+  w.addEventListener('storage', function(e){ if(e.key === MK) try{ ME = JSON.parse(e.newValue || 'null'); }catch(x){} });
+  function crew(o){ ME = o && /^#[0-9a-f]{6}$/.test(o.c || '') ? o : null; try{ if(ME) localStorage.setItem(MK, JSON.stringify(ME)); else localStorage.removeItem(MK); }catch(e){} }
+  function kin(j){
+    if(!ME || !j || !(j.org_id ? j.org_id === ME.id : j.category === 'rescue' && (ME.u || []).indexOf(j.poster_id) !== -1)) return null;
+    var css = tint(ME.c);
+    return { n:ME.n, c:ME.c, css:css, html:'<span class="cu-olock is-mine" style="' + css + '" title="' + esc(ME.n) + '">' + (ME.l ? '<img src="' + esc(ME.l) + '" alt="">' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + esc(ME.p || '') + '"/></svg>') + esc(ME.t || ME.n) + '</span>' };
+  }
+  function tint(c){ return '--og-c:' + c + ';--og-on:' + on(c) + ';--og-a:' + read4(c, '#14110d', 5); }
+
   /* couleurs : tout est tiré des 1 ou 3 couleurs choisies, en gardant les textes lisibles */
   function rgb(h){ return [1, 3, 5].map(function(i){ return parseInt(h.substr(i, 2), 16); }); }
   function hex(a){ return '#' + a.map(function(x){ return ('0' + Math.round(Math.max(0, Math.min(255, x))).toString(16)).slice(-2); }).join(''); }
@@ -367,5 +379,6 @@
   d.addEventListener('DOMContentLoaded', function(){ still(); try{ if(cur.look === 'retro' && !sessionStorage.getItem('cu-tube')){ sessionStorage.setItem('cu-tube', '1'); tube(); } }catch(e){} });
   w.addEventListener('resize', still);
   w.CULook = { list:LOOKS, get:get, set:set, sync:sync, turn:turn, morph:morph, frame:frame, picker:picker, click:click, label:label,
-    org:org, preview:preview, brand:brand, swatch:swatch, own:own2, theme:function(){ return TH; }, ask:ASK, start:START };
+    org:org, preview:preview, brand:brand, swatch:swatch, own:own2, theme:function(){ return TH; }, ask:ASK, start:START,
+    crew:crew, kin:kin, tint:tint };
 })();

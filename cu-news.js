@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-23-orgs-color', at:'2026-12-23',
+    fr:{ t:'Tes jobs d\'organisation, reconnaissables d\'un coup d\'œil', s:'Un job réservé, ou le SOS d\'un des tiens, porte maintenant la couleur et l\'emblème de ton organisation, sur le site, dans l\'overlay et sur Discord. Et sur votre serveur, le bot peut aussi annoncer tous les jobs publics de Couriers United.' },
+    en:{ t:'Spot your organization\'s jobs at a glance', s:'A reserved job, or an SOS from one of your own, now wears your organization\'s colour and emblem, on the site, in the overlay and on Discord. And on your server, the bot can also announce every public Couriers United job.' },
+    site:['org'], overlay:['org'] },
   { id:'2026-12-23-orgs-theme', at:'2026-12-23',
     fr:{ t:'Le site aux couleurs de ton organisation', s:'Le chef part d\'un des quatre styles, choisit ses couleurs, et tout le site change en direct, logo compris. Ses membres le trouvent dans le choix du style, sur le site et dans l\'overlay. Et l\'annuaire montre maintenant toutes les organisations, avec leur description.' },
     en:{ t:'The site in your organization\'s colours', s:'The leader starts from one of the four styles, picks the colours, and the whole site changes live, logo included. Members find it in the style picker, on the site and in the overlay. And the directory now shows every organization, with its description.' },

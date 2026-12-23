@@ -380,7 +380,7 @@
       var started = new Date(jn.starts_at).getTime() < Date.now();
       return { kind:'job', cat:jn.category, k:(jn.category === 'event' ? t.job.ev : t.job.k) + ' ' + shortId(jn.id) + ' · ' + (started ? t.live : short(jn.starts_at)), a:jn.title, b:'', eta:new Date(jn.starts_at).getTime(), up:started, cdl:started ? t.since : t.start,
         steps:[[t.job.s1, (jn.taken || 0) + '/' + (jn.slots || 1), 2], [t.job.s2, jn.location || (jn.system || ''), started ? 2 : 1], [t.job.s3, hhmm(jn.starts_at), started ? 1 : 0]],
-        sys:[jn.system && jn.system !== 'Any' ? jn.system : '', '', ''], btn:t.job.go, act:'job:' + jn.id, far:jn.system === 'Pyro', pirate:jn.is_pirate };
+        sys:[jn.system && jn.system !== 'Any' ? jn.system : '', '', ''], btn:t.job.go, act:'job:' + jn.id, far:jn.system === 'Pyro', pirate:jn.is_pirate, kin:w.CULook && w.CULook.kin && w.CULook.kin(jn) };
     }
     var co = (S.cour || [])[0];
     if(co){
@@ -428,7 +428,7 @@
     if(!m) return idleHtml();
     var t = T(), etaTxt = m.eta ? cdStr(m.up ? Date.now() - m.eta : m.eta - Date.now()) : '';
     return '<section class="plate hot lk sp-mission" style="grid-column:span 12">' +
-      '<div class="sp-mc"><span class="k" style="display:flex;align-items:center;gap:8px"><span class="lamp"></span>' + esc(m.k) + '</span>' +
+      '<div class="sp-mc"><span class="k" style="display:flex;align-items:center;gap:8px"><span class="lamp"></span>' + esc(m.k) + (m.kin ? m.kin.html : '') + '</span>' +
       '<h1 class="cd" style="margin:0;font-size:' + (String(m.a).length > 22 ? 52 : 72) + 'px">' + esc(m.a) + (m.b ? ' <span class="acc" style="text-shadow:var(--glow)">→ ' + esc(m.b) + '</span>' : '') + '</h1>' +
       (m.eta ? '<div style="display:flex;align-items:center;gap:14px;margin-top:4px"><span class="k">' + esc(m.cdl) + '</span><span data-sp-cd="' + m.eta + '"' + (m.up ? ' data-up="1"' : '') + '>' + flap(etaTxt, .1) + '</span></div>' : '') +
       '<div class="sp-steps">' + m.steps.map(function(s, i){
@@ -474,7 +474,7 @@
       var at = j.starts_at ? new Date(j.starts_at).getTime() : now + 864e5, soon = at - now < 3600000 && at > now, started = at <= now;
       out.push({ w:started ? 0 : soon ? 1 : 2, at:at, time:j.starts_at ? hhmm(j.starts_at) : '--:--', bay:(j.system && j.system !== 'Any' ? j.system : '—').slice(0, 3).toUpperCase(), dest:j.title,
         type:j.category === 'event' ? t.types.event : t.types.job, icon:JOB_IC[j.category] || 'gate',
-        stc:j.is_pirate ? 'st red' : started ? 'st board' : soon ? 'st board' : 'st ok', st:j.is_pirate ? t.jb.pirate.toUpperCase() : started ? t.st.run : soon ? t.st.board : t.st.ok, act:'job:' + j.id });
+        stc:j.is_pirate ? 'st red' : started ? 'st board' : soon ? 'st board' : 'st ok', st:j.is_pirate ? t.jb.pirate.toUpperCase() : started ? t.st.run : soon ? t.st.board : t.st.ok, act:'job:' + j.id, kin:w.CULook && w.CULook.kin && w.CULook.kin(j) });
     });
     // messages non lus reçus de joueurs
     unr.rows.forEach(function(x){
@@ -506,8 +506,8 @@
     var html = '<div class="scr sp-grid">' + missionHtml(m) +
       '<section class="plate" style="grid-column:span 8;padding-bottom:6px"><div style="display:flex;align-items:center;gap:14px;padding:20px 18px 14px"><span class="cd" style="font-size:26px">' + esc(t.dep) + '</span><span class="sp-tape" data-holo="tape" aria-hidden="true"></span><span class="mono" style="margin-left:auto;font-size:13px;color:var(--mute)" data-sp-clock>' + hhmm(new Date()) + ' ' + esc(tz) + '</span></div>' +
       (deps.length ? deps.map(function(r, i){
-        return '<div class="dep" role="button" tabindex="0" data-act="' + r.act + '">' + flap(r.time, .3 + i * .08) + '<span class="mono" style="font-size:13px;color:var(--mute)">' + esc(r.bay) + '</span>' +
-          '<span class="cd" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(r.dest) + '</span>' +
+        return '<div class="dep' + (r.kin ? ' is-org" style="' + r.kin.css + '" title="' + esc(r.kin.n) : '') + '" role="button" tabindex="0" data-act="' + r.act + '">' + flap(r.time, .3 + i * .08) + '<span class="mono" style="font-size:13px;color:var(--mute)">' + esc(r.bay) + '</span>' +
+          '<span class="cd" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (r.kin ? '<i class="cu-od" aria-hidden="true"></i>' : '') + esc(r.dest) + '</span>' +
           '<span style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)">' + pic(r.icon, 20) + esc(r.type) + '</span><span><span class="' + r.stc + '"><b></b>' + esc(r.st) + '</span></span></div>';
       }).join('') : '<div class="dep" style="cursor:default;grid-template-columns:1fr auto"><span style="color:var(--mute)">' + esc(t.depNone) + '</span><button type="button" class="qk" data-act="go:jobs">' + esc(t.depPost) + '</button></div>') + '</section>' +
       '<section style="grid-column:span 4;display:flex"><div class="sp-next" data-holo="' + nextHolo(nx) + '">' +
@@ -640,12 +640,13 @@
         else if(guest() || !CJ || !CJ.canJoin(j)) cta = '<button type="button" class="btn s sp-jcta" data-job="' + esc(j.id) + '">' + esc(t.jb.view) + ' ' + ARR + '</button>';
         else if(CJ.needsShip(j)) cta = '<button type="button" class="btn s sp-jcta" data-job="' + esc(j.id) + '">' + esc(t.jb.ship) + ' ' + ARR + '</button>';
         else cta = holdBtn('join:' + j.id, t.jb.join, 'on-a sp-jhold');
-        return '<article class="sp-jcard' + (red ? ' is-red' : '') + (aboard ? ' is-in' : '') + (j.category === 'rescue' ? ' is-sos' : '') + '" role="button" tabindex="0" data-job="' + esc(j.id) + '" style="--i:' + Math.min(n, 12) + '">' +
+        var kn = w.CULook && w.CULook.kin && w.CULook.kin(j);   // réservé à mon organisation, ou SOS d'un des nôtres : ses couleurs
+        return '<article class="sp-jcard' + (kn ? ' is-org' : '') + (red ? ' is-red' : '') + (aboard ? ' is-in' : '') + (j.category === 'rescue' ? ' is-sos' : '') + '" role="button" tabindex="0" data-job="' + esc(j.id) + '" style="--i:' + Math.min(n, 12) + (kn ? ';' + kn.css : '') + '">' + (kn ? '<i class="cu-ob" aria-hidden="true"></i>' : '') +
           '<div class="sp-jimg" data-holo="' + (JOB_HO[j.category] || 'globe') + '">' + (CJ && CJ.cover ? safe(function(){ return CJ.cover(j, 'sp-jcov'); }) : pic(JOB_IC[j.category] || 'gate', 48)) +
             '<span class="sp-jtag">' + pic(JOB_IC[j.category] || 'gate', 14) + esc(catLbl(j.category)) + '</span>' + (j.is_pirate ? '<span class="sp-jtag red">' + esc(t.jb.pirate) + '</span>' : '') + '</div>' +
           '<div class="sp-jmain">' +
             '<div class="sp-jwhen">' + (j.starts_at ? '<b class="cd">' + hhmm(j.starts_at) + '</b><span class="mono">' + esc(dayOf(j.starts_at)) + '</span>' : '<span class="mono">' + esc(catLbl(j.category)).toUpperCase() + '</span>') + '</div>' +
-            '<h3 class="cd">' + esc(j.title) + (j.org_id && w.CUOrg ? w.CUOrg.lock(j) : '') + '</h3>' +
+            '<h3 class="cd">' + esc(j.title) + (w.CUOrg ? w.CUOrg.lock(j) : '') + '</h3>' +
             '<div class="sp-jwhere">' + pic('pin', 14) + esc((j.system && j.system !== 'Any' ? j.system : t.jb.anywhere) + (j.location ? ' · ' + j.location : '')) + '</div>' +
           '</div>' +
           '<div class="sp-jside">' +

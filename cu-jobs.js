@@ -284,7 +284,7 @@
   }
   // langue parlée en vocal sur ce job (colonne voice_lang : fr, en ou both)
   function voiceHtml(j){ var v = j && j.voice_lang; if(!v) return ''; var lb = v === 'both' ? 'FR·EN' : v.toUpperCase(); return '<span class="cu-voice" title="' + esc(T().voiceT + ' : ' + (T().voice[v] || v)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' + lb + '</span>'; }
-  function lockHtml(j){ return j.org_id && window.CUOrg ? window.CUOrg.lock(j) : ''; }   // job réservé à une organisation : cadenas
+  function lockHtml(j){ return window.CUOrg ? window.CUOrg.lock(j) : ''; }   // job réservé à une organisation, ou SOS d'un des siens : son étiquette
   function cardHtml(j){
     var t = T(), mine = j.poster_id === me(), take = S.myTakes[j.id];
     var flag = j.is_pirate ? '<span class="cu-flag pirate">' + esc(t.pirate) + '</span>' : '<span class="cu-flag legal">' + esc(t.legal) + '</span>';

@@ -70,5 +70,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Le bot annonce sur le serveur de l'organisation, dans le salon qu'elle a choisi. Il faut « Public Bot » activé dans le portail développeur Discord.
 - Lien d'invitation : `/o/<nom>-<code>` (réécriture dans `vercel.json`).
 - `sql/2026-12-23-organisations-2.sql` (à lancer après le premier, ne plus relancer le premier) : description (`orgs.about`), thème (`orgs.theme`), annuaire complet.
+- `sql/2026-12-23-organisations-3.sql` : couleur (`orgs.color`, `cu_private.org_color`), jobs publics chez les organisations (`org_discord.public`, file `org_discord_retry` vidée chaque minute par `org_discord_run`), et le bot à la place du webhook sur le serveur de CU (`discord_hooks.bot_channel`, tout passe par `hook_call` ; le webhook reste le secours).
+- Repère visuel unique d'un job de mon organisation (réservé, ou SOS d'un membre) : `CULook.kin(job)`, sur les cartes, la fiche, le dashboard et les alertes (`job:` à passer à `show()`).
 - **Thème d'organisation** = 5e style, `ui_look = 'org:'`. Le chef part d'un des quatre styles et donne ses couleurs (1 pour Terminal et Rétro, 3 pour Néon et Matériel de bord). Tout est calculé par `palette()` dans `cu-look.js` : un style modifié ou ajouté doit y mettre à jour sa palette. Seul `org_me()` renvoie le thème (membres seulement).
 - Aux jobs, on n'ajoute rien d'autre que « public ou mon organisation » (demande de Victor, 23/12/2026).

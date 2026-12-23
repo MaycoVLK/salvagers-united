@@ -1,6 +1,6 @@
 /* =====================================================================
    COURIERS UNITED · Organisations (cu-org.js)
-   Page « org » (.cu-orgp, dans .spx), étiquette d'un job réservé (.cu-olock), étape « Pour qui » du formulaire (.cu-jorg)
+   Page « org » (.cu-orgp, dans .spx), étape « Pour qui » du formulaire (.cu-jorg)
    et encart de Gestion (.cu-orga). Uniquement des jetons : les styles s'appliquent seuls, sauf les marges du Matériel de bord.
    ===================================================================== */
 .cu-orgp{ --a:var(--accent); --og-soft:color-mix(in srgb, var(--accent) 14%, transparent); --og-cut:polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); color:var(--ink, var(--text)); font-family:var(--f-body); font-size:16px; line-height:1.5; }
@@ -95,11 +95,8 @@
 .cu-orgp .og-tog{ width:100%; min-height:62px; justify-content:space-between; border-top:1px solid var(--line); font-size:19px; color:var(--ink); }
 .cu-orgp .og-warn{ padding:14px 18px; color:var(--ink); box-shadow:inset 3px 0 0 var(--danger); background:color-mix(in srgb, var(--danger) 12%, transparent); }
 .cu-orgp .og-prev{ display:flex; flex-direction:column; gap:20px; padding:8px 22px 26px; } .cu-orgp .og-msg{ display:flex; gap:14px; } .cu-orgp .og-msg > div{ flex:1; min-width:0; }
-.cu-orgp .og-emd{ display:flex; flex-direction:column; gap:7px; margin-top:8px; padding:15px; background:color-mix(in srgb, var(--ink) 6%, transparent); box-shadow:inset 0 0 0 1px var(--line), inset 3px 0 0 var(--a); } .cu-orgp .og-emd b{ font-size:20px; } .cu-orgp .og-emd small{ color:var(--ink2); font-size:14px; }
+.cu-orgp .og-emd{ display:flex; flex-direction:column; gap:7px; margin-top:8px; padding:15px; background:color-mix(in srgb, var(--ink) 6%, transparent); box-shadow:inset 0 0 0 1px var(--line), inset 4px 0 0 var(--c, var(--mute)); } .cu-orgp .og-emd b{ font-size:20px; } .cu-orgp .og-emd small{ color:var(--ink2); font-size:14px; }
 
-/* job réservé : cadenas + sigle */
-.cu-olock{ display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 8px; margin-left:10px; vertical-align:middle; font:700 11px/1 var(--f-mono); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; color:var(--kon, var(--on-accent)); background:var(--accent); text-shadow:none; }
-.cu-olock svg{ width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2.4; } .cu-job-top .cu-olock, .cu-jd-top .cu-olock{ margin-left:0; }
 
 /* formulaire d'un job : « Pour qui » */
 .cu-jorg-c{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px; }
@@ -119,6 +116,10 @@ html[data-look="bord"] .cu-orgp .plate .og-emb{ background:color-mix(in srgb, va
 .cu-orgp .og-go{ margin-top:26px; }
 .cu-orgp .og-list .og-dir{ cursor:pointer; transition:background .2s; } .cu-orgp .og-list .og-dir:hover{ background:var(--og-soft); } .cu-orgp .og-dir[hidden], .cu-orgp .og-nf[hidden]{ display:none; } .cu-orgp .og-dir .og-n b{ display:flex; align-items:center; gap:8px; } .cu-orgp .og-dir .og-n small{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cu-orgp .og-g.og-ck{ width:14px; height:14px; stroke-width:3; color:var(--a); } .cu-orgp .og-find{ padding:0 22px 16px; } .cu-orgp .og-find .og-g{ width:20px; height:20px; color:var(--mute); } .cu-orgp .og-nf{ padding:18px 22px; }
+
+/* couleur de l'organisation : son emblème la porte (le Rétro garde une seule couleur) */
+html:not([data-look="retro"]) .og-emb.has-c{ --accent:var(--og-a); }
+.cu-orgp .og-pick .og-wells{ margin-top:26px; } .cu-orgp .og-well small{ display:block; max-width:34ch; margin-top:3px; color:var(--mute); font-size:14px; } .cu-orgp .og-tog small{ display:block; margin-top:4px; font-size:14px; color:var(--mute); text-transform:none; letter-spacing:0; font-family:var(--f-body); font-weight:400; } .cu-orgp .og-tog{ text-align:left; }
 
 /* thème de l'organisation */
 .cu-orgp .og-th{ display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); gap:36px; align-items:start; } .cu-orgp .og-thl{ display:flex; flex-direction:column; gap:26px; }
@@ -151,7 +152,7 @@ body.sp-on .cu-jf-foot > p{ flex:1 1 0; min-width:0; }
   .cu-orgp .og-h{ flex-wrap:wrap; gap:14px; } .cu-orgp .og-h .og-emb{ width:64px; height:64px; } .cu-orgp .og-ha{ width:100%; } .cu-orgp .og-ha .btn:first-child:not(.og-more){ flex:1; }
   .cu-orgp .og-tabs{ display:flex; align-self:stretch; } .cu-orgp .og-tabs button{ flex:1; justify-content:center; padding:0 8px; }
   .cu-orgp .og-next, .cu-orgp .og-dis{ padding:20px; } .cu-orgp .og-nl .og-sw{ margin-left:0; } .cu-orgp .og-row, .cu-orgp .og-hd{ padding-left:16px; padding-right:16px; gap:12px; } .cu-orgp .og-row .og-seats{ display:none; }
-  .cu-orgp .og-list .og-row > .og-tag:last-child{ min-width:0; } .cu-orgp .og-th{ gap:20px; } .cu-orgp .og-th .lk-list{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .cu-orgp .og-go .btn{ flex:1; } .cu-orgp .og-find{ padding:0 16px 14px; } .cu-orgp .og-list .btn{ padding:0 14px; }
+  .cu-orgp .og-list .og-row > .og-tag:last-child{ min-width:0; } .cu-orgp .og-th{ gap:20px; } .cu-orgp .og-th .lk-list{ grid-template-columns:repeat(2, minmax(0, 1fr)); } .cu-orgp .og-go .btn{ flex:1 1 auto; padding:0 14px; } .cu-orgp .og-find{ padding:0 16px 14px; } .cu-orgp .og-list .btn{ padding:0 14px; }
   .cu-orgp .og-req, .cu-orgp .og-ask{ flex-wrap:wrap; } .cu-orgp .og-req .og-n{ flex:1 1 calc(100% - 60px); } .cu-orgp .og-req .btn{ flex:1; } .cu-orgp .og-row > .og-tag:not(.is-b):last-child, .cu-orgp .og-tag.is-b{ min-width:104px; }
   .cu-orgp .og-pick{ gap:22px; } .cu-orgp .og-pick .og-emb.is-xl, .cu-orgp .og-emb.is-xl{ width:150px; height:150px; } .cu-orgp .og-gls{ grid-template-columns:repeat(4, minmax(0, 66px)); } .cu-orgp .og-gl{ width:100%; height:66px; }
   .cu-orgp .og-link{ flex-wrap:wrap; justify-content:center; padding:16px; } .cu-orgp .og-link .mono{ text-align:center; }

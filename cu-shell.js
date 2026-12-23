@@ -606,7 +606,7 @@
     // Carte schématique (pas à l'échelle) : trois systèmes, routes de saut, un cargo en transit.
     var anim = reduced ? '' :
       '<circle r="3.2" class="cu-ship"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="M120 250 Q260 150 400 110 Q520 80 600 230"/></circle>' +
-      '<circle r="2.4" class="cu-ship b"><animateMotion dur="13s" begin="-4s" repeatCount="indefinite" path="M600 230 Q470 330 300 345"/></circle>';
+      '<circle r="2.4" class="cu-ship b"><animateMotion dur="13s" begin="-4s" repeatCount="indefinite" path="M600 230 Q470 330 300 320"/></circle>';
     function sys(x, y, name, c, r){
       return '<g class="cu-sys" style="--s:' + c + '" transform="translate(' + x + ' ' + y + ')">' +
         '<circle class="o3" r="' + (r + 46) + '"/><circle class="o2" r="' + (r + 28) + '"/><circle class="o1" r="' + (r + 14) + '"/>' +
@@ -621,10 +621,10 @@
       '<g class="cu-axes"><path d="M360 18V402M18 210H702"/><circle cx="360" cy="210" r="170"/><circle cx="360" cy="210" r="96"/></g>' +
       (reduced ? '' : '<g class="cu-sweep"><path d="M360 210 L360 40 A170 170 0 0 1 507 125 Z"/></g>') +
       '<path class="cu-route" d="M120 250 Q260 150 400 110 Q520 80 600 230"/>' +
-      '<path class="cu-route b" d="M600 230 Q470 330 300 345"/>' +
+      '<path class="cu-route b" d="M600 230 Q470 330 300 320"/>' +
       sys(120, 250, 'STANTON', 'var(--sys-stanton)', 9) +
       sys(600, 230, 'PYRO', 'var(--sys-pyro)', 8) +
-      sys(300, 345, 'NYX', 'var(--sys-nyx)', 7) +
+      sys(300, 320, 'NYX', 'var(--sys-nyx)', 7) +
       anim +
       '<g class="cu-hud-t"><text x="22" y="34">NAV // SYS-MAP</text><text x="698" y="34" text-anchor="end">3 SYS</text><text x="22" y="404">LAT 00.00</text><text x="698" y="404" text-anchor="end">ROUTES OK</text></g>' +
       '</svg>';

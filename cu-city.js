@@ -19,7 +19,7 @@ function off(W, H){ W = Math.max(1, W | 0); H = Math.max(1, H | 0); if(g0.Offscr
 function glow(g, X, Y, r, c, a, sy){ g.save(); g.globalCompositeOperation = 'lighter'; g.translate(X, Y); g.scale(1, sy || 1); var q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, css(c, a)); q.addColorStop(.4, css(c, a * .34)); q.addColorStop(1, css(c, 0)); g.fillStyle = q; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); }
 function sky(g, W, H, T){
   var q = g.createLinearGradient(0, 0, 0, H), s = smog(T); q.addColorStop(0, css(INK)); q.addColorStop(.3, css(mix(INK, s, .4))); q.addColorStop(.62, css(mix(s, T.G, .07))); q.addColorStop(1, css(s)); g.fillStyle = q; g.fillRect(0, 0, W, H);
-  glow(g, W * .53, H * .62, W * .46, mix(T.G, [130, 122, 140], .4), .58, .52); glow(g, W * .53, H * .64, W * .22, mix(T.Y, T.A, .3), .52, .6);
+  glow(g, W * .53, H * .62, W * .46, mix(T.G, [130, 122, 140], .4), .42, .52); glow(g, W * .53, H * .64, W * .22, mix(T.Y, T.A, .3), .36, .6);
 }
 // une tour : deux faces presque noires, des fenêtres minuscules (c'est ce qui donne l'échelle), un toit chargé ; f = 0 au loin, 1 tout près
 function tower(g, x, y, w, H, f, T, R, o){
@@ -61,7 +61,7 @@ function city(g, W, H, T, part, z){
     tower(g, W * .7, -H * .1, 420 * k, H, .3, T, R, { u:.62 * k, den:.2, tp:30 * k, sign:0 }); tower(g, W * .055, H * .02, 300 * k, H, .26, T, R, { u:.6 * k, den:.13, tp:44 * k, cx:W, sign:0 }); haze(g, W, H, H * .3, T, .62);
     stack(g, W * .605, H * .34, 15 * k, H, .24, T, R, 1); stack(g, W * .632, H * .39, 12 * k, H, .24, T, R, 0); stack(g, W * .3, H * .46, 12 * k, H, .2, T, R, 0);
     rank(g, W, H, .24, .62, .16, 20 * k, 76 * k, T, R, .1); haze(g, W, H, H * .54, T, .55); finish(g, W, H, .55, 1);
-  } else if(part === 1){ rank(g, W, H, .5, .74, .24, 40 * k, 130 * k, T, R, .14); haze(g, W, H, H * .72, T, .34); glow(g, W * .53, H * .96, W * .2, mix(T.Y, T.A, .4), .46, .7); rank(g, W, H, .74, .92, .22, 70 * k, 190 * k, T, R, .1); haze(g, W, H, H * .9, T, .2); finish(g, W, H, .42); }
+  } else if(part === 1){ rank(g, W, H, .5, .74, .24, 40 * k, 130 * k, T, R, .14); haze(g, W, H, H * .72, T, .34); glow(g, W * .53, H * .96, W * .2, mix(T.Y, T.A, .4), .28, .7); rank(g, W, H, .74, .92, .22, 70 * k, 190 * k, T, R, .1); haze(g, W, H, H * .9, T, .2); finish(g, W, H, .42); }
   else {
     tower(g, W * .9, H * .3, 260 * k, H, .97, T, R, { u:1.15 * k, den:.1, cx:W * .5 }); tower(g, -W * .03, H * .42, 210 * k, H, .97, T, R, { u:1.15 * k, den:.12, cx:W * .5 }); tower(g, W * .79, H * .8, 190 * k, H, 1, T, R, { u:1.2 * k, den:.09 }); tower(g, W * .11, H * .84, 230 * k, H, 1, T, R, { u:1.2 * k, den:.1 });
     // passerelle et canalisations au premier plan

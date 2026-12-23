@@ -20,16 +20,16 @@ function tones(){ return { A:hx(v('--l-a')), B:hx(v('--l-a2')), Y:hx(v('--l-a3')
 /* ---------- la scène ---------- */
 var VAN = '<svg viewBox="0 0 150 34"><path class="b" d="M6 18l10-8h58l8-4h30l22 10 10 3v4l-12 4H20L6 24z"/><path class="w" d="M26 15h40"/><rect class="r" x="4" y="19" width="4" height="3"/></svg>';
 var CAR = '<svg viewBox="0 0 150 34"><path class="b" d="M10 21l8-7 30-3 16-5h30l24 8 22 4v5l-10 3H18z"/><path class="w" d="M70 13h14"/><rect class="r" x="9" y="18" width="5" height="3"/></svg>';
-var LANES = [[24, -3.5, 1, 26], [30, 2.6, 0, 34], [49, -2.4, 1, 15], [55, 3, 0, 19], [76, -4, 1, 8]];
+var LANES = [[43, -2.2, 1, 48], [48, 1.6, 0, 62], [54, -1.4, 1, 40]];   // de simples points de lumière, loin derrière : jamais de traits devant les textes
 function lane(l, k){ return '<div class="ln' + (l[2] ? ' is-r' : '') + ' l' + k + '" style="top:' + l[0] + 'vh;--r:' + l[1] + 'deg;--s:' + l[3] + 's"><i></i></div>'; }
 function build(){
   S = mk('cu-syn', '<div class="p1"><canvas></canvas><i class="fm"></i></div><i class="bm"></i>' + LANES.slice(0, 2).map(lane).join('') + '' +
     '<div class="cr">' + [0, 1].map(function(k){ return '<i class="k' + k + '">' + (k ? CAR : VAN) + '</i>'; }).join('') + '</div><div class="p2"><canvas></canvas></div>' + LANES.slice(2, 4).map(function(l, k){ return lane(l, k + 2); }).join('') +
-    '<div class="cr">' + [2, 3].map(function(k){ return '<i class="k' + k + '">' + (k % 2 ? VAN : CAR) + '</i>'; }).join('') + '</div><div class="p3"><canvas></canvas></div>' + LANES.slice(4).map(function(l, k){ return lane(l, k + 4); }).join('') + '<i class="rn"></i><i class="vg"></i>');
+    '<div class="p3"><canvas></canvas></div>' + '<i class="rn"></i><i class="vg"></i>');
   d.body.insertBefore(S, d.body.firstChild);
 }
 // la ville est peinte par cu-city.js, dans un fil à part ; à l'arrivée, chaque plan se pose d'un coup
-var CITY = '/cu-city.js?v=1', wk = null, no = 0, url = '', idle = 0;
+var CITY = '/cu-city.js?v=2', wk = null, no = 0, url = '', idle = 0;
 function card(b){ if(url) URL.revokeObjectURL(url); url = b ? URL.createObjectURL(b) : ''; if(url) root.style.setProperty('--n-city', 'url(' + url + ')'); else root.style.removeProperty('--n-city'); }
 function layer(k, W, H, f){ var c = S && S.querySelectorAll('canvas')[k]; if(!c) return; c.width = W; c.height = H; f(c); S.classList.add('is-up'); }
 function wants(){

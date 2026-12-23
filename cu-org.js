@@ -2,8 +2,8 @@
    COURIERS UNITED · Organisations
    Un joueur = une organisation. Trois rôles : chef (owner), officier (officer), membre (member).
    Écrans (page « org ») : accueil sans organisation · parcours de création (CUFunnel) · carte d'invitation (/o/nom-code)
-     · QG (prochaine sortie, jobs réservés, activité, en ligne) · Membres · Discord. Et l'encart « Organisations » de Gestion.
-   Données : sql/2026-12-23-organisations.sql. Les tables sont fermées, tout passe par des fonctions (RPC org_*, admin_org_*).
+     · QG (prochaine sortie, jobs réservés, activité, thème, en ligne) · Membres · Discord · Annuaire. Et l'encart « Organisations » de Gestion.
+   Données : sql/2026-12-23-organisations.sql, puis -2 (description, thème, annuaire). Les tables sont fermées, tout passe par des fonctions (RPC org_*, admin_org_*).
      Tant que le SQL n'est pas lancé, l'onglet n'apparaît pas et rien d'autre ne change.
    Un job réservé porte jobs.org_id ; la base ne le montre qu'aux membres. Le formulaire et la fiche d'un job (cu-jobs.js)
      utilisent CUOrg.mine(), CUOrg.lock(job) et CUOrg.tag().
@@ -16,11 +16,12 @@
   var TX = {
     fr:{
       h1a:'Vole avec', h1b:'les tiens.', create:'Créer mon organisation', createS:'Prête en une minute.', inv:'J\'ai une invitation', invS:'Colle le lien que tu as reçu.', invPh:'couriers-united.space/o/…', invGo:'Ouvrir',
-      open:'Elles recrutent', ask:'Demander à entrer', join:'Rejoindre', asked:'Demande envoyée à {n}.', askedS:'Un officier doit te répondre.', cancelAsk:'Annuler ma demande', mem:'{n} membre(s)', on:'en ligne', ver:'Vérifiée', verT:'Vérifiée par l\'équipe de Couriers United',
-      s:{ name:'Nom', glyph:'Emblème', door:'Entrée' }, qName:'Quel est son <span>nom</span> ?', nameL:'Nom de l\'organisation', next:'Continuer', qGlyph:'Choisis son <span>emblème</span>', logo:'Importer mon logo', logoX:'Retirer le logo', qDoor:'Qui peut <span>entrer</span> ?', save:'Enregistré.',
+      open:'Les organisations', find:'Chercher une organisation…', noneF:'Aucune organisation à ce nom.', mine1:'La tienne', cardInv:'On n\'y entre que sur invitation : demande son lien à un de ses membres.', ask:'Demander à entrer', join:'Rejoindre', asked:'Demande envoyée à {n}.', askedS:'Un officier doit te répondre.', cancelAsk:'Annuler ma demande', mem:'{n} membre(s)', on:'en ligne', ver:'Vérifiée', verT:'Vérifiée par l\'équipe de Couriers United',
+      s:{ name:'Nom', glyph:'Emblème', theme:'Thème', door:'Entrée' }, qName:'Quel est son <span>nom</span> ?', nameL:'Nom de l\'organisation', aboutL:'Description', aboutPh:'Ce que vous faites, quand vous jouez, qui vous cherchez… (facultatif)', next:'Continuer', saveB:'Enregistrer', quit:'Annuler',
+      qTheme:'Donne-lui ses <span>couleurs</span>', thNone:'Sans thème', thS:'Tout le site change en direct, logo compris : c\'est ton aperçu. Seuls tes membres auront ce thème, dans le choix du style.', thEx:'Op minage Nyx I', thT:'Thème de l\'organisation', thNew:'Créer le thème', thNewS:'Vos couleurs et votre logo sur tout le site.', mTheme:'Thème', hexL:'code couleur', qGlyph:'Choisis son <span>emblème</span>', logo:'Importer mon logo', logoX:'Retirer le logo', qDoor:'Qui peut <span>entrer</span> ?', save:'Enregistré.',
       door:{ invite:['Sur invitation', 'Avec ton lien, et rien d\'autre.'], request:['Sur demande', 'Tu acceptes ou tu refuses.'], open:['Porte ouverte', 'Tout le monde peut entrer.'] },
       done:'est en ligne.', doneS:'Colle ce lien sur ton Discord : un clic, et ils sont dedans.', copy:'Copier', copied:'Lien d\'invitation copié.', enter:'Entrer', invite:'Inviter', more:'Options de l\'organisation',
-      tabs:{ qg:'QG', mem:'Membres', dis:'Discord' },
+      tabs:{ qg:'QG', mem:'Membres', dis:'Discord', all:'Annuaire' },
       next1:'Prochaine sortie', none:'Rien de prévu', noneS:'Lance la première sortie : seuls tes membres la verront.', plan:'Organiser une sortie', post:'+ Poster un job', come:'Je viens', seat:'Choisir ma place', inIt:'Tu en es', manage:'Gérer', see:'Voir', full:'Complet', jobs:'Jobs réservés', feed:'Dans l\'organisation', online:'En ligne', noOnline:'Personne pour l\'instant.',
       fJob:'a posté {t}', fJoin:'a rejoint l\'organisation', now:'à l\'instant', m:'min', h:'h', j:'j', today:'Aujourd\'hui', tomorrow:'Demain', anyw:'Partout',
       role:{ owner:'Chef', officer:'Officier', member:'Membre' }, wants:'veut entrer', wantsS:'{n} mission(s) terminée(s) sur CU', yes:'Accepter', no:'Refuser', roleH:'Clique sur un rôle pour le changer.', you:'toi',
@@ -31,16 +32,17 @@
       dT:'Le bot, <span>chez vous.</span>', dS:'Vos jobs et vos events arrivent dans votre propre serveur Discord. Rien ne part sur celui de CU.', d1:'Inviter le bot', d1S:'Il faut pouvoir gérer le serveur.', d2:'Colle le lien du salon', d2S:'Dans Discord : clic droit sur le salon, puis « Copier le lien ».', d2Ph:'https://discord.com/channels/…', dGo:'Relier', dWait:'Vérification…', dOk:'Salon relié. Un message d\'essai vient d\'y arriver.',
       dT2:'Ce qu\'il <span>annonce</span>', dJobs:'Jobs de l\'organisation', dEvents:'Events et sorties', dMove:'Changer de salon', dOff:'Délier', dOffQ:'Ne plus rien annoncer sur ce serveur ?', dPrev:'Aperçu', dNone:'Rien pour l\'instant.', dErr:'Le bot n\'a plus accès au salon. Réinvite-le, ou choisis-en un autre.', dEx1:'Op minage', dEx2:'Sortie en équipage', dSeats:'places',
       why:{ bad_link:'Ce lien n\'est pas celui d\'un salon texte.', no_access:'Le bot ne voit pas ce salon. Invite-le d\'abord, et laisse-le voir le salon.', not_manager:'Tu dois être administrateur de ce serveur, ou pouvoir le gérer.', cannot_send:'Le bot voit le salon, mais n\'a pas le droit d\'y écrire.', bot_down:'Discord ne répond pas. Réessaie dans une minute.', bot_private:'Le bot n\'est pas encore ouvert aux autres serveurs. L\'équipe de CU s\'en occupe.' },
-      err:{ org_name_taken:'Ce nom est déjà pris.', org_bad_name:'Entre 3 et 28 caractères.', already_in_org:'Déjà dans une organisation.', org_not_found:'Ce lien ne marche plus.', org_full:'Cette organisation est complète.', org_owner_leave:'Le chef doit d\'abord transmettre l\'organisation à quelqu\'un.', org_not_allowed:'Tu n\'as pas les droits pour ça.', org_limit:'Trop d\'organisations créées aujourd\'hui. Réessaie demain.', org_no_request:'Cette demande n\'existe plus.', org_needs_owner:'Nomme d\'abord un autre chef.', org_not_member:'Ce joueur n\'est plus membre.', not_signed_in:'Connecte-toi d\'abord.' }, errG:'Impossible pour le moment, réessaie.',
+      err:{ org_bad_logo:'Ce logo ne peut pas être utilisé. Importe-le à nouveau.', org_name_taken:'Ce nom est déjà pris.', org_bad_name:'Entre 3 et 28 caractères.', already_in_org:'Déjà dans une organisation.', org_not_found:'Ce lien ne marche plus.', org_full:'Cette organisation est complète.', org_owner_leave:'Le chef doit d\'abord transmettre l\'organisation à quelqu\'un.', org_not_allowed:'Tu n\'as pas les droits pour ça.', org_limit:'Trop d\'organisations créées aujourd\'hui. Réessaie demain.', org_no_request:'Cette demande n\'existe plus.', org_needs_owner:'Nomme d\'abord un autre chef.', org_not_member:'Ce joueur n\'est plus membre.', not_signed_in:'Connecte-toi d\'abord.' }, errG:'Impossible pour le moment, réessaie.',
       aT:'Organisations', aNone:'Aucune organisation pour l\'instant.', aAdd:'Ajouter un joueur', aPh:'Pseudo RSI ou Discord…', aBtn:'Ajouter', aPick:'Choisis un joueur dans la liste.', aAdded:'{n} ajouté à {o}.', aMoveQ:'{n} est déjà dans une autre organisation. Le déplacer vers {o} ?', aRm:'Retirer', aRmQ:'Retirer {n} de {o} ?', aVer:'Vérifiée', aVerS:'Le badge confirme que c\'est la vraie organisation.', aDel:'Supprimer l\'organisation', aBoss:'Chef : {n}', aNoBoss:'Sans chef', aDis:'Discord relié', aPh2:'Chercher une organisation…'
     },
     en:{
       h1a:'Fly with', h1b:'your own.', create:'Create my organization', createS:'Ready in a minute.', inv:'I have an invite', invS:'Paste the link you were sent.', invPh:'couriers-united.space/o/…', invGo:'Open',
-      open:'Recruiting now', ask:'Ask to join', join:'Join', asked:'Request sent to {n}.', askedS:'An officer has to answer you.', cancelAsk:'Cancel my request', mem:'{n} member(s)', on:'online', ver:'Verified', verT:'Verified by the Couriers United team',
-      s:{ name:'Name', glyph:'Emblem', door:'Entry' }, qName:'What\'s its <span>name</span>?', nameL:'Organization name', next:'Continue', qGlyph:'Pick its <span>emblem</span>', logo:'Upload my logo', logoX:'Remove the logo', qDoor:'Who can <span>get in</span>?', save:'Saved.',
+      open:'Organizations', find:'Search an organization…', noneF:'No organization with that name.', mine1:'Yours', cardInv:'Entry is by invite only: ask one of its members for the link.', ask:'Ask to join', join:'Join', asked:'Request sent to {n}.', askedS:'An officer has to answer you.', cancelAsk:'Cancel my request', mem:'{n} member(s)', on:'online', ver:'Verified', verT:'Verified by the Couriers United team',
+      s:{ name:'Name', glyph:'Emblem', theme:'Theme', door:'Entry' }, qName:'What\'s its <span>name</span>?', nameL:'Organization name', aboutL:'Description', aboutPh:'What you do, when you play, who you\'re looking for… (optional)', next:'Continue', saveB:'Save', quit:'Cancel',
+      qTheme:'Give it its <span>colours</span>', thNone:'No theme', thS:'The whole site changes live, logo included: that\'s your preview. Only your members will get this theme, in the style picker.', thEx:'Mining op Nyx I', thT:'Organization theme', thNew:'Create the theme', thNewS:'Your colours and logo across the whole site.', mTheme:'Theme', hexL:'colour code', qGlyph:'Pick its <span>emblem</span>', logo:'Upload my logo', logoX:'Remove the logo', qDoor:'Who can <span>get in</span>?', save:'Saved.',
       door:{ invite:['By invite', 'With your link, nothing else.'], request:['On request', 'You accept or decline.'], open:['Open door', 'Anyone can get in.'] },
       done:'is online.', doneS:'Drop this link in your Discord: one click and they\'re in.', copy:'Copy', copied:'Invite link copied.', enter:'Enter', invite:'Invite', more:'Organization options',
-      tabs:{ qg:'HQ', mem:'Members', dis:'Discord' },
+      tabs:{ qg:'HQ', mem:'Members', dis:'Discord', all:'Directory' },
       next1:'Next outing', none:'Nothing planned', noneS:'Set up the first outing: only your members will see it.', plan:'Plan an outing', post:'+ Post a job', come:'I\'m in', seat:'Pick my seat', inIt:'You\'re in', manage:'Manage', see:'View', full:'Full', jobs:'Reserved jobs', feed:'In the organization', online:'Online', noOnline:'Nobody right now.',
       fJob:'posted {t}', fJoin:'joined the organization', now:'just now', m:'min', h:'h', j:'d', today:'Today', tomorrow:'Tomorrow', anyw:'Anywhere',
       role:{ owner:'Leader', officer:'Officer', member:'Member' }, wants:'wants to join', wantsS:'{n} mission(s) completed on CU', yes:'Accept', no:'Decline', roleH:'Click a role to change it.', you:'you',
@@ -51,7 +53,7 @@
       dT:'The bot, <span>at your place.</span>', dS:'Your jobs and events land in your own Discord server. Nothing goes to the CU one.', d1:'Invite the bot', d1S:'You need to be able to manage the server.', d2:'Paste the channel link', d2S:'In Discord: right-click the channel, then "Copy Link".', d2Ph:'https://discord.com/channels/…', dGo:'Link', dWait:'Checking…', dOk:'Channel linked. A test message just landed there.',
       dT2:'What it <span>announces</span>', dJobs:'Organization jobs', dEvents:'Events and outings', dMove:'Change channel', dOff:'Unlink', dOffQ:'Stop announcing anything on this server?', dPrev:'Preview', dNone:'Nothing yet.', dErr:'The bot can no longer reach the channel. Invite it again, or pick another one.', dEx1:'Mining op', dEx2:'Crew outing', dSeats:'seats',
       why:{ bad_link:'That isn\'t a text channel link.', no_access:'The bot can\'t see this channel. Invite it first, and let it view the channel.', not_manager:'You need to be an administrator of this server, or able to manage it.', cannot_send:'The bot sees the channel but isn\'t allowed to write there.', bot_down:'Discord isn\'t answering. Try again in a minute.', bot_private:'The bot isn\'t open to other servers yet. The CU team is on it.' },
-      err:{ org_name_taken:'That name is taken.', org_bad_name:'Between 3 and 28 characters.', already_in_org:'Already in an organization.', org_not_found:'This link no longer works.', org_full:'This organization is full.', org_owner_leave:'The leader has to hand the organization over first.', org_not_allowed:'You\'re not allowed to do that.', org_limit:'Too many organizations created today. Try again tomorrow.', org_no_request:'This request no longer exists.', org_needs_owner:'Name another leader first.', org_not_member:'This player is no longer a member.', not_signed_in:'Sign in first.' }, errG:'Not possible right now, try again.',
+      err:{ org_bad_logo:'This logo can\'t be used. Upload it again.', org_name_taken:'That name is taken.', org_bad_name:'Between 3 and 28 characters.', already_in_org:'Already in an organization.', org_not_found:'This link no longer works.', org_full:'This organization is full.', org_owner_leave:'The leader has to hand the organization over first.', org_not_allowed:'You\'re not allowed to do that.', org_limit:'Too many organizations created today. Try again tomorrow.', org_no_request:'This request no longer exists.', org_needs_owner:'Name another leader first.', org_not_member:'This player is no longer a member.', not_signed_in:'Sign in first.' }, errG:'Not possible right now, try again.',
       aT:'Organizations', aNone:'No organization yet.', aAdd:'Add a player', aPh:'RSI or Discord handle…', aBtn:'Add', aPick:'Pick a player from the list.', aAdded:'{n} added to {o}.', aMoveQ:'{n} is already in another organization. Move them to {o}?', aRm:'Remove', aRmQ:'Remove {n} from {o}?', aVer:'Verified', aVerS:'The badge confirms this is the real organization.', aDel:'Delete the organization', aBoss:'Leader: {n}', aNoBoss:'No leader', aDis:'Discord linked', aPh2:'Search an organization…'
     }
   };
@@ -62,7 +64,7 @@
   };
   var IC = {
     lock:'M5 11h14v9H5zM8 11V7a4 4 0 0 1 8 0v4', ask:'M4 5h16v11h-9l-5 4v-4H4zM8 10h8', door:'M4 21V3h11v18M15 6h5v15M2 21h20M11 12v1', plus:'M12 3l8 4v6c0 4-3.5 6.8-8 8-4.5-1.2-8-4-8-8V7zM12 8.5v7M8.5 12h7',
-    enter:'M13 4h7v16h-7M3 12h12M11 8l4 4-4 4', check:'M4 12.5l5 5L20 6.5', job:'M4 8h16v12H4zM9 8V4h6v4', dots:'M5 12h.01M12 12h.01M19 12h.01', user:'M12 11a3.5 3.5 0 1 0-.1 0M5 20c.8-4 3.600-6 7-6s6.200 2 7 6'
+    enter:'M13 4h7v16h-7M3 12h12M11 8l4 4-4 4', check:'M4 12.5l5 5L20 6.5', job:'M4 8h16v12H4zM9 8V4h6v4', find:'M10.500 4a6.500 6.500 0 1 0 .1 0M15.500 15.500L21 21', dots:'M5 12h.01M12 12h.01M19 12h.01', paint:'M12 3a9 9 0 1 0 0 18c1.600 0 2-1.100 1.400-2.200-.8-1.300 0-2.800 1.500-2.800H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.500 12h.01M10.500 7.500h.01M15.500 8.500h.01', user:'M12 11a3.5 3.5 0 1 0-.1 0M5 20c.8-4 3.600-6 7-6s6.200 2 7 6'
   };
   function L(){ try{ return w.CU && w.CU.lang() === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
   function T(){ return TX[L()]; }
@@ -81,6 +83,7 @@
   function link(o){ return 'https://www.couriers-united.space/o/' + (norm(o.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'org') + '-' + o.code; }
   function emblem(o, c){ return '<span class="og-emb' + (c ? ' ' + c : '') + '">' + (o.logo ? '<img src="' + esc(o.logo) + '" alt="" loading="lazy" decoding="async">' : svg(G[o.glyph] || G.wing)) + '</span>'; }
   function av(p){ return '<span class="og-av" aria-hidden="true">' + (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" loading="lazy">' : esc(String(p.name || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?')) + '</span>'; }
+  function about(o){ return o.about ? '<p class="og-about">' + esc(o.about) + '</p>' : ''; }
   function badge(o){ return o.verified ? '<span class="og-tag" title="' + esc(T().verT) + '">' + svg(IC.check) + esc(T().ver) + '</span>' : ''; }
 
   /* ------------------------------------------------------------------ données */
@@ -99,11 +102,13 @@
       if(r.error){ if(/PGRST202|42883/.test(r.error.code || '') || /Could not find the function/i.test(r.error.message || '')) S.miss = true; return; }
       if(!r.data || Array.isArray(r.data)){ S.miss = true; return; }
       var had = org() && org().id;
-      S.miss = false; S.ok = true; S.D = r.data; S.uid = me(); S.at = Date.now();
+      S.miss = false; S.ok = true; S.D = r.data; if(w.CULook && w.CULook.org) w.CULook.org(pack(org())); S.uid = me(); S.at = Date.now();
       if(had !== (org() && org().id)){ try{ d.dispatchEvent(new Event('cu:org')); }catch(e){} }
       dot(); paint();
     });
   }
+  // thème tel que cu-look.js l'attend (styles, couleurs, nom et logo) ; null = pas de thème
+  function pack(o){ var h = o && o.theme; return h && h.c ? { id:o.id || '', n:o.name, l:o.logo || '', p:G[o.glyph] || G.wing, b:h.b, c:h.c } : null; }
   function dot(){ try{ w.CU.setDot('org', staff() && (S.D.requests || []).length > 0); w.CU.sync(); d.dispatchEvent(new Event('cu:nav')); }catch(e){} }
   function jobs(){ var js = w.CUJobs && w.CUJobs.state(), o = org(); return o && js ? (js.jobs || []).filter(function(j){ return j.org_id === o.id; }) : []; }
   function aboard(j){ var js = w.CUJobs && w.CUJobs.state(), t = js && js.myTakes && js.myTakes[j.id]; return !!t && t.status !== 'abandoned' && t.status !== 'rejected'; }
@@ -118,15 +123,24 @@
   /* ------------------------------------------------------------------ écrans */
   var el = null, last = '', fn = null;
   function homeHtml(){
-    var t = T(), p = S.D && S.D.pending, ls = S.list || [];
+    var t = T(), p = S.D && S.D.pending;
     return '<section class="og-scr og-home"><h1 class="og-big">' + esc(t.h1a) + '<br><em>' + esc(t.h1b) + '</em></h1>' +
       (p ? '<div class="plate og-ask"><div><b class="cd">' + esc(fill(t.asked, { n:p.name })) + '</b><p>' + esc(t.askedS) + '</p></div><button type="button" class="btn s" data-og="unask">' + esc(t.cancelAsk) + '</button></div>' : '') +
       '<div class="og-duo"><button type="button" class="og-cho" data-og="create">' + svg(IC.plus) + '<b class="cd">' + esc(t.create) + '</b><span>' + esc(t.createS) + '</span></button>' +
       '<div class="og-cho og-paste">' + svg(IC.enter) + '<b class="cd">' + esc(t.inv) + '</b><form data-ogf="code"><label class="og-fld"><input name="c" aria-label="' + esc(t.invS) + '" placeholder="' + esc(t.invPh) + '" autocomplete="off" spellcheck="false"></label><button type="submit" class="btn s">' + esc(t.invGo) + '</button></form></div></div>' +
-      (ls.length ? '<div class="plate og-list"><div class="og-hd"><b class="cd">' + esc(t.open) + '</b><span class="mono">' + ls.length + '</span></div>' + ls.map(function(o){
-        return '<div class="og-row">' + emblem(o, 'is-s') + '<span class="og-n"><b>' + esc(o.name) + '</b><small>' + esc(pl(t.mem, o.count)) + '</small></span>' + badge(o) +
-          (p && p.id === o.id ? '' : '<button type="button" class="btn s sm" data-og="join" data-id="' + esc(o.id) + '">' + esc(o.door === 'open' ? t.join : t.ask) + '</button>') + '</div>';
-      }).join('') + '</div>' : '') + '</section>';
+      dirHtml() + '</section>';
+  }
+  // annuaire : toutes les organisations, vérifiées puis les plus grandes d'abord
+  function hit(o){ var q = norm(S.q || '').toLowerCase().trim(); return !q || norm(o.name + ' ' + (o.about || '')).toLowerCase().indexOf(q) !== -1; }
+  function dirHtml(){
+    var t = T(), ls = S.list || [], o = org(), p = S.D && S.D.pending, n = ls.filter(hit).length; if(!ls.length) return '';
+    return '<div class="plate og-list"><div class="og-hd"><b class="cd">' + esc(t.open) + '</b><span class="mono">' + ls.length + '</span></div>' +
+      (ls.length > 7 ? '<div class="og-find"><label class="og-fld">' + svg(IC.find) + '<input type="search" name="q" aria-label="' + esc(t.find) + '" placeholder="' + esc(t.find) + '" value="' + esc(S.q || '') + '" autocomplete="off"></label></div>' : '') +
+      ls.map(function(x){
+        var my = o && o.id === x.id;
+        return '<div class="og-row og-dir" data-og="see" data-id="' + esc(x.id) + '"' + (hit(x) ? '' : ' hidden') + '>' + emblem(x, 'is-s') + '<button type="button" class="og-n og-prof" data-og="see" data-id="' + esc(x.id) + '"><b>' + esc(x.name) + (x.verified ? svg(IC.check, 'og-ck') : '') + '</b><small>' + esc(pl(t.mem, x.count) + (x.about ? ' · ' + x.about.replace(/\n/g, ' ') : '')) + '</small></button>' +
+          (my ? '<span class="og-tag a">' + esc(t.mine1) + '</span>' : x.door === 'invite' || o || p && p.id === x.id ? '<span class="og-tag">' + esc(t.door[x.door][0]) + '</span>' : '<button type="button" class="btn s sm" data-og="join" data-id="' + esc(x.id) + '">' + esc(x.door === 'open' ? t.join : t.ask) + '</button>') + '</div>';
+      }).join('') + '<p class="og-lead og-nf"' + (n ? ' hidden' : '') + '>' + esc(t.noneF) + '</p></div>';
   }
   function cardHtml(){
     var t = T(), c = S.card, o = org();
@@ -134,8 +148,9 @@
     var act = guest() ? '<button type="button" class="btn p" data-og="login">' + esc(t.cardIn) + '</button>'
       : o && o.id === c.id ? '<p class="og-lead">' + esc(t.cardMine) + '</p><button type="button" class="btn p" data-og="uncard">' + esc(t.enter) + '</button>'
       : o ? '<p class="og-lead">' + esc(fill(t.cardHave, { n:o.name })) + '</p><button type="button" class="btn s" data-og="uncard">' + esc(t.back) + '</button>'
+      : c.door === 'invite' && !S.code ? '<p class="og-lead">' + esc(t.cardInv) + '</p><button type="button" class="btn s" data-og="uncard">' + esc(t.back) + '</button>'
       : '<button type="button" class="btn p" data-og="accept">' + esc(c.door === 'request' ? t.cardAsk : t.cardJoin) + '</button>';
-    return '<section class="og-scr og-card">' + emblem(c, 'is-xl') + '<span class="k">' + esc(t.cardK) + '</span><h1 class="og-big"><em>' + esc(c.name) + '</em></h1><div class="og-meta"><span>' + esc(pl(t.mem, c.count)) + '</span>' + badge(c) + '</div>' + act + '</section>';
+    return '<section class="og-scr og-card">' + emblem(c, 'is-xl') + (S.code ? '<span class="k">' + esc(t.cardK) + '</span>' : '') + '<h1 class="og-big"><em>' + esc(c.name) + '</em></h1><div class="og-meta"><span>' + esc(pl(t.mem, c.count)) + '</span>' + badge(c) + '</div>' + about(c) + act + (!S.code && !o && c.door !== 'invite' ? '<button type="button" class="btn s" data-og="uncard">' + esc(t.back) + '</button>' : '') + '</section>';
   }
   function doneHtml(){
     var t = T(), o = org(); if(!o) return '';
@@ -145,8 +160,8 @@
   function headHtml(){
     var t = T(), o = org(), ids = online(), n = S.D.members.filter(function(m){ return ids.has(m.id) || m.id === me(); }).length;
     return '<header class="og-h">' + emblem(o) + '<div class="og-ht"><h1 class="cd">' + esc(o.name) + '</h1><div class="og-meta"><span>' + esc(pl(t.mem, S.D.members.length)) + '</span><span><i class="og-on"></i>' + n + ' ' + esc(t.on) + '</span>' + badge(o) + '</div></div>' +
-      '<div class="og-ha">' + (staff() ? '<button type="button" class="btn s" data-og="copy">' + esc(t.invite) + '</button>' : '') + '<button type="button" class="btn s og-more" data-og="menu" aria-haspopup="menu" aria-label="' + esc(t.more) + '">' + svg(IC.dots) + '</button></div></header>' +
-      '<div class="seg og-tabs" role="group"><span class="pill"></span>' + ['qg', 'mem'].concat(staff() ? ['dis'] : []).map(function(k){ var c = k === 'mem' && staff() ? S.D.requests.length : 0;
+      '<div class="og-ha">' + (staff() ? '<button type="button" class="btn s" data-og="copy">' + esc(t.invite) + '</button>' : '') + '<button type="button" class="btn s og-more" data-og="menu" aria-haspopup="menu" aria-label="' + esc(t.more) + '">' + svg(IC.dots) + '</button></div></header>' + (S.tab === 'qg' ? about(o) : '') +
+      '<div class="seg og-tabs" role="group"><span class="pill"></span>' + ['qg', 'mem'].concat(staff() ? ['dis'] : [], 'all').map(function(k){ var c = k === 'mem' && staff() ? S.D.requests.length : 0;
         return '<button type="button" aria-pressed="' + (S.tab === k) + '" data-ogt="' + k + '">' + esc(t.tabs[k]) + (c ? '<em>' + c + '</em>' : '') + '</button>'; }).join('') + '</div>';
   }
   function cta(j, big){
@@ -174,8 +189,14 @@
       (feed.length ? '<section class="plate"><div class="og-hd"><b class="cd">' + esc(t.feed) + '</b></div>' + feed.map(function(f){
         var in1 = svg(f.ic) + '<span class="og-n"><span><b>' + esc(f.w) + '</b> ' + esc(f.t) + '</span></span><small class="mono">' + esc(ago(f.at)) + '</small>';
         return f.job ? '<button type="button" class="og-row" data-job="' + esc(f.job) + '">' + in1 + '</button>' : '<div class="og-row">' + in1 + '</div>'; }).join('') + '</section>' : '') +
-      '</div><section class="plate og-side"><div class="og-hd"><b class="cd">' + esc(t.online) + '</b><span class="mono">' + on.length + '</span></div>' +
-        on.slice(0, 20).map(function(m){ return '<div class="og-row">' + av(m) + '<span class="og-n"><b>' + esc(m.name) + '</b></span><i class="og-on"></i></div>'; }).join('') + '</section></div>';
+      '</div><div class="og-col">' + themeHtml() + '<section class="plate og-side"><div class="og-hd"><b class="cd">' + esc(t.online) + '</b><span class="mono">' + on.length + '</span></div>' +
+        on.slice(0, 20).map(function(m){ return '<div class="og-row">' + av(m) + '<span class="og-n"><b>' + esc(m.name) + '</b></span><i class="og-on"></i></div>'; }).join('') + '</section></div></div>';
+  }
+  // le thème de l'organisation : chacun le met ou l'enlève ; le chef le crée
+  function themeHtml(){
+    var t = T(), th = w.CULook && w.CULook.theme && w.CULook.theme(), boss = org().role === 'owner';
+    if(!th) return boss ? '<button type="button" class="plate og-tm" data-og="theme">' + svg(IC.paint) + '<span class="og-n"><b class="cd">' + esc(t.thNew) + '</b><small>' + esc(t.thNewS) + '</small></span></button>' : '';
+    return '<section class="plate og-tm">' + w.CULook.swatch(th) + '<button type="button" class="tog og-tog" role="switch" aria-checked="' + !!w.CULook.get().org + '" data-og="wear"><span>' + esc(t.thT) + '</span><span class="sw"><i></i></span></button></section>';
   }
   function canEdit(m){ var o = org(); return m.id !== me() && (o.role === 'owner' || (o.role === 'officer' && m.role === 'member')); }
   function memHtml(){
@@ -208,23 +229,68 @@
   /* création et modification : le même parcours (CUFunnel) */
   function funnel(){
     var t = T(), host = d.createElement('div'); el.innerHTML = ''; el.appendChild(host); last = 'fn';
-    var D = S.draft;
-    fn = w.CUFunnel.create(host, { lang:L, cls:'og-fn', steps:['name', 'glyph', 'door'].map(function(k){ return { key:k, label:{ fr:TX.fr.s[k], en:TX.en.s[k] } }; }),
+    var D = S.draft, at = S.step;
+    fn = w.CUFunnel.create(host, { lang:L, cls:'og-fn', steps:['name', 'glyph', 'theme', 'door'].map(function(k){ return { key:k, label:{ fr:TX.fr.s[k], en:TX.en.s[k] } }; }),
       render:function(k, body, f){
+        S.step = k;
         if(k === 'name'){
-          body.innerHTML = w.CUFunnel.head(1, t.qName) + '<form data-ogf="name"><label class="og-fld is-big"><input name="n" aria-label="' + esc(t.nameL) + '" maxlength="28" autocomplete="off" value="' + esc(D.name) + '"><span class="og-tag a">' + esc(tagOf(D.name)) + '</span></label><p class="og-err" role="alert" hidden></p><button type="submit" class="btn p">' + esc(t.next) + '</button></form>';
+          body.innerHTML = w.CUFunnel.head(1, t.qName) + '<form data-ogf="name"><label class="og-fld is-big"><input name="n" aria-label="' + esc(t.nameL) + '" maxlength="28" autocomplete="off" value="' + esc(D.name) + '"><span class="og-tag a">' + esc(tagOf(D.name)) + '</span></label><p class="og-err" role="alert" hidden></p>' +
+            '<label class="og-fld is-area"><textarea name="a" rows="3" maxlength="300" aria-label="' + esc(t.aboutL) + '" placeholder="' + esc(t.aboutPh) + '">' + esc(D.about || '') + '</textarea><span class="mono"></span></label>' + acts(true) + '</form>';
+          var ar = body.querySelector('textarea'), ct = body.querySelector('.is-area .mono'); (ar.oninput = function(){ D.about = ar.value; ct.textContent = 300 - ar.value.length; })();
           var i = body.querySelector('input'), tg = body.querySelector('.og-tag');
           i.addEventListener('input', function(){ D.name = i.value; tg.textContent = tagOf(i.value); body.querySelector('.og-err').hidden = true; });
           setTimeout(function(){ try{ i.focus({ preventScroll:true }); }catch(e){} }, 60);
         } else if(k === 'glyph'){
           body.innerHTML = w.CUFunnel.head(2, t.qGlyph) + '<div class="og-pick"><div class="og-pv">' + emblem(D, 'is-xl') + '</div><div><div class="og-gls">' + Object.keys(G).map(function(g){ return '<button type="button" class="og-gl" aria-pressed="' + (!D.logo && D.glyph === g) + '" aria-label="' + g + '" data-og="glyph" data-id="' + g + '">' + svg(G[g]) + '</button>'; }).join('') + '</div>' +
-            '<div class="og-acts"><button type="button" class="btn p" data-og="fnext">' + esc(t.next) + '</button><label class="btn s og-file">' + esc(t.logo) + '<input type="file" accept="image/*" hidden></label>' + (D.logo ? '<button type="button" class="btn s" data-og="nologo">' + esc(t.logoX) + '</button>' : '') + '</div></div></div>';
+            '<div class="og-acts"><label class="btn s og-file">' + esc(t.logo) + '<input type="file" accept="image/*" hidden></label>' + (D.logo ? '<button type="button" class="btn s" data-og="nologo">' + esc(t.logoX) + '</button>' : '') + '</div></div></div>' + acts();
           body.querySelector('input[type=file]').addEventListener('change', function(e){ logo(e.target.files && e.target.files[0], f); });
-        } else {
-          body.innerHTML = w.CUFunnel.head(3, t.qDoor) + '<div class="og-tri">' + [['invite', IC.lock], ['request', IC.ask], ['open', IC.door]].map(function(x){ return '<button type="button" class="og-cho' + (S.edit && D.door === x[0] ? ' on' : '') + '" data-og="door" data-id="' + x[0] + '">' + svg(x[1]) + '<b class="cd">' + esc(t.door[x[0]][0]) + '</b><span>' + esc(t.door[x[0]][1]) + '</span></button>'; }).join('') + '</div>';
+        } else if(k === 'theme') paintTheme(body);
+        else {
+          body.innerHTML = w.CUFunnel.head(4, t.qDoor) + '<div class="og-tri">' + [['invite', IC.lock], ['request', IC.ask], ['open', IC.door]].map(function(x){ return '<button type="button" class="og-cho' + (S.edit && D.door === x[0] ? ' on' : '') + '" data-og="door" data-id="' + x[0] + '">' + svg(x[1]) + '<b class="cd">' + esc(t.door[x[0]][0]) + '</b><span>' + esc(t.door[x[0]][1]) + '</span></button>'; }).join('') + '</div>' + (S.edit ? acts() : '');
         }
       } });
-    if(S.edit) fn.set('name', D.name);
+    if(D.name) fn.set('name', D.name); if(at) fn.go(at);
+    tryOn();
+  }
+  // création : « Continuer ». Modification : on enregistre depuis n'importe quelle étape
+  function acts(form){
+    var t = T(), last1 = fn && fn.at() === 'door';
+    return '<div class="og-acts og-go">' + (S.edit ? '<button type="' + (form ? 'submit' : 'button') + '" class="btn p"' + (form ? '' : ' data-og="save"') + '>' + esc(t.saveB) + '</button>' + (last1 ? '' : '<button type="button" class="btn s" data-og="fnext">' + esc(t.next) + '</button>') + '<button type="button" class="btn s" data-og="quit">' + esc(t.quit) + '</button>'
+      : '<button type="' + (form ? 'submit' : 'button') + '" class="btn p"' + (form ? '' : ' data-og="fnext"') + '>' + esc(t.next) + '</button>') + '</div>';
+  }
+  function nameOk(){
+    var D = S.draft, er = el.querySelector('.og-err'); D.name = String(D.name || '').trim().replace(/\s+/g, ' ');
+    if(D.name.length >= 3 && D.name.length <= 28){ fn.set('name', D.name); return true; }
+    if(!er){ fn.go('name'); er = el.querySelector('.og-err'); } er.textContent = T().err.org_bad_name; er.hidden = false; el.querySelector('.og-fn input').focus(); return false;
+  }
+
+  /* thème : un style de base, ses 1 ou 3 couleurs. L'aperçu est le site lui-même (CULook.preview) */
+  function tryOn(){ var D = S.draft; if(w.CULook && w.CULook.preview) w.CULook.preview(S.scr === 'make' && D && shown() ? pack({ name:String(D.name || '').trim(), logo:D.logo, glyph:D.glyph, theme:D.theme }) : null); }
+  function paintTheme(body){
+    var t = T(), D = S.draft, l = L(), K = w.CULook, raf = 0;
+    body.innerHTML = w.CUFunnel.head(3, t.qTheme) + '<div class="og-th"><div class="og-thl"><div class="lk-list" role="group">' +
+      '<button type="button" class="lk-l" data-b="-"><i class="lk-sw og-no" aria-hidden="true"></i><b>' + esc(t.thNone) + '</b></button>' +
+      K.list.map(function(x){ return '<button type="button" class="lk-l" data-b="' + x.k + '">' + K.swatch({ b:x.k, c:D.mem && D.mem[x.k] || K.start[x.k] }) + '<b>' + esc(x[l]) + '</b></button>'; }).join('') + '</div><div class="og-wells"></div></div>' +
+      '<section class="plate og-thp"><span class="k">' + esc(t.dPrev) + '</span><b class="cd">' + esc(t.thEx) + '</b><div class="og-sw">' + seats({ slots:6, taken:4 }) + '</div><div class="og-acts"><span class="btn p">' + esc(t.come) + '</span><span class="btn s">' + esc(t.see) + '</span></div><p class="og-hint">' + esc(t.thS) + '</p></section></div>' + acts();
+    var W = body.querySelector('.og-wells');
+    function marks(){ [].forEach.call(body.querySelectorAll('[data-b]'), function(b){ b.setAttribute('aria-pressed', String((D.theme ? D.theme.b : '-') === b.getAttribute('data-b'))); }); }
+    function wells(){
+      W.innerHTML = !D.theme ? '' : K.ask[D.theme.b].map(function(a, i){ var c = D.theme.c[i]; return '<div class="og-well"><label class="og-pot" style="--c:' + c + '"><input type="color" value="' + c + '" data-i="' + i + '" aria-label="' + esc(a[l]) + '"></label><div><b>' + esc(a[l]) + '</b><input type="text" value="' + c + '" data-i="' + i + '" maxlength="7" spellcheck="false" autocomplete="off" aria-label="' + esc(a[l] + ', ' + t.hexL) + '"></div></div>'; }).join('');
+    }
+    function live(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(function(){ tryOn(); var sw = body.querySelector('[data-b="' + (D.theme ? D.theme.b : '-') + '"] .lk-sw'); if(sw && D.theme) sw.outerHTML = K.swatch(D.theme); }); }
+    body.addEventListener('click', function(e){
+      var b = e.target.closest('[data-b]'); if(!b) return; var k = b.getAttribute('data-b'), was = D.theme; D.mem = D.mem || {};
+      if(k === '-') D.theme = null;
+      else { var c = (D.mem[k] || K.start[k]).slice(); if(!D.mem[k] && was && D.hand) c[k === 'bord' ? 1 : 0] = was.c[was.b === 'bord' ? 1 : 0]; D.mem[k] = c; D.theme = { b:k, c:c }; }   // la couleur principale déjà choisie suit d'un style à l'autre
+      marks(); wells(); live();
+    });
+    W.addEventListener('input', function(e){
+      var i = e.target.getAttribute('data-i'), v = e.target.value.trim().toLowerCase(); if(i == null || !D.theme) return; if(v && v.charAt(0) !== '#') v = '#' + v; if(/^#[0-9a-f]{3}$/.test(v) && e.type === 'change') v = v.replace(/[0-9a-f]/g, '$&$&');
+      if(!/^#[0-9a-f]{6}$/.test(v)) return; D.theme.c[i] = v; D.hand = true; var o = e.target.closest('.og-well'); o.querySelector('.og-pot').style.setProperty('--c', v);
+      [].forEach.call(o.querySelectorAll('input'), function(x){ if(x !== e.target) x.value = v; }); live();
+    });
+    W.addEventListener('focusout', function(e){ var i = e.target.getAttribute('data-i'); if(i != null && e.target.type === 'text' && D.theme) e.target.value = D.theme.c[i]; });
+    marks(); wells();
   }
   async function logo(file, f){
     if(!file) return;
@@ -233,19 +299,22 @@
       var ext = ((file.name || 'webp').split('.').pop() || 'webp').toLowerCase().replace(/[^a-z0-9]/g, '') || 'webp', path = me() + '/orgs/logo-' + Date.now() + '.' + ext;
       var up = await sb.storage.from('marketplace-photos').upload(path, file, { upsert:true, cacheControl:'31536000' });
       if(up.error) throw up.error;
-      S.draft.logo = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl; f.repaint();
+      S.draft.logo = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl; f.repaint(); tryOn();
     }catch(e){ console.warn('org logo', e); toast(T().errG, true); }
   }
   var saving = false;
   async function finish(door){
     if(saving) return; saving = true;
-    var D = S.draft, r = S.edit ? await rpc('org_update', { p_name:D.name, p_glyph:D.glyph, p_door:door, p_logo:D.logo || '' }) : await rpc('org_create', { p_name:D.name, p_glyph:D.glyph, p_door:door, p_logo:D.logo || null });
+    var D = S.draft, ed = S.edit, th = D.theme && { b:D.theme.b, c:D.theme.c }, a = { p_name:D.name, p_glyph:D.glyph, p_door:door || D.door, p_logo:D.logo || (ed ? '' : null), p_about:D.about || '', p_theme:th || (ed ? {} : null) };
+    var r = await rpc(ed ? 'org_update' : 'org_create', a);
+    if(r.error && r.error.code === 'PGRST202'){ delete a.p_about; delete a.p_theme; r = await rpc(ed ? 'org_update' : 'org_create', a); }   // SQL du 2e lot pas encore lancé
     saving = false;
     if(r.error){ toast(errMsg(r.error), true); if(/org_(name_taken|bad_name)/.test(r.error.message || '') && fn) fn.go('name'); return; }
     fn = null;
     if(S.edit){ S.scr = 'home'; toast(T().save); } else S.scr = 'done';
+    var wear = th && JSON.stringify(th) !== D.was;   // thème nouveau ou changé : le chef le porte tout de suite
     S.edit = false; S.draft = null; last = '';
-    await load(); paint(); top();
+    await load(); if(w.CULook && w.CULook.preview){ if(wear) w.CULook.set('org'); w.CULook.preview(null); } paint(); top();
   }
   function top(){ try{ w.scrollTo({ top:0, behavior:'auto' }); }catch(e){} }
 
@@ -256,7 +325,7 @@
     if(!shown()) return;
     if(S.scr === 'make'){ if(last !== 'fn') funnel(); return; }
     var h = S.scr === 'card' ? cardHtml() : guest() || !S.ok ? '' : S.scr === 'done' && org() ? doneHtml()
-      : org() ? '<section class="og-scr">' + headHtml() + (S.tab === 'mem' ? memHtml() : S.tab === 'dis' && staff() ? disHtml() : qgHtml()) + '</section>' : homeHtml();
+      : org() ? '<section class="og-scr">' + headHtml() + (S.tab === 'mem' ? memHtml() : S.tab === 'dis' && staff() ? disHtml() : S.tab === 'all' ? dirHtml() : qgHtml()) + '</section>' : homeHtml();
     if(h === last) return;
     // une mise à jour en arrière-plan ne vide pas un champ en cours de saisie
     var a = d.activeElement; if(a && a.tagName === 'INPUT' && el.contains(a) && a.value && last) return;
@@ -270,7 +339,7 @@
     if(guest() && S.scr !== 'card'){ try{ needLogin('generic'); }catch(e){} return; }
     last = ''; fn = null;
     // on revient sur un parcours laissé en plan : il reprend là où il en était
-    paint(); load().then(function(){ if(!org() && S.scr === 'home') loadList(); });
+    paint(); load().then(function(){ if(S.scr === 'home' && (!org() || S.tab === 'all')) loadList(); });
     if(w.CUJobs && w.CUJobs.state() && !w.CUJobs.state().ready) setTimeout(paint, 1500);
     read();
   }
@@ -299,18 +368,28 @@
 
   /* ------------------------------------------------------------------ gestes */
   function menu(b, items, pick){ w.CUKit.menu(b, items, { align:'right', onPick:pick }); }
+  function edit(step){
+    var o = org(), h = o.theme; S.draft = { name:o.name, about:o.about || '', glyph:o.glyph, logo:o.logo, door:o.door, theme:h ? { b:h.b, c:h.c.slice() } : null, was:h ? JSON.stringify({ b:h.b, c:h.c }) : '', mem:{} };
+    if(h) S.draft.mem[h.b] = S.draft.theme.c;
+    S.edit = true; S.step = step || null; S.scr = 'make'; last = ''; paint(); top();
+  }
   async function act(b){
     var t = T(), a = b.getAttribute('data-og'), id = b.getAttribute('data-id'), o = org(), r;
-    if(a === 'create'){ S.draft = { name:'', glyph:'wing', logo:null, door:'invite' }; S.edit = false; S.scr = 'make'; last = ''; paint(); top(); return; }
-    if(a === 'glyph'){ S.draft.glyph = id; S.draft.logo = null; fn.repaint(); return; }
-    if(a === 'nologo'){ S.draft.logo = null; fn.repaint(); return; }
-    if(a === 'fnext'){ fn.next(); return; }
-    if(a === 'door'){ finish(id); return; }
+    if(a === 'create'){ S.draft = { name:'', about:'', glyph:'wing', logo:null, theme:null, door:'invite' }; S.edit = false; S.step = null; S.scr = 'make'; last = ''; paint(); top(); return; }
+    if(a === 'glyph'){ S.draft.glyph = id; S.draft.logo = null; fn.repaint(); tryOn(); return; }
+    if(a === 'nologo'){ S.draft.logo = null; fn.repaint(); tryOn(); return; }
+    if(a === 'fnext'){ if(fn.at() !== 'name' || nameOk()) fn.next(); return; }
+    if(a === 'save'){ if(nameOk()) finish(); return; }
+    if(a === 'quit'){ S.edit = false; S.draft = null; fn = null; S.scr = 'home'; last = ''; w.CULook.preview(null); paint(); top(); return; }
+    if(a === 'door'){ if(S.edit){ S.draft.door = id; [].forEach.call(el.querySelectorAll('[data-og="door"]'), function(x){ x.classList.toggle('on', x === b); }); } else finish(id); return; }
+    if(a === 'see'){ var it0 = (S.list || []).filter(function(x){ return x.id === id; })[0]; if(it0){ S.code = null; S.card = it0; S.scr = 'card'; paint(); top(); } return; }
+    if(a === 'theme'){ edit('theme'); return; }
+    if(a === 'wear'){ if(w.CULook.get().org) w.CULook.own(); else w.CULook.set('org'); b.setAttribute('aria-checked', String(w.CULook.get().org)); last = ''; return; }
     if(a === 'copy'){ copy(link(o)); return; }
     if(a === 'enter'){ S.scr = 'home'; S.tab = 'qg'; paint(); top(); return; }
     if(a === 'login'){ keep(S.code); try{ loginDiscord(); }catch(e){} return; }
     if(a === 'uncard'){ keep(null); S.scr = 'home'; S.card = null; last = ''; if(guest()) w.CU.go('home'); else show(); return; }
-    if(a === 'accept'){ b.disabled = true; await enter({ p_code:S.code }, S.card.name); b.disabled = false; return; }
+    if(a === 'accept'){ b.disabled = true; await enter(S.code ? { p_code:S.code } : { p_org:S.card.id }, S.card.name); b.disabled = false; return; }
     if(a === 'join'){ b.disabled = true; await enter({ p_org:id }, ''); b.disabled = false; return; }
     if(a === 'unask'){ await rpc('org_cancel_request'); await load(); return; }
     if(a === 'come'){ if(await w.CUJobs.accept(id)) setTimeout(paint, 400); return; }
@@ -331,11 +410,11 @@
       }); return;
     }
     if(a === 'menu'){
-      var it = []; if(o.role === 'owner') it.push({ k:'edit', label:t.mEdit }); if(staff()) it.push({ k:'code', label:t.mCode });
+      var it = []; if(o.role === 'owner') it.push({ k:'edit', label:t.mEdit }, { k:'theme', label:t.mTheme }); if(staff()) it.push({ k:'code', label:t.mCode });
       if(o.role !== 'owner' || S.D.members.length === 1) it.push({ k:'leave', label:t.mLeave, danger:true }); if(o.role === 'owner' && S.D.members.length > 1) it.push({ k:'del', label:t.mDel, danger:true });
       menu(b, it, async function(k){
         k = k && k.k || k;
-        if(k === 'edit'){ S.draft = { name:o.name, glyph:o.glyph, logo:o.logo, door:o.door }; S.edit = true; S.scr = 'make'; last = ''; paint(); top(); return; }
+        if(k === 'edit' || k === 'theme'){ edit(k === 'theme' ? k : null); return; }
         if(k === 'code'){ if(!await ask(t.codeQ)) return; r = await rpc('org_new_code'); if(r.error){ toast(errMsg(r.error), true); return; } await load(); copy(link(org()), t.codeOk); return; }
         if(!await ask(fill(k === 'del' || o.role === 'owner' ? t.delQ : t.leaveQ, { n:o.name }), { danger:true })) return;
         r = await rpc(k === 'del' ? 'org_delete' : 'org_leave'); if(r.error){ toast(errMsg(r.error), true); return; }
@@ -350,9 +429,7 @@
   async function submit(f){
     var t = T(), k = f.getAttribute('data-ogf'), i = f.querySelector('input'), v = i.value.trim();
     if(k === 'name'){
-      var n = v.replace(/\s+/g, ' '), er = f.querySelector('.og-err');
-      if(n.length < 3 || n.length > 28){ er.textContent = t.err.org_bad_name; er.hidden = false; i.focus(); return; }
-      S.draft.name = n; fn.set('name', n); fn.next(); return;
+      S.draft.name = v; if(!nameOk()) return; if(S.edit) finish(); else fn.next(); return;
     }
     if(k === 'code'){ var c = codeOf(v); i.blur(); if(!c){ toast(t.err.org_not_found, true); return; } openCard(c); return; }
     if(k === 'chan'){
@@ -438,10 +515,17 @@
     el = d.createElement('div'); el.id = 'cuOrgPage'; el.className = 'cu-page cu-orgp spx'; el.hidden = true; anchor.parentNode.insertBefore(el, anchor);
     el.addEventListener('click', function(e){
       var j = e.target.closest('[data-job]'); if(j){ var id = j.getAttribute('data-job'); w.CU.go('jobs'); setTimeout(function(){ w.CUJobs.open(id); }, 60); return; }
-      var tb = e.target.closest('[data-ogt]'); if(tb){ S.tab = tb.getAttribute('data-ogt'); S.move = false; paint(); if(S.tab === 'dis' && !(S.D.discord)) loadBot(); return; }
+      var tb = e.target.closest('[data-ogt]'); if(tb){ S.tab = tb.getAttribute('data-ogt'); S.move = false; paint(); if(S.tab === 'dis' && !(S.D.discord)) loadBot(); if(S.tab === 'all') loadList(); return; }
       var b = e.target.closest('[data-og]'); if(b) act(b);
     });
     el.addEventListener('submit', function(e){ e.preventDefault(); var f = e.target.closest('[data-ogf]'); if(f) submit(f); });
+    el.addEventListener('input', function(e){
+      if(e.target.name !== 'q') return; S.q = e.target.value; var n = 0;
+      (S.list || []).forEach(function(o){ var h = hit(o), x = el.querySelector('.og-dir[data-id="' + o.id + '"]'); if(x) x.hidden = !h; if(h) n++; }); el.querySelector('.og-nf').hidden = !!n;
+    });
+    // l'essai d'un thème ne vit que sur le parcours : ailleurs, chacun retrouve son style
+    if(w.MutationObserver) new MutationObserver(tryOn).observe(el, { attributes:true, attributeFilter:['hidden'] });
+    w.addEventListener('cu-look', function(){ if(S.scr === 'home') paint(); });
     w.CU.register('org', { el:function(){ return el; }, onShow:show });
     d.addEventListener('cu:jobs', paint);
     setInterval(function(){ if(!w.CU.quiet()) paint(); }, 20000);   // présence et « il y a 5 min » : aucun appel réseau
@@ -452,9 +536,9 @@
     var m = location.pathname.match(/^\/o\/([^\/?#]+)/), code = m ? codeOf(decodeURIComponent(m[1])) : null, inv = m ? code || 'x' : kept(), n = 0;
     if(m) try{ history.replaceState(null, '', '/' + location.search); }catch(e){}
     (function wait(){
-      if(guest() && ++n < 14) return setTimeout(wait, 250);
+      if(guest() && ++n < 14) return setTimeout(wait, 250); if(guest() && w.CULook && w.CULook.org) w.CULook.org(null);
       load().then(function(){ if(inv && !S.miss){ if(!m) keep(null); openCard(inv); } });
     })();
-    var uid = me(); setInterval(function(){ if(me() !== uid){ uid = me(); S.scr = S.scr === 'card' ? 'card' : 'home'; S.bot = null; S.list = null; A.list = null; if(uid) load(); else { S.D = null; S.ok = false; dot(); } } }, 1500);
+    var uid = me(); setInterval(function(){ if(me() !== uid){ uid = me(); S.scr = S.scr === 'card' ? 'card' : 'home'; S.bot = null; S.list = null; A.list = null; if(uid) load(); else { S.D = null; S.ok = false; if(w.CULook && w.CULook.org) w.CULook.org(null); dot(); } } }, 1500);
   });
 })();

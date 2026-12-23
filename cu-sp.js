@@ -184,11 +184,16 @@
     if(hot()) return '<img src="/cu-logo-pirate.webp?v=4" alt="" class="sp-pirate-logo">';
     return logoSvg || '';
   }
+  // thème d'organisation : son logo et son nom à la place de ceux de CU, dans le menu et la barre du téléphone (le pied de page garde ceux du site)
+  function brand(){ return !hot() && w.CULook && w.CULook.brand ? w.CULook.brand() : null; }
   function loadLogo(){
     if(logoP) return logoP;
     logoP = fetch('/cu-logo-2027-live.svg?v=1').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ logoSvg = t.replace('class="q-lg27"', 'class="q-lg27 sp-lg"'); paintNav(); paintTop(); }).catch(function(){});
     return logoP;
   }
+
+  var brWas = '';
+  w.addEventListener('cu-look', function(){ var b = brand(), k = b ? b.name + b.html : ''; if(k === brWas) return; brWas = k; paintNav(); paintTop(); });
 
   /* ------------------------------------------------------------------ menu de quai */
   function initials(n){ n = String(n || '?').replace(/[^A-Za-z0-9 _-]/g, ''); var p = n.split(/[\s_-]+/).filter(Boolean); return ((p[0] || '?').charAt(0) + (p[1] ? p[1].charAt(0) : (p[0] || '').charAt(1) || '')).toUpperCase(); }
@@ -198,9 +203,9 @@
   function arcadeOn(){ return !!d.querySelector('#cuNav .cu-off-b[data-k="arcade"]:not([hidden])'); }
   function paintNav(){
     if(!navMain) return;
-    var t = T(), k = cur(), keys = navKeys(), p = prof(), name = myName();
-    var html = '<div class="sp-brand" role="button" tabindex="0" data-go="' + (guest() ? 'landing' : 'orders') + '" aria-label="Couriers United">' + logoHtml() +
-      '<div><div class="cd" style="font-size:21px;letter-spacing:.03em">' + (hot() ? 'Ravagers' : 'Couriers') + '</div><div class="mono" style="font-size:10px;letter-spacing:.42em;color:var(--a);margin-top:3px">UNITED</div></div></div>' +
+    var t = T(), k = cur(), keys = navKeys(), p = prof(), name = myName(), br = brand();
+    var html = '<div class="sp-brand" role="button" tabindex="0" data-go="' + (guest() ? 'landing' : 'orders') + '" aria-label="Couriers United">' + (br ? br.html + '<div class="sp-bro"><div class="cd' + (br.name.length > 20 ? ' is-xl' : br.name.length > 11 ? ' is-l' : '') + '">' + esc(br.name) + '</div><div class="mono">COURIERS UNITED</div></div></div>' : logoHtml() +
+      '<div><div class="cd" style="font-size:21px;letter-spacing:.03em">' + (hot() ? 'Ravagers' : 'Couriers') + '</div><div class="mono" style="font-size:10px;letter-spacing:.42em;color:var(--a);margin-top:3px">UNITED</div></div></div>') +
       '<div class="navs">';
     keys.forEach(function(x, i){
       var onK = x === k;
@@ -238,9 +243,9 @@
     if(!top) return;
     var t = T(), k = cur(), n = numOf(k), u = unreadN(), msgOpen = vis('messagesPanel');
     if(mobile()){
-      var pm = prof(), nm = myName();
-      var mh = '<button type="button" class="sp-mlogo" data-go="' + (guest() ? 'landing' : 'orders') + '" aria-label="Couriers United">' + logoHtml() +
-          '<span class="sp-mwm"><b class="cd">' + (hot() ? 'Ravagers' : 'Couriers') + '</b><i class="mono">UNITED</i></span></button>' +
+      var pm = prof(), nm = myName(), br = brand();
+      var mh = '<button type="button" class="sp-mlogo" data-go="' + (guest() ? 'landing' : 'orders') + '" aria-label="Couriers United">' + (br ? br.html : logoHtml()) +
+          '<span class="sp-mwm"><b class="cd">' + esc(br ? br.name : hot() ? 'Ravagers' : 'Couriers') + '</b><i class="mono">' + (br ? 'COURIERS UNITED' : 'UNITED') + '</i></span></button>' +
         '<div class="sp-macts">' +
           (guest() ? '<button type="button" class="btn p sm" data-go="me">' + esc(t.login) + '</button>' :
             '<button type="button" class="ib sp-mplus" data-act="create" aria-label="' + esc(t.createS) + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3V15M3 9H15" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg></button>' +

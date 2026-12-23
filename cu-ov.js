@@ -438,8 +438,8 @@ function paintAll(){ paintBar(); paintLogin(); if(!$('setp').hidden) paintSet();
 
 /* ------------------------------------------------------------------ en jeu : la pastille et sa pile */
 var LOGO = '', dockPrev = {};
-function logo(){ return window.CUSell && window.CUSell.hot && window.CUSell.hot() ? '<img src="/cu-logo-pirate.webp?v=4" alt="">' : LOGO; }
-fetch('/cu-logo-2027-live.svg?v=1').then(function(r){ return r.ok ? r.text() : ''; }).then(function(tx){ LOGO = tx.replace('class="q-lg27"', 'class="q-lg27 ov-lg"'); $('bootL').innerHTML = LOGO; paintLogin(); renderDock(); }).catch(function(){});
+function logo(){ return window.CUSell && window.CUSell.hot && window.CUSell.hot() ? '<img src="/cu-logo-pirate.webp?v=4" alt="">' : (window.CULook && CULook.brand && CULook.brand() || { html:LOGO }).html; }   // thème d'organisation : son logo
+fetch('/cu-logo-2027-live.svg?v=1').then(function(r){ return r.ok ? r.text() : ''; }).then(function(tx){ LOGO = tx.replace('class="q-lg27"', 'class="q-lg27 ov-lg"'); $('bootL').innerHTML = logo(); paintLogin(); renderDock(); }).catch(function(){});
 function renderRoute(){
   var el = $('ovRoute'), html = me() && window.CUSell ? window.CUSell.now(CFG.lang, true) : '';
   if(el.__h !== html){ el.__h = html; el.innerHTML = html; }
@@ -578,7 +578,7 @@ function setLang(v, push){
 }
 // langue et couleur changées depuis le site affiché dedans : l'overlay suit
 window.addEventListener('storage', function(e){ if(e.key === 'su-lang' && e.newValue) setLang(e.newValue === 'fr' ? 'fr' : 'en'); });
-window.addEventListener('cu-look', function(){ if(!$('setp').hidden) paintSet(); });
+window.addEventListener('cu-look', function(){ renderDock(); if(!$('setp').hidden) paintSet(); });
 d.addEventListener('keydown', function(e){
   if(tourOn){ tourKey(e); return; }
   if(e.key === 'Escape'){ var g = d.querySelector('.ov-dlg'); if(g) g.remove(); else if(!$('setp').hidden) toggleSet(false); else release(); }
@@ -622,7 +622,7 @@ var TOUR = {
       ['Tes messages', 'Toutes tes conversations sont ici. En jeu, un message arrive en alerte et tu réponds en un clic.'],
       ['SOS', 'À terre ? Tu dis où tu es et combien tu offres. Le premier pilote qui accepte vient te relever.'],
       ['Relie Star Citizen', 'Dans les réglages, une seule fois. L\'overlay affiche alors ton état et te propose les secours quand tu tombes.'],
-      ['Ton style', 'Terminal, Néon, Matériel de bord ou Rétro, chacun avec ses couleurs. Le site prend le même.'],
+      ['Ton style', 'Terminal, Néon, Matériel de bord, Rétro, ou le thème de ton organisation si elle en a un. Le site prend le même.'],
       ['Grand ou compact', 'En compact, l\'overlay se range à droite, comme un téléphone. Le jeu reste visible.'],
       ['Les raccourcis', 'Garde les mains sur le HOTAS.'],
       ['Retour au jeu', 'Cette croix, Échap ou un clic à côté. Il ne reste que la pastille.']
@@ -645,7 +645,7 @@ var TOUR = {
       ['Your messages', 'All your conversations are here. In game, a message comes as an alert and you answer in one click.'],
       ['SOS', 'Down? Say where you are and how much you offer. The first pilot to accept comes to get you.'],
       ['Link Star Citizen', 'In settings, only once. The overlay then shows your status and offers a rescue when you go down.'],
-      ['Your style', 'Terminal, Neon, Ship hardware or Retro, each with its own colours. The site takes the same one.'],
+      ['Your style', 'Terminal, Neon, Ship hardware, Retro, or your organization\'s theme if it has one. The site takes the same one.'],
       ['Large or compact', 'In compact, the overlay tucks to the right, like a phone. The game stays visible.'],
       ['Shortcuts', 'Keep your hands on the HOTAS.'],
       ['Back to the game', 'This cross, Esc, or a click outside. Only the pill stays.']

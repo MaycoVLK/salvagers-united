@@ -1565,11 +1565,14 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
 .cu-me-sw{ padding:14px 18px 4px; }
 /* choix du style (cu-look.js, CULook.picker) : un style par ligne, puis ses palettes. Partagé avec les réglages de l'overlay */
 .lk-list{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.lk-l.is-org{ grid-column:1 / -1; }
+/* logo de l'organisation quand son thème est porté (CULook.brand) */
+.lk-logo{ display:grid; place-items:center; flex:none; width:46px; height:46px; } .lk-logo img{ width:100%; height:100%; object-fit:contain; } .lk-logo svg{ width:92%; height:92%; fill:none; stroke:var(--accent); stroke-width:1.7; }
 .lk-pals{ display:grid; grid-template-columns:repeat(auto-fit, minmax(62px, 1fr)); gap:4px; margin-top:12px; }
 :is(.lk-l, .lk-p){ all:unset; box-sizing:border-box; cursor:pointer; min-width:0; color:var(--text-2); transition:color .15s, box-shadow .15s, background .15s; }
 .lk-l{ display:grid; gap:9px; padding:9px 9px 10px; box-shadow:inset 0 0 0 1px var(--line); }
 .lk-l b{ font-family:var(--f-hud); font-weight:700; font-size:16px; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.lk-sw{ display:flex; height:30px; overflow:hidden; } .lk-sw u{ flex:1; text-decoration:none; } .lk-l .lk-sw u:first-child{ flex:2.4; }
+.lk-sw{ display:flex; height:30px; overflow:hidden; outline:1px solid var(--line); outline-offset:-1px; } .lk-sw u{ flex:1; text-decoration:none; } .lk-l .lk-sw u:first-child{ flex:2.4; }
 .lk-p{ display:grid; gap:7px; padding:7px; font-size:12.5px; line-height:1.25; text-align:center; } .lk-p .lk-sw{ height:16px; } .lk-p span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 :is(.lk-l, .lk-p):hover{ color:var(--text); background:color-mix(in srgb, var(--accent) 8%, transparent); }
 :is(.lk-l, .lk-p)[aria-pressed="true"]{ color:var(--text); box-shadow:inset 0 0 0 2px var(--accent); }

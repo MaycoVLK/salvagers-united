@@ -69,4 +69,6 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Un job réservé = `jobs.org_id` rempli. La règle de lecture est `cu_job_visible` : **toute nouvelle fonction SQL qui lit `jobs` en contournant la RLS doit l'appliquer** (déjà fait : `job_roster`, `public_activity`, `leaderboard_people`, `job_discord_*`). Un job réservé ne part jamais sur le Discord de CU et ne compte pas dans le classement public.
 - Le bot annonce sur le serveur de l'organisation, dans le salon qu'elle a choisi. Il faut « Public Bot » activé dans le portail développeur Discord.
 - Lien d'invitation : `/o/<nom>-<code>` (réécriture dans `vercel.json`).
+- `sql/2026-12-23-organisations-2.sql` (à lancer après le premier, ne plus relancer le premier) : description (`orgs.about`), thème (`orgs.theme`), annuaire complet.
+- **Thème d'organisation** = 5e style, `ui_look = 'org:'`. Le chef part d'un des quatre styles et donne ses couleurs (1 pour Terminal et Rétro, 3 pour Néon et Matériel de bord). Tout est calculé par `palette()` dans `cu-look.js` : un style modifié ou ajouté doit y mettre à jour sa palette. Seul `org_me()` renvoie le thème (membres seulement).
 - Aux jobs, on n'ajoute rien d'autre que « public ou mon organisation » (demande de Victor, 23/12/2026).

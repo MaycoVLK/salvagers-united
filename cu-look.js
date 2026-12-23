@@ -52,9 +52,9 @@
   }
   // objets 3D et petits écrans animés : chargés seulement par les styles qui s'en servent
   var hs = null;
-  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=5'; hs.async = true; (d.head || root).appendChild(hs); }
-  var ns = null;   // la scène vivante du Néon
-  function neon(){ if(ns) return; ns = d.createElement('script'); ns.src = '/cu-neon.js?v=1'; ns.async = true; (d.head || root).appendChild(ns); }
+  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=6'; hs.async = true; (d.head || root).appendChild(hs); }
+  var ns = null;   // la ville vivante du Néon
+  function neon(){ if(ns) return; ns = d.createElement('script'); ns.src = '/cu-neon.js?v=2'; ns.async = true; (d.head || root).appendChild(ns); }
   function get(){ return { look:cur.look, pal:cur.pal }; }
   function put(v){ var n = parse(v), same = str(n) === str(cur); cur = n; try{ if(localStorage.getItem(KEY) !== str(n)) localStorage.setItem(KEY, str(n)); }catch(e){} if(!same) paint(); return !same; }
   // choix du joueur : posé tout de suite, puis enregistré sur son profil
@@ -152,13 +152,13 @@
     }
 
     if(cur.look === 'neon'){
-      // saut quantique : la fenêtre s'éblouit en coucher de soleil, ses contours filent l'un derrière l'autre dans des traits de lumière, et elle se rouvre depuis l'horizon
+      // la fenêtre se découpe en tranches, ses contours filent l'un derrière l'autre dans le trafic, et le signal se recale à l'arrivée
       var n = 6, k, e2, ea = 'cubic-bezier(.65,0,.12,1)', dir = b.left + b.width / 2 >= a.left + a.width / 2 ? 1 : -1, A0 = 'translate(' + a.left + 'px,' + a.top + 'px) scale(' + a.width / b.width + ',' + a.height / b.height + ')', B0 = 'translate(' + b.left + 'px,' + b.top + 'px) scale(1,1)';
-      play(g, [{ opacity:1, clipPath:'inset(0)' }, { opacity:1, clipPath:'inset(0)', offset:.3 }, { opacity:1, clipPath:'inset(49.6% 0)', offset:.98 }, { opacity:0, clipPath:'inset(49.6% 0)' }], 260, 0, 'cubic-bezier(.6,0,.9,.6)');
+      play(g, [{ opacity:1, clipPath:'inset(0)', transform:'none' }, { opacity:1, clipPath:'inset(0 0 34% 0)', transform:'translateX(' + 26 * dir + 'px)', offset:.35 }, { opacity:1, clipPath:'inset(30% 0 24% 0)', transform:'translateX(' + -30 * dir + 'px)', offset:.6 }, { opacity:1, clipPath:'inset(48% 0 46% 0)', transform:'translateX(' + 60 * dir + 'px)', offset:.95 }, { opacity:0, clipPath:'inset(49.6% 0)' }], 260, 0);
       for(k = 0; k < n; k++){ e2 = mk('nfr' + (k % 2 ? ' is-b' : ''), { left:0, top:0, width:b.width, height:b.height }); e2.style.transformOrigin = '0 0'; play(e2, [{ transform:A0, opacity:0 }, { transform:A0, opacity:1 - k * .13, offset:.04 }, { transform:B0, opacity:1 - k * .13, offset:.92 }, { transform:B0, opacity:0 }], 470, 170 + k * 36, ea); }
       var L = Math.min(a.left, b.left), R = Math.max(a.left + a.width, b.left + b.width), T0 = Math.min(a.top, b.top), H0 = Math.max(a.height, b.height);
       for(k = 0; k < 12; k++){ e2 = mk('nst', { left:L, top:T0 + H0 * ((k * 7 % 12) + .5) / 12, width:R - L, height:k % 4 ? 2 : 4 }); e2.style.transformOrigin = (dir > 0 ? 0 : 100) + '% 50%'; play(e2, [{ transform:'translateX(' + -30 * dir + '%) scaleX(.02)', opacity:0 }, { transform:'translateX(0) scaleX(' + (.3 + (k % 5) * .1) + ')', opacity:1, offset:.45 }, { transform:'translateX(' + 70 * dir + '%) scaleX(.05)', opacity:0 }], 330, 150 + (k * 5 % 12) * 24, 'cubic-bezier(.5,0,.5,1)'); }
-      at(640, function(){ m.show(); m.con.animate([{ clipPath:'inset(49.6% 0)' }, { clipPath:'inset(0)' }], { duration:340, easing:'cubic-bezier(.15,.9,.2,1)' }); });
+      at(640, function(){ m.show(); m.con.animate([{ clipPath:'inset(47% 0 47% 0)', transform:'translateX(' + -50 * dir + 'px)' }, { clipPath:'inset(24% 0 30% 0)', transform:'translateX(' + 24 * dir + 'px)', offset:.3 }, { clipPath:'inset(6% 0 12% 0)', transform:'translateX(' + -10 * dir + 'px)', offset:.55 }, { clipPath:'inset(0)', transform:'none', offset:.75 }, { clipPath:'inset(0)', transform:'none' }], { duration:340 }); });
       at(1040, m.end); return true;
     }
 
@@ -211,7 +211,7 @@
     dev = ['<i class="g"></i><div class="r"><i class="cb"></i><i class="oe"></i><div class="et">' + CODE + 'CU-09 // 28V<br>PWR 98.7 %</div>' + ld('#c8581a', 3.4, 186) + '<i class="lp"></i></div>', '<div class="bt">' + CODE + '<span>CU-09</span><span>COMM UNIT</span><em></em>' + ld('#c8581a', 3.4) + ld('#c8581a', 5.2) + ld('#4f9a2a', 7.6) + ld('#b4301c', 4.3) + '</div>'].map(function(h, i){ var e = d.createElement('div'); e.className = i ? 'cu-frm' : 'cu-dev'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = h; d.body.appendChild(e); return e; });
   }
   var SET = {
-    neon:function(){},   // le coucher de soleil est une scène à part (cu-neon.js)
+    neon:function(){},   // la ville est une scène à part (cu-neon.js)
     bord:function(){},   // la tôle est une image (.cu-set)
     retro:function(){}   // le verre de l'écran est en CSS (.cu-set, body::after)
   };

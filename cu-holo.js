@@ -150,6 +150,7 @@ function playing(){ return d.body.classList.contains('cu-mp-playing') || !!d.que
 
 /* ---------- où : [sélecteur, objet, réglages] ; data-holo dans la page l'emporte ---------- */
 var HOSTS = { neon:[
+  ['.cu-syn .hg', 'ship', { y0:.6, sp:.22, s:1.05, lw:1.3, slow:2 }],
   ['.spx .sp-mission .sp-mr', 'ship', { w:1.2, s:1.12, y0:.75, sp:.3, pad:1.75, py:-.72, cy:.46, lw:1.5, drag:1 }],
   ['.spx .crate .vis:not(:has(img))', 'crate', { y0:.5, sp:.45, lw:1.4 }],
   ['.spx .sp-jimg:not(:has(img))', 'crates', { y0:.7, sp:.4, s:.92, lw:1.3 }],
@@ -204,6 +205,7 @@ function draw(now){
     if(x.c.width !== W || x.c.height !== H){ x.c.width = W; x.c.height = H; }
     if(born[x.id] == null) born[x.id] = now + (calm ? -1e5 : 90 * vis);   // les objets d'une même page se montent l'un après l'autre
     vis++;
+    if(o.slow && (x.k = (x.k || 0) + 1) % o.slow && now - (born[x.id] || 0) > 1500){ vis++; return; }   // objet de décor : moins d'images par seconde
     var g = x.c.getContext('2d'), b = Math.max(0, Math.min(1, (now - born[x.id]) / 1300)), over = !o.drag && x.el.matches(':hover') && x.el.closest('button, [role="button"]');
     x.e += ((over ? 1 : 0) - x.e) * .16; if(!calm && !(drag && drag.x === x)) x.off += dt * (o.sp || .3) * (1 - x.e * .5);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);

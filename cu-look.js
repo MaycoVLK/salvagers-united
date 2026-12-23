@@ -25,8 +25,8 @@
       { k:'area18', fr:'Crépuscule', en:'Dusk', c:['#0b0322', '#ff2e97', '#22e6ff'] }, { k:'miami', fr:'Miami', en:'Miami', c:['#03142b', '#ff5f7e', '#2ff5d8'] },
       { k:'acide', fr:'Toxique', en:'Toxic', c:['#04130f', '#9dff2e', '#ff4fe0'] }, { k:'elec', fr:'Électrique', en:'Electric', c:['#050824', '#6d7dff', '#ffd93c'] }] },
     { k:'bord', fr:'Matériel de bord', en:'Ship hardware', s:{ fr:'Bord', en:'Hardware' }, pals:[
-      { k:'navette', fr:'Navette', en:'Shuttle', c:['#e6e0d1', '#e77732', '#b3b5aa'] }, { k:'secours', fr:'Secours', en:'Rescue', c:['#cfd6cf', '#d97135', '#adbc95'] },
-      { k:'nuit', fr:'Nuit', en:'Night', c:['#454740', '#dcab35', '#a5b4b0'] }] },
+      { k:'navette', fr:'Navette', en:'Shuttle', c:['#dcd1c1', '#fd6904', '#b5b6b2'] }, { k:'secours', fr:'Secours', en:'Rescue', c:['#c3cbc4', '#d97135', '#adbc95'] },
+      { k:'nuit', fr:'Nuit', en:'Night', c:['#5a5b57', '#e2aa26', '#a5b4b0'] }] },
     { k:'retro', fr:'Rétro', en:'Retro', pals:[
       { k:'vert', fr:'Vert', en:'Green', c:['#04140b', '#2bff88', '#1a8f50'] }, { k:'ambre', fr:'Ambre', en:'Amber', c:['#140c03', '#ffb13d', '#94651f'] },
       { k:'glacier', fr:'Glacier', en:'Ice', c:['#050e14', '#a6e9ff', '#5c8595'] }] }
@@ -37,7 +37,7 @@
     neon:[{ fr:'Principale', en:'Main' }, { fr:'Seconde', en:'Second' }, { fr:'Ciel', en:'Sky' }],
     bord:[{ fr:'Coque', en:'Hull' }, { fr:'Touches', en:'Keys' }, { fr:'Écrans', en:'Screens' }]
   };
-  var START = { '':['#ffa43a'], retro:['#2bff88'], neon:['#ff2e97', '#22e6ff', '#2a0b6e'], bord:['#dfdacc', '#e77732', '#b3b5aa'] };
+  var START = { '':['#ffa43a'], retro:['#2bff88'], neon:['#ff2e97', '#22e6ff', '#2a0b6e'], bord:['#dcd1c1', '#fd6904', '#b5b6b2'] };
   function find(a, k){ for(var i = 0; i < a.length; i++) if(a[i].k === k) return a[i]; return null; }
   function parse(v){
     var p = String(v == null ? '' : v).replace(/^casse:.*/, 'bord:').split(':'), L = find(LOOKS, p[0]) || LOOKS[0];
@@ -120,6 +120,18 @@
     return { name:t.n || '', html:'<span class="lk-logo" aria-hidden="true">' + (t.l ? '<img src="' + esc(t.l) + '" alt="">' : '<svg viewBox="0 0 24 24"><path d="' + esc(t.p || '') + '"/></svg>') + '</span>' };
   }
 
+  /* ---------- « un des nôtres » : jobs réservés à mon organisation, et SOS d'un de ses membres ----------
+     Donné par cu-org.js, gardé pour l'overlay. kin(job) → null, ou { n nom, c couleur, html étiquette, css jetons --og-* } ; même repère partout. */
+  var MK = 'cu-org-me', ME = null; try{ ME = JSON.parse(localStorage.getItem(MK) || 'null'); }catch(e){}
+  w.addEventListener('storage', function(e){ if(e.key === MK) try{ ME = JSON.parse(e.newValue || 'null'); }catch(x){} });
+  function crew(o){ ME = o && /^#[0-9a-f]{6}$/.test(o.c || '') ? o : null; try{ if(ME) localStorage.setItem(MK, JSON.stringify(ME)); else localStorage.removeItem(MK); }catch(e){} }
+  function kin(j){
+    if(!ME || !j || !(j.org_id ? j.org_id === ME.id : j.category === 'rescue' && (ME.u || []).indexOf(j.poster_id) !== -1)) return null;
+    var css = tint(ME.c);
+    return { n:ME.n, c:ME.c, css:css, html:'<span class="cu-olock is-mine" style="' + css + '" title="' + esc(ME.n) + '">' + (ME.l ? '<img src="' + esc(ME.l) + '" alt="">' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + esc(ME.p || '') + '"/></svg>') + esc(ME.t || ME.n) + '</span>' };
+  }
+  function tint(c){ return '--og-c:' + c + ';--og-on:' + on(c) + ';--og-a:' + read4(c, '#14110d', 5); }
+
   /* couleurs : tout est tiré des 1 ou 3 couleurs choisies, en gardant les textes lisibles */
   function rgb(h){ return [1, 3, 5].map(function(i){ return parseInt(h.substr(i, 2), 16); }); }
   function hex(a){ return '#' + a.map(function(x){ return ('0' + Math.round(Math.max(0, Math.min(255, x))).toString(16)).slice(-2); }).join(''); }
@@ -151,25 +163,29 @@
     bg = tone(h[0], Math.min(.35, h[1]), .06);
     o = { 'l-bg0':bg, kd:sp(tone(h[0], Math.min(.3, h[1]), .075)), 'l-a':kk, 'b-on':on(k), 'b-ka':kk, 'b-ink':ink, 'b-ink2':read4(mix(ink, hu, .34), hu, 4.6), 'b-inka':read4(k, hu, 4.6), 'b-kw':sp(ink), 'b-g':g, 'b-g2':mix(g, dark, .28), 'b-gk':sp(g),
       'b-l':sc, 'b-lh':mix(sc, '#ffffff', .18), 'b-ll':mix(sc, '#000000', .14), 'b-li':'#10120d', 'b-kwi':lt ? '#24231d' : '#efece0', 'b-dg':lt ? '#a3200f' : '#ff9a84', 'b-oni':on(k), 'b-mi':on(k), 'b-pc':hu, 'b-mc':k, 'b-kc':kc, 'b-oc':k };
-    if(!lt){ o['b-kwu'] = "url('/looks/bord/kd.webp')"; o['b-kwd'] = "url('/looks/bord/kdd.webp')"; }
-    o._ = { sh:['sha', hu], sm:['sma', hu], st:['sta', hu], mo:['sha', k], ko:['kw', k], kod:['kwd', k], lsh:['lsa', hu], lmo:['lsa', k] }; if(lt){ o._.kwu = ['kw', kc]; o._.kwd = ['kwd', kc]; }
+    if(!lt){ o['b-kwu'] = "url('/looks/bord2/kd.webp')"; o['b-kwd'] = "url('/looks/bord2/kdd.webp')"; }
+    o._ = { sh:['sha', hu], fr:['fra', hu], sm:['sma', hu], st:['sta', hu], lb:['lba', hu], cap:['capa', hu], bec:['beca', hu], mo:['moa', hu, k], ko:['kw', k], kod:['kwd', k], lsh:['lsa', hu], lfr:['lfa', hu], lmo:['lma', hu, k] }; if(lt){ o._.kwu = ['kw', kc]; o._.kwd = ['kwd', kc]; }
     return o;
   }
   // Matériel de bord : les tôles et les touches sont des images ; on les repeint, l'usure et les reflets restent
-  var XK = 'cu-org-tex', TEX = null, SRC = {}, texT = 0;
-  function src(n){ return SRC[n] || (SRC[n] = new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = no; i.src = '/looks/bord/' + n + '.webp'; })); }
-  function dye(img, to){
-    var c = d.createElement('canvas'), g = c.getContext('2d'), W = c.width = img.naturalWidth, H = c.height = img.naturalHeight, D, p, i, q = rgb(to), m; g.drawImage(img, 0, 0); D = g.getImageData(0, 0, W, H); p = D.data;
-    i = ((H >> 1) * W + (W >> 1)) * 4; m = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11 || 200;
-    for(i = 0; i < p.length; i += 4){ if(!p[i + 3]) continue; var l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / m, u = l > 1 ? Math.min(1, (l - 1) * 3) : 0; for(var j = 0; j < 3; j++) p[i + j] = l > 1 ? q[j] + (255 - q[j]) * u : q[j] * l; }
-    g.putImageData(D, 0, 0); return c.toDataURL('image/webp', .9);
+  var XK = 'cu-org-tex2', TEX = null, SRC = {}, texT = 0;
+  function src(n){ return SRC[n] || (SRC[n] = new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = no; i.src = '/looks/bord2/' + n + '.webp'; })); }
+  // seule la peinture change : le blanc cassé prend la couleur « to », l'émail rouge la couleur « em » ; l'acier, les vis et les éclats restent
+  function dye(img, to, em){
+    var c = d.createElement('canvas'), g = c.getContext('2d'), W = c.width = img.naturalWidth, H = c.height = img.naturalHeight, D, p, i, j, q = rgb(to), e = em && rgb(em); g.drawImage(img, 0, 0); D = g.getImageData(0, 0, W, H); p = D.data;
+    for(i = 0; i < p.length; i += 4){
+      if(!p[i + 3]) continue; var r = p[i], v = p[i + 1], b = p[i + 2], M = Math.max(r, v, b, 1), s = (M - Math.min(r, v, b)) / M, y = r * .3 + v * .59 + b * .11, l = y / 208, k = r > b ? cl((s - .035) * 20) * cl((.42 - s) * 12) : 0, u = cl((l - 1.02) * 4) * .55, k2 = e && r > b ? cl((s - .5) * 7) : 0;
+      l = Math.min(l, 1.02); for(j = 0; j < 3; j++){ var o = p[i + j], t = l * q[j] + (255 - q[j]) * u; o += (t - o) * k; if(k2) o += (Math.min(255, e[j] * y / 88) - o) * k2; p[i + j] = o; }
+    }
+    g.putImageData(D, 0, 0); return c.toDataURL('image/webp', .86);
   }
+  function cl(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
   function textures(list, sig){
     if(TEX && TEX.s === sig) return TEX.v;
     if(!TEX) try{ var o = JSON.parse(localStorage.getItem(XK) || 'null'); if(o && o.s === sig && o.v){ TEX = o; return TEX.v; } }catch(e){}
     clearTimeout(texT); texT = setTimeout(function(){
       var ks = Object.keys(list); Promise.all(ks.map(function(k){ return src(list[k][0]); })).then(function(im){
-        if(cur.sig !== sig) return; var v = {}; ks.forEach(function(k, i){ v[k] = dye(im[i], list[k][1]); }); TEX = { s:sig, v:v };
+        if(cur.sig !== sig) return; var v = {}; ks.forEach(function(k, i){ v[k] = dye(im[i], list[k][1], list[k][2]); }); TEX = { s:sig, v:v };
         if(!TRY) try{ var j = JSON.stringify(TEX); if(j.length < 4e5) localStorage.setItem(XK, j); }catch(e){}   // gardées : la prochaine page les a tout de suite
         orgCss();
       }).catch(function(){});
@@ -181,10 +197,10 @@
     var t = cur.pal === 'org' ? TRY || TH : null; if(!t){ if(ost) ost.textContent = ''; return; }
     if(!ost){ ost = d.createElement('style'); ost.id = 'cuOrgPal'; (d.head || root).appendChild(ost); }
     var p = palette(t), sel = 'html[data-pal="org"][data-pal]' + (t.b ? '[data-look="' + t.b + '"]' : ':not([data-look])') + ':not(.cu-pirate)', x = p._ ? textures(p._, cur.sig) : null, css; delete p._;
-    if(x) ['sh', 'sm', 'st', 'mo', 'ko', 'kod', 'kwu', 'kwd'].forEach(function(k){ if(x[k]) p['b-' + k] = 'url(' + x[k] + ')'; });
+    if(x) ['sh', 'fr', 'sm', 'st', 'lb', 'cap', 'bec', 'mo', 'ko', 'kod', 'kwu', 'kwd'].forEach(function(k){ if(x[k]) p['b-' + k] = 'url(' + x[k] + ')'; });
     css = sel + '{' + Object.keys(p).map(function(k){ return '--' + k + ':' + p[k]; }).join(';') + '}';
     if(t.b === '') css += sel + '{--on-accent:#07080a}';
-    if(x) css += '@media (max-width:899px){' + sel + ':not(.q-noski){--b-sh:url(' + x.lsh + ');--b-sm:var(--b-sh);--b-st:var(--b-sh);--b-mo:url(' + x.lmo + ')}}';
+    if(x) css += '@media (max-width:899px){' + sel + ':not(.q-noski){--b-fr:url(' + x.lfr + ');--b-sh:url(' + x.lsh + ');--b-sm:var(--b-sh);--b-st:var(--b-sh);--b-mo:url(' + x.lmo + ')}}';
     if(ost.textContent !== css) ost.textContent = css;
   }
 
@@ -320,8 +336,7 @@
   var dev = null, CODE = '<svg viewBox="0 0 74 14" preserveAspectRatio="none">' + [2,1,1,3,1,2,1,1,2,3,1,1,2,1,3,1,1,2,2,1,1,3,1,2].reduce(function(o, n, i){ return { x:o.x + n + 1 + i % 2, h:o.h + '<path d="M' + o.x + ' 0h' + n + 'v14h-' + n + 'z"/>' }; }, { x:0, h:'' }).h + '</svg>';
   function device(on){
     if(!on){ if(dev) dev.forEach(function(e){ e.remove(); }); dev = null; return; } if(dev) return;
-    function ld(c, t, y){ return '<i class="ld" style="--c:' + c + ';--t:' + t + 's;--d:-' + (t * .37).toFixed(1) + 's' + (y ? ';top:' + y + 'px' : '') + '"></i>'; }
-    dev = ['<i class="g"></i><div class="r"><i class="cb"></i><i class="oe"></i><div class="et">' + CODE + 'CU-09 // 28V<br>PWR 98.7 %</div>' + ld('#c8581a', 3.4, 186) + '<i class="lp"></i></div>', '<div class="bt">' + CODE + '<span>CU-09</span><span>COMM UNIT</span><em></em>' + ld('#c8581a', 3.4) + ld('#c8581a', 5.2) + ld('#4f9a2a', 7.6) + ld('#b4301c', 4.3) + '</div>'].map(function(h, i){ var e = d.createElement('div'); e.className = i ? 'cu-frm' : 'cu-dev'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = h; d.body.appendChild(e); return e; });
+dev = ['<i class="m1"></i><i class="m2"></i><i class="g"></i><i class="r"></i>', ''].map(function(h, i){ var e = d.createElement('div'); e.className = i ? 'cu-frm' : 'cu-dev'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = h; d.body.appendChild(e); return e; });
   }
   var SET = {
     neon:function(){},   // la ville est une scène à part (cu-neon.js)
@@ -367,5 +382,6 @@
   d.addEventListener('DOMContentLoaded', function(){ still(); try{ if(cur.look === 'retro' && !sessionStorage.getItem('cu-tube')){ sessionStorage.setItem('cu-tube', '1'); tube(); } }catch(e){} });
   w.addEventListener('resize', still);
   w.CULook = { list:LOOKS, get:get, set:set, sync:sync, turn:turn, morph:morph, frame:frame, picker:picker, click:click, label:label,
-    org:org, preview:preview, brand:brand, swatch:swatch, own:own2, theme:function(){ return TH; }, ask:ASK, start:START };
+    org:org, preview:preview, brand:brand, swatch:swatch, own:own2, theme:function(){ return TH; }, ask:ASK, start:START,
+    crew:crew, kin:kin, tint:tint };
 })();

@@ -3223,3 +3223,12 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-act-slot[data-act="board"]{ margin-top:16px; }
 @media (max-width:860px){ .cu-act-b{ grid-template-columns:minmax(0,1fr); } .cu-act{ padding:16px 14px 18px; } .cu-act-w b{ font-size:1.45rem; } }
 @media (prefers-reduced-motion:reduce){ .cu-act, .cu-act-w > div, .cu-act-feed li{ animation:none; } }
+
+/* ---------- job de mon organisation (CULook.kin) : sa couleur, son emblème ; le même repère sur les cartes, la fiche, le dashboard et les alertes ---------- */
+.cu-olock{ display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 8px; margin-left:10px; vertical-align:middle; font:700 11px/1 var(--f-mono); letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; color:var(--kon, var(--on-accent)); background:var(--accent); text-shadow:none; }
+.cu-olock svg{ width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2.4; } .cu-job-top .cu-olock, .cu-jd-top .cu-olock{ margin-left:0; }
+.cu-olock.is-mine{ color:var(--og-on) !important; background:var(--og-c) !important; } .cu-olock.is-mine svg{ width:14px; height:14px; stroke-width:2; } .cu-olock img{ width:16px; height:16px; object-fit:contain; margin-left:-3px; }
+.cu-ob{ position:absolute; z-index:4; left:0; top:0; bottom:0; width:7px; background:var(--og-c); pointer-events:none; }
+.cu-od{ display:inline-block; width:11px; height:11px; margin-right:10px; background:var(--og-c); transform:rotate(45deg) translate(-1px, -1px); }
+html .spx .sp-jcard.is-org{ --a:var(--og-a); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--og-c) 55%, transparent); }
+.cu-nt.is-org{ --k:var(--og-a); border-left:5px solid var(--og-c); } .cu-nt-k .cu-olock{ height:18px; font-size:10px; }

@@ -30,7 +30,7 @@
       left:'Tu as quitté l\'organisation.', gone:'Organisation supprimée.', kicked:'{n} ne fait plus partie de l\'organisation.', welcome:'Bienvenue chez {n}.', okIn:'{n} est des vôtres.', okNo:'Demande refusée.', okRole:'Rôle changé.',
       cardK:'Invitation', cardIn:'Rejoindre avec Discord', cardJoin:'Rejoindre', cardAsk:'Demander à entrer', cardHave:'Tu es déjà dans {n}. Quitte-la d\'abord pour rejoindre celle-ci.', cardMine:'C\'est déjà ton organisation.', cardBad:'Ce lien ne marche plus.', cardBadS:'Demande un nouveau lien à celui qui t\'a invité.', back:'Retour',
       dT:'Le bot, <span>chez vous.</span>', dS:'Vos jobs et vos events arrivent dans votre propre serveur Discord. Rien ne part sur celui de CU.', d1:'Inviter le bot', d1S:'Il faut pouvoir gérer le serveur.', d2:'Colle le lien du salon', d2S:'Dans Discord : clic droit sur le salon, puis « Copier le lien ».', d2Ph:'https://discord.com/channels/…', dGo:'Relier', dWait:'Vérification…', dOk:'Salon relié. Un message d\'essai vient d\'y arriver.',
-      dT2:'Ce qu\'il <span>annonce</span>', dJobs:'Jobs de l\'organisation', dEvents:'Events et sorties', dMove:'Changer de salon', dOff:'Délier', dOffQ:'Ne plus rien annoncer sur ce serveur ?', dPrev:'Aperçu', dNone:'Rien pour l\'instant.', dErr:'Le bot n\'a plus accès au salon. Réinvite-le, ou choisis-en un autre.', dEx1:'Op minage', dEx2:'Sortie en équipage', dSeats:'places',
+      dT2:'Ce qu\'il <span>annonce</span>', dJobs:'Jobs de l\'organisation', dEvents:'Events et sorties', dPublic:'Jobs et events publics', dPublicS:'Tout ce qui est ouvert à tous sur CU, SOS compris.', dPub:'Public', dEx3:'Escorte vers Pyro', colL:'Couleur', colS:'Vos jobs réservés la portent, sur CU et sur Discord.', dMove:'Changer de salon', dOff:'Délier', dOffQ:'Ne plus rien annoncer sur ce serveur ?', dPrev:'Aperçu', dNone:'Rien pour l\'instant.', dErr:'Le bot n\'a plus accès au salon. Réinvite-le, ou choisis-en un autre.', dEx1:'Op minage', dEx2:'Sortie en équipage', dSeats:'places',
       why:{ bad_link:'Ce lien n\'est pas celui d\'un salon texte.', no_access:'Le bot ne voit pas ce salon. Invite-le d\'abord, et laisse-le voir le salon.', not_manager:'Tu dois être administrateur de ce serveur, ou pouvoir le gérer.', cannot_send:'Le bot voit le salon, mais n\'a pas le droit d\'y écrire.', bot_down:'Discord ne répond pas. Réessaie dans une minute.', bot_private:'Le bot n\'est pas encore ouvert aux autres serveurs. L\'équipe de CU s\'en occupe.' },
       err:{ org_bad_logo:'Ce logo ne peut pas être utilisé. Importe-le à nouveau.', org_name_taken:'Ce nom est déjà pris.', org_bad_name:'Entre 3 et 28 caractères.', already_in_org:'Déjà dans une organisation.', org_not_found:'Ce lien ne marche plus.', org_full:'Cette organisation est complète.', org_owner_leave:'Le chef doit d\'abord transmettre l\'organisation à quelqu\'un.', org_not_allowed:'Tu n\'as pas les droits pour ça.', org_limit:'Trop d\'organisations créées aujourd\'hui. Réessaie demain.', org_no_request:'Cette demande n\'existe plus.', org_needs_owner:'Nomme d\'abord un autre chef.', org_not_member:'Ce joueur n\'est plus membre.', not_signed_in:'Connecte-toi d\'abord.' }, errG:'Impossible pour le moment, réessaie.',
       aT:'Organisations', aNone:'Aucune organisation pour l\'instant.', aAdd:'Ajouter un joueur', aPh:'Pseudo RSI ou Discord…', aBtn:'Ajouter', aPick:'Choisis un joueur dans la liste.', aAdded:'{n} ajouté à {o}.', aMoveQ:'{n} est déjà dans une autre organisation. Le déplacer vers {o} ?', aRm:'Retirer', aRmQ:'Retirer {n} de {o} ?', aVer:'Vérifiée', aVerS:'Le badge confirme que c\'est la vraie organisation.', aDel:'Supprimer l\'organisation', aBoss:'Chef : {n}', aNoBoss:'Sans chef', aDis:'Discord relié', aPh2:'Chercher une organisation…'
@@ -51,7 +51,7 @@
       left:'You left the organization.', gone:'Organization deleted.', kicked:'{n} is no longer in the organization.', welcome:'Welcome to {n}.', okIn:'{n} is one of yours.', okNo:'Request declined.', okRole:'Role changed.',
       cardK:'Invite', cardIn:'Join with Discord', cardJoin:'Join', cardAsk:'Ask to join', cardHave:'You\'re already in {n}. Leave it first to join this one.', cardMine:'This is already your organization.', cardBad:'This link no longer works.', cardBadS:'Ask whoever invited you for a new one.', back:'Back',
       dT:'The bot, <span>at your place.</span>', dS:'Your jobs and events land in your own Discord server. Nothing goes to the CU one.', d1:'Invite the bot', d1S:'You need to be able to manage the server.', d2:'Paste the channel link', d2S:'In Discord: right-click the channel, then "Copy Link".', d2Ph:'https://discord.com/channels/…', dGo:'Link', dWait:'Checking…', dOk:'Channel linked. A test message just landed there.',
-      dT2:'What it <span>announces</span>', dJobs:'Organization jobs', dEvents:'Events and outings', dMove:'Change channel', dOff:'Unlink', dOffQ:'Stop announcing anything on this server?', dPrev:'Preview', dNone:'Nothing yet.', dErr:'The bot can no longer reach the channel. Invite it again, or pick another one.', dEx1:'Mining op', dEx2:'Crew outing', dSeats:'seats',
+      dT2:'What it <span>announces</span>', dJobs:'Organization jobs', dEvents:'Events and outings', dPublic:'Public jobs and events', dPublicS:'Everything open to all on CU, SOS included.', dPub:'Public', dEx3:'Escort to Pyro', colL:'Colour', colS:'Your reserved jobs wear it, on CU and on Discord.', dMove:'Change channel', dOff:'Unlink', dOffQ:'Stop announcing anything on this server?', dPrev:'Preview', dNone:'Nothing yet.', dErr:'The bot can no longer reach the channel. Invite it again, or pick another one.', dEx1:'Mining op', dEx2:'Crew outing', dSeats:'seats',
       why:{ bad_link:'That isn\'t a text channel link.', no_access:'The bot can\'t see this channel. Invite it first, and let it view the channel.', not_manager:'You need to be an administrator of this server, or able to manage it.', cannot_send:'The bot sees the channel but isn\'t allowed to write there.', bot_down:'Discord isn\'t answering. Try again in a minute.', bot_private:'The bot isn\'t open to other servers yet. The CU team is on it.' },
       err:{ org_bad_logo:'This logo can\'t be used. Upload it again.', org_name_taken:'That name is taken.', org_bad_name:'Between 3 and 28 characters.', already_in_org:'Already in an organization.', org_not_found:'This link no longer works.', org_full:'This organization is full.', org_owner_leave:'The leader has to hand the organization over first.', org_not_allowed:'You\'re not allowed to do that.', org_limit:'Too many organizations created today. Try again tomorrow.', org_no_request:'This request no longer exists.', org_needs_owner:'Name another leader first.', org_not_member:'This player is no longer a member.', not_signed_in:'Sign in first.' }, errG:'Not possible right now, try again.',
       aT:'Organizations', aNone:'No organization yet.', aAdd:'Add a player', aPh:'RSI or Discord handle…', aBtn:'Add', aPick:'Pick a player from the list.', aAdded:'{n} added to {o}.', aMoveQ:'{n} is already in another organization. Move them to {o}?', aRm:'Remove', aRmQ:'Remove {n} from {o}?', aVer:'Verified', aVerS:'The badge confirms this is the real organization.', aDel:'Delete the organization', aBoss:'Leader: {n}', aNoBoss:'No leader', aDis:'Discord linked', aPh2:'Search an organization…'
@@ -81,7 +81,7 @@
   function norm(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function tagOf(n){ var p = norm(n).split(/\s+/).filter(Boolean); return (p.length > 1 ? p.map(function(x){ return x.slice(0, 2); }).join('') : norm(n)).replace(/[^A-Za-z0-9]/g, '').slice(0, 5).toUpperCase() || 'ORG'; }
   function link(o){ return 'https://www.couriers-united.space/o/' + (norm(o.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'org') + '-' + o.code; }
-  function emblem(o, c){ return '<span class="og-emb' + (c ? ' ' + c : '') + '">' + (o.logo ? '<img src="' + esc(o.logo) + '" alt="" loading="lazy" decoding="async">' : svg(G[o.glyph] || G.wing)) + '</span>'; }
+  function emblem(o, c){ return '<span class="og-emb' + (c ? ' ' + c : '') + (o.color ? ' has-c" style="' + w.CULook.tint(o.color) : '') + '">' + (o.logo ? '<img src="' + esc(o.logo) + '" alt="" loading="lazy" decoding="async">' : svg(G[o.glyph] || G.wing)) + '</span>'; }
   function av(p){ return '<span class="og-av" aria-hidden="true">' + (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" loading="lazy">' : esc(String(p.name || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?')) + '</span>'; }
   function about(o){ return o.about ? '<p class="og-about">' + esc(o.about) + '</p>' : ''; }
   function badge(o){ return o.verified ? '<span class="og-tag" title="' + esc(T().verT) + '">' + svg(IC.check) + esc(T().ver) + '</span>' : ''; }
@@ -102,7 +102,7 @@
       if(r.error){ if(/PGRST202|42883/.test(r.error.code || '') || /Could not find the function/i.test(r.error.message || '')) S.miss = true; return; }
       if(!r.data || Array.isArray(r.data)){ S.miss = true; return; }
       var had = org() && org().id;
-      S.miss = false; S.ok = true; S.D = r.data; if(w.CULook && w.CULook.org) w.CULook.org(pack(org())); S.uid = me(); S.at = Date.now();
+      S.miss = false; S.ok = true; S.D = r.data; if(w.CULook && w.CULook.org) w.CULook.org(pack(org())); if(w.CULook && w.CULook.crew) w.CULook.crew(org() && org().color ? { id:org().id, n:org().name, t:tagOf(org().name), c:org().color, l:org().logo || '', p:G[org().glyph] || G.wing, u:r.data.members.map(function(m){ return m.id; }) } : null); S.uid = me(); S.at = Date.now();
       if(had !== (org() && org().id)){ try{ d.dispatchEvent(new Event('cu:org')); }catch(e){} }
       dot(); paint();
     });
@@ -212,7 +212,7 @@
     var t = T(), x = S.D.discord, o = org(), left, ch = x ? x.channel : '…';
     if(x && !S.move) left = '<h2 class="ds-fn-q">' + t.dT2 + '</h2>' + (x.error ? '<p class="og-warn">' + esc(t.dErr) + '</p>' : '') +
       '<p class="og-lead">' + esc(x.guild || '') + ' · <span class="mono"># ' + esc(ch) + '</span></p>' +
-      [['jobs', t.dJobs], ['events', t.dEvents]].map(function(r){ return '<button type="button" class="tog og-tog" role="switch" aria-checked="' + !!x[r[0]] + '" data-og="tog" data-id="' + r[0] + '"><span>' + esc(r[1]) + '</span><span class="sw"><i></i></span></button>'; }).join('') +
+      [['jobs', t.dJobs], ['events', t.dEvents]].concat('public' in x ? [['public', t.dPublic]] : []).map(function(r){ return '<button type="button" class="tog og-tog" role="switch" aria-checked="' + !!x[r[0]] + '" data-og="tog" data-id="' + r[0] + '"><span>' + esc(r[1]) + (r[0] === 'public' ? '<small>' + esc(t.dPublicS) + '</small>' : '') + '</span><span class="sw"><i></i></span></button>'; }).join('') +
       '<div class="og-acts"><button type="button" class="btn s" data-og="move">' + esc(t.dMove) + '</button><button type="button" class="btn s" data-og="unlink">' + esc(t.dOff) + '</button></div>';
     else {
       var bot = S.bot, off = bot && !bot.ok;
@@ -221,9 +221,9 @@
         '<li><b class="cd">' + esc(t.d2) + '</b><small>' + esc(t.d2S) + '</small><form data-ogf="chan"><label class="og-fld"><input name="c" aria-label="' + esc(t.d2) + '" placeholder="' + esc(t.d2Ph) + '" autocomplete="off" spellcheck="false"></label><button type="submit" class="btn s">' + esc(t.dGo) + '</button></form></li></ol>' +
         (S.move ? '<div class="og-acts"><button type="button" class="btn s" data-og="unmove">' + esc(t.back) + '</button></div>' : '');
     }
-    var ex = [!x || x.events ? ['Event · ' + tagOf(o.name), t.dEx2, '21:00 · 4/6 ' + t.dSeats] : null, !x || x.jobs ? ['Job · ' + tagOf(o.name), t.dEx1, '1/4 ' + t.dSeats] : null].filter(Boolean);
+    var ex = [!x || x.events ? ['Event · ' + tagOf(o.name), t.dEx2, '21:00 · 4/6 ' + t.dSeats] : null, !x || x.jobs ? ['Job · ' + tagOf(o.name), t.dEx1, '1/4 ' + t.dSeats] : null, x && x.public ? [t.dPub, t.dEx3, '2/3 ' + t.dSeats, 1] : null].filter(Boolean);
     return '<div class="og-qg"><section class="plate og-dis">' + left + '</section><section class="plate og-side"><div class="og-hd"><span class="mono"># ' + esc(ch) + '</span><span class="k">' + esc(t.dPrev) + '</span></div><div class="og-prev">' +
-      (ex.length ? ex.map(function(m){ return '<div class="og-msg"><span class="og-av a">CU</span><div><b>Couriers United</b><div class="og-emd"><span class="k">' + esc(m[0]) + '</span><b class="cd">' + esc(m[1]) + '</b><small>' + esc(m[2]) + '</small></div></div></div>'; }).join('') : '<p class="og-lead">' + esc(t.dNone) + '</p>') + '</div></section></div>';
+      (ex.length ? ex.map(function(m){ return '<div class="og-msg"><span class="og-av a">CU</span><div><b>Couriers United</b><div class="og-emd"' + (m[3] || !o.color ? '' : ' style="--c:' + esc(o.color) + '"') + '><span class="k">' + esc(m[0]) + '</span><b class="cd">' + esc(m[1]) + '</b><small>' + esc(m[2]) + '</small></div></div></div>'; }).join('') : '<p class="og-lead">' + esc(t.dNone) + '</p>') + '</div></section></div>';
   }
 
   /* création et modification : le même parcours (CUFunnel) */
@@ -242,7 +242,9 @@
           setTimeout(function(){ try{ i.focus({ preventScroll:true }); }catch(e){} }, 60);
         } else if(k === 'glyph'){
           body.innerHTML = w.CUFunnel.head(2, t.qGlyph) + '<div class="og-pick"><div class="og-pv">' + emblem(D, 'is-xl') + '</div><div><div class="og-gls">' + Object.keys(G).map(function(g){ return '<button type="button" class="og-gl" aria-pressed="' + (!D.logo && D.glyph === g) + '" aria-label="' + g + '" data-og="glyph" data-id="' + g + '">' + svg(G[g]) + '</button>'; }).join('') + '</div>' +
-            '<div class="og-acts"><label class="btn s og-file">' + esc(t.logo) + '<input type="file" accept="image/*" hidden></label>' + (D.logo ? '<button type="button" class="btn s" data-og="nologo">' + esc(t.logoX) + '</button>' : '') + '</div></div></div>' + acts();
+            '<div class="og-acts"><label class="btn s og-file">' + esc(t.logo) + '<input type="file" accept="image/*" hidden></label>' + (D.logo ? '<button type="button" class="btn s" data-og="nologo">' + esc(t.logoX) + '</button>' : '') + '</div><div class="og-wells"><div class="og-well"><label class="og-pot"><input type="color" aria-label="' + esc(t.colL) + '"></label><div><b>' + esc(t.colL) + '</b><small>' + esc(t.colS) + '</small></div></div></div></div></div>' + acts();
+          var pot = body.querySelector('.og-pot'), ci = pot.querySelector('input'), wear1 = function(c){ ci.value = c; pot.style.setProperty('--c', c); var em = body.querySelector('.og-pv .og-emb'); em.classList.add('has-c'); em.style.cssText = w.CULook.tint(c); };
+          wear1(D.color || (D.theme ? D.theme.c[D.theme.b === 'bord' ? 1 : 0] : D.auto) || '#ffa43a'); ci.addEventListener('input', function(){ D.color = ci.value; wear1(D.color); });
           body.querySelector('input[type=file]').addEventListener('change', function(e){ logo(e.target.files && e.target.files[0], f); });
         } else if(k === 'theme') paintTheme(body);
         else {
@@ -305,8 +307,9 @@
   var saving = false;
   async function finish(door){
     if(saving) return; saving = true;
-    var D = S.draft, ed = S.edit, th = D.theme && { b:D.theme.b, c:D.theme.c }, a = { p_name:D.name, p_glyph:D.glyph, p_door:door || D.door, p_logo:D.logo || (ed ? '' : null), p_about:D.about || '', p_theme:th || (ed ? {} : null) };
+    var D = S.draft, ed = S.edit, th = D.theme && { b:D.theme.b, c:D.theme.c }, a = { p_name:D.name, p_glyph:D.glyph, p_door:door || D.door, p_logo:D.logo || (ed ? '' : null), p_about:D.about || '', p_theme:th || (ed ? {} : null), p_color:D.color || (ed ? '' : null) };
     var r = await rpc(ed ? 'org_update' : 'org_create', a);
+    if(r.error && r.error.code === 'PGRST202'){ delete a.p_color; r = await rpc(ed ? 'org_update' : 'org_create', a); }   // SQL du 3e lot pas encore lancé
     if(r.error && r.error.code === 'PGRST202'){ delete a.p_about; delete a.p_theme; r = await rpc(ed ? 'org_update' : 'org_create', a); }   // SQL du 2e lot pas encore lancé
     saving = false;
     if(r.error){ toast(errMsg(r.error), true); if(/org_(name_taken|bad_name)/.test(r.error.message || '') && fn) fn.go('name'); return; }
@@ -369,13 +372,13 @@
   /* ------------------------------------------------------------------ gestes */
   function menu(b, items, pick){ w.CUKit.menu(b, items, { align:'right', onPick:pick }); }
   function edit(step){
-    var o = org(), h = o.theme; S.draft = { name:o.name, about:o.about || '', glyph:o.glyph, logo:o.logo, door:o.door, theme:h ? { b:h.b, c:h.c.slice() } : null, was:h ? JSON.stringify({ b:h.b, c:h.c }) : '', mem:{} };
+    var o = org(), h = o.theme; S.draft = { name:o.name, about:o.about || '', glyph:o.glyph, logo:o.logo, color:o.color_own || '', auto:o.color, door:o.door, theme:h ? { b:h.b, c:h.c.slice() } : null, was:h ? JSON.stringify({ b:h.b, c:h.c }) : '', mem:{} };
     if(h) S.draft.mem[h.b] = S.draft.theme.c;
     S.edit = true; S.step = step || null; S.scr = 'make'; last = ''; paint(); top();
   }
   async function act(b){
     var t = T(), a = b.getAttribute('data-og'), id = b.getAttribute('data-id'), o = org(), r;
-    if(a === 'create'){ S.draft = { name:'', about:'', glyph:'wing', logo:null, theme:null, door:'invite' }; S.edit = false; S.step = null; S.scr = 'make'; last = ''; paint(); top(); return; }
+    if(a === 'create'){ S.draft = { name:'', about:'', glyph:'wing', logo:null, color:'', theme:null, door:'invite' }; S.edit = false; S.step = null; S.scr = 'make'; last = ''; paint(); top(); return; }
     if(a === 'glyph'){ S.draft.glyph = id; S.draft.logo = null; fn.repaint(); tryOn(); return; }
     if(a === 'nologo'){ S.draft.logo = null; fn.repaint(); tryOn(); return; }
     if(a === 'fnext'){ if(fn.at() !== 'name' || nameOk()) fn.next(); return; }
@@ -421,7 +424,7 @@
         toast(k === 'del' || r.data === 'closed' ? t.gone : t.left); S.scr = 'home'; S.tab = 'qg'; last = ''; await load(); loadList(); if(w.CUJobs && w.CUJobs.reload) w.CUJobs.reload();
       }); return;
     }
-    if(a === 'tog'){ var x = S.D.discord; x[id] = !x[id]; paint(); r = await rpc('org_discord_set', { p_jobs:x.jobs, p_events:x.events }); if(r.error){ x[id] = !x[id]; paint(); toast(errMsg(r.error), true); } return; }
+    if(a === 'tog'){ var x = S.D.discord; x[id] = !x[id]; paint(); r = await rpc('org_discord_set', 'public' in x ? { p_jobs:x.jobs, p_events:x.events, p_public:x.public } : { p_jobs:x.jobs, p_events:x.events }); if(r.error){ x[id] = !x[id]; paint(); toast(errMsg(r.error), true); } return; }
     if(a === 'move'){ S.move = true; paint(); loadBot(); return; }
     if(a === 'unmove'){ S.move = false; paint(); return; }
     if(a === 'unlink'){ if(!await ask(t.dOffQ, { danger:true })) return; r = await rpc('org_discord_set', { p_jobs:null, p_events:null, p_off:true }); if(r.error) toast(errMsg(r.error), true); S.move = false; await load(); loadBot(); return; }
@@ -506,7 +509,7 @@
   w.CUOrg = {
     ready:function(){ return S.ok && !S.miss && !guest(); }, mine:org, tag:tagOf, emblem:emblem, load:load, glyph:function(o){ return G[o && o.glyph] || G.wing; }, lockIcon:IC.lock,
     // étiquette d'un job réservé (cartes, fiche) : cadenas + sigle ; celui d'une ancienne organisation garde un cadenas seul
-    lock:function(j){ if(!j || !j.org_id) return ''; var o = org(), mine = o && o.id === j.org_id; return '<span class="cu-olock" title="' + esc(mine ? o.name : 'Organisation') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC.lock + '"/></svg>' + esc(mine ? tagOf(o.name) : 'ORG') + '</span>'; },
+    lock:function(j){ var k = w.CULook && w.CULook.kin && w.CULook.kin(j); if(k) return k.html; if(!j || !j.org_id) return ''; var o = org(), mine = o && o.id === j.org_id; return '<span class="cu-olock" title="' + esc(mine ? o.name : 'Organisation') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC.lock + '"/></svg>' + esc(mine ? tagOf(o.name) : 'ORG') + '</span>'; },
     open:function(tab){ if(tab) S.tab = tab; S.scr = 'home'; w.CU.go('org'); }, admin:function(){ admMount(); admLoad(); }
   };
   function ready(f){ if(w.CU && typeof sb !== 'undefined' && w.CUFunnel && w.CUKit) f(); else setTimeout(function(){ ready(f); }, 80); }
@@ -536,9 +539,9 @@
     var m = location.pathname.match(/^\/o\/([^\/?#]+)/), code = m ? codeOf(decodeURIComponent(m[1])) : null, inv = m ? code || 'x' : kept(), n = 0;
     if(m) try{ history.replaceState(null, '', '/' + location.search); }catch(e){}
     (function wait(){
-      if(guest() && ++n < 14) return setTimeout(wait, 250); if(guest() && w.CULook && w.CULook.org) w.CULook.org(null);
+      if(guest() && ++n < 14) return setTimeout(wait, 250); if(guest() && w.CULook && w.CULook.org){ w.CULook.org(null); w.CULook.crew(null); }
       load().then(function(){ if(inv && !S.miss){ if(!m) keep(null); openCard(inv); } });
     })();
-    var uid = me(); setInterval(function(){ if(me() !== uid){ uid = me(); S.scr = S.scr === 'card' ? 'card' : 'home'; S.bot = null; S.list = null; A.list = null; if(uid) load(); else { S.D = null; S.ok = false; if(w.CULook && w.CULook.org) w.CULook.org(null); dot(); } } }, 1500);
+    var uid = me(); setInterval(function(){ if(me() !== uid){ uid = me(); S.scr = S.scr === 'card' ? 'card' : 'home'; S.bot = null; S.list = null; A.list = null; if(uid) load(); else { S.D = null; S.ok = false; if(w.CULook && w.CULook.org){ w.CULook.org(null); w.CULook.crew(null); } dot(); } } }, 1500);
   });
 })();

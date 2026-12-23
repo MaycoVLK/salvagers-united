@@ -124,10 +124,11 @@
     var st = ensureStack(), kind = o.kind || 'comms', ms = o.ms || 6500;
     var el = d.createElement('div');
     el.className = 'cu-nt k-' + kind + (o.action ? ' is-link' : '') + (o.small ? ' is-small' : '');
+    var kn = o.job && window.CULook && CULook.kin && CULook.kin(o.job); if(kn){ el.classList.add('is-org'); el.style.cssText = kn.css; }   // job de mon organisation : ses couleurs
     el.setAttribute('role', o.kind === 'err' ? 'alert' : 'status');
     el.style.setProperty('--life', ms + 'ms');
     el.innerHTML = '<span class="cu-nt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square">' + (IC[kind] || IC.comms) + '</svg></span>' +
-      '<div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.kicker || o.k || KICK[L()][kind] || '') + '</div>') +
+      '<div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.kicker || o.k || KICK[L()][kind] || '') + (kn ? kn.html : '') + '</div>') +
       (o.title ? '<div class="cu-nt-t">' + esc(o.title) + '</div>' : '') + (o.text ? '<div class="cu-nt-x">' + esc(o.text) + '</div>' : '') +
       (o.buttons && o.buttons.length ? '<div class="cu-nt-a">' + o.buttons.map(function(b, i){ return '<button type="button" class="' + (b.primary ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-i="' + i + '">' + esc(b.label) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
       '<button type="button" class="cu-nt-close" aria-label="' + (L() === 'en' ? 'Close' : 'Fermer') + '">✕</button><i class="cu-nt-life"></i>';

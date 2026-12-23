@@ -738,7 +738,7 @@
     // pré-remplissage (ex. « Demander une escorte » depuis Où vendre ?) : prioritaire sur le brouillon
     if(!edit && prefill){
       var put3 = function(n, v){ var x = f.querySelector('[name="' + n + '"]'); if(x && v != null && v !== ''){ x.value = v; x.dispatchEvent(new Event('input', { bubbles:true })); } };
-      put3('title', prefill.title); put3('desc', prefill.desc); put3('reward', prefill.reward ? String(prefill.reward) : ''); put3('sys', prefill.sys); put3('loc', prefill.loc);
+      put3('title', prefill.title); put3('desc', prefill.desc); put3('reward', prefill.reward ? String(prefill.reward) : ''); put3('sys', prefill.sys); put3('loc', prefill.loc); put3('when', prefill.when);
       if(prefill.desc){ var mo3 = f.querySelector('.cu-jf-more'); if(mo3) mo3.open = true; }
       syncCat();
     }

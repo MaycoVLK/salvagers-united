@@ -600,6 +600,7 @@ setInterval(function(){ if(!live) [].forEach.call(d.querySelectorAll('#dock [dat
 var TSTEPS = [
   {}, { s:['@.spx.sp-nav', '@.spx.sp-tabbar'], go:'orders' }, { s:['#deck'], k:'live' }, { s:['@.sp-mission', '#stage'], go:'orders', k:'quick' },
   { s:['@.cu-orgp .og-duo', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', k:'org' },
+  { s:['@.cu-orgp .og-br', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', k:'brief' },
   { s:['@.sp-trade', '#stage'], go:'trade', k:'sell' }, { s:['@.spx.scr', '@#cuRefPage', '#stage'], go:'refinery', k:'refinery' },
   { s:['@.cu-mp-pop'], go:'radio', k:'music' }, { s:['@.cu-mp-pop .cu-mp-mk', '@.cu-mp-pop'], go:'radio', k:'myradio' },
   { s:['@.cu-arc-grid'], go:'arcade', k:'arcade' }, { s:['@.cu-arc-gc.is-chess'], go:'arcade', k:'chess' },
@@ -614,6 +615,7 @@ var TOUR = {
       ['Toi, en direct', 'Santé, oxygène, faim, soif. Aux commandes, ton vaisseau prend la place : coque, boucliers, carburant. Rien ne quitte ton PC.'],
       ['Ton dashboard', 'Ce que tu fais maintenant, tes tâches en cours et ta prochaine action.'],
       ['Ton organisation', 'La prochaine sortie, les jobs réservés aux tiens, qui est en ligne. Le tout sans quitter le jeu.'],
+      ['L\'ordre du jour', 'Ce que ton chef ou tes officiers ont prévu, en tête du QG et sur ton dashboard. Un titre, un mot, une photo.'],
       ['Commerce', 'Trois routes calculées depuis ta position. Celle que tu prends reste affichée en jeu, overlay replié.'],
       ['Raffinerie', 'Le minerai, le lieu, le temps restant. Le compte à rebours reste à l\'écran et une alerte te prévient.'],
       ['La radio de bord', 'Les stations créées par les joueurs. La musique continue quand tu retournes en jeu.'],
@@ -637,6 +639,7 @@ var TOUR = {
       ['You, live', 'Health, oxygen, food, water. At the controls, your ship takes over: hull, shields, fuel. Nothing leaves your PC.'],
       ['Your dashboard', 'What you\'re doing now, your ongoing tasks and your next action.'],
       ['Your organization', 'The next outing, the jobs reserved for your own, who is online. All without leaving the game.'],
+      ['The order of the day', 'What your leader or officers have planned, at the top of the HQ and on your dashboard. A title, a few words, a photo.'],
       ['Trade', 'Three routes computed from your location. The one you take stays on screen in game, overlay folded.'],
       ['Refinery', 'The ore, the place, the time left. The countdown stays on screen and an alert tells you when it\'s ready.'],
       ['The onboard radio', 'Stations made by players. The music keeps playing when you go back to the game.'],

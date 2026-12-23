@@ -2,8 +2,8 @@
    COURIERS UNITED · Organisations
    Un joueur = une organisation. Trois rôles : chef (owner), officier (officer), membre (member).
    Écrans (page « org ») : accueil sans organisation · parcours de création (CUFunnel) · carte d'invitation (/o/nom-code)
-     · QG (prochaine sortie, jobs réservés, activité, thème, en ligne) · Membres · Discord · Annuaire. Et l'encart « Organisations » de Gestion.
-   Données : sql/2026-12-23-organisations.sql, puis -2 (description, thème, annuaire). Les tables sont fermées, tout passe par des fonctions (RPC org_*, admin_org_*).
+     · QG (ordre du jour, prochaine sortie et son équipage, semaine, en ligne, activité, thème) · Membres · Discord · Annuaire. Et l'encart « Organisations » de Gestion.
+   Données : sql/2026-12-23-organisations.sql, puis -2 (description, thème, annuaire) et -4 (ordre du jour : org_brief, org_brief_set ; repris sur le dashboard par CUOrg.brief()). Les tables sont fermées, tout passe par des fonctions (RPC org_*, admin_org_*).
      Tant que le SQL n'est pas lancé, l'onglet n'apparaît pas et rien d'autre ne change.
    Un job réservé porte jobs.org_id ; la base ne le montre qu'aux membres. Le formulaire et la fiche d'un job (cu-jobs.js)
      utilisent CUOrg.mine(), CUOrg.lock(job) et CUOrg.tag().
@@ -22,7 +22,7 @@
       door:{ invite:['Sur invitation', 'Avec ton lien, et rien d\'autre.'], request:['Sur demande', 'Tu acceptes ou tu refuses.'], open:['Porte ouverte', 'Tout le monde peut entrer.'] },
       done:'est en ligne.', doneS:'Colle ce lien sur ton Discord : un clic, et ils sont dedans.', copy:'Copier', copied:'Lien d\'invitation copié.', enter:'Entrer', invite:'Inviter', more:'Options de l\'organisation',
       tabs:{ qg:'QG', mem:'Membres', dis:'Discord', all:'Annuaire' },
-      next1:'Prochaine sortie', none:'Rien de prévu', noneS:'Lance la première sortie : seuls tes membres la verront.', plan:'Organiser une sortie', post:'+ Poster un job', come:'Je viens', seat:'Choisir ma place', inIt:'Tu en es', manage:'Gérer', see:'Voir', full:'Complet', jobs:'Jobs réservés', feed:'Dans l\'organisation', online:'En ligne', noOnline:'Personne pour l\'instant.',
+      br:'Ordre du jour', brNew:'Quel est le programme ?', brNewS:'Un titre, un mot, une photo : tes membres le voient ici et sur leur dashboard.', brGo:'Écrire l\'ordre du jour', brT:'Titre', brB:'Le message : objectif, rendez-vous, consignes…', brPh:'Ajouter une photo', brPhS:'Clique, ou dépose-la ici.', brDrag:'Glisse la photo pour la cadrer', brCh:'Changer', brRm:'Retirer la photo', brPub:'Publier', brDel:'Retirer l\'ordre du jour', brDelQ:'Retirer l\'ordre du jour ? Il disparaît du QG et du dashboard de tes membres.', brOk:'Ordre du jour publié.', brOff:'Ordre du jour retiré.', brNeed:'Il lui faut un titre.', brMod:'Modifier', brOpen:'Ouvrir le QG', wk:'La semaine', wkAdd:'Organiser une sortie le {d}', later:'Plus tard, ou quand tu veux', free:'Place libre', din:'Départ dans', dgo:'C\'est parti', next1:'Prochaine sortie', none:'Rien de prévu', noneS:'Lance la première sortie : seuls tes membres la verront.', plan:'Organiser une sortie', post:'+ Poster un job', come:'Je viens', seat:'Choisir ma place', inIt:'Tu en es', manage:'Gérer', see:'Voir', full:'Complet', jobs:'Jobs réservés', feed:'Dans l\'organisation', online:'En ligne', noOnline:'Personne pour l\'instant.',
       fJob:'a posté {t}', fJoin:'a rejoint l\'organisation', now:'à l\'instant', m:'min', h:'h', j:'j', today:'Aujourd\'hui', tomorrow:'Demain', anyw:'Partout',
       role:{ owner:'Chef', officer:'Officier', member:'Membre' }, wants:'veut entrer', wantsS:'{n} mission(s) terminée(s) sur CU', yes:'Accepter', no:'Refuser', roleH:'Clique sur un rôle pour le changer.', you:'toi',
       mOfficer:'Nommer officier', mMember:'Repasser membre', mOwner:'Transmettre l\'organisation', mKick:'Exclure', kickQ:'Exclure {n} ? Ses places sur les jobs réservés sont libérées, et ses propres jobs réservés sont annulés.', ownerQ:'Faire de {n} le chef ? Tu deviens officier.',
@@ -32,7 +32,7 @@
       dT:'Le bot, <span>chez vous.</span>', dS:'Vos jobs et vos events arrivent dans votre propre serveur Discord. Rien ne part sur celui de CU.', d1:'Inviter le bot', d1S:'Il faut pouvoir gérer le serveur.', d2:'Colle le lien du salon', d2S:'Dans Discord : clic droit sur le salon, puis « Copier le lien ».', d2Ph:'https://discord.com/channels/…', dGo:'Relier', dWait:'Vérification…', dOk:'Salon relié. Un message d\'essai vient d\'y arriver.',
       dT2:'Ce qu\'il <span>annonce</span>', dJobs:'Jobs de l\'organisation', dEvents:'Events et sorties', dPublic:'Jobs et events publics', dPublicS:'Tout ce qui est ouvert à tous sur CU, SOS compris.', dPub:'Public', dEx3:'Escorte vers Pyro', colL:'Couleur', colS:'Vos jobs réservés la portent, sur CU et sur Discord.', dMove:'Changer de salon', dOff:'Délier', dOffQ:'Ne plus rien annoncer sur ce serveur ?', dPrev:'Aperçu', dNone:'Rien pour l\'instant.', dErr:'Le bot n\'a plus accès au salon. Réinvite-le, ou choisis-en un autre.', dEx1:'Op minage', dEx2:'Sortie en équipage', dSeats:'places',
       why:{ bad_link:'Ce lien n\'est pas celui d\'un salon texte.', no_access:'Le bot ne voit pas ce salon. Invite-le d\'abord, et laisse-le voir le salon.', not_manager:'Tu dois être administrateur de ce serveur, ou pouvoir le gérer.', cannot_send:'Le bot voit le salon, mais n\'a pas le droit d\'y écrire.', bot_down:'Discord ne répond pas. Réessaie dans une minute.', bot_private:'Le bot n\'est pas encore ouvert aux autres serveurs. L\'équipe de CU s\'en occupe.' },
-      err:{ org_bad_logo:'Ce logo ne peut pas être utilisé. Importe-le à nouveau.', org_name_taken:'Ce nom est déjà pris.', org_bad_name:'Entre 3 et 28 caractères.', already_in_org:'Déjà dans une organisation.', org_not_found:'Ce lien ne marche plus.', org_full:'Cette organisation est complète.', org_owner_leave:'Le chef doit d\'abord transmettre l\'organisation à quelqu\'un.', org_not_allowed:'Tu n\'as pas les droits pour ça.', org_limit:'Trop d\'organisations créées aujourd\'hui. Réessaie demain.', org_no_request:'Cette demande n\'existe plus.', org_needs_owner:'Nomme d\'abord un autre chef.', org_not_member:'Ce joueur n\'est plus membre.', not_signed_in:'Connecte-toi d\'abord.' }, errG:'Impossible pour le moment, réessaie.',
+      err:{ org_bad_cover:'Cette photo ne peut pas être utilisée. Importe-la à nouveau.', org_brief_title:'Il lui faut un titre.', org_bad_logo:'Ce logo ne peut pas être utilisé. Importe-le à nouveau.', org_name_taken:'Ce nom est déjà pris.', org_bad_name:'Entre 3 et 28 caractères.', already_in_org:'Déjà dans une organisation.', org_not_found:'Ce lien ne marche plus.', org_full:'Cette organisation est complète.', org_owner_leave:'Le chef doit d\'abord transmettre l\'organisation à quelqu\'un.', org_not_allowed:'Tu n\'as pas les droits pour ça.', org_limit:'Trop d\'organisations créées aujourd\'hui. Réessaie demain.', org_no_request:'Cette demande n\'existe plus.', org_needs_owner:'Nomme d\'abord un autre chef.', org_not_member:'Ce joueur n\'est plus membre.', not_signed_in:'Connecte-toi d\'abord.' }, errG:'Impossible pour le moment, réessaie.',
       aT:'Organisations', aNone:'Aucune organisation pour l\'instant.', aAdd:'Ajouter un joueur', aPh:'Pseudo RSI ou Discord…', aBtn:'Ajouter', aPick:'Choisis un joueur dans la liste.', aAdded:'{n} ajouté à {o}.', aMoveQ:'{n} est déjà dans une autre organisation. Le déplacer vers {o} ?', aRm:'Retirer', aRmQ:'Retirer {n} de {o} ?', aVer:'Vérifiée', aVerS:'Le badge confirme que c\'est la vraie organisation.', aDel:'Supprimer l\'organisation', aBoss:'Chef : {n}', aNoBoss:'Sans chef', aDis:'Discord relié', aPh2:'Chercher une organisation…'
     },
     en:{
@@ -43,7 +43,7 @@
       door:{ invite:['By invite', 'With your link, nothing else.'], request:['On request', 'You accept or decline.'], open:['Open door', 'Anyone can get in.'] },
       done:'is online.', doneS:'Drop this link in your Discord: one click and they\'re in.', copy:'Copy', copied:'Invite link copied.', enter:'Enter', invite:'Invite', more:'Organization options',
       tabs:{ qg:'HQ', mem:'Members', dis:'Discord', all:'Directory' },
-      next1:'Next outing', none:'Nothing planned', noneS:'Set up the first outing: only your members will see it.', plan:'Plan an outing', post:'+ Post a job', come:'I\'m in', seat:'Pick my seat', inIt:'You\'re in', manage:'Manage', see:'View', full:'Full', jobs:'Reserved jobs', feed:'In the organization', online:'Online', noOnline:'Nobody right now.',
+      br:'Order of the day', brNew:'What\'s the plan?', brNewS:'A title, a few words, a photo: your members see it here and on their dashboard.', brGo:'Write the order of the day', brT:'Title', brB:'The message: goal, meeting point, instructions…', brPh:'Add a photo', brPhS:'Click, or drop it here.', brDrag:'Drag the photo to frame it', brCh:'Change', brRm:'Remove the photo', brPub:'Publish', brDel:'Remove the order of the day', brDelQ:'Remove the order of the day? It disappears from the HQ and from your members\' dashboard.', brOk:'Order of the day published.', brOff:'Order of the day removed.', brNeed:'It needs a title.', brMod:'Edit', brOpen:'Open the HQ', wk:'The week', wkAdd:'Plan an outing on {d}', later:'Later, or whenever', free:'Free seat', din:'Leaves in', dgo:'It\'s on', next1:'Next outing', none:'Nothing planned', noneS:'Set up the first outing: only your members will see it.', plan:'Plan an outing', post:'+ Post a job', come:'I\'m in', seat:'Pick my seat', inIt:'You\'re in', manage:'Manage', see:'View', full:'Full', jobs:'Reserved jobs', feed:'In the organization', online:'Online', noOnline:'Nobody right now.',
       fJob:'posted {t}', fJoin:'joined the organization', now:'just now', m:'min', h:'h', j:'d', today:'Today', tomorrow:'Tomorrow', anyw:'Anywhere',
       role:{ owner:'Leader', officer:'Officer', member:'Member' }, wants:'wants to join', wantsS:'{n} mission(s) completed on CU', yes:'Accept', no:'Decline', roleH:'Click a role to change it.', you:'you',
       mOfficer:'Make officer', mMember:'Back to member', mOwner:'Hand over the organization', mKick:'Remove', kickQ:'Remove {n}? Their seats on reserved jobs are freed, and their own reserved jobs are cancelled.', ownerQ:'Make {n} the leader? You become an officer.',
@@ -53,7 +53,7 @@
       dT:'The bot, <span>at your place.</span>', dS:'Your jobs and events land in your own Discord server. Nothing goes to the CU one.', d1:'Invite the bot', d1S:'You need to be able to manage the server.', d2:'Paste the channel link', d2S:'In Discord: right-click the channel, then "Copy Link".', d2Ph:'https://discord.com/channels/…', dGo:'Link', dWait:'Checking…', dOk:'Channel linked. A test message just landed there.',
       dT2:'What it <span>announces</span>', dJobs:'Organization jobs', dEvents:'Events and outings', dPublic:'Public jobs and events', dPublicS:'Everything open to all on CU, SOS included.', dPub:'Public', dEx3:'Escort to Pyro', colL:'Colour', colS:'Your reserved jobs wear it, on CU and on Discord.', dMove:'Change channel', dOff:'Unlink', dOffQ:'Stop announcing anything on this server?', dPrev:'Preview', dNone:'Nothing yet.', dErr:'The bot can no longer reach the channel. Invite it again, or pick another one.', dEx1:'Mining op', dEx2:'Crew outing', dSeats:'seats',
       why:{ bad_link:'That isn\'t a text channel link.', no_access:'The bot can\'t see this channel. Invite it first, and let it view the channel.', not_manager:'You need to be an administrator of this server, or able to manage it.', cannot_send:'The bot sees the channel but isn\'t allowed to write there.', bot_down:'Discord isn\'t answering. Try again in a minute.', bot_private:'The bot isn\'t open to other servers yet. The CU team is on it.' },
-      err:{ org_bad_logo:'This logo can\'t be used. Upload it again.', org_name_taken:'That name is taken.', org_bad_name:'Between 3 and 28 characters.', already_in_org:'Already in an organization.', org_not_found:'This link no longer works.', org_full:'This organization is full.', org_owner_leave:'The leader has to hand the organization over first.', org_not_allowed:'You\'re not allowed to do that.', org_limit:'Too many organizations created today. Try again tomorrow.', org_no_request:'This request no longer exists.', org_needs_owner:'Name another leader first.', org_not_member:'This player is no longer a member.', not_signed_in:'Sign in first.' }, errG:'Not possible right now, try again.',
+      err:{ org_bad_cover:'This photo can\'t be used. Upload it again.', org_brief_title:'It needs a title.', org_bad_logo:'This logo can\'t be used. Upload it again.', org_name_taken:'That name is taken.', org_bad_name:'Between 3 and 28 characters.', already_in_org:'Already in an organization.', org_not_found:'This link no longer works.', org_full:'This organization is full.', org_owner_leave:'The leader has to hand the organization over first.', org_not_allowed:'You\'re not allowed to do that.', org_limit:'Too many organizations created today. Try again tomorrow.', org_no_request:'This request no longer exists.', org_needs_owner:'Name another leader first.', org_not_member:'This player is no longer a member.', not_signed_in:'Sign in first.' }, errG:'Not possible right now, try again.',
       aT:'Organizations', aNone:'No organization yet.', aAdd:'Add a player', aPh:'RSI or Discord handle…', aBtn:'Add', aPick:'Pick a player from the list.', aAdded:'{n} added to {o}.', aMoveQ:'{n} is already in another organization. Move them to {o}?', aRm:'Remove', aRmQ:'Remove {n} from {o}?', aVer:'Verified', aVerS:'The badge confirms this is the real organization.', aDel:'Delete the organization', aBoss:'Leader: {n}', aNoBoss:'No leader', aDis:'Discord linked', aPh2:'Search an organization…'
     }
   };
@@ -64,6 +64,7 @@
   };
   var IC = {
     lock:'M5 11h14v9H5zM8 11V7a4 4 0 0 1 8 0v4', ask:'M4 5h16v11h-9l-5 4v-4H4zM8 10h8', door:'M4 21V3h11v18M15 6h5v15M2 21h20M11 12v1', plus:'M12 3l8 4v6c0 4-3.5 6.8-8 8-4.5-1.2-8-4-8-8V7zM12 8.5v7M8.5 12h7',
+    pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.500 9h.01', pen:'M4 20l1-5L16 4l4 4L9 19z',
     enter:'M13 4h7v16h-7M3 12h12M11 8l4 4-4 4', check:'M4 12.5l5 5L20 6.5', job:'M4 8h16v12H4zM9 8V4h6v4', find:'M10.500 4a6.500 6.500 0 1 0 .1 0M15.500 15.500L21 21', dots:'M5 12h.01M12 12h.01M19 12h.01', paint:'M12 3a9 9 0 1 0 0 18c1.600 0 2-1.100 1.400-2.200-.8-1.300 0-2.800 1.500-2.800H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.500 12h.01M10.500 7.500h.01M15.500 8.500h.01', user:'M12 11a3.5 3.5 0 1 0-.1 0M5 20c.8-4 3.600-6 7-6s6.200 2 7 6'
   };
   function L(){ try{ return w.CU && w.CU.lang() === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
@@ -87,8 +88,8 @@
   function badge(o){ return o.verified ? '<span class="og-tag" title="' + esc(T().verT) + '">' + svg(IC.check) + esc(T().ver) + '</span>' : ''; }
 
   /* ------------------------------------------------------------------ données */
-  // miss : le SQL n'est pas encore lancé · D : réponse de org_me()
-  var S = { ok:false, miss:false, D:null, scr:'home', tab:'qg', list:null, card:null, code:null, draft:null, edit:false, bot:null, move:false, uid:null, at:0 };
+  // miss : le SQL n'est pas encore lancé · D : réponse de org_me() · B : ordre du jour (bm : son SQL manque, be : brouillon en cours) · ro : équipage de la prochaine sortie
+  var S = { ok:false, miss:false, D:null, scr:'home', tab:'qg', list:null, card:null, code:null, draft:null, edit:false, bot:null, move:false, uid:null, at:0, B:null, bm:false, be:null, ro:{} };
   function rpc(n, a){ return Promise.resolve(sb.rpc(n, a || {})).then(function(r){ return r || {}; }, function(e){ return { error:e }; }); }
   function org(){ return S.D && S.D.org || null; }
   function staff(){ var o = org(); return !!o && o.role !== 'member'; }
@@ -104,8 +105,77 @@
       var had = org() && org().id;
       S.miss = false; S.ok = true; S.D = r.data; if(w.CULook && w.CULook.org) w.CULook.org(pack(org())); if(w.CULook && w.CULook.crew) w.CULook.crew(org() && org().color ? { id:org().id, n:org().name, t:tagOf(org().name), c:org().color, l:org().logo || '', p:G[org().glyph] || G.wing, u:r.data.members.map(function(m){ return m.id; }) } : null); S.uid = me(); S.at = Date.now();
       if(had !== (org() && org().id)){ try{ d.dispatchEvent(new Event('cu:org')); }catch(e){} }
-      dot(); paint();
+      dot(); paint(); loadBrief();
     });
+  }
+
+  /* ---------- ordre du jour : écrit par le chef ou un officier, affiché au QG et sur le dashboard ---------- */
+  function sameBrief(a, b){ return JSON.stringify(a || null) === JSON.stringify(b || null); }
+  function setBrief(b){ if(sameBrief(S.B, b)) return; S.B = b || null; paint(); try{ w.CUSp.render(); }catch(e){} }
+  function loadBrief(){
+    if(!org()){ setBrief(null); return; } if(S.bm) return;
+    rpc('org_brief').then(function(r){
+      if(r.error){ if(/PGRST202|42883/.test(r.error.code || '') || /Could not find the function/i.test(r.error.message || '')) S.bm = true; return; }
+      setBrief(r.data && r.data.title ? r.data : null); if(!S.bk){ S.bk = true; paint(); }
+    });
+  }
+  function cover(b, c){ return '<img src="' + esc(b.cover) + '" alt="" draggable="false" decoding="async" style="object-position:' + (+b.x || 0) + '% ' + (+b.y || 0) + '%"' + (c ? ' class="' + c + '"' : '') + '>'; }
+  function briefHtml(){
+    var t = T(), o = org(), b = S.B, e = S.be;
+    if(e) return '<form class="plate og-br is-ed' + (e.cover ? ' has-cv' : '') + '" data-ogf="brief" novalidate><div class="og-cv">' + (e.cover ? cover(e) + '<span class="og-drag">' + esc(t.brDrag) + '</span>' : '') +
+      '<label class="og-drop">' + svg(IC.pic) + '<b class="cd">' + esc(t.brPh) + '</b><small>' + esc(t.brPhS) + '</small><input type="file" accept="image/*"></label>' +
+      '<div class="og-cvb"><button type="button" class="btn s sm" data-og="bpick">' + esc(t.brCh) + '</button><button type="button" class="btn s sm" data-og="bnopic">' + esc(t.brRm) + '</button></div></div>' +
+      '<div class="og-bt"><span class="k">' + esc(t.br) + '</span><textarea name="t" class="cd og-bi" rows="1" maxlength="70" placeholder="' + esc(t.brT) + '" aria-label="' + esc(t.brT) + '">' + esc(e.title) + '</textarea>' +
+      '<textarea name="b" class="og-bi og-bb" rows="3" maxlength="600" placeholder="' + esc(t.brB) + '" aria-label="' + esc(t.brB) + '">' + esc(e.body) + '</textarea>' +
+      '<div class="og-acts"><button type="submit" class="btn p">' + esc(t.brPub) + '</button><button type="button" class="btn s" data-og="bquit">' + esc(t.quit) + '</button>' + (b ? '<button type="button" class="btn s og-bdel" data-og="bdel" aria-label="' + esc(t.brDel) + '" title="' + esc(t.brDel) + '">' + esc(t.brDel) + '</button>' : '') + '</div></div></form>';
+    if(!b) return S.bk && staff() ? '<section class="plate og-br is-new"><i class="og-wm" aria-hidden="true">' + svg(G[o.glyph] || G.wing) + '</i><div class="og-bt"><h2 class="cd">' + esc(t.brNew) + '</h2><p class="og-lead">' + esc(t.brNewS) + '</p><div><button type="button" class="btn p" data-og="bedit">' + esc(t.brGo) + '</button></div></div></section>' : '';
+    return '<section class="plate og-br' + (b.cover ? ' has-cv' : '') + '">' + (b.cover ? '<div class="og-cv">' + cover(b) + '</div>' : '<i class="og-wm" aria-hidden="true">' + svg(G[o.glyph] || G.wing) + '</i>') +
+      '<div class="og-bt"><span class="k">' + esc(t.br) + '</span><h2 class="cd">' + esc(b.title) + '</h2>' + (b.body ? '<p>' + esc(b.body) + '</p>' : '') +
+      '<div class="og-by">' + (b.by ? av({ name:b.by, avatar:b.avatar }) + '<b>' + esc(b.by) + '</b>' : '') + '<small class="mono">' + esc(ago(b.at)) + '</small>' + (staff() ? '<button type="button" class="btn s sm" data-og="bedit">' + svg(IC.pen) + esc(t.brMod) + '</button>' : '') + '</div></div></section>';
+  }
+  // le même, sur le dashboard (cu-sp.js, juste sous la mission)
+  function dashHtml(){
+    var t = T(), o = org(), b = S.B; if(!o || !b || guest()) return '';
+    return '<section class="plate og-bd' + (b.cover ? ' has-cv' : '') + '" role="button" tabindex="0" data-act="go:org" aria-label="' + esc(t.br + ' : ' + b.title + '. ' + t.brOpen) + '">' + (b.cover ? '<div class="og-cv">' + cover(b) + '</div>' : '') +
+      '<div class="og-bt"><span class="og-bk">' + emblem(o, 'is-s') + '<span class="k">' + esc(t.br) + '</span></span><div><h2 class="cd">' + esc(b.title) + '</h2>' + (b.body ? '<p>' + esc(b.body.replace(/\n+/g, '\n')) + '</p>' : '') + '</div></div></section>';
+  }
+  function grow(a){ a.style.height = 'auto'; a.style.height = a.scrollHeight + 'px'; }
+  // après chaque rendu : champs qui grandissent, photo à déposer, à cadrer
+  function wireBrief(){
+    var f = el.querySelector('.og-br.is-ed'), e = S.be; if(!f || !e) return; var cv = f.querySelector('.og-cv'), im = cv.querySelector('img'), fi = cv.querySelector('input');
+    [].forEach.call(f.querySelectorAll('textarea'), function(a){ grow(a); a.addEventListener('input', function(){ if(a.name === 't') a.value = a.value.replace(/\n/g, ' '); e[a.name === 't' ? 'title' : 'body'] = a.value; grow(a); }); });
+    f.querySelector('[name=t]').addEventListener('keydown', function(x){ if(x.key === 'Enter'){ x.preventDefault(); f.querySelector('[name=b]').focus(); } });
+    fi.addEventListener('change', function(){ take(fi.files && fi.files[0]); });
+    ['dragover', 'dragleave', 'drop'].forEach(function(n){ f.addEventListener(n, function(x){ x.preventDefault(); f.classList.toggle('is-over', n === 'dragover'); if(n === 'drop') take(x.dataTransfer && x.dataTransfer.files[0]); }); });
+    if(!im) return;
+    im.addEventListener('pointerdown', function(x){
+      var r = im.getBoundingClientRect(), k = Math.max(r.width / im.naturalWidth, r.height / im.naturalHeight), ox = im.naturalWidth * k - r.width, oy = im.naturalHeight * k - r.height, x0 = x.clientX, y0 = x.clientY, px = e.x, py = e.y; x.preventDefault();
+      try{ im.setPointerCapture(x.pointerId); }catch(q){} cv.classList.add('is-grab');
+      function mv(q){ if(ox > 1) e.x = Math.round(Math.max(0, Math.min(100, px - (q.clientX - x0) / ox * 100))); if(oy > 1) e.y = Math.round(Math.max(0, Math.min(100, py - (q.clientY - y0) / oy * 100))); im.style.objectPosition = e.x + '% ' + e.y + '%'; }
+      function up(){ cv.classList.remove('is-grab'); im.removeEventListener('pointermove', mv); im.removeEventListener('pointerup', up); im.removeEventListener('pointercancel', up); }
+      im.addEventListener('pointermove', mv); im.addEventListener('pointerup', up); im.addEventListener('pointercancel', up);
+    });
+  }
+  function take(file){ var e = S.be; if(!file || !e || !/^image\//.test(file.type || '')) return; drop(); e.file = file; e.cover = URL.createObjectURL(file); e.x = e.y = 50; last = ''; paint(); }
+  function drop(){ var e = S.be; if(e && e.file){ URL.revokeObjectURL(e.cover); e.file = null; } }
+  function editBrief(){ var b = S.B; S.be = { title:b ? b.title : '', body:b && b.body || '', cover:b && b.cover || null, x:b ? b.x : 50, y:b ? b.y : 50, file:null }; last = ''; paint(); var i = el.querySelector('.og-br.is-ed [name=t]'); if(i){ i.focus({ preventScroll:true }); i.selectionStart = i.value.length; } }
+  function quitBrief(){ drop(); S.be = null; last = ''; paint(); }
+  function mineKey(u){ var m = String(u || '').match(/\/marketplace-photos\/(.+)$/); return m && m[1].indexOf(me() + '/orgs/') === 0 ? m[1] : null; }
+  async function sendBrief(btn, clear){
+    var t = T(), e = S.be, was = S.B, a = {}; if(btn.disabled) return;
+    if(!clear){ a = { p_title:e.title.trim(), p_body:e.body.trim(), p_cover:e.file ? null : e.cover, p_x:e.x, p_y:e.y }; if(!a.p_title){ toast(t.brNeed, true); el.querySelector('.og-br [name=t]').focus(); return; } }
+    btn.disabled = true;
+    try{
+      if(!clear && e.file){
+        var file = w.CUImg ? await w.CUImg.shrink(e.file, { max:1600, q:.8 }) : e.file, ext = ((file.name || 'webp').split('.').pop() || 'webp').toLowerCase().replace(/[^a-z0-9]/g, '') || 'webp', path = me() + '/orgs/brief-' + Date.now() + '.' + ext;
+        var up = await sb.storage.from('marketplace-photos').upload(path, file, { upsert:true, cacheControl:'31536000' }); if(up.error) throw up.error;
+        a.p_cover = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl;
+      }
+      var r = await rpc('org_brief_set', a); if(r.error) throw r.error;
+      drop(); S.be = null; last = ''; S.pk = ''; S.B = r.data && r.data.title ? r.data : null; paint(); try{ w.CUSp.render(); }catch(x){}
+      toast(clear ? t.brOff : t.brOk);
+      var old = was && was.cover !== (S.B && S.B.cover) && mineKey(was.cover); if(old) try{ sb.storage.from('marketplace-photos').remove([old]); }catch(x){}   // l'ancienne photo ne sert plus
+    }catch(x){ btn.disabled = false; console.warn('org brief', x); toast(errMsg(x), true); }
   }
   // thème tel que cu-look.js l'attend (styles, couleurs, nom et logo) ; null = pas de thème
   function pack(o){ var h = o && o.theme; return h && h.c ? { id:o.id || '', n:o.name, l:o.logo || '', p:G[o.glyph] || G.wing, b:h.b, c:h.c } : null; }
@@ -159,8 +229,8 @@
   }
   function headHtml(){
     var t = T(), o = org(), ids = online(), n = S.D.members.filter(function(m){ return ids.has(m.id) || m.id === me(); }).length;
-    return '<header class="og-h">' + emblem(o) + '<div class="og-ht"><h1 class="cd">' + esc(o.name) + '</h1><div class="og-meta"><span>' + esc(pl(t.mem, S.D.members.length)) + '</span><span><i class="og-on"></i>' + n + ' ' + esc(t.on) + '</span>' + badge(o) + '</div></div>' +
-      '<div class="og-ha">' + (staff() ? '<button type="button" class="btn s" data-og="copy">' + esc(t.invite) + '</button>' : '') + '<button type="button" class="btn s og-more" data-og="menu" aria-haspopup="menu" aria-label="' + esc(t.more) + '">' + svg(IC.dots) + '</button></div></header>' + (S.tab === 'qg' ? about(o) : '') +
+    return '<header class="og-h">' + emblem(o) + '<div class="og-ht"><h1 class="cd">' + esc(o.name) + '</h1><div class="og-meta"><span>' + esc(pl(t.mem, S.D.members.length)) + '</span><span><i class="og-on"></i>' + n + ' ' + esc(t.on) + '</span>' + badge(o) + '</div>' + (S.tab === 'qg' ? about(o) : '') + '</div>' +
+      '<div class="og-ha' + (staff() ? '' : ' is-1') + '">' + (staff() ? '<button type="button" class="btn s" data-og="copy">' + esc(t.invite) + '</button>' : '') + '<button type="button" class="btn s og-more" data-og="menu" aria-haspopup="menu" aria-label="' + esc(t.more) + '">' + svg(IC.dots) + '</button></div></header>' +
       '<div class="seg og-tabs" role="group"><span class="pill"></span>' + ['qg', 'mem'].concat(staff() ? ['dis'] : [], 'all').map(function(k){ var c = k === 'mem' && staff() ? S.D.requests.length : 0;
         return '<button type="button" aria-pressed="' + (S.tab === k) + '" data-ogt="' + k + '">' + esc(t.tabs[k]) + (c ? '<em>' + c + '</em>' : '') + '</button>'; }).join('') + '</div>';
   }
@@ -173,24 +243,48 @@
     return '<button type="button" class="' + c + '" data-job="' + esc(j.id) + '">' + esc(big ? t.seat : t.see) + '</button>';
   }
   function seats(j){ var n = j.slots || 1, k = j.taken || 0; if(n > 12) return '<span class="mono">' + k + '/' + n + '</span>'; var h = ''; for(var i = 0; i < n; i++) h += '<i' + (i < k ? ' class="f"' : '') + '></i>'; return '<span class="og-seats" aria-hidden="true">' + h + '</span><span class="mono">' + k + '/' + n + '</span>'; }
+  // l'équipage de la prochaine sortie : qui est là, et les places libres à prendre
+  function crewHtml(j){
+    var t = T(), n = j.slots || 1, k = Math.min(j.taken || 0, n), ro = S.ro.id === j.id ? S.ro.l : [], cap = 12, h = '', i, free = j.status === 'open' && !aboard(j) && j.poster_id !== me() && j.cohost_id !== me();
+    if(S.ro.id !== j.id || S.ro.k !== k) { S.ro = { id:j.id, k:k, l:S.ro.id === j.id ? S.ro.l : [] }; rpc('job_roster', { p_job:j.id }).then(function(r){ if(S.ro.id === j.id && Array.isArray(r.data)){ S.ro.l = r.data; paint(); } }); }
+    for(i = 0; i < Math.min(k, cap); i++){ var p = ro[i], m = p && S.D.members.filter(function(x){ return x.name === p.handle; })[0]; h += '<li' + (p ? ' title="' + esc(p.handle) + '"' : '') + '>' + av(m || { name:p ? p.handle : '·' }) + '<small>' + esc(p ? p.handle : '') + '</small></li>'; }
+    for(i = k; i < Math.min(n, cap); i++) h += '<li class="is-free">' + (free ? '<button type="button" class="og-av" ' + (j.ships && j.ships.length ? 'data-job="' : 'data-og="come" data-id="') + esc(j.id) + '" aria-label="' + esc(t.come) + '" title="' + esc(t.come) + '">+</button>' : '<span class="og-av" title="' + esc(t.free) + '"></span>') + '</li>';
+    return '<ul class="og-crew">' + h + (n > cap ? '<li class="mono">+' + (n - cap) + '</li>' : '') + '</ul>';
+  }
+  function cdHtml(iso){
+    var t = T(), m = Math.floor((new Date(iso).getTime() - Date.now()) / 60000); if(m < 1) return '<div class="og-cd"><b class="cd">' + esc(t.dgo) + '</b></div>';
+    var a = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), q = a ? [[a, t.j], [h, t.h]] : h ? [[h, t.h], [m % 60, t.m]] : [[m, t.m]];
+    return '<div class="og-cd"><small>' + esc(t.din) + '</small><div>' + q.map(function(x){ return '<b class="mono">' + (x[0] < 10 ? '0' : '') + x[0] + '</b><i>' + esc(x[1]) + '</i>'; }).join('') + '</div></div>';
+  }
+  function dayKey(x){ return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
+  function weekHtml(open){
+    var t = T(), loc = L() === 'en' ? 'en-GB' : 'fr-FR', n = new Date(), h = '';
+    for(var i = 0; i < 7; i++){
+      var x = new Date(n.getFullYear(), n.getMonth(), n.getDate() + i), k = dayKey(x), l = open.filter(function(j){ return j.starts_at && dayKey(new Date(j.starts_at)) === k; });
+      h += '<div class="og-day' + (i ? '' : ' is-now') + (l.length ? '' : ' is-off') + '"><span class="og-dn"><b class="cd">' + x.getDate() + '</b><small>' + esc(i ? x.toLocaleDateString(loc, { weekday:'short' }).replace('.', '') : t.today) + '</small></span>' +
+        l.slice(0, 3).map(function(j){ return '<button type="button" class="og-ev' + (aboard(j) || j.poster_id === me() ? ' is-in' : '') + '" data-job="' + esc(j.id) + '"><span class="mono">' + esc(new Date(j.starts_at).toLocaleTimeString(loc, { hour:'2-digit', minute:'2-digit' })) + '<em>' + (j.taken || 0) + '/' + (j.slots || 1) + '</em></span><b>' + esc(j.title) + '</b></button>'; }).join('') + (l.length > 3 ? '<small class="mono">+' + (l.length - 3) + '</small>' : '') +
+        '<button type="button" class="og-add" data-og="plan" data-id="' + k + '" aria-label="' + esc(fill(t.wkAdd, { d:x.toLocaleDateString(loc, { weekday:'long', day:'numeric', month:'long' }) })) + '">+</button></div>';
+    }
+    return '<section class="plate og-wk"><div class="og-hd"><b class="cd">' + esc(t.wk) + '</b><button type="button" class="btn s sm" data-og="post">' + esc(t.post) + '</button></div><div class="og-days">' + h + '</div></section>';
+  }
   function qgHtml(){
-    var t = T(), all = jobs(), open = all.filter(function(j){ return j.status === 'open' || j.status === 'full'; }), now = Date.now() - 36e5;
+    var t = T(), all = jobs(), open = all.filter(function(j){ return j.status === 'open' || j.status === 'full'; }), now = Date.now() - 36e5, n = new Date(), end = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 7).getTime(), day0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
     open.sort(function(a, b){ return new Date(a.starts_at || 8.64e15) - new Date(b.starts_at || 8.64e15) || new Date(b.created_at) - new Date(a.created_at); });
-    var nx = open.filter(function(j){ return j.starts_at && new Date(j.starts_at).getTime() > now; })[0], rest = open.filter(function(j){ return j !== nx; });
+    var nx = open.filter(function(j){ return j.starts_at && new Date(j.starts_at).getTime() > now; })[0], rest = open.filter(function(j){ var s = j.starts_at && new Date(j.starts_at).getTime(); return j !== nx && !(s >= day0 && s < end); });
     var ids = online(), on = S.D.members.filter(function(m){ return ids.has(m.id) || m.id === me(); });
     var feed = all.map(function(j){ return { at:j.created_at, ic:IC.job, w:nm(j.poster_id), t:fill(t.fJob, { t:j.title }), job:j.id }; }).filter(function(x){ return x.w; })
-      .concat(S.D.members.filter(function(m){ return m.role !== 'owner'; }).map(function(m){ return { at:m.at, ic:IC.user, w:m.name, t:t.fJoin }; })).sort(function(a, b){ return new Date(b.at) - new Date(a.at); }).slice(0, 5);
-    return '<div class="og-qg"><div class="og-col">' +
-      '<section class="plate hot og-next"><span class="k">' + esc(t.next1) + '</span>' + (nx ?
-        '<h2 class="cd">' + esc(nx.title) + '</h2><div class="og-nl"><span class="mono og-when">' + esc(when(nx.starts_at)) + '</span><span class="og-where">' + esc(where(nx)) + '</span><span class="og-sw">' + seats(nx) + '</span></div><div>' + cta(nx, true) + '</div>'
-        : '<h2 class="cd">' + esc(t.none) + '</h2><p class="og-lead">' + esc(t.noneS) + '</p><div><button type="button" class="btn p" data-og="plan">' + esc(t.plan) + '</button></div>') + '</section>' +
-      '<section class="plate"><div class="og-hd"><b class="cd">' + esc(t.jobs) + '</b><button type="button" class="btn s sm" data-og="post">' + esc(t.post) + '</button></div>' +
-        rest.slice(0, 12).map(function(j){ return '<div class="og-row"><span class="og-n"><b>' + esc(j.title) + '</b><small>' + esc((j.starts_at ? when(j.starts_at) + ' · ' : '') + where(j)) + '</small></span><span class="og-sw">' + seats(j) + '</span>' + cta(j) + '</div>'; }).join('') + '</section>' +
-      (feed.length ? '<section class="plate"><div class="og-hd"><b class="cd">' + esc(t.feed) + '</b></div>' + feed.map(function(f){
+      .concat(S.D.members.filter(function(m){ return m.role !== 'owner'; }).map(function(m){ return { at:m.at, ic:IC.user, w:m.name, t:t.fJoin }; })).sort(function(a, b){ return new Date(b.at) - new Date(a.at); }).slice(0, 4);
+    var later = rest.length ? '<section class="plate"><div class="og-hd"><b class="cd">' + esc(t.later) + '</b></div>' + rest.slice(0, 12).map(function(j){ return '<div class="og-row"><span class="og-n"><b>' + esc(j.title) + '</b><small>' + esc((j.starts_at ? when(j.starts_at) + ' · ' : '') + where(j)) + '</small></span><span class="og-sw">' + seats(j) + '</span>' + cta(j) + '</div>'; }).join('') + '</section>' : '';
+    var fd = feed.length ? '<section class="plate"><div class="og-hd"><b class="cd">' + esc(t.feed) + '</b></div>' + feed.map(function(f){
         var in1 = svg(f.ic) + '<span class="og-n"><span><b>' + esc(f.w) + '</b> ' + esc(f.t) + '</span></span><small class="mono">' + esc(ago(f.at)) + '</small>';
-        return f.job ? '<button type="button" class="og-row" data-job="' + esc(f.job) + '">' + in1 + '</button>' : '<div class="og-row">' + in1 + '</div>'; }).join('') + '</section>' : '') +
-      '</div><div class="og-col">' + themeHtml() + '<section class="plate og-side"><div class="og-hd"><b class="cd">' + esc(t.online) + '</b><span class="mono">' + on.length + '</span></div>' +
-        on.slice(0, 20).map(function(m){ return '<div class="og-row">' + av(m) + '<span class="og-n"><b>' + esc(m.name) + '</b></span><i class="og-on"></i></div>'; }).join('') + '</section></div></div>';
+        return f.job ? '<button type="button" class="og-row" data-job="' + esc(f.job) + '">' + in1 + '</button>' : '<div class="og-row">' + in1 + '</div>'; }).join('') + '</section>' : '', th = themeHtml();
+    return briefHtml() + '<div class="og-qg">' +
+      '<section class="plate hot og-next"><span class="k">' + esc(t.next1) + '</span>' + (nx ?
+        '<div class="og-nt"><div><h2 class="cd">' + esc(nx.title) + '</h2><div class="og-nl"><span class="mono og-when">' + esc(when(nx.starts_at)) + '</span><span class="og-where">' + esc(where(nx)) + '</span></div></div>' + cdHtml(nx.starts_at) + '</div>' + '<div class="og-nb">' + crewHtml(nx) + cta(nx, true) + '</div>'
+        : '<h2 class="cd">' + esc(t.none) + '</h2><p class="og-lead">' + esc(t.noneS) + '</p><div><button type="button" class="btn p" data-og="plan">' + esc(t.plan) + '</button></div>') + '</section>' +
+      '<section class="plate og-side og-ons"><div class="og-hd"><b class="cd">' + esc(t.online) + '</b><span class="mono"><b>' + on.length + '</b>/' + S.D.members.length + '</span></div><div class="og-onl">' +
+        on.slice(0, 14).map(function(m){ return '<button type="button" class="og-prof" data-og="prof" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name) + '" title="' + esc(m.name) + '">' + av(m) + '<span>' + esc(m.name) + '</span></button>'; }).join('') + (on.length > 14 ? '<span class="mono">+' + (on.length - 14) + '</span>' : '') + '</div></section></div>' +
+      weekHtml(open) + (later ? '<div class="og-qg"><div class="og-col">' + later + '</div><div class="og-col">' + fd + th + '</div></div>' : fd && th ? '<div class="og-qg">' + fd + '<div class="og-col">' + th + '</div></div>' : fd + th);
   }
   // le thème de l'organisation : chacun le met ou l'enlève ; le chef le crée
   function themeHtml(){
@@ -329,11 +423,11 @@
     if(S.scr === 'make'){ if(last !== 'fn') funnel(); return; }
     var h = S.scr === 'card' ? cardHtml() : guest() || !S.ok ? '' : S.scr === 'done' && org() ? doneHtml()
       : org() ? '<section class="og-scr">' + headHtml() + (S.tab === 'mem' ? memHtml() : S.tab === 'dis' && staff() ? disHtml() : S.tab === 'all' ? dirHtml() : qgHtml()) + '</section>' : homeHtml();
-    if(h === last) return;
+    if(h === last || (S.be && last && S.pk === key() && el.querySelector('.og-br.is-ed'))) return;
     // une mise à jour en arrière-plan ne vide pas un champ en cours de saisie
     var a = d.activeElement; if(a && a.tagName === 'INPUT' && el.contains(a) && a.value && last) return;
     var still = !!last && S.pk === key(); S.pk = key(); last = h;
-    el.innerHTML = h; if(still){ var s = el.firstElementChild; if(s) s.classList.add('is-still'); }
+    el.innerHTML = h; if(still){ var s = el.firstElementChild; if(s) s.classList.add('is-still'); } wireBrief();
     if(w.CUSp && w.CUSp.pills) { w.CUSp.pills(el); var sg = el.querySelector('.og-tabs'); if(RO) RO.disconnect(); if(sg && w.ResizeObserver){ RO = RO || new w.ResizeObserver(function(){ w.CUSp.pills(el); }); RO.observe(sg); } }
     if(w.CU) d.dispatchEvent(new Event('cu:nav'));
   }
@@ -396,7 +490,9 @@
     if(a === 'join'){ b.disabled = true; await enter({ p_org:id }, ''); b.disabled = false; return; }
     if(a === 'unask'){ await rpc('org_cancel_request'); await load(); return; }
     if(a === 'come'){ if(await w.CUJobs.accept(id)) setTimeout(paint, 400); return; }
-    if(a === 'plan'){ w.CUJobs.form('event', { org:true }); return; }
+    if(a === 'plan'){ w.CUJobs.form('event', id ? { org:true, when:id + 'T21:00' } : { org:true }); return; }
+    if(a === 'bedit'){ editBrief(); return; } if(a === 'bquit'){ quitBrief(); return; } if(a === 'bpick'){ el.querySelector('.og-br input[type=file]').click(); return; } if(a === 'bnopic'){ drop(); S.be.cover = null; last = ''; paint(); return; }
+    if(a === 'bdel'){ if(await ask(t.brDelQ, { danger:true })) sendBrief(b, true); return; }
     if(a === 'post'){ w.CUJobs.form(undefined, { org:true }); return; }
     if(a === 'prof'){ try{ openPublicProfile(id); }catch(e){} return; }
     if(a === 'yes' || a === 'no'){
@@ -430,7 +526,8 @@
     if(a === 'unlink'){ if(!await ask(t.dOffQ, { danger:true })) return; r = await rpc('org_discord_set', { p_jobs:null, p_events:null, p_off:true }); if(r.error) toast(errMsg(r.error), true); S.move = false; await load(); loadBot(); return; }
   }
   async function submit(f){
-    var t = T(), k = f.getAttribute('data-ogf'), i = f.querySelector('input'), v = i.value.trim();
+    var t = T(), k = f.getAttribute('data-ogf'); if(k === 'brief'){ sendBrief(f.querySelector('[type=submit]')); return; }
+    var i = f.querySelector('input'), v = i.value.trim();
     if(k === 'name'){
       S.draft.name = v; if(!nameOk()) return; if(S.edit) finish(); else fn.next(); return;
     }
@@ -510,7 +607,7 @@
     ready:function(){ return S.ok && !S.miss && !guest(); }, mine:org, tag:tagOf, emblem:emblem, load:load, glyph:function(o){ return G[o && o.glyph] || G.wing; }, lockIcon:IC.lock,
     // étiquette d'un job réservé (cartes, fiche) : cadenas + sigle ; celui d'une ancienne organisation garde un cadenas seul
     lock:function(j){ var k = w.CULook && w.CULook.kin && w.CULook.kin(j); if(k) return k.html; if(!j || !j.org_id) return ''; var o = org(), mine = o && o.id === j.org_id; return '<span class="cu-olock" title="' + esc(mine ? o.name : 'Organisation') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC.lock + '"/></svg>' + esc(mine ? tagOf(o.name) : 'ORG') + '</span>'; },
-    open:function(tab){ if(tab) S.tab = tab; S.scr = 'home'; w.CU.go('org'); }, admin:function(){ admMount(); admLoad(); }
+    brief:dashHtml, open:function(tab){ if(tab) S.tab = tab; S.scr = 'home'; w.CU.go('org'); }, admin:function(){ admMount(); admLoad(); }
   };
   function ready(f){ if(w.CU && typeof sb !== 'undefined' && w.CUFunnel && w.CUKit) f(); else setTimeout(function(){ ready(f); }, 80); }
   ready(function(){
@@ -542,6 +639,6 @@
       if(guest() && ++n < 14) return setTimeout(wait, 250); if(guest() && w.CULook && w.CULook.org){ w.CULook.org(null); w.CULook.crew(null); }
       load().then(function(){ if(inv && !S.miss){ if(!m) keep(null); openCard(inv); } });
     })();
-    var uid = me(); setInterval(function(){ if(me() !== uid){ uid = me(); S.scr = S.scr === 'card' ? 'card' : 'home'; S.bot = null; S.list = null; A.list = null; if(uid) load(); else { S.D = null; S.ok = false; if(w.CULook && w.CULook.org){ w.CULook.org(null); w.CULook.crew(null); } dot(); } } }, 1500);
+    var uid = me(); setInterval(function(){ if(me() !== uid){ uid = me(); S.scr = S.scr === 'card' ? 'card' : 'home'; S.bot = null; S.B = S.be = null; S.bk = false; S.list = null; A.list = null; if(uid) load(); else { S.D = null; S.ok = false; if(w.CULook && w.CULook.org){ w.CULook.org(null); w.CULook.crew(null); } dot(); } } }, 1500);
   });
 })();

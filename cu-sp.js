@@ -7,7 +7,7 @@
    Ce fichier dessine :
      · le menu de quai (gauche) et la barre de commande (haut), et la barre d'onglets sur téléphone ;
      · cinq écrans refaits à l'identique du prototype, sur les vraies données :
-         01 Le pont · 02 Market · 03 Jobs · 04 Trade · 06 Mon entreprise
+         01 Le pont · 02 Market · 03 Jobs · 04 Trade · 06 Ma boutique
      · un en-tête de quai (numéro en contour + titre) au-dessus des autres écrans du site
        (Raffinerie, Classement, Gestion, FAQ, fiches, formulaires, profils), qui gardent leur contenu.
    Il n'écrit rien en base : il lit les caches du site (cu-app.js, cu-jobs.js, cu-sell.js) et appelle
@@ -33,7 +33,7 @@
   /* ------------------------------------------------------------------ textes */
   var TX = {
     fr:{
-      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', company:'Mon entreprise', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Accueil', more:'Plus' },
+      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', company:'Ma boutique', org:'Organisation', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Accueil', more:'Plus' },
       quai:'QUAI', cmd:'Où vas-tu ? Un objet, un joueur, une action…', create:'+ Créer', msg:'Messagerie', pirate:'Mode pirate', login:'Se connecter',
       roles:{ admin:'Admin', courier:'Coursier', seller:'Vendeur', client:'Pilote' }, online:'en ligne', settings:'Profil et réglages',
       // pont
@@ -65,7 +65,7 @@
       sub:{ refinery:'Un timer par minerai déposé', rank:'Les meilleurs de la semaine', admin:'Activité, demandes et réglages', faq:'Questions fréquentes', ingame:'L\'overlay en jeu', arcade:'Hors service', create:'Que veux-tu créer ?', detail:'Fiche', profile:'Dossier pilote', shop:'Shop', dir:'Annuaire des shops', form:'Formulaire', landing:'Bienvenue à bord' }
     },
     en:{
-      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', company:'My company', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Home', more:'More' },
+      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', company:'My shop', org:'Organization', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Home', more:'More' },
       quai:'BAY', cmd:'Where to? An item, a player, an action…', create:'+ Create', msg:'Messages', pirate:'Pirate mode', login:'Sign in',
       roles:{ admin:'Admin', courier:'Courier', seller:'Seller', client:'Pilot' }, online:'online', settings:'Profile and settings',
       mp:{ dep:'Departure', gate:'Gateway', jump:'Jump', arr:'Arrival' },
@@ -129,13 +129,14 @@
   var nav, navMain, navFoot, radioBox, foot, drawer, top, main, ttl, tabbar, moreEl, tradeHost = null, tradeMounted = null, built = false;
 
   /* ------------------------------------------------------------------ navigation : clés, numéros, écran actif */
-  var NAV = ['orders', 'market', 'jobs', 'trade', 'refinery', 'company', 'rank', 'admin'];
+  var NAV = ['orders', 'market', 'jobs', 'trade', 'refinery', 'company', 'org', 'rank', 'admin'];
   function views(){ try{ return availableViews(); }catch(e){ return ['client']; } }
   function navKeys(){
     var vs = views();
     return NAV.filter(function(k){
       if(k === 'admin') return !guest() && vs.indexOf('admin') !== -1;
       if(k === 'refinery') return !!w.CURefinery;
+      if(k === 'org') return !guest() && !!(w.CUOrg && w.CUOrg.ready());   // onglet absent tant que le SQL des organisations n'est pas lancé
       if(k === 'orders' || k === 'company') return !guest();
       return true;
     });
@@ -639,7 +640,7 @@
             '<span class="sp-jtag">' + pic(JOB_IC[j.category] || 'gate', 14) + esc(catLbl(j.category)) + '</span>' + (j.is_pirate ? '<span class="sp-jtag red">' + esc(t.jb.pirate) + '</span>' : '') + '</div>' +
           '<div class="sp-jmain">' +
             '<div class="sp-jwhen">' + (j.starts_at ? '<b class="cd">' + hhmm(j.starts_at) + '</b><span class="mono">' + esc(dayOf(j.starts_at)) + '</span>' : '<span class="mono">' + esc(catLbl(j.category)).toUpperCase() + '</span>') + '</div>' +
-            '<h3 class="cd">' + esc(j.title) + '</h3>' +
+            '<h3 class="cd">' + esc(j.title) + (j.org_id && w.CUOrg ? w.CUOrg.lock(j) : '') + '</h3>' +
             '<div class="sp-jwhere">' + pic('pin', 14) + esc((j.system && j.system !== 'Any' ? j.system : t.jb.anywhere) + (j.location ? ' · ' + j.location : '')) + '</div>' +
           '</div>' +
           '<div class="sp-jside">' +
@@ -660,7 +661,7 @@
     flags();
   }
 
-  /* ================================================================== 06 · MON ENTREPRISE */
+  /* ================================================================== 06 · MA BOUTIQUE */
   async function loadCareer(){
     var uid = me(); if(!uid || Date.now() - S.careerAt < 180000) return; S.careerAt = Date.now();
     var p = prof() || {}, out = { shop:false, jobs:0, deliveries:0, sales:0, courier:!!(p.is_courier || p.role === 'admin') };
@@ -875,10 +876,10 @@
       main.hidden = true; paintTtl(); lastScr = null; lastHtml = '';
       // l'écran a déjà son propre en-tête de quai (Classement, FAQ, Gestion…) : pas de doublon
       // l'écran a son propre en-tête, ou c'est un parcours (il commence par sa barre d'étapes, comme Trade)
-      var own2 = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head, #app .ds-fn-rail'), function(h){ return h.offsetParent && h.getClientRects().length; });
+      var own2 = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head, #app .cu-orgp, #app .ds-fn-rail'), function(h){ return h.offsetParent && h.getClientRects().length; });
       ttl.hidden = own2;
       d.body.classList.toggle('sp-nottl', own2);
-      if(!own2) requestAnimationFrame(function(){ if(S.scr) return; var again = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head, #app .ds-fn-rail'), function(h){ return h.offsetParent; }); if(again){ ttl.hidden = true; d.body.classList.add('sp-nottl'); } });
+      if(!own2) requestAnimationFrame(function(){ if(S.scr) return; var again = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head, #app .cu-orgp, #app .ds-fn-rail'), function(h){ return h.offsetParent; }); if(again){ ttl.hidden = true; d.body.classList.add('sp-nottl'); } });
       return;
     }
     ttl.hidden = true; main.hidden = false;
@@ -1084,5 +1085,5 @@
   // onglets de Jobs (Tableau / Livraisons / Mes jobs) changés depuis la page historique : on reprend la main sur « Tableau »
   d.addEventListener('cu:nav', function(){ if(built){ lastHtml = ''; soon(); } });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
-  w.CUSp = { render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
+  w.CUSp = { pills:pills, render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
 })();

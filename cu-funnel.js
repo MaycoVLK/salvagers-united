@@ -144,9 +144,9 @@
       var l = L(), gs = list();
       if(i >= gs.length) i = gs.length - 1;
       railEl.style.setProperty('--n', gs.length + (o.pre ? 1 : 0));
-      railEl.innerHTML = (o.pre ? '<button type="button" class="ds-fn-seg is-done" data-fn-pre><i aria-hidden="true"></i><span>' + esc(txt(o.pre.label, l)) + '</span><b>' + esc(o.pre.sum ? o.pre.sum() || '' : '') + '</b></button>' : '') + gs.map(function(g, k){
+      railEl.innerHTML = (o.pre ? '<button type="button" class="ds-fn-seg is-done has-v" data-fn-pre><i aria-hidden="true"></i><span>' + esc(txt(o.pre.label, l)) + '</span><b>' + esc(o.pre.sum ? o.pre.sum() || '' : '') + '</b></button>' : '') + gs.map(function(g, k){
         var st = k < i ? 'is-done' : k === i ? 'is-on' : 'is-todo';
-        return '<button type="button" class="ds-fn-seg ' + st + '" data-fn-go="' + k + '" aria-current="' + (k === i ? 'step' : 'false') + '"><i aria-hidden="true"></i><span>' + esc(txt(g.label, l)) + '</span><b>' + esc(g.sum ? g.sum() || '' : '') + '</b></button>';
+        return '<button type="button" class="ds-fn-seg ' + st + (g.sum && g.sum() ? ' has-v' : '') + '" data-fn-go="' + k + '" aria-current="' + (k === i ? 'step' : 'false') + '"><i aria-hidden="true"></i><span>' + esc(txt(g.label, l)) + '</span><b>' + esc(g.sum ? g.sum() || '' : '') + '</b></button>';
       }).join('');
       all.forEach(function(g){ var k = gs.indexOf(g), on = k === i; g.el.hidden = !on;
         if(g.head) g.head.innerHTML = head(k + 1 + (o.pre ? 1 : 0), txt(g.q, l));
@@ -176,7 +176,7 @@
     railEl.addEventListener('click', function(e){ if(e.target.closest('[data-fn-pre]') && o.pre && o.pre.go){ o.pre.go(); return; } var b = e.target.closest('[data-fn-go]'); if(b) go(+b.getAttribute('data-fn-go')); });
     // Entrée dans un champ simple : étape suivante (pas de publication par erreur avant la dernière étape)
     form.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.tagName === 'INPUT' && i < list().length - 1 && !d.querySelector('.ds-combo-list:not([hidden])')){ e.preventDefault(); go(i + 1); } });
-    function sums(){ var b = railEl.querySelectorAll('.ds-fn-seg:not([data-fn-pre]) b'); list().forEach(function(g, k){ if(g.sum && b[k]) b[k].textContent = g.sum() || ''; }); }
+    function sums(){ var b = railEl.querySelectorAll('.ds-fn-seg:not([data-fn-pre]) b'); list().forEach(function(g, k){ if(g.sum && b[k]){ b[k].textContent = g.sum() || ''; b[k].parentNode.classList.toggle('has-v', !!b[k].textContent); } }); }
     form.addEventListener('input', function(e){ if(e.target.classList && e.target.classList.contains('is-err')) e.target.classList.remove('is-err'); sums(); });
     form.addEventListener('change', function(e){ if(e.target.classList && e.target.classList.contains('is-err')) e.target.classList.remove('is-err'); sums(); });
     var api = { go:go, next:function(){ go(i + 1); }, reset:function(){ i = 0; paint(1); }, at:function(){ return i; }, repaint:function(){ paint(0); } };

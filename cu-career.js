@@ -2,7 +2,7 @@
    COURIERS UNITED · Cartes « Carrière » partagées
    Une seule source pour l'affichage des carrières (Vendeur, Coursier, Jobber) :
    même icône de rang, même libellé, même barre de progression partout
-   (Mon entreprise, dashboard, overlay en jeu).
+   (Ma boutique, dashboard, overlay en jeu).
    Autonome : fonctionne sur le site comme dans l'overlay (pas de dépendance au site).
    Utilisation : CUCareer.html({ seller:{ on, n, earned }, courier:{…}, jobber:{…} }, { own, lang, fmt })
    ===================================================================== */
@@ -243,7 +243,7 @@
     });
   }
   /* CUKit.jobStats(uid, force) → Promise<{ data }> : statistiques de jobs (RPC job_stats) partagées par tous les écrans
-       (Jobs, dashboard, succès, Mon entreprise, overlay). Même joueur dans les 30 s = la même réponse, et un seul appel
+       (Jobs, dashboard, succès, Ma boutique, overlay). Même joueur dans les 30 s = la même réponse, et un seul appel
        à la fois (avant : ~540 appels / jour, chaque rechargement des jobs en relançait un). CUKit.jobStats.reset() après une action. */
   var JS = {};
   function jobStats(uid, force){

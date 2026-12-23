@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-23-orgs', at:'2026-12-23',
+    fr:{ t:'Ton organisation a son QG', s:'Crée-la en une minute, colle ton lien sur ton Discord et tes membres sont dedans. Un job ou un event peut maintenant être ouvert à tous, ou réservé aux tiens. Et le bot peut l\'annoncer sur votre propre serveur.' },
+    en:{ t:'Your organization has its HQ', s:'Create it in a minute, paste your link on your Discord and your members are in. A job or event can now be open to everyone, or reserved for your own. And the bot can announce it on your own server.' },
+    site:['org'], overlay:['org'] },
   { id:'2026-12-22-styles', at:'2026-12-22',
     fr:{ t:'Choisis ton style', s:'Néon et sa mégalopole cyberpunk qui vit derrière les pages, trafic et usines compris, Matériel de bord et ses touches, ses vis et ses écrans d\'appareil spatial, Rétro et son terminal cathodique où tout est dessiné en lumière, avec des objets 3D qui tournent, ou Terminal comme avant. Trois couleurs ou plus par style, chacun avec son fond et toutes ses animations, jusqu\'au passage grand / compact de l\'overlay. Rien ne change de place, et l\'overlay suit ton choix.' },
     en:{ t:'Pick your style', s:'Neon and its cyberpunk megacity alive behind the pages, traffic and factories included, Ship hardware with its keys, bolts and device screens, Retro and its cathode-ray terminal drawn entirely in light, with spinning 3D objects, or Terminal as before. Three or more colours per style, each with its own background and all its animations, down to the overlay\'s large / compact switch. Nothing moves, and the overlay follows your choice.' },

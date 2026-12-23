@@ -1,5 +1,5 @@
 /* =====================================================================
-   COURIERS UNITED · « Mon entreprise » : une seule page, sans sous-onglets
+   COURIERS UNITED · « Ma boutique » : une seule page, sans sous-onglets
    Pour soi comme pour un visiteur, la fiche d'un joueur réunit tout :
      1. en-tête (bannière personnalisée, logo, nom, actions) + les 3 carrières
         (Vendeur, Coursier, Jobber) avec leur rang et leur progression ;
@@ -22,7 +22,7 @@
       off:{ seller:'Pas encore de shop', courier:'Pas encore coursier', jobber:'Aucune mission' },
       cta:{ seller:'Ouvrir mon shop', courier:'Devenir coursier', jobber:'Voir les jobs' },
       contact:'Envoyer un message', share:'Partager', edit:'Personnaliser', settings:'Réglages', admin:'Fiche admin',
-      newL:'Nouvelle annonce', since:'Membre depuis', yours:'Ton entreprise', back:'Retour', backCo:'Mon entreprise',
+      newL:'Nouvelle annonce', since:'Membre depuis', yours:'Ta boutique', back:'Retour', backCo:'Ma boutique',
       ach:'Succès', achS:'Ce que ce joueur a accompli sur Couriers United.', achSeller:'Vendeur', achCourier:'Coursier',
       careerT:'Carrières',
       tabs:{ listings:'Annonces', blueprints:'Blueprints', requests:'Recherchés' },
@@ -38,7 +38,7 @@
       off:{ seller:'No shop yet', courier:'Not a courier yet', jobber:'No mission yet' },
       cta:{ seller:'Open my shop', courier:'Become a courier', jobber:'See jobs' },
       contact:'Send a message', share:'Share', edit:'Customize', settings:'Settings', admin:'Admin file',
-      newL:'New listing', since:'Member since', yours:'Your company', back:'Back', backCo:'My company',
+      newL:'New listing', since:'Member since', yours:'Your shop', back:'Back', backCo:'My shop',
       ach:'Achievements', achS:'What this player has achieved on Couriers United.', achSeller:'Seller', achCourier:'Courier',
       careerT:'Careers',
       tabs:{ listings:'Listings', blueprints:'Blueprints', requests:'Wanted' },
@@ -412,7 +412,7 @@
       if(id === me()) return openHome();
       return window.openSellerShop(id);
     };
-    // le menu de l'avatar « Profil » mène à « Mon entreprise » ; les réglages passent par le bouton dédié
+    // le menu de l'avatar « Profil » mène à « Ma boutique » ; les réglages passent par le bouton dédié
     var oProf = window.openProfile;
     if(typeof oProf === 'function') window.openProfile = function(){
       if(wantSettings) return oProf.apply(this, arguments);

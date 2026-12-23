@@ -37,6 +37,16 @@
           ['Si j\'abandonne une mission ?','Tu peux te retirer tant qu\'elle n\'est pas validée, mais ça se voit dans ton historique et ça bloque le succès « Parole tenue ».'],
           ['Comment publier un job ou une annonce ?','Avec « Créer » : une page avec toutes les créations en tuiles (job, event, équipage, objet à vendre, blueprint, objet recherché, commande, ta radio). Choisis-en une, puis une question par écran (le type, l\'essentiel, l\'équipage, les détails…), « Continuer » pour passer à la suite, et l\'aperçu à côté te montre l\'annonce telle que les joueurs la verront. La barre d\'étapes en haut rappelle tes choix : un clic dessus pour revenir en arrière.']
         ]},
+        { id:'org', t:'Organisations', s:'Ton groupe, vos sorties, votre Discord.', q:[
+          ['Comment créer mon organisation ?','Menu « Organisation », puis « Créer mon organisation » : un nom, un emblème (ou ton logo), et qui peut entrer. À la fin tu reçois un lien : colle-le sur ton Discord, un clic et tes membres sont dedans.'],
+          ['Qui peut entrer ?','Tu choisis : sur invitation (avec ton lien), sur demande (tu acceptes ou tu refuses), ou porte ouverte. Les deux dernières s\'affichent dans la liste « Elles recrutent ». Tu changes d\'avis quand tu veux avec « ⋯ ».'],
+          ['Comment réserver un job ou un event à mon organisation ?','Crée-le comme d\'habitude : la dernière étape demande « Pour qui ? ». Tout le monde, ou ton organisation. Un job réservé porte un cadenas et personne d\'autre ne le voit. Il manque du monde ? « Ouvrir à tous » sur sa fiche.'],
+          ['Un job réservé compte-t-il pour ma carrière ?','Oui, pour tes rangs et tes succès. Il ne compte pas dans le classement public, pour que celui-ci reste juste pour tous.'],
+          ['Comment recevoir nos jobs sur notre propre Discord ?','Onglet « Discord » de ton organisation (chef et officiers) : invite le bot, puis colle le lien du salon où il doit annoncer. Rien de ce qui est réservé ne part sur le serveur de Couriers United.'],
+          ['Que peuvent faire les officiers ?','Inviter, accepter ou refuser une demande, exclure un membre et régler le Discord. Seul le chef nomme les officiers, transmet ou supprime l\'organisation.'],
+          ['Puis-je être dans deux organisations ?','Non, une seule à la fois. Quitte la première avec « ⋯ » avant de rejoindre l\'autre : tes places sur ses jobs réservés sont alors libérées.'],
+          ['Que veut dire « Vérifiée » ?','L\'équipe de Couriers United a vérifié que l\'organisation existe bien sur le site RSI et que son chef est le bon. Demande-le-nous sur le Discord.']
+        ]},
         { id:'crew', t:'Ma dispo', s:'Crewman, coursier ou les deux : dis que tu es prêt.', q:[
           ['C\'est quoi « Ma dispo » ?','Un seul bouton, en haut de Jobs (et dans l\'overlay), pour dire « je suis prêt à jouer maintenant ». Tu choisis : crewman (pour rejoindre l\'équipage d\'autres joueurs), coursier (pour prendre des livraisons, si tu as le rôle coursier), ou les deux.'],
           ['Où est-ce que j\'apparais ?','Dans la liste « Joueurs dispo » de Jobs, dans la liste des membres en ligne (avec un badge Crew / Coursier), dans l\'overlay en jeu et, si tu es crewman, dans le salon Discord « crew-available » dont le nom affiche le nombre de joueurs dispo.'],
@@ -105,7 +115,7 @@
           ['Quelles carrières existent ?','Trois : jobber (missions réussies), coursier (livraisons) et vendeur (ventes). Chacune a 4 rangs, débloqués à 5, 15 et 25.'],
           ['Les rangs jobber ?','Freelance, Mercenaire, Vétéran puis Légende, selon tes missions réussies sur des jobs organisés par d\'autres joueurs.'],
           ['C\'est quoi les succès jobber ?','14 succès (Premier contrat, Dead or Alive, Garde du corps, Tour du Verse, Mécène…). Ils se débloquent tout seuls, uniquement à partir des données du site (missions validées par l\'organisateur) : impossible de les déclarer à la main.'],
-          ['À quoi servent les rangs et les succès ?','Ils s\'affichent dans « Mon entreprise » et sur ton profil, et débloquent des cadres animés (radar, réticule, convoi, pavillon noir, formation…) pour ta bannière et ton shop.']
+          ['À quoi servent les rangs et les succès ?','Ils s\'affichent dans « Ma boutique » et sur ton profil, et débloquent des cadres animés (radar, réticule, convoi, pavillon noir, formation…) pour ta bannière et ton shop.']
         ]},
         { id:'overlay', t:'Overlay', s:'Couriers United sans quitter le jeu.', q:[
           ['C\'est quoi l\'overlay ?','Une petite app Windows (6,5 Mo) qui pose Couriers United par-dessus Star Citizen. Dedans, c\'est le site en entier : même menu, mêmes pages, même messagerie. En haut, ton personnage en direct, ou ton vaisseau quand tu es aux commandes.'],
@@ -125,7 +135,7 @@
           ['Comment acheter un objet ?','Ouvre l\'annonce, clique sur « Je suis intéressé » et envoie ta demande (quantité, et une offre si le prix est négociable). Le vendeur te répond dans la messagerie, puis vous vous retrouvez en jeu pour l\'échange.'],
           ['C\'est quoi un blueprint sur le marché ?','Un objet fabriqué à la demande par un joueur qui possède le plan. Selon l\'annonce, tu fournis les matériaux ou tu prends la version clé en main.'],
           ['Je ne trouve pas ce que je cherche.','Publie un « objet recherché » : les vendeurs qui l\'ont peuvent te faire une proposition directement.'],
-          ['Comment ouvrir mon shop ?','Dans « Mon entreprise » › Shop : nom, description, couleur, logo, et c\'est en ligne. Partage son lien et grimpe au classement de la semaine.'],
+          ['Comment ouvrir mon shop ?','Dans « Ma boutique » › Shop : nom, description, couleur, logo, et c\'est en ligne. Partage son lien et grimpe au classement de la semaine.'],
           ['Comment payer ?','En aUEC, dans le jeu, au moment de la remise. Le site ne touche jamais à ton argent.']
         ]},
         { id:'safe', t:'Sécurité', s:'Jouer et échanger en confiance.', q:[
@@ -162,6 +172,16 @@
           ['And once I\'m back up?','Hold "I\'m back up": the mission counts for your rescuer, and you pay them the reward in aUEC, in game. If nobody comes, your SOS closes on its own after 15 minutes and you can send it again. One SOS at a time per player.'],
           ['How do I become a rescuer?','Nothing to ask for: stay connected to the site or the overlay. When a pilot goes down, a red card shows the place and the reward. "I\'m going" (Alt+J in the overlay), then invite them to your party in game.'],
           ['What if I drop a mission?','You can withdraw as long as it isn\'t approved, but it shows in your history and blocks the "Word kept" achievement.']
+        ]},
+        { id:'org', t:'Organizations', s:'Your group, your outings, your Discord.', q:[
+          ['How do I create my organization?','"Organization" in the menu, then "Create my organization": a name, an emblem (or your logo), and who can get in. At the end you get a link: paste it on your Discord, one click and your members are in.'],
+          ['Who can get in?','Your choice: by invite (with your link), on request (you accept or decline), or open door. The last two appear in the "Recruiting now" list. Change your mind any time with "⋯".'],
+          ['How do I reserve a job or event for my organization?','Create it as usual: the last step asks "Who is it for?". Everyone, or your organization. A reserved job wears a padlock and nobody else sees it. Short of people? "Open to everyone" on its page.'],
+          ['Does a reserved job count for my career?','Yes, for your ranks and achievements. It does not count in the public leaderboard, so that it stays fair for everyone.'],
+          ['How do we get our jobs on our own Discord?','"Discord" tab of your organization (leader and officers): invite the bot, then paste the link of the channel where it should announce. Nothing reserved goes to the Couriers United server.'],
+          ['What can officers do?','Invite, accept or decline a request, remove a member and set up Discord. Only the leader appoints officers, hands over or deletes the organization.'],
+          ['Can I be in two organizations?','No, one at a time. Leave the first with "⋯" before joining the other: your seats on its reserved jobs are then freed.'],
+          ['What does "Verified" mean?','The Couriers United team checked that the organization exists on the RSI site and that its leader is the right person. Ask us on Discord.']
         ]},
         { id:'crew', t:'My availability', s:'Crewman, courier or both: say you\'re ready.', q:[
           ['What is "My availability"?','A single button, at the top of Jobs (and in the overlay), to say "I\'m ready to play now". You choose: crewman (to join other players\' crews), courier (to take deliveries, if you have the courier role), or both.'],
@@ -231,7 +251,7 @@
           ['Which careers are there?','Three: jobber (successful missions), courier (deliveries) and seller (sales). Each has 4 ranks, unlocked at 5, 15 and 25.'],
           ['Jobber ranks?','Freelancer, Mercenary, Veteran then Legend, based on your successful missions on jobs hosted by other players.'],
           ['What are jobber achievements?','14 achievements (First contract, Dead or Alive, Bodyguard, Verse tour, Patron…). They unlock on their own, only from the site\'s data (missions approved by the host): they can\'t be self-reported.'],
-          ['What are ranks and achievements for?','They show in "My company" and on your profile, and unlock animated frames (radar, reticle, convoy, black flag, formation…) for your banner and shop.']
+          ['What are ranks and achievements for?','They show in "My shop" and on your profile, and unlock animated frames (radar, reticle, convoy, black flag, formation…) for your banner and shop.']
         ]},
         { id:'overlay', t:'Overlay', s:'Couriers United without leaving the game.', q:[
           ['What is the overlay?','A small Windows app (6.5 MB) that puts Couriers United on top of Star Citizen. Inside, it\'s the whole site: same menu, same pages, same messages. At the top, your character live, or your ship when you\'re at the controls.'],
@@ -251,7 +271,7 @@
           ['How do I buy an item?','Open the listing, click "I\'m interested" and send your request (quantity, and an offer if the price is negotiable). The seller replies in the messenger, then you meet in game for the trade.'],
           ['What is a blueprint on the market?','An item crafted to order by a player who owns the blueprint. Depending on the listing, you bring the materials or take the ready-made version.'],
           ['I can\'t find what I want.','Post a "wanted item": sellers who have it can make you an offer directly.'],
-          ['How do I open my shop?','In "My company" › Shop: name, description, color, logo, and you\'re live. Share its link and climb the weekly leaderboard.'],
+          ['How do I open my shop?','In "My shop" › Shop: name, description, color, logo, and you\'re live. Share its link and climb the weekly leaderboard.'],
           ['How do I pay?','In aUEC, in game, on hand-over. The site never touches your money.']
         ]},
         { id:'safe', t:'Safety', s:'Play and trade with confidence.', q:[

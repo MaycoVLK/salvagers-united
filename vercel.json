@@ -122,10 +122,6 @@
   ],
   "crons": [
     {
-      "path": "/api/cron-digest",
-      "schedule": "0 16 * * 1"
-    },
-    {
       "path": "/api/indexnow",
       "schedule": "0 6 * * *"
     }

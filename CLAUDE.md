@@ -51,7 +51,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Fichiers audio et pochettes sur **Cloudflare R2**, jamais sur Supabase (egress). Supabase ne garde que la fiche (`player_radios`).
 - `/api/radio` délivre des liens d'envoi signés (8 Mo par morceau, 10 morceaux, 1 radio par joueur) ; clés R2 uniquement dans les variables Vercel (`R2_*`).
 - Toute radio est validée par un admin (console de gestion) ; toute modification repasse en validation.
-- Vercel Hobby : **12 fonctions `/api` maximum**, on y est. Une nouvelle route = regrouper dans une fonction existante.
+- Vercel Hobby : **12 fonctions `/api` maximum**, on en a 11 (récap hebdo Discord retiré le 24/12/2026). Au-delà, regrouper dans une fonction existante.
 
 ## Overlay Windows (`overlay-win/`)
 - App Go + WebView2. Version actuelle 0.5.9. Pas de droits administrateur (exigence du Microsoft Store).

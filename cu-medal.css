@@ -1,0 +1,46 @@
+/* =====================================================================
+   COURIERS UNITED · Médailles des succès (site + overlay)
+   Formes et dessins dans cu-medal.js ; ici la matière, style par style.
+   --md : couleur · --md-p : plateau · --md-g : traits du dessin · --md-f : ses aplats
+   Gagnée = pleine matière. À débloquer (.locked, tuile ou ligne sans .on) = l'empreinte seulement.
+   ===================================================================== */
+.cu-md{ --md:var(--accent); --md-g:color-mix(in srgb, var(--md) 72%, #fff); --md-f:var(--md); --md-p:color-mix(in srgb, var(--md) 17%, #0b0c0f); display:block; width:100%; height:100%; overflow:visible; fill:none; stroke-linejoin:miter; }
+.cu-md .m{ fill:var(--md-p); stroke:var(--md); stroke-width:2.2; } .cu-md .i{ stroke:var(--md); stroke-width:1; opacity:.4; } .cu-md .t{ stroke:var(--md); stroke-width:2.2; }
+.cu-md g{ stroke:var(--md-g); stroke-width:2; } .cu-md .s{ fill:color-mix(in srgb, var(--md) 30%, transparent); } .cu-md .f{ fill:var(--md-f); stroke:none; }
+:is(.cu-tc-tile, .cu-tc-row):not(.on) .cu-md, .achv-badge.locked .cu-md{ --md-p:transparent; --md:color-mix(in srgb, var(--accent) 34%, #50545a); --md-g:var(--md); --md-f:var(--md); }
+:is(.cu-tc-tile, .cu-tc-row):not(.on) .cu-md .s, .achv-badge.locked .cu-md .s{ fill:none; } :is(.cu-tc-tile, .cu-tc-row):not(.on) .cu-md .m, .achv-badge.locked .cu-md .m{ stroke-width:1.4; } :is(.cu-tc-tile, .cu-tc-row):not(.on) .cu-md :is(.i, .t), .achv-badge.locked .cu-md :is(.i, .t){ opacity:0; }
+
+/* la vitrine : la médaille est la tuile */
+.cu-tc-grid.cu-tc-grid{ grid-template-columns:repeat(auto-fill, minmax(66px, 1fr)); gap:16px 12px; } @media (min-width:1280px){ .spx .sp-ach .cu-tc-grid.cu-tc-grid{ grid-template-columns:repeat(14, minmax(0, 1fr)); } }
+.cu-tc-tile.cu-tc-tile{ aspect-ratio:auto; padding:2px; border:0; background:none; box-shadow:none; } .cu-tc-tile .cu-tc-ic{ width:100%; max-width:96px; height:auto; aspect-ratio:1; margin:auto; filter:none !important; transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+.cu-tc-tile.cu-tc-tile:hover{ transform:none; } .cu-tc-tile:hover .cu-tc-ic{ transform:translateY(-4px) scale(1.05); }
+.cu-tc-rw{ right:8%; top:4%; width:9px; height:9px; transform:rotate(45deg); background:var(--accent); opacity:1; box-shadow:0 0 0 3px var(--panel, #0d0d10); } .cu-tc-tile:not(.on) .cu-tc-rw{ opacity:.45; }
+.cu-tc-gh.cu-tc-gh{ margin-bottom:14px; } .cu-tc-gh.cu-tc-gh b, .cu-tc-list.cu-tc-list h4{ font-size:16px; letter-spacing:.06em; color:var(--text); } .cu-tc-gh.cu-tc-gh em, .cu-tc-list.cu-tc-list h4 span{ font-size:14px; } .cu-tc-body.cu-tc-body{ gap:30px; } .spx .sp-ach .cu-tc-all{ display:flex; align-items:center; justify-content:center; min-height:46px; margin-top:30px !important; }
+/* dans la page (.spx remet les boutons à plat) : onglets centrés, chacun avec son compte */
+.spx .sp-ach .cu-tc-seg.cu-tc-seg{ background:transparent; border-color:var(--line2); max-width:760px; } .spx .sp-ach .cu-tc-seg.cu-tc-seg button{ display:flex; flex-direction:row; align-items:center; justify-content:center; gap:9px; height:46px; font-size:15px; text-align:center; color:var(--ink); background:none; } .spx .sp-ach .cu-tc-seg.cu-tc-seg button span{ font-size:13px; opacity:.75; } .spx .sp-ach .cu-tc-seg.cu-tc-seg button.on{ color:var(--kon, var(--on-accent)); background:var(--accent); } .spx .sp-ach .cu-tc-h h2{ font-size:22px; letter-spacing:.04em; } .spx .sp-ach .cu-tc-h p{ font-size:15px; }
+html[data-look="bord"] .spx .sp-ach.sp-ach{ padding:36px 38px 40px !important; } html[data-look="bord"] .spx .sp-ach .cu-tc-seg.cu-tc-seg button.on{ color:#f4eee2; background:#17181a; } html[data-look="bord"] .cu-tc-rw{ background:var(--b-ka) !important; box-shadow:0 0 0 2px #17181a; }
+@media (max-width:760px){ .spx .sp-ach .cu-tc-seg.cu-tc-seg button{ flex-direction:column; gap:1px; height:52px; font-size:13px; } html[data-look="bord"] .spx .sp-ach.sp-ach{ padding:24px 22px 28px !important; } }
+/* la fenêtre de détail suit le style du joueur, pas la couleur d'origine du site */
+html[data-look] .cu-tc-ov.cu-tc-ov, html[data-look] .cu-tc-tip.cu-tc-tip{ --accent:var(--l-a) !important; }
+.cu-tc-row.cu-tc-row .cu-tc-row-t b{ font-size:17px; } .cu-tc-row.cu-tc-row .cu-tc-row-t p{ font-size:15px; }
+.cu-tc-row.cu-tc-row{ grid-template-columns:64px minmax(0, 1fr) auto; gap:18px; } .cu-tc-row.cu-tc-row .cu-tc-ic{ width:64px; height:64px; border:0; background:none; box-shadow:none; } .cu-tc-row .cu-tc-ic svg.cu-md{ width:100%; height:100%; }
+.achv-badge.achv-badge.achv-badge svg.cu-md{ width:56px !important; height:56px !important; filter:none; }
+/* à l'annonce, la médaille remplace le pictogramme */
+.cu-nt .cu-nt-ic.is-md{ width:54px; height:54px; padding:0; border:0; background:none; box-shadow:none; } .cu-nt .cu-nt-ic.is-md svg{ width:100%; height:100%; stroke:none; filter:none; animation:cu-md-in .7s .12s cubic-bezier(.2,1.4,.4,1) both; } @keyframes cu-md-in{ from{ opacity:0; transform:scale(1.9) rotate(-14deg); } }
+
+/* au survol, le dessin se retrace */
+:is(.cu-tc-tile, .cu-tc-row, .achv-badge):hover .cu-md :is(.p, .s), .cu-nt-ic.is-md .cu-md :is(.p, .s){ animation:cu-md-draw .7s cubic-bezier(.5,0,.2,1); } .cu-nt-ic.is-md .cu-md :is(.p, .s){ animation-duration:1.1s; animation-delay:.3s; } @keyframes cu-md-draw{ from{ stroke-dasharray:0 1; } to{ stroke-dasharray:1 0; } }
+
+/* Terminal : lueur de tube */
+html:not([data-look]) :is(.on, .unlocked, .is-md) .cu-md .m{ filter:drop-shadow(0 0 5px color-mix(in srgb, var(--md) 45%, transparent)); }
+/* Néon : l'enseigne ; le dessin est un tube blanc cerné de couleur, le repère prend la seconde teinte */
+html[data-look="neon"] :is(.on, .unlocked, .is-md) .cu-md{ --md-p:color-mix(in srgb, var(--l-a) 12%, var(--l-deep, #07060c)); --md-g:#fff; } html[data-look="neon"] :is(.on, .unlocked, .is-md) .cu-md .m{ filter:drop-shadow(0 0 7px color-mix(in srgb, var(--l-a) 70%, transparent)); } html[data-look="neon"] :is(.on, .unlocked, .is-md) .cu-md g{ filter:drop-shadow(0 0 3px var(--l-a)); } html[data-look="neon"] :is(.on, .unlocked, .is-md) .cu-md .t{ stroke:var(--l-c, var(--l-a2)); }
+html[data-look="neon"] :is(.cu-tc-tile, .cu-tc-row):hover .cu-md .m{ animation:cu-md-fl .5s steps(1); } @keyframes cu-md-fl{ 0%{ opacity:.3; } 18%{ opacity:1; } 30%{ opacity:.45; } 44%{ opacity:1; } }
+/* Matériel de bord : un écusson émaillé, cerclé de tôle crème ; à débloquer, sa place gravée dans l'écran */
+html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md{ --md:var(--b-oc, #fd6904); --md-p:var(--md); --md-g:var(--b-on); --md-f:var(--b-on); filter:drop-shadow(0 0 .6px #17181a) drop-shadow(0 0 .6px #17181a) drop-shadow(0 3px 2px rgba(0,0,0,.4)) !important; } html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md .m{ stroke:var(--b-pc); stroke-width:5; } html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md .i{ stroke:#17181a; stroke-width:1.4; opacity:.75; } html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md .t{ stroke:#17181a; opacity:.45; stroke-width:1.6; } html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md .s{ fill:color-mix(in srgb, var(--b-pc) 82%, transparent); }
+html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md-seller{ --md:var(--b-mc, #b8321c); --md-g:var(--b-mi, #f4eee2); --md-f:var(--b-mi, #f4eee2); } html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md-seller .s{ fill:rgba(0,0,0,.28); } html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md-jobber{ --md:#2b3338; --md-g:var(--b-pc); --md-f:var(--b-g, #ffa02e); } html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md-jobber .s{ fill:rgba(255,255,255,.1); } html[data-look="bord"] :is(.on, .unlocked, .is-md) .cu-md-jobber :is(.i, .t){ stroke:var(--b-pc); opacity:.35; }
+/* Rétro : un tampon plein dans la couleur du tube, le dessin en réserve */
+html[data-look="retro"] :is(.on, .unlocked, .is-md) .cu-md{ --md-p:var(--accent); --md-g:var(--l-bg0, #04140b); --md-f:var(--l-bg0, #04140b); } html[data-look="retro"] :is(.on, .unlocked, .is-md) .cu-md :is(.i, .t){ stroke:var(--l-bg0, #04140b); opacity:.7; } html[data-look="retro"] :is(.on, .unlocked, .is-md) .cu-md .s{ fill:none; } html[data-look="retro"] :is(.cu-tc-tile, .cu-tc-row):not(.on) .cu-md .m{ stroke-dasharray:4 3; }
+html[data-look="retro"] :is(.cu-tc-tile, .cu-tc-row, .achv-badge):hover .cu-md :is(.p, .s){ animation-timing-function:steps(8); } html[data-look="retro"] .cu-tc-tile .cu-tc-ic{ transition:none; }
+@media (max-width:760px){ .cu-tc-grid.cu-tc-grid{ grid-template-columns:repeat(auto-fill, minmax(62px, 1fr)); gap:14px 10px; } .cu-tc-row.cu-tc-row{ grid-template-columns:54px minmax(0, 1fr); gap:14px; } .cu-tc-row.cu-tc-row .cu-tc-ic{ width:54px; height:54px; } }
+@media (prefers-reduced-motion:reduce){ .cu-md, .cu-md *{ animation:none !important; } }

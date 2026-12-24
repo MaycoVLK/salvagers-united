@@ -161,7 +161,7 @@ function show(o){
   el.className = 'cu-nt k-' + (o.kind || 'comms') + (o.small ? ' is-small' : '');
     var kn = o.job && window.CULook && CULook.kin && CULook.kin(o.job); if(kn){ el.classList.add('is-org'); el.style.cssText = kn.css; }   // job de mon organisation : ses couleurs
   el.style.setProperty('--life', life + 'ms');
-  el.innerHTML = '<span class="cu-nt-ic">' + ic(o.icon || o.kind) + '</span><div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.k || '') + (kn ? kn.html : '') + '</div>') +
+  el.innerHTML = '<span class="cu-nt-ic' + (o.medal ? ' is-md">' + o.medal : '">' + ic(o.icon || o.kind)) + '</span><div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.k || '') + (kn ? kn.html : '') + '</div>') +
     (o.title ? '<div class="cu-nt-t">' + esc(o.title) + '</div>' : '') + (o.text ? '<div class="cu-nt-x">' + esc(o.text) + '</div>' : '') +
     (o.buttons && o.buttons.length ? '<div class="cu-nt-a">' + o.buttons.map(function(b, i){ return '<button type="button" class="' + (b.primary ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-i="' + i + '">' + esc(b.label) + '</button>'; }).join('') + '</div>' : '') +
     '</div><button type="button" class="cu-nt-close" aria-label="Fermer">✕</button><span class="cu-nt-life"></span>';
@@ -406,7 +406,7 @@ async function loadCareer(){
     ['jobber', 'courier', 'seller'].forEach(function(c, i){ (q[4 + i].data || []).forEach(function(r){ cur.a.push(c + ':' + r.key); }); cur.r[c] = rankAt(n[c]); });
     try{ prev = JSON.parse(lsGet(key, 'null')); }catch(e){}
     lsSet(key, JSON.stringify(cur)); if(!prev) return;   // première fois sur cet appareil : on mémorise sans annoncer tout l'historique
-    var say = cur.a.filter(function(k){ return prev.a.indexOf(k) === -1; }).slice(0, 4).map(function(ck){ var c = ck.split(':')[0], k = ck.split(':')[1]; return { k:x.newAch + ' · ' + x[c], title:achTxt(c, k, 'name'), text:achTxt(c, k, 'desc') }; });
+    var say = cur.a.filter(function(k){ return prev.a.indexOf(k) === -1; }).slice(0, 4).map(function(ck){ var c = ck.split(':')[0], k = ck.split(':')[1]; return { medal:window.CUMedal ? CUMedal.svg(c, k) : '', k:x.newAch + ' · ' + x[c], title:achTxt(c, k, 'name'), text:achTxt(c, k, 'desc') }; });
     ['jobber', 'courier', 'seller'].forEach(function(c){ if(prev.r && cur.r[c] > (prev.r[c] || 0)) say.push({ k:x.newRank + ' · ' + x[c], title:x.rk[RK[c][cur.r[c]]] }); });
     say.forEach(function(o, i){ setTimeout(function(){ show(Object.assign({ kind:'ach', icon:'trophy', ms:14000, sound:'ach', action:function(){ go('company'); } }, o)); }, 400 + i * 1200); });
   }catch(e){ console.warn('career', e); }finally{ carBusy = false; }

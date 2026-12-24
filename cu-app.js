@@ -8951,22 +8951,7 @@ async function releaseOrder(id){
 }
 
 // --- ACHIEVEMENTS COURSIER ---
-const ACHV_ICONS = {
-  first_delivery: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="5" y="2" width="6" height="2"/><rect x="4" y="4" width="8" height="4"/><rect x="6" y="8" width="4" height="2"/><rect x="5" y="10" width="6" height="2"/><rect x="3" y="12" width="10" height="2"/></g></svg>`,
-  five_deliveries: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="7" y="1" width="2" height="2"/><rect x="7" y="13" width="2" height="2"/><rect x="1" y="7" width="2" height="2"/><rect x="13" y="7" width="2" height="2"/><rect x="5" y="5" width="6" height="6"/></g></svg>`,
-  veteran: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="4" y="2" width="8" height="2"/><rect x="3" y="4" width="10" height="6"/><rect x="4" y="10" width="8" height="2"/><rect x="6" y="12" width="4" height="2"/></g></svg>`,
-  lightning: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="8" y="1" width="3" height="3"/><rect x="6" y="4" width="3" height="3"/><rect x="4" y="7" width="4" height="2"/><rect x="7" y="9" width="3" height="3"/><rect x="5" y="12" width="3" height="3"/></g></svg>`,
-  this_is_the_way: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="5" y="2" width="6" height="2"/><rect x="4" y="4" width="8" height="4"/><rect x="4" y="8" width="2" height="2"/><rect x="10" y="8" width="2" height="2"/><rect x="6" y="8" width="4" height="2"/><rect x="5" y="10" width="6" height="2"/></g></svg>`,
-  trunk_contents: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="9" y="1" width="2" height="2"/><rect x="7" y="3" width="2" height="2"/><rect x="4" y="6" width="8" height="2"/><rect x="3" y="8" width="10" height="4"/><rect x="4" y="12" width="8" height="1"/></g></svg>`,
-  dangerous_deliveries: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="7" y="1" width="2" height="2"/><rect x="6" y="3" width="4" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/><rect x="4" y="7" width="2" height="2"/><rect x="10" y="7" width="2" height="2"/><rect x="3" y="9" width="2" height="2"/><rect x="11" y="9" width="2" height="2"/><rect x="2" y="11" width="12" height="2"/><rect x="7" y="8" width="2" height="2"/></g></svg>`,
-  raising_army: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="3" y="2" width="2" height="11"/><rect x="11" y="2" width="2" height="11"/><rect x="6" y="2" width="4" height="2"/><rect x="6" y="5" width="4" height="8"/></g></svg>`,
-  paperwork: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="3" y="2" width="10" height="1"/><rect x="3" y="13" width="10" height="1"/><rect x="3" y="2" width="1" height="12"/><rect x="12" y="2" width="1" height="12"/><rect x="5" y="5" width="6" height="1"/><rect x="5" y="7" width="6" height="1"/><rect x="5" y="9" width="4" height="1"/></g></svg>`,
-  pyrolowda: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="5" y="4" width="6" height="6"/><rect x="4" y="6" width="1" height="2"/><rect x="11" y="6" width="1" height="2"/><rect x="6" y="2" width="4" height="2"/><rect x="6" y="10" width="1" height="2"/><rect x="9" y="10" width="1" height="2"/><rect x="5" y="12" width="1" height="2"/><rect x="10" y="12" width="1" height="2"/></g></svg>`,
-  keegabelta: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="6" y="6" width="4" height="4"/><rect x="1" y="7" width="4" height="2"/><rect x="11" y="7" width="4" height="2"/><rect x="7" y="1" width="2" height="4"/><rect x="7" y="11" width="2" height="4"/></g></svg>`,
-  stantawalla: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="5" y="5" width="6" height="6"/><rect x="1" y="9" width="14" height="1"/><rect x="2" y="11" width="12" height="1"/></g></svg>`,
-  jawas_food: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="6" y="1" width="4" height="2"/><rect x="5" y="3" width="6" height="2"/><rect x="4" y="5" width="8" height="9"/><rect x="6" y="7" width="4" height="1" fill="var(--panel)"/><rect x="6" y="10" width="4" height="1" fill="var(--panel)"/></g></svg>`,
-  special_delivery: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="3" y="5" width="10" height="8"/><rect x="2" y="4" width="12" height="2"/><rect x="7" y="7" width="2" height="4"/><rect x="11" y="2" width="2" height="2"/><rect x="10" y="3" width="4" height="1"/><rect x="11" y="4" width="2" height="1"/></g></svg>`
-};
+const ACHV_ICONS = window.CUMedal ? CUMedal.icons('courier') : {};   // médailles : cu-medal.js
 const ACHIEVEMENTS = [
   { key:'first_delivery', check: s => s.deliveredCount >= 1 },
   { key:'five_deliveries', check: s => s.deliveredCount >= 5 },
@@ -9072,9 +9057,11 @@ function renderAchievements(unlockedSet, deliveredCount, boxId){
     </div>
   `;
 }
+// annonce d'un succès : la médaille elle-même (cu-notify.js), sinon un simple texte
+function toastAch(career, key, name){ if(window.cuAch) window.cuAch(career, key, name); else toastShow(T[LANG].achvUnlocked + ' ' + name); }
 function announceAchievement(key){
   const d = T[LANG];
-  toastShow('🏆 ' + d.achvUnlocked + ' ' + d.achvLabels[key]);
+  toastAch('courier', key, d.achvLabels[key]);
   const badgeEl = document.querySelector(`.achv-badge[data-key="${key}"]`);
   pixelBurst(badgeEl || $('courierAchievementsCard'), 20);
 }
@@ -9694,22 +9681,7 @@ function renderShopStats(box, stats){
     </div>
   `;
 }
-const SELLER_ACHV_ICONS = {
-  jawas_food: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="6" y="1" width="4" height="2"/><rect x="5" y="3" width="6" height="2"/><rect x="4" y="5" width="8" height="9"/><rect x="6" y="7" width="4" height="1" fill="var(--panel)"/><rect x="6" y="10" width="4" height="1" fill="var(--panel)"/></g></svg>`,
-  first_sale: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="3" y="6" width="10" height="8"/><rect x="5" y="3" width="6" height="3"/><rect x="6" y="1" width="4" height="2"/><rect x="6" y="9" width="4" height="2" fill="var(--panel)"/></g></svg>`,
-  first_courier_sale: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="1" y="7" width="6" height="6"/><rect x="0" y="5" width="8" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="11" y="7" width="2" height="2"/><rect x="13" y="5" width="2" height="2"/></g></svg>`,
-  five_sales: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="2" y="10" width="12" height="3"/><rect x="3" y="7" width="10" height="3"/><rect x="4" y="4" width="8" height="3"/></g></svg>`,
-  pockets_full: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="6" y="2" width="4" height="2"/><rect x="4" y="4" width="8" height="1"/><rect x="3" y="5" width="10" height="8"/><rect x="4" y="13" width="8" height="1"/></g></svg>`,
-  good_fences: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="2" y="6" width="2" height="8"/><rect x="7" y="4" width="2" height="10"/><rect x="12" y="6" width="2" height="8"/><rect x="1" y="8" width="14" height="2"/></g></svg>`,
-  crafter_confirmed: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="9" y="2" width="5" height="4"/><rect x="7" y="6" width="3" height="2"/><rect x="5" y="8" width="2" height="2"/><rect x="3" y="10" width="2" height="2"/><rect x="1" y="12" width="2" height="2"/></g></svg>`,
-  not_stolen: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="10" y="1" width="2" height="2"/><rect x="9" y="3" width="2" height="2"/><rect x="5" y="5" width="6" height="2"/><rect x="4" y="7" width="8" height="4"/><rect x="5" y="11" width="6" height="2"/></g></svg>`,
-  couldnt_be_bothered: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="3" y="5" width="10" height="7"/><rect x="6" y="3" width="4" height="2"/><rect x="6" y="7" width="4" height="3" fill="var(--panel)"/><rect x="2" y="13" width="2" height="2"/><rect x="4" y="11" width="2" height="2"/><rect x="6" y="9" width="2" height="2"/><rect x="8" y="7" width="2" height="2"/><rect x="10" y="5" width="2" height="2"/><rect x="12" y="3" width="2" height="2"/></g></svg>`,
-  your_wish: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="2" y="9" width="8" height="2"/><rect x="3" y="11" width="6" height="2"/><rect x="9" y="8" width="3" height="1"/><rect x="12" y="6" width="2" height="2"/><rect x="1" y="7" width="2" height="1"/><rect x="6" y="3" width="2" height="2"/></g></svg>`,
-  crafterrrrr: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="3" y="2" width="10" height="2"/><rect x="4" y="4" width="2" height="7"/><rect x="7" y="4" width="2" height="9"/><rect x="10" y="4" width="2" height="5"/><rect x="2" y="13" width="12" height="2"/></g></svg>`,
-  made_with_love: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="3" y="3" width="4" height="4"/><rect x="9" y="3" width="4" height="4"/><rect x="2" y="7" width="12" height="2"/><rect x="4" y="9" width="8" height="2"/><rect x="6" y="11" width="4" height="2"/></g></svg>`,
-  better_than_wikelo: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="6" y="1" width="4" height="2"/><rect x="4" y="3" width="8" height="3"/><rect x="3" y="6" width="10" height="5"/><rect x="5" y="11" width="6" height="2"/><rect x="7" y="13" width="2" height="2"/></g></svg>`,
-  masta_thanks: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="2" y="2" width="12" height="8"/><rect x="4" y="10" width="2" height="2"/><rect x="3" y="12" width="2" height="2"/><rect x="4" y="5" width="2" height="2" fill="var(--panel)"/><rect x="7" y="4" width="2" height="4" fill="var(--panel)"/><rect x="10" y="5" width="2" height="2" fill="var(--panel)"/></g></svg>`
-};
+const SELLER_ACHV_ICONS = window.CUMedal ? CUMedal.icons('seller') : {};   // médailles : cu-medal.js
 const SELLER_ACHIEVEMENTS = [
   { key:'first_sale', check: s => s.salesCount >= 1 },
   { key:'first_courier_sale', check: s => s.courierSalesCount >= 1 },
@@ -9838,7 +9810,7 @@ window.addEventListener('resize', () => {
 });
 function announceSellerAchievement(key){
   const d = T[LANG];
-  toastShow('🏆 ' + d.achvUnlocked + ' ' + d.sellerAchvLabels[key]);
+  toastAch('seller', key, d.sellerAchvLabels[key]);
   const badgeEl = document.querySelector(`.achv-badge[data-skey="${key}"]`);
   pixelBurst(badgeEl || $('sellerAchvCard'), 20);
 }

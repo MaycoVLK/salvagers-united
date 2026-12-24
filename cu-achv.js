@@ -16,24 +16,7 @@
   function safe(p){ try{ return Promise.resolve(p).then(function(r){ return r; }, function(){ return null; }); }catch(e){ return Promise.resolve(null); } }
 
   /* ------------------------------------------------------------------ succès jobber */
-  var S = function(r){ return '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor">' + r + '</g></svg>'; };
-  var HOLE = ' fill="var(--panel)"';
-  var JOB_ICONS = {
-    j_first: S('<rect x="3" y="1" width="8" height="1"/><rect x="3" y="14" width="10" height="1"/><rect x="3" y="1" width="1" height="14"/><rect x="12" y="4" width="1" height="11"/><rect x="11" y="2" width="1" height="2"/><rect x="5" y="4" width="5" height="1"/><rect x="5" y="9" width="2" height="2"/><rect x="7" y="10" width="2" height="2"/><rect x="9" y="7" width="2" height="3"/>'),
-    j_five: S('<rect x="1" y="2" width="14" height="1"/><rect x="1" y="13" width="14" height="1"/><rect x="1" y="2" width="1" height="12"/><rect x="14" y="2" width="1" height="12"/><rect x="3" y="4" width="4" height="3"/><rect x="9" y="4" width="4" height="3"/><rect x="3" y="9" width="4" height="3"/><rect x="9" y="9" width="4" height="3"/>'),
-    j_twenty: S('<rect x="5" y="1" width="2" height="4"/><rect x="9" y="1" width="2" height="4"/><rect x="5" y="5" width="6" height="2"/><rect x="4" y="7" width="8" height="6"/><rect x="5" y="13" width="6" height="1"/><rect x="7" y="8" width="2" height="4"' + HOLE + '/><rect x="6" y="9" width="4" height="2"' + HOLE + '/>'),
-    j_bounty: S('<rect x="7" y="1" width="2" height="4"/><rect x="7" y="11" width="2" height="4"/><rect x="1" y="7" width="4" height="2"/><rect x="11" y="7" width="4" height="2"/><rect x="4" y="3" width="8" height="1"/><rect x="4" y="12" width="8" height="1"/><rect x="3" y="4" width="1" height="8"/><rect x="12" y="4" width="1" height="8"/><rect x="7" y="7" width="2" height="2"/>'),
-    j_escort: S('<rect x="2" y="2" width="12" height="2"/><rect x="2" y="4" width="2" height="5"/><rect x="12" y="4" width="2" height="5"/><rect x="3" y="9" width="2" height="2"/><rect x="11" y="9" width="2" height="2"/><rect x="5" y="11" width="2" height="2"/><rect x="9" y="11" width="2" height="2"/><rect x="7" y="13" width="2" height="2"/><rect x="6" y="5" width="4" height="5"/>'),
-    j_crew: S('<rect x="2" y="3" width="3" height="3"/><rect x="7" y="1" width="2" height="3"/><rect x="6" y="2" width="4" height="1"/><rect x="11" y="3" width="3" height="3"/><rect x="1" y="7" width="5" height="6"/><rect x="6" y="5" width="4" height="9"/><rect x="10" y="7" width="5" height="6"/>'),
-    j_verse: S('<rect x="1" y="7" width="14" height="1"/><rect x="2" y="5" width="3" height="5"/><rect x="1" y="6" width="5" height="3"/><rect x="7" y="4" width="3" height="7"/><rect x="6" y="5" width="5" height="5"/><rect x="12" y="6" width="3" height="3"/>'),
-    j_payday: S('<rect x="3" y="11" width="10" height="3"/><rect x="4" y="8" width="8" height="3"/><rect x="3" y="5" width="10" height="3"/><rect x="4" y="2" width="8" height="3"/><rect x="6" y="3" width="4" height="1"' + HOLE + '/><rect x="6" y="12" width="4" height="1"' + HOLE + '/>'),
-    j_allround: S('<rect x="2" y="7" width="12" height="3"/><rect x="3" y="6" width="10" height="1"/><rect x="3" y="10" width="10" height="1"/><rect x="10" y="3" width="2" height="3"/><rect x="11" y="2" width="2" height="1"/><rect x="4" y="11" width="2" height="3"/><rect x="7" y="8" width="2" height="1"' + HOLE + '/>'),
-    j_pirate: S('<rect x="4" y="2" width="8" height="2"/><rect x="3" y="4" width="10" height="5"/><rect x="5" y="5" width="2" height="2"' + HOLE + '/><rect x="9" y="5" width="2" height="2"' + HOLE + '/><rect x="5" y="9" width="6" height="2"/><rect x="6" y="10" width="1" height="1"' + HOLE + '/><rect x="9" y="10" width="1" height="1"' + HOLE + '/><rect x="2" y="12" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/><rect x="4" y="13" width="8" height="1"/>'),
-    j_clean: S('<rect x="5" y="1" width="6" height="1"/><rect x="3" y="2" width="2" height="1"/><rect x="11" y="2" width="2" height="1"/><rect x="2" y="3" width="1" height="2"/><rect x="13" y="3" width="1" height="2"/><rect x="1" y="5" width="1" height="6"/><rect x="14" y="5" width="1" height="6"/><rect x="2" y="11" width="1" height="2"/><rect x="13" y="11" width="1" height="2"/><rect x="3" y="13" width="2" height="1"/><rect x="11" y="13" width="2" height="1"/><rect x="5" y="14" width="6" height="1"/><rect x="4" y="8" width="2" height="2"/><rect x="6" y="9" width="2" height="2"/><rect x="8" y="7" width="2" height="2"/><rect x="10" y="5" width="2" height="2"/>'),
-    j_host: S('<rect x="1" y="6" width="3" height="4"/><rect x="4" y="5" width="2" height="6"/><rect x="6" y="4" width="2" height="8"/><rect x="8" y="3" width="2" height="10"/><rect x="11" y="4" width="1" height="1"/><rect x="12" y="7" width="3" height="2"/><rect x="11" y="11" width="1" height="1"/><rect x="3" y="10" width="2" height="4"/>'),
-    j_admiral: S('<rect x="2" y="2" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="6" y="6" width="4" height="2"/><rect x="10" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/><rect x="2" y="7" width="2" height="2"/><rect x="4" y="9" width="2" height="2"/><rect x="6" y="11" width="4" height="2"/><rect x="10" y="9" width="2" height="2"/><rect x="12" y="7" width="2" height="2"/>'),
-    j_patron: S('<rect x="6" y="1" width="4" height="2"/><rect x="5" y="3" width="6" height="1"/><rect x="4" y="4" width="8" height="2"/><rect x="3" y="6" width="10" height="7"/><rect x="4" y="13" width="8" height="1"/><rect x="7" y="7" width="2" height="5"' + HOLE + '/><rect x="6" y="8" width="4" height="1"' + HOLE + '/><rect x="6" y="10" width="4" height="1"' + HOLE + '/>')
-  };
+  var JOB_ICONS = window.CUMedal ? CUMedal.icons('jobber') : {};   // médailles : cu-medal.js
   var JOB_KEYS = ['j_first','j_five','j_twenty','j_bounty','j_escort','j_crew','j_verse','j_payday','j_allround','j_pirate','j_clean','j_host','j_admiral','j_patron'];
   var JOB_TXT = {
     fr:{
@@ -145,7 +128,7 @@
     if(seen){
       keys.filter(function(k){ return seen.indexOf(k) === -1; }).forEach(function(k, i){
         setTimeout(function(){
-          try{ toastShow('🏆 ' + (TT().achvUnlocked || '') + ' ' + careers.jobber.name(k)); }catch(e){}
+          try{ toastAch('jobber', k, careers.jobber.name(k)); }catch(e){}
           try{ var el = d.querySelector('.cu-tc-tile[data-c="jobber"][data-k="' + k + '"]'); pixelBurst(el || d.body, 20); }catch(e){}
         }, 500 + i * 900);
       });
@@ -370,7 +353,7 @@
     return '<header class="cu-tc-h"><div><h2>' + esc(u.title) + '</h2><p>' + esc(u.sub) + '</p></div>' +
       '<div class="cu-tc-score" aria-label="' + tot + ' ' + esc(u.of) + ' ' + totOf + '"><b>' + tot + '</b><span>/' + totOf + '</span></div></header>' +
       '<div class="cu-tc-total"><i style="width:' + (totOf ? Math.round(tot / totOf * 100) : 0) + '%"></i></div>' + seg + '<div class="cu-tc-body">' + groups + '</div>' +
-      '<button type="button" class="cu-btn cu-tc-all" data-tc-all>' + esc(u.details) + ' ›</button>';
+      '<button type="button" class="btn s cu-btn cu-tc-all" data-tc-all>' + esc(u.details) + ' ›</button>';
   }
 
   /* info-bulle au survol / focus d'une tuile */

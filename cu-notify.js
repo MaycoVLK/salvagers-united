@@ -127,7 +127,7 @@
     var kn = o.job && window.CULook && CULook.kin && CULook.kin(o.job); if(kn){ el.classList.add('is-org'); el.style.cssText = kn.css; }   // job de mon organisation : ses couleurs
     el.setAttribute('role', o.kind === 'err' ? 'alert' : 'status');
     el.style.setProperty('--life', ms + 'ms');
-    el.innerHTML = '<span class="cu-nt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square">' + (IC[kind] || IC.comms) + '</svg></span>' +
+    el.innerHTML = '<span class="cu-nt-ic' + (o.medal ? ' is-md">' + o.medal : '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square">' + (IC[kind] || IC.comms) + '</svg>') + '</span>' +
       '<div class="cu-nt-b">' + (o.small ? '' : '<div class="cu-nt-k">' + esc(o.kicker || o.k || KICK[L()][kind] || '') + (kn ? kn.html : '') + '</div>') +
       (o.title ? '<div class="cu-nt-t">' + esc(o.title) + '</div>' : '') + (o.text ? '<div class="cu-nt-x">' + esc(o.text) + '</div>' : '') +
       (o.buttons && o.buttons.length ? '<div class="cu-nt-a">' + o.buttons.map(function(b, i){ return '<button type="button" class="' + (b.primary ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-i="' + i + '">' + esc(b.label) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
@@ -336,6 +336,7 @@
       play(k || 'comms'); };
     window.previewNotifSound = function(){ play('comms', true); };
     // messages de confirmation / d'erreur : même pile de cartes
+    window.cuAch = function(career, key, name){ var t = {}; try{ t = T[L()] || {}; }catch(e){} show({ kind:'ach', medal:window.CUMedal ? CUMedal.svg(career, key) : '', kicker:String(t.achvUnlocked || '').replace(/ ?:$/, ''), title:name, ms:9000, action:function(){ try{ CU.go('company'); }catch(e){} } }); };
     window.toastShow = function(msg, danger){ show({ kind:danger ? 'err' : 'ok', text:String(msg || ''), small:true, ms:danger ? 4200 : 2800 }); };
     var oRB = window.refreshNotifBadges;
     if(typeof oRB === 'function') window.refreshNotifBadges = function(){ var r = oRB.apply(this, arguments); Promise.resolve(r).then(function(){ if(!titleFromCache()) titleSoon(); }, titleSoon); return r; };

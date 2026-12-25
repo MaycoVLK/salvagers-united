@@ -2071,6 +2071,7 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-nt-k::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--k); box-shadow:0 0 6px var(--k); animation:cuNtBlink 1s steps(2) infinite; }
 .cu-nt-t{ margin-top:3px; font-family:var(--f-hud); font-weight:700; font-size:.92rem; letter-spacing:.03em; color:var(--text); line-height:1.25; }
 .cu-nt-x{ margin-top:3px; font-size:.84rem; color:var(--text-2); line-height:1.45; overflow-wrap:anywhere; }
+.cu-nt-a{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
 .cu-nt-close{ all:unset; cursor:pointer; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:.75rem; color:var(--muted); }
 .cu-nt-close:hover{ color:var(--text); }
 .cu-nt-life{ position:absolute; left:0; bottom:0; height:2px; width:100%; background:var(--k); box-shadow:0 0 6px var(--k); transform-origin:left; animation:cuNtLife var(--life) linear forwards; }

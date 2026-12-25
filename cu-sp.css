@@ -1044,6 +1044,10 @@ body.sp-on .sp-trade .cu-rt-route{ stroke-width:2.2px; }
 .spx .sp-dk-cta{ flex:1; max-width:320px; margin-left:auto; }
 .spx .sp-dk-cta .hold{ height:56px; font-size:18px; }
 .spx .sp-dk-own{ font-size:14px; color:var(--mute); }
+.spx .crate .see.own:not(#_#_#_#_){ position:static; padding:0; background:none; opacity:1 !important; transform:none !important; color:var(--danger, #ff6a61) !important; }
+.spx .crate .bod > span:has(> .see.own){ flex-wrap:wrap; row-gap:2px !important; }
+.spx .sp-dk-mine{ margin-left:auto; display:flex; gap:10px; }
+.spx .sp-dk-mine .sp-del:not(#_#_#_#_){ color:var(--danger, #ff6a61) !important; }
 @keyframes sp-zoomout{ from{ transform:scale(1.08); } }
 @media (max-width:599.98px){
   .spx .sp-dk-body{ padding:0 20px 28px; gap:28px; }

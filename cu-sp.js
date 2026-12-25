@@ -47,7 +47,7 @@
       dep:'Tâches en cours', depNone:'Aucune tâche en cours.', depPost:'Voir les jobs', rfIn:'dans {t}', unreadN:'{n} demande(s) non lue(s)', from:'de {n}',
       prof:'Profil et réglages', createS:'Créer', radio:'Radio', radioS:'Choisis ta station', radioOn:'EN DIRECT', arcade:'Arcade', arcadeS:'3 JEUX', off:'Hors service', menu:'Mon menu', online:'en ligne', act:'Activité de la semaine',
       hold:'Maintiens…', nextGo:'Voir le prochain départ', nextIn:'Prochain départ · {t}', nextJobs:'Voir les jobs',
-      dr:{ lot:'LOT', unit:'l\'unité', lotP:'le lot', qty:'Quantité', offer:'Ton prix', offerPh:'Prix proposé (facultatif)', msg:'Message', msgPh:'Un mot pour le vendeur (facultatif)', total:'Total', send:'Maintenir · envoyer la demande', own:'C\'est ton annonce.', edit:'Modifier', login:'Se connecter pour acheter', shop:'Voir le shop', stock:'en stock', opt:'Option', mats:'Ressources nécessaires', desc:'Description', none:'Pas de description.', deliv:'Un coursier peut te l\'apporter dans Stanton, Pyro ou Nyx.', how:'Comment ça se passe', seller:'Vendeur', price:'Prix', your:'Ta demande' },
+      dr:{ lot:'LOT', unit:'l\'unité', lotP:'le lot', qty:'Quantité', offer:'Ton prix', offerPh:'Prix proposé (facultatif)', msg:'Message', msgPh:'Un mot pour le vendeur (facultatif)', total:'Total', send:'Maintenir · envoyer la demande', own:'C\'est ton annonce.', edit:'Modifier', del:'Supprimer', login:'Se connecter pour acheter', shop:'Voir le shop', stock:'en stock', opt:'Option', mats:'Ressources nécessaires', desc:'Description', none:'Pas de description.', deliv:'Un coursier peut te l\'apporter dans Stanton, Pyro ou Nyx.', how:'Comment ça se passe', seller:'Vendeur', price:'Prix', your:'Ta demande' },
       foot:{ tag:'Livraisons et marché entre joueurs · Stanton · Pyro · Nyx', pay:'Paiement à la remise · risques inclus dans la commission', terms:'Conditions', privacy:'Confidentialité', contact:'Contact', faq:'FAQ', overlay:'Overlay en jeu', discord:'Rejoindre le Discord', legal:'Projet communautaire non officiel, non affilié à CIG. Star Citizen® et Cloud Imperium® sont des marques de Cloud Imperium Rights LLC.', uex:'Données d\'items : UEX Corp · prix indicatifs' },
       st:{ board:'EMBARQUEMENT', ok:'À L\'HEURE', late:'EN ATTENTE', gone:'PARTI', live:'EN VOL', red:'PYRO', ready:'PRÊT', unread:'NON LU', run:'EN COURS' },
       types:{ order:'Commande', courier:'Livraison', job:'Contrat', event:'Event', route:'Route', refinery:'Raffinerie', msg:'Message' },
@@ -79,7 +79,7 @@
       prof:'Profile & settings', createS:'Create',
       radio:'Radio', radioS:'Pick your station', radioOn:'ON AIR', arcade:'Arcade', arcadeS:'3 GAMES', off:'Off duty', menu:'My menu', online:'online', act:'This week\'s activity',
       hold:'Hold…', nextGo:'See next departure', nextIn:'Next departure · {t}', nextJobs:'See jobs',
-      dr:{ lot:'LOT', unit:'per unit', lotP:'for the lot', qty:'Quantity', offer:'Your price', offerPh:'Offer (optional)', msg:'Message', msgPh:'A word for the seller (optional)', total:'Total', send:'Hold · send the request', own:'This is your listing.', edit:'Edit', login:'Sign in to buy', shop:'View the shop', stock:'in stock', opt:'Option', mats:'Materials needed', desc:'Description', none:'No description.', deliv:'A courier can bring it to you in Stanton, Pyro or Nyx.', how:'How it works', seller:'Seller', price:'Price', your:'Your request' },
+      dr:{ lot:'LOT', unit:'per unit', lotP:'for the lot', qty:'Quantity', offer:'Your price', offerPh:'Offer (optional)', msg:'Message', msgPh:'A word for the seller (optional)', total:'Total', send:'Hold · send the request', own:'This is your listing.', edit:'Edit', del:'Delete', login:'Sign in to buy', shop:'View the shop', stock:'in stock', opt:'Option', mats:'Materials needed', desc:'Description', none:'No description.', deliv:'A courier can bring it to you in Stanton, Pyro or Nyx.', how:'How it works', seller:'Seller', price:'Price', your:'Your request' },
       foot:{ tag:'Player deliveries and market · Stanton · Pyro · Nyx', pay:'Payment on delivery · risk included in the commission', terms:'Terms', privacy:'Privacy', contact:'Contact', faq:'FAQ', overlay:'In-game overlay', discord:'Join the Discord', legal:'Unofficial community project, not affiliated with CIG. Star Citizen® and Cloud Imperium® are trademarks of Cloud Imperium Rights LLC.', uex:'Item data: UEX Corp · indicative prices' },
       st:{ board:'BOARDING', ok:'ON TIME', late:'WAITING', gone:'DEPARTED', live:'IN FLIGHT', red:'PYRO', ready:'READY', unread:'UNREAD', run:'RUNNING' },
       types:{ order:'Order', courier:'Delivery', job:'Contract', event:'Event', route:'Route', refinery:'Refinery', msg:'Message' },
@@ -537,7 +537,7 @@
     var seg = S.mkSeg, list = [], sellers = {};
     try{
       if(seg === 0){ list = marketplaceFeedCache || []; sellers = marketplaceSellerMapCache || {}; }
-      else if(seg === 1){ list = resourceRequestsFeedCache || []; sellers = Object.assign({}, resourceRequestsSellerMapCache || {}, resourceRequestsShopMapCache || {}); }
+      else if(seg === 1){ list = (myOpenRequestsCache || []).concat(resourceRequestsFeedCache || []); sellers = Object.assign({}, resourceRequestsSellerMapCache || {}, resourceRequestsShopMapCache || {}); if(me()) sellers[me()] = prof() || {}; }
       else { list = blueprintsFeedCache || []; sellers = blueprintsSellerMapCache || {}; }
     }catch(e){}
     return { list:list, sellers:sellers };
@@ -597,12 +597,20 @@
         (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="" loading="lazy">' : pic(S.mkSeg === 2 ? 'bp' : catIc(x.category_id), 76)) + '</span>' +
       '<span class="bod"><span class="cd" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.item_name) + '</span>' +
         (name ? '<span class="mono" style="font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name) + '</span>' : '') +
-        '<span style="display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;gap:8px"><span class="mono" style="font-size:18px;font-weight:700;color:var(--a);white-space:nowrap">' + esc(priceTxt(x)) + '</span><span class="see">' + esc(S.mkSeg === 1 ? t.mk.have : t.mk.see) + '</span></span></span></button>';
+        '<span style="display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;gap:8px"><span class="mono" style="font-size:18px;font-weight:700;color:var(--a);white-space:nowrap">' + esc(priceTxt(x)) + '</span><span class="see' + (S.mkSeg === 1 && x.seller_id === me() ? ' own' : '') + '">' + esc(S.mkSeg !== 1 ? t.mk.see : x.seller_id === me() ? t.dr.del : t.mk.have) + '</span></span></span></button>';
+  }
+  /* supprimer une de ses publications : la confirmation et l'écriture restent dans cu-app.js, qui répond true si c'est fait */
+  async function removeOwn(id, fn){
+    var ok = false; try{ ok = await w[fn](id); }catch(e){ console.error(e); }
+    if(!ok) return;
+    if(S.myL) S.myL = S.myL.filter(function(x){ return x.id !== id; });
+    closeDrawer(); render();
   }
   function openCrate(id, kind){
     if(kind === 'want'){
-      var r = null; try{ r = (resourceRequestsFeedCache || []).find(function(x){ return x.id === id; }); }catch(e){}
+      var r = null; try{ r = (myOpenRequestsCache || []).concat(resourceRequestsFeedCache || []).find(function(x){ return x.id === id; }); }catch(e){}
       if(!r) return;
+      if(r.seller_id === me()){ removeOwn(id, 'deleteResourceRequest'); return; }   // la mienne : on la retire, on ne se fait pas d'offre
       if(guest()){ call('needLogin', 'offer'); return; }
       var b = d.createElement('button'); b.dataset.requestId = r.id; b.dataset.itemName = r.item_name; b.dataset.qty = r.quantity; b.dataset.sellerId = r.seller_id;
       call('openResourceOfferModal', b); return;
@@ -779,7 +787,7 @@
         sec(t.dr.how, '<ol class="sp-dk-steps">' + steps.map(function(st, i){ return '<li><span class="n cd">0' + (i + 1) + '</span><span class="tx">' + esc(noTags(st)) + '</span></li>'; }).join('') + '</ol>' +
           (!bp ? '<div class="sp-dk-note">' + pic('cargo', 16) + '<span>' + esc(t.dr.deliv) + '</span></div>' : '')) +
       '</div>' +
-      '<div class="sp-drfoot sp-dk-foot">' + (own ? '<span class="sp-dk-own">' + esc(t.dr.own) + '</span><button type="button" class="btn s" style="margin-left:auto" data-act="drEdit:' + (bp ? 'bp:' : 'item:') + esc(x.id) + '">' + esc(t.dr.edit) + '</button>'
+      '<div class="sp-drfoot sp-dk-foot">' + (own ? '<span class="sp-dk-own">' + esc(t.dr.own) + '</span><span class="sp-dk-mine"><button type="button" class="btn s sp-del" data-act="drDel:' + (bp ? 'bp:' : 'item:') + esc(x.id) + '">' + esc(t.dr.del) + '</button><button type="button" class="btn s" data-act="drEdit:' + (bp ? 'bp:' : 'item:') + esc(x.id) + '">' + esc(t.dr.edit) + '</button></span>'
         : guest() ? '<button type="button" class="btn p" style="margin-left:auto" data-act="drLogin">' + esc(t.dr.login) + ' ' + ARR + '</button>'
         : '<div class="sp-dk-tot"><span class="sp-dk-k">' + esc(t.dr.total) + '</span><b class="mono" data-drtot>' + num(drTotal0()) + ' aUEC</b></div><div class="sp-dk-cta">' + holdBtn('drSend', t.dr.send, 'on-a') + '</div>') + '</div>' +
       '</aside>';
@@ -956,6 +964,7 @@
     if(a === 'msg2'){ call('onMessagesBtnClick'); return; }
     if(a === 'drSend'){ drSend(); return; }
     if(a === 'drClose'){ closeDrawer(); return; }
+    if(a.indexOf('drDel:') === 0){ removeOwn(a.split(':').pop(), a.indexOf(':bp:') > 0 ? 'deleteBlueprint' : 'deleteListing'); return; }
     if(a.indexOf('drEdit:') === 0){ closeDrawer(); call(a.indexOf(':bp:') > 0 ? 'openEditBlueprint' : 'openEditListing', a.split(':').pop()); return; }
     if(a.indexOf('shop:') === 0){ closeDrawer(); call('openSellerShop', a.slice(5)); return; }
     if(a === 'drLogin'){ call('needLogin', 'buy'); return; }

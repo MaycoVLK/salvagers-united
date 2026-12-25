@@ -15,6 +15,17 @@
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function para(msg){ return esc(msg).split(/\n+/).map(function(p){ return '<p>' + p + '</p>'; }).join(''); }
 
+  /* « maintenir pour confirmer » : la fenêtre se ferme doigt encore posé ; au relâché, le clic tomberait
+     sur ce qu'il y a dessous (une autre annonce s'ouvrait). On l'avale. */
+  var held = false;
+  ['pointerup', 'pointercancel'].forEach(function(n){ d.addEventListener(n, function(){ held = false; }, true); });
+  function swallow(){
+    var stop = function(e){ e.preventDefault(); e.stopPropagation(); };
+    d.addEventListener('click', stop, true);
+    var off = function(){ d.removeEventListener('pointerup', off, true); d.removeEventListener('pointercancel', off, true); setTimeout(function(){ d.removeEventListener('click', stop, true); }, 350); };
+    d.addEventListener('pointerup', off, true); d.addEventListener('pointercancel', off, true);
+  }
+
   var open = null;
   function cuConfirm(msg, o){
     o = o || {};
@@ -33,6 +44,7 @@
       function done(v){
         if(!m.parentNode) return;
         d.removeEventListener('keydown', key, true); open = null;
+        if(held) swallow();
         m.classList.remove('in'); setTimeout(function(){ if(m.parentNode) m.remove(); }, 220);
         try{ if(prev && prev.focus) prev.focus(); }catch(e){}
         resolve(v);
@@ -43,6 +55,7 @@
         else if(e.key === 'Tab'){ var f = m.querySelectorAll('button'); if(e.shiftKey && d.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); } else if(!e.shiftKey && d.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); } }
       }
       d.addEventListener('keydown', key, true);
+      m.addEventListener('pointerdown', function(){ held = true; }, true);
       m.addEventListener('click', function(e){ if(e.target === m){ done(false); return; } var b = e.target.closest('[data-dlg]'); if(b) done(b.getAttribute('data-dlg') === '1'); });
       open = { done:done };
     });

@@ -542,7 +542,7 @@
 
   /* ------------------------------------------------------------------ branchement */
   w.CUOrg = {
-    ready:function(){ return S.ok && !S.miss && !guest(); }, mine:org, tag:tagOf, emblem:emblem, load:load, glyph:function(o){ return G[o && o.glyph] || G.wing; }, lockIcon:IC.lock, pack:pack,   // pack : Gestion essaie le thème d'une organisation
+    ready:function(){ return S.ok && !S.miss && !guest(); }, mine:org, tag:tagOf, emblem:emblem, load:load, glyph:function(o){ return G[o && o.glyph] || G.wing; }, lockIcon:IC.lock,
     // étiquette d'un job réservé (cartes, fiche) : cadenas + sigle ; celui d'une ancienne organisation garde un cadenas seul
     lock:function(j){ var k = w.CULook && w.CULook.kin && w.CULook.kin(j); if(k) return k.html; if(!j || !j.org_id) return ''; var o = org(), mine = o && o.id === j.org_id; return '<span class="cu-olock" title="' + esc(mine ? o.name : 'Organisation') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC.lock + '"/></svg>' + esc(mine ? tagOf(o.name) : 'ORG') + '</span>'; },
     brief:dashHtml, open:function(tab){ if(tab) S.tab = tab; S.scr = 'home'; w.CU.go('org'); }

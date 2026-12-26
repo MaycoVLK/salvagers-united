@@ -487,7 +487,6 @@ const T = {
     shopLocSystemLbl:"Système", shopLocNameLbl:"Lieu (optionnel)", phShopLoc:"ex: Lorville, Area18, Theta Station...",
     shopLogoDropText:"Glisse une image ici, ou clique pour choisir un logo", shopLogoDropHint:"PNG, JPG ou GIF",
     shopPreviewTitle:"Aperçu en direct — à quoi ressemblera ta page boutique", shopPreviewNoName:"Nom de ta boutique", shopPreviewNoDesc:"La description apparaîtra ici…",
-    statusPopTitle:"TON STATUT", statusPh:"ex : En vacances jusqu'au 20/10", statusHint:"Texte libre · Entrée pour enregistrer", statusClear:"EFFACER", statusSave:"ENREGISTRER", statusSet:"+ Ajouter un statut", statusSaved:"Statut mis à jour", statusErr:"Impossible d'enregistrer le statut",
     shopsDirTitle:"Tous les shops", shopsDirSearchPh:"Rechercher un shop, un vendeur, un lieu…", shopsDirEntryTxt:"Cherche, trie, trouve ton prochain vendeur.", shopsDirViewAll:"VOIR TOUS LES SHOPS ▸", shopsDirSortNewest:"LES PLUS RÉCENTS", shopsDirSortSales:"PLUS DE VENTES", shopsDirSortBp:"PLUS DE BLUEPRINTS", shopsDirSortListings:"PLUS D'ANNONCES", shopsDirSortName:"A → Z", shopsDirCount:"{n} SHOPS", shopsDirNone:"Aucun shop ne correspond.", shopsDirSales:"{n} ventes", shopsDirListings:"{n} annonces", shopsDirBp:"{n} BP",
     homeNewOrder:"+ NOUVELLE COMMANDE", unlockSales:"{n} ventes", frameLbl:"Cadre", frameNone:"Aucun", frameDrops:"Pixels qui tombent", frameOrbit:"Coins orbitaux", frameSkyline:"Vue sur la ville", frameCliff:"Falaise glacée", frameCockpit:"Poste de pilotage", frameGodray:"Lumière divine", frameCavern:"Caverne luminescente", unlockCRank:"Rang coursier : ", frameNeon:"Néon pulsé", frameShield:"Bombardement", frameNyx:"Nyx", framePyro:"Pyro", frameStanton:"Stanton", frameTrail:"Manœuvre", frameCoins:"Poignée de main", frameCrates:"Largage", frameBolts:"Éclairs", frameAmmo:"Armée", frameRoute:"Vitesse lumière", frameFlash:"Flashs", frameForge:"Forge", frameHearts:"Cœurs", frameFifteen:"Poches pleines", frameGlitch:"Glitch", frameShatter:"Éclats", unlockRank:"Rang vendeur : ", unlockCAch:"Succès coursier : ", companyTitle:"ENTREPRISE DE LIVRAISON", companyCustomize:"PERSONNALISER", companyCreate:"CRÉER MON ENTREPRISE", companyNoShop:"Donne un nom, un logo et un style à ton entreprise : ils sont partagés avec ton shop.", unlockUpvotes:"{n} upvotes", unlockAch:"Succès : ", lockedTip:"Pour débloquer : ", unlockedTip:"Condition : ", shopLinkCopied:"Lien de la boutique copié !", shopShareTitle:"Copier le lien de la boutique", loginShopHint:"Connecte-toi pour accéder à la boutique partagée.", offerCancelBtn:"ANNULER", offerCancelConfirm:"Annuler ce desired item ? L'autre joueur sera prévenu.", offerCancelConfirmCourier:"Annuler ? La course sera retirée et le coursier qui l'a prise sera prévenu.", offerCancelled:"Annulé.", cancelledDeliveryTitle:"Livraison annulée", cancelledDeliveryIntro:"Une livraison que tu avais prise a finalement été annulée :", cancelledDeliveryMsg:"Le joueur a annulé cette livraison (desired item). Elle a été retirée de ta liste.", newDesiredBtn:"+ DESIRED ITEM", createMenuOrder:"Nouvelle commande (objets en boutique)", createMenuDesired:"Poster un desired item (introuvable en boutique)",
     classicOrderNote:"COMMANDE CLASSIQUE : uniquement des objets achetables dans une boutique en jeu — le coursier les achète puis te les livre. Un objet introuvable en boutique (loot, craft, rare…) ? Poste plutôt un desired item.", classicOrderLink:"POSTER UN DESIRED ITEM ▸",
@@ -662,7 +661,6 @@ const T = {
     shopLocSystemLbl:"System", shopLocNameLbl:"Location (optional)", phShopLoc:"e.g. Lorville, Area18, Theta Station...",
     shopLogoDropText:"Drop an image here, or click to choose a logo", shopLogoDropHint:"PNG, JPG or GIF",
     shopPreviewTitle:"Live preview — what your shop page will look like", shopPreviewNoName:"Your shop name", shopPreviewNoDesc:"Your description will show up here…",
-    statusPopTitle:"YOUR STATUS", statusPh:"e.g. On vacation until Oct 20", statusHint:"Free text · Enter to save", statusClear:"CLEAR", statusSave:"SAVE", statusSet:"+ Set a status", statusSaved:"Status updated", statusErr:"Could not save the status",
     shopsDirTitle:"All shops", shopsDirSearchPh:"Search a shop, a seller, a location…", shopsDirEntryTxt:"Search them, sort them, find your next seller.", shopsDirViewAll:"VIEW ALL SHOPS ▸", shopsDirSortNewest:"NEWEST", shopsDirSortSales:"MOST SALES", shopsDirSortBp:"MOST BLUEPRINTS", shopsDirSortListings:"MOST LISTINGS", shopsDirSortName:"A → Z", shopsDirCount:"{n} SHOPS", shopsDirNone:"No shop matches.", shopsDirSales:"{n} sales", shopsDirListings:"{n} listings", shopsDirBp:"{n} BP",
     homeNewOrder:"+ NEW ORDER", unlockSales:"{n} sales", frameLbl:"Frame", frameNone:"None", frameDrops:"Falling pixels", frameOrbit:"Orbiting corners", frameSkyline:"City window", frameCliff:"Frozen cliff", frameCockpit:"Cockpit view", frameGodray:"Heaven's light", frameCavern:"Glowing cavern", unlockCRank:"Courier rank: ", frameNeon:"Pulsing neon", frameShield:"Bombardment", frameNyx:"Nyx", framePyro:"Pyro", frameStanton:"Stanton", frameTrail:"Maneuver", frameCoins:"Handshake", frameCrates:"Airdrop", frameBolts:"Lightning", frameAmmo:"Army", frameRoute:"Lightspeed", frameFlash:"Flashes", frameForge:"Forge", frameHearts:"Hearts", frameFifteen:"Full pockets", frameGlitch:"Glitch", frameShatter:"Shattered", unlockRank:"Seller rank: ", unlockCAch:"Courier achievement: ", companyTitle:"DELIVERY COMPANY", companyCustomize:"CUSTOMIZE", companyCreate:"CREATE MY COMPANY", companyNoShop:"Give your company a name, a logo and a style: they are shared with your shop.", unlockUpvotes:"{n} upvotes", unlockAch:"Achievement: ", lockedTip:"To unlock: ", unlockedTip:"Requirement: ", shopLinkCopied:"Shop link copied!", shopShareTitle:"Copy shop link", loginShopHint:"Sign in to open the shared shop.", offerCancelBtn:"CANCEL", offerCancelConfirm:"Cancel this desired item? The other player will be notified.", offerCancelConfirmCourier:"Cancel? The delivery will be removed and the courier who took it will be notified.", offerCancelled:"Cancelled.", cancelledDeliveryTitle:"Delivery cancelled", cancelledDeliveryIntro:"A delivery you had taken was finally cancelled:", cancelledDeliveryMsg:"The player cancelled this delivery (desired item). It has been removed from your list.", newDesiredBtn:"+ DESIRED ITEM", createMenuOrder:"New order (shop items)", createMenuDesired:"Post a desired item (not sold in shops)",
     classicOrderNote:"CLASSIC ORDER: only items you can buy in an in-game shop — the courier buys them and delivers them to you. Item not sold in shops (loot, crafted, rare…)? Post a desired item instead.", classicOrderLink:"POST A DESIRED ITEM ▸",
@@ -3184,7 +3182,7 @@ async function loadShopsDirData(){
   const ids = shops.map(sh => sh.id);
   let profs = {};
   if(ids.length){
-    const { data } = await sb.from('profiles').select('id,discord_username,rsi_handle,status_text,status_color').in('id', ids);
+    const { data } = await sb.from('profiles').select('id,discord_username,rsi_handle').in('id', ids);
     (data||[]).forEach(p => { profs[p.id] = p; });
   }
   shopsDirData = shops.map(sh => ({ shop: sh, prof: profs[sh.id] || {}, sales: sales[sh.id]||0, listings: lists[sh.id]||0, bps: bps[sh.id]||0 }));
@@ -3228,8 +3226,6 @@ function renderShopsDirectory(){
   grid.innerHTML = list.map(r => {
     const sh = r.shop, col = normalizeShopColor(sh.theme_color);
     const logo = sh.logo_url ? `<img loading="lazy" decoding="async" src="${escHtml(sh.logo_url)}" alt="">` : escHtml((sh.shop_name[0]||'?').toUpperCase());
-    const st = (r.prof.status_text || '').trim(), sc = validStatusColor(r.prof.status_color);
-    const stHtml = st ? `<span class="sd-status" style="--st:${sc || 'var(--muted)'}">${sc ? '<span class="dot"></span>' : ''}<span class="t">${escHtml(st)}</span></span>` : '';
     let since = '';
     const ds = sh.created_at ? Math.floor((Date.now() - new Date(sh.created_at).getTime()) / 86400000) : null;
     if(ds !== null && !isNaN(ds)) since = ds < 7 ? d.sdSinceWeek : d.sdSinceDays.replace('{n}', ds);
@@ -3238,7 +3234,7 @@ function renderShopsDirectory(){
       <div class="sd-banner shop-texture-host"><div class="shop-texture-layer ${(SHOP_TEXTURE_PRESETS.find(t => t.key === (sh.texture || DEFAULT_SHOP_TEXTURE)) || SHOP_TEXTURE_PRESETS[1]).cls}"></div></div>
       <div class="sd-body">
         <div class="sd-logo">${logo}</div>
-        <div style="display:flex; flex-direction:column; gap:4px;"><span class="sd-name">${escHtml(sh.shop_name)}</span><span class="sd-tag">${escHtml(sh.description || '')}</span>${stHtml}</div>
+        <div style="display:flex; flex-direction:column; gap:4px;"><span class="sd-name">${escHtml(sh.shop_name)}</span><span class="sd-tag">${escHtml(sh.description || '')}</span></div>
         <div class="sd-stats"><span><b class="o">${r.sales}</b> ${d.sdSales}</span><span><b>${r.listings}</b> ${d.sdListings}</span><span><b>${r.bps}</b> ${d.sdBp}</span></div>
         <div class="sd-foot"><span class="since">${since}</span><span class="visit mk-btn">${d.sdVisit}</span></div>
       </div>
@@ -6804,7 +6800,6 @@ async function openSellerShop(sellerId){
     }
   }
   $('shopOwnerName').textContent = '▸ ' + (p ? displayName(p) : '—');
-  renderShopStatus(p, isOwner);
   if(descEl && shop?.description){ descEl.textContent = shop.description; descEl.hidden = false; }
   const grid = $('shopListingsGrid');
   const resGrid = $('shopResourceRequestsGrid');
@@ -6863,93 +6858,6 @@ async function openSellerShop(sellerId){
   loadShopUpvotes(sellerId, isOwner, stats ? stats.upvoteCount : undefined);
 }
 
-// ===== Statut joueur =====
-const STATUS_COLORS = ['#3dff7a','#ffb020','#ff4d4d','#4da3ff','#a56bff','#ffffff'];
-let statusDraftColor = '';
-let statusViewingIsOwner = false;
-function validStatusColor(c){ return (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)) ? c : ''; }
-function renderShopStatus(p, isOwner){
-  const wrap = $('shopStatusWrap'), pill = $('shopStatusPill'); if(!wrap || !pill) return;
-  const d = T[LANG];
-  statusViewingIsOwner = !!isOwner;
-  const txt = ((p && p.status_text) || '').trim();
-  const col = validStatusColor(p && p.status_color);
-  closeStatusEditor();
-  if(!txt && !isOwner){ wrap.hidden = true; return; }
-  wrap.hidden = false;
-  pill.className = 'status-pill' + (isOwner ? ' editable' : '') + (txt ? '' : ' empty');
-  pill.style.setProperty('--st-col', col || 'var(--border)');
-  pill.disabled = false; pill.style.pointerEvents = isOwner ? '' : 'none';
-  pill.textContent = '';
-  if(txt){
-    const dot = document.createElement('span'); dot.className = 'status-dot' + (col ? '' : ' none'); pill.appendChild(dot);
-    const t = document.createElement('span'); t.className = 'status-txt'; t.textContent = txt; pill.appendChild(t);
-    if(isOwner){ const pen = document.createElement('span'); pen.className = 'status-pen'; pen.textContent = '✎'; pill.appendChild(pen); }
-  } else {
-    pill.textContent = d.statusSet;
-  }
-  pill.dataset.txt = txt; pill.dataset.col = col;
-}
-function renderStatusSwatches(){
-  const box = $('statusSwatches'); if(!box) return;
-  box.innerHTML = '';
-  const none = document.createElement('button'); none.type = 'button'; none.className = 'status-swatch none' + (!statusDraftColor ? ' sel' : ''); none.textContent = '∅';
-  none.onclick = () => { statusDraftColor = ''; onStatusInput(); renderStatusSwatches(); };
-  box.appendChild(none);
-  STATUS_COLORS.forEach(c => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'status-swatch' + (statusDraftColor.toLowerCase() === c ? ' sel' : ''); b.style.setProperty('--sw', c);
-    b.onclick = () => { statusDraftColor = c; onStatusInput(); renderStatusSwatches(); };
-    box.appendChild(b);
-  });
-  const cust = document.createElement('label'); cust.className = 'status-swatch custom' + (statusDraftColor && !STATUS_COLORS.includes(statusDraftColor.toLowerCase()) ? ' sel' : '');
-  const inp = document.createElement('input'); inp.type = 'color'; inp.value = statusDraftColor || '#ffb020';
-  inp.oninput = () => { statusDraftColor = inp.value; onStatusInput(); };
-  inp.onchange = () => renderStatusSwatches();
-  cust.appendChild(inp); box.appendChild(cust);
-}
-function onStatusInput(){
-  const inp = $('statusInput'); if(!inp) return;
-  $('statusCount').textContent = inp.value.length + '/40';
-  const row = $('statusInputRow'), dot = $('statusInputDot');
-  row.style.setProperty('--st-col', statusDraftColor || 'var(--muted)');
-  dot.classList.toggle('none', !statusDraftColor);
-}
-function toggleStatusEditor(ev){
-  if(ev) ev.stopPropagation();
-  if(!statusViewingIsOwner) return;
-  const pop = $('statusPop');
-  if(!pop.hidden){ closeStatusEditor(); return; }
-  const pill = $('shopStatusPill');
-  $('statusInput').value = pill.dataset.txt || '';
-  statusDraftColor = pill.dataset.col || '';
-  renderStatusSwatches(); onStatusInput();
-  if(window.innerWidth <= 600){ pop.classList.add('sheet'); document.body.appendChild(pop); }
-  pop.hidden = false;
-  setTimeout(() => { const i = $('statusInput'); if(i) i.focus(); }, 30);
-}
-function closeStatusEditor(){
-  const pop = $('statusPop'); if(!pop) return;
-  pop.hidden = true;
-  const wrap = $('shopStatusWrap');
-  if(pop.classList.contains('sheet') && wrap){ pop.classList.remove('sheet'); wrap.appendChild(pop); }
-}
-document.addEventListener('click', e => {
-  const pop = $('statusPop'); if(!pop || pop.hidden) return;
-  if(!e.target.closest('#shopStatusWrap') && !e.target.closest('#statusPop')) closeStatusEditor();
-});
-async function persistStatus(text, color){
-  if(!session) return;
-  const { error } = await sb.from('profiles').update({ status_text: text || null, status_color: text ? (color || null) : null }).eq('id', session.user.id);
-  if(error){ toastShow(T[LANG].statusErr + ' : ' + error.message, true); return; }
-  if(profile){ profile.status_text = text || null; profile.status_color = text ? (color || null) : null; }
-  renderShopStatus({ status_text: text, status_color: color }, true);
-  toastShow(T[LANG].statusSaved);
-}
-function saveStatus(){
-  const text = ($('statusInput').value || '').trim().slice(0,40);
-  persistStatus(text, validStatusColor(statusDraftColor));
-}
-function clearStatus(){ persistStatus('', ''); }
 let shopStatsCtx = null;
 function shopStatTiles(sales, listings, bps){
   const d = T[LANG], c = shopStatsCtx || {}, st = c.stats || null;

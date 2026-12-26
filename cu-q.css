@@ -151,7 +151,7 @@ html[data-da="quantum"] :is(.gear-btn, .messages-btn, .avatar-gear-btn, .online-
 html[data-da="quantum"] .online-badge-dot{ background:var(--accent) !important; box-shadow:0 0 8px var(--accent) !important; }
 html[data-da="quantum"] :is(.lb-seg, .dt-ampm-toggle, .lang-row){ border-color:var(--line); background:rgb(var(--kw, 236 232 225) / .03); clip-path:var(--clip-sm); }
 html[data-da="quantum"] :is(.lb-seg, .dt-ampm-toggle) button, html[data-da="quantum"] .lang-btn{ font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.9rem !important; letter-spacing:.05em !important; }
-html[data-da="quantum"] :is(.mkt-tag, .listing-tag, .mk-chip, .lb-chip, .status-pill, .chip){ font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.68rem !important; letter-spacing:.1em !important; }
+html[data-da="quantum"] :is(.mkt-tag, .listing-tag, .mk-chip, .lb-chip, .chip){ font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.68rem !important; letter-spacing:.1em !important; }
 html[data-da="quantum"] .mk-chip{ clip-path:var(--clip-sm); }
 html[data-da="quantum"] .mk-chip:is(.on, :hover){ color:var(--q-ink) !important; border-color:var(--line-2) !important; background:rgb(var(--kw, 236 232 225) / .08) !important; }
 

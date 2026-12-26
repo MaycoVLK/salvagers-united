@@ -3,7 +3,7 @@
    Quatre écrans : À traiter, Membres, Organisations, Chiffres. Même construction partout :
    une liste, et la fiche de l'élément choisi. Ordinateur : côte à côte. Téléphone : la fiche
    s'ouvre en plein écran, ses boutons restent en bas, le Retour du navigateur la referme.
-   Données : rpc admin_dashboard, admin_members, admin_overlay_stats, admin_heavy_photos, admin_reports, admin_orgs.
+   Données : rpc admin_dashboard, admin_members, admin_overlay_stats, admin_heavy_photos, admin_reports, admin_orgs, admin_org_jobs.
    API : CUAdmin.state() / set(state) (cu-history.js) · loadAdmin() · loadCourierApplications() (rafraîchir les demandes).
    ===================================================================== */
 (function(){
@@ -24,6 +24,7 @@
       q:{ courier:'Retirer le rôle de coursier à {n} ?', seller:'Suspendre les ventes de {n} ? Ses annonces ne seront plus modifiables.', adminOn:'Donner à {n} l\'accès complet à la gestion ?', adminOff:'Retirer l\'accès admin à {n} ?', reset:'Effacer la progression de {n} ? Commandes, ventes et succès seront supprimés. C\'est définitif.' },
       saved:'Enregistré.', reset:'Remettre la progression à zéro', resetOk:'Progression effacée.', err:'Impossible : ',
       mem:['1 membre', '{n} membres'], boss:'Chef', noBoss:'Sans chef', ver:['Vérifiée', 'Confirme que c\'est la vraie organisation'], dis:'Discord relié', disL:'Discord', yesW:'Relié', noW:'Non', role:{ owner:'Chef', officer:'Officier', member:'Membre' }, add:'Ajouter un joueur', addOk:'{n} ajouté à {o}.', move:'{n} est déjà dans une autre organisation. Le déplacer vers {o} ?', out:'Retirer de l\'organisation', outQ:'Retirer {n} de {o} ?', del:'Supprimer l\'organisation', delQ:'Supprimer {n} ? C\'est définitif.', orgNo:'Aucune organisation.',
+      th:'Thème', thNo:'Pas de thème', thB:{ '':'Terminal', neon:'Néon', bord:'Matériel de bord', retro:'Rétro' }, thOn:'Essayer', thOff:'Arrêter l\'essai', thS:'Aperçu pour toi seul', oj:'Jobs réservés', ojL:['1 job en cours', '{n} jobs en cours'], ojNo:'Aucun job ou event réservé pour l\'instant.', ojErr:'Jobs indisponibles pour le moment.', jf:{ pay:'Récompense', loc:'Lieu', at:'Départ', seats:'Places', by:'Créé par', crew:'Participants' },
       p:{ 7:'7 jours', 30:'30 jours' }, vis:'Visiteurs', sig:'Inscrits', ov:'Overlay', ovS:'{a} actifs, {d} téléchargements', tot:'{n} membres au total', prev:'{n} par rapport aux {p} jours d\'avant', same:'Autant que les {p} jours d\'avant', visS:'personnes différentes',
       today:'Aujourd\'hui', path:'Parcours', steps:['Visitent le site', 'Cliquent sur Connexion', 'Se connectent'], loss:'{p} % s\'arrêtent ici', src:'Provenance', direct:'Accès direct', link:'Lien', market:'Activité', mk:{ shops:'boutiques actives', lists:'annonces', bps:'blueprints', orders:'commandes en cours', cour:'coursiers' }, noNum:'Statistiques indisponibles.', noDat:'Pas encore de données.', now:'à l\'instant', m:'il y a {n} min', h:'il y a {n} h', j:'il y a {n} j', mo:'il y a {n} mois' },
     en:{ tabs:{ todo:'To do', mem:'Members', org:'Orgs', num:'Numbers' }, refresh:'Refresh', back:'Back', more:'More actions', all:'Show more',
@@ -40,6 +41,7 @@
       q:{ courier:'Remove the courier role from {n}?', seller:'Suspend {n}\'s sales? They won\'t be able to edit their listings.', adminOn:'Give {n} full access to management?', adminOff:'Remove admin access from {n}?', reset:'Erase {n}\'s progress? Orders, sales and achievements will be deleted. This can\'t be undone.' },
       saved:'Saved.', reset:'Reset progress', resetOk:'Progress erased.', err:'Not possible: ',
       mem:['1 member', '{n} members'], boss:'Leader', noBoss:'No leader', ver:['Verified', 'Confirms this is the real organization'], dis:'Discord linked', disL:'Discord', yesW:'Linked', noW:'No', role:{ owner:'Leader', officer:'Officer', member:'Member' }, add:'Add a player', addOk:'{n} added to {o}.', move:'{n} is already in another organization. Move them to {o}?', out:'Remove from the organization', outQ:'Remove {n} from {o}?', del:'Delete the organization', delQ:'Delete {n}? This can\'t be undone.', orgNo:'No organization yet.',
+      th:'Theme', thNo:'No theme', thB:{ '':'Terminal', neon:'Neon', bord:'Ship hardware', retro:'Retro' }, thOn:'Try it', thOff:'Stop the preview', thS:'Only you can see it', oj:'Reserved jobs', ojL:['1 job in progress', '{n} jobs in progress'], ojNo:'No reserved job or event yet.', ojErr:'Jobs unavailable right now.', jf:{ pay:'Reward', loc:'Location', at:'Starts', seats:'Seats', by:'Created by', crew:'Participants' },
       p:{ 7:'7 days', 30:'30 days' }, vis:'Visitors', sig:'Sign-ups', ov:'Overlay', ovS:'{a} active, {d} downloads', tot:'{n} members in total', prev:'{n} versus the previous {p} days', same:'Same as the previous {p} days', visS:'different people',
       today:'Today', path:'Journey', steps:['Visit the site', 'Click Log in', 'Log in'], loss:'{p}% stop here', src:'Where from', direct:'Direct access', link:'Link', market:'Activity', mk:{ shops:'active shops', lists:'listings', bps:'blueprints', orders:'orders in progress', cour:'couriers' }, noNum:'Statistics unavailable.', noDat:'No data yet.', now:'just now', m:'{n} min ago', h:'{n} h ago', j:'{n} d ago', mo:'{n} mo ago' }
   };
@@ -49,7 +51,7 @@
   };
   var PH_MIN = 300 * 1024;
   var S = { tab:'todo', sel:{ todo:null, mem:null, org:null }, open:false, q:{ mem:'', org:'' }, f:'all', sort:'recent', shown:30, days:7, m:'visitors', day:null,
-    mem:null, full:false, apps:[], reps:[], radio:{ pending:0, live:0 }, heavy:[], num:null, numErr:false, orgs:null, busy:0, ph:null, at:0 };
+    mem:null, full:false, apps:[], reps:[], radio:{ pending:0, live:0 }, heavy:[], num:null, numErr:false, orgs:null, oj:{}, job:null, ojAll:false, tr:null, busy:0, ph:null, at:0 };
 
   /* ------------------------------------------------------------------ petits outils */
   function T(){ return TX[lang()]; }
@@ -108,8 +110,10 @@
     S.numErr = !!(r[0].error || !r[0].data || Array.isArray(r[0].data)); if(!S.numErr){ S.num = r[0].data; S.num.overlay = r[1].data && !Array.isArray(r[1].data) ? r[1].data : null; }
   }
   async function loadOrgs(){ var r = await rpc('admin_orgs'); S.orgs = Array.isArray(r.data) ? r.data : []; }
+  // jobs et events réservés d'une organisation : lus à l'ouverture de sa fiche
+  async function loadOJ(id){ if(S.oj[id]) return; S.oj[id] = 'wait'; var r = await rpc('admin_org_jobs', { p_org:id }); S.oj[id] = r.error || !Array.isArray(r.data) ? 'err' : r.data; if(S.sel.org === id) paint(); }
   async function load(){
-    if(!isAdmin()) return; mount(); paint(true); S.busy++; mark();
+    if(!isAdmin()) return; mount(); S.oj = {}; paint(true); S.busy++; mark();
     await Promise.all([loadMembers(), loadApps(), loadReps(), loadRadio(), loadHeavy(), loadNum(), loadOrgs()].map(function(p){ return p.catch(function(e){ console.warn('gestion', e); }); }));
     S.busy--; S.ok = true; mark(); paint();
   }
@@ -150,7 +154,7 @@
       return l.slice(0, S.shown).map(function(p){ return row(p.id, face(name(p), p.avatar_url, online(p)), name(p), S.sort === 'listings' ? (p.listings || 0) + ' ' + t.mk.lists : S.sort === 'recent' ? t.joined + ' ' + ago(p.created_at) : t.seen + ' ' + ago(p.last_sign_in_at), '<span class="ad-tags">' + tags(p) + '</span>'); }).join('') + (l.length > S.shown ? '<button type="button" class="ad-more" data-ad="more">' + esc(t.all) + ' <span>' + num(l.length - S.shown) + '</span></button>' : '');
     }
     if(!S.orgs) return skel(); l = orgs(); if(!l.length) return '<p class="ad-none">' + esc(S.orgs.length ? t.none : t.orgNo) + '</p>';
-    return l.map(function(o){ return row(o.id, w.CUOrg.emblem(o, 'is-s'), o.name, pl(t.mem, o.members.length), o.verified ? '<span class="ad-tags">' + tag(t.ver[0], 'a') + '</span>' : ''); }).join('');
+    return l.map(function(o){ return row(o.id, w.CUOrg.emblem(o, 'is-s'), o.name, pl(t.mem, o.members.length) + (o.jobs_open ? ' · ' + pl(t.ojL, o.jobs_open) : ''), o.verified ? '<span class="ad-tags">' + tag(t.ver[0], 'a') + '</span>' : ''); }).join('');
   }
 
   /* ------------------------------------------------------------------ fiches */
@@ -182,9 +186,28 @@
   function orgPane(){
     var t = T(), o = theOrg(), b; if(!o) return ''; b = chief(o);
     return sheet(t.tabs.org, w.CUOrg.emblem(o), o.name, '<span>' + esc(pl(t.mem, o.members.length)) + '</span>', facts([[t.boss, b ? b.name : t.noBoss], [t.disL, o.discord ? t.yesW : t.noW]]) +
-      '<div class="ad-sws">' + sw('ver', o.verified, t.ver) + '</div>' +
+      themeHtml(o) + jobsHtml(o) + '<div class="ad-sws">' + sw('ver', o.verified, t.ver) + '</div>' +
       '<label class="ad-find is-add">' + svg(IC.plus) + '<input type="text" name="add" placeholder="' + esc(t.add) + '" aria-label="' + esc(t.add) + '" autocomplete="off" spellcheck="false"></label>' +
       '<div class="ad-ml">' + o.members.map(function(m){ var own = m.role === 'owner'; return '<' + (own ? 'div' : 'button type="button" data-ad="role" data-u="' + esc(m.id) + '" aria-haspopup="menu"') + ' class="ad-row">' + face(m.name, m.avatar) + '<span class="ad-n"><b>' + esc(m.name) + '</b></span>' + tag(t.role[m.role] || m.role, own ? 'a' : '') + '<span class="ad-go">' + (own ? '' : svg(IC.dots)) + '</span></' + (own ? 'div' : 'button') + '>'; }).join('') + '</div>', '', true);
+  }
+  // thème de l'organisation : réservé à ses membres partout ailleurs, l'admin peut l'essayer d'ici seulement (rien n'est enregistré)
+  function themeOf(o){ var h = o && o.theme, K = w.CULook, a = h && K && K.ask[h.b]; return a && Array.isArray(h.c) && h.c.length === a.length && h.c.every(function(c){ return /^#[0-9a-f]{6}$/.test(c); }) && w.CUOrg.pack ? w.CUOrg.pack(o) : null; }
+  function themeHtml(o){
+    if(!('theme' in o)) return ''; var t = T(), h = themeOf(o), on = S.tr === o.id;
+    return '<div class="ad-th">' + (h ? w.CULook.swatch(h) : '') + '<span class="ad-n"><small>' + esc(t.th) + '</small><b>' + esc(h ? t.thB[h.b] : t.thNo) + '</b></span>' + (h ? '<button type="button" class="btn s" data-ad="try" aria-pressed="' + on + '" title="' + esc(t.thS) + '">' + esc(on ? t.thOff : t.thOn) + '</button>' : '') + '</div>';
+  }
+  function tryOn(o){ var h = o && themeOf(o); if(!h && !S.tr) return; S.tr = h ? o.id : null; w.CULook.preview(h); paint(); }
+  function when(iso){ return iso ? new Intl.DateTimeFormat(loc(), { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }).format(new Date(iso)) : ''; }
+  function jobsHtml(o){
+    if(!('jobs' in o)) return ''; var t = T(), l = S.oj[o.id], K = w.CUJobs, f = t.jf, h;
+    if(!Array.isArray(l)) h = l === 'err' ? '<p class="ad-none">' + esc(t.ojErr) + '</p>' : o.jobs ? '<div class="ad-sk"><i></i></div>' : '<p class="ad-none">' + esc(t.ojNo) + '</p>';
+    else if(!l.length) h = '<p class="ad-none">' + esc(t.ojNo) + '</p>';
+    else h = l.slice(0, S.ojAll ? 60 : 4).map(function(j){
+      var on = S.job === j.id, live = j.status === 'open' || j.status === 'full', c = K && K.kind ? K.kind(j) : { cat:j.category, st:j.status, icon:'' };
+      return '<div class="ad-j"><button type="button" class="ad-row' + (live ? '' : ' is-old') + '" data-ad="job" data-id="' + esc(j.id) + '" aria-expanded="' + on + '"><span class="ad-av is-ic">' + c.icon + '</span><span class="ad-n"><b>' + esc(j.title) + '</b><small>' + esc(c.cat + ' · ' + (j.starts_at ? when(j.starts_at) : ago(j.created_at))) + '</small></span>' + tag(c.st, live ? 'a' : '') + '<span class="ad-go">' + svg(IC.go) + '</span></button>' +
+        (on ? '<div class="ad-jd">' + (j.description ? '<p>' + esc(j.description) + '</p>' : '') + facts([[f.by, j.by], j.reward > 0 && [f.pay, num(j.reward) + ' aUEC'], (j.system || j.location) && [f.loc, [j.location, j.system].filter(Boolean).join(', ')], j.starts_at && [f.at, when(j.starts_at)], j.slots && [f.seats, (j.taken || 0) + ' / ' + j.slots], (j.crew || []).length && [f.crew, j.crew.join(', ')]]) + '</div>' : '') + '</div>';
+    }).join('') + (l.length > 4 && !S.ojAll ? '<button type="button" class="ad-more" data-ad="jobs">' + esc(t.all) + ' <span>' + (l.length - 4) + '</span></button>' : '');
+    return '<section class="ad-js"><h3>' + esc(t.oj) + (o.jobs ? ' <span>' + num(o.jobs) + '</span>' : '') + '</h3><div>' + h + '</div></section>';
   }
   function theOrg(){ return (S.orgs || []).filter(function(o){ return o.id === S.sel.org; })[0] || null; }
 
@@ -247,7 +270,7 @@
       if(tab === 'mem' && !S.open){ var pp = people(); if(!pp.some(function(x){ return x.id === S.sel.mem; }) && (pp.length || !member(S.sel.mem))) S.sel.mem = (pp[0] || {}).id || null; }
       if(tab === 'org' && !S.open){ var oo = orgs(); if(oo.indexOf(theOrg()) < 0 && (oo.length || !theOrg())) S.sel.org = (oo[0] || {}).id || null; }
       put('list', l, none ? emptyHtml() : listHtml()); l.classList.toggle('plate', !none);
-      if(!(d.activeElement && d.activeElement.name === 'add' && d.activeElement.value)) { var id = S.sel[tab], h = none ? '' : tab === 'todo' ? todoPane() : tab === 'mem' ? memPane() : orgPane(); put('pane', p, h, last.pid !== id); if(last.pid !== id){ last.pid = id; var bd = p.querySelector('.ad-body'); if(bd) bd.scrollTop = 0; } p.hidden = !h; combo(p.querySelector('input[name="add"]')); }
+      if(!(d.activeElement && d.activeElement.name === 'add' && d.activeElement.value)) { var id = S.sel[tab], h = none ? '' : tab === 'todo' ? todoPane() : tab === 'mem' ? memPane() : orgPane(); put('pane', p, h, last.pid !== id); if(last.pid !== id){ last.pid = id; var bd = p.querySelector('.ad-body'); if(bd) bd.scrollTop = 0; } p.hidden = !h; if(tab === 'org' && theOrg() && theOrg().jobs) loadOJ(S.sel.org); combo(p.querySelector('input[name="add"]')); }
     }
     layer(); if(w.CUSp && w.CUSp.pills) w.CUSp.pills(root); root.querySelectorAll('.seg .pill').forEach(function(x){ x.hidden = false; });
   }
@@ -256,10 +279,10 @@
     root.classList.toggle('is-open', on); d.documentElement.classList.toggle('ad-lock', on); if(p){ if(on){ p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); } else { p.removeAttribute('role'); p.removeAttribute('aria-modal'); } }
   }
   function nav(){ d.dispatchEvent(new Event('cu:nav')); }
-  function pick(id){ S.sel[S.tab] = id; S.open = true; paint(); [].forEach.call(root.querySelectorAll('.ad-list > .ad-row'), function(b){ b.setAttribute('aria-current', b.getAttribute('data-id') === id); }); last.list = null; if(phone()){ nav(); var x = root.querySelector('.ad-bar button'); if(x) x.focus({ preventScroll:true }); } }
+  function pick(id){ if(S.sel[S.tab] !== id){ S.job = null; S.ojAll = false; tryOn(null); } S.sel[S.tab] = id; S.open = true; paint(); [].forEach.call(root.querySelectorAll('.ad-list > .ad-row'), function(b){ b.setAttribute('aria-current', b.getAttribute('data-id') === id); }); last.list = null; if(phone()){ nav(); var x = root.querySelector('.ad-bar button'); if(x) x.focus({ preventScroll:true }); } }
   function back(){ var h = history.state && history.state.cu; if(!phone() || !h || h.t !== 'admin' || !h.id) return false; history.back(); return true; }   // la fiche a son entrée dans l'historique : la refermer, c'est revenir en arrière
-  function shut(){ S.open = false; layer(); if(!back()) nav(); }
-  function go(tab){ if(!TX.fr.tabs[tab] || S.tab === tab) return; S.tab = tab; S.open = false; S.shown = 30; paint(); nav(); }
+  function shut(){ S.open = false; tryOn(null); layer(); if(!back()) nav(); }
+  function go(tab){ if(!TX.fr.tabs[tab] || S.tab === tab) return; tryOn(null); S.tab = tab; S.open = false; S.shown = 30; paint(); nav(); }
 
   /* ------------------------------------------------------------------ actions */
   async function setMember(p, patch){
@@ -322,7 +345,8 @@
     if(a === 'days'){ S.days = +k; paint(); return loadNum().then(paint); } if(a === 'metric'){ S.m = k; return paint(); }
     if(a === 'sort') return w.CUKit.menu(b, Object.keys(t.s).map(function(x){ return { k:x, label:t.s[x], icon:x === S.sort ? svg(IC.check) : ' ' }; }), { onPick:function(x){ S.sort = x; S.shown = 30; paint(); } });
     if(a === 'menu') return w.CUKit.menu(b, [{ k:'x', label:S.tab === 'mem' ? t.reset : t.del, danger:true }], { onPick:async function(){ if(S.tab === 'mem') return reset(); var o = theOrg(); if(await cuConfirm(fill(t.delQ, { n:o.name }), { danger:true })){ S.open = false; orgDo('admin_org_delete', { p_org:o.id }, t.saved); } } });
-    if(a === 'role') return roleMenu(b);
+    if(a === 'role') return roleMenu(b); if(a === 'try') return tryOn(S.tr ? null : theOrg()); if(a === 'jobs'){ S.ojAll = true; return paint(); }
+    if(a === 'job'){ var ji = b.getAttribute('data-id'); S.job = S.job === ji ? null : ji; paint(); b = root.querySelector('[data-ad="job"][data-id="' + ji + '"]'); if(b) b.focus({ preventScroll:true }); return; }
     if(a === 'profile') return leave(function(){ openPublicProfile(u); }); if(a === 'shop') return leave(function(){ openSellerShop(u); }); if(a === 'write') return leave(function(){ openMsgThreadWithUser(u); }); if(a === 'orders') return leave(function(){ setAdminView('courier'); });
     if(a === 'radio'){ if(w.CURadio) w.CURadio.review(); return; } if(a === 'photos') return slim();
     var job = a === 'sw' ? function(){ return toggle(k, b.getAttribute('aria-checked') !== 'true'); } : a === 'repDone' ? reportDone : a === 'appYes' ? function(){ return review(true); } : a === 'appNo' ? function(){ return review(false); } : null;
@@ -340,17 +364,19 @@
     root.addEventListener('pointerleave', function(){ var c = root.querySelector('.ad-chart'), l = S.num && S.num.daily; if(c && l && l.length){ c.__i = -1; [].forEach.call(c.children, function(b, n){ b.classList.toggle('on', n === l.length - 1); }); root.querySelector('.ad-read').innerHTML = readout(l, l.length - 1); } });
     d.addEventListener('keydown', function(e){ if(e.key === 'Escape' && root.classList.contains('is-open') && !d.querySelector('.cu-sfm, .cu-dlg')) shut(); });
     if(w.ResizeObserver) new ResizeObserver(function(){ if(shown()){ layer(); if(w.CUSp && w.CUSp.pills) w.CUSp.pills(root); } }).observe(root);
-    if(w.MutationObserver) new MutationObserver(function(){ if(v.hidden){ S.open = false; layer(); } }).observe(v, { attributes:true, attributeFilter:['hidden'] });
+    if(w.MutationObserver) new MutationObserver(function(){ if(v.hidden){ S.open = false; tryOn(null); layer(); } }).observe(v, { attributes:true, attributeFilter:['hidden'] });
   }
   function label(){ var b = root && root.querySelector('[data-ad="refresh"]'); if(b){ b.title = T().refresh; b.setAttribute('aria-label', T().refresh); } }
   w.loadAdmin = load;
   w.loadCourierApplications = async function(){ if(!isAdmin()) return; await loadApps(); paint(); };
   w.CUAdmin = {
     state:function(){ var s = { t:'admin', tab:S.tab }; if(S.open && phone() && S.tab !== 'num') s.id = S.sel[S.tab]; return s; },
-    set:function(s){ if(!root) return; if(s.tab && TX.fr.tabs[s.tab]) S.tab = s.tab; S.open = !!s.id; if(s.id) S.sel[S.tab] = s.id; last.list = null; paint(); }
+    set:function(s){ if(!root) return; if(s.tab && TX.fr.tabs[s.tab]) S.tab = s.tab; S.open = !!s.id; if(s.id) S.sel[S.tab] = s.id; if(S.tr && !(S.open && S.tab === 'org' && s.id === S.tr)) tryOn(null); last.list = null; paint(); }
   };
   d.addEventListener('cu:reports', function(){ if(isAdmin()) loadReps().then(paint); });
   d.addEventListener('cu:radio-review', function(){ if(isAdmin()) loadRadio().then(paint); });
   var sl = w.setLang; if(typeof sl === 'function') w.setLang = function(){ var r = sl.apply(this, arguments); if(root){ label(); paint(); } return r; };
-  w.addEventListener('cu-look', function(){ if(root && shown()) setTimeout(paint, 60); });
+  w.addEventListener('cu-look', function(){ 
+    var o = S.tr && (S.orgs || []).filter(function(x){ return x.id === S.tr; })[0]; if(S.tr && (!o || w.CULook.get().sig !== o.theme.b + o.theme.c.join(''))) S.tr = null;   // essai arrêté ailleurs
+    if(root && shown()) setTimeout(paint, 60); });
 })();

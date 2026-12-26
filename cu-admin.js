@@ -191,7 +191,7 @@
       '<div class="ad-ml">' + o.members.map(function(m){ var own = m.role === 'owner'; return '<' + (own ? 'div' : 'button type="button" data-ad="role" data-u="' + esc(m.id) + '" aria-haspopup="menu"') + ' class="ad-row">' + face(m.name, m.avatar) + '<span class="ad-n"><b>' + esc(m.name) + '</b></span>' + tag(t.role[m.role] || m.role, own ? 'a' : '') + '<span class="ad-go">' + (own ? '' : svg(IC.dots)) + '</span></' + (own ? 'div' : 'button') + '>'; }).join('') + '</div>', '', true);
   }
   // thème de l'organisation : réservé à ses membres partout ailleurs, l'admin peut l'essayer d'ici seulement (rien n'est enregistré)
-  function themeOf(o){ var h = o && o.theme, K = w.CULook, a = h && K && K.ask[h.b]; return a && Array.isArray(h.c) && h.c.length === a.length && h.c.every(function(c){ return /^#[0-9a-f]{6}$/.test(c); }) && w.CUOrg.pack ? w.CUOrg.pack(o) : null; }
+  function themeOf(o){ var h = o && o.theme, K = w.CULook, a = h && K && K.ask[h.b]; return a && Array.isArray(h.c) && h.c.length === a.length && h.c.every(function(c){ return /^#[0-9a-f]{6}$/.test(c); }) ? { id:o.id, n:o.name, l:o.logo || '', p:w.CUOrg.glyph(o), b:h.b, c:h.c } : null; }
   function themeHtml(o){
     if(!('theme' in o)) return ''; var t = T(), h = themeOf(o), on = S.tr === o.id;
     return '<div class="ad-th">' + (h ? w.CULook.swatch(h) : '') + '<span class="ad-n"><small>' + esc(t.th) + '</small><b>' + esc(h ? t.thB[h.b] : t.thNo) + '</b></span>' + (h ? '<button type="button" class="btn s" data-ad="try" aria-pressed="' + on + '" title="' + esc(t.thS) + '">' + esc(on ? t.thOff : t.thOn) + '</button>' : '') + '</div>';

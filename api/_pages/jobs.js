@@ -58,7 +58,7 @@ async function detail(req, res, raw) {
   if ('/job/' + raw !== canon) { res.writeHead(301, { Location: canon }); res.end(); return; }
   const [tk, sl] = slots(j);
   const cat = CAT[j.category] || 'Job';
-  const img = `${L.SITE}/api/ogimg?job=${j.id}&v=${encodeURIComponent(j.status + tk)}`;
+  const img = `${L.SITE}/api/ogimg?job=${j.id}&v=2${encodeURIComponent(j.status + tk)}`;
   const desc = `${cat}${j.system && j.system !== 'Any' ? ' in ' + j.system : ''}${j.location ? ', ' + j.location : ''}${j.reward > 0 ? ' — ' + L.fmt(j.reward) + ' reward' : ''}. ${j.description ? String(j.description).replace(/\s+/g, ' ').slice(0, 120) : 'A Star Citizen ' + cat.toLowerCase() + ' posted on Couriers United.'}`;
   const ships = Array.isArray(j.ships) && j.ships.length ? `<h2>Ships &amp; seats</h2><table class="tbl"><tbody>${j.ships.map(s => `<tr><td>${L.esc(s.name || 'Ship')}</td><td style="text-align:right">${+s.taken || 0} / ${+s.slots || 0} seats</td></tr>`).join('')}</tbody></table>` : '';
   const open = j.status === 'open';

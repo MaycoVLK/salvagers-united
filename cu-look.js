@@ -74,7 +74,15 @@
     if(cur.pal) root.setAttribute('data-pal', cur.pal); else root.removeAttribute('data-pal');
     if(cur.look) holo(); if(cur.look === 'neon') neon();
     still(); try{ w.dispatchEvent(new CustomEvent('cu-look', { detail:get() })); }catch(e){}
+    bar();
   }
+  // couleur de la fenêtre (site installé en appli) et de la barre du navigateur sur téléphone : le fond du style.
+  // La balise écrite dans index.html reste orange : c'est elle que Discord prend pour le trait de l'aperçu.
+  function bar(){
+    var m = d.querySelector('meta[name="theme-color"]'); if(!m) return;
+    m.setAttribute('content', getComputedStyle(root).getPropertyValue('--l-bg0').trim() || '#07080a');
+  }
+  if(d.readyState === 'complete') bar(); else w.addEventListener('load', bar);
   // objets 3D et petits écrans animés : chargés seulement par les styles qui s'en servent
   var hs = null;
   function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=8'; hs.async = true; (d.head || root).appendChild(hs); }

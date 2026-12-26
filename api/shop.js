@@ -8,10 +8,6 @@ const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'
 async function getShop(id){
   const h = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
   try {
-    const r = await fetch(SB_URL + '/rest/v1/rpc/public_shop_card', { method: 'POST', headers: h, body: JSON.stringify({ p_id: id }) });
-    if (r.ok) { const j = await r.json(); const row = Array.isArray(j) ? j[0] : j; if (row && row.shop_name) return row; }
-  } catch (e) {}
-  try {
     const r = await fetch(SB_URL + '/rest/v1/marketplace_shops?select=shop_name,description,theme_color&id=eq.' + id, { headers: h });
     if (r.ok) { const j = await r.json(); if (j && j[0]) return j[0]; }
   } catch (e) {}
@@ -24,11 +20,11 @@ module.exports = async (req, res) => {
   if (!/^[0-9a-fA-F-]{36}$/.test(id)) { res.writeHead(302, { Location: base + '/' }); res.end(); return; }
   const shop = await getShop(id);
   const name = (shop && shop.shop_name) || 'Couriers United';
-  const desc = (shop && shop.description && String(shop.description).slice(0, 180)) || 'Boutique sur Couriers United — livraison & marketplace Star Citizen.';
-  const color = (shop && /^#[0-9a-fA-F]{6}$/.test(shop.theme_color || '')) ? shop.theme_color : '#ffb000';
-  const img = SB_URL + '/storage/v1/object/public/marketplace-photos/' + id + '/card.png';
+  const desc = (shop && shop.description && String(shop.description).slice(0, 180)) || 'A Star Citizen player shop on Couriers United. Order in game, get it delivered.';
+  const color = (shop && /^#[0-9a-fA-F]{6}$/.test(shop.theme_color || '')) ? shop.theme_color : '#ffa43a';
+  const img = shop ? base + '/api/ogimg?shop=' + id + '&v=2' : base + '/og-cover.png?v=2';   // carte dessinée à la demande (api/_og/card.js)
   const target = base + '/?shop=' + id;
-  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>${esc(name)} — Couriers United</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="${esc(color)}">
@@ -38,7 +34,7 @@ module.exports = async (req, res) => {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(base + '/s/' + id)}">
 <meta property="og:image" content="${esc(img)}">
-<meta property="og:image:width" content="1050"><meta property="og:image:height" content="600">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(name)}">
 <meta name="twitter:description" content="${esc(desc)}">

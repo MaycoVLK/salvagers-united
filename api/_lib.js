@@ -126,7 +126,7 @@ main,.wrap,.hero>*{min-width:0}
 
 function layout({ title, desc, path, body, jsonld, image, noindex }) {
   const url = SITE + path;
-  const img = image || SITE + '/og-cover.png';
+  const img = image || SITE + '/og-cover.png?v=2';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">${noindex ? '<meta name="robots" content="noindex">' : ''}
 <title>${esc(title)}</title>
@@ -136,8 +136,8 @@ function layout({ title, desc, path, body, jsonld, image, noindex }) {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(img)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(img)}">
-<meta name="theme-color" content="#0a0d12">
-<link rel="icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#ffa43a">
+<link rel="icon" type="image/png" href="/icons/favicon-96.png?v=1"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/oxanium-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${CSS}</style>

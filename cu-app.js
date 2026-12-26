@@ -500,7 +500,7 @@ const T = {
     cTabAvail:"Commandes disponibles", cTabMine:"Mes livraisons", cTabAch:"Succès", cStDel:"LIVRÉES", cStProg:"EN COURS", cStMargin:"MARGE TOTALE", cStOpen:"COMMANDES OUVERTES", cActive:"LIVRAISON ACTIVE", cMsgClient:"MESSAGE AU CLIENT", cClient:"Client :", cDeadline:"Échéance :", cCargo:"CARGAISON", cOrderTotal:"Total de la commande", cYourMargin:"Ta marge", cRoute:"ITINÉRAIRE D'ACHAT SUGGÉRÉ", cRelease:"RELÂCHER CETTE COMMANDE", cOthers:"MES AUTRES LIVRAISONS ({n})", cClickRow:"CLIQUE SUR UNE LIGNE POUR L'ACTIVER", cAvailFor:"DISPONIBLE POUR LIVRER", cNextTransit:"MARQUER EN TRANSIT ▸", cNextPurchased:"MARQUER ACHETÉE ▸", cNextDelivered:"MARQUER LIVRÉE ▸", cWaiting:"EN ATTENTE D'UN COURSIER",
     shopTextureLbl:"Texture de fond", shopTextureNone:"Aucune", shopTextureDots:"Points", shopTextureScan:"Scanlines", shopTextureGrid:"Grille", shopTextureDiag:"Diagonales", shopTextureNoise:"Grain", shopTextureGlow:"Lueur", shopTextureStars:"Étoiles", shopTextureRays:"Faisceaux",
     viewMyShopBtn:"VOIR MA BOUTIQUE", seeMoreBtn:"VOIR PLUS →", shopOwnerLbl:"Tenue par ", shopListingsTitle:"Objets en vente",
-    upvoteBtn:"UPVOTE", upvoteLoginNote:"Connecte-toi pour upvote cette boutique.", upvoteCta:"UPVOTER", cardBtnTitle:"Carte de visite", cardTitle:"CARTE DE VISITE", cardHint:"Partage ce lien : dans un salon Discord, il affiche cette carte et ouvre directement le shop.", cardCopyLink:"COPIER LE LIEN", cardDownload:"TÉLÉCHARGER L'IMAGE", cardCopyImg:"COPIER L'IMAGE", cardShare:"PARTAGER", cardImgCopied:"Image copiée !", cardNeedShop:"Crée d'abord ton shop ou ton entreprise pour avoir une carte de visite.", cardOpen:"OUVRIR LE SHOP ▸", cardClose:"FERMER", rewardFrame:"RÉCOMPENSE · CADRE", rewardFrames:"RÉCOMPENSES · CADRES", upvoteBpHint:"Craft terminé ! Un upvote met en avant le travail du vendeur :", upvMsgBp:"pour un blueprint", upvMsgRecv:"{n} a upvoté ton travail", upvMsgSent:"Tu as envoyé un upvote", upvMsgShop:"depuis ta page", upvMsgOrder:"pour une livraison", upvMsgSale:"pour une vente", upvMsgValid:"VALIDÉ", upvMsgPrev:"▲ Upvote", upvoteSellerWho:"vendeur", upvotedLbl:"UPVOTÉ", upvoteCourierTip:"Upvote ton coursier pour mettre en avant son travail", upvoteSellerHint:"Vente terminée ! Un upvote met en avant le travail du vendeur et du coursier :", upvoteDoneToast:"Livraison terminée ! Pense à upvoter ton coursier (Commander à nouveau / Historique).", pubMoreTitle:"STATS & SUCCÈS", pubNoCompany:"Ce joueur n'a ni entreprise de livraison ni shop pour le moment.", viewShopBtn:"VOIR LA BOUTIQUE →", kickerBoth:"SHOP · ENTREPRISE DE LIVRAISON",
+    upvoteBtn:"UPVOTE", upvoteLoginNote:"Connecte-toi pour upvote cette boutique.", upvoteCta:"UPVOTER", cardBtnTitle:"Carte de visite", cardTitle:"CARTE DE VISITE", cardHint:"Partage ce lien : dans un salon Discord, il affiche cette carte et ouvre directement le shop.", cardCopyLink:"COPIER LE LIEN", cardDownload:"TÉLÉCHARGER L'IMAGE", cardCopyImg:"COPIER L'IMAGE", cardShare:"PARTAGER", cardImgCopied:"Image copiée !", cardNeedShop:"Crée d'abord ton shop ou ton entreprise pour avoir une carte de visite.", cardClose:"FERMER", rewardFrame:"RÉCOMPENSE · CADRE", rewardFrames:"RÉCOMPENSES · CADRES", upvoteBpHint:"Craft terminé ! Un upvote met en avant le travail du vendeur :", upvMsgBp:"pour un blueprint", upvMsgRecv:"{n} a upvoté ton travail", upvMsgSent:"Tu as envoyé un upvote", upvMsgShop:"depuis ta page", upvMsgOrder:"pour une livraison", upvMsgSale:"pour une vente", upvMsgValid:"VALIDÉ", upvMsgPrev:"▲ Upvote", upvoteSellerWho:"vendeur", upvotedLbl:"UPVOTÉ", upvoteCourierTip:"Upvote ton coursier pour mettre en avant son travail", upvoteSellerHint:"Vente terminée ! Un upvote met en avant le travail du vendeur et du coursier :", upvoteDoneToast:"Livraison terminée ! Pense à upvoter ton coursier (Commander à nouveau / Historique).", pubMoreTitle:"STATS & SUCCÈS", pubNoCompany:"Ce joueur n'a ni entreprise de livraison ni shop pour le moment.", viewShopBtn:"VOIR LA BOUTIQUE →", kickerBoth:"SHOP · ENTREPRISE DE LIVRAISON",
     shopStatsTitle:"Statistiques de la boutique", shopTotalEarned:"aUEC gagnés au total", shopSalesCount:"Ventes conclues", shopItemsSold:"Objets vendus", shopCraftDelivered:"Crafts livrés", shopMostExpensive:"Objet le plus cher vendu", shopUpvotesLbl:"Upvotes reçus", shopStatsNoData:"Pas encore de ventes — ta première vente apparaîtra ici !",
     sellerAchvTitle:"Succès vendeur", viewAllAchvBtn:"VOIR TOUT", viewLessAchvBtn:"RÉDUIRE",
     sellerAchvLabels:{jawas_food:"Jawa's food", first_sale:"Première vente", first_courier_sale:"Première vente via coursier", five_sales:"5 ventes effectuées", pockets_full:"You had all that in your pockets?!", good_fences:"Good fences make good neighbors", crafter_confirmed:"Crafter confirmed", not_stolen:"It wasn't stolen, I swear !", couldnt_be_bothered:"I couldn't be bothered", your_wish:"Your wish is my command", crafterrrrr:"Crafterrrrr", made_with_love:"Made with love", better_than_wikelo:"Better than Wikelo", masta_thanks:"Masta Thanks"},
@@ -674,7 +674,7 @@ const T = {
     cTabAvail:"Available orders", cTabMine:"My deliveries", cTabAch:"Achievements", cStDel:"DELIVERED", cStProg:"IN PROGRESS", cStMargin:"TOTAL MARGIN", cStOpen:"OPEN ORDERS", cActive:"ACTIVE DELIVERY", cMsgClient:"MESSAGE CLIENT", cClient:"Client:", cDeadline:"Deadline:", cCargo:"CARGO", cOrderTotal:"Order total", cYourMargin:"Your margin", cRoute:"SUGGESTED SHOPPING ROUTE", cRelease:"RELEASE THIS ORDER", cOthers:"MY OTHER DELIVERIES ({n})", cClickRow:"CLICK A ROW TO MAKE IT ACTIVE", cAvailFor:"AVAILABLE FOR DELIVERY", cNextTransit:"MARK AS IN TRANSIT ▸", cNextPurchased:"MARK AS PURCHASED ▸", cNextDelivered:"MARK AS DELIVERED ▸", cWaiting:"WAITING FOR A COURIER",
     shopTextureLbl:"Background texture", shopTextureNone:"None", shopTextureDots:"Dots", shopTextureScan:"Scanlines", shopTextureGrid:"Grid", shopTextureDiag:"Diagonal", shopTextureNoise:"Grain", shopTextureGlow:"Glow", shopTextureStars:"Stars", shopTextureRays:"Rays",
     viewMyShopBtn:"VIEW MY SHOP", seeMoreBtn:"SEE MORE →", shopOwnerLbl:"Run by ", shopListingsTitle:"Items for sale",
-    upvoteBtn:"UPVOTE", upvoteLoginNote:"Log in to upvote this shop.", upvoteCta:"UPVOTE", cardBtnTitle:"Business card", cardTitle:"BUSINESS CARD", cardHint:"Share this link: in a Discord channel it shows this card and opens the shop directly.", cardCopyLink:"COPY LINK", cardDownload:"DOWNLOAD IMAGE", cardCopyImg:"COPY IMAGE", cardShare:"SHARE", cardImgCopied:"Image copied!", cardNeedShop:"Create your shop or company first to get a business card.", cardOpen:"OPEN SHOP ▸", cardClose:"CLOSE", rewardFrame:"REWARD · FRAME", rewardFrames:"REWARDS · FRAMES", upvoteBpHint:"Craft complete! An upvote highlights the seller's work:", upvMsgBp:"for a blueprint", upvMsgRecv:"{n} upvoted your work", upvMsgSent:"You sent an upvote", upvMsgShop:"from your page", upvMsgOrder:"for a delivery", upvMsgSale:"for a sale", upvMsgValid:"VALIDATED", upvMsgPrev:"▲ Upvote", upvoteSellerWho:"seller", upvotedLbl:"UPVOTED", upvoteCourierTip:"Upvote your courier to highlight their work", upvoteSellerHint:"Sale complete! An upvote highlights the seller's and courier's work:", upvoteDoneToast:"Delivery complete! Remember to upvote your courier (Order again / History).", pubMoreTitle:"STATS & ACHIEVEMENTS", pubNoCompany:"This player has no delivery company or shop yet.", viewShopBtn:"VIEW THE SHOP →", kickerBoth:"SHOP · DELIVERY COMPANY",
+    upvoteBtn:"UPVOTE", upvoteLoginNote:"Log in to upvote this shop.", upvoteCta:"UPVOTE", cardBtnTitle:"Business card", cardTitle:"BUSINESS CARD", cardHint:"Share this link: in a Discord channel it shows this card and opens the shop directly.", cardCopyLink:"COPY LINK", cardDownload:"DOWNLOAD IMAGE", cardCopyImg:"COPY IMAGE", cardShare:"SHARE", cardImgCopied:"Image copied!", cardNeedShop:"Create your shop or company first to get a business card.", cardClose:"CLOSE", rewardFrame:"REWARD · FRAME", rewardFrames:"REWARDS · FRAMES", upvoteBpHint:"Craft complete! An upvote highlights the seller's work:", upvMsgBp:"for a blueprint", upvMsgRecv:"{n} upvoted your work", upvMsgSent:"You sent an upvote", upvMsgShop:"from your page", upvMsgOrder:"for a delivery", upvMsgSale:"for a sale", upvMsgValid:"VALIDATED", upvMsgPrev:"▲ Upvote", upvoteSellerWho:"seller", upvotedLbl:"UPVOTED", upvoteCourierTip:"Upvote your courier to highlight their work", upvoteSellerHint:"Sale complete! An upvote highlights the seller's and courier's work:", upvoteDoneToast:"Delivery complete! Remember to upvote your courier (Order again / History).", pubMoreTitle:"STATS & ACHIEVEMENTS", pubNoCompany:"This player has no delivery company or shop yet.", viewShopBtn:"VIEW THE SHOP →", kickerBoth:"SHOP · DELIVERY COMPANY",
     shopStatsTitle:"Shop stats", shopTotalEarned:"Total aUEC earned", shopSalesCount:"Sales closed", shopItemsSold:"Items sold", shopCraftDelivered:"Crafts delivered", shopMostExpensive:"Most expensive item sold", shopUpvotesLbl:"Upvotes received", shopStatsNoData:"No sales yet — your first sale will show up here!",
     sellerAchvTitle:"Seller achievements", viewAllAchvBtn:"VIEW ALL", viewLessAchvBtn:"COLLAPSE",
     sellerAchvLabels:{jawas_food:"Jawa's food", first_sale:"First sale", first_courier_sale:"First sale via courier", five_sales:"5 sales made", pockets_full:"You had all that in your pockets?!", good_fences:"Good fences make good neighbors", crafter_confirmed:"Crafter confirmed", not_stolen:"It wasn't stolen, I swear !", couldnt_be_bothered:"I couldn't be bothered", your_wish:"Your wish is my command", crafterrrrr:"Crafterrrrr", made_with_love:"Made with love", better_than_wikelo:"Better than Wikelo", masta_thanks:"Masta Thanks"},
@@ -5661,7 +5661,6 @@ async function saveShopSettings(){
   if(error){ alert('Erreur : '+error.message); return; }
   pendingShopLogoFile = null;
   toastShow(d.shopSaved);
-  refreshShopCardImage();
   routeApp();
 }
 async function openSellerShopEdit(){
@@ -7143,113 +7142,25 @@ async function bizCopyText(txt){
   try{ await navigator.clipboard.writeText(txt); }
   catch(e){ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} ta.remove(); }
 }
-function bizLoadImage(src){
-  return new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
-}
-async function renderBizCardCanvas(c, withLogo){
-  try{ await Promise.all([document.fonts.load('700 72px "CU Head"'), document.fonts.load('500 26px "CU Sans"')]); }catch(e){}
-  const W = 1050, H = 600, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), acc = c.color;
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0f1412'); bg.addColorStop(1, '#050606');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.fillStyle = acc; g.globalAlpha = .13;
-  for(let y = 20; y < H; y += 24) for(let x = 20; x < W; x += 24) g.fillRect(x, y, 3, 3);
-  g.globalAlpha = 1;
-  const glow = g.createRadialGradient(W*.25, H*.4, 10, W*.25, H*.4, 420); glow.addColorStop(0, acc + '33'); glow.addColorStop(1, 'transparent');
-  g.fillStyle = glow; g.fillRect(0, 0, W, H);
-  g.strokeStyle = acc; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
-  // logo
-  const L = { x: 56, y: 70, s: 300 };
-  g.fillStyle = '#080b0a'; g.fillRect(L.x, L.y, L.s, L.s);
-  const img = withLogo && c.logo ? await bizLoadImage(c.logo) : null;
-  if(img){
-    g.save(); g.beginPath(); g.rect(L.x, L.y, L.s, L.s); g.clip();
-    const r = Math.max(L.s / img.width, L.s / img.height), w = img.width * r, h = img.height * r;
-    g.drawImage(img, L.x + (L.s - w) / 2, L.y + (L.s - h) / 2, w, h); g.restore();
-  } else {
-    g.fillStyle = acc; const u = 18, ox = L.x + 66, oy = L.y + 78;
-    g.fillRect(ox, oy, u * 9, u * 2); g.fillRect(ox + u, oy + u * 2, u * 7, u * 6); g.fillStyle = '#080b0a'; g.fillRect(ox + u * 3.5, oy + u * 4, u * 2, u * 4);
-  }
-  g.strokeStyle = acc; g.lineWidth = 5; g.strokeRect(L.x, L.y, L.s, L.s);
-  // texte
-  const X = 416, maxW = W - X - 56;
-  g.textBaseline = 'alphabetic';
-  g.fillStyle = '#7d8c85'; g.font = '24px "CU Sans", sans-serif';
-  g.fillText('// ' + c.kicker.toUpperCase(), X, 98);
-  let size = 104; g.font = '700 ' + Math.round(size * .72) + 'px "CU Head", sans-serif';
-  const words = String(c.name).split(/\s+/); let lines = [];
-  const wrap = () => { lines = []; let cur = ''; words.forEach(w => { const t = cur ? cur + ' ' + w : w; if(g.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }); if(cur) lines.push(cur); };
-  wrap(); while((lines.length > 2 || lines.some(l => g.measureText(l).width > maxW)) && size > 52){ size -= 6; g.font = '700 ' + Math.round(size * .72) + 'px "CU Head", sans-serif'; wrap(); }
-  if(lines.length > 2){ lines = lines.slice(0, 2); lines[1] = lines[1].replace(/.{0,2}$/, '…'); }
-  g.fillStyle = '#e8fff4'; let y = 170;
-  lines.forEach(l => { g.fillText(l, X, y); y += size * .92; });
-  y += 10;
-  g.fillStyle = acc; g.font = '30px "CU Sans", sans-serif';
-  if(c.owner){ g.fillText('▸ ' + c.owner, X, y); y += 46; }
-  if(c.loc){ g.fillStyle = '#7d8c85'; g.font = '24px "CU Sans", sans-serif'; g.fillText('⌖ ' + c.loc, X, y); }
-  // pied : lien
-  g.fillStyle = acc; g.fillRect(56, H - 96, W - 112, 3);
-  g.font = '28px "CU Sans", sans-serif'; g.fillStyle = '#e8fff4';
-  g.fillText('couriers-united.space', 56, H - 40);
-  const open = c.openLbl; const ow = g.measureText(open).width + 44;
-  g.fillStyle = acc; g.fillRect(W - 56 - ow, H - 82, ow, 54);
-  g.fillStyle = '#050606'; g.fillText(open, W - 56 - ow + 22, H - 44);
-  return cv;
-}
-function bizCanvasBlob(cv){ return new Promise(res => { try{ cv.toBlob(b => res(b), 'image/png'); }catch(e){ res(null); } }); }
-async function bizCardBlob(c){
-  let cv = await renderBizCardCanvas(c, true);
-  let b = await bizCanvasBlob(cv);
-  if(!b){ cv = await renderBizCardCanvas(c, false); b = await bizCanvasBlob(cv); }
-  return b;
+// La carte est dessinée par le serveur (api/ogimg.js) : c'est exactement l'image que Discord affiche quand le lien est collé dans un salon.
+function bizCardImg(id){ return '/api/ogimg?shop=' + encodeURIComponent(id) + '&v=2'; }
+async function bizCardBlob(id){
+  try{ const r = await fetch(bizCardImg(id)); return r.ok ? await r.blob() : null; }catch(e){ return null; }
 }
 function closeShopCard(){ const o = $('bizCardOv'); if(o) o.remove(); }
-function bizBuildData(shop, p){
-  const d = T[LANG];
-  const isC = !!(p && (p.is_courier || p.role === 'admin')), isS = !!(p && (p.is_seller || p.role === 'admin'));
-  const kicker = (isC && isS) ? d.kickerBoth : (isC && !isS ? d.companyTitle : 'SHOP');
-  return { color: normalizeShopColor(shop.theme_color), name: shop.shop_name || (p ? displayName(p) : '—'), owner: p ? displayName(p) : '', logo: shop.logo_url || '', kicker,
-    loc: shop.location_system ? (shop.location_name ? shop.location_name + ' · ' + shop.location_system : shop.location_system) : '', openLbl: d.cardOpen, seller: isS };
-}
-// L'image de la carte est stockée publiquement : c'est elle qu'affiche Discord quand le lien est collé dans un salon.
-async function bizUploadCard(c, shopId){
-  try{
-    const b = await bizCardBlob(c); if(!b) return;
-    await sb.storage.from('marketplace-photos').upload(`${shopId}/card.png`, b, { upsert:true, contentType:'image/png', cacheControl:'60' });
-  }catch(e){}
-}
-async function refreshShopCardImage(){
-  if(!session) return;
-  try{
-    const [{ data: shop }, { data: p }] = await Promise.all([sb.from('marketplace_shops').select('*').eq('id', session.user.id).maybeSingle(), sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle()]);
-    if(shop) await bizUploadCard(bizBuildData(shop, p), session.user.id);
-  }catch(e){}
-}
 async function openShopCard(shopId){
   if(!shopId) shopId = session ? session.user.id : null;
   if(!shopId) return;
   const d = T[LANG];
-  const [{ data: shop }, { data: p }] = await Promise.all([sb.from('marketplace_shops').select('*').eq('id', shopId).maybeSingle(), sb.from('profiles').select('*').eq('id', shopId).maybeSingle()]);
+  const { data: shop } = await sb.from('marketplace_shops').select('id, shop_name').eq('id', shopId).maybeSingle();
   if(!shop){ toastShow(d.cardNeedShop); return; }
   closeShopCard();
   const url = bizCardUrl(shopId);
-  const c = bizBuildData(shop, p), color = c.color, kicker = c.kicker;
-  const logo = c.logo ? `<img loading="lazy" decoding="async" src="${escHtml(c.logo)}" alt="">` : roleAnimSvg(c.seller ? 'seller' : 'courier', 100);
-  if(session && session.user.id === shopId) bizUploadCard(c, shopId);
+  const name = shop.shop_name || 'Couriers United';
   const ov = document.createElement('div'); ov.id = 'bizCardOv'; ov.className = 'biz-ov';
   ov.innerHTML = `<div class="biz-box" role="dialog" aria-modal="true">
-    <div class="biz-head"><span><span class="sl">//</span> ${d.cardTitle}</span><button type="button" class="biz-x" onclick="closeShopCard()" aria-label="${d.cardClose}">✕</button></div>
-    <a class="biz-card shop-texture-host" href="${escHtml(url)}" target="_blank" rel="noopener" style="--accent:${color}; --accent-dim:${color}55;">
-      <div class="shop-texture-layer"></div>
-      <div class="biz-logo">${logo}</div>
-      <div class="biz-info">
-        <div class="biz-kicker"><span class="sl">//</span> ${escHtml(kicker)}</div>
-        <div class="biz-name">${escHtml(c.name)}</div>
-        ${c.owner ? `<div class="biz-owner">▸ ${escHtml(c.owner)}</div>` : ''}
-        ${c.loc ? `<div class="biz-loc">${SHOP_LOC_PIN_ICON}${escHtml(c.loc)}</div>` : ''}
-      </div>
-      <div class="biz-foot"><span>couriers-united.space</span><b>${d.cardOpen}</b></div>
-    </a>
+    <div class="biz-head"><span>${d.cardTitle}</span><button type="button" class="biz-x" onclick="closeShopCard()" aria-label="${d.cardClose}">✕</button></div>
+    <a class="biz-card" href="${escHtml(url)}" target="_blank" rel="noopener"><img src="${bizCardImg(shopId)}" alt="${escHtml(name)}" width="1200" height="630"></a>
     <p class="biz-hint">${d.cardHint}</p>
     <div class="biz-link-row"><input type="text" readonly value="${escHtml(url)}" onfocus="this.select()"><button type="button" class="btn-secondary" id="bizCopyLink">${d.cardCopyLink}</button></div>
     <div class="biz-actions">
@@ -7259,27 +7170,24 @@ async function openShopCard(shopId){
     </div></div>`;
   document.body.appendChild(ov);
   ov.addEventListener('click', e => { if(e.target === ov) closeShopCard(); });
-  const card = ov.querySelector('.biz-card');
-  setShopTextureLayerClass(card.querySelector('.shop-texture-layer'), shop.texture || DEFAULT_SHOP_TEXTURE);
-  applyShopFrame(card, shop.frame);
   $('bizCopyLink').onclick = async () => { await bizCopyText(url); toastShow(d.shopLinkCopied); };
   $('bizDl').onclick = async () => {
-    const b = await bizCardBlob(c); if(!b) return;
+    const b = await bizCardBlob(shopId); if(!b) return;
     const a = document.createElement('a'); a.href = URL.createObjectURL(b);
-    a.download = 'couriers-united-' + (c.name || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
+    a.download = 'couriers-united-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
   if(navigator.clipboard && window.ClipboardItem){
     const bt = $('bizCopyImg'); bt.hidden = false;
-    bt.onclick = async () => { try{ const b = await bizCardBlob(c); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); toastShow(d.cardImgCopied); }catch(e){ toastShow('—'); } };
+    bt.onclick = async () => { try{ const b = await bizCardBlob(shopId); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); toastShow(d.cardImgCopied); }catch(e){ toastShow('—'); } };
   }
   if(navigator.share){
     const bt = $('bizShare'); bt.hidden = false;
     bt.onclick = async () => {
       try{
-        const b = await bizCardBlob(c); const f = b ? new File([b], 'card.png', { type:'image/png' }) : null;
-        if(f && navigator.canShare && navigator.canShare({ files:[f] })) await navigator.share({ files:[f], title: c.name, text: c.name + ' — Couriers United', url });
-        else await navigator.share({ title: c.name, text: c.name + ' — Couriers United', url });
+        const b = await bizCardBlob(shopId); const f = b ? new File([b], 'card.png', { type:'image/png' }) : null;
+        if(f && navigator.canShare && navigator.canShare({ files:[f] })) await navigator.share({ files:[f], title: name, text: name + ' · Couriers United', url });
+        else await navigator.share({ title: name, text: name + ' · Couriers United', url });
       }catch(e){}
     };
   }

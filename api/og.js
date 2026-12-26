@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
       const state = j.status === 'open' ? `${tk}/${sl} slots taken` : j.status === 'full' ? 'Full' : j.status === 'completed' ? 'Completed' : 'Closed';
       const desc = [bits, [reward, state].filter(Boolean).join(' · ')].join(' — ') + (j.description ? '. ' + String(j.description).replace(/\s+/g, ' ').slice(0, 140) : '') + ' · Couriers United, the Star Citizen player network.';
       const title = `${j.is_pirate ? '☠ ' : ''}${j.title} · ${CAT[j.category] || 'Job'} on Couriers United`;
-      const url = `${L.SITE}/?job=${j.id}`, img = `${L.SITE}/api/ogimg?job=${j.id}&v=${encodeURIComponent(String(j.status) + tk)}`;
+      const url = `${L.SITE}/?job=${j.id}`, img = `${L.SITE}/api/ogimg?job=${j.id}&v=2${encodeURIComponent(String(j.status) + tk)}`;
       html = setMeta(html, 'property', 'og:title', title);
       html = setMeta(html, 'property', 'og:description', desc);
       html = setMeta(html, 'property', 'og:url', url);
@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
       html = setMeta(html, 'name', 'twitter:title', title);
       html = setMeta(html, 'name', 'twitter:description', desc);
       html = setMeta(html, 'name', 'twitter:image', img);
-      html = html.replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#ff8c1a">');
+      html = html.replace(/<meta name="theme-color" content="[^"]*">/, '<meta name="theme-color" content="#ffa43a">');
     }
   } catch (e) { /* aperçu générique */ }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

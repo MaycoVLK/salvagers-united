@@ -84,7 +84,7 @@ html:where([data-da="quantum"]) h2{ font-size:clamp(1.35rem, 1.1rem + .8vw, 1.9r
 html:where([data-da="quantum"]) h3{ font-size:1.2rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; }
 html[data-da="quantum"] .sl{ width:14px !important; height:2px !important; margin:0 10px 4px 0 !important; box-shadow:var(--glow); }
 html[data-da="quantum"] :is(label, .mk-lbl, .row-label, .lbl, .lb-lbl, .mk-stat-l, .swi-h, .online-section-label, .lb-wk, .sx-l, .st-lbl, .fpp-title,
-  .tt-board-cols, .shop-banner-kicker, .biz-kicker, .messages-panel-title, .ship-cap-class){
+  .tt-board-cols, .shop-banner-kicker, .messages-panel-title, .ship-cap-class){
   font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.7rem !important; letter-spacing:.16em !important; color:var(--muted) !important;
 }
 html:where([data-da="quantum"]) .muted{ color:var(--muted); }

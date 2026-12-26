@@ -227,3 +227,10 @@ La bannière passe toujours par `CUProfile.cover(el, texture, cadre)` : elle att
 - **Lignes** `.hz-ln` : « À voir » (mission ou travail en cours) ou « Depuis ta dernière visite ». Une même chose n'apparaît jamais deux fois.
 - **Départ guidé** : profil de moins de 14 jours, trois questions (pseudo, vaisseau, envies) dans la scène. **Organisation** : question posée aux joueurs sans organisation, ordre du jour pour les membres.
 - **Hologramme** `cu-scene.js` : `CUScene(canvas).show('ship' | 'route' | 'rock' | 'crate' | 'helm' | 'crew' | 'gate')`. Le tracé change avec le style (points, double couleur, radar, tube cathodique) ; la couleur est celle du canvas. En pause hors écran, plus lent dans l'overlay, figé si le joueur réduit les animations.
+
+## Aperçus de lien et appli installée (26/12/2026)
+- **Aperçus** (Discord, X, WhatsApp) : dessinés par `api/_og/card.js`, 1200 × 630. Fond sombre, une lueur, du texte, aucun encadré ni « // ». À droite, un hologramme du dashboard (`holo-*.png`, tracés de `cu-scene.js`) ou le logo de la boutique.
+  - Site : `og-cover.png` (rendu de `cover()`, à régénérer si on la change). Job : `/api/ogimg?job=<id>`. Boutique : `/api/ogimg?shop=<id>`, dans la couleur du joueur ; c'est aussi l'image de sa carte de visite.
+  - Les logos en WebP sont convertis par `api/_og/logo.js` (resvg ne lit pas ce format). Il ne va chercher que nos propres images Supabase.
+  - Après un changement de dessin, incrémenter le `v=` des adresses d'image : Discord les garde en mémoire.
+- **Appli installée depuis le navigateur** : `manifest.webmanifest`, icônes dans `icons/` et `apple-touch-icon.png`. La couleur de la fenêtre suit le style du joueur (`bar()` dans `cu-look.js`).

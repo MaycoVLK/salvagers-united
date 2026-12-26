@@ -12,7 +12,6 @@ window.addEventListener('pageshow', (event) => {
   }
 });
 // Webhook Discord désactivé (URL retirée du code)
-const DISCORD_WEBHOOK_URL = ""; // désactivé : ne jamais mettre un webhook dans ce fichier public
 // Frais minimum garanti au coursier : sous ce seuil, frais fixes à ce montant ;
 // à partir de ce seuil, le coursier touche ce montant fixe EN PLUS des 15% habituels.
 const MIN_COMMISSION = 50000;
@@ -1509,7 +1508,7 @@ async function loadMsgConversations(){
     const p = pMap[g.id];
     const name = p ? displayName(p) : '—';
     const latest = g.items.slice().sort((a,b)=> new Date(b.created_at)-new Date(a.created_at))[0];
-    const avatarHtml = p && p.avatar_url ? `<img loading="lazy" decoding="async" src="${p.avatar_url}" alt="">` : `<div class="msg-conv-avatar-fb">${(name||'?').charAt(0).toUpperCase()}</div>`;
+    const avatarHtml = p && p.avatar_url ? `<img loading="lazy" decoding="async" src="${escHtml(p.avatar_url)}" alt="">` : `<div class="msg-conv-avatar-fb">${escHtml((name||'?').charAt(0).toUpperCase())}</div>`;
     return `
       <div class="msg-conv-row${g.unread?' unread':''}" data-uid="${g.id}" onclick="openMsgThread('${g.id}')">
         <div class="msg-conv-avatar-w"><div class="msg-conv-avatar">${avatarHtml}</div><i class="cu-pres${onlineUserIds.has(g.id) ? ' on' : ''}" aria-hidden="true"></i></div>
@@ -1667,7 +1666,7 @@ function inquiryThreadItemHtml(r, iAmSeller, listing, order, courierMap){
   const d = T[LANG];
   const assignedCourier = (order && order.courier_id && courierMap) ? courierMap[order.courier_id] : null;
   const courierHandoffLine = assignedCourier
-    ? `<div class="inquiry-meta inquiry-courier-assigned">${d.assignedCourierLbl} <strong>${assignedCourier.rsi_handle || assignedCourier.discord_username || '—'}</strong></div>`
+    ? `<div class="inquiry-meta inquiry-courier-assigned">${d.assignedCourierLbl} <strong>${escHtml(assignedCourier.rsi_handle || assignedCourier.discord_username || '—')}</strong></div>`
     : `<div class="inquiry-meta">${d.waitingCourierHandoff}</div>`;
   let priceLine = '';
   const isTerminal = ['completed','rejected','cancelled'].includes(r.status);
@@ -1749,12 +1748,12 @@ function inquiryThreadItemHtml(r, iAmSeller, listing, order, courierMap){
     <div class="inquiry-row">
       <span class="msg-kind-label">${msgKindLabel(iAmSeller ? 'inq_received' : 'inq_sent')}</span>
       <div class="inquiry-head">
-        <div class="inquiry-item">${listing ? listing.item_name : (r.snap_item_name || '—')}</div>
+        <div class="inquiry-item">${escHtml(listing ? listing.item_name : (r.snap_item_name || '—'))}</div>
         ${inquiryStatusBadge(r.status)}
       </div>
       <div class="inquiry-meta">${d.inquiryDeliveryVia}${r.order_id ? d.deliveryMethodCourier : d.deliveryMethodPickup}</div>
       ${priceLine}
-      ${r.message ? `<div class="inquiry-msg">${r.message}</div>` : ''}
+      ${r.message ? `<div class="inquiry-msg">${escHtml(r.message)}</div>` : ''}
       ${actions}
     </div>`;
 }
@@ -1796,11 +1795,11 @@ function offerThreadItemHtml(r, iAmSeller, req, order, courierMap){
     <div class="inquiry-row">
       <span class="msg-kind-label">${msgKindLabel(iAmSeller ? 'offer_received' : 'offer_sent')}</span>
       <div class="inquiry-head">
-        <div class="inquiry-item">${d.resourceOfferLabel} ${req ? req.item_name : '—'}<span class="desired-tag">${d.desiredBadge}</span></div>
+        <div class="inquiry-item">${d.resourceOfferLabel} ${escHtml(req ? req.item_name : '—')}<span class="desired-tag">${d.desiredBadge}</span></div>
         ${inquiryStatusBadge(r.status)}
       </div>
       ${r.price ? `<div class="inquiry-price-line">${d.listingPriceLbl} <strong>${fmt(r.price)}</strong></div>` : ''}
-      ${r.message ? `<div class="inquiry-msg">${r.message}</div>` : ''}
+      ${r.message ? `<div class="inquiry-msg">${escHtml(r.message)}</div>` : ''}
       ${actions}
     </div>`;
 }
@@ -1878,7 +1877,7 @@ function blueprintRequestThreadItemHtml(r, iAmSeller, bp){
     <div class="inquiry-row">
       <span class="msg-kind-label">${msgKindLabel(iAmSeller ? 'bpreq_received' : 'bpreq_sent')}</span>
       <div class="inquiry-head">
-        <div class="inquiry-item">${bp ? bp.item_name : '—'}</div>
+        <div class="inquiry-item">${escHtml(bp ? bp.item_name : '—')}</div>
         ${inquiryStatusBadge(r.status)}
       </div>
       <div class="inquiry-price-line">${modeLabel}${r.price ? ` — <strong>${fmt(r.price)}</strong>` : ''}</div>
@@ -2644,10 +2643,10 @@ async function loadClientDashboard(){
     const c = couriers[o.courier_id];
     const items = o.items || [];
     const MAXI = 2;
-    const shown = items.slice(0, MAXI).map(it => `${escHtml(it.name)} ×${it.qty}`).join(', ');
+    const shown = items.slice(0, MAXI).map(it => `${escHtml(it.name)} ×${escHtml(it.qty)}`).join(', ');
     const more = items.length - MAXI;
     const moreBtn = more > 0 ? `<button type="button" class="mk-more" data-n="${more}" onclick="toggleOrderCargo(this)">${d.homeMore.replace('{n}', more)}</button>` : '';
-    const cargo = more > 0 ? `<div class="mk-order-cargo" hidden><span class="mk-lbl" style="margin-bottom:6px;"><span class="sl">//</span> ${d.hmCargo}</span>${items.map(it => `<div class="li"><span>${escHtml(it.name)} ×${it.qty}</span><span>${fmt(it.price*it.qty)}</span></div>`).join('')}</div>` : '';
+    const cargo = more > 0 ? `<div class="mk-order-cargo" hidden><span class="mk-lbl" style="margin-bottom:6px;"><span class="sl">//</span> ${d.hmCargo}</span>${items.map(it => `<div class="li"><span>${escHtml(it.name)} ×${escHtml(it.qty)}</span><span>${fmt(it.price*it.qty)}</span></div>`).join('')}</div>` : '';
     const deadline = o.deadline ? ` · ${d.orderDeadline}${formatDeadline(o.deadline)}` : '';
     const canCancel = !['purchased','in_transit'].includes(o.status);
     const cancelBtn = canCancel ? `<button type="button" class="mk-btn mute sm" onclick="cancelOrder('${o.id}','${o.status}')">${d.cancelBtn}</button>` : '';
@@ -2689,7 +2688,7 @@ async function loadClientDashboard(){
     again.hidden = false;
     again.innerHTML = `<div class="mk-lbl-row" style="margin-bottom:6px;"><span class="mk-lbl"><span class="sl">//</span> ${d.hmAgain}</span><button type="button" class="mk-link" onclick="openFullHistory()">${d.hmFullHist.replace('{n}', history.length)}</button></div>` +
       delivered.slice(0,3).map(o => {
-        const its = (o.items||[]); const txt = its.slice(0,2).map(it => `${escHtml(it.name)} ×${it.qty}`).join(', ') + (its.length>2 ? ` +${its.length-2}` : '');
+        const its = (o.items||[]); const txt = its.slice(0,2).map(it => `${escHtml(it.name)} ×${escHtml(it.qty)}`).join(', ') + (its.length>2 ? ` +${its.length-2}` : '');
         return `<div class="mk-again-row"><span class="it">${txt}</span><span class="wh">${escHtml(o.exact_location||'-')} · ${escHtml(o.destination_system||'')}</span><span class="stt">${d.hmDelivered}</span><span class="pr">${fmt(o.total_price)}</span>${o.courier_id ? upvoteCtaHtml(o.courier_id, null, o.id) : ''}<button type="button" class="mk-btn ghost sm" onclick="reorderFrom('${o.id}')">${d.hmReorder}</button></div>`;
       }).join('');
   } else { again.hidden = true; again.innerHTML = ''; }
@@ -2718,7 +2717,7 @@ async function loadClientDashboard(){
         ${(c && o.status==='delivered') ? `<div class="meta">${upvoteCtaHtml(c.id, null, o.id)}</div>` : ''}
         ${shipLine}
         ${o.deadline ? `<div class="meta deadline-meta">${d.orderDeadline}${formatDeadline(o.deadline)}</div>` : ''}
-        <ul>${(o.items||[]).map(it=>`<li>${escHtml(it.name)} x${it.qty} — ${fmt(it.price*it.qty)}</li>`).join('')}</ul>
+        <ul>${(o.items||[]).map(it=>`<li>${escHtml(it.name)} x${escHtml(it.qty)} — ${fmt(it.price*it.qty)}</li>`).join('')}</ul>
         <div class="line total"><span>${d.orderTotal}</span><span>${fmt(o.total_price)}</span></div>
       </div>
     </div>`;
@@ -2948,7 +2947,7 @@ function mktInterestBtnHtml(listing, stopProp){
   if(!session) return `<button type="button" class="tt-guest-btn" onclick="event.stopPropagation(); needLogin('buy')">${d.imInterested}</button>`;
   const canBuy = session.user.id !== listing.seller_id;
   if(!canBuy) return '';
-  return `<button type="button" class="mkt-interest-btn" data-listing-id="${listing.id}" data-item-name="${listing.item_name}" data-price="${listing.price}" data-is-stock="${listing.is_stock ? '1' : '0'}" data-stock="${listing.quantity}" onclick="${stopProp ? 'event.stopPropagation(); ' : ''}pixelSwoosh(this); openOfferModal(this)">
+  return `<button type="button" class="mkt-interest-btn" data-listing-id="${listing.id}" data-item-name="${escHtml(listing.item_name)}" data-price="${escHtml(listing.price)}" data-is-stock="${listing.is_stock ? '1' : '0'}" data-stock="${escHtml(listing.quantity)}" onclick="${stopProp ? 'event.stopPropagation(); ' : ''}pixelSwoosh(this); openOfferModal(this)">
     <svg class="icon" viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor">
       <rect x="1" y="2" width="14" height="2"/><rect x="1" y="9" width="14" height="2"/><rect x="1" y="2" width="2" height="9"/><rect x="13" y="2" width="2" height="9"/>
       <rect x="4" y="5" width="2" height="2"/><rect x="7" y="5" width="2" height="2"/><rect x="10" y="5" width="2" height="2"/>
@@ -2981,7 +2980,7 @@ function cardPriceHtml(amount, sub, right){
   return `<div class="ds-price"><b>${fmtNum(amount)}</b><small>aUEC${sub ? ' ' + sub : ''}</small>${right ? `<em>${right}</em>` : ''}</div>`;
 }
 function cardNegoHtml(){ return `<div class="ds-price tbd"><b>${T[LANG].resourcePriceNone}</b></div>`; }
-function cardPhoto(url, catId){ return url ? `<img src="${url}" alt="" loading="lazy" decoding="async">` : mktPlaceholderHtml(catId); }
+function cardPhoto(url, catId){ return url ? `<img src="${escHtml(url)}" alt="" loading="lazy" decoding="async">` : mktPlaceholderHtml(catId); }
 function cardNewDot(isNew){ return isNew ? `<span class="new-order-dot" aria-hidden="true"></span>` : ''; }
 function mktCardHtml(listing, sellerMap, unreadSet){
   const d = T[LANG];
@@ -3518,7 +3517,7 @@ function wantedProposeBtn(r){
   const d = T[LANG];
   if(!session) return `<button type="button" class="btn-secondary" onclick="needLogin('offer')">${d.ttHaveIt}</button>`;
   if(session.user.id === r.seller_id) return '';
-  return `<button type="button" class="btn-primary" onclick="openResourceOfferModal(this)" data-request-id="${r.id}" data-item-name="${escHtml(r.item_name)}" data-qty="${r.quantity}" data-seller-id="${r.seller_id}">${d.ttHaveIt}</button>`;
+  return `<button type="button" class="btn-primary" onclick="openResourceOfferModal(this)" data-request-id="${r.id}" data-item-name="${escHtml(r.item_name)}" data-qty="${escHtml(r.quantity)}" data-seller-id="${r.seller_id}">${d.ttHaveIt}</button>`;
 }
 function resourceRequestCardHtml(r){
   const d = T[LANG];
@@ -3651,7 +3650,7 @@ async function rejectResourceOffer(id){
 }
 function inquiryStatusBadge(status){
   const d = T[LANG];
-  return `<span class="inquiry-status ${status}">${(d.inquiryStatus && d.inquiryStatus[status]) || status}</span>`;
+  return `<span class="inquiry-status ${escHtml(status)}">${escHtml((d.inquiryStatus && d.inquiryStatus[status]) || status)}</span>`;
 }
 function inquiryFinalPrice(r, listing){
   if(r.snap_price != null) return Number(r.snap_price);
@@ -5720,7 +5719,7 @@ function updateShopLivePreview(){
   const logoBox = $('shopLivePreviewLogo');
   const logoImgSrc = $('shopLogoPreviewImg') && !$('shopLogoPreviewImg').hidden ? $('shopLogoPreviewImg').src : '';
   if(logoImgSrc){
-    logoBox.innerHTML = `<img loading="lazy" decoding="async" class="shop-hero-logo-img" src="${logoImgSrc}" alt="">`;
+    logoBox.innerHTML = `<img loading="lazy" decoding="async" class="shop-hero-logo-img" src="${escHtml(logoImgSrc)}" alt="">`;
   } else {
     logoBox.innerHTML = roleAnimSvg('seller', 100);
   }
@@ -5729,7 +5728,7 @@ function updateShopLivePreview(){
   const locSystem = $('shopLocSystem') ? $('shopLocSystem').value : '';
   const locTag = $('shopLivePreviewLoc');
   if(locSystem){
-    locTag.innerHTML = SHOP_LOC_PIN_ICON + (locName ? `${locName} · ${locSystem}` : locSystem);
+    locTag.innerHTML = SHOP_LOC_PIN_ICON + escHtml(locName ? `${locName} · ${locSystem}` : locSystem);
     locTag.hidden = false;
   } else {
     locTag.hidden = true;
@@ -6286,7 +6285,7 @@ function renderListingDetailView(entry){
   const c = ITEM_CATEGORY_BY_ID[l.category_id];
   const color = seller && /^#[0-9a-f]{6}$/i.test(seller.theme_color || '') ? seller.theme_color : '';
   const sys = sysTagHtml(seller && seller.location_system);
-  const photo = l.photo_url ? `<img loading="lazy" decoding="async" src="${l.photo_url}" alt="${escHtml(l.item_name)}">` : mktPlaceholderHtml(l.category_id);
+  const photo = l.photo_url ? `<img loading="lazy" decoding="async" src="${escHtml(l.photo_url)}" alt="${escHtml(l.item_name)}">` : mktPlaceholderHtml(l.category_id);
   const own = session && session.user.id === l.seller_id;
   const qtyLine = l.is_stock ? d.ldStock.replace('{n}', l.quantity) : (l.quantity > 1 ? d.ldLot.replace('{n}', l.quantity) : d.ldSingle);
   const commission = computeCommission((l.price || 0) * (l.quantity || 1));
@@ -6321,7 +6320,7 @@ function renderBlueprintDetailView(entry){
   const c = ITEM_CATEGORY_BY_ID[bp.category_id];
   const color = seller && /^#[0-9a-f]{6}$/i.test(seller.theme_color || '') ? seller.theme_color : '';
   const sys = sysTagHtml(seller && seller.location_system);
-  const photo = bp.photo_url ? `<img loading="lazy" decoding="async" src="${bp.photo_url}" alt="${escHtml(bp.item_name)}">` : mktPlaceholderHtml(bp.category_id);
+  const photo = bp.photo_url ? `<img loading="lazy" decoding="async" src="${escHtml(bp.photo_url)}" alt="${escHtml(bp.item_name)}">` : mktPlaceholderHtml(bp.category_id);
   const own = session && session.user.id === bp.seller_id;
   const canOrder = !!(session && session.user.id !== bp.seller_id);
   const opts = [];
@@ -6789,7 +6788,7 @@ async function openSellerShop(sellerId){
   myListingsOrderMap = activeOrdersByListing;
   shopLayoutInit(shop, isOwner);
   sotdBadgeUpdate(shop && shop.id);
-  if(shop?.logo_url) $('shopHeroIcon').innerHTML = `<img loading="lazy" decoding="async" class="shop-hero-logo-img" src="${shop.logo_url}" alt="">`;
+  if(shop?.logo_url) $('shopHeroIcon').innerHTML = `<img loading="lazy" decoding="async" class="shop-hero-logo-img" src="${escHtml(shop.logo_url)}" alt="">`;
   const shopColorHex = normalizeShopColor(shop && shop.theme_color);
   shopEl.style.setProperty('--accent', shopColorHex);
   shopEl.style.setProperty('--accent-dim', shopColorHex + '55');
@@ -6800,7 +6799,7 @@ async function openSellerShop(sellerId){
   const locTag = $('shopLocTag');
   if(locTag){
     if(shop && shop.location_system){
-      locTag.innerHTML = SHOP_LOC_PIN_ICON + (shop.location_name ? `${shop.location_name} · ${shop.location_system}` : shop.location_system);
+      locTag.innerHTML = SHOP_LOC_PIN_ICON + escHtml(shop.location_name ? `${shop.location_name} · ${shop.location_system}` : shop.location_system);
       locTag.hidden = false;
     } else {
       locTag.hidden = true;
@@ -8375,7 +8374,7 @@ async function loadSellerApplications(){
     return `
     <div class="order-card app-list-row"${hoverAttr}>
       ${newDot}
-      <div style="flex:1; min-width:140px;">${displayName(p)}</div>
+      <div style="flex:1; min-width:140px;">${escHtml(displayName(p))}</div>
       <button class="btn-secondary" onclick="acceptSellerApp('${p.id}')">${d.acceptApp}</button>
       <button class="btn-logout" onclick="rejectSellerApp('${p.id}')">${d.rejectApp}</button>
     </div>
@@ -8577,9 +8576,9 @@ async function renderAvailable(orders){
   box.innerHTML = orders.map(o => {
     const isMkt = o.order_type === 'marketplace';
     const who = isMkt
-      ? `${d.sellerFrom}<b>${displayName(sellers[o.seller_id])}</b>${o.buyer_handle ? ' → '+d.buyerTo+'<b>'+o.buyer_handle+'</b>' : ''}`
-      : `${d.cClient} <b>${displayName(clients[o.client_id])}</b>`;
-    const where = `${o.destination_system||'-'} · ${o.exact_location||'-'}`;
+      ? `${d.sellerFrom}<b>${escHtml(displayName(sellers[o.seller_id]))}</b>${o.buyer_handle ? ' → '+d.buyerTo+'<b>'+escHtml(o.buyer_handle)+'</b>' : ''}`
+      : `${d.cClient} <b>${escHtml(displayName(clients[o.client_id]))}</b>`;
+    const where = escHtml(`${o.destination_system||'-'} · ${o.exact_location||'-'}`);
     const isNew = unreadSet.has(o.id);
     const newDot = isNew ? `<span class="new-order-dot"></span>` : '';
     const hoverAttr = isNew ? ` onmouseenter="markOrderNotifSeen('${o.id}', this)"` : '';
@@ -8599,7 +8598,7 @@ async function renderAvailable(orders){
         </div>
       </div>
       <div class="mk-lines">
-        ${(o.items||[]).map(it=>`<div class="li"><span>${escHtml(it.name)} ×${it.qty}</span><span>${it.price!=null ? fmt(it.price*it.qty) : ''}</span></div>`).join('')}
+        ${(o.items||[]).map(it=>`<div class="li"><span>${escHtml(it.name)} ×${escHtml(it.qty)}</span><span>${it.price!=null ? fmt(it.price*it.qty) : ''}</span></div>`).join('')}
         <div class="mk-tot"><span>${d.cOrderTotal}</span><span>${fmt(o.total_price)}</span></div>
         <div class="mk-mar"><span>${d.cYourMargin}</span><span>${fmt(o.commission)}</span></div>
       </div>
@@ -8687,7 +8686,7 @@ async function loadRemovedOrders(){
     $('removedOrderOk').textContent = d.removedOrderOk;
     $('removedOrderList').innerHTML = data.map(r => `
       <div class="mk-box" style="padding:12px 14px;">
-        <div class="mk-del-title" style="font-size:22px;">${(r.items||[]).map(it => escHtml(it.name) + ' ×' + (it.qty||1)).join(', ') || '—'}</div>
+        <div class="mk-del-title" style="font-size:22px;">${(r.items||[]).map(it => escHtml(it.name) + ' ×' + escHtml(it.qty||1)).join(', ') || '—'}</div>
         ${r.destination ? `<div class="mk-del-sub">${escHtml(r.destination)}</div>` : ''}
         <div class="mk-lbl" style="margin-top:8px;"><span class="sl">//</span> ${d.removedOrderMsgLbl}</div>
         <div style="margin-top:4px; white-space:pre-wrap;">${escHtml(r.kind === 'cancelled' ? d.cancelledDeliveryMsg : (r.reason || ''))}</div>
@@ -8779,7 +8778,7 @@ function renderMyDeliveriesView(){
 }
 function mkRouteHtml(o, cached){
   const d=T[LANG];
-  const dest = o.exact_location ? `${o.exact_location}, ${o.destination_system}` : (o.destination_system || '-');
+  const dest = escHtml(o.exact_location ? `${o.exact_location}, ${o.destination_system}` : (o.destination_system || '-'));
   let body;
   if(!cached){
     body = `<div class="route-loading-note">${d.routeLoading}</div>`;
@@ -8791,7 +8790,7 @@ function mkRouteHtml(o, cached){
         <div class="mk-rnum">${i+1}</div>
         <div class="mk-rbody">
           <span class="mk-rplace">${escHtml(st.place)}${st.system ? ' — '+escHtml(st.system) : ''}</span>
-          ${st.items.map(it => `<span class="mk-ritem">${escHtml(it.name)} x${it.qty} — ${fmt(it.price)}${it.terminal ? ' ('+escHtml(it.terminal)+')' : ''}</span>`).join('')}
+          ${st.items.map(it => `<span class="mk-ritem">${escHtml(it.name)} x${escHtml(it.qty)} — ${fmt(it.price)}${it.terminal ? ' ('+escHtml(it.terminal)+')' : ''}</span>`).join('')}
         </div>
       </div>
       <div class="mk-rarrow">↓</div>`).join('');
@@ -8824,8 +8823,8 @@ function deliveryMainCardHtml(o, clients){
   else if(o.status==='in_transit') btn = `<button class="mk-btn" onclick="advanceOrder('${o.id}','delivered')">${d.cNextDelivered}</button>`;
   const clientId = isMkt ? null : o.client_id;
   const msgBtn = clientId ? `<button class="mk-btn ghost sm" onclick="openMsgThreadWithUser('${clientId}')">${d.cMsgClient}</button>` : '';
-  const who = isMkt ? (o.buyer_handle ? `${d.buyerTo}<b>${escHtml(o.buyer_handle)}</b>` : '') : `${d.cClient} <b>${displayName(clients[o.client_id])}</b>`;
-  const where = `${o.destination_system||'-'} · ${o.exact_location||'-'}`;
+  const who = isMkt ? (o.buyer_handle ? `${d.buyerTo}<b>${escHtml(o.buyer_handle)}</b>` : '') : `${d.cClient} <b>${escHtml(displayName(clients[o.client_id]))}</b>`;
+  const where = escHtml(`${o.destination_system||'-'} · ${o.exact_location||'-'}`);
   const title = (o.items||[]).map(it=>escHtml(it.name)).slice(0,2).join(', ') + ((o.items||[]).length>2 ? ' +'+((o.items||[]).length-2) : '');
   const justAccepted = o.id === justAcceptedOrderId ? ' just-accepted' : '';
   const showRoute = !isMkt && ['accepted'].includes(o.status);
@@ -8845,7 +8844,7 @@ function deliveryMainCardHtml(o, clients){
         <div class="mk-del-col">
           <span class="mk-lbl"><span class="sl">//</span> ${d.cCargo}</span>
           <div class="mk-lines">
-            ${(o.items||[]).map(it=>`<div class="li"><span>${escHtml(it.name)} ×${it.qty}</span><span>${it.price!=null ? fmt(it.price*it.qty) : ''}</span></div>`).join('')}
+            ${(o.items||[]).map(it=>`<div class="li"><span>${escHtml(it.name)} ×${escHtml(it.qty)}</span><span>${it.price!=null ? fmt(it.price*it.qty) : ''}</span></div>`).join('')}
             ${o.total_price!=null ? `<div class="mk-tot"><span>${d.cOrderTotal}</span><span>${fmt(o.total_price)}</span></div>` : ''}
             <div class="mk-mar"><span>${d.cYourMargin}</span><span>${fmt(o.commission)}</span></div>
           </div>
@@ -8858,8 +8857,8 @@ function deliveryMainCardHtml(o, clients){
 function deliveryMiniRowHtml(o, clients, isActive){
   const d=T[LANG];
   const isMkt = o.order_type === 'marketplace';
-  const name = isMkt ? (o.buyer_handle || '—') : displayName(clients[o.client_id]);
-  const dest = `${o.destination_system||'-'} · ${o.exact_location||'-'}`;
+  const name = escHtml(isMkt ? (o.buyer_handle || '—') : displayName(clients[o.client_id]));
+  const dest = escHtml(`${o.destination_system||'-'} · ${o.exact_location||'-'}`);
   const moving = o.status==='in_transit' || o.status==='purchased';
   return `
     <div class="mk-orow" onclick="setActiveDelivery('${o.id}')">
@@ -8946,7 +8945,6 @@ async function advanceOrder(id, next){
   if(error){ alert('Erreur : '+fullErrText(error)); return; }
   const row = data && data[0];
   if(row) pushNotification(row.client_id, 'client_orders');
-  if(row && next === 'purchased') notifyDiscordPurchased(row);
   if(row && row.order_type === 'marketplace' && next === 'delivered'){
     const { data: inq } = await sb.from('marketplace_inquiries').select('requested_qty').eq('order_id', id).maybeSingle();
     await sb.from('marketplace_inquiries').update({ status:'completed', updated_at: new Date().toISOString() }).eq('order_id', id);
@@ -10859,11 +10857,11 @@ async function openPublicProfile(id){
   $('pubAdminActions').hidden = !(profile && profile.role === 'admin');
 }
 function shopPreviewCardHtml(listing){
-  const photo = listing.photo_url ? `<img src="${listing.photo_url}" alt="" loading="lazy" decoding="async">` : MKT_PHOTO_PLACEHOLDER;
+  const photo = listing.photo_url ? `<img src="${escHtml(listing.photo_url)}" alt="" loading="lazy" decoding="async">` : MKT_PHOTO_PLACEHOLDER;
   return `
     <div class="shop-preview-card" onclick="openSellerShop(viewingProfileId)">
       <div class="shop-preview-photo">${photo}</div>
-      <div class="shop-preview-name">${listing.item_name}</div>
+      <div class="shop-preview-name">${escHtml(listing.item_name)}</div>
       <div class="shop-preview-price">${fmt(listing.price)}</div>
     </div>`;
 }
@@ -10892,33 +10890,6 @@ async function adminResetRole(){
   loadAdmin();
 }
 
-async function notifyDiscordPurchased(order){
-  if(!DISCORD_WEBHOOK_URL){ console.warn('[notifyDiscordPurchased] DISCORD_WEBHOOK_URL empty'); return; }
-  try{
-    const { data: clientProfile, error: profErr } = await sb.from('profiles').select('discord_id').eq('id', order.client_id).maybeSingle();
-    if(profErr) console.error('[notifyDiscordPurchased] error reading client profile:', profErr);
-    const mention = clientProfile && clientProfile.discord_id ? `<@${clientProfile.discord_id}>` : '';
-    const dest = order.exact_location ? `${order.exact_location}, ${order.destination_system}` : (order.destination_system || 'N/A');
-    const courierName = (profile && (profile.discord_username || profile.rsi_handle)) || 'the courier';
-    const courierMention = (profile && profile.discord_id) ? `<@${profile.discord_id}>` : `**${courierName}**`;
-    const items = order.items || [];
-    const itemLines = items.length ? items.map(it => `• ${it.name} x${it.qty}`).join('\n') : '-';
-    const embed = {
-      title: 'Oye kopeng!',
-      description: `${mention}, your courier ${courierMention} has secured your cargo.`,
-      color: 16750362,
-      fields: [
-        { name: '📦 Cargo', value: itemLines, inline: true },
-        { name: 'Destination', value: dest, inline: true },
-        { name: '​', value: `Contact ${courierMention} on Discord to arrange the handoff.\n\n🛰️ Safe haul, beratna.`, inline: false }
-      ],
-      footer: { text: 'Couriers United • Delivery Bot' }
-    };
-    const resp = await fetch(DISCORD_WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username: 'Couriers United', embeds: [embed] }) });
-    if(!resp.ok){ const t = await resp.text(); console.error('[notifyDiscordPurchased] Discord refused the request, status', resp.status, t); }
-    else console.log('[notifyDiscordPurchased] message sent successfully');
-  }catch(e){ console.error('[notifyDiscordPurchased] exception:', e); }
-}
 
 // --- AUTH BOOTSTRAP ---
 // style choisi par le joueur (cu-look.js) : le même sur tous ses appareils et dans l'overlay

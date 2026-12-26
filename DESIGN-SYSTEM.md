@@ -219,3 +219,6 @@ Un style change la palette, les textures (fond, encarts, boutons) et la police d
 ## Profil d'un joueur (« Ma boutique » et page publique)
 Un seul en-tête, `.cu-ph` (`cu-company.js`, styles dans `cu-ui.css`), pour soi, les visiteurs, les réglages et l'aperçu de l'éditeur (`cu-custom.js`). En Quantum, `cu-sp.js` l'héberge dans `.sp-cohost` et dessine les onglets (`.sp-cotabs`) et leur contenu avec les données de `CUProfile.data(id)`.
 La bannière passe toujours par `CUProfile.cover(el, texture, cadre)` : elle attend d'être visible pour calculer le cadre animé, le refait si sa largeur change, et ne relance jamais les animations pour rien.
+
+## Dashboard au téléphone et en overlay compact
+Sous 900 px, `pontHtml()` rend `pontMob()` (`cu-sp.js`) : une construction à part, pas la version PC empilée. Ordre : ce qu'on attend du joueur (`.sp-mtodo`), la mission (`.sp-mhero`), les tâches (`.sp-mtasks`, quatre puis « Voir tout »), les commandes, l'ordre du jour, l'activité. Une même chose n'apparaît jamais dans deux blocs.

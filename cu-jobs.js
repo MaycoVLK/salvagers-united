@@ -1008,6 +1008,7 @@
       // SOS reçu en temps réel : la liste suit sans relire la base
       merge:function(j, mine){ if(!j || !S.ready) return; var o = S.jobs.find(function(x){ return x.id === j.id; }); if(o) Object.assign(o, j); else S.jobs.unshift(j);
         loadPeople([j.poster_id]).then(function(){ render(); dashBox(); try{ d.dispatchEvent(new Event('cu:jobs')); }catch(e){} }); if(mine) loadAll(); },
+      kind:function(j){ var t = T(); return { cat:t.cat[j.category] || t.cat.other, st:t.status[j.status] || j.status, icon:icon(j.category) }; },   // Gestion : jobs réservés d'une organisation
       cover:function(j, cls){ return coverHtml(j, cls); },
       canJoin:function(j){ return !!j && !window.CU.isGuest() && j.status === 'open' && j.poster_id !== me() && j.cohost_id !== me() && !holds(j, S.myTakes[j.id]); },
       needsShip:function(j){ return shipsOf(j).length > 0; },

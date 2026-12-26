@@ -61,7 +61,7 @@
       // trade
       tr:{ k:'Achat-revente · Où vendre' },
       // entreprise
-      co:{ since:'DEPUIS', segs:['Shop', 'Carrière', 'Succès'], hint:['Tes annonces en ligne', 'Trois carrières, un seul profil', 'Vérifiés par le site'], stats:['ventes', 'livraisons', 'missions', 'succès'], add:'+ Nouvelle annonce', custom:'Personnaliser', shop:'Voir mon shop', noShop:'Pas encore de shop', noShopS:'Ouvre ton shop : tes annonces apparaîtront ici.', openShop:'Ouvrir mon shop', none:'Aucune annonce en ligne.', next:'encore {n} pour {r}', max:'Rang maximum', kinds:{ seller:'Vendeur', courier:'Coursier', jobber:'Jobber' }, logistics:'Logistics', all:'Tout voir' },
+      co:{ tabs:{ listings:'Annonces', blueprints:'Blueprints', requests:'Recherchés', career:'Carrière', ach:'Succès' }, add:{ listings:'Annonce', blueprints:'Blueprint', requests:'Objet recherché' }, empty:{ listings:['Aucune annonce en ligne', 'Mets un objet en vente : il apparaît aussi sur le Market.'], blueprints:['Aucun blueprint', 'Propose un craft sur commande à partir de tes blueprints.'], requests:['Aucun objet recherché', 'Dis aux autres joueurs ce que tu cherches à acheter.'] }, emptyV:'Rien en ligne pour le moment', noShop:'Pas encore de shop', noShopS:'Ouvre ton shop : tes annonces apparaîtront ici.', openShop:'Ouvrir mon shop', next:'encore {n} pour {r}', max:'Rang maximum', kinds:{ seller:'Vendeur', courier:'Coursier', jobber:'Jobber' } },
       sub:{ refinery:'Un timer par minerai déposé', rank:'Les meilleurs de la semaine', admin:'Activité, demandes et réglages', faq:'Questions fréquentes', ingame:'L\'overlay en jeu', arcade:'Hors service', create:'Que veux-tu créer ?', detail:'Fiche', profile:'Dossier pilote', shop:'Shop', dir:'Annuaire des shops', form:'Formulaire', landing:'Bienvenue à bord' }
     },
     en:{
@@ -89,7 +89,7 @@
       mk:{ k:'{n} items in the hold', k1:'1 item in the hold', fresh:'New', segs:['Items', 'Wanted', 'Blueprints'], all:'All', man:'Manifest', search:'Search an item…', none:'Nothing in the hold right now.', sell:'Sell an item', want:'Post a wanted item', see:'View →', have:'I have it →', craft:'Crafted', wanted:'Wanted', nego:'Negotiable' },
       jb:{ k:'Paid in aUEC, in game', post:'Post a job', tabs:['Board', 'Courier runs', 'My jobs'], all:'All', none:'No open job. Post the first one.', code:'Contract', pay:'Reward', when:'Departure', crew:'Crew', open:'View contract and join', mine:'Manage my contract', anywhere:'Anywhere', noPay:'No reward', pick:'Pick a contract on the board.', pirate:'Pirate', in:'You are aboard', join:'Hold · join', ship:'Pick a ship', view:'View', full:'Full', seats:'seats', by:'by' },
       tr:{ k:'Trading · Where to sell' },
-      co:{ since:'SINCE', segs:['Shop', 'Career', 'Achievements'], hint:['Your listings online', 'Three careers, one profile', 'Verified by the site'], stats:['sales', 'deliveries', 'missions', 'achievements'], add:'+ New listing', custom:'Customize', shop:'View my shop', noShop:'No shop yet', noShopS:'Open your shop: your listings will show here.', openShop:'Open my shop', none:'No listing online.', next:'{n} more for {r}', max:'Max rank', kinds:{ seller:'Seller', courier:'Courier', jobber:'Jobber' }, logistics:'Logistics', all:'See all' },
+      co:{ tabs:{ listings:'Listings', blueprints:'Blueprints', requests:'Wanted', career:'Career', ach:'Achievements' }, add:{ listings:'Listing', blueprints:'Blueprint', requests:'Wanted item' }, empty:{ listings:['No listing online', 'Put an item up for sale: it also shows on the Market.'], blueprints:['No blueprint', 'Offer crafting on demand from your blueprints.'], requests:['No wanted item', 'Tell other players what you want to buy.'] }, emptyV:'Nothing online right now', noShop:'No shop yet', noShopS:'Open your shop: your listings will show here.', openShop:'Open my shop', next:'{n} more for {r}', max:'Max rank', kinds:{ seller:'Seller', courier:'Courier', jobber:'Jobber' } },
       sub:{ refinery:'One timer per ore you drop off', rank:'This week\'s best', admin:'Activity, requests and settings', faq:'Frequently asked questions', ingame:'The in-game overlay', arcade:'Off duty', create:'What do you want to create?', detail:'Item', profile:'Pilot file', shop:'Shop', dir:'Shop directory', form:'Form', landing:'Welcome aboard' }
     }
   };
@@ -102,6 +102,7 @@
     ore:'M15 11L31 7L41 20L36 37L17 41L7 26Z M15 11L22 25L36 37 M22 25L7 26', armor:'M24 4L40 10V24C40 34 33 41 24 44C15 41 8 34 8 24V10Z M8 20H40',
     gun:'M4 18H40V26H20L16 38H9L11 26H4Z M40 20H46', comp:'M10 10H38V38H10Z M18 18H30V30H18Z M24 3V10 M24 38V45 M3 24H10 M38 24H45',
     craft:'M8 40L28 20 M28 8L40 20L32 28L20 16Z', crew:'M16 16A6 6 0 1 1 15.9 16Z M32 16A6 6 0 1 1 31.9 16Z M4 40C4 31 10 27 16 27S28 31 28 40 M24 40C24 31 28 27 32 27S44 31 44 40',
+    trophy:'M15 8H33V20A9 9 0 0 1 15 20Z M15 12H7A8 8 0 0 0 15 20 M33 12H41A8 8 0 0 1 33 20 M24 29V39 M15 40H33',
     rescue:'M19 7H29V19H41V29H29V41H19V29H7V19H19Z',
     bounty:'M24 6A18 18 0 1 1 23.9 6Z M24 14A10 10 0 1 1 23.9 14Z M24 2V12 M24 36V46 M2 24H12 M36 24H46', home:'M6 22L24 8L42 22V42H6Z M18 42V28H30V42',
     trade:'M6 16H40 M32 8L40 16L32 24 M42 32H8 M16 24L8 32L16 40', event:'M8 12H40V40H8Z M8 20H40 M16 6V14 M32 6V14 M17 30L22 35L31 26',
@@ -125,7 +126,8 @@
   var ARR = '<svg class="arr" width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6H15M10 1L15 6L10 11" fill="none" stroke="currentColor" stroke-width="2.5"></path></svg>';
 
   /* ------------------------------------------------------------------ état */
-  var S = { scr:null, mkSeg:0, mkCat:'', mkQ:'', job:null, jtype:'', coSeg:0, morePop:false, career:null, careerAt:0, achN:null, myL:null, myLAt:0, cour:null, courAt:0 };
+  var coHostEl = null;   // emplacement de l'en-tête de profil (cu-company.js)
+  var S = { scr:null, mkSeg:0, mkCat:'', mkQ:'', job:null, jtype:'', coTab:null, coFor:null, coAch:'all', morePop:false, cour:null, courAt:0 };
   var nav, navMain, navFoot, radioBox, foot, drawer, top, main, ttl, tabbar, moreEl, tradeHost = null, tradeMounted = null, built = false;
 
   /* ------------------------------------------------------------------ navigation : clés, numéros, écran actif */
@@ -153,6 +155,7 @@
       var edit = ['view-seller-shop-edit', 'view-seller-create-listing', 'view-seller-create-blueprint', 'view-seller-create-resource', 'view-profile', 'view-shop-all-listings', 'view-shop-all-blueprints', 'view-shop-all-resources', 'view-listing-detail', 'view-public-profile', 'view-create'].some(vis);
       return edit ? null : 'co';
     }
+    if(vis('view-seller-shop') && w.CUProfile && w.CUProfile.page()) return 'co';   // profil d'un autre joueur : la même page
     if(LEGACY_VIEWS.some(vis)) return null;
     if(k === 'orders' && !guest()) return 'pont';
     if(k === 'market'){
@@ -587,28 +590,33 @@
       '</div></div></div>';
     return html;
   }
-  function priceTxt(x){ if(S.mkSeg === 1 && !x.price) return T().mk.nego; return num(x.price) + ' aUEC'; }
-  function crate(x, sellers){
-    var t = T(), s = sellers[x.seller_id] || {}, pyro = s.location_system === 'Pyro', name = s.shop_name || (s.rsi_handle || s.discord_username || '');
-    var kind = S.mkSeg === 1 ? 'want' : S.mkSeg === 2 ? 'bp' : 'item';
+  function priceTxt(x, kind){
+    var p = kind === 'bp' && x.price == null ? (x.price_turnkey || x.price_client_mats) : x.price;
+    return !p && kind !== 'item' ? T().mk.nego : num(p) + ' aUEC';
+  }
+  function crate(x, sellers, k){   // k : type imposé (page d'un joueur), sinon l'onglet du Market
+    var t = T(), s = (sellers && sellers[x.seller_id]) || {}, pyro = s.location_system === 'Pyro', name = s.shop_name || (s.rsi_handle || s.discord_username || '');
+    var kind = k || (S.mkSeg === 1 ? 'want' : kind === 'bp' ? 'bp' : 'item'), lot = kind === 'want' || (k === 'item' && (x.quantity > 1 || x.is_stock));
     return '<button type="button" class="crate lk" data-crate="' + esc(x.id) + '" data-kind="' + kind + '" aria-label="' + esc(x.item_name) + '">' +
       '<span class="vis" data-holo="' + holoOf(x) + '">' + (freshIds[x.id] && x.seller_id !== me() ? '<span class="sp-fresh">' + esc(t.mk.fresh) + '</span>' : '') + (pyro ? '<span class="st red" style="position:absolute;right:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">PYRO</span>' : '') +
-        (S.mkSeg === 1 ? '<span class="st ok" style="position:absolute;left:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">×' + (x.quantity || 1) + '</span>' : '') +
-        (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="" loading="lazy">' : pic(S.mkSeg === 2 ? 'bp' : catIc(x.category_id), 76)) + '</span>' +
+        (lot ? '<span class="st ok" style="position:absolute;left:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">×' + (x.quantity || 1) + '</span>' : '') +
+        (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="" loading="lazy">' : pic(kind === 'bp' ? 'bp' : catIc(x.category_id), 76)) + '</span>' +
       '<span class="bod"><span class="cd" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.item_name) + '</span>' +
         (name ? '<span class="mono" style="font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name) + '</span>' : '') +
-        '<span style="display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;gap:8px"><span class="mono" style="font-size:18px;font-weight:700;color:var(--a);white-space:nowrap">' + esc(priceTxt(x)) + '</span><span class="see' + (S.mkSeg === 1 && x.seller_id === me() ? ' own' : '') + '">' + esc(S.mkSeg !== 1 ? t.mk.see : x.seller_id === me() ? t.dr.del : t.mk.have) + '</span></span></span></button>';
+        '<span style="display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;gap:8px"><span class="mono" style="font-size:18px;font-weight:700;color:var(--a);white-space:nowrap">' + esc(priceTxt(x, kind)) + '</span><span class="see' + (kind === 'want' && x.seller_id === me() ? ' own' : '') + '">' + esc(kind !== 'want' ? t.mk.see : x.seller_id === me() ? t.dr.del : t.mk.have) + '</span></span></span></button>';
   }
   /* supprimer une de ses publications : la confirmation et l'écriture restent dans cu-app.js, qui répond true si c'est fait */
   async function removeOwn(id, fn){
     var ok = false; try{ ok = await w[fn](id); }catch(e){ console.error(e); }
     if(!ok) return;
-    if(S.myL) S.myL = S.myL.filter(function(x){ return x.id !== id; });
-    closeDrawer(); render();
+    closeDrawer();
+    if(w.CUProfile){ var c = w.CUProfile.data(me()); if(c && c.lists) Object.keys(c.lists).forEach(function(k){ c.lists[k] = c.lists[k].filter(function(x){ return x.id !== id; }); c.stats[{ listings:'listings', blueprints:'bps', requests:'req' }[k]] = c.lists[k].length; }); w.CUProfile.render(); }
+    render();
   }
+  function coReq(){ var c = S.scr === 'co' && w.CUProfile ? w.CUProfile.data(coId()) : null; return (c && c.lists && c.lists.requests) || []; }
   function openCrate(id, kind){
     if(kind === 'want'){
-      var r = null; try{ r = (myOpenRequestsCache || []).concat(resourceRequestsFeedCache || []).find(function(x){ return x.id === id; }); }catch(e){}
+      var r = null; try{ r = (myOpenRequestsCache || []).concat(resourceRequestsFeedCache || [], coReq()).find(function(x){ return x.id === id; }); }catch(e){}
       if(!r) return;
       if(r.seller_id === me()){ removeOwn(id, 'deleteResourceRequest'); return; }   // la mienne : on la retire, on ne se fait pas d'offre
       if(guest()){ call('needLogin', 'offer'); return; }
@@ -675,61 +683,47 @@
     flags();
   }
 
-  /* ================================================================== 06 · MA BOUTIQUE */
-  async function loadCareer(){
-    var uid = me(); if(!uid || Date.now() - S.careerAt < 180000) return; S.careerAt = Date.now();
-    var p = prof() || {}, out = { shop:false, jobs:0, deliveries:0, sales:0, courier:!!(p.is_courier || p.role === 'admin') };
-    try{ var js = jobsS(), st = js && js.stats; if(!st && w.CUKit && w.CUKit.jobStats){ var r = await w.CUKit.jobStats(uid); st = r && r.data; } if(st) out.jobs = (st.validated || 0) + (st.completed || 0); }catch(e){}
-    if(out.courier){ try{ var c = await fetchCourierCareerStats(uid); if(c) out.deliveries = c.deliveries || 0; }catch(e){} }
-    try{ var sh = await sb.from('marketplace_shops').select('*').eq('id', uid).maybeSingle(); if(sh && sh.data){ out.shop = true; out.shopName = sh.data.shop_name; S.shop = sh.data; var ss = await fetchSellerShopStats(uid); if(ss) out.sales = ss.salesCount || 0; } }catch(e){}
-    try{ if(w.CUAch && w.CUAch.load){ var a = await w.CUAch.load(uid); var n = 0; if(a){ Object.keys(a).forEach(function(k){ var v = a[k]; if(v && v.size != null) n += v.size; else if(Array.isArray(v)) n += v.length; }); } S.achN = n; S.ach = a; } }catch(e){}
-    try{ var l = await sb.from('marketplace_listings').select('*').eq('seller_id', uid).eq('is_deleted', false).order('created_at', { ascending:false }).limit(40); S.myL = (l && l.data) || []; }catch(e){ S.myL = S.myL || []; }
-    S.career = out;
-    if(S.scr === 'co') render();
-  }
+  /* ================================================================== 06 · MA BOUTIQUE, et le profil de tout joueur
+     L'en-tête (bannière, cadre animé, logo, chiffres, actions) et les données viennent de cu-company.js (CUProfile) ;
+     ici : son emplacement, les onglets et leur contenu. */
   function rankOf(kind, n){ try{ return w.CUCareer.of(kind, n); }catch(e){ return { key:'', tier:1, pct:0, nextAt:null }; } }
   function rankLbl(k){ try{ return w.CUCareer.label(k, L()); }catch(e){ return k; } }
+  var CO_TABS = [['listings', 'cargo'], ['blueprints', 'bp'], ['requests', 'search'], ['career', 'bounty'], ['ach', 'trophy']];
+  function coId(){ return (w.CUProfile && w.CUProfile.page()) || me(); }
+  function coTab(c, own){
+    var li = c.lists || {}, n = function(k){ return (li[k] || []).length; }, k = S.coTab;
+    if(own || !c.lists) return k || 'listings';
+    if(k === 'career' || k === 'ach' || (k && n(k))) return k;
+    return n('listings') ? 'listings' : n('blueprints') ? 'blueprints' : n('requests') ? 'requests' : 'career';   // visiteur : jamais d'onglet vide d'office
+  }
   function coHtml(){
-    var t = T(), p = prof() || {}, c = S.career || { shop:false, jobs:0, deliveries:0, sales:0 }, name = myName();
-    var since = p.created_at ? new Date(p.created_at).getFullYear() : '';
-    var stats = [[c.sales, t.co.stats[0]], [c.deliveries, t.co.stats[1]], [c.jobs, t.co.stats[2]], [S.achN == null ? '—' : S.achN, t.co.stats[3]]];
-    var sh = S.shop || {}, col = /^#[0-9a-f]{6}$/i.test(sh.theme_color || '') ? sh.theme_color : '';
-    var texCls = ''; try{ var P = (0, eval)('SHOP_TEXTURE_PRESETS'), nt = (0, eval)('normTex'); var pr = P.find(function(x){ return x.key === nt(sh.texture || 'dots'); }); texCls = pr ? pr.cls : ''; }catch(er){}
-    var logo = sh.logo_url || p.avatar_url;
-    var html = '<div class="scr" style="padding:36px 0;display:flex;flex-direction:column;gap:28px' + (col ? ';--shop:' + col + ';--a:var(--shop-a, ' + col + ')' : '') + '">' +
-      '<section class="plate hot sp-cohead">' + (texCls ? '<div class="sp-cotex shop-texture-host"><div class="shop-texture-layer ' + texCls + '"></div></div>' : '') +
-      '<div class="sp-coav">' + (logo ? '<img src="' + esc(logo) + '" alt="">' : '<span class="cd" style="font-size:72px;color:var(--a);text-shadow:var(--glow)">' + esc(initials(name)) + '</span>') +
-        (since ? '<span class="mono" style="position:absolute;bottom:10px;font-size:10px;letter-spacing:.14em;color:var(--mute)">' + esc(t.co.since) + ' ' + since + '</span>' : '') + '</div>' +
-      '<div style="min-width:0;display:flex;flex-direction:column;gap:12px"><span class="k">' + esc(roleLine()) + '</span>' +
-        '<h1 class="cd" style="margin:0;font-size:64px">' + esc(c.shopName || name) + (c.shopName ? ' <span class="acc" style="font-size:.5em;vertical-align:middle">' + esc(name) + '</span>' : '') + '</h1>' +
-        (sh.description ? '<div style="font-size:15px;color:var(--ink2);line-height:1.5;max-width:70ch">' + esc(sh.description) + '</div>' : '') +
-        (sh.location_system ? '<span class="k">' + esc(sh.location_system) + '</span>' : '') +
-        '<div style="display:flex;gap:32px;flex-wrap:wrap">' + stats.map(function(s){ return '<div><div class="cd" style="font-size:40px">' + esc(s[0]) + '</div><div class="k" style="margin-top:4px">' + esc(s[1]) + '</div></div>'; }).join('') + '</div></div>' +
-      '<div style="display:flex;flex-direction:column;gap:10px;align-self:start"><button type="button" class="btn p" data-act="sell">' + esc(t.co.add) + '</button><button type="button" class="btn s" data-act="custom">' + esc(t.co.custom) + '</button></div></section>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">' + seg(t.co.segs, S.coSeg, 'coseg') + '<span class="k">' + esc(t.co.hint[S.coSeg]) + '</span></div>';
-    if(S.coSeg === 0){
-      var L2 = S.myL || [];
-      if(!c.shop) html += '<div class="plate" style="padding:30px;display:flex;align-items:center;gap:20px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><div class="cd" style="font-size:30px">' + esc(t.co.noShop) + '</div><div style="color:var(--mute);margin-top:8px">' + esc(t.co.noShopS) + '</div></div><button type="button" class="btn p" data-act="custom">' + esc(t.co.openShop) + '</button></div>';
-      else html += (L2.length ? '<div class="sp-crates sp-crates5">' + L2.map(function(x){
-        return '<button type="button" class="crate lk" data-crate="' + esc(x.id) + '" data-kind="mine"><span class="vis" data-holo="' + holoOf(x) + '" style="height:140px">' + (x.quantity > 1 || x.is_stock ? '<span class="st ok" style="position:absolute;left:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">×' + (x.quantity || 1) + '</span>' : '') +
-          (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="" loading="lazy">' : pic(catIc(x.category_id), 76)) + '</span>' +
-          '<span class="bod"><span class="cd" style="font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.item_name) + '</span><span style="display:flex;justify-content:space-between;align-items:baseline"><span class="mono" style="font-size:15px;font-weight:700;color:var(--a)">' + num(x.price) + ' aUEC</span><span class="see">' + esc(t.mk.see) + '</span></span></span></button>';
-      }).join('') + '</div>' : '<div class="plate" style="padding:30px;color:var(--mute)">' + esc(t.co.none) + '</div>') +
-''; 
-    } else if(S.coSeg === 1){
-      var K = [['seller', c.sales, 'cargo'], ['courier', c.deliveries, 'taxi'], ['jobber', c.jobs, 'bounty']];
-      html += '<div class="sp-ranks">' + K.map(function(k){
+    var t = T().co, id = coId(), own = id === me(), c = (w.CUProfile && w.CUProfile.data(id)) || {}, s = c.stats || {}, li = c.lists, col = '';
+    try{ col = c.shop ? normalizeShopColor(c.shop.theme_color) : ''; }catch(e){}
+    if(!/^#[0-9a-f]{6}$/i.test(col)) col = '';
+    coHostEl.style.cssText = col ? '--shop:' + col + ';--a:var(--shop-a, ' + col + ')' : '';
+    if(S.coFor !== id){ S.coFor = id; S.coTab = null; }
+    var tab = coTab(c, own), rows = li && li[tab], shown = CO_TABS.filter(function(x){ return own || x[0] === 'career' || x[0] === 'ach' || x[0] === 'listings' || (li && li[x[0]].length); });
+    var html = '<div class="scr sp-co"' + (col ? ' style="--shop:' + col + ';--a:var(--shop-a, ' + col + ')"' : '') + '>' +
+      '<div class="sp-cotabs" role="tablist">' + shown.map(function(x){
+        var n = li && li[x[0]] ? li[x[0]].length : null;
+        return '<button type="button" role="tab" aria-selected="' + (x[0] === tab) + '" data-cotab="' + x[0] + '">' + pic(x[1], 20) + '<span>' + esc(t.tabs[x[0]]) + '</span>' + (n ? '<em>' + n + '</em>' : '') + '</button>'; }).join('') +
+        (own && c.shop && tab !== 'listings' && t.add[tab] && rows && rows.length ? '<button type="button" class="btn s sm sp-coadd" data-act="coadd:' + tab + '">+ ' + esc(t.add[tab]) + '</button>' : '') + '</div>';
+    if(tab === 'career'){
+      html += '<div class="sp-ranks">' + [['seller', s.sales, s.sellEarned, 'cargo'], ['courier', s.deliveries, s.delivEarned, 'taxi'], ['jobber', s.jobs, s.jobsEarned, 'bounty']].map(function(k){
         var r = rankOf(k[0], k[1]), segs = '';
-        for(var i = 0; i < 10; i++) segs += '<i style="flex:1;height:12px;background:' + (i < Math.round(r.pct / 10) ? 'var(--a)' : 'rgb(var(--kw, 236 232 225) / .1)') + ';clip-path:polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)"></i>';
-        var nxt = r.next ? t.co.next.replace('{n}', Math.max(0, (r.nextAt || 0) - (k[1] || 0))).replace('{r}', rankLbl(r.next)) : t.co.max;
-        return '<div class="plate lk" style="padding:24px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="k">' + esc(t.co.kinds[k[0]]) + ' · ' + num(k[1]) + '</span>' + pic(k[2], 26, 'color:var(--a)') + '</div>' +
-          '<div class="cd" style="font-size:46px">' + esc(rankLbl(r.key)) + '</div><span style="display:flex;gap:4px">' + segs + '</span><div style="font-size:14px;color:var(--mute)">' + esc(nxt) + '</div></div>';
+        for(var i = 0; i < 10; i++) segs += '<i' + (i < Math.round(r.pct / 10) ? ' class="on"' : '') + '></i>';
+        return '<div class="plate"><div class="k">' + esc(t.kinds[k[0]]) + '<b>' + num(k[1]) + '</b></div>' +
+          '<div class="cd">' + esc(rankLbl(r.key)) + '</div><span class="sp-rkb">' + segs + '</span><p>' + esc(r.next ? t.next.replace('{n}', Math.max(0, (r.nextAt || 0) - (k[1] || 0))).replace('{r}', rankLbl(r.next)) : t.max) + (k[2] ? '<span class="mono">' + num(k[2]) + ' aUEC</span>' : '') + '</p></div>';
       }).join('') + '</div>';
-    } else {
-      html += '<div class="plate sp-ach" style="padding:22px">' + (w.CUAch && S.ach ? safe(function(){ return w.CUAch.trophyHtml(S.ach, { own:true, lang:L() }); }) : '<span class="k">…</span>') + '</div>';
-    }
+    } else if(tab === 'ach'){
+      html += '<div class="plate sp-ach" style="padding:22px">' + (w.CUAch && c.ach ? safe(function(){ return w.CUAch.trophyHtml(c.ach, { own:own, lang:L(), career:S.coAch || 'all' }); }) : '<span class="k">…</span>') + '</div>';
+    } else if(!rows) html += '<div class="sp-crates sp-crates5">' + '<span class="crate sp-sk"><span class="vis"></span><span class="bod"></span></span>'.repeat(4) + '</div>';
+    else if(own && c.shop === null) html += coEmpty(t.noShop, t.noShopS, '<button type="button" class="btn p" data-act="custom">' + esc(t.openShop) + '</button>');
+    else if(!rows.length) html += own ? coEmpty(t.empty[tab][0], t.empty[tab][1], '<button type="button" class="btn p" data-act="coadd:' + tab + '">+ ' + esc(t.add[tab]) + '</button>') : coEmpty(t.emptyV, '', '');
+    else html += '<div class="sp-crates sp-crates5">' + rows.map(function(x){ return crate(x, null, tab === 'blueprints' ? 'bp' : tab === 'requests' ? 'want' : 'item'); }).join('') + '</div>';
     return html + '</div>';
   }
+  function coEmpty(a, b, btn){ return '<div class="plate sp-coempty"><div class="cd">' + esc(a) + '</div>' + (b ? '<p>' + esc(b) + '</p>' : '') + btn + '</div>'; }
   function safe(fn){ try{ return fn() || ''; }catch(e){ console.error(e); return ''; } }
 
 
@@ -882,6 +876,7 @@
     if(o !== 'trade' && tradeHost && !tradeHost.hidden) tradeHost.hidden = true;
     flags();
     S.scr = o;
+    if(o !== 'co' && !coHostEl.hidden){ coHostEl.hidden = true; w.CUProfile.render(); }   // l'en-tête repart avec la page qui en a besoin (réglages)
     // le Dashboard et la page Raffinerie affichent déjà les raffinages : la pastille flottante n'y masque plus rien
     d.body.classList.toggle('sp-norf', o === 'pont' || cur() === 'refinery');
     paintNav(); paintTop(); paintTabbar(); paintFoot();
@@ -901,7 +896,7 @@
     if(o === 'market') mkEnsure();
     seen(o);
     if(o === 'pont'){ loadCourier(); loadUnread(); }
-    if(o === 'co') loadCareer();
+    if(o === 'co'){ coHostEl.hidden = false; w.CUProfile.render(); }
     var html = o === 'pont' ? pontHtml() : o === 'market' ? mkHtml() : o === 'jobs' ? jobsHtml() : coHtml();
     var box = main.querySelector('.sp-screen');
     if(!box){ box = d.createElement('div'); box.className = 'sp-screen'; main.appendChild(box); }
@@ -925,17 +920,20 @@
 
   /* ------------------------------------------------------------------ gestes */
   function onClick(e){
-    var el = e.target.closest('[data-go],[data-act],[data-mkseg],[data-mkcat],[data-crate],[data-job],[data-jtype],[data-jtab],[data-coseg]'); if(!el) return;
+    var el = e.target.closest('[data-go],[data-act],[data-mkseg],[data-mkcat],[data-crate],[data-job],[data-jtype],[data-jtab],[data-cotab],[data-tc],.cu-tc-tile,[data-tc-all]'); if(!el) return;
     var g = el.getAttribute('data-go');
     if(el.getAttribute('data-act') === 'online') e.stopPropagation();
     if(g){ if(g === 'close'){ closeMore(); return; } if(g === 'me') e.stopPropagation(); go(g); return; }
     if(el.hasAttribute('data-mkseg')){ S.mkSeg = +el.getAttribute('data-mkseg'); S.mkCat = ''; try{ setClientTab(['marketplace', 'resources', 'blueprints'][S.mkSeg]); }catch(er){} soon(); return; }
     if(el.hasAttribute('data-mkcat')){ S.mkCat = el.getAttribute('data-mkcat'); soon(); return; }
-    if(el.hasAttribute('data-crate')){ var k = el.getAttribute('data-kind'), id = el.getAttribute('data-crate'); if(k === 'mine') call('openListingById', id, 'listing'); else openCrate(id, k); return; }
+    if(el.hasAttribute('data-crate')){ var k = el.getAttribute('data-kind'), id = el.getAttribute('data-crate'); openCrate(id, k); return; }
     if(el.hasAttribute('data-job')){ var jid = el.getAttribute('data-job'); S.job = jid; if(w.CUJobs) w.CUJobs.open(jid); return; }
     if(el.hasAttribute('data-jtype')){ S.jtype = el.getAttribute('data-jtype'); S.job = null; soon(); return; }
     if(el.hasAttribute('data-jtab')){ var ti = +el.getAttribute('data-jtab'); if(w.CUJobs) w.CUJobs.setTab(['board', 'courier', 'mine'][ti] || 'board'); soon(); return; }
-    if(el.hasAttribute('data-coseg')){ S.coSeg = +el.getAttribute('data-coseg'); soon(); return; }
+    if(el.hasAttribute('data-cotab')){ S.coTab = el.getAttribute('data-cotab'); soon(); return; }
+    // vitrine de succès : filtre par carrière, détail d'un trophée
+    if(el.hasAttribute('data-tc')){ S.coAch = el.getAttribute('data-tc'); soon(); return; }
+    if(el.classList.contains('cu-tc-tile') || el.hasAttribute('data-tc-all')){ var cd = w.CUProfile.data(coId()); if(cd && cd.ach) w.CUAch.openDetail(cd.ach, el.getAttribute('data-c') || S.coAch || 'all', el.getAttribute('data-k')); return; }
     if(el.hasAttribute('data-hold') && !el.__fired){ /* holdClick a déjà filtré les clics de souris */ }
     act(el.getAttribute('data-act'));
   }
@@ -954,6 +952,7 @@
     if(a === 'order'){ if(guest()){ call('needLogin', 'generic'); return; } call('openCreateOrder'); return; }
     if(a === 'sell'){ if(guest()){ call('needLogin', 'sell'); return; } call('openSellerCreateOption', 'listing'); return; }
     if(a === 'want'){ if(guest()){ call('needLogin', 'generic'); return; } call('openSellerCreateOption', 'resource'); return; }
+    if(a.indexOf('coadd:') === 0){ call('openSellerCreateOption', { listings:'listing', blueprints:'blueprint', requests:'resource' }[a.slice(6)]); return; }
     if(a === 'custom'){ call('openSellerShopEdit'); return; }
     if(a === 'myshop'){ call('openOwnSellerShop'); return; }
     if(a === 'trade'){ go('trade'); return; }
@@ -1034,6 +1033,7 @@
     top = d.createElement('header'); top.className = 'spx top sp-top';
     ttl = d.createElement('div'); ttl.className = 'spx sp-ttl'; ttl.hidden = true;
     main = d.createElement('main'); main.className = 'spx sp-main'; main.hidden = true;
+    coHostEl = d.createElement('div'); coHostEl.className = 'sp-cohost'; coHostEl.hidden = true; main.appendChild(coHostEl);
     tabbar = d.createElement('nav'); tabbar.className = 'spx sp-tabbar'; tabbar.setAttribute('aria-label', 'Navigation');
     moreEl = d.createElement('div'); moreEl.className = 'spx sp-more'; moreEl.hidden = true;
     d.body.appendChild(nav); d.body.appendChild(tabbar); d.body.appendChild(moreEl); d.body.appendChild(drawer);
@@ -1100,5 +1100,5 @@
   // onglets de Jobs (Tableau / Livraisons / Mes jobs) changés depuis la page historique : on reprend la main sur « Tableau »
   d.addEventListener('cu:nav', function(){ if(built){ lastHtml = ''; soon(); } });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
-  w.CUSp = { pills:pills, render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
+  w.CUSp = { pills:pills, coHost:function(){ return S.scr === 'co' ? coHostEl : null; }, coTab:function(k){ S.coTab = k; soon(); }, render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
 })();

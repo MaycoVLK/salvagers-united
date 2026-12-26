@@ -357,7 +357,7 @@
     var wrap = orig.parentNode, pv = $('cuPv');
     if(!pv){
       pv = d.createElement('div'); pv.id = 'cuPv'; pv.className = 'cu-ph cu-pv';
-      pv.innerHTML = '<div class="cu-ph-cover"><div class="shop-texture-layer"></div></div><div class="cu-ph-body"><div class="cu-ph-logo"></div><div class="cu-ph-id"><h1 class="cu-ph-name"></h1><div class="cu-ph-meta"></div><p class="cu-ph-desc"></p></div></div>';
+      pv.innerHTML = '<div class="cu-ph-cover shop-texture-host"><div class="shop-texture-layer"></div></div><div class="cu-ph-body"><div class="cu-ph-logo"><div></div></div><div class="cu-ph-id"><div class="cu-ph-nm"><h1 class="cu-ph-name"></h1></div><p class="cu-ph-desc"></p><div class="cu-ph-meta"></div></div></div>';
       wrap.insertBefore(pv, orig);
     }
     var lbl = wrap.parentNode && wrap.parentNode.querySelector('.shop-preview-label'); if(lbl) lbl.textContent = pvLabel();
@@ -365,13 +365,12 @@
     try{ col = selectedShopColor; }catch(e){} try{ tex = selectedShopTexture; }catch(e){} try{ frame = selectedShopFrame; }catch(e){}
     pv.style.setProperty('--accent', col); pv.style.setProperty('--accent-dim', col + '55');
     var fp = $('shopFramePicker'); if(fp){ fp.style.setProperty('--accent', col); fp.style.setProperty('--accent-dim', col + '55'); }
-    try{ setShopTextureLayerClass(pv.querySelector('.shop-texture-layer'), tex); }catch(e){}
-    try{ applyShopFrame(pv.querySelector('.cu-ph-cover'), frame); }catch(e){}
+    if(window.CUProfile) window.CUProfile.cover(pv.querySelector('.cu-ph-cover'), tex, frame);
     pv.querySelector('.cu-ph-name').textContent = ($('shopLivePreviewName') || {}).textContent || '';
     pv.querySelector('.cu-ph-desc').textContent = ($('shopLivePreviewDesc') || {}).textContent || '';
     var loc = $('shopLivePreviewLoc');
-    pv.querySelector('.cu-ph-meta').innerHTML = loc && !loc.hidden ? '<span class="cu-ph-loc">' + loc.innerHTML + '</span>' : '';
-    var img = $('shopLogoPreviewImg'), logo = pv.querySelector('.cu-ph-logo');
+    pv.querySelector('.cu-ph-meta').innerHTML = loc && !loc.hidden ? '<span>' + loc.innerHTML + '</span>' : '';
+    var img = $('shopLogoPreviewImg'), logo = pv.querySelector('.cu-ph-logo > div');
     var src = img && !img.hidden ? img.src : '';
     var nm = pv.querySelector('.cu-ph-name').textContent || '?';
     var want = src ? '<img loading="lazy" decoding="async" src="' + src.replace(/"/g, '&quot;') + '" alt="">' : '<span>' + nm.charAt(0).toUpperCase().replace(/[<>&]/g, '') + '</span>';

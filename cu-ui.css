@@ -1767,56 +1767,59 @@ body.cu-sec-company #profileBackBtn{ display:none !important; }
    PROFIL D'ENTREPRISE UNIFIÉ (cu-company.js)
    Un en-tête commun façon profil 2026 + onglets ; les anciens en-têtes disparaissent.
    ===================================================================== */
-.cu-ph{ position:relative; margin:0 0 30px; border:1px solid var(--line-2); background:var(--panel); }
+.cu-ph{ position:relative; margin:0 0 26px; border:1px solid var(--line-2); background:var(--panel); --ph:var(--a, var(--accent)); --ph-bg:var(--ks, var(--panel)); }
 .cu-ph[hidden]{ display:none !important; }
-.cu-ph-cover{ position:relative; height:190px; overflow:hidden; border-bottom:1px solid var(--line-2);
-  background:
-    radial-gradient(80% 140% at 85% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%),
+/* bannière : la couleur du joueur, sa texture, son cadre animé (jamais recouverts par un voile) */
+.cu-ph-cover{ position:relative; z-index:0; isolation:isolate; height:260px; overflow:hidden;
+  background:radial-gradient(80% 140% at 85% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%),
     linear-gradient(120deg, color-mix(in srgb, var(--accent) 16%, var(--bg)), var(--bg) 70%); }
-.cu-ph-cover .shop-texture-layer{ position:absolute; inset:0; opacity:.35; pointer-events:none; }
-.cu-ph-cover::after{ content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--panel) 85%, transparent)), repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px); }
-.cu-ph-cover .cu-scene{ position:absolute; right:0; top:0; bottom:0; width:min(560px, 60%); margin:0; opacity:.75; color:var(--accent);
-  -webkit-mask-image:linear-gradient(90deg, transparent, #000 35%); mask-image:linear-gradient(90deg, transparent, #000 35%); }
-.cu-ph-cover .cu-scene svg{ width:100%; height:100%; }
-.cu-ph-own, .cu-ph-back{ position:absolute; z-index:2; top:16px; left:20px; display:inline-flex; align-items:center; gap:8px;
-  font-family:var(--f-hud); font-weight:700; font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); }
-.cu-ph-own i{ width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
-.cu-ph-back{ all:unset; position:absolute; z-index:2; top:14px; left:18px; cursor:pointer; padding:6px 10px; font-family:var(--f-hud); font-weight:700; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase;
-  color:var(--text); background:color-mix(in srgb, var(--bg) 70%, transparent); border:1px solid var(--line-2); }
-.cu-ph-back:hover{ color:var(--accent); border-color:var(--accent); }
-.cu-ph-body{ position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px 26px; align-items:end; padding:0 28px 22px; }
-.cu-ph-logo{ width:136px; height:136px; margin-top:-68px; position:relative; z-index:2; display:flex; align-items:center; justify-content:center; overflow:hidden;
-  background:var(--bg); border:1px solid var(--accent); box-shadow:0 0 0 6px var(--panel), 0 0 30px -8px var(--accent);
-  clip-path:polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
-  font-family:var(--f-hud); font-weight:700; font-size:3rem; color:var(--accent); }
+.cu-ph-cover .shop-texture-layer{ position:absolute; inset:0; opacity:.42; pointer-events:none; }
+.cu-ph-cover .shop-frame-layer, .cu-ph-cover .shop-frame-extra{ z-index:1; }
+.cu-ph-cover .shop-frame-back{ z-index:0; }
+.cu-ph-back{ all:unset; box-sizing:border-box; position:absolute; z-index:5; top:14px; left:16px; cursor:pointer; height:40px; padding:0 14px; display:inline-flex; align-items:center; font-family:var(--f-hud); font-weight:700; font-size:.95rem; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--text); background:color-mix(in srgb, var(--bg) 78%, transparent); border:1px solid var(--line-2); }
+.cu-ph-back:hover{ color:var(--ph); border-color:var(--ph); }
+.cu-ph-back:focus-visible, .cu-ph-handle:focus-visible, .cu-ph-stats button:focus-visible{ outline:2px solid var(--text); outline-offset:2px; }
+/* logo à cheval sur la bannière, actions à droite ; dessous, l'identité à gauche et les chiffres à droite */
+.cu-ph-body{ position:relative; z-index:1; display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"logo act act" "id id stats"; gap:0 32px; padding:0 32px 28px; }
+.cu-ph-logo{ grid-area:logo; position:relative; width:148px; height:148px; margin-top:-84px; }
+.cu-ph-logo > div{ width:100%; height:100%; display:grid; place-items:center; overflow:hidden; background:var(--ph-bg); border:2px solid var(--accent); box-shadow:0 0 0 6px var(--ph-bg);
+  font-family:var(--f-hud); font-weight:800; font-size:4rem; color:var(--ph); }
 .cu-ph-logo img{ width:100%; height:100%; object-fit:cover; display:block; }
-.cu-ph-id{ min-width:0; padding-top:16px; }
-.cu-ph-name{ margin:0 !important; font-family:var(--f-hud) !important; font-weight:700 !important; font-size:2.1rem !important; line-height:1.05 !important; letter-spacing:.02em !important;
+.cu-ph-on{ position:absolute; right:-9px; bottom:-9px; width:24px; height:24px; border-radius:50%; background:var(--ok); border:5px solid var(--ph-bg); box-sizing:border-box; }
+.cu-ph-id{ grid-area:id; min-width:0; padding-top:18px; display:flex; flex-direction:column; gap:12px; }
+.cu-ph-nm{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+.cu-ph-name{ margin:0 !important; font-family:var(--f-hud) !important; font-weight:800 !important; font-size:2.9rem !important; line-height:1 !important; letter-spacing:.01em !important;
   text-transform:uppercase; color:var(--text) !important; overflow-wrap:anywhere; }
-.cu-ph-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:10px; font-size:.86rem; color:var(--muted); }
-.cu-ph-meta .sep{ width:3px; height:3px; background:var(--faint, #4a5260); }
-.cu-ph-handle{ color:var(--text-2); font-family:var(--f-mono); }
-.cu-ph-loc{ display:inline-flex; align-items:center; gap:5px; color:var(--text-2); }
-.cu-ph-loc svg{ width:15px; height:15px; fill:none; stroke:var(--accent); stroke-width:1.8; }
-.cu-ph-status{ margin-top:10px; }
+.cu-ph-bdgs{ display:inline-flex; gap:8px; }
+.cu-ph-bdg{ width:30px; height:32px; color:var(--ph); }
+.cu-ph-bdg svg{ width:100%; height:100%; display:block; }
+.cu-ph-sub{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:-4px; }
+.cu-ph-handle{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:7px; font-family:var(--f-mono); font-size:1rem; color:var(--muted); overflow-wrap:anywhere; }
+.cu-ph-handle svg{ flex:none; width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; opacity:.7; }
+.cu-ph-handle:hover{ color:var(--ph); } .cu-ph-handle:hover svg{ opacity:1; }
 .cu-ph-status[hidden], .cu-ph-status:empty{ display:none; }
-.cu-ph-desc{ margin:12px 0 0; max-width:70ch; color:var(--text-2); line-height:1.6; white-space:pre-line;
-  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-.cu-ph-act{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; align-self:start; padding-top:18px; }
-.cu-ph-act .btn-primary, .cu-ph-act .btn-secondary{ height:44px; min-height:44px; padding:0 18px; }
+.cu-ph-desc{ margin:0; max-width:68ch; font-size:1.02rem; color:var(--text-2); line-height:1.55; white-space:pre-line; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+.cu-ph-meta{ display:flex; flex-wrap:wrap; gap:6px 20px; font-size:.95rem; color:var(--muted); }
+.cu-ph-meta > span{ display:inline-flex; align-items:center; gap:7px; }
+.cu-ph-meta svg{ flex:none; width:16px; height:16px; fill:none; stroke:var(--ph); stroke-width:1.7; }
+.cu-ph-stats{ grid-area:stats; align-self:end; display:flex; gap:30px; }
+.cu-ph-stats > *{ all:unset; display:flex; flex-direction:column; gap:5px; }
+.cu-ph-stats button{ cursor:pointer; }
+.cu-ph-stats b{ font-family:var(--f-hud); font-weight:800; font-size:2.3rem; line-height:.9; color:var(--text); transition:color .2s; }
+.cu-ph-stats span{ font-size:.92rem; color:var(--muted); }
+.cu-ph-stats button:hover b{ color:var(--ph); }
+.cu-ph-act{ --b-h:44px; grid-area:act; display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; align-self:start; padding-top:20px; }
+.cu-ph-act .btn-primary, .cu-ph-act .btn-secondary{ height:44px; min-height:44px; padding:0 18px; white-space:nowrap; }
 .cu-ph-act .gear-btn{ width:44px !important; height:44px !important; min-height:44px !important; }
 .cu-ph-upv:empty{ display:none; }
 .cu-ph-upv .shop-upvote-btn{ height:44px !important; min-height:44px !important; display:inline-flex !important; align-items:center; gap:8px; padding:0 16px !important;
-  border:1px solid var(--accent) !important; background:transparent !important; color:var(--accent) !important; border-radius:0 !important; }
+  border:1px solid var(--ph) !important; background:transparent !important; color:var(--ph) !important; border-radius:0 !important; }
 .cu-ph-upv .shop-upvote-btn *{ color:inherit !important; }
 .cu-ph-upv .shop-upvote-btn .icon{ width:14px; height:14px; }
-.cu-ph-upv .shop-upvote-btn .shop-upvote-label{ font-family:var(--f-hud) !important; font-weight:700; font-size:.72rem !important; letter-spacing:.14em; }
+.cu-ph-upv .shop-upvote-btn .shop-upvote-label{ font-family:var(--f-hud) !important; font-weight:700; font-size:.95rem !important; letter-spacing:.04em; }
 .cu-ph-upv .shop-upvote-btn .shop-upvote-count{ font-family:var(--f-mono) !important; font-weight:600; }
-.cu-ph-upv .shop-upvote-btn.upvoted{ background:var(--accent) !important; color:var(--on-accent) !important; }
-/* bande rangs + chiffres */
-
-/* onglets */
+.cu-ph-upv .shop-upvote-btn.upvoted{ background:var(--ph) !important; color:var(--on-accent) !important; }
 
 /* ce qui faisait doublon avec l'en-tête */
 body.cu-prof #cuCoBar{ display:none !important; }
@@ -1832,17 +1835,24 @@ body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
 #view-seller-shop.cu-prof-host #shopWidgetGrid{ margin-top:0; }
 #view-seller-shop.cu-prof-host #sellerNudgeCard{ margin-bottom:26px; }
 
+@media (min-width:900px) and (max-width:1240px){ .cu-ph-body{ grid-template-areas:"logo act act" "id id id" "stats stats stats"; } .cu-ph-stats{ margin-top:20px; } }
 @media (max-width:899.98px){
-  .cu-ph{ margin:0 -16px 22px; border-left:0; border-right:0; }
-  .cu-ph-cover{ height:120px; }
-  .cu-ph-cover .cu-scene{ width:100%; opacity:.45; }
-  .cu-ph-body{ grid-template-columns:auto minmax(0,1fr); padding:0 16px 18px; gap:6px 16px; }
-  .cu-ph-logo{ width:88px; height:88px; margin-top:-44px; font-size:2rem; box-shadow:0 0 0 4px var(--panel); }
-  .cu-ph-id{ grid-column:1 / -1; padding-top:4px; }
-  .cu-ph-name{ font-size:1.5rem !important; }
-  .cu-ph-act{ grid-column:1 / -1; justify-content:flex-start; padding-top:6px; }
-  .cu-ph-act .btn-primary, .cu-ph-act .btn-secondary{ flex:1 1 auto; }
-
+  /* téléphone (à la Instagram) : logo et chiffres sur une ligne, identité, puis les actions sur toute la largeur */
+  .cu-ph{ margin:0 calc(50% - 50vw) 18px; border-left:0; border-right:0; }
+  .cu-ph-cover{ height:158px; }
+  .cu-ph-body{ grid-template-columns:auto minmax(0,1fr); grid-template-areas:"logo stats" "id id" "act act"; gap:0 18px; padding:0 16px 18px; }
+  .cu-ph-logo{ width:96px; height:96px; margin-top:-40px; }
+  .cu-ph-logo > div{ font-size:2.6rem; box-shadow:0 0 0 4px var(--ph-bg); }
+  .cu-ph-on{ width:20px; height:20px; border-width:4px; right:-7px; bottom:-7px; }
+  .cu-ph-stats{ align-self:center; padding-top:8px; gap:6px; justify-content:space-between; }
+  .cu-ph-stats > *{ align-items:center; gap:3px; min-width:0; min-height:44px; justify-content:center; }
+  .cu-ph-stats b{ font-size:1.5rem; }
+  .cu-ph-stats span{ font-size:.76rem; letter-spacing:0; }
+  .cu-ph-id{ padding-top:14px; gap:10px; }
+  .cu-ph-name{ font-size:1.9rem !important; }
+  .cu-ph-bdgs{ gap:4px; } .cu-ph-bdg{ width:25px; height:27px; }
+  .cu-ph-act{ justify-content:flex-start; padding-top:16px; gap:8px; }
+  .cu-ph-act :is(.btn-primary, .btn-secondary){ flex:1 1 0; min-width:0; padding:0 10px; }
 }
 
 /* messagerie : carte « job accepté » */
@@ -1860,7 +1870,6 @@ body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
 .cu-jmsg-f small{ color:var(--muted); font-size:.7rem; }
 .cu-jmsg-b .chat-bubble-time{ padding:0 14px 8px; margin-top:0 !important; }
 .cu-jmsg-prev{ color:var(--accent); }
-.cu-ph-logo{ align-self:start; }
 
 /* =====================================================================
    MON ENTREPRISE v2 · une seule page : carrières, shop, succès
@@ -1886,11 +1895,9 @@ body.cu-prof :is(#swBottom, #swAddPop){ display:none !important; }
 .cu-car-p{ margin-top:6px; font-family:var(--f-mono); font-size:.7rem; color:var(--muted); }
 .cu-car.is-off .cu-car-ic{ color:var(--faint, #4a5260); filter:none; opacity:.7; }
 .cu-car .mk-link{ margin-top:8px; padding:0 !important; height:auto !important; min-height:0 !important; }
-.cu-ph-ship{ display:inline-flex; align-items:center; gap:5px; color:var(--text-2); }
-.cu-ph-ship svg{ width:14px; height:14px; fill:none; stroke:var(--accent); stroke-width:1.8; }
 /* réglages : en-tête compact */
 .cu-ph.is-settings .cu-ph-cover{ height:110px; }
-.cu-ph.is-settings .cu-ph-logo{ width:96px; height:96px; margin-top:-48px; font-size:2.2rem; }
+.cu-ph.is-settings .cu-ph-logo{ width:96px; height:96px; margin-top:-48px; } .cu-ph.is-settings .cu-ph-logo > div{ font-size:2.4rem; }
 .cu-ph.is-settings .cu-ph-name{ font-size:1.6rem !important; }
 #view-profile.cu-prof-host #ptab-overview, #view-profile.cu-prof-host #ppane-overview{ display:none !important; }
 #view-profile.cu-prof-host #profileTabs{ display:flex !important; }
@@ -1938,9 +1945,9 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .shop-frame-swatch .cu-frm .cf-glow{ filter:none; }
 /* aperçu de l'éditeur = bannière du profil */
 .cu-pv{ margin:0 !important; pointer-events:none; }
-.cu-pv .cu-ph-cover{ height:130px; }
-.cu-pv .cu-ph-body{ grid-template-columns:auto minmax(0,1fr); padding:0 20px 20px; gap:8px 18px; }
-.cu-pv .cu-ph-logo{ width:96px; height:96px; margin-top:-48px; font-size:2.2rem; }
+.cu-pv.cu-pv{ margin:0; } .cu-pv .cu-ph-cover{ height:150px; }
+.cu-pv .cu-ph-body{ padding:0 20px 20px; }
+.cu-pv .cu-ph-logo{ width:96px; height:96px; margin-top:-48px; } .cu-pv .cu-ph-logo > div{ font-size:2.4rem; }
 .cu-pv .cu-ph-name{ font-size:1.5rem !important; }
 .cu-pv + #shopLivePreview, #cuPv ~ #shopLivePreview{ display:none !important; }
 .shop-live-preview-frame:has(#cuPv) > :not(#cuPv){ display:none !important; }
@@ -1950,11 +1957,6 @@ svg.cu-rk .cu-rk-y{ stroke-width:1.5; }
 .cu-track li{ min-width:0; padding-right:4px; }
 .cu-track li b{ font-size:.7rem !important; letter-spacing:.06em !important; overflow-wrap:anywhere; line-height:1.2; }
 /* bannière : le cadre animé reste derrière le logo */
-.cu-ph-cover{ z-index:0; isolation:isolate; }
-.cu-ph-cover .shop-frame-layer, .cu-ph-cover .shop-frame-extra{ z-index:1 !important; }
-.cu-ph-cover .cu-ph-own, .cu-ph-cover .cu-ph-back{ z-index:5; }
-.cu-ph-body{ z-index:1; }
-.cu-ph-logo{ z-index:3; }
 /* joueurs en ligne : bouton message */
 .online-member-row{ position:relative; }
 .cu-ol-msg{ all:unset; cursor:pointer; margin-left:auto; flex:none; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); border:1px solid transparent; }
@@ -2312,7 +2314,6 @@ body.cu-tc-open{ overflow:hidden; }
 /* ICÔNE : carré à la hauteur des boutons du contexte */
 :is(.gear-btn, .avatar-gear-btn, .modal-close, .ls-x, .biz-x, .swi-x, .shop-ad-x):not(.topbar-actions *):not(#cu-b1):not(#cu-b2){
   width:var(--b-h) !important; height:var(--b-h) !important; min-height:var(--b-h) !important; padding:0 !important; justify-content:center; }
-.cu-ph-act{ --b-h:40px; }
 /* LIEN (tertiaire) : jamais de cadre ni de hauteur imposée */
 :is(.mk-link, .mk-more, .lb-all):not(#cu-b1){ min-height:0 !important; height:auto !important; padding:4px 0 !important; font-size:.72rem !important; letter-spacing:.12em !important; }
 /* pastilles de filtre : même hauteur que les petits boutons */
@@ -2331,7 +2332,6 @@ button:disabled, button[aria-disabled="true"]{ opacity:.4 !important; cursor:not
   .cu-co-acts{ width:100%; justify-content:space-between; }
 }
 /* en-tête d'entreprise pleine largeur sur mobile, sans déborder de 2 px (la marge fixe de -16 px dépassait la gouttière de 14 px) */
-@media (max-width:899.98px){ .cu-ph{ margin-left:calc(50% - 50vw) !important; margin-right:calc(50% - 50vw) !important; } }
 /* fiche sans shop : la vitrine prend la largeur, les 3 carrières côte à côte (tuiles à taille normale) */
 .cu-co.no-shop .cu-tc-body{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:22px 28px; }
 .cu-co.no-shop .cu-tc-grid{ grid-template-columns:repeat(7, minmax(0, 1fr)); }

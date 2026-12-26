@@ -1,8 +1,10 @@
 /* =====================================================================
    COURIERS UNITED · « Ma boutique » : une seule page, sans sous-onglets
    Pour soi comme pour un visiteur, la fiche d'un joueur réunit tout :
-     1. en-tête (bannière personnalisée, logo, nom, actions) + les 3 carrières
-        (Vendeur, Coursier, Jobber) avec leur rang et leur progression ;
+     1. le profil : bannière (couleur, texture et cadre animé choisis dans l'éditeur), logo, nom,
+        pseudo RSI, statut, bio, chiffres et actions. Un seul en-tête pour soi, les visiteurs,
+        les réglages et l'aperçu de l'éditeur (cu-custom.js) ; en Quantum, cu-sp.js l'héberge et
+        ajoute les onglets (Annonces, Blueprints, Recherchés, Carrière, Succès) ;
      2. le shop (annonces, blueprints, objets recherchés) ;
      3. tous les succès (vendeur + coursier).
    Les réglages du compte s'ouvrent depuis le bouton « Réglages » (page à part).
@@ -21,8 +23,8 @@
       earned:'aUEC gagnés', next:'encore {n} pour {r}', max:'Rang maximum',
       off:{ seller:'Pas encore de shop', courier:'Pas encore coursier', jobber:'Aucune mission' },
       cta:{ seller:'Ouvrir mon shop', courier:'Devenir coursier', jobber:'Voir les jobs' },
-      contact:'Envoyer un message', share:'Partager', edit:'Personnaliser', settings:'Réglages', admin:'Fiche admin',
-      newL:'Nouvelle annonce', since:'Membre depuis', yours:'Ta boutique', back:'Retour', backCo:'Ma boutique',
+      contact:'Message', share:'Partager', copy:'Copier le pseudo RSI', copied:'Pseudo copié : ', stats:['ventes', 'livraisons', 'missions', 'succès'], on:'En ligne', edit:'Personnaliser', settings:'Réglages', admin:'Fiche admin',
+      newL:'Annonce', since:'Membre depuis', back:'Retour', backCo:'Ma boutique',
       ach:'Succès', achS:'Ce que ce joueur a accompli sur Couriers United.', achSeller:'Vendeur', achCourier:'Coursier',
       careerT:'Carrières',
       tabs:{ listings:'Annonces', blueprints:'Blueprints', requests:'Recherchés' },
@@ -37,8 +39,8 @@
       earned:'aUEC earned', next:'{n} more for {r}', max:'Top rank',
       off:{ seller:'No shop yet', courier:'Not a courier yet', jobber:'No mission yet' },
       cta:{ seller:'Open my shop', courier:'Become a courier', jobber:'See jobs' },
-      contact:'Send a message', share:'Share', edit:'Customize', settings:'Settings', admin:'Admin file',
-      newL:'New listing', since:'Member since', yours:'Your shop', back:'Back', backCo:'My shop',
+      contact:'Message', share:'Share', copy:'Copy the RSI handle', copied:'Handle copied: ', stats:['sales', 'deliveries', 'missions', 'achievements'], on:'Online', edit:'Customize', settings:'Settings', admin:'Admin file',
+      newL:'New listing', since:'Member since', back:'Back', backCo:'My shop',
       ach:'Achievements', achS:'What this player has achieved on Couriers United.', achSeller:'Seller', achCourier:'Courier',
       careerT:'Careers',
       tabs:{ listings:'Listings', blueprints:'Blueprints', requests:'Wanted' },
@@ -65,41 +67,58 @@
     var c = C[id];
     if(c && id === me() && myProfile()) c.prof = myProfile();
     if(c && Date.now() - c.at < 60000 && c.own === (id === me())) return c;
-    c = C[id] = { at:Date.now(), own:(id === me()), shop:undefined, prof:(id === me() ? myProfile() : null), stats:{}, cach:null };
+    // données périmées : on garde l'ancien affichage pendant que les nouvelles arrivent
+    var o = c && c.own === (id === me()) ? c : null;
+    c = C[id] = { at:Date.now(), own:(id === me()), shop:o ? o.shop : undefined, prof:(id === me() ? myProfile() : null) || (o && o.prof), stats:o ? o.stats : {}, ach:o && o.ach, lists:o && o.lists };
     load(id, c);
     return c;
   }
   // les requêtes Supabase sont des « thenables » sans .catch : on les enveloppe
   function safe(fn){ try{ return Promise.resolve(fn()).catch(function(){ return null; }); }catch(e){ return Promise.resolve(null); } }
+  function rows(r){ return (r && r.data) || []; }
+  // la fiche d'un objet (tiroir du Market) lit cet index : on y ajoute ce que le Market n'a pas encore chargé
+  function index(id, c){
+    try{
+      var sel = Object.assign({}, c.prof || {}, c.shop ? { shop_name:c.shop.shop_name, location_system:c.shop.location_system } : {});
+      c.lists.listings.forEach(function(x){ if(!listingDetailIndex[x.id]) listingDetailIndex[x.id] = { type:'listing', data:x, seller:sel, isOwner:id === me() }; });
+      c.lists.blueprints.forEach(function(x){ if(!listingDetailIndex[x.id]) listingDetailIndex[x.id] = { type:'blueprint', data:x, seller:sel, isOwner:id === me() }; });
+    }catch(e){}
+  }
+  function changed(){ render(); if(window.CUSp) window.CUSp.render(); }
   async function load(id, c){
     try{
       var q = await Promise.all([
         sb.from('marketplace_shops').select('*').eq('id', id).maybeSingle(),
         id === me() ? Promise.resolve({ data: myProfile() }) : sb.from('profiles').select('id,rsi_handle,discord_username,avatar_url,is_courier,is_seller,role,created_at,ship_class,ship_name').eq('id', id).maybeSingle(),
-        sb.from('marketplace_listings').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('is_deleted', false),
-        sb.from('blueprints').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('is_deleted', false),
-        sb.from('resource_requests').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('status', 'open'),
+        sb.from('marketplace_listings').select('*').eq('seller_id', id).eq('is_deleted', false).order('created_at', { ascending:false }).limit(60),
+        sb.from('blueprints').select('*').eq('seller_id', id).eq('is_deleted', false).order('created_at', { ascending:false }).limit(60),
+        sb.from('resource_requests').select('*').eq('seller_id', id).eq('status', 'open').order('created_at', { ascending:false }).limit(60),
         (window.CUKit && window.CUKit.jobStats ? window.CUKit.jobStats(id) : sb.rpc('job_stats', { p_user:id }))
       ]);
       c.shop = (q[0] && q[0].data) || null;
       c.prof = (q[1] && q[1].data) || c.prof || null;
-      c.stats.listings = q[2] && q[2].count; c.stats.bps = q[3] && q[3].count; c.stats.req = q[4] && q[4].count;
+      c.lists = { listings:rows(q[2]), blueprints:rows(q[3]), requests:rows(q[4]) };
+      c.stats.listings = c.lists.listings.length; c.stats.bps = c.lists.blueprints.length; c.stats.req = c.lists.requests.length;
+      index(id, c);
       var js = (q[5] && q[5].data) || {};
       c.stats.jobs = (js.validated || 0) + (js.completed || 0);
       c.stats.jobsEarned = js.earned || 0;
-      render();
+      changed();
       var isCourier = c.prof && (c.prof.is_courier || c.prof.role === 'admin');
       var extra = await Promise.all([
         safe(function(){ return c.shop ? fetchSellerShopStats(id) : null; }),
-        safe(function(){ return isCourier ? fetchCourierCareerStats(id) : null; }),
-        safe(function(){ return isCourier ? sb.from('courier_achievements').select('key').eq('courier_id', id) : null; })
+        safe(function(){ return isCourier ? fetchCourierCareerStats(id) : null; })
       ]);
       if(extra[0]){ c.stats.sales = extra[0].salesCount || 0; c.stats.sellEarned = extra[0].totalEarned || 0; }
       c.stats.deliveries = extra[1] ? (extra[1].deliveries || 0) : 0;
       c.stats.delivEarned = extra[1] ? (extra[1].totalEarned || 0) : 0;
-      c.cach = extra[2] && extra[2].data ? new Set(extra[2].data.map(function(r){ return r.key; })) : (isCourier ? new Set() : null);
-      if(window.CUAch) c.ach = await window.CUAch.load(id, true);
-      render();
+      c.stats.ready = true;
+      if(window.CUAch){
+        c.ach = await window.CUAch.load(id, true); var n = 0;
+        Object.keys(c.ach || {}).forEach(function(k){ var v = c.ach[k]; if(v && v.size != null) n += v.size; else if(Array.isArray(v)) n += v.length; });
+        c.stats.ach = n;
+      }
+      changed();
     }catch(e){ console.warn('company', e); }
   }
 
@@ -128,44 +147,73 @@
     };
     return window.CUCareer ? window.CUCareer.html(data, { own:own, lang:L(), fmt:fmt }) : '';
   }
+  function ic(p){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; }
+  // insignes de rang (à la Discord) : seulement les carrières commencées
+  function badges(c){
+    var K = window.CUCareer, s = c.stats || {}; if(!K || !s.ready) return '';
+    var h = [['seller', s.sales], ['courier', s.deliveries], ['jobber', s.jobs]].filter(function(x){ return x[1] > 0; }).map(function(x){
+      var r = K.of(x[0], x[1]), n = T()[x[0]] + ' · ' + K.label(r.key, L());
+      return '<span class="cu-ph-bdg c-' + x[0] + '" role="img" title="' + esc(n) + '" aria-label="' + esc(n) + '">' + K.svg(x[0], r.tier) + '</span>';
+    }).join('');
+    return h && '<span class="cu-ph-bdgs">' + h + '</span>';
+  }
+  function online(id){ try{ return onlineUserIds.has(id); }catch(e){ return false; } }
   function headHtml(id, c, mode){
-    var t = T(), own = id === me(), shop = c.shop || null, p = c.prof || null;
+    var t = T(), own = id === me(), shop = c.shop || null, p = c.prof || null, s = c.stats || {}, set = mode === 'settings', sp = inSp();
     var pname = p ? (p.rsi_handle || p.discord_username || '') : '';
     var name = (shop && shop.shop_name) || pname || '—';
-    var logo = shop && shop.logo_url ? '<img loading="lazy" decoding="async" src="' + esc(shop.logo_url) + '" alt="">' :
-      (p && p.avatar_url ? '<img loading="lazy" decoding="async" src="' + esc(p.avatar_url) + '" alt="">' : '<span>' + esc((name || '?').charAt(0).toUpperCase()) + '</span>');
+    var pic = (shop && shop.logo_url) || (p && p.avatar_url);
+    var logo = pic ? '<img decoding="async" src="' + esc(pic) + '" alt="">' : '<span>' + esc((name || '?').charAt(0).toUpperCase()) + '</span>';
     var loc = shop && shop.location_system ? (shop.location_name ? shop.location_name + ' · ' : '') + shop.location_system : '';
     var since = '', created = (shop && shop.created_at) || (p && p.created_at);
     if(created){ try{ since = new Date(created).toLocaleDateString(L() === 'en' ? 'en-GB' : 'fr-FR', { month:'short', year:'numeric' }); }catch(e){} }
     var meta = [];
-    if(pname && shop) meta.push('<span class="cu-ph-handle">@' + esc(pname) + '</span>');
-    if(loc) meta.push('<span class="cu-ph-loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>' + esc(loc) + '</span>');
-    if(p && (p.ship_name || p.ship_class)) meta.push('<span class="cu-ph-ship"><svg viewBox="0 0 24 24"><path d="M12 3 19 20l-7-3.8L5 20z"/></svg>' + esc([p.ship_name, p.ship_class].filter(Boolean).join(' · ')) + '</span>');
-    if(since) meta.push('<span>' + esc(t.since) + ' ' + esc(since) + '</span>');
+    if(loc) meta.push('<span>' + ic('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>') + esc(loc) + '</span>');
+    if(p && (p.ship_name || p.ship_class)) meta.push('<span>' + ic('<path d="M12 3 19 20l-7-3.8L5 20z"/>') + esc([p.ship_name, p.ship_class].filter(Boolean).join(' · ')) + '</span>');
+    if(since) meta.push('<span>' + ic('<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>') + esc(t.since) + ' ' + esc(since) + '</span>');
     var canSell = !!shop || (p && (p.is_seller || p.role === 'admin'));
     var share = shop ? '<button type="button" class="gear-btn" data-ph="share" title="' + esc(t.share) + '" aria-label="' + esc(t.share) + '">' + SHARE + '</button>' : '';
-    var actions = mode === 'settings' ? '' : own
+    var actions = set ? '' : own
       ? (canSell ? '<button type="button" class="btn-primary" data-ph="new">+ ' + esc(t.newL) + '</button><button type="button" class="btn-secondary" data-ph="edit">' + esc(t.edit) + '</button>' : '') +
         '<button type="button" class="gear-btn" data-ph="settings" title="' + esc(t.settings) + '" aria-label="' + esc(t.settings) + '">' + GEAR + '</button>' + share
       : (me() ? '<button type="button" class="btn-primary" data-ph="msg">' + esc(t.contact) + '</button>' : '') + '<span class="cu-ph-upv"></span>' + share +
         (isAdmin() && mode === 'page' ? '<button type="button" class="btn-secondary" data-ph="admin">' + esc(t.admin) + '</button>' : '') +
         (me() && window.CUSafety ? '<button type="button" class="gear-btn cu-sf-btn" data-safety="' + esc(id) + '" data-name="' + esc(pname || (shop && shop.shop_name) || '') + '" aria-haspopup="menu" title="' + esc(window.CUSafety.t().more) + '" aria-label="' + esc(window.CUSafety.t().more) + '"><span aria-hidden="true">⋯</span></button>' : '');
-    var corner = mode === 'settings' ? '<button type="button" class="cu-ph-back" data-ph="home">‹ ' + esc(t.backCo) + '</button>'
-      : own ? '<span class="cu-ph-own"><i></i>' + esc(t.yours) + '</span>' : '<button type="button" class="cu-ph-back" data-ph="back">‹ ' + esc(t.back) + '</button>';
-    var car = mode === 'settings' ? '' : careers(id, c);
-    return '' +
-      '<div class="cu-ph-cover"><div class="shop-texture-layer"></div>' + corner + '</div>' +
-      '<div class="cu-ph-body">' +
-        '<div class="cu-ph-logo">' + logo + '</div>' +
+    var n = [s.sales, s.deliveries, s.jobs, s.ach], to = ['career', 'career', 'career', 'ach'], el = sp ? 'button type="button"' : 'div';
+    var stats = set ? '' : '<div class="cu-ph-stats">' + n.map(function(v, i){
+      var ok = i < 3 ? s.ready : v != null;
+      return '<' + el + (sp ? ' data-ph="tab" data-v="' + to[i] + '"' : '') + '><b>' + (ok ? esc(fmt(v)) : '—') + '</b><span>' + esc(t.stats[i]) + '</span></' + el.split(' ')[0] + '>'; }).join('') + '</div>';
+    var car = set || sp ? '' : careers(id, c);
+    return '<div class="cu-ph-body">' +
+        '<div class="cu-ph-logo"><div>' + logo + '</div>' + (!own && online(id) ? '<i class="cu-ph-on" title="' + esc(t.on) + '"></i>' : '') + '</div>' +
         '<div class="cu-ph-id">' +
-          '<h1 class="cu-ph-name">' + esc(name) + '</h1>' +
-          (meta.length ? '<div class="cu-ph-meta">' + meta.join('<i class="sep"></i>') + '</div>' : '') +
-          '<div class="cu-ph-status"></div>' +
-          (shop && shop.description && mode !== 'settings' ? '<p class="cu-ph-desc">' + esc(shop.description) + '</p>' : '') +
-        '</div>' +
-        '<div class="cu-ph-act">' + actions + '</div>' +
+          '<div class="cu-ph-nm"><h1 class="cu-ph-name">' + esc(name) + '</h1>' + badges(c) + '</div>' +
+          '<div class="cu-ph-sub">' + (pname ? '<button type="button" class="cu-ph-handle" data-ph="copy" data-v="' + esc(pname) + '" title="' + esc(t.copy) + '">@' + esc(pname) + ic('<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>') + '</button>' : '') + '<div class="cu-ph-status"></div></div>' +
+          (shop && shop.description && !set ? '<p class="cu-ph-desc">' + esc(shop.description) + '</p>' : '') +
+          (meta.length ? '<div class="cu-ph-meta">' + meta.join('') + '</div>' : '') +
+        '</div>' + stats +
+        (actions ? '<div class="cu-ph-act">' + actions + '</div>' : '') +
       '</div>' +
       (car ? '<div class="cu-ph-careers" aria-label="' + esc(t.careerT) + '">' + car + '</div>' : '');
+  }
+  function cornerHtml(id, mode){
+    var t = T();
+    return mode === 'settings' ? '<button type="button" class="cu-ph-back" data-ph="home">‹ ' + esc(t.backCo) + '</button>'
+      : id === me() ? '' : '<button type="button" class="cu-ph-back" data-ph="back">‹ ' + esc(t.back) + '</button>';
+  }
+  /* bannière : couleur, texture et cadre animé de la personnalisation (partagé avec l'aperçu de l'éditeur, cu-custom.js).
+     Le nœud n'est jamais recréé : les animations ne repartent pas de zéro à chaque mise à jour du profil.
+     Un cadre se calcule sur la taille de la bannière : on attend qu'elle soit visible, et on le refait si sa largeur change. */
+  function paintCover(cv, tex, frame){
+    if(cv.__t !== tex){ cv.__t = tex; try{ setShopTextureLayerClass(cv.querySelector('.shop-texture-layer'), tex); }catch(e){} }
+    cv.__f = frame || 'none';
+    if(!cv.__ro && window.ResizeObserver){ cv.__ro = new ResizeObserver(function(){ clearTimeout(cv.__to); cv.__to = setTimeout(function(){ frameOn(cv); }, cv.__w ? 160 : 0); }); cv.__ro.observe(cv); }
+    frameOn(cv);
+  }
+  function frameOn(cv){
+    var W = cv.clientWidth; if(!W || (cv.__k === cv.__f && Math.abs(W - cv.__w) < 24)) return;
+    var had = cv.__k; cv.__k = cv.__f; cv.__w = W;
+    try{ if(had) applyShopFrame(cv, 'none'); applyShopFrame(cv, cv.__f); }catch(e){ console.warn(e); }
   }
 
   /* ------------------------------------------------------------------ corps de la page : shop (onglets) + vitrine de succès
@@ -248,12 +296,15 @@
   var head = null;
   function ensureHead(){
     if(head) return head;
-    head = d.createElement('header'); head.id = 'cuPH'; head.className = 'cu-ph';
+    head = d.createElement('header'); head.id = 'cuPH'; head.className = 'cu-ph plate';
+    head.innerHTML = '<div class="cu-ph-cover shop-texture-host"><div class="shop-texture-layer"></div><span class="cu-ph-corner"></span></div><div class="cu-ph-in"></div>';
     head.addEventListener('click', function(e){
       var b = e.target.closest('[data-ph]'); if(!b || !cur) return;
       var a = b.getAttribute('data-ph'), id = cur.id;
       try{
         if(a === 'msg'){ e.stopPropagation(); openChat(id); }
+        else if(a === 'tab'){ if(window.CUSp) window.CUSp.coTab(b.getAttribute('data-v')); }
+        else if(a === 'copy'){ var v = b.getAttribute('data-v'); navigator.clipboard.writeText(v).then(function(){ toastShow(T().copied + v); }, function(){}); }
         else if(a === 'share') openShopCard(id);
         else if(a === 'edit') openSellerShopEdit();
         else if(a === 'new') openSellerCreateOption('listing');
@@ -263,49 +314,46 @@
         else if(a === 'back'){ try{ viewingProfileId = null; }catch(err){} routeApp(); }
         else if(a === 'cta'){
           var k = b.getAttribute('data-v');
-          if(k === 'jobber') window.CU.go('jobs'); else openSettings();
+          if(k === 'jobber') window.CU.go('jobs'); else if(k === 'seller') openSellerShopEdit(); else openSettings();
         }
       }catch(err){ console.error(err); }
     });
     return head;
   }
+  // en Quantum, la page est dessinée par cu-sp.js : il prête l'emplacement de l'en-tête et fait le reste
+  function inSp(){ return !!(window.CUSp && window.CUSp.coHost && window.CUSp.coHost()); }
   function render(){
     var k = ctx();
     d.body.classList.toggle('cu-prof', !!k);
     ['view-seller-shop','view-public-profile','view-profile'].forEach(function(v){ var el = $(v); if(el) el.classList.toggle('cu-prof-host', !!k && k.view === v); });
     if(!k){ if(head) head.hidden = true; if(co) co.hidden = true; cur = null; return; }
-    if(co) co.hidden = k.view !== 'view-seller-shop';
     var c = data(k.id); if(!c) return;
     cur = k;
-    var h = ensureHead(), host = $(k.view);
+    var h = ensureHead(), page = $(k.view), host = (k.mode === 'page' && inSp()) ? window.CUSp.coHost() : page;
+    if(co) co.hidden = host !== page || k.view !== 'view-seller-shop';
     if(host.firstElementChild !== h) host.insertBefore(h, host.firstChild);
     h.classList.toggle('is-settings', k.mode === 'settings');
-    var html = headHtml(k.id, c, k.mode);
-    if(h.__html !== html){
-      keepLive(h);
-      h.innerHTML = html; h.__html = html;
-      try{ setShopTextureLayerClass(h.querySelector('.shop-texture-layer'), (c.shop && c.shop.texture) || DEFAULT_SHOP_TEXTURE); }catch(e){}
-      h.__frame = null;
-    }
-    // cadre animé de la personnalisation, sur la bannière
-    var fr = (c.shop && c.shop.frame) || 'none';
-    if(h.__frame !== fr){ h.__frame = fr; try{ applyShopFrame(h.querySelector('.cu-ph-cover'), fr); }catch(e){} }
-    var col = null; try{ col = c.shop ? normalizeShopColor(c.shop.theme_color) : null; }catch(e){}
-    if(col){ h.style.setProperty('--accent', col); h.style.setProperty('--accent-dim', col + '55'); }
-    else { h.style.removeProperty('--accent'); h.style.removeProperty('--accent-dim'); }
     h.hidden = false;
+    var html = headHtml(k.id, c, k.mode), cn = cornerHtml(k.id, k.mode), box = h.querySelector('.cu-ph-in'), cor = h.querySelector('.cu-ph-corner');
+    if(cor.__h !== cn){ cor.__h = cn; cor.innerHTML = cn; }
+    if(h.__html !== html){ keepLive(h); box.innerHTML = html; h.__html = html; }
+    var col = null; try{ col = c.shop ? normalizeShopColor(c.shop.theme_color) : null; }catch(e){}
+    tint(h, col);
+    var tex = 'dots'; try{ tex = (c.shop && c.shop.texture) || DEFAULT_SHOP_TEXTURE; }catch(e){}
+    paintCover(h.querySelector('.cu-ph-cover'), tex, c.shop && c.shop.frame);
     placeLive(k, c);
-    if(k.view === 'view-seller-shop'){
-      host.classList.toggle('cu-noshop', c.shop === null);
+    if(host === page && k.view === 'view-seller-shop'){
+      page.classList.toggle('cu-noshop', c.shop === null);
       counts(c);
-      body(k.id, c, host);
-      if(co){ if(col){ co.style.setProperty('--accent', col); co.style.setProperty('--accent-dim', col + '55'); } else { co.style.removeProperty('--accent'); co.style.removeProperty('--accent-dim'); } }
+      body(k.id, c, page);
+      if(co) tint(co, col);
     }
     if(k.mode === 'settings'){
       var ov = $('ppane-overview');
       if(ov && !ov.hidden){ try{ switchProfileTab('settings'); }catch(e){} }
     }
   }
+  function tint(el, col){ if(col){ el.style.setProperty('--accent', col); el.style.setProperty('--accent-dim', col + '55'); } else { el.style.removeProperty('--accent'); el.style.removeProperty('--accent-dim'); } }
   function counts(c){
     var s = c.stats || {};
     [['shopListingsGrid', s.listings], ['shopBlueprintsGrid', s.bps], ['shopResourceRequestsGrid', s.req]].forEach(function(x){
@@ -419,11 +467,17 @@
       try{ $('settingsPanel').hidden = true; }catch(e){}
       return openHome();
     };
-    ['routeApp','openSellerShop','openOwnSellerShop','openProfile','openPublicProfile','switchProfileTab','setAdminView','hideAllViews','loadShopUpvotes','renderShopStatus','renderSellerAchievements'].forEach(function(n){ after(n, render); });
-    after('setLang', function(){ if(head) head.__html = null; if(co){ ['.cu-co-tabs','.cu-co-acts','.cu-co-empty'].forEach(function(q){ var x = co.querySelector(q); if(x) x.__h = null; }); } var g = $('cuTC'); if(g) g.__h = null; render(); });
-    ['saveShopSettings','saveShopEdit','saveSellerShop','saveProfile','saveStatus','clearStatus','toggleShopUpvote','saveShipInfo','saveRsiHandle'].forEach(function(n){ after(n, function(){ if(cur) delete C[cur.id]; render(); }); });
+    // on ouvre une page : ses données sont relues (l'ancien affichage reste en attendant)
+    var oShop = window.openSellerShop;
+    if(typeof oShop === 'function') window.openSellerShop = function(id){ if(C[id] && Date.now() - C[id].at > 5000) stale(id); return oShop.apply(this, arguments); };
+    ['routeApp','openSellerShop','openOwnSellerShop','openProfile','openPublicProfile','switchProfileTab','setAdminView','hideAllViews','loadShopUpvotes','renderShopStatus','renderSellerAchievements','renderOnlineBadge'].forEach(function(n){ after(n, render); });
+    after('setLang', function(){ if(head) head.__html = null; if(cur && cur.id === me() && cur.mode === 'page'){ try{ renderShopStatus(myProfile(), true); }catch(e){} } if(co){ ['.cu-co-tabs','.cu-co-acts','.cu-co-empty'].forEach(function(q){ var x = co.querySelector(q); if(x) x.__h = null; }); } var g = $('cuTC'); if(g) g.__h = null; render(); });
+    ['saveShopSettings','saveShopEdit','saveSellerShop','saveProfile','saveStatus','clearStatus','toggleShopUpvote','saveShipInfo','saveRsiHandle'].forEach(function(n){ after(n, function(){ if(cur) stale(cur.id); render(); }); });
     render();
   }
-  window.CUProfile = { render:render, invalidate:function(id){ delete C[id || me()]; render(); }, home:openHome, settings:openSettings };
+  function stale(id){ if(C[id]) C[id].at = 0; }
+  window.CUProfile = { render:render, data:data, cover:paintCover,
+    page:function(){ var k = ctx(); return k && k.mode === 'page' ? k.id : null; },
+    invalidate:function(id){ stale(id || me()); render(); }, home:openHome, settings:openSettings };
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();

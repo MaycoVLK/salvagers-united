@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-26-profil', at:'2026-12-26',
+    fr:{ t:'Ton profil fait peau neuve', s:'Une grande bannière avec ton cadre animé, enfin visible par tous, ton logo, tes insignes de rang et tes chiffres d\'un coup d\'œil. Annonces, blueprints, recherches, carrière et succès sont rangés en onglets, et tout le monde voit la même page que toi.' },
+    en:{ t:'Your profile, redesigned', s:'A large banner with your animated frame, finally visible to everyone, your logo, your rank badges and your numbers at a glance. Listings, blueprints, wanted items, career and achievements sit in tabs, and everyone sees the same page as you.' },
+    site:['company'], overlay:['profile'] },
   { id:'2026-12-23-orgs-brief', at:'2026-12-23',
     fr:{ t:'L\'ordre du jour de ton organisation', s:'Un titre, un mot, une photo : le chef ou un officier l\'écrit, et tous les membres le voient au QG et sur leur dashboard. Le QG change aussi : la prochaine sortie avec son équipage et ses places libres, et la semaine jour par jour.' },
     en:{ t:'Your organization\'s order of the day', s:'A title, a few words, a photo: the leader or an officer writes it, and every member sees it at the HQ and on their dashboard. The HQ changes too: the next outing with its crew and free seats, and the week day by day.' },

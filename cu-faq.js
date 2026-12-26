@@ -123,7 +123,7 @@
           ['Quelles carrières existent ?','Trois : jobber (missions réussies), coursier (livraisons) et vendeur (ventes). Chacune a 4 rangs, débloqués à 5, 15 et 25.'],
           ['Les rangs jobber ?','Freelance, Mercenaire, Vétéran puis Légende, selon tes missions réussies sur des jobs organisés par d\'autres joueurs.'],
           ['C\'est quoi les succès jobber ?','14 succès (Premier contrat, Dead or Alive, Garde du corps, Tour du Verse, Mécène…). Ils se débloquent tout seuls, uniquement à partir des données du site (missions validées par l\'organisateur) : impossible de les déclarer à la main.'],
-          ['À quoi servent les rangs et les succès ?','Ils s\'affichent dans « Ma boutique » et sur ton profil, et débloquent des cadres animés (radar, réticule, convoi, pavillon noir, formation…) pour ta bannière et ton shop.']
+          ['À quoi servent les rangs et les succès ?','Ils s\'affichent sur ton profil (« Ma boutique ») : tes insignes de rang à côté de ton nom, le détail dans les onglets Carrière et Succès. Ils débloquent aussi des cadres animés (radar, réticule, convoi, pavillon noir, formation…) pour ta bannière et ton shop.']
         ]},
         { id:'overlay', t:'Overlay', s:'Couriers United sans quitter le jeu.', q:[
           ['C\'est quoi l\'overlay ?','Une petite app Windows (6,5 Mo) qui pose Couriers United par-dessus Star Citizen. Dedans, c\'est le site en entier : même menu, mêmes pages, même messagerie. En haut, ton personnage en direct, ou ton vaisseau quand tu es aux commandes.'],
@@ -143,7 +143,7 @@
           ['Comment acheter un objet ?','Ouvre l\'annonce, clique sur « Je suis intéressé » et envoie ta demande (quantité, et une offre si le prix est négociable). Le vendeur te répond dans la messagerie, puis vous vous retrouvez en jeu pour l\'échange.'],
           ['C\'est quoi un blueprint sur le marché ?','Un objet fabriqué à la demande par un joueur qui possède le plan. Selon l\'annonce, tu fournis les matériaux ou tu prends la version clé en main.'],
           ['Je ne trouve pas ce que je cherche.','Publie un « objet recherché » : les vendeurs qui l\'ont peuvent te faire une proposition directement.'],
-          ['Comment ouvrir mon shop ?','Dans « Ma boutique » › Shop : nom, description, couleur, logo, et c\'est en ligne. Partage son lien et grimpe au classement de la semaine.'],
+          ['Comment ouvrir mon shop ?','Dans « Ma boutique » › Personnaliser : nom, description, couleur, texture, cadre animé, logo, et c\'est en ligne. Ta page est la même pour toi et pour les autres joueurs. Partage son lien et grimpe au classement de la semaine.'],
           ['Comment payer ?','En aUEC, dans le jeu, au moment de la remise. Le site ne touche jamais à ton argent.']
         ]},
         { id:'safe', t:'Sécurité', s:'Jouer et échanger en confiance.', q:[
@@ -267,7 +267,7 @@
           ['Which careers are there?','Three: jobber (successful missions), courier (deliveries) and seller (sales). Each has 4 ranks, unlocked at 5, 15 and 25.'],
           ['Jobber ranks?','Freelancer, Mercenary, Veteran then Legend, based on your successful missions on jobs hosted by other players.'],
           ['What are jobber achievements?','14 achievements (First contract, Dead or Alive, Bodyguard, Verse tour, Patron…). They unlock on their own, only from the site\'s data (missions approved by the host): they can\'t be self-reported.'],
-          ['What are ranks and achievements for?','They show in "My shop" and on your profile, and unlock animated frames (radar, reticle, convoy, black flag, formation…) for your banner and shop.']
+          ['What are ranks and achievements for?','They show on your profile ("My shop"): your rank badges next to your name, the details in the Career and Achievements tabs. They also unlock animated frames (radar, reticle, convoy, black flag, formation…) for your banner and shop.']
         ]},
         { id:'overlay', t:'Overlay', s:'Couriers United without leaving the game.', q:[
           ['What is the overlay?','A small Windows app (6.5 MB) that puts Couriers United on top of Star Citizen. Inside, it\'s the whole site: same menu, same pages, same messages. At the top, your character live, or your ship when you\'re at the controls.'],
@@ -287,7 +287,7 @@
           ['How do I buy an item?','Open the listing, click "I\'m interested" and send your request (quantity, and an offer if the price is negotiable). The seller replies in the messenger, then you meet in game for the trade.'],
           ['What is a blueprint on the market?','An item crafted to order by a player who owns the blueprint. Depending on the listing, you bring the materials or take the ready-made version.'],
           ['I can\'t find what I want.','Post a "wanted item": sellers who have it can make you an offer directly.'],
-          ['How do I open my shop?','In "My shop" › Shop: name, description, color, logo, and you\'re live. Share its link and climb the weekly leaderboard.'],
+          ['How do I open my shop?','In "My shop" › Customize: name, description, color, texture, animated frame, logo, and you\'re live. Your page is the same for you and for other players. Share its link and climb the weekly leaderboard.'],
           ['How do I pay?','In aUEC, in game, on hand-over. The site never touches your money.']
         ]},
         { id:'safe', t:'Safety', s:'Play and trade with confidence.', q:[

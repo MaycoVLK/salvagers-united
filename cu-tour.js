@@ -49,7 +49,7 @@
         chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur, puis jouez chacun à votre rythme.'],
         pilot:['Ton profil','Ton pseudo RSI, la langue, les sons, le style du site… et le bouton pour revoir cette visite.'],
         style:['Ton Couriers United à toi','Quatre styles : Terminal, Néon, Matériel de bord, Rétro. Chacun a ses couleurs, son fond et ses animations. L\'overlay suit ton choix.'],
-        company:['Ma boutique','Ton dossier de pilote : tes rangs, tes succès, tes cadres animés et ton shop.'],
+        company:['Ton profil','Ta bannière avec son cadre animé, ton logo, tes chiffres, et tout le reste en onglets : annonces, blueprints, recherches, carrière, succès. Les autres joueurs voient exactement la même page.'],
         overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : ton dashboard, les jobs, le commerce, la messagerie, sans Alt+Tab. À installer depuis le Microsoft Store (page Overlay, dans la FAQ).']
       }
     },
@@ -86,7 +86,7 @@
         chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 by correspondence: challenge a player, then you each play at your own pace.'],
         pilot:['Your profile','Your RSI handle, language, sounds, the site style… and the button to replay this tour.'],
         style:['Make Couriers United yours','Four styles: Terminal, Neon, Ship hardware, Retro. Each has its own colours, background and animations. The overlay follows your choice.'],
-        company:['My shop','Your pilot file: your ranks, achievements, animated frames and your shop.'],
+        company:['Your profile','Your banner with its animated frame, your logo, your numbers, and the rest in tabs: listings, blueprints, wanted items, career, achievements. Other players see exactly the same page.'],
         overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: your dashboard, jobs, trade and messages, no Alt+Tab. Install it from Microsoft Store (Overlay page, in the FAQ).']
       }
     }
@@ -125,7 +125,7 @@
     { k:'chess',    ch:3, sel:['#cuArcPage:not([hidden]) .cu-arc-gc.is-chess'], prep:function(){ var pg = d.getElementById('cuArcPage'); if(pg && !pg.hidden && pg.querySelector('.cu-chs') && w.CUArcade) w.CUArcade.lobby(); }, news:true },
     { k:'pilot',    ch:3, sel:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], prep:function(){ go('orders'); } },
     { k:'style',    ch:3, sel:['#settingsPanel:not([hidden]) .cu-me-view.is-on', '#settingsPanel:not([hidden])'], tap:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], tapIf:function(){ return !stylesOpen(); }, afterTap:function(){ styles(true); } },
-    { k:'company',  ch:3, sel:nav('company'), news:true },
+    { k:'company',  ch:3, sel:['.sp-cohost:not([hidden]) .cu-ph'], tap:nav('company'), tapIf:function(){ return !on('company'); }, afterTap:function(){ go('company'); try{ w.scrollTo(0, 0); }catch(e){} }, news:true },
     { k:'overlay',  ch:4, scene:true },
     { k:'bye' }
   ];

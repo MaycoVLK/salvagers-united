@@ -188,7 +188,7 @@
         '<div class="cu-ph-logo"><div>' + logo + '</div>' + (!own && online(id) ? '<i class="cu-ph-on" title="' + esc(t.on) + '"></i>' : '') + '</div>' +
         '<div class="cu-ph-id">' +
           '<div class="cu-ph-nm"><h1 class="cu-ph-name">' + esc(name) + '</h1>' + badges(c) + '</div>' +
-          '<div class="cu-ph-sub">' + (pname ? '<button type="button" class="cu-ph-handle" data-ph="copy" data-v="' + esc(pname) + '" title="' + esc(t.copy) + '">@' + esc(pname) + ic('<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>') + '</button>' : '') + '<div class="cu-ph-status"></div></div>' +
+          '<div class="cu-ph-sub">' + (pname ? '<button type="button" class="cu-ph-handle" data-ph="copy" data-v="' + esc(pname) + '" title="' + esc(t.copy) + '">@' + esc(pname) + ic('<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>') + '</button>' : '') + '</div>' +
           (shop && shop.description && !set ? '<p class="cu-ph-desc">' + esc(shop.description) + '</p>' : '') +
           (meta.length ? '<div class="cu-ph-meta">' + meta.join('') + '</div>' : '') +
         '</div>' + stats +
@@ -361,18 +361,15 @@
       if(h3){ if(typeof x[1] === 'number') h3.setAttribute('data-n', x[1]); else h3.removeAttribute('data-n'); }
     });
   }
-  // statut (modifiable par le propriétaire) et bouton upvote : les éléments d'origine sont déplacés dans l'en-tête
+  // bouton upvote : l'élément d'origine (son compteur, ses animations) est déplacé dans l'en-tête
   var park = null;
   function keepLive(h){
     if(!park){ park = d.createElement('div'); park.hidden = true; d.body.appendChild(park); }
-    ['shopStatusWrap','shopUpvoteBtn'].forEach(function(id){ var el = $(id); if(el && h.contains(el)) park.appendChild(el); });
+    var el = $('shopUpvoteBtn'); if(el && h.contains(el)) park.appendChild(el);
   }
   function placeLive(k, c){
     var h = head, sid = null; try{ sid = shopViewingSellerId; }catch(e){}
     var fresh = k.mode === 'page' && sid === k.id && c.shop;
-    var st = $('shopStatusWrap'), slot = h.querySelector('.cu-ph-status');
-    if(st && slot){ if(fresh) slot.appendChild(st); else if(h.contains(st)) keepLive(h); }
-    if(slot) slot.hidden = !(fresh && st && !st.hidden);
     var up = $('shopUpvoteBtn'), us = h.querySelector('.cu-ph-upv');
     if(up && us){ if(fresh) us.appendChild(up); else if(h.contains(up)) keepLive(h); }
   }
@@ -470,9 +467,9 @@
     // on ouvre une page : ses données sont relues (l'ancien affichage reste en attendant)
     var oShop = window.openSellerShop;
     if(typeof oShop === 'function') window.openSellerShop = function(id){ if(C[id] && Date.now() - C[id].at > 5000) stale(id); return oShop.apply(this, arguments); };
-    ['routeApp','openSellerShop','openOwnSellerShop','openProfile','openPublicProfile','switchProfileTab','setAdminView','hideAllViews','loadShopUpvotes','renderShopStatus','renderSellerAchievements','renderOnlineBadge'].forEach(function(n){ after(n, render); });
-    after('setLang', function(){ if(head) head.__html = null; if(cur && cur.id === me() && cur.mode === 'page'){ try{ renderShopStatus(myProfile(), true); }catch(e){} } if(co){ ['.cu-co-tabs','.cu-co-acts','.cu-co-empty'].forEach(function(q){ var x = co.querySelector(q); if(x) x.__h = null; }); } var g = $('cuTC'); if(g) g.__h = null; render(); });
-    ['saveShopSettings','saveShopEdit','saveSellerShop','saveProfile','saveStatus','clearStatus','toggleShopUpvote','saveShipInfo','saveRsiHandle'].forEach(function(n){ after(n, function(){ if(cur) stale(cur.id); render(); }); });
+    ['routeApp','openSellerShop','openOwnSellerShop','openProfile','openPublicProfile','switchProfileTab','setAdminView','hideAllViews','loadShopUpvotes','renderSellerAchievements','renderOnlineBadge'].forEach(function(n){ after(n, render); });
+    after('setLang', function(){ if(head) head.__html = null; if(co){ ['.cu-co-tabs','.cu-co-acts','.cu-co-empty'].forEach(function(q){ var x = co.querySelector(q); if(x) x.__h = null; }); } var g = $('cuTC'); if(g) g.__h = null; render(); });
+    ['saveShopSettings','saveShopEdit','saveSellerShop','saveProfile','toggleShopUpvote','saveShipInfo','saveRsiHandle'].forEach(function(n){ after(n, function(){ if(cur) stale(cur.id); render(); }); });
     render();
   }
   function stale(id){ if(C[id]) C[id].at = 0; }

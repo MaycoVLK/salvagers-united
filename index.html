@@ -34,10 +34,10 @@
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/vendor/supabase-2.121.0.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
-<link rel="stylesheet" href="/cu-app.css?v=11">
-<link rel="stylesheet" href="/cu-ui.css?v=122">
+<link rel="stylesheet" href="/cu-app.css?v=12">
+<link rel="stylesheet" href="/cu-ui.css?v=123">
 <link rel="stylesheet" href="/cu-ds.css?v=62">
-<link rel="stylesheet" href="/cu-q.css?v=7">
+<link rel="stylesheet" href="/cu-q.css?v=8">
 <link rel="stylesheet" href="/cu-sp.css?v=23">
 <link rel="stylesheet" href="/cu-skin.css?v=9">
 <link rel="stylesheet" href="/cu-rescue.css?v=3">
@@ -1048,19 +1048,6 @@
                     <div class="courier-box shop-owner-box" id="shopOwnerBox" onclick="openPublicProfile(shopViewingSellerId)">
                       <div class="courier-box-name" id="shopOwnerName">—</div>
                     </div>
-                    <div class="shop-status-wrap" id="shopStatusWrap" hidden>
-                      <button type="button" class="status-pill" id="shopStatusPill" onclick="toggleStatusEditor(event)"></button>
-                      <div class="status-pop" id="statusPop" hidden onclick="event.stopPropagation()">
-                        <div class="st-lbl"><span data-i18n="statusPopTitle">TON STATUT</span></div>
-                        <div class="status-input-row" id="statusInputRow"><span class="status-dot none" id="statusInputDot"></span>
-                          <input type="text" id="statusInput" maxlength="40" autocomplete="off" data-i18n-ph="statusPh" placeholder="ex : En vacances jusqu'au 20/10" oninput="onStatusInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();saveStatus();} if(event.key==='Escape'){closeStatusEditor();}">
-                          <span class="status-count" id="statusCount">0/40</span></div>
-                        <div class="status-swatches" id="statusSwatches"></div>
-                        <div class="status-pop-actions"><span class="status-count" data-i18n="statusHint">Texte libre · Entrée pour enregistrer</span>
-                          <div class="btns"><button type="button" class="btn-secondary" onclick="clearStatus()" data-i18n="statusClear">EFFACER</button><button type="button" class="btn-primary" onclick="saveStatus()" data-i18n="statusSave">ENREGISTRER</button></div></div>
-                      </div>
-                    </div>
-
                   </div>
                 </div>
                 <!-- Modifier + Upvote regroupés dans le même bloc, collés tout à droite de la bannière. -->
@@ -1304,7 +1291,7 @@
 
 <script src="/cu-img.js?v=1"></script>
 <script src="/cu-medal.js?v=1"></script>
-<script src="/cu-app.js?v=25"></script>
+<script src="/cu-app.js?v=26"></script>
 <script src="/cu-custom.js?v=5"></script>
 <script src="/cu-dialog.js?v=3"></script>
 <script src="/cu-q.js?v=17"></script>
@@ -1323,7 +1310,7 @@
 <script src="/cu-refinery.js?v=4" defer></script>
 <script src="/cu-org.js?v=8" defer></script>
 <script src="/cu-admin.js?v=3" defer></script>
-<script src="/cu-company.js?v=14"></script>
+<script src="/cu-company.js?v=15"></script>
 <script src="/cu-history.js?v=3"></script>
 <script src="/cu-notify.js?v=18"></script>
 <script src="/cu-rank.js?v=4"></script>

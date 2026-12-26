@@ -215,7 +215,7 @@ button:disabled{ opacity:.35; cursor:not-allowed; }
 .login-wrap .topbar .lang-btn{ border:1px solid var(--line-2) !important; }
 
 /* PASTILLES (étiquettes, systèmes, puces) */
-.mkt-tag, .mk-chip, .lb-chip, .status-pill, .chip{
+.mkt-tag, .mk-chip, .lb-chip, .chip{
   border-radius:0 !important; font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.7rem !important;
   letter-spacing:.12em !important; text-transform:uppercase !important; box-shadow:none !important;
 }
@@ -1027,7 +1027,7 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
   letter-spacing:.02em !important; text-transform:uppercase; color:var(--text) !important; text-shadow:0 0 22px color-mix(in srgb, var(--accent) 30%, transparent) !important;
 }
 .shop-banner-card .shop-banner-meta{ display:flex; flex-wrap:wrap; gap:8px !important; margin-top:14px !important; }
-.shop-banner-card :is(.shop-loc-tag, .shop-owner-box, .status-pill){
+.shop-banner-card :is(.shop-loc-tag, .shop-owner-box){
   border-radius:0 !important; border:1px solid var(--line-2) !important; background:rgb(var(--kd, 6 8 11) / .6) !important; box-shadow:none !important;
   font-family:var(--f-hud) !important; font-weight:600 !important; font-size:.7rem !important; letter-spacing:.12em !important; text-transform:uppercase;
   color:var(--accent) !important; padding:6px 10px !important; min-height:0; height:auto;
@@ -1096,7 +1096,7 @@ body.cu-shell #view-profile .page-title-lg, body.cu-shell #view-shops-directory 
 .sd-card:hover{ border-color:var(--sc, var(--accent)) !important; background:color-mix(in srgb, var(--sc, var(--accent)) 6%, var(--ks, #0a0d10)) !important; }
 .sd-name{ font-family:var(--f-hud) !important; font-weight:700 !important; letter-spacing:.03em; text-transform:uppercase; }
 .sd-logo{ border-radius:0 !important; }
-.sd-tag, .sd-status{ border-radius:0 !important; font-family:var(--f-hud) !important; font-size:.7rem !important; letter-spacing:.12em !important; text-transform:uppercase; }
+.sd-tag{ border-radius:0 !important; font-family:var(--f-hud) !important; font-size:.7rem !important; letter-spacing:.12em !important; text-transform:uppercase; }
 .sd-stats{ font-family:var(--f-mono) !important; }
 /* gestion */
 
@@ -1798,7 +1798,6 @@ body.cu-sec-company #profileBackBtn{ display:none !important; }
 .cu-ph-handle{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:7px; font-family:var(--f-mono); font-size:1rem; color:var(--muted); overflow-wrap:anywhere; }
 .cu-ph-handle svg{ flex:none; width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; opacity:.7; }
 .cu-ph-handle:hover{ color:var(--ph); } .cu-ph-handle:hover svg{ opacity:1; }
-.cu-ph-status[hidden], .cu-ph-status:empty{ display:none; }
 .cu-ph-desc{ margin:0; max-width:68ch; font-size:1.02rem; color:var(--text-2); line-height:1.55; white-space:pre-line; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
 .cu-ph-meta{ display:flex; flex-wrap:wrap; gap:6px 20px; font-size:.95rem; color:var(--muted); }
 .cu-ph-meta > span{ display:inline-flex; align-items:center; gap:7px; }

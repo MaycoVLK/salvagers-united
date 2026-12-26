@@ -598,7 +598,7 @@ setInterval(function(){ if(!live) [].forEach.call(d.querySelectorAll('#dock [dat
    Une étape : s = zone éclairée (« @ » = dans le site ; plusieurs = la première visible), go = page à ouvrir, tap = bouton « cliqué »
    par CUKit.tap avant d'y aller, k = clé citée par cu-news.js (colonne overlay). */
 var TSTEPS = [
-  {}, { s:['@.spx.sp-nav', '@.spx.sp-tabbar'], go:'orders' }, { s:['#deck'], k:'live' }, { s:['@.sp-mission', '#stage'], go:'orders', k:'quick' },
+  {}, { s:['@.spx.sp-nav', '@.spx.sp-tabbar'], go:'orders' }, { s:['#deck'], k:'live' }, { s:['@.sp-mission', '@.sp-mhero', '#stage'], go:'orders', k:'quick' },
   { s:['@.cu-orgp .og-duo', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', k:'org' },
   { s:['@.cu-orgp .og-br', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', k:'brief' },
   { s:['@.sp-cohost .cu-ph', '#stage'], go:'company', k:'profile' },

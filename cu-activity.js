@@ -14,11 +14,11 @@
   var TX = {
     fr:{ k:'Activité', t:'Cette semaine dans le \'verse', s:'Ce que la communauté a fait ces 7 derniers jours.', live:'en direct',
       w:{ done:'jobs terminés', deliveries:'livraisons terminées', members:'nouveaux pilotes', events:'events à venir' },
-      f:{ job_new:'{n} a publié « {t} »', job_done:'« {t} » est terminé', delivery:'Une livraison vient d\'être remise', member:'{n} a rejoint Couriers United', news:'Nouvelle fonctionnalité intégrée au site et à l\'overlay : {t}', newsS:'Nouvelle fonctionnalité sur le site : {t}' },
+      f:{ job_new:'{n} a publié « {t} »', job_done:'« {t} » est terminé', delivery:'Une livraison vient d\'être remise', member:'{n} a rejoint Couriers United', news:'Ajouté au site et à l\'overlay : {t}', newsS:'Ajouté au site : {t}' },
       nw:'Nouveau', quiet:'La semaine démarre : sois le premier à lancer quelque chose.', ago:{ now:'à l\'instant', m:'il y a {n} min', h:'il y a {n} h', d:'il y a {n} j' } },
     en:{ k:'Activity', t:'This week in the \'verse', s:'What the community did over the last 7 days.', live:'live',
       w:{ done:'jobs done', deliveries:'deliveries done', members:'new pilots', events:'upcoming events' },
-      f:{ job_new:'{n} posted “{t}”', job_done:'“{t}” is complete', delivery:'A delivery was just handed over', member:'{n} joined Couriers United', news:'New feature added to the site and the overlay: {t}', newsS:'New feature on the site: {t}' },
+      f:{ job_new:'{n} posted “{t}”', job_done:'“{t}” is complete', delivery:'A delivery was just handed over', member:'{n} joined Couriers United', news:'Added to the site and the overlay: {t}', newsS:'Added to the site: {t}' },
       nw:'New', quiet:'The week is just starting: be the first to launch something.', ago:{ now:'just now', m:'{n} min ago', h:'{n} h ago', d:'{n} d ago' } }
   };
   function ago(iso){ var t = TX[L()].ago, s = (Date.now() - new Date(iso).getTime()) / 1000; if(s < 90) return t.now; if(s < 3600) return t.m.replace('{n}', Math.round(s / 60)); if(s < 86400) return t.h.replace('{n}', Math.round(s / 3600)); return t.d.replace('{n}', Math.round(s / 86400)); }

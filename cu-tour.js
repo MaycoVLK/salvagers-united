@@ -100,9 +100,9 @@
   var TOUR_STEPS = [
     { k:'hi' },
     { k:'nav',      ch:0, sel:['.spx.sp-nav .navs', '.spx.sp-tabbar'], prep:function(){ go('orders'); } },
-    { k:'quick',    ch:0, sel:['.sp-main .sp-mission'], prep:function(){ go('orders'); } },
-    { k:'deps',     ch:0, sel:['.sp-main .sp-grid > section.plate:not(.sp-mission):not(.og-bd)'], prep:function(){ go('orders'); } },
-    { k:'next',     ch:0, sel:['.sp-main .sp-next'], prep:function(){ go('orders'); }, tap:['.sp-main .sp-next [data-hold]'], noClick:true },
+    { k:'quick',    ch:0, sel:['.sp-main .sp-mission', '.sp-main .sp-mhero'], prep:function(){ go('orders'); } },
+    { k:'deps',     ch:0, sel:['.sp-main .sp-grid > section.plate:not(.sp-mission):not(.og-bd)', '.sp-main .sp-mtasks', '.sp-main .sp-mhero'], prep:function(){ go('orders'); } },
+    { k:'next',     ch:0, sel:['.sp-main .sp-next', '.sp-main .sp-mtodo', '.sp-main .sp-mhero .sp-mgo'], prep:function(){ go('orders'); }, tap:['.sp-main .sp-next [data-hold]', '.sp-main .sp-mtodo', '.sp-main .sp-mhero .sp-mgo .btn'], noClick:true },
     { k:'activity', ch:0, sel:['.sp-main .sp-actw'], prep:function(){ go('orders'); } },
     { k:'market',   ch:1, sel:['.sp-main .sp-crates', '.sp-main .sp-mk'], tap:nav('market'), tapIf:function(){ return !on('market'); }, afterTap:function(){ go('market'); } },
     { k:'jobs',     ch:1, sel:['.sp-main .sp-jlist > .sp-jcard', '.sp-main .sp-jlist'], tap:nav('jobs'), tapIf:function(){ return !on('jobs'); }, afterTap:function(){ go('jobs'); } },

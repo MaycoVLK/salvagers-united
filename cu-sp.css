@@ -1412,3 +1412,54 @@ body.sp-on .mk-avl > .new-order-dot{ background:var(--accent) !important; box-sh
   .spx .sp-cotabs em{ position:absolute; top:6px; left:calc(50% + 13px); font-size:12px; }
   .spx .sp-coadd{ order:9; flex:1 1 100%; margin:14px 6px 0; height:44px; }
 }
+
+/* =====================================================================
+   DASHBOARD AU TÉLÉPHONE (et overlay compact) : pontMob() dans cu-sp.js
+   ===================================================================== */
+.spx .sp-mob{ display:flex; flex-direction:column; gap:14px; padding:14px 0 28px; }
+.spx .sp-mob h2{ margin:0; font-size:20px; line-height:1; }
+/* ce qu'on attend de toi : une ligne, en couleur, tout en haut */
+.spx .sp-mtodo{ cursor:pointer; display:flex; align-items:center; gap:14px; min-height:64px; padding:12px 18px; text-align:left; background:var(--a); color:var(--kon, #07080a); clip-path:var(--clip-s); }
+.spx .sp-mtodo > span{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.spx .sp-mtodo b{ font-size:19px; line-height:1; } .spx .sp-mtodo small{ font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .spx .sp-mtodo svg{ flex:none; }
+/* mission : un titre, un compte à rebours, une étape, un bouton */
+.spx .sp-mhero{ padding:18px; display:flex; flex-direction:column; gap:14px; cursor:pointer; } .spx .sp-mhero.is-idle{ cursor:default; }
+.spx .sp-mhero > .k{ display:flex; align-items:center; gap:8px; letter-spacing:.06em; font-size:12px; } .spx .sp-mhero > .k > span:nth-child(2){ flex:1; min-width:0; }
+.spx .sp-mhero h1{ margin:0; font-size:32px; line-height:.98; overflow-wrap:break-word; }
+.spx .sp-mhero p{ margin:0; color:var(--ink2); font-size:16px; line-height:1.45; }
+.spx .sp-mcd{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; } .spx .sp-mcd small{ font-size:15px; color:var(--ink2); }
+.spx .sp-mhero .sp-mcd .flp i{ width:.62em !important; height:auto; font-size:30px; line-height:1; font-weight:700; background:none; }
+.spx .sp-mst{ display:flex; flex-direction:column; gap:9px; }
+.spx .sp-mst .bar{ display:flex; gap:5px; } .spx .sp-mst .bar i{ flex:1; height:5px; background:rgb(var(--kw, 236 232 225) / .16); } .spx .sp-mst .bar .s2{ background:var(--ink); } .spx .sp-mst .bar .s1{ background:var(--a); }
+.spx .sp-mst .lb{ display:flex; justify-content:space-between; gap:12px; font-size:15px; color:var(--ink2); } .spx .sp-mst .lb b{ color:var(--a); font-weight:700; } .spx .sp-mst .lb > span{ text-align:right; }
+.spx .sp-mgo{ display:flex; gap:8px; } .spx .sp-mgo .btn{ flex:1; min-width:0; height:50px; padding:0 12px; font-size:18px; }
+.spx .sp-mgo:has(.btn + .btn) .btn{ flex:1 1 auto; font-size:16px; letter-spacing:0 !important; gap:7px; }
+.spx .sp-mhero.is-idle .sp-mgo + .sp-mgo{ margin-top:-6px; } .spx .sp-mhero.is-idle .btn.s{ font-size:16px; }
+/* tâches : une vraie liste d'application, deux lignes par tâche */
+.spx .sp-mtasks{ padding:6px 0 4px; } .spx .sp-mtasks > header{ display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:0 18px; }
+.spx .sp-mtasks > header button{ cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:44px; padding:0 0 0 14px; font-size:15px; font-weight:600; color:var(--a); } .spx .sp-mtasks em{ font-style:normal; }
+.spx .sp-mrow{ cursor:pointer; width:100%; min-height:66px; padding:10px 18px; display:grid; grid-template-columns:40px minmax(0, 1fr) auto; align-items:center; gap:14px; text-align:left; border-top:1px solid var(--line); position:relative; }
+.spx .sp-mrow:active{ background:color-mix(in oklab, var(--a) 12%, transparent); }
+.spx .sp-mrow .ic{ width:40px; height:40px; display:grid; place-items:center; color:var(--a); background:color-mix(in oklab, var(--a) 12%, transparent); clip-path:var(--clip-s); }
+.spx .sp-mrow .tx{ min-width:0; display:flex; flex-direction:column; gap:3px; } .spx .sp-mrow b{ font-size:16.5px; font-weight:600; color:var(--ink); } .spx .sp-mrow small{ font-size:14px; color:var(--mute); }
+.spx .sp-mrow :is(b, small){ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.spx .sp-mrow .wh{ display:flex; flex-direction:column; align-items:flex-end; gap:5px; font-size:13.5px; color:var(--mute); white-space:nowrap; } .spx .sp-mrow .wh.is-hot{ color:var(--a); font-weight:700; }
+.spx .sp-mrow .wh em{ min-width:20px; height:20px; padding:0 5px; box-sizing:border-box; border-radius:10px; display:grid; place-items:center; font-size:12px; font-weight:700; color:var(--kon, #07080a); background:var(--a); }
+.spx :is(.sp-mtodo, .sp-mrow, .sp-mtasks > header button):focus-visible{ outline:2px solid var(--ink); outline-offset:-3px; }
+/* commandes : la carte n'est plus une boîte dans une boîte */
+.spx .sp-mord{ padding:18px 18px 6px; } .spx .sp-mord h2{ margin-bottom:4px; }
+body.sp-on .sp-mord :is(.mk-box, .mk-order):not(#_#_#_#_){ background:none !important; border:0 !important; box-shadow:none !important; clip-path:none !important; } body.sp-on .sp-mord .mk-order-in:not(#_#_){ padding:10px 0 14px !important; }
+body.sp-on .sp-mord .mk-order + .mk-order:not(#_#_#_#_){ border-top:1px solid var(--line) !important; }
+/* ordre du jour : une vignette et deux lignes */
+.spx .sp-mob .og-bd{ flex-direction:row; align-items:stretch; min-height:104px !important; } .spx .sp-mob .og-bd .og-cv{ order:2; width:112px !important; height:auto; flex:none; margin:0; -webkit-mask:linear-gradient(90deg, transparent, #000 45%); mask:linear-gradient(90deg, transparent, #000 45%); }
+.spx .sp-mob .og-bd .og-bt{ flex:1; width:auto !important; padding:16px 18px !important; gap:10px; justify-content:center; } .spx .sp-mob .og-bd .og-bk .og-emb{ width:24px; height:24px; } .spx .sp-mob .og-bd .og-bk{ gap:8px; }
+.spx .sp-mob .og-bd h2{ font-size:20px; text-wrap:initial; } .spx .sp-mob .og-bd p{ -webkit-line-clamp:1; font-size:14px; margin-top:6px; }
+/* activité : quatre chiffres sur une ligne, puis trois nouvelles */
+.spx .sp-mob .sp-actw .cu-act{ padding:18px !important; } .spx .sp-mob .sp-actw .cu-act header{ margin:0 0 14px !important; } .spx .sp-mob .sp-actw :is(.cu-act-k, header p){ display:none !important; } .spx .sp-mob .sp-actw .cu-act h3{ margin:0 !important; font-size:20px !important; line-height:1; }
+.spx .sp-mob .sp-actw .cu-act-b{ gap:12px !important; } .spx .sp-mob .sp-actw .cu-act-w{ grid-template-columns:repeat(4, minmax(0, 1fr)) !important; gap:10px !important; }
+.spx .sp-mob .sp-actw .cu-act-w > div{ padding:0 !important; border:0 !important; gap:5px; } .spx .sp-mob .sp-actw .cu-act-w b{ font-size:28px !important; } .spx .sp-mob .sp-actw .cu-act-w span{ font-family:var(--f-body) !important; font-size:12.5px !important; line-height:1.2; letter-spacing:0 !important; text-transform:none; }
+.spx .sp-mob .sp-actw .cu-act-feed li{ gap:10px !important; min-height:48px; padding:8px 0 !important; } .spx .sp-mob .sp-actw .cu-act-feed li:nth-child(n+4){ display:none !important; }
+.spx .sp-mob .sp-actw .cu-act-feed .tx{ white-space:normal; font-size:14.5px !important; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; } .spx .sp-mob .sp-actw .cu-act-feed time{ font-size:12px !important; letter-spacing:0; }
+/* Matériel de bord : chaque plaque a son cadre de métal, il leur faut un peu d'air */
+html[data-look="bord"] .spx .sp-mob{ gap:22px; } html[data-look="bord"] .spx .sp-mord.plate:not(.sp-mission){ padding:18px 18px 8px !important; }
+html[data-look="bord"] .spx .sp-mob .og-bd{ padding:0 !important; } html[data-look="bord"] .spx .sp-mob .og-bd .og-cv{ width:104px !important; margin:14px 14px 14px 0 !important; } html[data-look="bord"] .spx .sp-mob .og-bd .og-bt{ padding:18px 16px 20px !important; }

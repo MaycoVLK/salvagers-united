@@ -127,6 +127,7 @@
   });
 
   window.CUSafety = {
+    reasons:function(){ return tx().reasons; },
     init:function(o){ C = o || {}; load(); },
     load:load, menu:menu, isBlocked:isBlocked, report:reportDialog, toggle:toggleBlock,
     bubble:function(item, isMine){ var j = item && parse(item.content); return j ? card(j, isMine) : null; },
@@ -181,31 +182,6 @@
     // envoi refusé parce que bloqué : message clair
     var oA = window.alert;
     window.alert = function(m){ if(/blocked/.test(String(m || ''))) m = S.blockedSend(); return oA.call(window, m); };
-    // Gestion : signalements ouverts dans « À traiter »
-    var reps = [];
-    var RT = { fr:{ t:'Signalements à traiter', s:'Les joueurs signalés par la communauté. Ouvre le profil, puis marque comme traité.', by:'par', n:'{n} signalement(s) au total' },
-               en:{ t:'Reports to handle', s:'Players reported by the community. Open the profile, then mark as handled.', by:'by', n:'{n} report(s) in total' } };
-    async function loadReps(){ try{ var r = await sb.rpc('admin_reports', { p_status:'open' }); reps = (r && !r.error && r.data) || []; }catch(e){ reps = []; } }
-    var oLA = window.loadAdmin;
-    if(typeof oLA === 'function') window.loadAdmin = async function(){ await loadReps(); return oLA.apply(this, arguments); };
-    var oTodo = window.renderAdminTodo;
-    if(typeof oTodo === 'function') window.renderAdminTodo = function(){
-      var res = oTodo.apply(this, arguments), box = d.getElementById('axTodo'); if(!box || !reps.length) return res;
-      var tt = RT[(function(){ try{ return LANG; }catch(e){ return 'fr'; } })() === 'en' ? 'en' : 'fr'], R = S.t();
-      var ok = box.querySelector('.ax-todo-ok'); if(ok) ok.remove();
-      var el = d.createElement('div'); el.className = 'ax-task ax-task-rep';
-      el.innerHTML = '<div class="ax-task-n">' + reps.length + '</div><div class="ax-task-t"><b>' + tt.t + '</b><span>' + tt.s + '</span></div><div class="ax-apps">' +
-        reps.slice(0, 8).map(function(r){
-          var rl = (R.reasons.filter(function(x){ return x[0] === r.reason; })[0] || [0, r.reason])[1];
-          return '<div class="ax-app ax-rep"><span class="ax-app-n">' + escHtml(r.target_name) + '<small>' + escHtml(rl) + ' · ' + tt.by + ' ' + escHtml(r.reporter_name) + ' · ' + admAgo(r.created_at) + (r.target_total > 1 ? ' · ' + tt.n.replace('{n}', r.target_total) : '') + '</small>' +
-            (r.details ? '<em>« ' + escHtml(r.details) + ' »</em>' : '') + '</span>' +
-            '<button type="button" class="ax-btn" data-rep="profile" data-v="' + r.target + '">' + R.profile + '</button>' +
-            '<button type="button" class="ax-btn p" data-rep="close" data-v="' + r.id + '">' + R.close + '</button></div>';
-        }).join('') + '</div>';
-      box.insertBefore(el, box.firstChild);
-      return res;
-    };
-    d.addEventListener('cu:reports', async function(){ await loadReps(); try{ renderAdminTodo(admLast); }catch(e){} });
     // à la connexion
     var tries = 0; (function wait(){ try{ if(session){ S.load(); return; } }catch(e){} if(tries++ < 100) setTimeout(wait, 300); })();
   });

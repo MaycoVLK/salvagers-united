@@ -450,7 +450,7 @@
     fr:{
       market:{ k:'Marché · Stanton · Pyro · Nyx', a:'Le marché', b:'des joueurs', l:'Objets, blueprints et objets recherchés, publiés par des joueurs. Ouvre une carte pour voir le détail et contacter le vendeur.', p:'Vendre un objet', s:'Poster un objet recherché', sc:'lanes', cap:'Voies commerciales' },
       courier:{ k:'Carrière coursier', a:'Contrats', b:'de livraison', l:'Prends une commande, achète la marchandise, livre-la au client : la commission est pour toi.', p:'', s:'Mes livraisons', sc:'radar', cap:'Scan des contrats' },
-      admin:{ k:'Accès administrateur', a:'Console', b:'de gestion', l:'Activité du site, demandes à traiter et réglages des membres.', p:'', s:'', sc:'monitor', cap:'Moniteur système' },
+      admin:{ k:'Accès administrateur', a:'Gestion', b:'', l:'', p:'', s:'', sc:'monitor', cap:'Moniteur système' },
       profile:{ k:'Dossier pilote', a:'Mon', b:'profil', l:'Ton identité en jeu, ton vaisseau et ta progression, visibles par les autres joueurs.', p:'', s:'', sc:'orbit', cap:'Verrouillage station' },
       dir:{ k:'Annuaire', a:'Tous', b:'les shops', l:'Cherche, trie et trouve ton prochain vendeur.', p:'', s:'', sc:'orbit', cap:'Réseau des shops' },
       orders:{ cap:'Route de livraison' }
@@ -458,7 +458,7 @@
     en:{
       market:{ k:'Market · Stanton · Pyro · Nyx', a:'The players\'', b:'market', l:'Items, blueprints and wanted items, posted by players. Open a card to see the details and contact the seller.', p:'Sell an item', s:'Post a wanted item', sc:'lanes', cap:'Trade lanes' },
       courier:{ k:'Courier career', a:'Delivery', b:'contracts', l:'Take an order, buy the cargo, deliver it to the client: the commission is yours.', p:'', s:'My deliveries', sc:'radar', cap:'Contract scan' },
-      admin:{ k:'Administrator access', a:'Management', b:'console', l:'Site activity, pending requests and member settings.', p:'', s:'', sc:'monitor', cap:'System monitor' },
+      admin:{ k:'Administrator access', a:'Manage', b:'', l:'', p:'', s:'', sc:'monitor', cap:'System monitor' },
       profile:{ k:'Pilot file', a:'My', b:'profile', l:'Your in-game identity, your ship and your progress, visible to other players.', p:'', s:'', sc:'orbit', cap:'Station lock' },
       dir:{ k:'Directory', a:'All', b:'shops', l:'Search, sort and find your next seller.', p:'', s:'', sc:'orbit', cap:'Shop network' },
       orders:{ cap:'Delivery route' }
@@ -496,7 +496,7 @@
     var cd = $('courierDash');
     if(cd) placeHero('courier', cd, cd.firstChild, function(){ try{ switchCourierTab('mine'); }catch(e){} });
     var ad = $('view-admin-dash');
-    if(ad) placeHero('admin', ad, ad.querySelector('.ax'), function(){});
+    if(ad) placeHero('admin', ad, ad.firstChild, function(){});
     var pv = $('view-profile'); var pcol = pv && pv.querySelector('.mk-col');
     if(pcol) placeHero('profile', pcol, pcol.firstChild, function(){});
     var dv = $('view-shops-directory'); var dcol = dv && dv.querySelector('.mk-col');

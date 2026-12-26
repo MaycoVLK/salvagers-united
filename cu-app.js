@@ -393,7 +393,7 @@ const T = {
   fr: {
     tagline:"Livraisons inter-système · Stanton · Nyx · Pyro", logout:"DÉCONNEXION",
     loginTitle:"Accès Terminal", loginSub:"Connecte-toi avec Discord pour accéder à ton espace.", loginBtn:"SE CONNECTER AVEC DISCORD",
-    languageLabel:"Langue", themeLabel:"Thème", adminViewLabel:"Vue", navAdmin:"GESTION", navClient:"CLIENT", navCourier:"COURSIER", navSeller:"VENDEUR",
+    languageLabel:"Langue", themeLabel:"Thème", navAdmin:"GESTION", navClient:"CLIENT", navCourier:"COURSIER", navSeller:"VENDEUR",
     dashClient:"Mes commandes", dashCourier:"Espace Coursier", dashAdmin:"Gestion", dashSeller:"Espace Vendeur",
     createOrder:"CRÉER", back:"< RETOUR", newOrder:"Nouvelle commande",
     lblSystem:"Système de livraison souhaité", lblLieu:"Lieu exact de livraison", comboNone:"Aucun lieu connu ne correspond", phLieu:"ex: People's Service Station Theta, Orison...", invalidLocationAlert:"Merci de choisir un lieu de livraison valide dans la liste (station, avant-poste ou ville).", noItemsAlert:"Ajoute au moins un objet à la commande avant de l'envoyer.",
@@ -526,8 +526,7 @@ const T = {
     proposeResourceBtn:"PROPOSER DE FOURNIR", resourceOfferMsgLbl:"Message au vendeur", phResourceOfferMsg:"ex: J'en ai 50 unités disponibles, je peux livrer sur Stanton.", resourceOfferPriceLbl:"Ton prix (aUEC, optionnel)", submitResourceOfferBtn:"ENVOYER LA PROPOSITION", resourceOfferSent:"PROPOSITION ENVOYÉE !",
     myResourceOffersTitle:"Mes propositions", noResourceOffers:"Tu n'as envoyé aucune proposition pour le moment.", resourceOfferLabel:"Objet recherché :",
     shopDescLbl:"Description de la boutique (optionnel)", phShopDesc:"ex: Spécialiste minerais rares, livraison rapide sur Stanton.", shopDescMaxHint:"260 caractères max, pour garder un bel alignement avec ta photo de boutique.",
-    legalTerms:"Conditions d'utilisation", legalPrivacy:"Confidentialité", legalContact:"Contact", admColMember:"Membre", admColRoles:"Rôles", admColShop:"Shop", admColSeen:"Vu", admKO:"Joueurs sur l'overlay", admKOf:"{a} actifs sur la période · {d} téléchargements depuis le site (comptés depuis le 1er déc.)", admKOsql:"lance le SQL 2026-12-01-overlay-stats.sql", admTitle:"Tableau de bord", admP7:"7 JOURS", admP30:"30 JOURS", admRefresh:"ACTUALISER", admSqlTitle:"STATISTIQUES INDISPONIBLES", admSqlTxt:"lance le fichier SQL 2026-10-16-shops-pour-tous-admin-dashboard.sql dans Supabase pour activer le tableau de bord.", admDaily:"VISITEURS PAR JOUR · 30 JOURS", admFunnel:"ENTONNOIR", admSources:"D'OÙ VIENNENT LES VISITEURS", admRecent:"DERNIERS INSCRITS", admOnP:"sur {n} j", admKMembers:"Membres", admKVisitors:"Visiteurs", admKVisitorsS:"uniques", admKLogins:"Connexions", admKLoginsS:"joueurs connectés", admKShops:"Shops", admKShopsS:"avec au moins 1 annonce", admKListings:"Annonces en ligne", admKBlueprints:"Blueprints en ligne", admKSales:"Ventes conclues", admKReq:"demandes", admKOrders:"Commandes passées", admKPending:"en attente", admKInProg:"en cours", admKDelivered:"Livraisons", admKCouriers:"Coursiers", admKCandid:"candidature(s)", admNoData:"Pas encore de données.", admVis:"visiteurs", admSign:"inscrits", admToday:"aujourd'hui", admSum30:"{v} visiteurs et {s} inscriptions sur 30 jours", admNoFunnel:"Pas encore de données : la mesure démarre dès que la nouvelle version est en ligne.", admF_visit:"Visite", admF_login_click:"Clic connexion", admF_signed_in:"Connecté", admF_listing_created:"Annonce publiée", admF_blueprint_created:"Blueprint publié", admF_inquiry_sent:"Demande envoyée", admF_order_created:"Commande passée", admFunnelHint:"Nombre de personnes différentes à chaque étape, et part des visiteurs qui l'ont atteinte.", admNoSources:"Aucune visite enregistrée sur la période.", admDirect:"Accès direct / lien inconnu", admSrcHint:"Astuce : ajoute ?utm_source=discord (ou x, spectrum…) à tes liens pour savoir quel canal ramène des joueurs.", admAgoMin:"il y a {n} min", admAgoH:"il y a {n} h", admAgoD:"il y a {n} j", admMF_all:"TOUS", admMF_new:"NOUVEAUX 7 J", admMF_shop:"AVEC SHOP", admMF_active:"ANNONCES EN LIGNE", admMF_couriers:"COURSIERS", admMF_candid:"CANDIDATS COURSIER", admMF_admins:"ADMINS", admMF_revoked:"VENTE SUSPENDUE", admJoined:"inscrit", admLastLogin:"connecté", admListingsShort:"annonces", admCandidCourier:"▲ veut devenir coursier", admRCourier:"COURSIER", admRSeller:"VENDEUR", admRSellerOff:"VENTE SUSPENDUE", admRAdmin:"ADMIN", admMore:"Plus d'actions", admCourierTip:"Donner ou retirer le rôle coursier", admSellerTip:"Suspendre ou rétablir le droit de vendre", admSeeShop:"Voir son shop", admMoreRes:"+ {n} autres membres : affine la recherche.", admConfirmCourierOff:"Retirer le rôle coursier à {n} ?", admConfirmSellerOff:"Suspendre le droit de vendre de {n} ? Ses annonces restent visibles mais il ne pourra plus en publier.", admConfirmAdminOn:"Donner les droits ADMIN à {n} ? Il aura accès à tout, y compris ce tableau de bord.", admConfirmAdminOff:"Retirer les droits admin à {n} ?", admToastCourierOn:"{n} est maintenant coursier", admToastCourierOff:"{n} n'est plus coursier", admToastSellerOn:"{n} peut de nouveau vendre", admToastSellerOff:"Vente suspendue pour {n}", admToastAdminOn:"{n} est maintenant admin", admToastAdminOff:"{n} n'est plus admin", admUpdated:"Mis à jour à {t}", admLast7:"7 derniers jours", admLast30:"30 derniers jours", admTodoApps:"Candidatures coursier à traiter", admTodoAppsS:"Ces joueurs attendent ta réponse pour livrer.", admTodoOrders:"Commandes sans coursier", admTodoOrdersS:"Des clients attendent qu'un coursier accepte leur commande.", admTodoOrdersBtn:"VOIR LES COMMANDES", admTodoNone:"Rien à traiter pour le moment.", admVsPrev:"vs avant", admK1:"Visiteurs", admK1f:"personnes différentes venues sur le site", admK2:"Nouveaux membres", admK2f:"{n} membres au total", admK3:"Ventes conclues", admK3f:"{v} échangés · {r} demandes reçues", admK4:"Livraisons terminées", admK4f:"{v} livrés · {n} commandes passées", admInsDrop:"OÙ ÇA BLOQUE", admInsDropClick:"{p} des visiteurs repartent sans cliquer sur « Se connecter ». C'est l'étape à améliorer en premier.", admInsDropLogin:"{p} de ceux qui cliquent sur « Se connecter » n'arrivent pas au bout de la connexion Discord.", admInsSrc:"MEILLEURE SOURCE", admInsSrcT:"{s} t'amène {p} des visiteurs identifiés sur la période.", admInsShops:"SHOPS ENDORMIS", admInsShopsT:"{n} shops sur {t} n'ont aucune annonce en ligne : la pub « Reprends ton shop » les relance.", admDailyT:"Visiteurs par jour", admDailyS:"30 derniers jours", admHealthT:"Santé de la marketplace", admFunnelT:"Parcours des visiteurs", admSourcesT:"D'où ils viennent", admVis30:"visiteurs sur 30 jours", admSign30:"inscriptions", admBest:"Record :", admOnPeriod:"sur la période", admNoneNew:"aucune nouvelle sur la période", admHShops:"Shops actifs", admHShopsS:"{p} % des shops ont au moins une annonce en ligne", admHListings:"Annonces en ligne", admHBlueprints:"Blueprints en ligne", admHOrders:"Commandes ouvertes", admHOrdersS:"{p} sans coursier · {c} en cours de livraison", admHCouriers:"Coursiers", admHLogins:"{n} joueurs se sont connectés sur la période", admContinue:"continuent", admStVisit:"Visitent le site", admStVisitS:"point de départ", admStClick:"Cliquent sur Connexion", admStLogged:"Se connectent", admStPct:"{p} % des visiteurs", admActListings:"annonces", admActBlueprints:"blueprints", admActInquiries:"demandes envoyées", admActOrders:"commandes", admFunnelHint2:"Nombre de personnes différentes. En rouge : l'étape où l'on perd le plus de monde.", admSrcUtm:"Lien", admSrcHint2:"Ajoute <code>?utm_source=discord</code> (ou x, spectrum…) à tes liens pour savoir quel canal ramène vraiment des joueurs.", admSearchPh:"Nom, pseudo RSI ou shop…", admSortLbl:"Trier", admSortRecent:"Inscription récente", admSortSeen:"Dernière connexion", admSortListings:"Nombre d'annonces", admSortName:"Nom (A → Z)", admMT_all:"Tous", admMT_candid:"Candidats coursier", admMT_new:"Nouveaux", admMT_active:"Vendent", admMT_shop:"Ont un shop", admMT_couriers:"Coursiers", admMT_admins:"Admins", admMT_revoked:"Vente suspendue", admBAdmin:"ADMIN", admBCourier:"COURSIER", admBPending:"VEUT ÊTRE COURSIER", admBSuspended:"VENTE SUSPENDUE", admListingsN:"{n} annonce(s) en ligne", admNoShop:"Pas de shop", admManage:"Gérer ce membre", admSwCourier:"Coursier", admSwCourierD:"Peut accepter et livrer des commandes.", admSwCourierPend:"A demandé à devenir coursier : active pour accepter.", admSwSeller:"Peut vendre", admSwSellerD:"Désactive pour suspendre ses annonces futures (abus, arnaque).", admSwAdmin:"Admin", admSwAdminD:"Accès total, dont ce tableau de bord.", admShowMore:"AFFICHER {n} DE PLUS ({t} RESTANTS)", admAgoNow:"à l'instant", admAgoMo:"il y a {n} mois", ttH1Member:"Sur le marché aujourd'hui", ttLeadMember:"Les dernières annonces des shops de joueurs. Vends un objet en deux minutes ou dis à tout le monde ce que tu cherches.", ttCtaSell:"Vendre un objet", ttCtaWant:"Poster un objet recherché", ldBackMkt:"Marketplace", ldBackBp:"Blueprints", ldOnSale:"En vente", ldCrafted:"Craft sur commande", ldShare:"PARTAGER CETTE ANNONCE", ldShareCopied:"Lien copié, colle-le sur Discord, Spectrum ou X.", ldStock:"{n} en stock, achète la quantité que tu veux", ldLot:"Lot de {n}", ldSingle:"Pièce unique", ldOwn:"C'est ton annonce. Tu la modifies depuis ton shop.", ldOwnBp:"C'est ton blueprint. Tu le modifies depuis ton shop.", ldDeliv:"Pas envie de te déplacer ? Un coursier peut te l'apporter dans Stanton, Pyro ou Nyx pour environ {c} de commission.", ldBasedIn:"Shop basé dans {s}", ldSoldBy:"Vendu par", ldSeeShop:"Voir le shop ›", ldDescT:"Description", ldHowT:"Comment se passe l'achat", ldHowBpT:"Comment se passe la commande", ldStep1:"<b>Tu envoies ta demande</b> : quantité, prix proposé si tu veux négocier.", ldStep2:"<b>Le vendeur accepte</b> et vous discutez directement dans la messagerie.", ldStep3:"<b>Rendez-vous en jeu</b> pour l'échange, ou livraison par un coursier.", ldStepBp1:"<b>Tu choisis l'option</b> : clé en main, ou avec tes propres ressources.", ldStepBp2:"<b>Le vendeur crafte l'objet</b> et te tient au courant dans la messagerie.", ldStepBp3:"<b>Rendez-vous en jeu</b> pour récupérer l'objet et payer.", ldOptReady:"Clé en main", ldOptReadyS:"Le vendeur fournit tout", ldOptMats:"Avec tes ressources", ldOptMatsS:"Tu apportes les matériaux", ldMatsT:"Ressources nécessaires", ldMoreFrom:"Aussi chez {s}", ldMoreBpFrom:"Autres blueprints de {s}", guestLoginBtn:"Se connecter", lsLater:"Continuer à regarder", lsFine:"Gratuit. On ne voit ni ton mot de passe ni tes messages Discord, seulement ton pseudo et ton avatar.", lsT_buy:"Connecte-toi pour contacter le vendeur", lsS_buy:"Un clic avec Discord et tu peux envoyer ta demande, discuter avec le vendeur et te faire livrer. Tu reviens ensuite exactement ici.", lsT_sell:"Connecte-toi pour ouvrir ton shop", lsS_sell:"Ton shop est gratuit et prêt en deux minutes. Connecte-toi avec Discord, choisis un nom, poste ta première annonce.", lsT_offer:"Connecte-toi pour proposer cet objet", lsS_offer:"Ce joueur cherche cet objet. Connecte-toi avec Discord pour lui faire une offre.", lsT_generic:"Connecte-toi avec Discord", lsS_generic:"Pour acheter, vendre, commander une livraison et discuter avec les autres joueurs. Tu reviens ensuite exactement ici.", ttH1:"Le marché des joueurs du 'verse", ttLead:"Armures craftées, blueprints, pièces de vaisseau : achète directement à d'autres joueurs, puis retrouve-les en jeu ou fais-toi livrer dans Stanton, Pyro et Nyx.", ttCtaLogin:"Se connecter avec Discord", ttCtaShop:"Ouvrir mon shop gratuitement", ttBoardT:"Arrivées sur le marché", ttLive:"en direct", ttColItem:"Objet", ttColShop:"Shop", ttColPrice:"Prix aUEC", ttFactItems:"annonces en ligne", ttFactShops:"shops actifs", ttFactSystems:"systèmes livrés", ttItem:"Objet", ttPerUnit:"/ unité", ttReady:"clé en main", ttYourMats:"avec tes ressources", ttCrafted:"Craft sur commande", ttMats:"Ressources :", ttWanted:"Recherché", ttWantedLocked:"Les objets recherchés par les joueurs sont visibles une fois connecté.", ttWantedQty:"demandé(s)", ttOffered:"proposé", ttHaveIt:"J'ai cet objet", ttBy:"Par ", loginBrowse:"VOIR LA MARKETPLACE SANS CONNEXION ▸", loginH1:"Marketplace et livraisons entre joueurs Star Citizen", loginPt1T:"Achète", loginPt1:"armures, armes, composants et objets craftés vendus par d'autres joueurs.", loginPt2T:"Vends", loginPt2:"ouvre ton shop gratuitement et propose tes blueprints sur commande.", loginPt3T:"Fais-toi livrer", loginPt3:"par un coursier n'importe où dans Stanton, Pyro et Nyx.", qHeroK:"Livraisons entre joueurs · Stanton · Pyro · Nyx", qHeroA:"Tu commandes.", qHeroB:"On saute.", shNewK:"BIENVENUE DANS TON SHOP", shNewT:"Donne-lui un nom et une couleur", shNewS:"Ton shop est déjà ouvert. Personnalise-le (nom, logo, couleur, lieu), puis poste ta première annonce : elle apparaîtra tout de suite sur la marketplace.", shNewCta:"PERSONNALISER ▸", shAdClose:"Masquer", shAdOpenK:"OUVERT À TOUS · GRATUIT", shAdOpenT:"Ouvre ton shop sur Couriers United", shAdOpenS:"Vends tes objets craftés, tes blueprints et tes surplus à toute la communauté. Ton shop est prêt en deux minutes, sans demande à faire.", shAdOpenCta:"OUVRIR MON SHOP ▸", shAdResumeK:"TON SHOP T'ATTEND", shAdResumeT:"{shop} est vide pour l'instant", shAdResumeS:"Les joueurs passent devant sans rien trouver. Une annonce suffit pour revenir dans le fil des nouveautés et dans le classement de la semaine.", shAdResumeCta:"POSTER UNE ANNONCE ▸", shNudgeK:"RAPPEL VENDEUR", shNudgeT:"Ça fait {n} jours sans nouvelle annonce", shNudgeS:"Ta dernière annonce date du {date}. Une nouveauté te remet en haut du fil et te redonne une chance dans le classement de la semaine.", shNudgeEmptyK:"SHOP VIDE", shNudgeEmptyT:"Ton shop n'a aucune annonce en ligne", shNudgeEmptyS:"Les visiteurs ne voient rien à acheter. Ajoute une annonce ou un blueprint pour réapparaître sur la marketplace.", shNudgeCta:"NOUVELLE ANNONCE ▸", photoTip:"Les annonces avec photo sont affichées en premier et se vendent mieux.", cropModalTitle:"Recadrer la photo", cropZoomLbl:"Zoom", cropDragHint:"Fais glisser l'image pour la repositionner.", cropConfirmBtn:"VALIDER LE RECADRAGE", photoReady:"Photo prête ✓", gifTooBig:"GIF trop lourd (1 Mo maximum) : réduis sa taille ou le nombre d'images, ou choisis une image fixe.", admPhT:"Photos trop lourdes", admPhS:"{n} photos en ligne pèsent {mb} Mo et sont retéléchargées par chaque visiteur. Optimiser les ramène à ~200 Ko chacune, sans changer leur cadrage.", admPhBtn:"OPTIMISER", admRdT:"Radios à valider", admRdS:"Écoute les morceaux, vérifie la pochette et le nom, puis valide ou refuse avec un motif (le joueur est prévenu).", admRdBtn:"ÉCOUTER", admRdLive:"Radios des joueurs à l'antenne : {n} · gérer", admPhRun:"OPTIMISATION {i}/{n}…", admPhDone:"{n} photos optimisées · {mb} Mo économisés", admPhGif:"Logos GIF animés laissés tels quels : {n} ({mb} Mo). Seul leur propriétaire peut les remplacer.",
-    myListingsTitle:"Mes annonces", noListings:"Tu n'as encore aucune annonce.", deleteListingBtn:"SUPPRIMER", confirmDeleteListing:"Supprimer cette annonce définitivement ?", deleteListingBusy:"Impossible : une livraison est en cours sur cette annonce. Annule-la d'abord.", deleteFailed:"la suppression n'a pas été enregistrée, réessaie.",
+    legalTerms:"Conditions d'utilisation", legalPrivacy:"Confidentialité", legalContact:"Contact", ttH1Member:"Sur le marché aujourd'hui", ttLeadMember:"Les dernières annonces des shops de joueurs. Vends un objet en deux minutes ou dis à tout le monde ce que tu cherches.", ttCtaSell:"Vendre un objet", ttCtaWant:"Poster un objet recherché", ldBackMkt:"Marketplace", ldBackBp:"Blueprints", ldOnSale:"En vente", ldCrafted:"Craft sur commande", ldShare:"PARTAGER CETTE ANNONCE", ldShareCopied:"Lien copié, colle-le sur Discord, Spectrum ou X.", ldStock:"{n} en stock, achète la quantité que tu veux", ldLot:"Lot de {n}", ldSingle:"Pièce unique", ldOwn:"C'est ton annonce. Tu la modifies depuis ton shop.", ldOwnBp:"C'est ton blueprint. Tu le modifies depuis ton shop.", ldDeliv:"Pas envie de te déplacer ? Un coursier peut te l'apporter dans Stanton, Pyro ou Nyx pour environ {c} de commission.", ldBasedIn:"Shop basé dans {s}", ldSoldBy:"Vendu par", ldSeeShop:"Voir le shop ›", ldDescT:"Description", ldHowT:"Comment se passe l'achat", ldHowBpT:"Comment se passe la commande", ldStep1:"<b>Tu envoies ta demande</b> : quantité, prix proposé si tu veux négocier.", ldStep2:"<b>Le vendeur accepte</b> et vous discutez directement dans la messagerie.", ldStep3:"<b>Rendez-vous en jeu</b> pour l'échange, ou livraison par un coursier.", ldStepBp1:"<b>Tu choisis l'option</b> : clé en main, ou avec tes propres ressources.", ldStepBp2:"<b>Le vendeur crafte l'objet</b> et te tient au courant dans la messagerie.", ldStepBp3:"<b>Rendez-vous en jeu</b> pour récupérer l'objet et payer.", ldOptReady:"Clé en main", ldOptReadyS:"Le vendeur fournit tout", ldOptMats:"Avec tes ressources", ldOptMatsS:"Tu apportes les matériaux", ldMatsT:"Ressources nécessaires", ldMoreFrom:"Aussi chez {s}", ldMoreBpFrom:"Autres blueprints de {s}", guestLoginBtn:"Se connecter", lsLater:"Continuer à regarder", lsFine:"Gratuit. On ne voit ni ton mot de passe ni tes messages Discord, seulement ton pseudo et ton avatar.", lsT_buy:"Connecte-toi pour contacter le vendeur", lsS_buy:"Un clic avec Discord et tu peux envoyer ta demande, discuter avec le vendeur et te faire livrer. Tu reviens ensuite exactement ici.", lsT_sell:"Connecte-toi pour ouvrir ton shop", lsS_sell:"Ton shop est gratuit et prêt en deux minutes. Connecte-toi avec Discord, choisis un nom, poste ta première annonce.", lsT_offer:"Connecte-toi pour proposer cet objet", lsS_offer:"Ce joueur cherche cet objet. Connecte-toi avec Discord pour lui faire une offre.", lsT_generic:"Connecte-toi avec Discord", lsS_generic:"Pour acheter, vendre, commander une livraison et discuter avec les autres joueurs. Tu reviens ensuite exactement ici.", ttH1:"Le marché des joueurs du 'verse", ttLead:"Armures craftées, blueprints, pièces de vaisseau : achète directement à d'autres joueurs, puis retrouve-les en jeu ou fais-toi livrer dans Stanton, Pyro et Nyx.", ttCtaLogin:"Se connecter avec Discord", ttCtaShop:"Ouvrir mon shop gratuitement", ttBoardT:"Arrivées sur le marché", ttLive:"en direct", ttColItem:"Objet", ttColShop:"Shop", ttColPrice:"Prix aUEC", ttFactItems:"annonces en ligne", ttFactShops:"shops actifs", ttFactSystems:"systèmes livrés", ttItem:"Objet", ttPerUnit:"/ unité", ttReady:"clé en main", ttYourMats:"avec tes ressources", ttCrafted:"Craft sur commande", ttMats:"Ressources :", ttWanted:"Recherché", ttWantedLocked:"Les objets recherchés par les joueurs sont visibles une fois connecté.", ttWantedQty:"demandé(s)", ttOffered:"proposé", ttHaveIt:"J'ai cet objet", ttBy:"Par ", loginBrowse:"VOIR LA MARKETPLACE SANS CONNEXION ▸", loginH1:"Marketplace et livraisons entre joueurs Star Citizen", loginPt1T:"Achète", loginPt1:"armures, armes, composants et objets craftés vendus par d'autres joueurs.", loginPt2T:"Vends", loginPt2:"ouvre ton shop gratuitement et propose tes blueprints sur commande.", loginPt3T:"Fais-toi livrer", loginPt3:"par un coursier n'importe où dans Stanton, Pyro et Nyx.", qHeroK:"Livraisons entre joueurs · Stanton · Pyro · Nyx", qHeroA:"Tu commandes.", qHeroB:"On saute.", shNewK:"BIENVENUE DANS TON SHOP", shNewT:"Donne-lui un nom et une couleur", shNewS:"Ton shop est déjà ouvert. Personnalise-le (nom, logo, couleur, lieu), puis poste ta première annonce : elle apparaîtra tout de suite sur la marketplace.", shNewCta:"PERSONNALISER ▸", shAdClose:"Masquer", shAdOpenK:"OUVERT À TOUS · GRATUIT", shAdOpenT:"Ouvre ton shop sur Couriers United", shAdOpenS:"Vends tes objets craftés, tes blueprints et tes surplus à toute la communauté. Ton shop est prêt en deux minutes, sans demande à faire.", shAdOpenCta:"OUVRIR MON SHOP ▸", shAdResumeK:"TON SHOP T'ATTEND", shAdResumeT:"{shop} est vide pour l'instant", shAdResumeS:"Les joueurs passent devant sans rien trouver. Une annonce suffit pour revenir dans le fil des nouveautés et dans le classement de la semaine.", shAdResumeCta:"POSTER UNE ANNONCE ▸", shNudgeK:"RAPPEL VENDEUR", shNudgeT:"Ça fait {n} jours sans nouvelle annonce", shNudgeS:"Ta dernière annonce date du {date}. Une nouveauté te remet en haut du fil et te redonne une chance dans le classement de la semaine.", shNudgeEmptyK:"SHOP VIDE", shNudgeEmptyT:"Ton shop n'a aucune annonce en ligne", shNudgeEmptyS:"Les visiteurs ne voient rien à acheter. Ajoute une annonce ou un blueprint pour réapparaître sur la marketplace.", shNudgeCta:"NOUVELLE ANNONCE ▸", photoTip:"Les annonces avec photo sont affichées en premier et se vendent mieux.", cropModalTitle:"Recadrer la photo", cropZoomLbl:"Zoom", cropDragHint:"Fais glisser l'image pour la repositionner.", cropConfirmBtn:"VALIDER LE RECADRAGE", photoReady:"Photo prête ✓", gifTooBig:"GIF trop lourd (1 Mo maximum) : réduis sa taille ou le nombre d'images, ou choisis une image fixe.",     myListingsTitle:"Mes annonces", noListings:"Tu n'as encore aucune annonce.", deleteListingBtn:"SUPPRIMER", confirmDeleteListing:"Supprimer cette annonce définitivement ?", deleteListingBusy:"Impossible : une livraison est en cours sur cette annonce. Annule-la d'abord.", deleteFailed:"la suppression n'a pas été enregistrée, réessaie.",
     requestDeliveryBtn:"DEMANDER UNE LIVRAISON", requestDeliveryTitle:"Demander une livraison coursier", buyerHandleLbl:"Pseudo RSI de l'acheteur (optionnel)", phBuyerHandle:"ex: Mayco_SC", deliveryRequested:"LIVRAISON DEMANDÉE !", cancelRequest:"ANNULER", confirmDeliveryBtn:"CONFIRMER LA DEMANDE",
     marketplaceDeliveryBadge:"LIVRAISON MARKETPLACE", marketplaceDeliveryNote:"Livraison Marketplace : l'objet part de chez un VENDEUR pour être livré à un client, contrairement aux commandes classiques (client → coursier).",
     sellerFrom:"Vendeur : ", buyerTo:"Acheteur : ", shopPageEmpty:"Cette boutique ne propose aucun objet pour le moment.", noShopYet:"Ce vendeur n'a pas encore configuré sa boutique.", noShopYetOwner:"Tu n'as pas encore configuré ta boutique. Clique sur l'icône d'édition pour commencer.",
@@ -569,7 +568,7 @@ const T = {
   en: {
     tagline:"Inter-system deliveries · Stanton · Nyx · Pyro", logout:"LOG OUT",
     loginTitle:"Terminal Access", loginSub:"Sign in with Discord to reach your dashboard.", loginBtn:"SIGN IN WITH DISCORD",
-    languageLabel:"Language", themeLabel:"Theme", adminViewLabel:"View", navAdmin:"MANAGE", navClient:"CLIENT", navCourier:"COURIER", navSeller:"SELLER",
+    languageLabel:"Language", themeLabel:"Theme", navAdmin:"MANAGE", navClient:"CLIENT", navCourier:"COURIER", navSeller:"SELLER",
     dashClient:"My orders", dashCourier:"Courier Area", dashAdmin:"Manage", dashSeller:"Seller Area",
     createOrder:"CREATE", back:"< BACK", newOrder:"New order",
     lblSystem:"Delivery system", lblLieu:"Exact delivery location", comboNone:"No known location matches", phLieu:"e.g. People's Service Station Theta, Orison...", invalidLocationAlert:"Please choose a valid delivery location from the list (station, outpost or city).", noItemsAlert:"Add at least one item to the order before sending it.",
@@ -702,8 +701,7 @@ const T = {
     proposeResourceBtn:"PROPOSE TO SUPPLY", resourceOfferMsgLbl:"Message to the seller", phResourceOfferMsg:"e.g. I have 50 units available, I can deliver to Stanton.", resourceOfferPriceLbl:"Your price (aUEC, optional)", submitResourceOfferBtn:"SEND PROPOSAL", resourceOfferSent:"PROPOSAL SENT!",
     myResourceOffersTitle:"My proposals", noResourceOffers:"You haven't sent any proposal yet.", resourceOfferLabel:"Desired item:",
     shopDescLbl:"Shop description (optional)", phShopDesc:"e.g. Rare ore specialist, fast delivery on Stanton.", shopDescMaxHint:"260 characters max, to keep a clean alignment with your shop photo.",
-    legalTerms:"Terms of use", legalPrivacy:"Privacy", legalContact:"Contact", admColMember:"Member", admColRoles:"Roles", admColShop:"Shop", admColSeen:"Seen", admKO:"Overlay players", admKOf:"{a} active in the period · {d} downloads from the site (counted since Dec 1)", admKOsql:"run the SQL 2026-12-01-overlay-stats.sql", admTitle:"Dashboard", admP7:"7 DAYS", admP30:"30 DAYS", admRefresh:"REFRESH", admSqlTitle:"STATS UNAVAILABLE", admSqlTxt:"run the SQL file 2026-10-16-shops-pour-tous-admin-dashboard.sql in Supabase to enable the dashboard.", admDaily:"VISITORS PER DAY · 30 DAYS", admFunnel:"FUNNEL", admSources:"WHERE VISITORS COME FROM", admRecent:"LATEST SIGN-UPS", admOnP:"over {n} d", admKMembers:"Members", admKVisitors:"Visitors", admKVisitorsS:"unique", admKLogins:"Logins", admKLoginsS:"players logged in", admKShops:"Shops", admKShopsS:"with at least 1 listing", admKListings:"Live listings", admKBlueprints:"Live blueprints", admKSales:"Completed sales", admKReq:"requests", admKOrders:"Orders placed", admKPending:"pending", admKInProg:"in progress", admKDelivered:"Deliveries", admKCouriers:"Couriers", admKCandid:"application(s)", admNoData:"No data yet.", admVis:"visitors", admSign:"sign-ups", admToday:"today", admSum30:"{v} visitors and {s} sign-ups over 30 days", admNoFunnel:"No data yet: tracking starts as soon as the new version is live.", admF_visit:"Visit", admF_login_click:"Login click", admF_signed_in:"Logged in", admF_listing_created:"Listing posted", admF_blueprint_created:"Blueprint posted", admF_inquiry_sent:"Request sent", admF_order_created:"Order placed", admFunnelHint:"Distinct people at each step, and the share of visitors who reached it.", admNoSources:"No visits recorded over this period.", admDirect:"Direct / unknown link", admSrcHint:"Tip: add ?utm_source=discord (or x, spectrum…) to your links to see which channel brings players.", admAgoMin:"{n} min ago", admAgoH:"{n} h ago", admAgoD:"{n} d ago", admMF_all:"ALL", admMF_new:"NEW 7 D", admMF_shop:"WITH SHOP", admMF_active:"LIVE LISTINGS", admMF_couriers:"COURIERS", admMF_candid:"COURIER APPLICANTS", admMF_admins:"ADMINS", admMF_revoked:"SELLING SUSPENDED", admJoined:"joined", admLastLogin:"logged in", admListingsShort:"listings", admCandidCourier:"▲ wants to be a courier", admRCourier:"COURIER", admRSeller:"SELLER", admRSellerOff:"SELLING SUSPENDED", admRAdmin:"ADMIN", admMore:"More actions", admCourierTip:"Grant or remove the courier role", admSellerTip:"Suspend or restore selling rights", admSeeShop:"View their shop", admMoreRes:"+ {n} more members: refine your search.", admConfirmCourierOff:"Remove the courier role from {n}?", admConfirmSellerOff:"Suspend selling for {n}? Their listings stay visible but they can't post new ones.", admConfirmAdminOn:"Give ADMIN rights to {n}? They'll have access to everything, including this dashboard.", admConfirmAdminOff:"Remove admin rights from {n}?", admToastCourierOn:"{n} is now a courier", admToastCourierOff:"{n} is no longer a courier", admToastSellerOn:"{n} can sell again", admToastSellerOff:"Selling suspended for {n}", admToastAdminOn:"{n} is now an admin", admToastAdminOff:"{n} is no longer an admin", admUpdated:"Updated at {t}", admLast7:"Last 7 days", admLast30:"Last 30 days", admTodoApps:"Courier applications to review", admTodoAppsS:"These players are waiting for your answer to start delivering.", admTodoOrders:"Orders without a courier", admTodoOrdersS:"Clients are waiting for a courier to accept their order.", admTodoOrdersBtn:"SEE ORDERS", admTodoNone:"Nothing to handle right now.", admVsPrev:"vs before", admK1:"Visitors", admK1f:"different people who came to the site", admK2:"New members", admK2f:"{n} members in total", admK3:"Completed sales", admK3f:"{v} traded · {r} requests received", admK4:"Completed deliveries", admK4f:"{v} delivered · {n} orders placed", admInsDrop:"WHERE PEOPLE DROP", admInsDropClick:"{p} of visitors leave without clicking “Sign in”. That's the step to improve first.", admInsDropLogin:"{p} of people who click “Sign in” don't finish the Discord login.", admInsSrc:"TOP SOURCE", admInsSrcT:"{s} brings {p} of identified visitors over this period.", admInsShops:"SLEEPING SHOPS", admInsShopsT:"{n} out of {t} shops have no live listing: the “Your shop is waiting” ad nudges them.", admDailyT:"Visitors per day", admDailyS:"Last 30 days", admHealthT:"Marketplace health", admFunnelT:"Visitor journey", admSourcesT:"Where they come from", admVis30:"visitors over 30 days", admSign30:"sign-ups", admBest:"Best day:", admOnPeriod:"over the period", admNoneNew:"none new over the period", admHShops:"Active shops", admHShopsS:"{p}% of shops have at least one live listing", admHListings:"Live listings", admHBlueprints:"Live blueprints", admHOrders:"Open orders", admHOrdersS:"{p} without a courier · {c} being delivered", admHCouriers:"Couriers", admHLogins:"{n} players logged in over the period", admContinue:"continue", admStVisit:"Visit the site", admStVisitS:"starting point", admStClick:"Click Sign in", admStLogged:"Log in", admStPct:"{p}% of visitors", admActListings:"listings", admActBlueprints:"blueprints", admActInquiries:"requests sent", admActOrders:"orders", admFunnelHint2:"Distinct people. In red: the step where the most people drop.", admSrcUtm:"Link", admSrcHint2:"Add <code>?utm_source=discord</code> (or x, spectrum…) to your links to see which channel really brings players.", admSearchPh:"Name, RSI handle or shop…", admSortLbl:"Sort", admSortRecent:"Newest", admSortSeen:"Last login", admSortListings:"Listings", admSortName:"Name (A → Z)", admMT_all:"All", admMT_candid:"Courier applicants", admMT_new:"New", admMT_active:"Selling", admMT_shop:"Have a shop", admMT_couriers:"Couriers", admMT_admins:"Admins", admMT_revoked:"Selling suspended", admBAdmin:"ADMIN", admBCourier:"COURIER", admBPending:"WANTS TO BE A COURIER", admBSuspended:"SELLING SUSPENDED", admListingsN:"{n} live listing(s)", admNoShop:"No shop", admManage:"Manage this member", admSwCourier:"Courier", admSwCourierD:"Can accept and deliver orders.", admSwCourierPend:"Applied to become a courier: switch on to accept.", admSwSeller:"Can sell", admSwSellerD:"Switch off to block new listings (abuse, scam).", admSwAdmin:"Admin", admSwAdminD:"Full access, including this dashboard.", admShowMore:"SHOW {n} MORE ({t} LEFT)", admAgoNow:"just now", admAgoMo:"{n} mo ago", ttH1Member:"On the market today", ttLeadMember:"The latest listings from player shops. Sell an item in two minutes or tell everyone what you're looking for.", ttCtaSell:"Sell an item", ttCtaWant:"Post a wanted item", ldBackMkt:"Marketplace", ldBackBp:"Blueprints", ldOnSale:"For sale", ldCrafted:"Crafted to order", ldShare:"SHARE THIS LISTING", ldShareCopied:"Link copied: paste it on Discord, Spectrum or X.", ldStock:"{n} in stock, buy the quantity you need", ldLot:"Lot of {n}", ldSingle:"Single item", ldOwn:"This is your listing. Edit it from your shop.", ldOwnBp:"This is your blueprint. Edit it from your shop.", ldDeliv:"Don't want to travel? A courier can bring it to you in Stanton, Pyro or Nyx for about {c} in commission.", ldBasedIn:"Shop based in {s}", ldSoldBy:"Sold by", ldSeeShop:"See the shop ›", ldDescT:"Description", ldHowT:"How buying works", ldHowBpT:"How ordering works", ldStep1:"<b>Send your request</b>: quantity, and an offer if you want to negotiate.", ldStep2:"<b>The seller accepts</b> and you chat directly in messages.", ldStep3:"<b>Meet in game</b> for the trade, or get it delivered by a courier.", ldStepBp1:"<b>Pick an option</b>: ready-made, or with your own materials.", ldStepBp2:"<b>The seller crafts it</b> and keeps you posted in messages.", ldStepBp3:"<b>Meet in game</b> to collect the item and pay.", ldOptReady:"Ready-made", ldOptReadyS:"The seller provides everything", ldOptMats:"With your materials", ldOptMatsS:"You bring the materials", ldMatsT:"Materials needed", ldMoreFrom:"More from {s}", ldMoreBpFrom:"More blueprints from {s}", guestLoginBtn:"Sign in", lsLater:"Keep browsing", lsFine:"Free. We never see your password or Discord messages, only your username and avatar.", lsT_buy:"Sign in to contact the seller", lsS_buy:"One click with Discord and you can send your request, chat with the seller and get it delivered. You'll land right back here.", lsT_sell:"Sign in to open your shop", lsS_sell:"Your shop is free and ready in two minutes. Sign in with Discord, pick a name, post your first listing.", lsT_offer:"Sign in to offer this item", lsS_offer:"This player is looking for this item. Sign in with Discord to make them an offer.", lsT_generic:"Sign in with Discord", lsS_generic:"To buy, sell, order a delivery and chat with other players. You'll land right back here.", ttH1:"The players' market of the 'verse", ttLead:"Crafted armor, blueprints, ship components: buy straight from other players, then meet in game or get it delivered across Stanton, Pyro and Nyx.", ttCtaLogin:"Sign in with Discord", ttCtaShop:"Open my shop for free", ttBoardT:"Just landed on the market", ttLive:"live", ttColItem:"Item", ttColShop:"Shop", ttColPrice:"Price aUEC", ttFactItems:"live listings", ttFactShops:"active shops", ttFactSystems:"systems delivered", ttItem:"Item", ttPerUnit:"/ unit", ttReady:"ready-made", ttYourMats:"with your materials", ttCrafted:"Crafted to order", ttMats:"Materials:", ttWanted:"Wanted", ttWantedLocked:"Items wanted by players are visible once you sign in.", ttWantedQty:"wanted", ttOffered:"offered", ttHaveIt:"I have this item", ttBy:"By ", loginBrowse:"BROWSE THE MARKETPLACE WITHOUT SIGNING IN ▸", loginH1:"Star Citizen player marketplace & deliveries", loginPt1T:"Buy", loginPt1:"armor, weapons, ship components and crafted items sold by other players.", loginPt2T:"Sell", loginPt2:"open your shop for free and offer your blueprints crafted to order.", loginPt3T:"Get it delivered", loginPt3:"by a courier anywhere in Stanton, Pyro and Nyx.", qHeroK:"Player deliveries · Stanton · Pyro · Nyx", qHeroA:"You order.", qHeroB:"We jump.", shNewK:"WELCOME TO YOUR SHOP", shNewT:"Give it a name and a colour", shNewS:"Your shop is already open. Customise it (name, logo, colour, location), then post your first listing: it shows up on the marketplace right away.", shNewCta:"CUSTOMISE ▸", shAdClose:"Hide", shAdOpenK:"OPEN TO EVERYONE · FREE", shAdOpenT:"Open your shop on Couriers United", shAdOpenS:"Sell your crafted items, blueprints and spare gear to the whole community. Your shop is ready in two minutes, no application needed.", shAdOpenCta:"OPEN MY SHOP ▸", shAdResumeK:"YOUR SHOP IS WAITING", shAdResumeT:"{shop} is empty for now", shAdResumeS:"Players walk past without finding anything. One listing is enough to get back into the latest-items feed and this week's leaderboard.", shAdResumeCta:"POST A LISTING ▸", shNudgeK:"SELLER REMINDER", shNudgeT:"{n} days without a new listing", shNudgeS:"Your latest listing dates from {date}. Something new puts you back at the top of the feed and in this week's leaderboard.", shNudgeEmptyK:"EMPTY SHOP", shNudgeEmptyT:"Your shop has no live listings", shNudgeEmptyS:"Visitors have nothing to buy. Add a listing or a blueprint to show up on the marketplace again.", shNudgeCta:"NEW LISTING ▸", photoTip:"Listings with a photo are shown first and sell better.", cropModalTitle:"Crop the photo", cropZoomLbl:"Zoom", cropDragHint:"Drag the image to reposition it.", cropConfirmBtn:"CONFIRM CROP", photoReady:"Photo ready ✓", gifTooBig:"GIF too heavy (1 MB max): shrink it, cut frames, or pick a still image.", admPhT:"Photos too heavy", admPhS:"{n} live photos weigh {mb} MB and every visitor downloads them again. Optimising brings each one down to ~200 KB, same framing.", admPhBtn:"OPTIMISE", admRdT:"Radios to review", admRdS:"Listen to the tracks, check the cover and name, then approve or decline with a reason (the player is notified).", admRdBtn:"LISTEN", admRdLive:"Player radios on air: {n} · manage", admPhRun:"OPTIMISING {i}/{n}…", admPhDone:"{n} photos optimised · {mb} MB saved", admPhGif:"Animated GIF logos left as they are: {n} ({mb} MB). Only their owner can replace them.",
-    myListingsTitle:"My listings", noListings:"You have no listings yet.", deleteListingBtn:"DELETE", confirmDeleteListing:"Permanently delete this listing?", deleteListingBusy:"Impossible: a delivery is in progress for this listing. Cancel it first.", deleteFailed:"the deletion was not saved, try again.",
+    legalTerms:"Terms of use", legalPrivacy:"Privacy", legalContact:"Contact", ttH1Member:"On the market today", ttLeadMember:"The latest listings from player shops. Sell an item in two minutes or tell everyone what you're looking for.", ttCtaSell:"Sell an item", ttCtaWant:"Post a wanted item", ldBackMkt:"Marketplace", ldBackBp:"Blueprints", ldOnSale:"For sale", ldCrafted:"Crafted to order", ldShare:"SHARE THIS LISTING", ldShareCopied:"Link copied: paste it on Discord, Spectrum or X.", ldStock:"{n} in stock, buy the quantity you need", ldLot:"Lot of {n}", ldSingle:"Single item", ldOwn:"This is your listing. Edit it from your shop.", ldOwnBp:"This is your blueprint. Edit it from your shop.", ldDeliv:"Don't want to travel? A courier can bring it to you in Stanton, Pyro or Nyx for about {c} in commission.", ldBasedIn:"Shop based in {s}", ldSoldBy:"Sold by", ldSeeShop:"See the shop ›", ldDescT:"Description", ldHowT:"How buying works", ldHowBpT:"How ordering works", ldStep1:"<b>Send your request</b>: quantity, and an offer if you want to negotiate.", ldStep2:"<b>The seller accepts</b> and you chat directly in messages.", ldStep3:"<b>Meet in game</b> for the trade, or get it delivered by a courier.", ldStepBp1:"<b>Pick an option</b>: ready-made, or with your own materials.", ldStepBp2:"<b>The seller crafts it</b> and keeps you posted in messages.", ldStepBp3:"<b>Meet in game</b> to collect the item and pay.", ldOptReady:"Ready-made", ldOptReadyS:"The seller provides everything", ldOptMats:"With your materials", ldOptMatsS:"You bring the materials", ldMatsT:"Materials needed", ldMoreFrom:"More from {s}", ldMoreBpFrom:"More blueprints from {s}", guestLoginBtn:"Sign in", lsLater:"Keep browsing", lsFine:"Free. We never see your password or Discord messages, only your username and avatar.", lsT_buy:"Sign in to contact the seller", lsS_buy:"One click with Discord and you can send your request, chat with the seller and get it delivered. You'll land right back here.", lsT_sell:"Sign in to open your shop", lsS_sell:"Your shop is free and ready in two minutes. Sign in with Discord, pick a name, post your first listing.", lsT_offer:"Sign in to offer this item", lsS_offer:"This player is looking for this item. Sign in with Discord to make them an offer.", lsT_generic:"Sign in with Discord", lsS_generic:"To buy, sell, order a delivery and chat with other players. You'll land right back here.", ttH1:"The players' market of the 'verse", ttLead:"Crafted armor, blueprints, ship components: buy straight from other players, then meet in game or get it delivered across Stanton, Pyro and Nyx.", ttCtaLogin:"Sign in with Discord", ttCtaShop:"Open my shop for free", ttBoardT:"Just landed on the market", ttLive:"live", ttColItem:"Item", ttColShop:"Shop", ttColPrice:"Price aUEC", ttFactItems:"live listings", ttFactShops:"active shops", ttFactSystems:"systems delivered", ttItem:"Item", ttPerUnit:"/ unit", ttReady:"ready-made", ttYourMats:"with your materials", ttCrafted:"Crafted to order", ttMats:"Materials:", ttWanted:"Wanted", ttWantedLocked:"Items wanted by players are visible once you sign in.", ttWantedQty:"wanted", ttOffered:"offered", ttHaveIt:"I have this item", ttBy:"By ", loginBrowse:"BROWSE THE MARKETPLACE WITHOUT SIGNING IN ▸", loginH1:"Star Citizen player marketplace & deliveries", loginPt1T:"Buy", loginPt1:"armor, weapons, ship components and crafted items sold by other players.", loginPt2T:"Sell", loginPt2:"open your shop for free and offer your blueprints crafted to order.", loginPt3T:"Get it delivered", loginPt3:"by a courier anywhere in Stanton, Pyro and Nyx.", qHeroK:"Player deliveries · Stanton · Pyro · Nyx", qHeroA:"You order.", qHeroB:"We jump.", shNewK:"WELCOME TO YOUR SHOP", shNewT:"Give it a name and a colour", shNewS:"Your shop is already open. Customise it (name, logo, colour, location), then post your first listing: it shows up on the marketplace right away.", shNewCta:"CUSTOMISE ▸", shAdClose:"Hide", shAdOpenK:"OPEN TO EVERYONE · FREE", shAdOpenT:"Open your shop on Couriers United", shAdOpenS:"Sell your crafted items, blueprints and spare gear to the whole community. Your shop is ready in two minutes, no application needed.", shAdOpenCta:"OPEN MY SHOP ▸", shAdResumeK:"YOUR SHOP IS WAITING", shAdResumeT:"{shop} is empty for now", shAdResumeS:"Players walk past without finding anything. One listing is enough to get back into the latest-items feed and this week's leaderboard.", shAdResumeCta:"POST A LISTING ▸", shNudgeK:"SELLER REMINDER", shNudgeT:"{n} days without a new listing", shNudgeS:"Your latest listing dates from {date}. Something new puts you back at the top of the feed and in this week's leaderboard.", shNudgeEmptyK:"EMPTY SHOP", shNudgeEmptyT:"Your shop has no live listings", shNudgeEmptyS:"Visitors have nothing to buy. Add a listing or a blueprint to show up on the marketplace again.", shNudgeCta:"NEW LISTING ▸", photoTip:"Listings with a photo are shown first and sell better.", cropModalTitle:"Crop the photo", cropZoomLbl:"Zoom", cropDragHint:"Drag the image to reposition it.", cropConfirmBtn:"CONFIRM CROP", photoReady:"Photo ready ✓", gifTooBig:"GIF too heavy (1 MB max): shrink it, cut frames, or pick a still image.",     myListingsTitle:"My listings", noListings:"You have no listings yet.", deleteListingBtn:"DELETE", confirmDeleteListing:"Permanently delete this listing?", deleteListingBusy:"Impossible: a delivery is in progress for this listing. Cancel it first.", deleteFailed:"the deletion was not saved, try again.",
     requestDeliveryBtn:"REQUEST A DELIVERY", requestDeliveryTitle:"Request a courier delivery", buyerHandleLbl:"Buyer's RSI handle (optional)", phBuyerHandle:"e.g. Mayco_SC", deliveryRequested:"DELIVERY REQUESTED!", cancelRequest:"CANCEL", confirmDeliveryBtn:"CONFIRM REQUEST",
     marketplaceDeliveryBadge:"MARKETPLACE DELIVERY", marketplaceDeliveryNote:"Marketplace delivery: the item ships from a SELLER to a client, unlike classic orders (client → courier).",
     sellerFrom:"Seller: ", buyerTo:"Buyer: ", shopPageEmpty:"This shop has no items for sale right now.", noShopYet:"This seller hasn't set up their shop yet.", noShopYetOwner:"You haven't set up your shop yet. Click the edit icon to get started.",
@@ -8342,66 +8340,6 @@ if(swMQ.addEventListener) swMQ.addEventListener('change', ()=>{ if(!swPC || swMo
 window.addEventListener('resize', swFitSoon);
 function closeSellerShop(){ routeApp(); }
 
-// --- CANDIDATURES VENDEUR (admin) ---
-// Nettoie les notifications d'application admin (courier/seller) devenues orphelines : une demande déjà
-// traitée par un autre admin ne disparaît de la base pour PERSONNE d'autre que celui qui l'a traitée — les
-// autres admins gardaient donc une pastille bloquée à vie sur l'onglet "Manage" pour une candidature qui
-// n'existe plus. On marque ici comme lue toute notif non lue de cette catégorie dont la candidature n'est
-// plus dans la liste actuelle des demandes en attente.
-async function cleanupStaleAdminAppNotifs(category, currentIds){
-  if(!session) return;
-  const { data: unreadRowsAll } = await sb.from('notifications').select('id,ref_id').eq('user_id',session.user.id).eq('category',category).eq('read',false);
-  const staleIds = (unreadRowsAll||[]).filter(n => !n.ref_id || !currentIds.has(n.ref_id)).map(n=>n.id);
-  if(staleIds.length){
-    await sb.from('notifications').update({read:true}).in('id', staleIds);
-    refreshNotifBadges();
-  }
-}
-async function loadSellerApplications(){
-  const box = $('sellerAppsList'); if(!box) return;
-  const d = T[LANG];
-  const [{ data, error }, unreadSet] = await Promise.all([
-    sb.from('profiles').select('*').eq('seller_request', 'pending'),
-    loadMsgUnreadSet('admin_seller_app')
-  ]);
-  if(error){ box.textContent = error.message; return; }
-  cleanupStaleAdminAppNotifs('admin_seller_app', new Set((data||[]).map(p=>p.id)));
-  if(!data || !data.length){ box.innerHTML = `<p class="muted">${d.noSellerApplications}</p>`; return; }
-  box.innerHTML = data.map(p => {
-    const isNew = unreadSet.has(p.id);
-    const newDot = isNew ? `<span class="new-order-dot"></span>` : '';
-    const hoverAttr = isNew ? ` onmouseenter="markAdminAppSeen('admin_seller_app','${p.id}', this)"` : '';
-    return `
-    <div class="order-card app-list-row"${hoverAttr}>
-      ${newDot}
-      <div style="flex:1; min-width:140px;">${escHtml(displayName(p))}</div>
-      <button class="btn-secondary" onclick="acceptSellerApp('${p.id}')">${d.acceptApp}</button>
-      <button class="btn-logout" onclick="rejectSellerApp('${p.id}')">${d.rejectApp}</button>
-    </div>
-  `;
-  }).join('');
-}
-async function acceptSellerApp(id){
-  const { error } = await sb.from('profiles').update({ is_seller:true, seller_request:'accepted' }).eq('id', id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  sweep(); loadSellerApplications(); loadAdmin();
-}
-async function rejectSellerApp(id){
-  const { error } = await sb.from('profiles').update({ seller_request:'rejected' }).eq('id', id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  sweep(); loadSellerApplications();
-}
-
-// --- RESET PROGRESSION (admin, par membre) ---
-async function resetMemberProgression(id, name){
-  const d = T[LANG];
-  if(!await cuConfirm(d.confirmResetMember.replace('{name}', name))) return;
-  const { error } = await sb.rpc('admin_reset_member_progression', { target_id: id });
-  if(error){ alert('Erreur : '+fullErrText(error)); return; }
-  toastShow(d.progressionReset);
-  loadAdmin();
-}
-
 // --- DASHBOARD COURSIER ---
 function switchCourierTab(tab){
   $('tab-pending').classList.toggle('active', tab==='pending');
@@ -10338,7 +10276,7 @@ function subscribeNotifChannel(){
         // Message reçu en live : on met à jour la liste des conversations, et le fil en cours s'il est ouvert.
         msgRefreshAfterAction();
       }
-      if(profile && profile.role === 'admin' && !$('view-admin-dash').hidden){ loadCourierApplications(); loadSellerApplications(); }
+      if(profile && profile.role === 'admin' && !$('view-admin-dash').hidden){ loadCourierApplications(); }
     })
     .subscribe();
 }
@@ -10384,390 +10322,6 @@ async function checkCourierNotification(){
     await loadProfile();
     updateProfileChip();
   }
-}
-
-// --- ADMIN : dashboard (stats via la fonction SQL admin_dashboard) + gestion des membres ---
-let allMembersCache = [];
-let admPeriod = 7, admMemFilter = 'all', admMembersFull = false, admSort = 'recent', admOpenId = null, admShown = 12, admLast = null, admApps = [];
-function admNum(n){ return (n === null || n === undefined) ? '—' : fmtNum(n); }
-function admCompact(n){
-  if(n === null || n === undefined) return '—';
-  const a = Math.abs(n), loc = LANG === 'fr' ? 'fr-FR' : 'en-GB';
-  if(a >= 1e6) return new Intl.NumberFormat(loc, { maximumFractionDigits: a >= 1e7 ? 0 : 2 }).format(n / 1e6) + ' M';
-  if(a >= 1e4) return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(n / 1e3) + ' k';
-  return fmtNum(n);
-}
-function admAgo(iso){
-  if(!iso) return '—';
-  const s = (Date.now() - new Date(iso).getTime()) / 1000, d = T[LANG];
-  if(s < 90) return d.admAgoNow;
-  if(s < 3600) return d.admAgoMin.replace('{n}', Math.round(s/60));
-  if(s < 86400) return d.admAgoH.replace('{n}', Math.round(s/3600));
-  if(s < 86400*45) return d.admAgoD.replace('{n}', Math.round(s/86400));
-  return d.admAgoMo.replace('{n}', Math.round(s/86400/30));
-}
-function setAdmPeriod(n){
-  admPeriod = n;
-  document.querySelectorAll('#admPeriod button').forEach(b => { const on = +b.dataset.d === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  loadAdminStats();
-}
-async function loadAdmin(){
-  if(!profile || profile.role !== 'admin') return;
-  const r = $('axRefresh'); if(r) r.classList.add('spin');
-  await Promise.all([loadCourierApplications(), loadAdminStats(), loadAdminMembers()]);
-  if(r) r.classList.remove('spin');
-}
-async function loadAdminStats(){
-  const d = T[LANG];
-  const note = $('admSqlNote');
-  const [{ data, error }, ov, hv] = await Promise.all([sb.rpc('admin_dashboard', { p_days: admPeriod }), sb.rpc('admin_overlay_stats', { p_days: admPeriod }).then(r => r, () => ({})),
-    sb.rpc('admin_heavy_photos', { p_min: ADM_PH_MIN }).then(r => r, () => ({}))]);
-  admHeavy = (hv && hv.data) || [];
-  // radios des joueurs (cu-radio.js) : à valider / à l'antenne
-  const [rp, rl] = await Promise.all(['pending', 'approved'].map(st => sb.from('player_radios').select('id', { count:'exact', head:true }).eq('status', st).then(r => r, () => ({}))));
-  admRadio = { pending:(rp && rp.count) || 0, live:(rl && rl.count) || 0, ok:!!(rp && !rp.error) };
-  if(data && ov && ov.data) data.overlay = ov.data;
-  if(error || !data){
-    if(note){ note.hidden = false; note.innerHTML = `<b>${d.admSqlTitle}</b> · ${d.admSqlTxt}`; }
-    $('admKpis').innerHTML = ''; $('axInsights').hidden = true;
-    ['admDaily','admFunnel','admSources','axHealth'].forEach(id => { $(id).innerHTML = `<p class="ax-empty">—</p>`; });
-    renderAdminTodo(null);
-    return;
-  }
-  if(note) note.hidden = true;
-  admLast = data;
-  const upd = $('axUpdated'); if(upd) upd.textContent = d.admUpdated.replace('{t}', new Intl.DateTimeFormat(LANG === 'fr' ? 'fr-FR' : 'en-GB', { hour:'2-digit', minute:'2-digit' }).format(new Date()));
-  const pd = admPeriod === 7 ? d.admLast7 : d.admLast30;
-  ['axHealthPd','admFunnelPd','axSrcPd'].forEach(id => { const e = $(id); if(e) e.textContent = pd; });
-  renderAdminTodo(data); renderAdminKpis(data); renderAdminInsights(data); renderAdminDaily(data.daily || []);
-  renderAdminHealth(data); renderAdminFunnel(data.funnel || []); renderAdminSources(data.sources || []);
-}
-function axSpark(vals){
-  if(!vals || vals.length < 2) return '';
-  const max = Math.max(1, ...vals), w = 100, h = 28;
-  const pts = vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${(h - 2 - v / max * (h - 4)).toFixed(1)}`).join(' ');
-  return `<div class="ax-spark"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg></div>`;
-}
-/* Photos trop lourdes (SQL 2026-12-09-photos-legeres.sql) : l'admin les recompresse depuis son navigateur.
-   La version légère part dans son dossier (<admin>/opt/…, autorisé par les règles du stockage),
-   puis admin_swap_photo remplace l'adresse dans l'annonce, le blueprint ou le shop. L'original n'est plus servi. */
-const ADM_PH_MIN = 300 * 1024;
-let admHeavy = [], admPhBusy = false, admRadio = { pending:0, live:0, ok:false };
-function openRadioReview(){ if(window.CURadio) window.CURadio.review(); }
-function admPhSplit(){ const gif = admHeavy.filter(r => /gif/i.test(r.mime || '') || /\.gif(\?|$)/i.test(r.url)); return { gif, todo: admHeavy.filter(r => gif.indexOf(r) < 0) }; }
-const admMb = b => (b / 1048576).toLocaleString(LANG === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits:1 });
-async function optimizeHeavyPhotos(btn){
-  if(admPhBusy || !window.CUImg) return;
-  const d = T[LANG], me = session.user.id, { todo } = admPhSplit();
-  admPhBusy = true; btn.disabled = true;
-  let done = 0, saved = 0;
-  for(let i = 0; i < todo.length; i++){
-    const r = todo[i]; btn.textContent = d.admPhRun.replace('{i}', i + 1).replace('{n}', todo.length);
-    try{
-      const res = await fetch(r.url, { cache:'no-store' }); if(!res.ok) continue;
-      const src = await res.blob();
-      const logo = r.kind === 'shop';
-      const f = await window.CUImg.shrink(new File([src], 'p.' + window.CUImg.ext(src.type), { type:src.type }), logo ? { max:512, q:.9, alpha:true } : { max:1280, q:.82 });
-      if(f.size > src.size * .8) continue;   // gain trop faible : on laisse l'original
-      const path = `${me}/opt/${r.kind}-${r.row_id}-${Date.now()}.${window.CUImg.ext(f.type)}`;
-      const up = await sb.storage.from('marketplace-photos').upload(path, f, { contentType:f.type, cacheControl:'31536000' });
-      if(up.error) continue;
-      const url = sb.storage.from('marketplace-photos').getPublicUrl(path).data.publicUrl;
-      const sw = await sb.rpc('admin_swap_photo', { p_kind:r.kind, p_id:r.row_id, p_old:r.url, p_new:url });
-      if(!sw.error && sw.data){ done++; saved += src.size - f.size; }
-    }catch(e){ console.warn('optimise', r.url, e); }
-  }
-  admPhBusy = false;
-  toastShow(d.admPhDone.replace('{n}', done).replace('{mb}', admMb(saved)));
-  loadAdminStats();
-}
-function renderAdminTodo(x){
-  const d = T[LANG], box = $('axTodo'); if(!box) return;
-  const items = [];
-  const ph = admPhSplit();
-  if(ph.todo.length){
-    const mb = admMb(ph.todo.reduce((a, r) => a + (+r.bytes || 0), 0));
-    const gif = ph.gif.length ? `<span>${d.admPhGif.replace('{n}', ph.gif.length).replace('{mb}', admMb(ph.gif.reduce((a, r) => a + (+r.bytes || 0), 0)))}</span>` : '';
-    items.push(`<div class="ax-task"><div class="ax-task-n">${ph.todo.length}</div><div class="ax-task-t"><b>${d.admPhT}</b><span>${d.admPhS.replace('{n}', ph.todo.length).replace('{mb}', mb)}</span>${gif}</div><button type="button" class="ax-btn p" onclick="optimizeHeavyPhotos(this)">${d.admPhBtn}</button></div>`);
-  }
-  if(admApps.length){
-    items.push(`<div class="ax-task"><div class="ax-task-n">${admApps.length}</div><div class="ax-task-t"><b>${d.admTodoApps}</b><span>${d.admTodoAppsS}</span></div>
-      <div class="ax-apps">${admApps.map(p => `<div class="ax-app">${p.isNew ? '<span class="new-order-dot"></span>' : ''}<span class="ax-app-n">${escHtml(displayName(p))}${p.discord_username && p.rsi_handle ? `<small>@${escHtml(p.discord_username)}</small>` : ''}</span>${p.courier_app_msg ? `<p class="ax-app-msg">${escHtml(p.courier_app_msg)}</p>` : ''}
-        <button type="button" class="ax-btn" onclick="openPublicProfile('${p.id}')">${d.viewProfileBtn}</button>
-        <button type="button" class="ax-btn d" onclick="rejectCourierApp('${p.id}')">${d.rejectApp}</button>
-        <button type="button" class="ax-btn p" onclick="acceptCourierApp('${p.id}')">${d.acceptApp}</button></div>`).join('')}</div></div>`);
-  }
-  if(admRadio.pending){
-    items.push(`<div class="ax-task"><div class="ax-task-n">${admRadio.pending}</div><div class="ax-task-t"><b>${d.admRdT}</b><span>${d.admRdS}</span></div><button type="button" class="ax-btn p" onclick="openRadioReview()">${d.admRdBtn}</button></div>`);
-  }
-  const o = x && x.orders;
-  if(o && o.pending){
-    items.push(`<div class="ax-task"><div class="ax-task-n">${o.pending}</div><div class="ax-task-t"><b>${d.admTodoOrders}</b><span>${d.admTodoOrdersS}</span></div><button type="button" class="ax-btn" onclick="setAdminView('courier')">${d.admTodoOrdersBtn}</button></div>`);
-  }
-  box.innerHTML = (items.length ? items.join('') : `<div class="ax-todo-ok"><i></i>${d.admTodoNone}</div>`) +
-    (admRadio.ok && admRadio.live ? `<div class="ax-todo-more"><button type="button" class="mk-link" onclick="openRadioReview()">${d.admRdLive.replace('{n}', admRadio.live)}</button></div>` : '');
-}
-function renderAdminKpis(x){
-  const d = T[LANG], m = x.members || {}, k = x.market || {}, o = x.orders || {};
-  const visits = (x.funnel || []).find(f => f.event === 'visit');
-  const daily = x.daily || [];
-  const sl = daily.slice(-x.days);
-  let delta = '';
-  if(m.new_prev !== null && m.new_prev !== undefined){
-    const diff = (m.new || 0) - m.new_prev;
-    delta = diff === 0 ? `<span class="ax-delta">= ${d.admVsPrev}</span>` : `<span class="ax-delta ${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '▲ +' : '▼ '}${diff} ${d.admVsPrev}</span>`;
-  }
-  const tiles = [
-    { l:d.admK1, v:admNum(visits ? visits.people : 0), f:d.admK1f, spark:axSpark(sl.map(r => r.visitors)), hi:true },
-    { l:d.admK2, v:'+' + admNum(m.new), extra:delta, f:d.admK2f.replace('{n}', `<b>${admNum(m.total)}</b>`), spark:axSpark(sl.map(r => r.signups)) },
-    (x.overlay ? { l:d.admKO, v:admNum(x.overlay.users), extra:x.overlay.users_new ? `<span class="ax-delta up">▲ +${admNum(x.overlay.users_new)} ${d.admOnPeriod}</span>` : '', f:d.admKOf.replace('{d}', `<b>${admNum(x.overlay.downloads)}</b>`).replace('{a}', `<b>${admNum(x.overlay.active)}</b>`), ov:true }
-      : { l:d.admKO, v:'—', f:d.admKOsql, ov:true }),
-    // (« Ventes conclues » et « Livraisons terminées » retirées à la demande : remplacées par l'overlay)
-    //{ l:d.admK4, v:admNum(o.delivered), f:d.admK4f.replace('{v}', `<b>${admCompact(o.volume)} aUEC</b>`).replace('{n}', `<b>${admNum(o.new)}</b>`) }
-  ];
-  $('admKpis').innerHTML = tiles.map(t => `<div class="ax-kpi${t.hi ? ' hi' : ''}${t.ov ? ' ov' : ''}"><div class="ax-kpi-l">${t.l}</div><div class="ax-kpi-row"><span class="ax-kpi-v">${t.v}</span>${t.extra || ''}</div><div class="ax-kpi-f">${t.f}</div>${t.spark || ''}</div>`).join('');
-}
-const ADM_SRC_NAMES = { 'discord.com':'Discord', 'discordapp.com':'Discord', 'ptb.discord.com':'Discord', 't.co':'X (Twitter)', 'x.com':'X (Twitter)', 'twitter.com':'X (Twitter)', 'robertsspaceindustries.com':'RSI · Spectrum', 'www.google.com':'Google', 'google.com':'Google', 'www.bing.com':'Bing', 'www.youtube.com':'YouTube', 'youtube.com':'YouTube', 'www.reddit.com':'Reddit', 'old.reddit.com':'Reddit', 'uexcorp.space':'UEX Corp', 'www.twitch.tv':'Twitch' };
-function admSrcName(r){
-  const d = T[LANG];
-  if(r.origin === '(direct)') return r.utm ? (d.admSrcUtm + ' « ' + r.utm + ' »') : d.admDirect;
-  return ADM_SRC_NAMES[r.origin] || r.origin.replace(/^www\./, '');
-}
-function renderAdminInsights(x){
-  const d = T[LANG], box = $('axInsights'); if(!box) return;
-  const by = {}; (x.funnel || []).forEach(f => by[f.event] = f.people);
-  const out = [];
-  const v = by.visit || 0, c = by.login_click || 0, s = by.signed_in || 0;
-  if(v >= 5){
-    const lossClick = Math.round((1 - c / v) * 100), lossLogin = c ? Math.round((1 - s / c) * 100) : 0;
-    if(lossClick >= lossLogin) out.push(['warn', d.admInsDrop, d.admInsDropClick.replace('{p}', `<b>${lossClick} %</b>`)]);
-    else out.push(['warn', d.admInsDrop, d.admInsDropLogin.replace('{p}', `<b>${lossLogin} %</b>`)]);
-  }
-  const src = (x.sources || []).filter(r => r.origin !== '(direct)' || r.utm);
-  const totSrc = (x.sources || []).reduce((a, r) => a + r.visitors, 0);
-  if(src.length && totSrc) out.push(['good', d.admInsSrc, d.admInsSrcT.replace('{s}', `<b>${escHtml(admSrcName(src[0]))}</b>`).replace('{p}', `<b>${Math.round(src[0].visitors / totSrc * 100)} %</b>`)]);
-  const k = x.market || {};
-  if(k.shops){
-    const idle = Math.max(0, (k.shops || 0) - (k.shops_active || 0));
-    if(idle > 0) out.push(['', d.admInsShops, d.admInsShopsT.replace('{n}', `<b>${idle}</b>`).replace('{t}', k.shops)]);
-  }
-  box.hidden = !out.length;
-  box.innerHTML = out.slice(0, 3).map(([cls, kk, t]) => `<div class="ax-ins ${cls}"><div><span class="ax-ins-k">${kk}</span>${t}</div></div>`).join('');
-}
-function renderAdminDaily(rows){
-  const d = T[LANG], box = $('admDaily'); if(!box) return;
-  if(!rows.length){ box.innerHTML = `<p class="ax-empty">${d.admNoData}</p>`; return; }
-  const raw = Math.max(1, ...rows.map(r => r.visitors));
-  const step = raw <= 4 ? 1 : raw <= 10 ? 2 : raw <= 40 ? 10 : raw <= 100 ? 25 : raw <= 400 ? 100 : 250;
-  const max = Math.ceil(raw / step) * step || 1;
-  const loc = LANG === 'fr' ? 'fr-FR' : 'en-GB';
-  const lbl = iso => new Intl.DateTimeFormat(loc, { weekday:'short', day:'numeric', month:'short' }).format(new Date(iso + 'T12:00:00'));
-  const sh = iso => new Intl.DateTimeFormat(loc, { day:'numeric', month:'short' }).format(new Date(iso + 'T12:00:00'));
-  const totV = rows.reduce((a, r) => a + r.visitors, 0), totS = rows.reduce((a, r) => a + r.signups, 0);
-  const best = rows.reduce((a, r) => r.visitors > a.visitors ? r : a, rows[0]);
-  box.innerHTML = `
-    <div class="ax-chart">
-      <div class="ax-yax"><span>${max}</span><span>${Math.round(max / 2)}</span><span>0</span></div>
-      <div class="ax-plot" role="img" aria-label="${d.admDailyT}">
-        <div class="ax-grid-l" style="top:0"></div><div class="ax-grid-l" style="top:50%"></div>
-        <div class="ax-bars">${rows.map((r, i) => `<div class="ax-bar${i === rows.length - 1 ? ' today' : ''}" tabindex="0"><i style="height:${Math.max(1, Math.round(r.visitors / max * 100))}%"></i><span class="ax-tip">${lbl(r.day)}<br><b>${r.visitors}</b> ${d.admVis} · <b>${r.signups}</b> ${d.admSign}</span></div>`).join('')}</div>
-      </div>
-      <div class="ax-xax"><span>${sh(rows[0].day)}</span><span>${sh(rows[Math.floor(rows.length / 2)].day)}</span><span>${d.admToday}</span></div>
-    </div>
-    <div class="ax-legend"><span><b>${fmtNum(totV)}</b> ${d.admVis30}</span><span><b>${fmtNum(totS)}</b> ${d.admSign30}</span>${best.visitors ? `<span>${d.admBest} <b>${sh(best.day)}</b> (${best.visitors})</span>` : ''}</div>`;
-}
-function renderAdminHealth(x){
-  const d = T[LANG], box = $('axHealth'); if(!box) return;
-  const k = x.market || {}, o = x.orders || {}, m = x.members || {};
-  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-  const nw = n => n ? `<b>+${admNum(n)}</b> ${d.admOnPeriod}` : d.admNoneNew;
-  box.innerHTML = `<div class="ax-hl">
-    <div class="ax-hr"><span class="ax-hr-l">${d.admHShops}</span><span class="ax-hr-v">${admNum(k.shops_active)}<small style="font-size:.9rem;color:var(--muted)"> / ${admNum(k.shops)}</small></span>
-      <div class="ax-meter"><i style="width:${pct(k.shops_active, k.shops)}%"></i></div><span class="ax-hr-s">${d.admHShopsS.replace('{p}', pct(k.shops_active, k.shops))}</span></div>
-    <div class="ax-hr"><span class="ax-hr-l">${d.admHListings}</span><span class="ax-hr-v">${admNum(k.listings)}</span><span class="ax-hr-s">${nw(k.listings_new)}</span></div>
-    <div class="ax-hr"><span class="ax-hr-l">${d.admHBlueprints}</span><span class="ax-hr-v">${admNum(k.blueprints)}</span><span class="ax-hr-s">${nw(k.blueprints_new)}</span></div>
-    <div class="ax-hr"><span class="ax-hr-l">${d.admHOrders}</span><span class="ax-hr-v">${admNum((o.pending || 0) + (o.in_progress || 0))}</span><span class="ax-hr-s">${d.admHOrdersS.replace('{p}', admNum(o.pending)).replace('{c}', admNum(o.in_progress))}</span></div>
-    <div class="ax-hr"><span class="ax-hr-l">${d.admHCouriers}</span><span class="ax-hr-v">${admNum(m.couriers)}</span><span class="ax-hr-s">${d.admHLogins.replace('{n}', admNum(m.logins))}</span></div>
-  </div>`;
-}
-function renderAdminFunnel(rows){
-  const d = T[LANG], box = $('admFunnel'); if(!box) return;
-  const by = {}; rows.forEach(r => by[r.event] = r.people);
-  const v = by.visit || 0, c = by.login_click || 0, s = by.signed_in || 0;
-  if(!v && !rows.length){ box.innerHTML = `<p class="ax-empty">${d.admNoFunnel}</p>`; return; }
-  const rate = (a, b) => b ? Math.round(a / b * 100) : 0;
-  const r1 = rate(c, v), r2 = rate(s, c);
-  const worst = r1 <= r2 ? 1 : 2;
-  const step = (l, n, p) => `<div class="ax-step"><div class="ax-step-l">${l}</div><div class="ax-step-v">${fmtNum(n)}</div><div class="ax-step-p">${p}</div></div>`;
-  const arrow = (r, w) => `<div class="ax-arrow${w ? ' worst' : ''}"><b>${r} %</b>${d.admContinue}<span>▸</span></div>`;
-  const acts = [['listing_created', d.admActListings], ['blueprint_created', d.admActBlueprints], ['inquiry_sent', d.admActInquiries], ['order_created', d.admActOrders]];
-  box.innerHTML = `<div class="ax-steps">
-      ${step(d.admStVisit, v, d.admStVisitS)}${arrow(r1, worst === 1)}
-      ${step(d.admStClick, c, d.admStPct.replace('{p}', rate(c, v)))}${arrow(r2, worst === 2)}
-      ${step(d.admStLogged, s, d.admStPct.replace('{p}', rate(s, v)))}
-    </div>
-    <div class="ax-acts">${acts.map(([e, l]) => `<span class="ax-act"><b>${fmtNum(by[e] || 0)}</b>${l}</span>`).join('')}</div>
-    <p class="ax-hint">${d.admFunnelHint2}</p>`;
-}
-function renderAdminSources(rows){
-  const d = T[LANG], box = $('admSources'); if(!box) return;
-  if(!rows.length){ box.innerHTML = `<p class="ax-empty">${d.admNoSources}</p><p class="ax-hint">${d.admSrcHint2}</p>`; return; }
-  const tot = rows.reduce((a, r) => a + r.visitors, 0) || 1;
-  box.innerHTML = `<div class="ax-src">${rows.map(r => {
-    const p = Math.round(r.visitors / tot * 100);
-    return `<div class="ax-src-r"><span class="ax-src-n">${escHtml(admSrcName(r))}${r.origin !== '(direct)' && r.utm ? `<small>${escHtml(r.utm)}</small>` : ''}</span><span class="ax-src-v"><b>${fmtNum(r.visitors)}</b>${p} %</span><div class="ax-src-b"><i style="width:${p}%"></i></div></div>`;
-  }).join('')}</div><p class="ax-hint">${d.admSrcHint2}</p>`;
-}
-async function loadAdminMembers(){
-  let { data, error } = await sb.rpc('admin_members');
-  admMembersFull = !error && Array.isArray(data);
-  if(!admMembersFull){
-    const r = await sb.from('profiles').select('*').order('discord_username');
-    if(r.error){ $('membersList').textContent = r.error.message; return; }
-    data = r.data;
-  }
-  allMembersCache = data || [];
-  renderAdmMemChips();
-  renderMembersList(filterMembersList($('memberSearchInput') ? $('memberSearchInput').value : ''));
-}
-const ADM_MEM_FILTERS = [
-  ['all', p => true],
-  ['candid', p => p.courier_request === 'pending'],
-  ['new', p => p.created_at && (Date.now() - new Date(p.created_at).getTime()) < 7*86400000],
-  ['active', p => (p.listings || 0) > 0],
-  ['shop', p => !!p.shop_name],
-  ['couriers', p => !!p.is_courier],
-  ['admins', p => p.role === 'admin'],
-  ['revoked', p => p.is_seller === false]
-];
-function renderAdmMemChips(){
-  const d = T[LANG], box = $('admMemChips'); if(!box) return;
-  box.innerHTML = ADM_MEM_FILTERS.filter(([k]) => admMembersFull || !['new','shop','active'].includes(k)).map(([k, fn]) => {
-    const n = allMembersCache.filter(fn).length;
-    if(n === 0 && k !== 'all' && k !== admMemFilter && ['candid','revoked'].includes(k)) return '';
-    const alert = k === 'candid' && n > 0;
-    return `<button type="button" role="tab" aria-selected="${admMemFilter === k}" class="ax-tab${admMemFilter === k ? ' on' : ''}${alert ? ' alert' : ''}" onclick="setAdmMemFilter('${k}')">${d['admMT_' + k]}<em>${n}</em></button>`;
-  }).join('');
-  const cnt = $('admMemCount'); if(cnt) cnt.textContent = `(${allMembersCache.length})`;
-}
-function setAdmMemFilter(k){ admMemFilter = k; admShown = 12; renderAdmMemChips(); renderMembersList(filterMembersList($('memberSearchInput').value)); }
-function setAdmSort(v){ admSort = v; renderMembersList(filterMembersList($('memberSearchInput').value)); }
-function filterMembersList(query){
-  const q = (query || '').trim().toLowerCase();
-  const f = (ADM_MEM_FILTERS.find(x => x[0] === admMemFilter) || ADM_MEM_FILTERS[0])[1];
-  const list = allMembersCache.filter(f).filter(p => !q || ((p.discord_username||'') + ' ' + (p.rsi_handle||'') + ' ' + (p.shop_name||'')).toLowerCase().includes(q));
-  const t = v => v ? new Date(v).getTime() : 0;
-  const nm = p => (p.rsi_handle || p.discord_username || '').toLowerCase();
-  const sorters = { recent:(a,b) => t(b.created_at) - t(a.created_at), seen:(a,b) => t(b.last_sign_in_at) - t(a.last_sign_in_at), listings:(a,b) => (b.listings||0) - (a.listings||0), name:(a,b) => nm(a).localeCompare(nm(b)) };
-  return list.slice().sort(sorters[admSort] || sorters.recent);
-}
-function filterMembers(query){ admShown = 12; renderMembersList(filterMembersList(query)); }
-function admMoreMembers(){ admShown += 24; renderMembersList(filterMembersList($('memberSearchInput').value)); }
-function admToggleMember(id){ admOpenId = admOpenId === id ? null : id; renderMembersList(filterMembersList($('memberSearchInput').value)); }
-function renderMembersList(list){
-  const d = T[LANG];
-  const box = $('membersList');
-  if(!list.length){ box.innerHTML = `<p class="ax-empty" style="padding:18px 4px;">${d.noMembersFound}</p>`; return; }
-  const shown = list.slice(0, admShown);
-  const colH = `<div class="ax-m-head" aria-hidden="true"><span></span><span>${d.admColMember}</span><span>${d.admColRoles}</span><span>${d.admColShop}</span><span>${d.admColSeen}</span><span></span></div>`;
-  box.innerHTML = colH + shown.map(p => {
-    const name = escHtml(p.rsi_handle || p.discord_username || p.id);
-    const handle = p.rsi_handle && p.discord_username ? '@' + escHtml(p.discord_username) : '';
-    const av = p.avatar_url ? `<img src="${escHtml(p.avatar_url)}" alt="" loading="lazy">` : escHtml((p.rsi_handle || p.discord_username || '?')[0].toUpperCase());
-    const dates = [];
-    if(p.created_at) dates.push(`${d.admJoined} ${admAgo(p.created_at)}`);
-    if(p.last_sign_in_at) dates.push(`${d.admLastLogin} ${admAgo(p.last_sign_in_at)}`);
-    const badges = [];
-    if(p.role === 'admin') badges.push(`<span class="ax-b adm">${d.admBAdmin}</span>`);
-    if(p.is_courier) badges.push(`<span class="ax-b cour">${d.admBCourier}</span>`);
-    if(p.courier_request === 'pending') badges.push(`<span class="ax-b pend">${d.admBPending}</span>`);
-    if(p.is_seller === false) badges.push(`<span class="ax-b off">${d.admBSuspended}</span>`);
-    const open = admOpenId === p.id;
-    const label = JSON.stringify(p.rsi_handle || p.discord_username || p.id).replace(/"/g, '&quot;');
-    const shop = p.shop_name ? `<b>${escHtml(p.shop_name)}</b>${d.admListingsN.replace('{n}', p.listings || 0)}` : (admMembersFull ? `<span>${d.admNoShop}</span>` : '');
-    const sw = (on, title, desc, fn, danger) => `<button type="button" role="switch" aria-checked="${on}" class="ax-sw${danger ? ' danger' : ''}" onclick="${fn}"><span class="ax-tg"></span><span class="ax-sw-t"><b>${title}</b><span>${desc}</span></span></button>`;
-    const panel = open ? `<div class="ax-panel">
-        ${sw(!!p.is_courier, d.admSwCourier, p.courier_request === 'pending' ? d.admSwCourierPend : d.admSwCourierD, `admSetCourier('${p.id}', ${!p.is_courier}, ${label})`)}
-        ${sw(p.is_seller !== false, d.admSwSeller, d.admSwSellerD, `admSetSeller('${p.id}', ${p.is_seller === false}, ${label})`, true)}
-        ${sw(p.role === 'admin', d.admSwAdmin, d.admSwAdminD, `admSetAdmin('${p.id}', ${p.role !== 'admin'}, ${label})`)}
-        <div class="ax-panel-f"><div class="l">
-          <button type="button" class="ax-btn" onclick="openPublicProfile('${p.id}')">${d.viewProfileBtn}</button>
-          ${p.shop_name ? `<button type="button" class="ax-btn" onclick="openSellerShop('${p.id}')">${d.admSeeShop}</button>` : ''}
-        </div><button type="button" class="ax-btn d" onclick="resetMemberProgression('${p.id}', ${label})">${d.resetProgressionBtn}</button></div>
-      </div>` : '';
-    const seen = p.last_sign_in_at ? admAgo(p.last_sign_in_at) : '—';
-    const online = p.last_sign_in_at && (Date.now() - new Date(p.last_sign_in_at).getTime()) < 15 * 60000;
-    return `<div class="ax-m${open ? ' open' : ''}">
-      <div class="ax-m-row" onclick="admToggleMember('${p.id}')" title="${escHtml(dates.join(' · '))}">
-        <div class="ax-av">${av}${online ? '<i class="on"></i>' : ''}</div>
-        <div class="ax-m-id"><div class="ax-m-n">${name}${handle ? ` <small>${handle}</small>` : ''}</div></div>
-        <div class="ax-badges">${badges.join('')}</div>
-        <div class="ax-m-shop">${shop}</div>
-        <div class="ax-m-seen">${escHtml(seen)}</div>
-        <div class="ax-m-act"><button type="button" class="ax-chev" aria-expanded="${open}" aria-label="${d.admManage}" onclick="event.stopPropagation(); admToggleMember('${p.id}')">▾</button></div>
-      </div>${panel}
-    </div>`;
-  }).join('') + (list.length > shown.length ? `<div class="ax-more"><button type="button" class="ax-btn" onclick="admMoreMembers()">${d.admShowMore.replace('{n}', Math.min(24, list.length - shown.length)).replace('{t}', list.length - shown.length)}</button></div>` : '');
-}
-async function admUpdateMember(id, patch){
-  const { error } = await sb.from('profiles').update(patch).eq('id', id);
-  if(error){ alert('Erreur : ' + error.message); return false; }
-  const m = allMembersCache.find(x => x.id === id); if(m) Object.assign(m, patch);
-  sweep();
-  if(id === session?.user?.id) await loadProfile();
-  renderAdmMemChips();
-  renderMembersList(filterMembersList($('memberSearchInput').value));
-  return true;
-}
-async function admSetCourier(id, on, name){
-  const d = T[LANG];
-  if(!on && !await cuConfirm(d.admConfirmCourierOff.replace('{n}', name))) return;
-  const ok = await admUpdateMember(id, on ? { is_courier:true, courier_request:'accepted' } : { is_courier:false });
-  if(ok){ toastShow(on ? d.admToastCourierOn.replace('{n}', name) : d.admToastCourierOff.replace('{n}', name)); loadCourierApplications(); }
-}
-async function admSetSeller(id, on, name){
-  const d = T[LANG];
-  if(!on && !await cuConfirm(d.admConfirmSellerOff.replace('{n}', name))) return;
-  const ok = await admUpdateMember(id, on ? { is_seller:true, seller_request:null } : { is_seller:false, seller_request:'revoked' });
-  if(ok) toastShow(on ? d.admToastSellerOn.replace('{n}', name) : d.admToastSellerOff.replace('{n}', name), !on);
-}
-async function admSetAdmin(id, on, name){
-  const d = T[LANG];
-  if(!await cuConfirm((on ? d.admConfirmAdminOn : d.admConfirmAdminOff).replace('{n}', name), { danger:!on })) return;
-  const ok = await admUpdateMember(id, { role: on ? 'admin' : 'client' });
-  if(ok) toastShow((on ? d.admToastAdminOn : d.admToastAdminOff).replace('{n}', name));
-}
-async function loadCourierApplications(){
-  const [{ data, error }, unreadSet] = await Promise.all([
-    sb.from('profiles').select('*').eq('courier_request', 'pending'),
-    loadMsgUnreadSet('admin_courier_app')
-  ]);
-  if(error) return;
-  cleanupStaleAdminAppNotifs('admin_courier_app', new Set((data||[]).map(p=>p.id)));
-  admApps = (data || []).map(p => ({ ...p, isNew: unreadSet.has(p.id) }));
-  if(admApps.some(p => p.isNew) && session){
-    sb.from('notifications').update({ read:true }).eq('user_id', session.user.id).eq('category', 'admin_courier_app').eq('read', false).then(() => refreshNotifBadges());
-  }
-  renderAdminTodo(admLast);
-}
-async function markAdminAppSeen(category, refId, cardEl){
-  const dot = cardEl.querySelector('.new-order-dot');
-  if(!dot) return;
-  dot.remove();
-  cardEl.onmouseenter = null;
-  if(!session) return;
-  await sb.from('notifications').update({read:true}).eq('user_id',session.user.id).eq('category',category).eq('ref_id', refId).eq('read',false);
-  refreshNotifBadges();
-}
-async function acceptCourierApp(id){
-  const { error } = await sb.from('profiles').update({ is_courier:true, courier_request:'accepted' }).eq('id', id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  sweep(); loadAdmin();
-}
-async function rejectCourierApp(id){
-  const { error } = await sb.from('profiles').update({ courier_request:'rejected' }).eq('id', id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  sweep(); loadCourierApplications();
 }
 
 // --- PROFIL PUBLIC (consulté depuis une commande ou par l'admin) ---

@@ -341,7 +341,7 @@
       // une seule écoute à la fois
       [].forEach.call(box.querySelectorAll('audio'), function(au){ au.addEventListener('play', function(){ [].forEach.call(box.querySelectorAll('audio'), function(o){ if(o !== au) o.pause(); }); if(w.CUMusic && w.CUMusic.playing()) w.CUMusic.toggle(); }); });
     }
-    function close(){ d.removeEventListener('keydown', key, true); [].forEach.call(dl.querySelectorAll('audio'), function(a){ a.pause(); }); dl.classList.remove('in'); setTimeout(function(){ dl.remove(); }, 220); try{ if(prev && prev.focus) prev.focus(); }catch(e){} try{ if(typeof loadAdminStats === "function") loadAdminStats(); }catch(e){} }
+    function close(){ d.removeEventListener('keydown', key, true); [].forEach.call(dl.querySelectorAll('audio'), function(a){ a.pause(); }); dl.classList.remove('in'); setTimeout(function(){ dl.remove(); }, 220); try{ if(prev && prev.focus) prev.focus(); }catch(e){} d.dispatchEvent(new Event('cu:radio-review')); }
     function key(e){ if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); } }
     d.addEventListener('keydown', key, true);
     // page pleine du site : changer de page dans le menu la ferme

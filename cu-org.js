@@ -33,7 +33,6 @@
       dT2:'Ce qu\'il <span>annonce</span>', dJobs:'Jobs de l\'organisation', dEvents:'Events et sorties', dPublic:'Jobs et events publics', dPublicS:'Tout ce qui est ouvert à tous sur CU, SOS compris.', dPub:'Public', dEx3:'Escorte vers Pyro', colL:'Couleur', colS:'Vos jobs réservés la portent, sur CU et sur Discord.', dMove:'Changer de salon', dOff:'Délier', dOffQ:'Ne plus rien annoncer sur ce serveur ?', dPrev:'Aperçu', dNone:'Rien pour l\'instant.', dErr:'Le bot n\'a plus accès au salon. Réinvite-le, ou choisis-en un autre.', dEx1:'Op minage', dEx2:'Sortie en équipage', dSeats:'places',
       why:{ bad_link:'Ce lien n\'est pas celui d\'un salon texte.', no_access:'Le bot ne voit pas ce salon. Invite-le d\'abord, et laisse-le voir le salon.', hidden:'Le bot est bien sur ton serveur, mais ce salon est privé. Dans Discord : Modifier le salon, Permissions, puis ajoute « Couriers United Bot ».', not_manager:'Tu dois être administrateur de ce serveur, ou pouvoir le gérer.', cannot_send:'Le bot voit le salon, mais n\'a pas le droit d\'y écrire.', bot_down:'Discord ne répond pas. Réessaie dans une minute.', bot_private:'Le bot n\'est pas encore ouvert aux autres serveurs. L\'équipe de CU s\'en occupe.' },
       err:{ org_bad_cover:'Cette photo ne peut pas être utilisée. Importe-la à nouveau.', org_brief_title:'Il lui faut un titre.', org_bad_logo:'Ce logo ne peut pas être utilisé. Importe-le à nouveau.', org_name_taken:'Ce nom est déjà pris.', org_bad_name:'Entre 3 et 28 caractères.', already_in_org:'Déjà dans une organisation.', org_not_found:'Ce lien ne marche plus.', org_full:'Cette organisation est complète.', org_owner_leave:'Le chef doit d\'abord transmettre l\'organisation à quelqu\'un.', org_not_allowed:'Tu n\'as pas les droits pour ça.', org_limit:'Trop d\'organisations créées aujourd\'hui. Réessaie demain.', org_no_request:'Cette demande n\'existe plus.', org_needs_owner:'Nomme d\'abord un autre chef.', org_not_member:'Ce joueur n\'est plus membre.', not_signed_in:'Connecte-toi d\'abord.' }, errG:'Impossible pour le moment, réessaie.',
-      aT:'Organisations', aNone:'Aucune organisation pour l\'instant.', aAdd:'Ajouter un joueur', aPh:'Pseudo RSI ou Discord…', aBtn:'Ajouter', aPick:'Choisis un joueur dans la liste.', aAdded:'{n} ajouté à {o}.', aMoveQ:'{n} est déjà dans une autre organisation. Le déplacer vers {o} ?', aRm:'Retirer', aRmQ:'Retirer {n} de {o} ?', aVer:'Vérifiée', aVerS:'Le badge confirme que c\'est la vraie organisation.', aDel:'Supprimer l\'organisation', aBoss:'Chef : {n}', aNoBoss:'Sans chef', aDis:'Discord relié', aPh2:'Chercher une organisation…'
     },
     en:{
       h1a:'Fly with', h1b:'your own.', create:'Create my organization', createS:'Ready in a minute.', inv:'I have an invite', invS:'Paste the link you were sent.', invPh:'couriers-united.space/o/…', invGo:'Open',
@@ -54,7 +53,6 @@
       dT2:'What it <span>announces</span>', dJobs:'Organization jobs', dEvents:'Events and outings', dPublic:'Public jobs and events', dPublicS:'Everything open to all on CU, SOS included.', dPub:'Public', dEx3:'Escort to Pyro', colL:'Colour', colS:'Your reserved jobs wear it, on CU and on Discord.', dMove:'Change channel', dOff:'Unlink', dOffQ:'Stop announcing anything on this server?', dPrev:'Preview', dNone:'Nothing yet.', dErr:'The bot can no longer reach the channel. Invite it again, or pick another one.', dEx1:'Mining op', dEx2:'Crew outing', dSeats:'seats',
       why:{ bad_link:'That isn\'t a text channel link.', no_access:'The bot can\'t see this channel. Invite it first, and let it view the channel.', hidden:'The bot is on your server, but this channel is private. In Discord: Edit Channel, Permissions, then add “Couriers United Bot”.', not_manager:'You need to be an administrator of this server, or able to manage it.', cannot_send:'The bot sees the channel but isn\'t allowed to write there.', bot_down:'Discord isn\'t answering. Try again in a minute.', bot_private:'The bot isn\'t open to other servers yet. The CU team is on it.' },
       err:{ org_bad_cover:'This photo can\'t be used. Upload it again.', org_brief_title:'It needs a title.', org_bad_logo:'This logo can\'t be used. Upload it again.', org_name_taken:'That name is taken.', org_bad_name:'Between 3 and 28 characters.', already_in_org:'Already in an organization.', org_not_found:'This link no longer works.', org_full:'This organization is full.', org_owner_leave:'The leader has to hand the organization over first.', org_not_allowed:'You\'re not allowed to do that.', org_limit:'Too many organizations created today. Try again tomorrow.', org_no_request:'This request no longer exists.', org_needs_owner:'Name another leader first.', org_not_member:'This player is no longer a member.', not_signed_in:'Sign in first.' }, errG:'Not possible right now, try again.',
-      aT:'Organizations', aNone:'No organization yet.', aAdd:'Add a player', aPh:'RSI or Discord handle…', aBtn:'Add', aPick:'Pick a player from the list.', aAdded:'{n} added to {o}.', aMoveQ:'{n} is already in another organization. Move them to {o}?', aRm:'Remove', aRmQ:'Remove {n} from {o}?', aVer:'Verified', aVerS:'The badge confirms this is the real organization.', aDel:'Delete the organization', aBoss:'Leader: {n}', aNoBoss:'No leader', aDis:'Discord linked', aPh2:'Search an organization…'
     }
   };
   var G = {
@@ -540,66 +538,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------ Gestion (admins du site) */
-  var A = { box:null, list:null, open:null, q:'', shown:12 };
-  function admPaint(){
-    var t = T(); if(!A.box) return;
-    var q = norm(A.q).toLowerCase(), l = (A.list || []).filter(function(o){ return !q || norm(o.name + ' ' + o.members.map(function(m){ return m.name; }).join(' ')).toLowerCase().indexOf(q) !== -1; });
-    A.box.querySelector('h3').innerHTML = esc(t.aT) + ' <span class="ax-count">(' + (A.list || []).length + ')</span>';
-    A.box.querySelector('input[type=search]').placeholder = t.aPh2;
-    A.box.querySelector('.ax-mlist').innerHTML = !l.length ? '<p class="ax-empty" style="padding:18px 4px">' + esc(t.aNone) + '</p>' : l.slice(0, A.shown).map(function(o){
-      var boss = o.members.filter(function(m){ return m.role === 'owner'; })[0], op = A.open === o.id;
-      return '<div class="ax-m' + (op ? ' open' : '') + '"><div class="ax-m-row og-am" data-oga="open" data-id="' + esc(o.id) + '">' + emblem(o, 'is-s') + '<div class="ax-m-id"><div class="ax-m-n">' + esc(o.name) + '</div></div><div class="ax-badges">' + (o.verified ? '<span class="ax-b adm">' + esc(t.aVer) + '</span>' : '') + (o.discord ? '<span class="ax-b">' + esc(t.aDis) + '</span>' : '') + '</div>' +
-        '<div class="ax-m-shop"><b>' + esc(pl(t.mem, o.members.length)) + '</b>' + esc(boss ? fill(t.aBoss, { n:boss.name }) : t.aNoBoss) + '</div><div class="ax-m-act"><button type="button" class="ax-chev" aria-expanded="' + op + '" aria-label="' + esc(o.name) + '">▾</button></div></div>' +
-        (op ? '<div class="ax-panel og-ap"><form class="og-aadd" data-id="' + esc(o.id) + '"><label class="og-aw"><span>' + esc(t.aAdd) + '</span><input type="text" name="u" placeholder="' + esc(t.aPh) + '" autocomplete="off" spellcheck="false"></label><select name="r" aria-label="' + esc(t.role.member) + '">' + ['member', 'officer', 'owner'].map(function(r){ return '<option value="' + r + '">' + esc(t.role[r]) + '</option>'; }).join('') + '</select><button type="submit" class="ax-btn">' + esc(t.aBtn) + '</button></form>' +
-          '<div class="og-aml">' + o.members.map(function(m){ return '<div class="og-amr">' + av(m) + '<b>' + esc(m.name) + '</b><select data-oga="role" data-id="' + esc(o.id) + '" data-u="' + esc(m.id) + '" aria-label="' + esc(m.name) + '"' + (m.role === 'owner' ? ' disabled' : '') + '>' + ['member', 'officer', 'owner'].map(function(r){ return '<option value="' + r + '"' + (r === m.role ? ' selected' : '') + '>' + esc(t.role[r]) + '</option>'; }).join('') + '</select>' +
-            (m.role === 'owner' ? '<span></span>' : '<button type="button" class="ax-btn" data-oga="rm" data-id="' + esc(o.id) + '" data-u="' + esc(m.id) + '">' + esc(t.aRm) + '</button>') + '</div>'; }).join('') + '</div>' +
-          '<button type="button" role="switch" aria-checked="' + !!o.verified + '" class="ax-sw" data-oga="ver" data-id="' + esc(o.id) + '"><span class="ax-tg"></span><span class="ax-sw-t"><b>' + esc(t.aVer) + '</b><span>' + esc(t.aVerS) + '</span></span></button>' +
-          '<div class="ax-panel-f"><div class="l"></div><button type="button" class="ax-btn d" data-oga="del" data-id="' + esc(o.id) + '">' + esc(t.aDel) + '</button></div></div>' : '') + '</div>';
-    }).join('') + (l.length > A.shown ? '<div class="ax-more"><button type="button" class="ax-btn" data-oga="more">+ ' + (l.length - A.shown) + '</button></div>' : '');
-    var u = A.box.querySelector('.og-aadd input'); if(u) picker(u);
-  }
-  function picker(u){
-    var T0 = 0, box = d.createElement('div'); box.className = 'og-asug'; box.hidden = true; u.parentNode.appendChild(box);
-    u.addEventListener('input', function(){
-      u.removeAttribute('data-u'); clearTimeout(T0); var q = u.value.trim().replace(/[%,()*\\]/g, ''); if(q.length < 2){ box.hidden = true; return; }
-      T0 = setTimeout(async function(){
-        var r = null; try{ r = await sb.from('profiles').select('id,rsi_handle,discord_username').or('rsi_handle.ilike.%' + q + '%,discord_username.ilike.%' + q + '%').limit(8); }catch(e){}
-        var l = (r && r.data) || []; box.hidden = !l.length;
-        box.innerHTML = l.map(function(p){ var n = p.rsi_handle || p.discord_username || '?'; return '<button type="button" data-u="' + esc(p.id) + '" data-n="' + esc(n) + '"><b>' + esc(n) + '</b>' + (p.rsi_handle && p.discord_username ? '<small>@' + esc(p.discord_username) + '</small>' : '') + '</button>'; }).join('');
-      }, 220);
-    });
-    box.addEventListener('click', function(e){ var b = e.target.closest('[data-u]'); if(!b) return; u.value = b.getAttribute('data-n'); u.setAttribute('data-u', b.getAttribute('data-u')); box.hidden = true; });
-  }
-  async function admLoad(){ var r = await rpc('admin_orgs'); if(r.error || !Array.isArray(r.data)){ if(A.box) A.box.hidden = true; return; } A.list = r.data; if(A.box) A.box.hidden = false; admPaint(); }
-  function aOrg(id){ return (A.list || []).filter(function(o){ return o.id === id; })[0] || { name:'', members:[] }; }
-  async function admAdd(id, uid, name, role){
-    var t = T(), o = aOrg(id), r = await rpc('admin_org_add', { p_org:id, p_user:uid, p_role:role });
-    if(r.error && /already_in_org/.test(r.error.message || '')){ if(!await ask(fill(t.aMoveQ, { n:name, o:o.name }))) return; r = await rpc('admin_org_add', { p_org:id, p_user:uid, p_role:role, p_move:true }); }
-    if(r.error) toast(errMsg(r.error), true); else toast(fill(t.aAdded, { n:name, o:o.name }));
-    await admLoad(); load();
-  }
-  function admMount(){
-    var host = $('axMembersCard'); if(!host || A.box) return;
-    A.box = d.createElement('article'); A.box.className = 'ax-card cu-orga'; A.box.id = 'axOrgsCard'; A.box.hidden = true;
-    A.box.innerHTML = '<header class="ax-ch ax-ch-mem"><h3></h3></header><div class="ax-tools"><label class="ax-search"><input type="search"></label></div><div class="ax-mlist"></div>';
-    host.parentNode.insertBefore(A.box, host.nextSibling);
-    A.box.querySelector('input[type=search]').addEventListener('input', function(e){ A.q = e.target.value; admPaint(); });
-    A.box.addEventListener('submit', function(e){
-      e.preventDefault(); var f = e.target.closest('.og-aadd'); if(!f) return; var u = f.querySelector('input'), id = u.getAttribute('data-u'); if(!id){ toast(T().aPick, true); u.focus(); return; }
-      admAdd(f.getAttribute('data-id'), id, u.value, f.querySelector('select').value);
-    });
-    A.box.addEventListener('change', function(e){ var s = e.target.closest('select[data-oga="role"]'); if(s) admAdd(s.getAttribute('data-id'), s.getAttribute('data-u'), s.getAttribute('aria-label'), s.value); });
-    A.box.addEventListener('click', async function(e){
-      var b = e.target.closest('[data-oga]'); if(!b || b.tagName === 'SELECT') return; var t = T(), a = b.getAttribute('data-oga'), id = b.getAttribute('data-id'), o = aOrg(id), r = {};
-      if(a === 'open'){ A.open = A.open === id ? null : id; admPaint(); return; }
-      if(a === 'more'){ A.shown += 24; admPaint(); return; }
-      if(a === 'rm'){ var m = o.members.filter(function(x){ return x.id === b.getAttribute('data-u'); })[0]; if(!await ask(fill(t.aRmQ, { n:m.name, o:o.name }), { danger:true })) return; r = await rpc('admin_org_remove', { p_org:id, p_user:m.id }); }
-      if(a === 'ver') r = await rpc('admin_org_verify', { p_org:id, p_ok:!o.verified });
-      if(a === 'del'){ if(!await ask(fill(t.delQ, { n:o.name }), { danger:true })) return; r = await rpc('admin_org_delete', { p_org:id }); }
-      if(r.error) toast(errMsg(r.error), true); await admLoad(); load();
-    });
-  }
   function $(id){ return d.getElementById(id); }
 
   /* ------------------------------------------------------------------ branchement */
@@ -607,7 +545,7 @@
     ready:function(){ return S.ok && !S.miss && !guest(); }, mine:org, tag:tagOf, emblem:emblem, load:load, glyph:function(o){ return G[o && o.glyph] || G.wing; }, lockIcon:IC.lock,
     // étiquette d'un job réservé (cartes, fiche) : cadenas + sigle ; celui d'une ancienne organisation garde un cadenas seul
     lock:function(j){ var k = w.CULook && w.CULook.kin && w.CULook.kin(j); if(k) return k.html; if(!j || !j.org_id) return ''; var o = org(), mine = o && o.id === j.org_id; return '<span class="cu-olock" title="' + esc(mine ? o.name : 'Organisation') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC.lock + '"/></svg>' + esc(mine ? tagOf(o.name) : 'ORG') + '</span>'; },
-    brief:dashHtml, open:function(tab){ if(tab) S.tab = tab; S.scr = 'home'; w.CU.go('org'); }, admin:function(){ admMount(); admLoad(); }
+    brief:dashHtml, open:function(tab){ if(tab) S.tab = tab; S.scr = 'home'; w.CU.go('org'); }
   };
   function ready(f){ if(w.CU && typeof sb !== 'undefined' && w.CUFunnel && w.CUKit) f(); else setTimeout(function(){ ready(f); }, 80); }
   ready(function(){
@@ -630,8 +568,7 @@
     d.addEventListener('cu:jobs', paint);
     setInterval(function(){ if(!w.CU.quiet()) paint(); }, 20000);   // présence et « il y a 5 min » : aucun appel réseau
     w.CU.onWake(function(){ if(shown() || Date.now() - S.at > 6e5) load(); });
-    var sl = w.setLang; if(typeof sl === 'function') w.setLang = function(){ var r = sl.apply(this, arguments); last = ''; fn = null; paint(); admPaint(); return r; };
-    var sv = w.setAdminView; if(typeof sv === 'function') w.setAdminView = function(v){ var r = sv.apply(this, arguments); if(v === 'admin') w.CUOrg.admin(); return r; };
+    var sl = w.setLang; if(typeof sl === 'function') w.setLang = function(){ var r = sl.apply(this, arguments); last = ''; fn = null; paint(); return r; };
     // session prête : on charge l'organisation ; puis l'invitation, si on arrive par un lien
     var m = location.pathname.match(/^\/o\/([^\/?#]+)/), code = m ? codeOf(decodeURIComponent(m[1])) : null, inv = m ? code || 'x' : kept(), n = 0;
     if(m) try{ history.replaceState(null, '', '/' + location.search); }catch(e){}
@@ -639,6 +576,6 @@
       if(guest() && ++n < 14) return setTimeout(wait, 250); if(guest() && w.CULook && w.CULook.org){ w.CULook.org(null); w.CULook.crew(null); }
       load().then(function(){ if(inv && !S.miss){ if(!m) keep(null); openCard(inv); } });
     })();
-    var uid = me(); setInterval(function(){ if(me() !== uid){ uid = me(); S.scr = S.scr === 'card' ? 'card' : 'home'; S.bot = null; S.B = S.be = null; S.bk = false; S.list = null; A.list = null; if(uid) load(); else { S.D = null; S.ok = false; if(w.CULook && w.CULook.org){ w.CULook.org(null); w.CULook.crew(null); } dot(); } } }, 1500);
+    var uid = me(); setInterval(function(){ if(me() !== uid){ uid = me(); S.scr = S.scr === 'card' ? 'card' : 'home'; S.bot = null; S.B = S.be = null; S.bk = false; S.list = null; if(uid) load(); else { S.D = null; S.ok = false; if(w.CULook && w.CULook.org){ w.CULook.org(null); w.CULook.crew(null); } dot(); } } }, 1500);
   });
 })();

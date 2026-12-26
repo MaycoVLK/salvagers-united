@@ -71,12 +71,12 @@
 :where(input[type=search])::-webkit-search-cancel-button{ -webkit-appearance:none; }
 
 /* ---------- 2. Tuile ---------- */
-.ds-tile, .cu-dk-t, .cu-act, #view-admin-dash :is(.ax-kpi, .ax-card, .ax-ins, .ax-task){
+.ds-tile, .cu-dk-t, .cu-act{
   position:relative; min-width:0; border:1px solid var(--line) !important; border-radius:0 !important; background:var(--tile-bg) !important;
   clip-path:var(--clip); transition:border-color .3s var(--ease), transform .35s var(--ease); }
 .ds-tile, .cu-dk-t{ display:flex; flex-direction:column; padding:18px 20px 20px; overflow:hidden; isolation:isolate; }
 .cu-act{ padding:20px 22px 22px; animation:cuDkIn var(--t-in) var(--ease-out) both; }
-:is(.ds-tile, .cu-dk-t, #view-admin-dash .ax-kpi, #view-admin-dash .ax-card):hover{ border-color:var(--line-2) !important; }
+:is(.ds-tile, .cu-dk-t):hover{ border-color:var(--line-2) !important; }
 /* lueur qui suit le curseur (le dashboard renseigne --mx / --my) */
 .ds-tile::before, .cu-dk-t::before{ content:""; position:absolute; inset:0; z-index:-1; opacity:0; transition:opacity .35s;
   background:radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 13%, transparent), transparent 60%); }
@@ -89,10 +89,10 @@
 .ds-tile > header small, .cu-dk-t > header small{ font-family:var(--f-mono); font-size:var(--fs-xs); letter-spacing:.1em; color:var(--muted); text-transform:uppercase; }
 
 /* ---------- 3. Titre de section HUD (petit carré lumineux + majuscules espacées) ---------- */
-.ds-h, .cu-dk-t h3, #view-admin-dash .ax-kpi-l, #view-admin-dash .ax-ch h3, .cu-jf-pvh, .cu-dlg-box h2{
+.ds-h, .cu-dk-t h3, .cu-jf-pvh, .cu-dlg-box h2{
   margin:0 !important; display:flex; align-items:center; gap:10px; font-family:var(--f-hud) !important; font-weight:700 !important; font-size:var(--fs-xs) !important;
   line-height:1.2 !important; letter-spacing:.2em !important; text-transform:uppercase; color:var(--text-2) !important; }
-.ds-h::before, .cu-dk-t h3::before, #view-admin-dash .ax-kpi-l::before, #view-admin-dash .ax-ch h3::before{ content:""; width:7px; height:7px; flex:none; background:var(--accent); box-shadow:var(--glow); }
+.ds-h::before, .cu-dk-t h3::before{ content:""; width:7px; height:7px; flex:none; background:var(--accent); box-shadow:var(--glow); }
 .ds-h em, .cu-dk-t h3 em{ font-style:normal; font-family:var(--f-mono); letter-spacing:0; color:var(--on-accent); background:var(--danger); padding:1px 6px; font-size:var(--fs-xs); }
 
 /* ---------- 4. Voyants ---------- */
@@ -787,7 +787,6 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 
 @media (prefers-reduced-motion:reduce){ .cu-arc-row, .cu-arc-run, .cu-arc-card-s{ animation:none; } }
 
-
 /* Arcade · boutons des bornes */
 .cu-arc-btns{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 
@@ -1459,7 +1458,6 @@ body > .cu-rf-pill{ position:fixed; right:16px; bottom:calc(16px + env(safe-area
 .cu-dk-pi.is-rf-ok .ic{ color:var(--ok); }
 @media (prefers-reduced-motion:reduce){ .cu-rf-it, .cu-rf-pill{ animation:none; } .cu-rf-note > i{ animation:none; } .cu-rf-bar i{ transition:none; } }
 
-
 /* =====================================================================
    MODE PIRATE (« Marchandises volées » activé, CUSell.setHot) : tout le site et l'overlay passent au rouge.
    Le rouge remplace l'accent (toutes les teintes du design system en découlent), logo pirate, petite pastille pour l'arrêter.
@@ -1615,10 +1613,6 @@ html.cu-pirate-fx body::after{ content:""; position:fixed; inset:0; z-index:1000
 .cu-me-quick button span:last-child{ overflow:hidden; text-overflow:ellipsis; }
 
 /* Nouveautés après une longue absence (cu-tour.js / overlay) : titres seuls, en liste compacte */
-
-
-
-
 
 /* filet de sécurité : la fenêtre ne dépasse jamais l'écran (téléphone) */
 

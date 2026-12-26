@@ -77,9 +77,9 @@
   }
   // objets 3D et petits écrans animés : chargés seulement par les styles qui s'en servent
   var hs = null;
-  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=7'; hs.async = true; (d.head || root).appendChild(hs); }
+  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=8'; hs.async = true; (d.head || root).appendChild(hs); }
   var ns = null;   // la ville vivante du Néon
-  function neon(){ if(ns) return; ns = d.createElement('script'); ns.src = '/cu-neon.js?v=6'; ns.async = true; (d.head || root).appendChild(ns); }
+  function neon(){ if(ns) return; ns = d.createElement('script'); ns.src = '/cu-neon.js?v=7'; ns.async = true; (d.head || root).appendChild(ns); }
   function get(){ return { look:cur.look, pal:cur.pal, org:cur.pal === 'org', sig:cur.sig }; }
   function put(v){ want = v; var k = kept(), n = resolve(v), same = n.look === cur.look && n.pal === cur.pal && n.sig === cur.sig; cur = n; try{ if(localStorage.getItem(KEY) !== k) localStorage.setItem(KEY, k); }catch(e){} if(!same) paint(); return !same; }
   // choix du joueur : posé tout de suite, puis enregistré sur son profil
@@ -224,7 +224,7 @@
     if(w.CUHolo) w.CUHolo.again(420); setTimeout(function(){ e.remove(); }, 1000);
   }
   // Rétro · changement de page : l'écran décroche, la page se trace en fil de fer, puis le faisceau l'imprime de haut en bas
-  var BOX = '.spx .plate, .spx .sp-next, .spx .crate, .spx .sp-jcard, .spx .btn, .spx .hold, .spx .seg, .spx .srch, .ds-fn-choice, .ds-fn-rail, .ds-fn-rows, .ds-fn-search, .ds-tile, .card, .cu-panel, .cu-faq-cat, .ax-card, .btn-primary, .btn-secondary, .lb-slot, .career-stat, .sp-cohead',
+  var BOX = '.spx .plate, .spx .crate, .spx .sp-jcard, .spx .btn, .spx .hold, .spx .seg, .spx .srch, .ds-fn-choice, .ds-fn-rail, .ds-fn-rows, .ds-fn-search, .ds-tile, .card, .cu-panel, .cu-faq-cat, .ax-card, .btn-primary, .btn-secondary, .lb-slot, .career-stat, .sp-cohead',
     TXT = '.spx .ttl h1, .spx h1, .spx h3.cd, .spx .cd, .ds-fn-q, #app h2, #app h3, .cu-hero-t', GL = 'ABCDEFGHKLMNPRSTUVXYZ0123456789#%/<>=+*';
   function beam(){
     var side = w.innerWidth > 899 ? 244 : 0, tp = w.innerWidth > 899 ? 68 : 60, BW = w.innerWidth - side, BH = w.innerHeight - tp, r = Math.min(1.5, w.devicePixelRatio || 1);

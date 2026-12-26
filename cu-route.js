@@ -348,6 +348,13 @@
       stops:r.stops.map(function(s){ return { tid:s.tid, gm:s.gm, cross:s.cross, same:s.same, buys:s.buys, sells:s.sells, hold:s.hold }; }),
       G:{ from:G.from, sys:G.sys || '', gwH:G.gwH || 0, gwT:G.gwT || 0, orbits:G.orbits, osys:G.osys || {}, od:{}, terms:terms, coms:[], offers:[] } };
   }
+  // une route calculée → « route en cours » (CUSell.setActive)
+  function info(r, scu, en){
+    var last = r.stops[r.stops.length - 1], first = r.stops[0];
+    return { kind:'trade', tid:+last.tid, terminal:last.t.t || last.t.n, place:last.t.n, loc:last.t.pl || '', sys:last.t.sys || r.G.from.sys, min:Math.round(r.mins), gm:Math.round(r.gm),
+      price:0, buy:0, qty:r.peak, total:r.profit, crates:null, commodity:r.codes.join(', '), code:r.codes.length > 2 ? r.codes.length + (en ? ' goods' : ' ressources') : r.codes.join(' + '),
+      from:first.t.n, via:r.stops.slice(1, -1).map(function(s){ return s.t.n; }).join(' → ') || null, multi:1, at:Date.now(), plan:snap(r, scu) };
+  }
   function restore(p){
     if(!p || p.v !== 1 || !p.G || !p.stops) return null;
     var G = prep(JSON.parse(JSON.stringify(p.G))), r = {};
@@ -510,7 +517,7 @@
     function render(count){
       var r = plans[sel], t = L();
       if(!r){ el.innerHTML = '<p class="ds-fn-msg">' + esc(t.none) + '</p>'; return; }
-      var on = o.isOn ? o.isOn(info(r)) : false;
+      var on = o.isOn ? o.isOn(info(r, ship.scu, lang() === 'en')) : false;
       el.innerHTML = (o.single ? '' : cardsHtml(count)) +
         '<div class="cu-rt-main"><div class="cu-rt-map" data-map>' + mapSvg(r) +
           '<p class="cu-rt-hint">' + esc(t.zoomHint) + '</p>' +
@@ -590,25 +597,19 @@
       box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
       box.addEventListener('dblclick', function(e){ if(e.target.closest('button')) return; fit(plans[sel]); redrawMap(); });
     }
-    function info(r){
-      var last = r.stops[r.stops.length - 1], first = r.stops[0];
-      return { kind:'trade', tid:+last.tid, terminal:last.t.t || last.t.n, place:last.t.n, loc:last.t.pl || '', sys:last.t.sys || r.G.from.sys, min:Math.round(r.mins), gm:Math.round(r.gm),
-        price:0, buy:0, qty:r.peak, total:r.profit, crates:null, commodity:r.codes.join(', '), code:r.codes.length > 2 ? r.codes.length + (lang() === 'en' ? ' goods' : ' ressources') : r.codes.join(' + '),
-        from:first.t.n, via:r.stops.slice(1, -1).map(function(s){ return s.t.n; }).join(' → ') || null, multi:1, at:Date.now(), plan:snap(r, ship.scu) };
-    }
     el.addEventListener('keydown', function(e){ var c = e.target.closest('[data-rt]'); if(c && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); c.click(); } });
     el.addEventListener('click', function(e){
       var c = e.target.closest('[data-rt]'); if(c){ var i = +c.getAttribute('data-rt'); if(i !== sel) pickRoute(i); else play(); return; }
       if(e.target.closest('[data-replay]')){ play(); return; }
-      if(e.target.closest('[data-rt-take]') && o.onTake){ o.onTake(info(plans[sel])); return; }
-      if(e.target.closest('[data-rt-escort]') && o.onEscort){ o.onEscort(info(plans[sel])); }
+      if(e.target.closest('[data-rt-take]') && o.onTake){ o.onTake(info(plans[sel], ship.scu, lang() === 'en')); return; }
+      if(e.target.closest('[data-rt-escort]') && o.onEscort){ o.onEscort(info(plans[sel], ship.scu, lang() === 'en')); }
     });
     if(plans.length) fit(plans[0]);
     render(true); play();
     return {
       destroy:function(){ cancelAnimationFrame(raf); if(ro) ro.disconnect(); el.innerHTML = ''; },
       refresh:function(){ var keep = k; render(); k = keep; paint(); },
-      info:function(){ return plans[sel] ? info(plans[sel]) : null; },
+      info:function(){ return plans[sel] ? info(plans[sel], ship.scu, lang() === 'en') : null; },
       // nouvelles routes (ex. un voyage vers un autre système arrive après coup) : la route affichée reste si elle est toujours là
       update:function(next){
         var cur = plans[sel], was = {}; plans.forEach(function(r){ was[r.sig] = 1; });
@@ -622,5 +623,5 @@
     };
   }
 
-  w.CURoute = { load:load, loadFar:loadFar, plan:plan, view:view, restore:restore, _layout:layout, _prep:prep };
+  w.CURoute = { load:load, loadFar:loadFar, plan:plan, info:info, view:view, restore:restore, _layout:layout, _prep:prep };
 })();

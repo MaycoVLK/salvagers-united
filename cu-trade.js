@@ -467,6 +467,21 @@
     window.CUTrade.open = function(mode){ want = mode || ''; if(window.CU.current() === 'trade') build(); else window.CU.go('trade'); };
   }
 
-  window.CUTrade = { mount:mount, demo:demo, rank:rankTrade };
+  /* dashboard : la meilleure route pour le vaisseau et le lieu que le joueur a choisis ici (rien ne vient du jeu) */
+  async function best(){
+    var st = ls(KEY) || {}; if(!st.ship || !st.from) return null;
+    var sh = (await loadShips()).filter(function(x){ return x.id === +st.ship; })[0], R = window.CURoute; if(!sh) return null;
+    var en = window.CU && window.CU.lang() === 'en', G = R ? await R.load(st.from).catch(function(){ return null; }) : null, p = G ? R.plan(G, { scu:sh.scu, budget:st.budget || 0 }) : [];
+    if(p[0]) return { ship:sh.n, info:R.info(p[0], sh.scu, en) };
+    var j = await loadTrade(st.from), x = rankTrade(j.routes || [], sh.scu, st.budget || 0)[0]; if(!x) return null; var r = x.r;
+    return { ship:sh.n, info:{ kind:'trade', tid:r.tid, terminal:r.t, place:r.to, loc:r.loc, sys:r.sys, min:x.mins, gm:r.gm, price:r.pd, buy:r.po, qty:x.qty, total:x.gain, crates:null, commodity:r.c, code:r.code, from:j.from.n, via:null, at:Date.now() } };
+  }
+  // départ guidé : quelques vaisseaux connus, ou ceux dont le nom ressemble à la recherche
+  function shipNames(q){
+    var l = ships || [], by = function(n){ return l.filter(function(s){ return s.n === n; })[0] || (l.length ? null : { n:n }); };
+    return (q ? filter(l, q, function(s){ return s.n + ' ' + s.m; }, 5) : ['Avenger Titan', 'Cutlass Black', 'Freelancer', 'C2 Hercules Starlifter'].map(by)).filter(Boolean);
+  }
+  function setShip(id){ var st = ls(KEY) || {}; st.ship = id; st.rShip = [id].concat((st.rShip || []).filter(function(x){ return x !== id; })).slice(0, 5); ls(KEY, st); }
+  window.CUTrade = { mount:mount, demo:demo, rank:rankTrade, best:best, ships:shipNames, setShip:setShip, loadShips:loadShips };
   if(!/overlay/.test(location.pathname)) page(0);   // le site (l'overlay monte CUTrade dans son propre panneau)
 })();

@@ -134,7 +134,7 @@
   // le même, sur le dashboard (cu-sp.js, juste sous la mission)
   function dashHtml(){
     var t = T(), o = org(), b = S.B; if(!o || !b || guest()) return '';
-    return '<section class="plate og-bd' + (b.cover ? ' has-cv' : '') + '" role="button" tabindex="0" data-act="go:org" aria-label="' + esc(t.br + ' : ' + b.title + '. ' + t.brOpen) + '">' + (b.cover ? '<div class="og-cv">' + cover(b) + '</div>' : '') +
+    return '<section class="og-bd' + (b.cover ? ' has-cv' : '') + '" role="button" tabindex="0" data-act="go:org" aria-label="' + esc(t.br + ' : ' + b.title + '. ' + t.brOpen) + '">' + (b.cover ? '<div class="og-cv">' + cover(b) + '</div>' : '') +
       '<div class="og-bt"><span class="og-bk">' + emblem(o, 'is-s') + '<span class="k">' + esc(t.br) + '</span></span><div><h2 class="cd">' + esc(b.title) + '</h2>' + (b.body ? '<p>' + esc(b.body.replace(/\n+/g, '\n')) + '</p>' : '') + '</div></div></section>';
   }
   function grow(a){ a.style.height = 'auto'; a.style.height = a.scrollHeight + 'px'; }
@@ -438,7 +438,7 @@
     if(w.CUJobs && w.CUJobs.state() && !w.CUJobs.state().ready) setTimeout(paint, 1500);
     read();
   }
-  function loadList(){ rpc('org_list').then(function(r){ S.list = Array.isArray(r.data) ? r.data : []; paint(); }); }
+  function loadList(){ return rpc('org_list').then(function(r){ S.list = Array.isArray(r.data) ? r.data : []; paint(); }); }
   function read(){ var u = me(); if(!u) return; try{ sb.from('notifications').update({ read:true }).eq('user_id', u).in('category', ['org_request', 'org_in']).eq('read', false).then(function(){ try{ refreshNotifBadges(); }catch(e){} }, function(){}); }catch(e){} }
   var botAt = 0;
   function loadBot(){ if((S.bot && S.bot.ok) || !staff() || Date.now() - botAt < 5000) return; botAt = Date.now(); rpc('org_discord_invite').then(function(r){ S.bot = r.data && !r.error ? r.data : { ok:false, why:'bot_down' }; paint(); }); }
@@ -468,9 +468,10 @@
     if(h) S.draft.mem[h.b] = S.draft.theme.c;
     S.edit = true; S.step = step || null; S.scr = 'make'; last = ''; paint(); top();
   }
+  function create(){ S.draft = { name:'', about:'', glyph:'wing', logo:null, color:'', theme:null, door:'invite' }; S.edit = false; S.step = null; S.scr = 'make'; last = ''; paint(); top(); }
   async function act(b){
     var t = T(), a = b.getAttribute('data-og'), id = b.getAttribute('data-id'), o = org(), r;
-    if(a === 'create'){ S.draft = { name:'', about:'', glyph:'wing', logo:null, color:'', theme:null, door:'invite' }; S.edit = false; S.step = null; S.scr = 'make'; last = ''; paint(); top(); return; }
+    if(a === 'create'){ create(); return; }
     if(a === 'glyph'){ S.draft.glyph = id; S.draft.logo = null; fn.repaint(); tryOn(); return; }
     if(a === 'nologo'){ S.draft.logo = null; fn.repaint(); tryOn(); return; }
     if(a === 'fnext'){ if(fn.at() !== 'name' || nameOk()) fn.next(); return; }
@@ -545,6 +546,10 @@
     ready:function(){ return S.ok && !S.miss && !guest(); }, mine:org, tag:tagOf, emblem:emblem, load:load, glyph:function(o){ return G[o && o.glyph] || G.wing; }, lockIcon:IC.lock,
     // étiquette d'un job réservé (cartes, fiche) : cadenas + sigle ; celui d'une ancienne organisation garde un cadenas seul
     lock:function(j){ var k = w.CULook && w.CULook.kin && w.CULook.kin(j); if(k) return k.html; if(!j || !j.org_id) return ''; var o = org(), mine = o && o.id === j.org_id; return '<span class="cu-olock" title="' + esc(mine ? o.name : 'Organisation') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC.lock + '"/></svg>' + esc(mine ? tagOf(o.name) : 'ORG') + '</span>'; },
+    // dashboard (cu-pont.js) : l'annuaire, créer, voir une fiche, entrer ou demander à entrer
+    pending:function(){ return S.D && S.D.pending || null; }, dir:function(){ return S.list; }, list:function(){ return S.list ? Promise.resolve() : loadList(); }, create:function(){ w.CU.go('org'); create(); },
+    see:function(id){ w.CU.go('org'); var x = (S.list || []).filter(function(y){ return y.id === id; })[0]; if(x){ S.code = null; S.card = x; S.scr = 'card'; paint(); top(); } },
+    join:async function(id){ var r = await rpc('org_join', { p_org:id }), x = (S.list || []).filter(function(y){ return y.id === id; })[0] || {}; if(r.error){ toast(errMsg(r.error), true); return; } await load(); if(r.data === 'in'){ toast(fill(T().welcome, { n:x.name })); if(w.CUJobs && w.CUJobs.reload) w.CUJobs.reload(); } },
     brief:dashHtml, open:function(tab){ if(tab) S.tab = tab; S.scr = 'home'; w.CU.go('org'); }
   };
   function ready(f){ if(w.CU && typeof sb !== 'undefined' && w.CUFunnel && w.CUKit) f(); else setTimeout(function(){ ready(f); }, 80); }

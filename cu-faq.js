@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      tour:'Relancer la visite guidée', tourS:'2 min · 19 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'2 min · 21 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -20,6 +20,7 @@
           ['C\'est gratuit ?','Oui, entièrement. Tu te connectes avec Discord et tu ne paies rien au site. Les récompenses et les achats se règlent en aUEC, dans le jeu.'],
           ['Dois-je avoir un compte pour regarder ?','L\'accueil, le marché, les blueprints et les objets recherchés se consultent sans compte. Les jobs, la dispo crew, les livraisons et la messagerie demandent une connexion Discord (un clic).'],
           ['Qu\'est-ce que vous voyez de mon compte Discord ?','Seulement ton pseudo, ton avatar et ton identifiant Discord (pour le bot qui t\'envoie un rappel en message privé). Jamais ton mot de passe ni tes messages.'],
+          ['À quoi sert le Dashboard ?','À te dire quoi faire maintenant. En haut, ta mission en cours si tu en as une, sinon une idée : la meilleure route pour ton vaisseau, un job qui part, une livraison à prendre, un joueur qui cherche ce que tu vends. Clique sur les choix juste dessous (ou glisse du doigt) pour en voir une autre, « Autre chose » pour en tirer de nouvelles. Plus bas, ce qui attend une réponse et ce qui a bougé depuis ta dernière visite.'],
           ['Comment changer le style du site ?','Clique sur ton nom, puis « Apparence » : Terminal, Néon, Matériel de bord ou Rétro, chacun avec ses couleurs. Les pages et le menu ne bougent pas. Ton choix te suit sur tes appareils et dans l\'overlay, où il se change aussi depuis les réglages.'],
           ['C\'est un site officiel ?','Non. C\'est un projet communautaire, non affilié à Cloud Imperium Games. Star Citizen® est une marque de Cloud Imperium Rights LLC.']
         ]},
@@ -85,8 +86,8 @@
         ]},
         { id:'refinery', t:'Raffinerie', s:'Un compte à rebours par minerai déposé.', q:[
           ['À quoi sert « Raffinerie » ?','À ne plus oublier tes minerais. Quand tu déposes une cargaison à raffiner en jeu, note-la sur le site ou dans l\'overlay : le minerai (Construction Material compris), la raffinerie et le temps restant affiché au terminal. Un compte à rebours se lance pour chaque ressource.'],
-          ['Où je l\'ouvre ?','Avec le bouton « Raffinerie » des actions rapides (Dashboard du site et accueil de l\'overlay), ou depuis le bouton Créer › Timer de raffinerie.'],
-          ['Où je vois mes comptes à rebours ?','Dans l\'encart « Priorités » du Dashboard et de l\'overlay (une ligne par ressource, avec le lieu et une barre de progression), en tête de la page Raffinerie, et dans une petite pastille en bas à droite du site (en haut à droite en jeu, overlay replié).'],
+          ['Où je l\'ouvre ?','Dans le menu, « Raffinerie », ou depuis le bouton Créer › Timer de raffinerie.'],
+          ['Où je vois mes comptes à rebours ?','Dans la liste « À voir » du Dashboard (une ligne par ressource, avec le lieu et le temps restant), en tête de la page Raffinerie, et dans une petite pastille en bas à droite du site (en haut à droite en jeu, overlay replié).'],
           ['Et quand c\'est prêt ?','Une notification apparaît sur le site et dans l\'overlay et reste à l\'écran jusqu\'à ce que tu cliques dessus. Un clic la ferme partout (site, overlay, autres appareils) et marque la ressource comme récupérée.'],
           ['C\'est quoi le % à côté des raffineries ?','Le rendement de chaque raffinerie pour le minerai choisi (bonus en vert, malus en rouge), relevé par la communauté sur UEX Corp. Les raffineries sont classées de la meilleure à la moins bonne pour ce minerai, et le rendement est rappelé à côté de chaque timer.'],
           ['Je me suis trompé, je peux retirer un timer ?','Oui : sur la page Raffinerie, la croix à droite d\'une ressource en cours la retire.'],
@@ -156,7 +157,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      tour:'Replay the guided tour', tourS:'2 min · 19 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'2 min · 21 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
@@ -164,6 +165,7 @@
           ['Is it free?','Yes, completely. You sign in with Discord and pay nothing to the site. Rewards and purchases are settled in aUEC, in game.'],
           ['Do I need an account to browse?','The home page, market, blueprints and wanted items are open to everyone. Jobs, crew availability, deliveries and messages need a Discord sign-in (one click).'],
           ['What do you see from my Discord account?','Only your username, avatar and Discord ID (so the bot can send you a reminder by DM). Never your password or your messages.'],
+          ['What is the Dashboard for?','Telling you what to do now. At the top, your current mission if you have one, otherwise an idea: the best route for your ship, a job about to leave, a delivery to take, a player looking for what you sell. Click the choices right below (or swipe) to see another one, "Something else" for new ones. Further down, what needs an answer and what changed since your last visit.'],
           ['How do I change the site style?','Click your name, then "Appearance": Terminal, Neon, Ship hardware or Retro, each with its own colours. Pages and menu stay where they are. Your choice follows you across your devices and in the overlay, where you can also change it from the settings.'],
           ['Is this an official site?','No. It\'s a community project, not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.']
         ]},
@@ -229,8 +231,8 @@
         ]},
         { id:'refinery', t:'Refinery', s:'A countdown for each ore you drop off.', q:[
           ['What is "Refinery" for?','So you never forget your ores. When you drop a load off for refining in game, note it on the site or in the overlay: the ore (Construction Material included), the refinery and the time remaining shown on the terminal. A countdown starts for each one.'],
-          ['Where do I open it?','With the "Refinery" button in the quick actions (site Dashboard and overlay home), or from the Create button › Refinery timer.'],
-          ['Where do I see my countdowns?','In the "Priorities" box of the Dashboard and the overlay (one line per ore, with the location and a progress bar), at the top of the Refinery page, and in a small pill at the bottom right of the site (top right in game, overlay folded).'],
+          ['Where do I open it?','From the menu, "Refinery", or from the Create button › Refinery timer.'],
+          ['Where do I see my countdowns?','In the "To check" list of the Dashboard (one line per ore, with the location and the time left), at the top of the Refinery page, and in a small pill at the bottom right of the site (top right in game, overlay folded).'],
           ['And when it\'s ready?','A notification shows on the site and in the overlay and stays on screen until you click it. One click dismisses it everywhere (site, overlay, other devices) and marks the ore as collected.'],
           ['What is the % next to the refineries?','Each refinery\'s yield for the chosen ore (bonus in green, penalty in red), reported by the community on UEX Corp. Refineries are sorted from best to worst for that ore, and the yield is shown next to each timer.'],
           ['I made a mistake, can I remove a timer?','Yes: on the Refinery page, the cross on the right of a running job removes it.'],

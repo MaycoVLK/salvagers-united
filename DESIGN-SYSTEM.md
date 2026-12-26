@@ -220,5 +220,10 @@ Un style change la palette, les textures (fond, encarts, boutons) et la police d
 Un seul en-tête, `.cu-ph` (`cu-company.js`, styles dans `cu-ui.css`), pour soi, les visiteurs, les réglages et l'aperçu de l'éditeur (`cu-custom.js`). En Quantum, `cu-sp.js` l'héberge dans `.sp-cohost` et dessine les onglets (`.sp-cotabs`) et leur contenu avec les données de `CUProfile.data(id)`.
 La bannière passe toujours par `CUProfile.cover(el, texture, cadre)` : elle attend d'être visible pour calculer le cadre animé, le refait si sa largeur change, et ne relance jamais les animations pour rien.
 
-## Dashboard au téléphone et en overlay compact
-Sous 900 px, `pontHtml()` rend `pontMob()` (`cu-sp.js`) : une construction à part, pas la version PC empilée. Ordre : ce qu'on attend du joueur (`.sp-mtodo`), la mission (`.sp-mhero`), les tâches (`.sp-mtasks`, quatre puis « Voir tout »), les commandes, l'ordre du jour, l'activité. Une même chose n'apparaît jamais dans deux blocs.
+## Dashboard (« une scène, puis des lignes », 26/12/2026)
+`cu-pont.js` (`window.CUPont`) dessine tout le dashboard dans `.sp-hz`, monté par `cu-sp.js`. Même construction sur PC, téléphone et overlay. **Aucun encadré** : une scène, puis du texte, de l'air et des filets.
+- **Scène** `.hz-st` : une seule chose à la fois, un seul bouton plein. Ma mission en cours d'abord, sinon une idée (`ideas()` : route, job, livraison, demande, équipage…). Pour ajouter une idée : une entrée dans `ideas()` avec sa forme d'hologramme `f`, son texte, son action.
+- **Frise** `.hz-fr` : les choix suivants, « Autre chose » pour en changer. Au doigt, on glisse la scène.
+- **Lignes** `.hz-ln` : « À voir » (mission ou travail en cours) ou « Depuis ta dernière visite ». Une même chose n'apparaît jamais deux fois.
+- **Départ guidé** : profil de moins de 14 jours, trois questions (pseudo, vaisseau, envies) dans la scène. **Organisation** : question posée aux joueurs sans organisation, ordre du jour pour les membres.
+- **Hologramme** `cu-scene.js` : `CUScene(canvas).show('ship' | 'route' | 'rock' | 'crate' | 'helm' | 'crew' | 'gate')`. Le tracé change avec le style (points, double couleur, radar, tube cathodique) ; la couleur est celle du canvas. En pause hors écran, plus lent dans l'overlay, figé si le joueur réduit les animations.

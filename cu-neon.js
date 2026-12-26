@@ -51,7 +51,7 @@ function draw(){
 }
 
 /* ---------- le pointeur : profondeur du décor, lumière et inclinaison des cartes ---------- */
-var CARD = '.spx .crate, .spx .sp-jcard, .spx .sp-next, .ds-fn-choice, .ds-fn-mc, .ds-fn-rc, .cu-rt-rc, .cu-mp-sc, .cu-rs-pl, .cu-dk-t, .ax-card, .lb-slot', hov = null, ev = null, fine = false;
+var CARD = '.spx .crate, .spx .sp-jcard, .ds-fn-choice, .ds-fn-mc, .ds-fn-rc, .cu-rt-rc, .cu-mp-sc, .cu-rs-pl, .cu-dk-t, .ax-card, .lb-slot', hov = null, ev = null, fine = false;
 try{ fine = w.matchMedia('(hover: hover) and (pointer: fine)').matches; }catch(e){}
 function tick(){
   raf = 0; if(!ev || !live) return;
@@ -71,7 +71,7 @@ function tap(e){
 /* ---------- changement de page : un projecteur balaie l'écran, chaque bloc s'allume à son passage, et la caméra glisse vers un autre quartier ----------
    La page peut être reconstruite pendant l'animation (des données arrivent) : les nouveaux blocs reprennent là où en étaient les anciens. */
 var VIEW = [0, .62, -.7, .3, -.34, .9, -.95, .48], at = 0, t0 = 0, watch = null, wt = 0, beam = null;
-var KID = '.crate, .sp-jcard, .dep, .ds-fn-choice, .ds-fn-row, .cu-arc-card, .ax-card, .lb-slot, .cu-faq details, .cu-rk-card, .order-card';
+var KID = '.crate, .sp-jcard, .hz-ln, .ds-fn-choice, .ds-fn-row, .cu-arc-card, .ax-card, .lb-slot, .cu-faq details, .cu-rk-card, .order-card';
 function blocks(){
   var out = [], X = w.innerWidth, Y = w.innerHeight;
   function put(e, k){ if(out.length > 70) return; var r = e.getBoundingClientRect(); if(r.width > 8 && r.height > 4 && r.bottom > 0 && r.top < Y) out.push([e, k, Math.max(0, r.left) / X, Math.max(0, r.top) / Y]); }

@@ -598,7 +598,7 @@ setInterval(function(){ if(!live) [].forEach.call(d.querySelectorAll('#dock [dat
    Une étape : s = zone éclairée (« @ » = dans le site ; plusieurs = la première visible), go = page à ouvrir, tap = bouton « cliqué »
    par CUKit.tap avant d'y aller, k = clé citée par cu-news.js (colonne overlay). */
 var TSTEPS = [
-  {}, { s:['@.spx.sp-nav', '@.spx.sp-tabbar'], go:'orders' }, { s:['#deck'], k:'live' }, { s:['@.sp-mission', '@.sp-mhero', '#stage'], go:'orders', k:'quick' },
+  {}, { s:['@.spx.sp-nav', '@.spx.sp-tabbar'], go:'orders' }, { s:['#deck'], k:'live' }, { s:['@.hz-st', '#stage'], go:'orders', k:'quick' },
   { s:['@.cu-orgp .og-duo', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', k:'org' },
   { s:['@.cu-orgp .og-br', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', k:'brief' },
   { s:['@.sp-cohost .cu-ph', '#stage'], go:'company', k:'profile' },
@@ -614,7 +614,7 @@ var TOUR = {
       ['Bienvenue à bord', 'Couriers United par-dessus Star Citizen, sans Alt+Tab. Le tour prend une minute.'],
       ['Le site, en entier', 'Même menu, mêmes pages, mêmes gestes. Si tu connais le site, tu connais l\'overlay.'],
       ['Toi, en direct', 'Santé, oxygène, faim, soif. Aux commandes, ton vaisseau prend la place : coque, boucliers, carburant. Rien ne quitte ton PC.'],
-      ['Ton dashboard', 'Ce que tu fais maintenant, tes tâches en cours et ta prochaine action.'],
+      ['Ton dashboard', 'Ta mission en cours, ou la meilleure idée du moment. Dessous, ce qui t\'attend.'],
       ['Ton organisation', 'La prochaine sortie, les jobs réservés aux tiens, qui est en ligne. Le tout sans quitter le jeu.'],
       ['L\'ordre du jour', 'Ce que ton chef ou tes officiers ont prévu, en tête du QG et sur ton dashboard. Un titre, un mot, une photo.'],
       ['Ton profil', 'Ta bannière et son cadre animé, tes chiffres, tes annonces et tes succès. Les autres joueurs voient la même page.'],
@@ -639,7 +639,7 @@ var TOUR = {
       ['Welcome aboard', 'Couriers United on top of Star Citizen, no Alt+Tab. The tour takes a minute.'],
       ['The whole site', 'Same menu, same pages, same moves. If you know the site, you know the overlay.'],
       ['You, live', 'Health, oxygen, food, water. At the controls, your ship takes over: hull, shields, fuel. Nothing leaves your PC.'],
-      ['Your dashboard', 'What you\'re doing now, your ongoing tasks and your next action.'],
+      ['Your dashboard', 'Your current mission, or the best idea right now. Below, what\'s waiting for you.'],
       ['Your organization', 'The next outing, the jobs reserved for your own, who is online. All without leaving the game.'],
       ['The order of the day', 'What your leader or officers have planned, at the top of the HQ and on your dashboard. A title, a few words, a photo.'],
       ['Your profile', 'Your banner and its animated frame, your numbers, your listings and achievements. Other players see the same page.'],

@@ -147,14 +147,6 @@
 /* trade */
 .spx .trail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 
-
-
-
-
-
-
-
-
 .spx .big{appearance:none;border:0;cursor:pointer;text-align:left;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:30px;min-height:250px;background:linear-gradient(180deg,rgb(var(--kd, 22 24 28) / .92),rgb(var(--kd, 12 13 16) / .94));box-shadow:inset 0 0 0 1px var(--line);clip-path:var(--clip);font:inherit;transition:transform .4s var(--ease),box-shadow .3s}
 .spx .big svg{color:var(--a);filter:drop-shadow(0 0 14px color-mix(in oklab,var(--a) 50%,transparent))}
 .spx .big .bs{font-size:16px;line-height:1.5;color:var(--mute);max-width:44ch}
@@ -164,8 +156,6 @@
 .spx .srch{display:flex;align-items:center;gap:12px;height:56px;padding:0 18px;color:var(--mute);background:rgb(var(--kw, 236 232 225) / .04);box-shadow:inset 0 0 0 1px var(--line2),inset 0 -2px 0 var(--a);clip-path:var(--clip-s);font-size:17px}
 .spx .opt{appearance:none;border:0;cursor:pointer;color:var(--ink);text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px 20px;background:var(--ks, #0e0f12);box-shadow:inset 0 0 0 1px var(--line);clip-path:var(--clip);font:inherit;transition:transform .35s var(--ease),background .2s}
 .spx .opt:hover{transform:translateY(-3px);background:var(--ks, #121317)}
-
-
 
 .spx .prow{appearance:none;border:0;background:none;cursor:pointer;width:100%;display:flex;align-items:center;gap:14px;height:58px;padding:0 18px;color:var(--ink);border-top:1px solid var(--line);font:inherit;text-align:left;transition:background .2s}
 .spx .prow:first-child{border-top:0}
@@ -192,14 +182,8 @@
 .spx .msg.in{align-self:flex-start}
 .spx .msg.out{align-self:flex-end;align-items:flex-end}
 
-
-
-
 @keyframes sp-msgin{from{opacity:0;transform:translateY(10px)}}
 @keyframes sp-tx{0%{filter:brightness(2.2) blur(3px);transform:scaleX(.6);transform-origin:right}60%{filter:brightness(1.3)}100%{filter:none;transform:none}}
-
-
-
 
 @keyframes sp-dots{50%{opacity:.2;transform:translateY(-3px)}}
 .spx .sys{display:flex;align-items:center;gap:12px;margin:8px 0;font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
@@ -217,8 +201,6 @@
 .spx .tog[aria-checked="true"] .sw{background:color-mix(in oklab,var(--a) 35%,transparent)}
 .spx .tog[aria-checked="true"] .sw i{transform:translateX(16px);background:var(--a)}
 .spx .tog:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-
-
 
 .spx .scroll{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgb(var(--kw, 236 232 225) / .15) transparent}
 /* =====================================================================
@@ -642,7 +624,6 @@ body.sp-on .spx.sp-dr:not([hidden]){ display:block; position:fixed; inset:0; z-i
 .spx .sp-drshop:hover{ color:var(--ink); }
 .spx .sp-drf{ display:grid; grid-template-columns:auto minmax(0, 1fr); gap:14px 16px; align-items:center; }
 
-
 .spx .sp-dropt{ display:flex !important; align-items:center; justify-content:space-between; gap:14px; width:100%; padding:14px 16px !important; cursor:pointer; text-align:left; background:var(--ks, #0e0f12) !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-s); transition:background .2s, box-shadow .2s; }
 .spx .sp-dropt span:first-child{ display:flex; flex-direction:column; gap:4px; }
 .spx .sp-dropt small{ font-size:13px; color:var(--mute); }
@@ -675,10 +656,10 @@ body.sp-on{
   --tile-bg:radial-gradient(120% 120% at 100% 0%, color-mix(in oklab, var(--accent) 11%, #121317), #0c0d10 62%);
   --panel:#0e0f12; --panel-2:#121317; --bg2:#0b0c0f; --pop-bg:#0c0d10;
 }
-body.sp-on :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .career-stat, .cu-panel, #clientHomeStats, #clientOrderAgain, #clientHistoryWrap, .mk-cta-slim, .ds-tile, .cu-dk-t, .ax-card, .ax-kpi, .cu-act, .cu-rk-card, .cu-faq-cat, .shop-section, .order-card, .cu-co-card, .cu-arc-gc, .cu-chs-card, .cu-rf-card):not(.spx *){
+body.sp-on :is(.card, .mk-box, .lb-slot, .tt-board, .ld-buy, .career-stat, .cu-panel, #clientHomeStats, #clientOrderAgain, #clientHistoryWrap, .mk-cta-slim, .ds-tile, .cu-dk-t, .cu-act, .cu-rk-card, .cu-faq-cat, .shop-section, .order-card, .cu-co-card, .cu-arc-gc, .cu-chs-card, .cu-rf-card):not(.spx *){
   background:var(--tile-bg) !important; border:0 !important; border-radius:0 !important; box-shadow:inset 0 0 0 1px var(--line) !important;
 }
-body.sp-on :is(.card, .ds-tile, .cu-dk-t, .ax-card, .cu-act, .order-card):not(.spx *)::before, body.sp-on :is(.card, .ds-tile, .cu-dk-t, .order-card):not(.spx *)::after{ border-color:transparent !important; }
+body.sp-on :is(.card, .ds-tile, .cu-dk-t, .cu-act, .order-card):not(.spx *)::before, body.sp-on :is(.card, .ds-tile, .cu-dk-t, .order-card):not(.spx *)::after{ border-color:transparent !important; }
 
 /* ---------- 4.2 Menu : « Hors service » en panneaux de quai, comme la navigation ---------- */
 .spx .sp-off{ display:flex !important; flex-direction:column; gap:0 !important; padding:0 0 10px !important; }
@@ -841,10 +822,7 @@ body.sp-on .cu-rk-pod > .cu-rk-step{ background:var(--tile-bg) !important; borde
 body.sp-on .cu-rk-podium{ padding-top:26px; }
 
 /* ---------- 4.10 Gestion ---------- */
-body.sp-on #view-admin-dash :is(.ax-kpi-v, .ax-big, .ax-n){ font-family:var(--f-hud) !important; font-weight:800 !important; letter-spacing:0 !important; color:var(--q-ink) !important; }
-body.sp-on #view-admin-dash :is(.ax-kpi-l, .ax-ch h3, .ax-h, .ax-sec-t){ font-family:var(--f-mono) !important; font-weight:500 !important; font-size:11px !important; letter-spacing:.16em !important; color:var(--muted) !important; text-transform:uppercase; }
-body.sp-on #view-admin-dash :is(.ax-kpi-l, .ax-ch h3)::before{ display:none !important; }
-body.sp-on #view-admin-dash :is(.ax-row, .ax-mrow, tr){ border-color:var(--line) !important; }
+
 /* le bouton final n'apparaît qu'à la dernière étape (CUFunnel) */
 html body.sp-on :is(.ds-fn-off, .ds-fn-nav[hidden], .ds-fn-end[hidden], .cu-jf-foot[hidden]){ display:none !important; }
 @media (min-width:1100px){
@@ -857,7 +835,7 @@ html body.sp-on :is(.ds-fn-off, .ds-fn-nav[hidden], .ds-fn-end[hidden], .cu-jf-f
 html.sp-on, body.sp-on{ overflow-x:clip !important; }
 
 /* en-têtes de cartes de la gestion : posés sur la plaque, pas une seconde plaque */
-body.sp-on #view-admin-dash .ax-ch{ background:none !important; box-shadow:none !important; border:0 !important; border-bottom:1px solid var(--line) !important; clip-path:none !important; padding:0 0 12px !important; margin:0 0 16px !important; }
+
 /* états vides : plus de pointillés, la même plaque discrète partout */
 body.sp-on :is(.cu-rk-empty, .lb-empty, .mk-empty, .ds-empty, .empty-state, [class$="-empty"]):not(.spx *){
   border:0 !important; border-radius:0 !important; background:rgb(var(--kw, 236 232 225) / .025) !important; box-shadow:inset 0 0 0 1px var(--line) !important; clip-path:var(--clip-sm);
@@ -1290,7 +1268,7 @@ body.sp-on .cu-rf-board .ds-h em, body.sp-on .cu-mj-sec h3 em{ display:inline-bl
 .spx .crate .see{ position:absolute; right:0; bottom:0; background:linear-gradient(90deg, transparent, var(--ks, #0e0f12) 14px); padding-left:18px; }
 /* --- pages au grand titre (Classement, Gestion, FAQ) et parcours : de l'air sous la barre du haut, numéro calé sur la première ligne du titre --- */
 body.sp-on.sp-nottl .spx.sp-top{ margin-bottom:26px; }
-#axRefresh{ padding:0 !important; }
+
 body.sp-on .cu-sec-h{ align-items:flex-start !important; }
 body.sp-on .cu-sec-h > .cu-sec-k{ align-self:flex-start !important; margin-top:2px; }
 /* onglets avec réglette glissante : le texte actif est sur l'aplat ambre, il doit rester sombre */

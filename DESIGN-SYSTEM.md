@@ -29,6 +29,7 @@ Vitrine vivante (toutes les briques rendues) : `/ds.html`
 | `cu-funnel.js` | `CUFunnel` : parcours en étapes (brique « Funnel » ci-dessous). Chargé avant `cu-trade.js`. |
 | `cu-trade.js` | `CUTrade` : page et panneau « Commerce » (achat-revente, où vendre). `cu-sell.js` garde les données UEX et la route en cours (`CUSell`). |
 | `cu-route.js` | `CURoute` : routes multi-arrêts de l'achat-revente (`/api/uex?q=multi`, calcul dans le navigateur, carte animée, feuille de route). |
+| `cu-admin.js` · `cu-admin.css` | `CUAdmin` : page Gestion (`.cu-adm` dans `.spx`). Quatre écrans (À traiter, Membres, Orgas, Chiffres), tous construits en liste `.ad-list` + fiche `.ad-p` ; sous 1000 px la fiche s'ouvre en plein écran, boutons en bas (`.ad-foot`), Retour du navigateur compris (`cu-history.js`). Une nouvelle demande à traiter = une entrée dans `queue()` + sa fiche dans `todoPane()`. |
 | `cu-img.js` | `CUImg` : toute image envoyée par un joueur (`shrink(file, {max, q, alpha})`, `fromCanvas(canvas, nom, opts)`) part en WebP léger ; GIF de logo limité à `CUImg.GIF_MAX` (1 Mo). Chargé avant `cu-app.js`. |
 | `cu-music.js` | `CUMusic` : radio de bord, un seul lecteur audio par page ; les stations sont celles des joueurs, ajoutées par `cu-radio.js` (`addStations`). |
 | `cu-arcade.js` | `CUArcade` : arcade de bord (site), moteur commun des jeux `cu-game-*.js` chargés à la demande. |
@@ -57,8 +58,8 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 
 | Brique | Classe / API | Où |
 |---|---|---|
-| Tuile biseautée | `.ds-tile` (alias `.cu-dk-t`, `.cu-act`, tuiles Gestion) | dashboard, overlay, Gestion, activité |
-| Titre de section HUD | `.ds-h` (alias `.cu-dk-t h3`, `.ax-ch h3`…) | partout |
+| Tuile biseautée | `.ds-tile` (alias `.cu-dk-t`, `.cu-act`) | dashboard, overlay, activité |
+| Titre de section HUD | `.ds-h` (alias `.cu-dk-t h3`…) | partout |
 | Voyant « en direct » | `.ds-live` | activité, aperçu, pouls |
 | Places d'un vaisseau | `CUKit.seats(pris, places)` → `.cu-slots` | tableau, fiche, dashboard, overlay, formulaire |
 | Équipage par vaisseau | `CUKit.manifest(vaisseaux)` → `.cu-man` | dashboard, overlay, aperçu du formulaire |

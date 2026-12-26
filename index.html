@@ -34,17 +34,18 @@
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/vendor/supabase-2.121.0.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
-<link rel="stylesheet" href="/cu-app.css?v=10">
-<link rel="stylesheet" href="/cu-ui.css?v=120">
-<link rel="stylesheet" href="/cu-ds.css?v=61">
-<link rel="stylesheet" href="/cu-q.css?v=6">
-<link rel="stylesheet" href="/cu-sp.css?v=21">
-<link rel="stylesheet" href="/cu-skin.css?v=8">
+<link rel="stylesheet" href="/cu-app.css?v=11">
+<link rel="stylesheet" href="/cu-ui.css?v=121">
+<link rel="stylesheet" href="/cu-ds.css?v=62">
+<link rel="stylesheet" href="/cu-q.css?v=7">
+<link rel="stylesheet" href="/cu-sp.css?v=22">
+<link rel="stylesheet" href="/cu-skin.css?v=9">
 <link rel="stylesheet" href="/cu-rescue.css?v=3">
 <link rel="stylesheet" href="/cu-ovfilm.css?v=2">
 <link rel="stylesheet" href="/cu-tour.css?v=3">
-<link rel="stylesheet" href="/cu-org.css?v=5">
-<link rel="stylesheet" href="/cu-looks.css?v=14">
+<link rel="stylesheet" href="/cu-org.css?v=6">
+<link rel="stylesheet" href="/cu-admin.css?v=1">
+<link rel="stylesheet" href="/cu-looks.css?v=15">
 <link rel="stylesheet" href="/cu-medal.css?v=1">
 </head>
 <body class="cu-shell">
@@ -638,71 +639,8 @@
       </div>
     </section>
 
-    <!-- DASHBOARD ADMIN -->
+    <!-- GESTION : contenu construit par cu-admin.js -->
     <section id="view-admin-dash" hidden>
-      <div class="ax">
-        <header class="ax-head">
-          <div>
-            <p class="ax-sub" id="axUpdated"></p>
-          </div>
-          <div class="ax-head-r">
-            <div class="ax-seg" id="admPeriod" role="group">
-              <button type="button" class="on" data-d="7" onclick="setAdmPeriod(7)" data-i18n="admP7">7 JOURS</button>
-              <button type="button" data-d="30" onclick="setAdmPeriod(30)" data-i18n="admP30">30 JOURS</button>
-            </div>
-            <button type="button" class="ax-icon" onclick="loadAdmin()" id="axRefresh" data-i18n-title="admRefresh" title="Actualiser" aria-label="Actualiser">
-              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="8" height="2"/><rect x="2" y="5" width="2" height="6"/><rect x="3" y="11" width="8" height="2"/><rect x="12" y="8" width="2" height="4"/><rect x="10" y="1" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="10" y="5" width="2" height="2"/></g></svg>
-            </button>
-          </div>
-        </header>
-        <div class="ax-note" id="admSqlNote" hidden></div>
-
-        <section class="ax-todo" id="axTodo" aria-live="polite"></section>
-
-        <div class="ax-hero" id="admKpis"></div>
-
-        <div class="ax-insights" id="axInsights" hidden></div>
-
-        <div class="ax-grid">
-          <article class="ax-card ax-span2">
-            <header class="ax-ch"><h3 data-i18n="admDailyT">Visiteurs par jour</h3><span class="ax-chs" data-i18n="admDailyS">30 derniers jours</span></header>
-            <div id="admDaily"></div>
-          </article>
-          <article class="ax-card">
-            <header class="ax-ch"><h3 data-i18n="admHealthT">Santé de la marketplace</h3><span class="ax-chs" id="axHealthPd"></span></header>
-            <div id="axHealth"></div>
-          </article>
-          <article class="ax-card ax-span2">
-            <header class="ax-ch"><h3 data-i18n="admFunnelT">Parcours des visiteurs</h3><span class="ax-chs" id="admFunnelPd"></span></header>
-            <div id="admFunnel"></div>
-          </article>
-          <article class="ax-card">
-            <header class="ax-ch"><h3 data-i18n="admSourcesT">D'où ils viennent</h3><span class="ax-chs" id="axSrcPd"></span></header>
-            <div id="admSources"></div>
-          </article>
-        </div>
-
-        <article class="ax-card" id="axMembersCard">
-          <header class="ax-ch ax-ch-mem"><h3><span data-i18n="members">Membres</span> <span class="ax-count" id="admMemCount"></span></h3></header>
-          <div class="ax-tools">
-            <label class="ax-search">
-              <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="1" width="6" height="2"/><rect x="1" y="3" width="2" height="6"/><rect x="9" y="3" width="2" height="6"/><rect x="3" y="9" width="6" height="2"/><rect x="10" y="10" width="2" height="2"/><rect x="12" y="12" width="2" height="2"/></g></svg>
-              <input type="search" id="memberSearchInput" data-i18n-ph="admSearchPh" placeholder="Nom, pseudo RSI ou shop…" oninput="filterMembers(this.value)">
-            </label>
-            <label class="ax-sort"><span data-i18n="admSortLbl">Trier</span>
-              <select id="axSort" onchange="setAdmSort(this.value)">
-                <option value="recent" data-i18n="admSortRecent">Inscription récente</option>
-                <option value="seen" data-i18n="admSortSeen">Dernière connexion</option>
-                <option value="listings" data-i18n="admSortListings">Nombre d'annonces</option>
-                <option value="name" data-i18n="admSortName">Nom (A → Z)</option>
-              </select>
-            </label>
-          </div>
-          <div class="ax-tabs" id="admMemChips" role="tablist"></div>
-          <div id="membersList" class="ax-mlist"></div>
-          <div id="courierAppsList" hidden></div>
-        </article>
-      </div>
     </section>
 
     <!-- PROFIL -->
@@ -1366,12 +1304,12 @@
 
 <script src="/cu-img.js?v=1"></script>
 <script src="/cu-medal.js?v=1"></script>
-<script src="/cu-app.js?v=24"></script>
+<script src="/cu-app.js?v=25"></script>
 <script src="/cu-custom.js?v=4"></script>
 <script src="/cu-dialog.js?v=3"></script>
 <script src="/cu-q.js?v=17"></script>
-<script src="/cu-safety.js?v=2"></script>
-<script src="/cu-shell.js?v=80"></script>
+<script src="/cu-safety.js?v=3"></script>
+<script src="/cu-shell.js?v=81"></script>
 <script src="/cu-faq.js?v=106"></script>
 <script src="/cu-crew.js?v=7"></script>
 <script src="/cu-rescue.js?v=2"></script>
@@ -1383,16 +1321,17 @@
 <script src="/cu-route.js?v=12" defer></script>
 <script src="/cu-trade.js?v=12" defer></script>
 <script src="/cu-refinery.js?v=4" defer></script>
-<script src="/cu-org.js?v=5" defer></script>
+<script src="/cu-org.js?v=6" defer></script>
+<script src="/cu-admin.js?v=1" defer></script>
 <script src="/cu-company.js?v=13"></script>
-<script src="/cu-history.js?v=2"></script>
+<script src="/cu-history.js?v=3"></script>
 <script src="/cu-notify.js?v=18"></script>
 <script src="/cu-rank.js?v=4"></script>
-<script src="/cu-courier.js?v=2"></script>
+<script src="/cu-courier.js?v=3"></script>
 <script src="/cu-ovfilm.js?v=2"></script>
 <script src="/cu-ovpage.js?v=8"></script>
 <script src="/cu-music.js?v=11"></script>
-<script src="/cu-radio.js?v=3"></script>
+<script src="/cu-radio.js?v=4"></script>
 <script src="/cu-arcade.js?v=19"></script>
 <script src="/cu-dash.js?v=22"></script>
 <script src="/cu-activity.js?v=4"></script>

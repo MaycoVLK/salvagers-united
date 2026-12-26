@@ -199,12 +199,7 @@
       return op.apply(this, arguments);
     };
   }
-  // l'admin accepte / refuse aussi depuis la page Gestion : on passe par la même fonction (réponse au joueur)
-  function adminHooks(){
-    window.acceptCourierApp = async function(id){ var r = await sb.rpc('courier_review', { p_user:id, p_ok:true }); if(r.error){ var u = await sb.from('profiles').update({ is_courier:true, courier_request:'accepted' }).eq('id', id); if(u.error){ toast(T().err + u.error.message, true); return; } } try{ sweep(); loadAdmin(); }catch(e){} };
-    window.rejectCourierApp = async function(id){ var r = await sb.rpc('courier_review', { p_user:id, p_ok:false }); if(r.error){ var u = await sb.from('profiles').update({ courier_request:'rejected' }).eq('id', id); if(u.error){ toast(T().err + u.error.message, true); return; } } try{ sweep(); loadCourierApplications(); }catch(e){} };
-  }
-  function init(){ hooks(); adminHooks(); }
+  function init(){ hooks(); }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
   window.CUCourier = { promo:promo, apply:apply, refresh:refreshAll };
 })();

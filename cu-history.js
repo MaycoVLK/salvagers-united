@@ -40,7 +40,7 @@
     if(vis('view-profile')) return { t:'settings' };
     if(vis('view-public-profile')){ var pid = null; try{ pid = viewingProfileId; }catch(e){} return pid ? { t:'pubprofile', id:pid } : null; }
     if(vis('view-messages-mobile')) return { t:'msg' };
-    if(vis('view-admin-dash')) return { t:'admin' };
+    if(vis('view-admin-dash')) return window.CUAdmin ? window.CUAdmin.state() : { t:'admin' };
     if(vis('view-client-dash')){
       var ct = 'marketplace'; try{ ct = clientTab; }catch(e){}
       return ct === 'deliveries' ? { t:'orders' } : { t:'market', tab:ct };
@@ -66,7 +66,10 @@
           window.CU.go('market');
           if(s.tab && s.tab !== 'deliveries'){ try{ setClientTab(s.tab); }catch(e){} }
           break;
-        case 'admin': window.CU.go('admin'); break;
+        case 'admin':
+          // déjà sur la page (fiche refermée) : rien ne se recharge, la prochaine fiche ouverte a droit à son entrée
+          if(vis('view-admin-dash')) restoring = 0; else window.CU.go('admin');
+          if(window.CUAdmin) window.CUAdmin.set(s); return;
         case 'company': window.CU.go('company'); break;
         case 'shop': openSellerShop(s.id); break;
         case 'pubprofile': openPublicProfile(s.id); break;

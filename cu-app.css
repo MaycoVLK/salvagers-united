@@ -2000,32 +2000,16 @@
   .biz-ov{position:fixed; inset:0; z-index:500; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; padding:16px; overflow-y:auto;}
   .biz-box{width:min(620px,100%); background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:18px; display:flex; flex-direction:column; gap:14px; box-shadow:0 12px 40px #000c;}
   .biz-head{display:flex; align-items:center; justify-content:space-between; font-family:var(--f-legacy); font-size:24px; letter-spacing:2px; color:var(--text);}
-  .biz-head .sl{color:var(--accent);}
   .biz-x{background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer; padding:4px 8px;}
-  .biz-card{position:relative; display:grid; grid-template-columns:34% 1fr; grid-template-rows:1fr auto; gap:16px 20px; padding:22px; aspect-ratio:1.75/1; border:2px solid var(--accent); border-radius:6px; background:linear-gradient(var(--ks, #0f1412),var(--ks, #050606)); box-shadow:0 0 22px var(--accent-dim); overflow:hidden; text-decoration:none; color:inherit; isolation:isolate; transition:transform .2s, box-shadow .2s;}
-  .biz-card:hover{transform:translateY(-2px); box-shadow:0 0 30px var(--accent-dim);}
-  .biz-card > *{position:relative; z-index:2;}
-  .biz-card > .shop-texture-layer{position:absolute; z-index:0;}
-  .biz-card > .shop-frame-layer, .biz-card > .shop-frame-extra{z-index:1;}
-  .biz-logo{grid-row:1; width:100%; aspect-ratio:1/1; align-self:center; border:2px solid var(--accent); background:var(--bg2); color:var(--accent); display:flex; align-items:center; justify-content:center; padding:10px; overflow:hidden; position:relative; border-radius:4px;}
-  .biz-logo svg{width:100%; height:100%;}
-  .biz-logo img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
-  .biz-info{grid-row:1; display:flex; flex-direction:column; justify-content:center; gap:5px; min-width:0;}
-  .biz-kicker{font-size:.7rem; letter-spacing:2px; color:var(--muted); text-transform:uppercase;}
-  .biz-kicker .sl{color:var(--accent);}
-  .biz-name{font-family:var(--f-legacy); font-size:clamp(28px,7vw,50px); line-height:.95; color:#e8fff4; word-break:break-word; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
-  .biz-owner{color:var(--accent); font-size:.85rem;}
-  .biz-loc{color:var(--muted); font-size:.7rem; display:flex; align-items:center; gap:5px;}
-  .biz-loc .icon{width:11px; height:11px;}
-  .biz-foot{grid-column:1/-1; grid-row:2; display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:2px solid var(--accent); padding-top:10px; font-size:.78rem; color:#e8fff4;}
-  .biz-foot b{background:var(--accent); color:var(--kon, #050606); font-weight:400; padding:6px 12px; letter-spacing:1px; font-size:.7rem; white-space:nowrap;}
+  .biz-card{display:block; border-radius:10px; overflow:hidden; aspect-ratio:1200/630; background:var(--bg2);}
+  .biz-card img{display:block; width:100%; height:auto;}
   .biz-hint{margin:0; color:var(--muted); font-size:.78rem;}
   .biz-link-row{display:flex; gap:8px;}
   .biz-link-row input{flex:1; min-width:0; font-size:.78rem;}
   .biz-actions{display:flex; gap:8px; flex-wrap:wrap;}
   .biz-actions button{flex:1 1 auto;}
   .biz-actions button[hidden]{display:none;}
-  @media (max-width:520px){ .biz-card{padding:14px; gap:10px 14px; grid-template-columns:36% 1fr;} .biz-link-row{flex-direction:column;} .biz-foot{font-size:.7rem;} }
+  @media (max-width:520px){ .biz-link-row{flex-direction:column;} }
   /* ===== Bannière shop : mobile plus compact (logo à gauche du titre, titre qui passe à la ligne, actions pleine largeur) ===== */
   @media (max-width:600px){
     .shop-banner-card{padding:16px !important;}

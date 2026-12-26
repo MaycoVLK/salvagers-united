@@ -103,7 +103,7 @@
       ]
     },
     {
-      "source": "/(cu-logo.png|cu-logo.webp|apple-touch-icon.png|og-cover.png)",
+      "source": "/(cu-logo.png|cu-logo.webp|apple-touch-icon.png|og-cover.png|manifest.webmanifest|icons/.*)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     xml = rss('Couriers United — new on the marketplace', L.SITE + '/marketplace', 'New items and blueprints for sale by Star Citizen players.', L.SITE + '/feeds/market.xml', items);
   } else {
     const jobs = await L.q('jobs?select=id,category,is_pirate,title,description,reward,system,location,slots,taken,status,starts_at,created_at&status=in.(open,full)&order=created_at.desc&limit=50');
-    const items = jobs.map(j => ({ title: `[${CAT[j.category] || 'Job'}${j.is_pirate ? ' · Pirate' : ''}] ${j.title}`, link: L.SITE + jobUrl(j), guid: 'job-' + j.id, at: j.created_at, img: `${L.SITE}/api/ogimg?job=${j.id}`,
+    const items = jobs.map(j => ({ title: `[${CAT[j.category] || 'Job'}${j.is_pirate ? ' · Pirate' : ''}] ${j.title}`, link: L.SITE + jobUrl(j), guid: 'job-' + j.id, at: j.created_at, img: `${L.SITE}/api/ogimg?job=${j.id}&v=2`,
       desc: [j.system && j.system !== 'Any' ? j.system : 'Any system', j.location, j.reward > 0 ? L.fmt(j.reward) + ' reward' : null, j.starts_at ? 'starts ' + new Date(j.starts_at).toUTCString() : null, `${+j.taken || 0}/${+j.slots || 1} slots`].filter(Boolean).join(' · ') + (j.description ? ' — ' + String(j.description).slice(0, 240) : '') }));
     xml = rss('Couriers United — jobs & events', L.SITE + '/jobs', 'New contracts and events posted by Star Citizen players: escorts, bounties, crews, mining, salvage.', L.SITE + '/feeds/jobs.xml', items);
   }

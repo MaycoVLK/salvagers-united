@@ -36,5 +36,5 @@ module.exports = async (req, res) => {
     { '@type': 'ListItem', position: 1, name: 'Couriers United', item: L.SITE + '/' },
     { '@type': 'ListItem', position: 2, name: 'Marketplace', item: L.SITE + '/marketplace' },
     { '@type': 'ListItem', position: 3, name: shop.shop_name, item: L.SITE + canon } ] }];
-  L.send(res, L.layout({ title: `${shop.shop_name} — Star Citizen shop (${listings.length + bps.length} items) | Couriers United`, desc, path: canon, body, jsonld, image: L.SB_URL + '/storage/v1/object/public/marketplace-photos/' + shop.id + '/card.png' }));
+  L.send(res, L.layout({ title: `${shop.shop_name} — Star Citizen shop (${listings.length + bps.length} items) | Couriers United`, desc, path: canon, body, jsonld, image: L.SITE + '/api/ogimg?shop=' + shop.id + '&v=2' }));
 };

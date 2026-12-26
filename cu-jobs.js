@@ -119,6 +119,7 @@
   };
   function T(){ return TXT[window.CU.lang()]; }
   function esc(s){ return window.CU.esc(s); }
+  function httpsUrl(u){ u = String(u || ''); return /^https:\/\//i.test(u) ? u : '#'; }   // lien envoyé par un joueur : jamais « javascript: » ni autre
 
   var CATS = ['event','bounty','crew','taxi','escort','cargo','mining','salvage','rescue','other'];
   var FLEET = CATS.slice();   // tous les types ont les mêmes options : vaisseaux et places, date et heure, co-organisateur (seul l'event les exige)
@@ -481,7 +482,7 @@
     var mission = '';
     if(!mine && take && ['accepted','submitted','rejected','approved','validated'].indexOf(take.status) !== -1){   // (l'organisateur à bord n'a pas de preuve à envoyer)
       mission = '<section class="cu-jsec"><h4>' + esc(t.yourMission) + ' <span class="cu-jstatus s-t-' + take.status + '">' + esc(stName(j, take.status)) + '</span></h4>' + (isGroup(j) && take.status === 'rejected' && j.status === 'open' ? '<p class="ds-note tone-warn">' + esc(t.rejHint) + '</p>' : '') +
-        (take.proof_url ? '<a class="cu-proof" href="' + esc(take.proof_url) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + esc(take.proof_url) + '" alt=""></a>' : '') +
+        (take.proof_url ? '<a class="cu-proof" href="' + esc(httpsUrl(take.proof_url)) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + esc(take.proof_url) + '" alt=""></a>' : '') +
         (isGroup(j) ? (['accepted','approved'].indexOf(take.status) !== -1 && (j.status === 'open' || j.status === 'full') ? '<div class="cu-jact"><button type="button" class="btn-cancel" data-j="abandon" data-id="' + id + '">' + esc(t.leave) + '</button></div>' : '') :
         take.status === 'accepted' || take.status === 'rejected' ? '<p class="cu-jhint">' + esc(t.proofHint) + '</p>' +
           '<form class="cu-jproof" data-id="' + id + '"><label>' + esc(t.file) + '<input type="file" accept="image/*" name="f"></label>' +
@@ -495,7 +496,7 @@
       takersHtml = '<section class="cu-jsec"><h4>' + esc(t.takers) + '</h4>' + (takers.length ? takers.map(function(x){
         return '<div class="cu-taker"><div class="cu-taker-h"><button type="button" class="cu-taker-n" data-j="profile" data-u="' + x.taker_id + '">' + esc(nameOf(x.taker_id)) + '</button>' +
           '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span></div>' +
-          (x.proof_url ? '<a class="cu-proof" href="' + esc(x.proof_url) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + esc(x.proof_url) + '" alt=""></a>' : (j.proof_required ? '<p class="cu-jhint">' + esc(t.noProof) + '</p>' : '')) +
+          (x.proof_url ? '<a class="cu-proof" href="' + esc(httpsUrl(x.proof_url)) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + esc(x.proof_url) + '" alt=""></a>' : (j.proof_required ? '<p class="cu-jhint">' + esc(t.noProof) + '</p>' : '')) +
           (x.proof_note ? '<p class="cu-jnote">' + esc(x.proof_note) + '</p>' : '') +
           '<div class="cu-jact">' + (x.status === 'submitted' || x.status === 'accepted' ? '<button type="button" class="btn-primary" data-j="ok" data-id="' + id + '" data-u="' + x.taker_id + '">' + esc(isGroup(j) ? t.approve : t.validate) + '</button>' : '') +
           (x.status === 'submitted' ? '<button type="button" class="btn-cancel" data-j="ko" data-id="' + id + '" data-u="' + x.taker_id + '">' + esc(t.reject) + '</button>' : '') +

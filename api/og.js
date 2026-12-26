@@ -8,7 +8,8 @@ const num = n => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' 
 function setMeta(html, attr, key, value) {
   const re = new RegExp(`<meta ${attr}="${key.replace(/[:.]/g, '\\$&')}" content="[^"]*">`);
   const tag = `<meta ${attr}="${key}" content="${L.esc(value)}">`;
-  return re.test(html) ? html.replace(re, tag) : html.replace('</head>', tag + '\n</head>');
+  // fonction et non texte : un titre contenant « $' » ou « $` » recopierait sinon des morceaux de page (injection)
+  return re.test(html) ? html.replace(re, () => tag) : html.replace('</head>', () => tag + '\n</head>');
 }
 
 module.exports = async (req, res) => {
@@ -16,6 +17,7 @@ module.exports = async (req, res) => {
   let html;
   try {
     const r = await fetch(`https://${req.headers.host}/index.html`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('index ' + r.status);   // ne jamais mettre en cache une page d'erreur
     html = await r.text();
   } catch (e) { res.writeHead(302, { Location: '/' }); res.end(); return; }
   try {

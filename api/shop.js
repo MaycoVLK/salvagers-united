@@ -20,7 +20,7 @@ async function getShop(id){
 
 module.exports = async (req, res) => {
   const id = String(req.query.id || '');
-  const base = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'couriers-united.space');
+  const base = 'https://www.couriers-united.space';   // jamais l'en-tête Host : la réponse est mise en cache pour tous
   if (!/^[0-9a-fA-F-]{36}$/.test(id)) { res.writeHead(302, { Location: base + '/' }); res.end(); return; }
   const shop = await getShop(id);
   const name = (shop && shop.shop_name) || 'Couriers United';

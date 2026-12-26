@@ -36,6 +36,9 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 ## Sécurité
 - Les URL de webhook Discord et le token du bot vivent **uniquement en base**, jamais dans le code ni dans le dépôt. Ne jamais manipuler le token du bot.
 - Ne jamais remettre de clé UEX dans le code client.
+- **Tout texte venu d'un joueur passe par `escHtml` / `esc` avant `innerHTML`** (message, nom, lieu, URL d'image, et aussi les champs JSON libres comme `orders.items[].qty`). Un lien de joueur : `https://` seulement.
+- supabase-js est hébergé sur le site (`vendor/supabase-<version>.js`), jamais chargé depuis un CDN. En-têtes de sécurité dans `vercel.json`.
+- `sql/2026-12-26-securite.sql` : gardes sur `profiles` (rôle, coursier) et `jobs` ; `sql/2026-12-26-audit-lecture-seule.sql` : état des droits de la base.
 - Navigateur de Victor : naviguer et lire seulement, dans des onglets séparés refermés ensuite. Ne jamais saisir d'identifiants, ne jamais publier à sa place.
 
 ## Routines

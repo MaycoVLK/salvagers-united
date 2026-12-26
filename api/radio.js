@@ -34,11 +34,11 @@ const keysOf = row => row ? [row.cover_key].concat((row.tracks || []).map(t => t
 const rnd = () => require('crypto').randomBytes(9).toString('hex');
 
 // liste les objets du bucket (préfixe r/), pagination ListObjectsV2
-async function listAll() {
+async function listAll(prefix) {
   const e = R2.env(), host = `${e.account}.r2.cloudflarestorage.com`, path = `/${e.bucket}`, out = [];
   let token = '';
   for (let page = 0; page < 50; page++) {
-    const q = { 'list-type': '2', prefix: 'r/', 'max-keys': '1000' }; if (token) q['continuation-token'] = token;
+    const q = { 'list-type': '2', prefix: prefix || 'r/', 'max-keys': '1000' }; if (token) q['continuation-token'] = token;
     const qs = Object.keys(q).sort().map(k => `${R2._enc(k)}=${R2._enc(q[k])}`).join('&');
     const r = await fetch(`https://${host}${path}?${qs}`, { headers: R2.signHeaders({ method: 'GET', host, path, qs, id: e.id, secret: e.secret }) });
     if (!r.ok) throw new Error('r2 list ' + r.status);
@@ -87,6 +87,14 @@ module.exports = async (req, res) => {
       const row = Array.isArray(q) ? q[0] : q;
       if ((+row.total_bytes || 0) + sum > TOTAL_MAX) return json(res, 507, { ok: false, error: 'storage_full' });
       if ((+row.mine_bytes || 0) + sum > MINE_MAX * 2) return json(res, 400, { ok: false, error: 'quota_mine' });
+      // ce que le joueur a VRAIMENT dans le stockage (la base ne compte que les fichiers publiés) : ses fichiers
+      // abandonnés depuis plus de 24 h sont effacés, et on refuse s'il en accumule trop.
+      const [objs, mine] = await Promise.all([listAll(pre), sb(`/rest/v1/player_radios?select=cover_key,tracks&owner_id=eq.${uid}`, token)]);
+      const used = new Set(); (mine || []).forEach(r => keysOf(r).forEach(k => used.add(k)));
+      const stale = objs.filter(o => o.key.startsWith(pre) && !used.has(o.key) && o.at && o.at < Date.now() - 24 * 3600e3);
+      await Promise.all(stale.slice(0, 60).map(o => R2.del(o.key)));
+      const kept = objs.filter(o => stale.indexOf(o) < 0);
+      if (kept.length + files.length > 60 || kept.reduce((a, o) => a + o.size, 0) + sum > MINE_MAX * 3) return json(res, 400, { ok: false, error: 'quota_mine' });
       const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
       const out = files.map(f => {
         const kind = f.kind === 'cover' ? 'cover' : 'track', type = String(f.type).toLowerCase();

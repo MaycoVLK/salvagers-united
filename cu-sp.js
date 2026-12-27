@@ -375,7 +375,7 @@
     var jn = jl.find(function(j){ return new Date(j.starts_at).getTime() > Date.now() - 6 * 3600000; });
     if(jn){
       var started = new Date(jn.starts_at).getTime() < Date.now();
-      return { kind:'job', cat:jn.category, k:(jn.category === 'event' ? t.job.ev : t.job.k) + ' ' + shortId(jn.id) + ' · ' + (started ? t.live : short(jn.starts_at)), a:jn.title, b:'', eta:new Date(jn.starts_at).getTime(), up:started, cdl:started ? t.since : t.start,
+      return { kind:'job', cat:jn.category, crew:(jn.slots || 1) > 1 ? { n:jn.slots, t:jn.taken || 0 } : null, k:(jn.category === 'event' ? t.job.ev : t.job.k) + ' ' + shortId(jn.id) + ' · ' + (started ? t.live : short(jn.starts_at)), a:jn.title, b:'', eta:new Date(jn.starts_at).getTime(), up:started, cdl:started ? t.since : t.start,
         steps:[[t.job.s1, (jn.taken || 0) + '/' + (jn.slots || 1), 2], [t.job.s2, jn.location || (jn.system || ''), started ? 2 : 1], [t.job.s3, hhmm(jn.starts_at), started ? 1 : 0]],
         btn:t.job.go, act:'job:' + jn.id, kin:w.CULook && w.CULook.kin && w.CULook.kin(jn) };
     }
@@ -596,7 +596,7 @@
             '<div class="sp-jpay"><span class="k">' + esc(t.jb.pay) + '</span>' + (j.reward ? '<b class="mono">' + num(j.reward) + '</b><span class="mono u">aUEC</span>' : '<span class="sp-jnopay">' + esc(t.jb.noPay) + '</span>') + '</div>' +
             '<div class="sp-jseats"><span class="k">' + esc(t.jb.crew) + '</span><span class="sp-jbarr"><i style="width:' + pct + '%"></i></span><span class="mono">' + taken + '/' + slots + '</span></div>' +
             cta + '</div></article>';
-      }).join('') : '<div class="plate sp-jempty">' + esc(t.jb.none) + '</div>') + '</div></div>';
+      }).join('') : '<div class="plate sp-jempty"><cu-emblem st="idle"></cu-emblem>' + esc(t.jb.none) + '</div>') + '</div></div>';
     return html;
   }
 

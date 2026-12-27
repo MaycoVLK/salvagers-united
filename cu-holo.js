@@ -160,7 +160,6 @@ function playing(){ return d.body.classList.contains('cu-mp-playing') || !!d.que
 /* ---------- où : [sélecteur, objet, réglages] ; data-holo dans la page l'emporte ---------- */
 var HOSTS = { neon:[
   ['.spx .crate .vis:not(:has(img))', 'crate', { y0:.5, sp:.45, lw:1.4 }],
-  ['.spx .sp-jimg:not(:has(img))', 'crates', { y0:.7, sp:.4, s:.92, lw:1.3 }],
   ['.spx .sp-dk-vis:not(.has-img)', 'crate', { y0:.6, sp:.4, lw:1.5, drag:1 }],
   ['.spx .sp-nav-w', 'eq', {}],
   ['body.sp-on .ds-fn-choices:not(.is-grid) > .ds-fn-choice[data-fn-pick]', '', { y0:.6, sp:.4, s:.92, lw:1.5 }],
@@ -168,7 +167,6 @@ var HOSTS = { neon:[
   ['body.sp-on .cu-rf-fn:has(.ds-fn-rows)', 'crystal', { y0:.3, sp:.4, drag:1 }]
 ], retro:[
   ['.spx .crate .vis:not(:has(img))', 'crate', { y0:.5, sp:.25 }],
-  ['.spx .sp-jimg:not(:has(img))', 'crates', { y0:.7, sp:.25, s:.92 }],
   ['.spx .sp-dk-vis:not(.has-img)', 'crate', { y0:.6, sp:.3, drag:1 }],
   ['.spx .sp-nav-w', 'wave', {}],
   ['.spx [data-holo="tape"]', 'tape', {}],

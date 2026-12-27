@@ -1800,7 +1800,8 @@ body.cu-sec-company #profileBackBtn{ display:none !important; }
 .cu-ph-handle:hover{ color:var(--ph); } .cu-ph-handle:hover svg{ opacity:1; }
 .cu-ph-desc{ margin:0; max-width:68ch; font-size:1.02rem; color:var(--text-2); line-height:1.55; white-space:pre-line; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
 .cu-ph-meta{ display:flex; flex-wrap:wrap; gap:6px 20px; font-size:.95rem; color:var(--muted); }
-.cu-ph-meta > span{ display:inline-flex; align-items:center; gap:7px; }
+.cu-ph-ship{ all:unset; cursor:pointer; min-height:24px; border-bottom:1px solid var(--line-2); color:inherit; } .cu-ph-ship:hover{ color:var(--accent); } .cu-ph-ship:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+.cu-ph-meta > :is(span, .cu-ph-ship){ display:inline-flex; align-items:center; gap:7px; }
 .cu-ph-meta svg{ flex:none; width:16px; height:16px; fill:none; stroke:var(--ph); stroke-width:1.7; }
 .cu-ph-stats{ grid-area:stats; align-self:end; display:flex; gap:30px; }
 .cu-ph-stats > *{ all:unset; display:flex; flex-direction:column; gap:5px; }
@@ -2689,7 +2690,7 @@ html.cu-ovengine body{ scrollbar-width:thin; }
 .cu-rk-row.is-me{ background:color-mix(in srgb, var(--ok) 7%, transparent); border-left:2px solid var(--ok); }
 .cu-rk-row.is-sticky{ cursor:default; margin-top:8px; border-top:1px dashed var(--line-2); }
 .cu-rk-empty{ display:flex; flex-direction:column; align-items:center; gap:14px; padding:34px 16px; border:1px dashed var(--line-2); text-align:center; color:var(--text-2); }
-.cu-rk-empty p{ margin:0; max-width:52ch; }
+.cu-rk-empty p{ margin:0; max-width:52ch; } :is(.cu-rk-empty, .sp-jempty) > cu-emblem{ width:210px; height:150px; margin:0 auto 6px; }
 /* bande du Marché */
 .cu-rk-strip{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:12px 16px; border:1px solid color-mix(in srgb, #ffd166 35%, var(--line)); background:linear-gradient(90deg, color-mix(in srgb, #ffd166 8%, transparent), transparent 60%), var(--panel); }
 .cu-rk-strip[hidden]{ display:none; }

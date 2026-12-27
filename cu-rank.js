@@ -111,7 +111,7 @@
     if(!v){ box.innerHTML = '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(t.setup) + '</b></div></div>'; return; }
     var top = v.top || [], unit = t.units[S.kind], u1 = t.unit1[S.kind], mine = me();
     if(!top.length){
-      box.innerHTML = '<div class="cu-rk-empty"><p>' + esc(t.empty[S.kind]) + '</p><button type="button" class="btn-primary" data-rk="go">' + esc(S.kind === 'courier' ? t.goC : t.go) + ' ›</button></div>';
+      box.innerHTML = '<div class="cu-rk-empty"><cu-emblem st="idle"></cu-emblem><p>' + esc(t.empty[S.kind]) + '</p><button type="button" class="btn-primary" data-rk="go">' + esc(S.kind === 'courier' ? t.goC : t.go) + ' ›</button></div>';
       return;
     }
     var podium = [top[1], top[0], top[2]].map(function(p, i){

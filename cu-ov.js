@@ -682,8 +682,9 @@ function tourStart(news){
   var keys = []; if(tourNews) tourNews.slice().reverse().forEach(function(x){ (x.overlay || []).forEach(function(k){ if(keys.indexOf(k) < 0) keys.push(k); }); });
   tourL = tourNews ? [-1].concat(keys.map(function(k){ return TSTEPS.findIndex(function(s){ return s.k === k; }); }).filter(function(i){ return i >= 0; })) : TSTEPS.map(function(_, i){ return i; });
   if(!API) tourL = tourL.filter(function(i){ return i < 0 || ['live', 'link'].indexOf(TSTEPS[i].k) < 0; });
-  var box = d.createElement('div'); box.id = 'ovTour'; box.innerHTML = '<div class="spot none"></div><div class="tcard" role="dialog" aria-modal="true" aria-live="polite"></div>'; d.body.appendChild(box);
+  var box = d.createElement('div'); box.id = 'ovTour'; box.innerHTML = '<div class="spot none"></div><div class="tcard" role="dialog" aria-modal="true" aria-live="polite"></div><canvas aria-hidden="true"></canvas>'; d.body.appendChild(box);
   box.addEventListener('click', function(e){ e.stopPropagation(); var b = e.target.closest('[data-t]'); if(!b) return; var a = b.getAttribute('data-t'); if(a === 'skip') tourEnd(); else tourGo(tourI + (a === 'prev' ? -1 : 1)); });
+  tourPts(box);
   tourOn = true; site(function(){ if(tourOn) tourGo(0); });
   tourT = setInterval(function(){ if(tourOn) tourPlace(); }, 300);   // suit les panneaux s'ils bougent
 }
@@ -721,6 +722,18 @@ function tourMedia(st){
   if(st.k === 'arcade' || st.k === 'chess') try{ w.document.querySelector(st.k === 'chess' ? '.cu-arc-gc.is-chess' : '.cu-arc-grid').scrollIntoView({ block:'center' }); }catch(e){}
   if(st.k === 'myradio' && w) try{ var b = w.document.querySelector('.cu-mp-pop [data-mp="back"]'); if(b) b.click(); var m = w.document.querySelector('.cu-mp-pop .cu-mp-mk'); if(m) m.scrollIntoView({ block:'nearest' }); }catch(e){}
 }
+/* le cadre, le fil et l'emblème en nuage de points, comme la visite du site (cu-points.js) */
+var tourE = null, tourR = null, tourPk = '';
+function tourPts(box){
+  tourE = null; tourPk = ''; if(!window.CUPts) return;
+  tourE = window.CUPts.engine(box.querySelector('canvas'), { zone:function(){ return { left:0, top:0, right:innerWidth, bottom:innerHeight, width:innerWidth, height:innerHeight }; } });
+}
+function tourAim(r){   // r : la cible, ou rien (accueil, raccourcis)
+  tourR = r; if(!tourE) return; var k = tourI + (r ? 'g' : '') + (tourTap ? 't' : ''); if(k === tourPk){ tourE.kick(); return; } tourPk = k;
+  var H = window.CUPts.shape, st = TSTEPS[tourL[tourI]] || {}, c = d.querySelector('#ovTour .tcard'); c.classList.toggle('has-em', !!r);
+  if(!r){ tourE.go(H.none(), { dur:500 }); return; }
+  tourE.go(H.guide(function(){ return tourR || [innerWidth / 2, innerHeight / 2, 0, 0]; }, function(){ var b = c.getBoundingClientRect(), h = (c.querySelector('h3') || c).getBoundingClientRect(); return [b.left, b.top, b.width, b.height, h.left - b.left + 36, h.top - b.top + h.height / 2, 19]; }, st.k === 'sos'), { dur:1000 });
+}
 function tourRender(){
   var x = tx(), n = tourL.length, k = tourL[tourI], c = d.querySelector('#ovTour .tcard'), off = tourNews ? 1 : 0, last = tourI === n - 1; if(!c) return;
   if(k < 0){
@@ -740,7 +753,7 @@ function tourRender(){
 function tourPlace(){
   var box = $('ovTour'); if(!box) return;
   var spot = box.querySelector('.spot'), c = box.querySelector('.tcard'), st = TSTEPS[tourL[tourI]] || {}, r = zone(tourTap || st.s), W = innerWidth, H = innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, con = $('con').getBoundingClientRect(), x, y, P = 6, G = 16;
-  spot.classList.toggle('none', !r);
+  spot.classList.toggle('none', !r); tourAim(r ? [Math.max(4, r.left - P), Math.max(4, r.top - P), Math.min(W - 4, r.right + P) - Math.max(4, r.left - P), Math.min(H - 4, r.bottom + P) - Math.max(4, r.top - P)] : null);
   if(!r){ x = con.left + (con.width - cw) / 2; y = con.top + (con.height - ch) / 2.2; }
   else {
     spot.style.transform = 'translate(' + (r.left - P) + 'px,' + (r.top - P) + 'px)'; spot.style.width = (r.width + P * 2) + 'px'; spot.style.height = (r.height + P * 2) + 'px';
@@ -749,14 +762,16 @@ function tourPlace(){
   }
   c.style.left = Math.round(Math.max(8, Math.min(W - cw - 8, x))) + 'px'; c.style.top = Math.round(Math.max(8, Math.min(H - ch - 8, y))) + 'px';
 }
-function tourStop(){ if(!tourOn) return; tourOn = false; clearInterval(tourT); tourSeq++; tourTap = null; tourMedia({}); var b = $('ovTour'); if(b) b.remove(); }
+function tourStop(){ if(!tourOn) return; tourOn = false; clearInterval(tourT); tourSeq++; tourTap = null; tourMedia({}); if(tourE){ tourE.stop(); tourE = null; } var b = $('ovTour'); if(b) b.remove(); }
 function tourEnd(){
   if(!tourNews) lsSet('cuo-tour', 'done'); var top = (window.CU_NEWS || [])[0]; if(top) lsSet(newsKey(), top.id);
   tourStop(); tourNews = null; site(function(w){ try{ w.CUMusic.panel(false); w.CU.go('orders'); }catch(e){} });
 }
+var tourLater = 0;
 function tourMaybe(){
   setTimeout(function(){
     if(!live || !me() || tourOn || (window.CURescue && window.CURescue.isOpen())) return;
+    var fw = ew(); if(fw && fw.CUStart && fw.CUStart.pending()){ clearTimeout(tourLater); tourLater = setTimeout(tourMaybe, 1200); return; }   // la première connexion (dans le site) passe d'abord
     if(lsGet('cuo-tour', '') !== 'done') tourStart(); else { var nw = newsPending(); if(nw.length) tourStart(nw); }   // ensuite, seulement les nouveautés pas encore vues
   }, 700);
 }

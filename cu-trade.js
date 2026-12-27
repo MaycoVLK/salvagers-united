@@ -162,6 +162,11 @@
     function placeBy(id){ return placeList().filter(function(x){ return x.id === +id; })[0]; }
     function resBy(id){ return (comms || []).filter(function(x){ return x.id === +id; })[0]; }
 
+    // route choisie : le tracé en points, puis il se range dans le suivi en haut de la page
+    function takeRoute(info){
+      if(!window.CUSell || S.demo) return; var on = isOn(info); window.CUSell.setActive(on ? null : info); if(on || !window.CUPts) return;
+      var en = lang() === 'en'; window.CUPts.play({ obj:'route', from:document.activeElement, t:en ? 'Route set' : 'Route tracée', s:'+' + Math.round(info.total || 0).toLocaleString('fr-FR') + ' aUEC, ' + (info.min || '?') + ' min', land:['.cu-trade-now:not([hidden])', '.sp-trade'] });
+    }
     el.classList.add('cu-trade');
     el.innerHTML = '<div class="cu-sell-now cu-trade-now" hidden></div><div class="cu-trade-hot" hidden></div><div class="cu-trade-fn"></div><p class="cu-sell-src">' + esc(L().src) + ' <a href="https://uexcorp.space" target="_blank" rel="noopener">uexcorp.space ↗</a></p>';
     var nowEl = el.querySelector('.cu-trade-now'), host = el.querySelector('.cu-trade-fn'), hotEl = el.querySelector('.cu-trade-hot');
@@ -333,7 +338,7 @@
         cur = [];
         body.innerHTML = F().head(n, t.best3) + budgetBar() + '<div data-rt-host></div>' + more();
         rv = window.CURoute.view(body.querySelector('[data-rt-host]'), { G:j.multi, plans:plans, lang:lang, ship:{ scu:sh ? sh.scu : 1 },
-          isOn:isOn, onTake:function(info){ if(window.CUSell && !S.demo) window.CUSell.setActive(isOn(info) ? null : info); },
+          isOn:isOn, onTake:takeRoute,
           onEscort:opts.onEscort && !S.demo ? function(info){ opts.onEscort(info); } : null });
         return;
       }
@@ -383,7 +388,7 @@
       var g = e.target.closest('[data-goto]'); if(g){ var k = g.getAttribute('data-goto'); if(k === 'what'){ S.mode = ''; save(); f.steps(stepsFor('')); } f.go(k); return; }
       if(e.target.closest('[data-retry]')){ f.repaint(); return; }
       var db = e.target.closest('[data-det]'); if(db){ var rc = db.closest('.ds-fn-rc'), op = !rc.classList.contains('is-open'); rc.classList.toggle('is-open', op); db.setAttribute('aria-expanded', op); db.textContent = op ? L().detX : L().det; return; }
-      var tk = e.target.closest('[data-take]'); if(tk && window.CUSell && !S.demo){ var info = cur[+tk.getAttribute('data-take')]; if(!info) return; window.CUSell.setActive(isOn(info) ? null : info); return; }
+      var tk = e.target.closest('[data-take]'); if(tk && window.CUSell && !S.demo){ var info = cur[+tk.getAttribute('data-take')]; if(!info) return; takeRoute(info); return; }
       var es = e.target.closest('[data-escort]'); if(es && opts.onEscort && !S.demo){ var x = cur[+es.getAttribute('data-escort')]; if(x) opts.onEscort(x); return; }
       var dn = e.target.closest('[data-sell="done"]'); if(dn && window.CUSell) window.CUSell.clear();
     });

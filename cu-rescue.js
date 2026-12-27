@@ -199,6 +199,7 @@
       closePrompt();
       try{ C.changed(j, true); }catch(e){}
       setMine(j).then(function(){ paint(true); });
+      if(window.CUPts) window.CUPts.play({ sos:1, from:btn, t:L() === 'en' ? 'SOS sent' : 'SOS lancé', s:L() === 'en' ? 'Stay where you are' : 'Reste où tu es', keep:'sos', land:['.cu-rs-sonar'] });
     });
   }
   function cancel(quiet){
@@ -255,7 +256,7 @@
   /* ---------------------------------------------------------------- écrans */
   function mode(){ return R.done ? 'done' : R.mine ? 'mine' : R.run ? 'run' : F.step; }
   function hold(act, label){ return '<button type="button" class="cu-rs-hold" data-rs-hold="' + act + '"><i class="f"></i><span>' + esc(label) + '</span></button>'; }
-  function sonar(cls){ return '<div class="cu-rs-sonar ' + (cls || '') + '" aria-hidden="true"><i></i><i></i><i></i><u></u><b>' + svg(CROSS) + '</b>' + (/is-come|is-run/.test(cls || '') ? '<em></em>' : '') + '</div>'; }
+  function sonar(cls){ return '<div class="cu-rs-sonar ' + (cls || '') + '" aria-hidden="true">' + (window.CUPts ? '<cu-beacon' + (cls === 'is-call' ? '' : ' ok') + '></cu-beacon>' : '<i></i><i></i><i></i>') + '<u></u><b>' + svg(CROSS) + '</b>' + (/is-come|is-run/.test(cls || '') ? '<em></em>' : '') + '</div>'; }
   function steps(list, n){ return '<ol class="cu-rs-steps">' + list.map(function(l, i){ return '<li class="' + (i < n ? 'is-done' : i === n ? 'is-now' : '') + '"><i></i><span>' + esc(l) + '</span></li>'; }).join('') + '</ol>'; }
   function facts(j, more){ var t = T(); return '<dl class="cu-rs-facts"><div><dt>' + esc(t.place) + '</dt><dd>' + esc(placeOf(j) || '—') + '</dd></div><div><dt>' + esc(t.reward) + '</dt><dd class="acc">' + esc(money(j.reward)) + '</dd></div>' + more + '</dl>'; }
   function askBtn(act, label, sure){ return '<button type="button" class="cu-rs-quiet' + (R.ask ? ' is-sure' : '') + '" data-rs="' + act + '">' + esc(R.ask ? sure : label) + '</button>'; }

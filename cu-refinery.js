@@ -314,12 +314,15 @@
     function launch(){
       var n = mins(), t = T(); if(!n || S.busy || !S.where || !S.mat){ if(!S.mat) f.go('mat'); else if(!S.where) f.go('where'); return; }
       S.busy = true;
-      var go = host.querySelector('[data-rf-go]'); if(go) go.disabled = true;
+      var go = host.querySelector('[data-rf-go]'), fx = w.CUPts; if(go) go.disabled = true;
+      if(fx) fx.begin(go);
       add({ location:S.where, material:S.mat, mins:n }).then(function(j){
-        S.busy = false; S.last = j; board(); f.go('done');
+        S.busy = false; S.last = j; board();
+        if(!fx){ f.go('done'); return; }
+        var en = lang() === 'en'; fx.end({ obj:'rock', obj2:'ingot', t:en ? 'Refining started' : 'Raffinage lancé', s:(en ? 'Ready in ' : 'Prêt dans ') + fmtMins(n).trim() + (en ? ', we will let you know' : ', on te prévient'), land:['#cuRefPage .ds-fn-rail .ds-fn-seg:last-child', '.ds-fn-rail .ds-fn-seg:last-child'] }).then(function(){ f.go('done'); });
       }, function(e){
         S.busy = false; if(go) go.disabled = false;
-        var m = t[errCode(e)] || t.err; if(o.toast) o.toast(m, true); else if(C.toast) C.toast(m, true); else if(w.cuAlert) w.cuAlert(m);
+        var m = t[errCode(e)] || t.err; if(fx) fx.fail(m); else if(o.toast) o.toast(m, true); else if(C.toast) C.toast(m, true); else if(w.cuAlert) w.cuAlert(m);
       });
     }
     host.addEventListener('click', function(e){

@@ -12,7 +12,7 @@
     fr:{
       k:'Centre d\'aide · Couriers United', a:'Questions', b:'fréquentes',
       l:'Tout ce qu\'il faut savoir pour décrocher des jobs, monter ton crew, livrer et progresser entre joueurs.',
-      tour:'Relancer la visite guidée', tourS:'2 min · 21 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
+      tour:'Relancer la visite guidée', tourS:'1 min · 8 étapes', ph:'Rechercher une question…', none:'Aucune réponse ne correspond. Pose ta question sur Discord, on te répond vite.',
       cats:'Catégories', count:'{n} questions', cap:'Canal d\'assistance',
       sec:[
         { id:'gen', t:'Démarrer', s:'Le site en deux minutes.', q:[
@@ -21,6 +21,7 @@
           ['Dois-je avoir un compte pour regarder ?','L\'accueil, le marché, les blueprints et les objets recherchés se consultent sans compte. Les jobs, la dispo crew, les livraisons et la messagerie demandent une connexion Discord (un clic).'],
           ['Qu\'est-ce que vous voyez de mon compte Discord ?','Seulement ton pseudo, ton avatar et ton identifiant Discord (pour le bot qui t\'envoie un rappel en message privé). Jamais ton mot de passe ni tes messages.'],
           ['À quoi sert le Dashboard ?','À te dire quoi faire maintenant. En haut, ta mission en cours si tu en as une, sinon une idée : la meilleure route pour ton vaisseau, un job qui part, une livraison à prendre, un joueur qui cherche ce que tu vends. Clique sur les choix juste dessous (ou glisse du doigt) pour en voir une autre, « Autre chose » pour en tirer de nouvelles. Plus bas, ce qui attend une réponse et ce qui a bougé depuis ta dernière visite.'],
+          ['Comment changer mon vaisseau principal ou son nom ?','À la première connexion, on te demande avec quoi tu voles et comment tu l\'appelles. Pour en changer : ton profil, « Vaisseau ». Il s\'affiche sur ta page, et Commerce calcule tes routes avec.'],
           ['Comment changer le style du site ?','Clique sur ton nom, puis « Apparence » : Terminal, Néon, Matériel de bord ou Rétro, chacun avec ses couleurs. Les pages et le menu ne bougent pas. Ton choix te suit sur tes appareils et dans l\'overlay, où il se change aussi depuis les réglages.'],
           ['C\'est un site officiel ?','Non. C\'est un projet communautaire, non affilié à Cloud Imperium Games. Star Citizen® est une marque de Cloud Imperium Rights LLC.']
         ]},
@@ -157,7 +158,7 @@
     en:{
       k:'Help center · Couriers United', a:'Frequently asked', b:'questions',
       l:'Everything you need to land jobs, build your crew, deliver and progress between players.',
-      tour:'Replay the guided tour', tourS:'2 min · 21 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
+      tour:'Replay the guided tour', tourS:'1 min · 8 steps', ph:'Search a question…', none:'No answer matches. Ask on Discord, we reply fast.',
       cats:'Categories', count:'{n} questions', cap:'Support channel',
       sec:[
         { id:'gen', t:'Getting started', s:'The site in two minutes.', q:[
@@ -166,6 +167,7 @@
           ['Do I need an account to browse?','The home page, market, blueprints and wanted items are open to everyone. Jobs, crew availability, deliveries and messages need a Discord sign-in (one click).'],
           ['What do you see from my Discord account?','Only your username, avatar and Discord ID (so the bot can send you a reminder by DM). Never your password or your messages.'],
           ['What is the Dashboard for?','Telling you what to do now. At the top, your current mission if you have one, otherwise an idea: the best route for your ship, a job about to leave, a delivery to take, a player looking for what you sell. Click the choices right below (or swipe) to see another one, "Something else" for new ones. Further down, what needs an answer and what changed since your last visit.'],
+          ['How do I change my main ship or its name?','On your first visit we ask what you fly and what you call it. To change it: your profile, "Ship". It shows on your page, and Trade computes your routes with it.'],
           ['How do I change the site style?','Click your name, then "Appearance": Terminal, Neon, Ship hardware or Retro, each with its own colours. Pages and menu stay where they are. Your choice follows you across your devices and in the overlay, where you can also change it from the settings.'],
           ['Is this an official site?','No. It\'s a community project, not affiliated with Cloud Imperium Games. Star Citizen® is a trademark of Cloud Imperium Rights LLC.']
         ]},

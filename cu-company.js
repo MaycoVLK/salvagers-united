@@ -24,7 +24,7 @@
       off:{ seller:'Pas encore de shop', courier:'Pas encore coursier', jobber:'Aucune mission' },
       cta:{ seller:'Ouvrir mon shop', courier:'Devenir coursier', jobber:'Voir les jobs' },
       contact:'Message', share:'Partager', copy:'Copier le pseudo RSI', copied:'Pseudo copié : ', stats:['ventes', 'livraisons', 'missions', 'succès'], on:'En ligne', edit:'Personnaliser', settings:'Réglages', admin:'Fiche admin',
-      newL:'Annonce', since:'Membre depuis', back:'Retour', backCo:'Ma boutique',
+      newL:'Annonce', shipE:'Changer mon vaisseau principal', shipA:'Ajouter mon vaisseau', since:'Membre depuis', back:'Retour', backCo:'Ma boutique',
       ach:'Succès', achS:'Ce que ce joueur a accompli sur Couriers United.', achSeller:'Vendeur', achCourier:'Coursier',
       careerT:'Carrières',
       tabs:{ listings:'Annonces', blueprints:'Blueprints', requests:'Recherchés' },
@@ -40,7 +40,7 @@
       off:{ seller:'No shop yet', courier:'Not a courier yet', jobber:'No mission yet' },
       cta:{ seller:'Open my shop', courier:'Become a courier', jobber:'See jobs' },
       contact:'Message', share:'Share', copy:'Copy the RSI handle', copied:'Handle copied: ', stats:['sales', 'deliveries', 'missions', 'achievements'], on:'Online', edit:'Customize', settings:'Settings', admin:'Admin file',
-      newL:'New listing', since:'Member since', back:'Back', backCo:'My shop',
+      newL:'New listing', shipE:'Change my main ship', shipA:'Add my ship', since:'Member since', back:'Back', backCo:'My shop',
       ach:'Achievements', achS:'What this player has achieved on Couriers United.', achSeller:'Seller', achCourier:'Courier',
       careerT:'Careers',
       tabs:{ listings:'Listings', blueprints:'Blueprints', requests:'Wanted' },
@@ -169,7 +169,10 @@
     if(created){ try{ since = new Date(created).toLocaleDateString(L() === 'en' ? 'en-GB' : 'fr-FR', { month:'short', year:'numeric' }); }catch(e){} }
     var meta = [];
     if(loc) meta.push('<span>' + ic('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>') + esc(loc) + '</span>');
-    if(p && (p.ship_name || p.ship_class)) meta.push('<span>' + ic('<path d="M12 3 19 20l-7-3.8L5 20z"/>') + esc([p.ship_name, p.ship_class].filter(Boolean).join(' · ')) + '</span>');
+    // le vaisseau principal : sur ma page, un clic le change (cu-start.js)
+    var ship = p ? [p.ship_name, p.ship_class].filter(Boolean).join(' · ') : '', shipIc = ic('<path d="M12 3 19 20l-7-3.8L5 20z"/>');
+    if(own && !set && window.CUStart) meta.push('<button type="button" class="cu-ph-ship" data-ph="ship" title="' + esc(t.shipE) + '">' + shipIc + esc(ship || t.shipA) + '</button>');
+    else if(ship) meta.push('<span>' + shipIc + esc(ship) + '</span>');
     if(since) meta.push('<span>' + ic('<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>') + esc(t.since) + ' ' + esc(since) + '</span>');
     var canSell = !!shop || (p && (p.is_seller || p.role === 'admin'));
     var share = shop ? '<button type="button" class="gear-btn" data-ph="share" title="' + esc(t.share) + '" aria-label="' + esc(t.share) + '">' + SHARE + '</button>' : '';
@@ -301,6 +304,7 @@
     head.addEventListener('click', function(e){
       var b = e.target.closest('[data-ph]'); if(!b || !cur) return;
       var a = b.getAttribute('data-ph'), id = cur.id;
+      if(a === 'ship'){ window.CUStart.edit(); return; }
       try{
         if(a === 'msg'){ e.stopPropagation(); openChat(id); }
         else if(a === 'tab'){ if(window.CUSp) window.CUSp.coTab(b.getAttribute('data-v')); }

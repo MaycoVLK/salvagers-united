@@ -343,7 +343,6 @@ let currentView = 'client'; // 'client' | 'courier' | 'seller' | 'admin'
 // État du portail "pseudo RSI obligatoire" (première connexion) : 'idle' tant qu'il n'est pas requis,
 // 'booting' pendant l'écran de chargement BIOS, 'shown' une fois le portail affiché. Remis à 'idle' à la
 // déconnexion (voir onAuthStateChange) pour qu'un autre compte rejoue l'animation si besoin.
-let rsiGateState = 'idle'; // 'idle' | 'booting' | 'shown'
 const ALL_VIEWS = ['view-client-dash','view-create','view-courier-dash','view-admin-dash','view-profile','view-public-profile','view-seller-shop','view-seller-shop-edit','view-seller-create-listing','view-seller-create-blueprint','view-seller-create-resource','view-shop-all-listings','view-shop-all-blueprints','view-shop-all-resources','view-listing-detail','view-messages-mobile','view-shops-directory'];
 // Quitte aussi le mode "page messagerie mobile plein écran" (voir openMobileMessages()) à chaque
 // changement de vue, quel que soit le chemin emprunté pour naviguer ailleurs : on ne veut pas que la
@@ -422,12 +421,6 @@ const T = {
     progressionReset:"Progression réinitialisée.",
     confirmResetMember:"Réinitialiser toute la progression de {name} ? Statistiques, rangs, succès débloqués et historique des livraisons/ventes seront effacés définitivement.",
     toastSent:"COMMANDE ENVOYÉE !", toastUpdated:"MIS À JOUR !",
-    bootTitle:"Traitement en cours", bootError:"ERREUR", bootCloseBtn:"FERMER",
-    bootLinesListing:["Connexion au relais marché...", "Validation de l'annonce...", "Envoi des données au serveur...", "Publication du listing..."],
-    bootLinesBlueprint:["Connexion au catalogue de craft...", "Validation du blueprint...", "Envoi des données...", "Publication du blueprint..."],
-    bootLinesResource:["Connexion au réseau d'approvisionnement...", "Validation de la demande...", "Envoi de l'annonce...", "Publication de l'objet recherché..."],
-    bootLinesOrder:["Connexion au réseau de livraison...", "Vérification de la disponibilité en boutique...", "Calcul de l'itinéraire...", "Envoi de la commande...", "Notification des coursiers disponibles..."],
-    bootLinesFirstLogin:["Connexion au réseau Couriers United...", "Chargement du profil pilote...", "Synchronisation des données..."],
     orderUnbuyableError:"Commande impossible : introuvable en boutique en jeu, donc non livrable —",
     navProfile:"PROFIL", profileTitle:"Profil", defaultLocTitle:"Lieu de livraison par défaut", saveDefaultLoc2:"ENREGISTRER",
     becomeCourierBtn:"DEMANDER À DEVENIR COURSIER", courierPending:"Ta candidature est en attente de validation par l'administrateur.",
@@ -450,7 +443,6 @@ const T = {
     courierAdTitle:"Envie de rejoindre les coursiers Couriers United ?", courierAdSub:"Livre des commandes, gagne des aUEC et débloque des succès.", courierAdBtn:"JE VEUX ME LANCER DANS LA LIVRAISON",
     sellerAdTitle:"Envie d'ouvrir ta propre boutique sur Couriers United ?", sellerAdSub:"Vends tes objets, gère ton stock et débloque des succès de vendeur.", sellerAdBtn:"JE VEUX OUVRIR MA BOUTIQUE", 
     rsiTitle:"Pseudo RSI (Handle)", rsiHint:"Permet aux autres membres de t'ajouter facilement en jeu.", phRsiHandle:"ex: Mayco_SC", savedRsi:"PSEUDO RSI ENREGISTRÉ !",
-    rsiGateTitle:"IDENTIFICATION PILOTE", rsiGateHint:"Renseigne ton pseudo RSI pour accéder au site. Ça permet aux autres membres de t'ajouter facilement en jeu pour échanger et livrer.", rsiGateBtn:"VALIDER ET ACCÉDER AU SITE",
     soundNotifTitle:"Sons de notification", soundNotifHint:"Joue un petit son quand tu reçois un message ou une nouvelle course (coursiers).", soundOn:"🔊 ACTIVÉS", soundOff:"🔇 COUPÉS", soundPreviewBtn:"▶ TESTER LE SON",
     presOn:"En ligne", presOff:"Hors ligne", onlineMembersTitle:"Membres en ligne", onlineCouriersAvailTitle:"Dispo maintenant", onlineCrewAv:"Crew available", onlineCourierAv:"Courier available", onlineKCrew:"Crew", onlineKCourier:"Coursier", onlineYou:"toi", onlineIdle:"En ligne", onlineUntil:"jusqu'à {t}", onlineAlone:"Personne d'autre en ligne pour l'instant.", onlineMyAvail:"Ma dispo", onlineMsg:"Message", onlineAllMembersTitle:"En ligne", onlineNoneYet:"Personne pour le moment",
     availForDeliveryTitle:"Disponible pour livrer", availForDeliveryHint:"Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.", availForDeliveryOn:"DISPONIBLE", availForDeliveryOff:"DEVENIR DISPONIBLE", dutyK:"Livraisons", dutyOn:"Disponible", dutyOff:"Indisponible", dutyHintOn:"Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.",
@@ -559,10 +551,6 @@ const T = {
     waitingCourierHandoff:"En attente que le vendeur remette l'objet à un coursier.",
     assignedCourierLbl:"Coursier assigné :",
     buyerRequestDeliveryBtn:"DEMANDER UNE LIVRAISON PAR COURSIER", buyerDeliveryRequestedNote:"Livraison par coursier demandée — en attente de la réponse du vendeur.", sellerDeliveryWantedNote:"🚚 Le client souhaite une livraison par coursier.",
-    bootLogin:["COURIERS UNITED — AUTHENTIFICATION","VÉRIFICATION IDENTITÉ DISCORD.......OK","CHARGEMENT DU PROFIL................OK"],
-    bootClient:["CHARGEMENT MODULE CLIENT.SYS.........OK","SYNCHRONISATION DES COMMANDES........OK"],
-    bootCourier:["CHARGEMENT MODULE COURSIER.SYS.......OK","VÉRIFICATION BADGE D'ACCÈS...........OK"],
-    bootAdmin:["CHARGEMENT MODULE ADMIN.SYS...........OK","ACCÈS PRIVILÈGES ADMINISTRATEUR.......OK"]
   },
   en: {
     tagline:"Inter-system deliveries · Stanton · Nyx · Pyro", logout:"LOG OUT",
@@ -596,12 +584,6 @@ const T = {
     progressionReset:"Progression reset.",
     confirmResetMember:"Reset all progression for {name}? Stats, ranks, unlocked achievements and delivery/sales history will be permanently erased.",
     toastSent:"ORDER SENT!", toastUpdated:"UPDATED!",
-    bootTitle:"Processing request", bootError:"ERROR", bootCloseBtn:"CLOSE",
-    bootLinesListing:["Connecting to market relay...", "Validating listing...", "Sending data to server...", "Publishing listing..."],
-    bootLinesBlueprint:["Connecting to crafting catalog...", "Validating blueprint...", "Sending data...", "Publishing blueprint..."],
-    bootLinesResource:["Connecting to supply network...", "Validating request...", "Sending listing...", "Publishing desired item..."],
-    bootLinesOrder:["Connecting to delivery network...", "Checking shop availability...", "Calculating route...", "Sending order...", "Notifying available couriers..."],
-    bootLinesFirstLogin:["Connecting to the Couriers United network...", "Loading pilot profile...", "Syncing data..."],
     orderUnbuyableError:"Order blocked: not found in any in-game shop, so it can't be delivered —",
     navProfile:"PROFILE", profileTitle:"Profile", defaultLocTitle:"Default delivery location", saveDefaultLoc2:"SAVE",
     becomeCourierBtn:"REQUEST TO BECOME A COURIER", courierPending:"Your application is pending admin review.",
@@ -624,7 +606,6 @@ const T = {
     courierAdTitle:"Want to join the Couriers United couriers?", courierAdSub:"Deliver orders, earn aUEC and unlock achievements.", courierAdBtn:"I WANT TO START DELIVERING",
     sellerAdTitle:"Want to open your own shop on Couriers United?", sellerAdSub:"Sell your items, manage your stock and unlock seller achievements.", sellerAdBtn:"I WANT TO OPEN MY SHOP", 
     rsiTitle:"RSI Handle", rsiHint:"Lets other members add you easily in-game.", phRsiHandle:"e.g. Mayco_SC", savedRsi:"RSI HANDLE SAVED!",
-    rsiGateTitle:"PILOT IDENTIFICATION", rsiGateHint:"Enter your RSI handle to access the site. It lets other members add you easily in-game for trading and deliveries.", rsiGateBtn:"CONFIRM AND ENTER THE SITE",
     soundNotifTitle:"Notification sounds", soundNotifHint:"Plays a short sound when you get a message or a new order (couriers).", soundOn:"🔊 ON", soundOff:"🔇 OFF", soundPreviewBtn:"▶ TEST SOUND",
     presOn:"Online", presOff:"Offline", onlineMembersTitle:"Online members", onlineCouriersAvailTitle:"Available now", onlineCrewAv:"Crew available", onlineCourierAv:"Courier available", onlineKCrew:"Crew", onlineKCourier:"Courier", onlineYou:"you", onlineIdle:"Online", onlineUntil:"until {t}", onlineAlone:"Nobody else online right now.", onlineMyAvail:"My availability", onlineMsg:"Message", onlineAllMembersTitle:"Online", onlineNoneYet:"No one right now",
     availForDeliveryTitle:"Available for delivery", availForDeliveryHint:"Show clients you're ready to take on deliveries right now.", availForDeliveryOn:"AVAILABLE", availForDeliveryOff:"BECOME AVAILABLE", dutyK:"Deliveries", dutyOn:"Available", dutyOff:"Unavailable", dutyHintOn:"Customers see you as available. Switch it off when you stop delivering.",
@@ -733,10 +714,6 @@ const T = {
     waitingCourierHandoff:"Waiting for the seller to hand the item to a courier.",
     assignedCourierLbl:"Assigned courier:",
     buyerRequestDeliveryBtn:"REQUEST A COURIER DELIVERY", buyerDeliveryRequestedNote:"Courier delivery requested — waiting on the seller's response.", sellerDeliveryWantedNote:"🚚 The buyer would like a courier delivery.",
-    bootLogin:["COURIERS UNITED — AUTHENTICATION","CHECKING DISCORD IDENTITY...........OK","LOADING PROFILE.....................OK"],
-    bootClient:["LOADING MODULE CLIENT.SYS............OK","SYNCING ORDERS.......................OK"],
-    bootCourier:["LOADING MODULE COURIER.SYS...........OK","CHECKING ACCESS BADGE................OK"],
-    bootAdmin:["LOADING MODULE ADMIN.SYS.............OK","ADMIN PRIVILEGES GRANTED.............OK"]
   }
 };
 let LANG = 'en';
@@ -1187,22 +1164,15 @@ function routeApp(){
   hideAllViews();
   updateProfileChip();
 
-  // Pseudo RSI obligatoire avant d'accéder à quoi que ce soit d'autre, quel que soit le rôle : plutôt que
-  // de renvoyer vers la page profil, on joue l'écran de chargement façon BIOS (même famille que les envois
-  // d'annonces) puis on affiche un portail dédié qui bloque tout le reste tant que le pseudo n'est pas
-  // enregistré (voir runFirstLoginGateBoot / saveRsiHandleGate). rsiGateState évite de relancer l'animation
-  // à chaque appel de routeApp() pendant que le portail est déjà affiché ou en cours de chargement.
+  // Pseudo RSI obligatoire avant d'accéder à quoi que ce soit d'autre : la première connexion (cu-start.js) s'affiche
+  // toute seule tant qu'il manque, puis rappelle routeApp().
   if(profile && !(profile.rsi_handle || '').trim()){
     $('adminViewBar').hidden = true;
     $('createOrderBtn').hidden = true;
     updatePageTitle();
-    if(rsiGateState === 'idle'){
-      rsiGateState = 'booting';
-      runFirstLoginGateBoot();
-    }
+    if(window.CUStart) window.CUStart.open();
     return;
   }
-  if(rsiGateState !== 'idle'){ rsiGateState = 'idle'; $('rsiGateOverlay').hidden = true; }
   $('profileBackBtn').hidden = false;
 
   const views = availableViews();
@@ -1350,6 +1320,8 @@ async function submitChatMessage(ev){
   const text = input ? input.value.trim() : '';
   if(!text || !currentMsgThreadPartnerId) return false;
   input.value = '';
+  if(window.CUPts){ const f = ev.target, btn = (f && f.querySelector && f.querySelector('button[type="submit"], button:not([type])')) || input, n0 = document.querySelectorAll('.chat-bubble-row.mine').length;
+    window.CUPts.micro(btn, () => { const l = document.querySelectorAll('.chat-bubble-row.mine'), b = l.length > n0 && l[l.length - 1].querySelector('.chat-bubble'); return b && b.offsetWidth ? b : null; }); }
   await sendChatMessage(currentMsgThreadPartnerId, text);
   return false;
 }
@@ -2062,19 +2034,14 @@ async function saveDefaultLocation(){
 }
 
 // --- BOOT ---
-function playBoot(view, done){
-  const boot = $('boot'); boot.hidden = false; boot.textContent = '';
-  const d = T[LANG];
-  const lines = [...d.bootLogin, ...(view==='client'?d.bootClient : view==='courier'?d.bootCourier : d.bootAdmin)];
-  let i = 0;
-  function next(){
-    if(i < lines.length){ boot.textContent += lines[i] + "\n"; i++; setTimeout(next, 220); }
-    else{
-      const cur = document.createElement('span'); cur.className='cursor'; boot.appendChild(cur);
-      setTimeout(() => { boot.hidden = true; done(); }, 350);
-    }
-  }
-  next();
+// Retour sur le site : une fois par session, l'emblème salue le joueur par-dessus la page déjà prête (cu-points.js).
+// Jamais sur un lien partagé ni pendant la première connexion.
+function helloAgain(){
+  try{
+    if(!window.CUPts || !profile || !(profile.rsi_handle || '').trim() || location.search || location.pathname !== '/' || (window.CUStart && window.CUStart.due()) || sessionStorage.getItem('cu-hello')) return;
+    sessionStorage.setItem('cu-hello', '1');
+    window.CUPts.hello(profile.rsi_handle, '.sp-main .hz-holo');
+  }catch(e){}
 }
 
 function enterAppRoute(){
@@ -2088,13 +2055,9 @@ function enterAppRoute(){
   if(snap && !hadPending) restoreFormState(snap);
 }
 function enterApp(){
-  const v = effectiveView();
-  if(!hasBooted && v){
-    hasBooted = true;
-    playBoot(v, () => { enterAppRoute(); });
-  } else {
-    enterAppRoute();
-  }
+  const first = !hasBooted; hasBooted = true;
+  enterAppRoute();
+  if(first) helloAgain();
 }
 // --- LIEN DE PARTAGE D'UNE BOUTIQUE : https://couriers-united.space/?shop=<id> ---
 // L'identifiant est mis de côté (sessionStorage) dès l'arrivée sur le site, pour survivre à la redirection
@@ -2486,24 +2449,24 @@ $('sendBtn').addEventListener('click', async ()=>{
     status: 'pending'
   };
   $('sendBtn').disabled = true;
-  bootOverlayStart(T[LANG].bootLinesOrder);
+  actionStart($('sendBtn'));
   // Bloque la commande si un des objets demandés n'est pas achetable en boutique en jeu (donc non livrable).
   const badItems = await findUnbuyableItems(items);
   if(badItems.length){
     $('sendBtn').disabled = false;
-    await bootOverlayFinish(T[LANG].orderUnbuyableError+' '+badItems.join(', '), true);
+    await actionFail(T[LANG].orderUnbuyableError+' '+badItems.join(', '));
     return;
   }
   const { data: newOrder, error } = await sb.from('orders').insert(payload).select().single();
   $('sendBtn').disabled = false;
-  if(error){ await bootOverlayFinish(T[LANG].bootError+': '+error.message, true); return; }
+  if(error){ await actionFail(error); return; }
   trackEvent('order_created');
   notifyAllCouriers(newOrder && newOrder.id);
   sweep();
   pixelBurst($('sendBtn'));
-  await bootOverlayFinish(T[LANG].toastSent);
+  await actionDone('order');
   $('items').innerHTML=''; itemCount=0; addItem(); calc(); resetDeadlinePicker();
-  routeApp();
+  routeApp(); actionGo('order');
 });
 
 // --- SHIP TRACK (animation de progression) ---
@@ -3059,9 +3022,9 @@ async function submitOfferModal(){
   if(error){ alert('Erreur : '+error.message); return; }
   trackEvent('inquiry_sent');
   pushNotification(listing.seller_id, 'seller_marketplace', newInquiry ? newInquiry.id : null);
-  pixelBurst($('offerModalSendBtn'));
-  toastShow(d.inquirySent);
+  actionStart($('offerModalSendBtn'));
   closeOfferModal();
+  actionDone('offer');
   openMsgThreadForNewRequest(listing.seller_id);
 }
 let marketplaceFeedCache = [];
@@ -3618,8 +3581,9 @@ async function submitResourceOfferModal(){
   }).select('id').single();
   if(error){ alert('Erreur : '+error.message); return; }
   pushNotification(resourceOfferModalSellerId, 'seller_resource_offer', newOffer ? newOffer.id : null);
-  toastShow(d.resourceOfferSent);
+  actionStart(document.activeElement);
   closeResourceOfferModal();
+  actionDone('offer');
   openMsgThreadForNewRequest(resourceOfferModalSellerId);
 }
 async function cancelResourceOffer(id){
@@ -6024,11 +5988,11 @@ async function createListing(){
   const category_id = parseInt($('listingCategory').value, 10) || null;
   if(!category_id || !ITEM_CATEGORY_BY_ID[category_id]){ alert(d.categoryRequired); $('listingCategory').focus(); return; }
   const tags = listingTagsArray();
-  bootOverlayStart(d.bootLinesListing);
+  actionStart(document.activeElement);
   if(editingListingId){
     const id = editingListingId;
     const { error } = await sb.from('marketplace_listings').update({ item_name, description, price, quantity, tags, is_stock, category_id }).eq('id', id);
-    if(error){ await bootOverlayFinish(d.bootError+': '+error.message, true); return; }
+    if(error){ await actionFail(error); return; }
     if(pendingListingPhotoFile){
       const ext = (pendingListingPhotoFile.name.split('.').pop() || 'jpg').toLowerCase();
       const path = `${session.user.id}/${id}.${ext}`;
@@ -6040,12 +6004,12 @@ async function createListing(){
     }
     editingListingId = null;
     resetListingForm();
-    await bootOverlayFinish(d.listingUpdated);
-    routeApp();
+    await actionDone('listing', d.listingUpdated, id);
+    routeApp(); actionGo('listing', true);
     return;
   }
   const { data, error } = await sb.from('marketplace_listings').insert({ seller_id: session.user.id, item_name, description, price, quantity, tags, is_stock, category_id }).select().single();
-  if(error){ await bootOverlayFinish(d.bootError+': '+error.message, true); return; }
+  if(error){ await actionFail(error); return; }
   if(pendingListingPhotoFile){
     const ext = (pendingListingPhotoFile.name.split('.').pop() || 'jpg').toLowerCase();
     const path = `${session.user.id}/${data.id}.${ext}`;
@@ -6058,8 +6022,8 @@ async function createListing(){
   notifyAllUsersOfNewListing(data.id, session.user.id);
   resetListingForm();
   trackEvent('listing_created'); myShopStateCache = null;
-  await bootOverlayFinish(d.listingSaved);
-  routeApp();
+  await actionDone('listing', '', data.id);
+  routeApp(); actionGo('listing');
 }
 async function deleteListing(id){
   if(!await cuConfirm(T[LANG].confirmDeleteListing)) return;
@@ -6422,11 +6386,11 @@ async function createBlueprint(){
   const category_id = parseInt($('blueprintCategory').value, 10) || null;
   if(!category_id || !ITEM_CATEGORY_BY_ID[category_id]){ alert(d.categoryRequired); $('blueprintCategory').focus(); return; }
   const payload = { item_name, category_id, description: description || null, materials, price_turnkey: price_turnkey || null, price_client_mats: price_client_mats || null };
-  bootOverlayStart(d.bootLinesBlueprint);
+  actionStart(document.activeElement);
   if(editingBlueprintId){
     const id = editingBlueprintId;
     const { error } = await sb.from('blueprints').update(payload).eq('id', id);
-    if(error){ await bootOverlayFinish(d.bootError+': '+error.message, true); return; }
+    if(error){ await actionFail(error); return; }
     if(pendingBlueprintPhotoFile){
       const ext = (pendingBlueprintPhotoFile.name.split('.').pop() || 'jpg').toLowerCase();
       // Le dossier de 1er niveau doit rester l'id du vendeur (pas "blueprints/...") pour matcher la policy
@@ -6440,12 +6404,12 @@ async function createBlueprint(){
     }
     editingBlueprintId = null;
     resetBlueprintForm();
-    await bootOverlayFinish(d.blueprintUpdated);
-    routeApp();
+    await actionDone('blueprint', d.blueprintUpdated);
+    routeApp(); actionGo('blueprint');
     return;
   }
   const { data, error } = await sb.from('blueprints').insert({ seller_id: session.user.id, ...payload }).select().single();
-  if(error){ await bootOverlayFinish(d.bootError+': '+error.message, true); return; }
+  if(error){ await actionFail(error); return; }
   if(pendingBlueprintPhotoFile){
     const ext = (pendingBlueprintPhotoFile.name.split('.').pop() || 'jpg').toLowerCase();
     const path = `${session.user.id}/blueprints/${data.id}.${ext}`;
@@ -6457,8 +6421,8 @@ async function createBlueprint(){
   }
   resetBlueprintForm();
   trackEvent('blueprint_created'); myShopStateCache = null;
-  await bootOverlayFinish(d.blueprintSaved);
-  routeApp();
+  await actionDone('blueprint');
+  routeApp(); actionGo('blueprint');
 }
 async function deleteBlueprint(id){
   if(!await cuConfirm(T[LANG].confirmDeleteBlueprint)) return;
@@ -6522,10 +6486,12 @@ async function sendBlueprintContactMsg(mode){
     blueprint_id: bpContactModalBlueprintId, seller_id: sellerId, buyer_id: session.user.id,
     mode, price: price || null, message: message || null, status: 'pending'
   }).select('id').single();
+  const bpBtn = document.activeElement;
+  if(error){ closeBlueprintContactModal(); alert('Erreur : '+error.message); return; }
+  actionStart(bpBtn);
   closeBlueprintContactModal();
-  if(error){ alert('Erreur : '+error.message); return; }
   pushNotification(sellerId, 'seller_blueprint_request', newReq ? newReq.id : null);
-  toastShow(d.bpMsgSent);
+  actionDone('offer');
   openMsgThreadForNewRequest(sellerId);
 }
 // Détecte le marqueur BP_REQ_MARK en tête d'un ANCIEN message de chat (avant la migration vers la table
@@ -8175,14 +8141,14 @@ async function createResourceRequest(){
   const price = priceRaw ? (parseFloat(priceRaw) || null) : null;
   const note = $('resourceNote').value.trim();
   if(!item_name){ alert('Erreur : renseigne une ressource recherchée.'); return; }
-  bootOverlayStart(d.bootLinesResource);
+  actionStart(document.activeElement);
   const { data, error } = await sb.from('resource_requests').insert({ seller_id: session.user.id, item_name, quantity, price, note: note || null, status: 'open' }).select().single();
-  if(error){ await bootOverlayFinish(d.bootError+': '+error.message, true); return; }
+  if(error){ await actionFail(error); return; }
   $('resourceName').value=''; $('resourceQty').value='1'; $('resourcePrice').value=''; $('resourceNote').value='';
   if(data) notifyAllUsersOfResourceRequest(data.id, session.user.id);
-  await bootOverlayFinish(d.resourceRequestSaved);
+  await actionDone('wanted');
   if(typeof effectiveView === 'function' && effectiveView() === 'client') clientTab = 'resources';
-  routeApp();
+  routeApp(); actionGo('wanted');
 }
 let myResourceRequestsCache = [];
 async function loadMyDesiredItems(){
@@ -8637,61 +8603,13 @@ async function acceptOrder(id){
   sweep(); loadCourierData();
 }
 
-// Séquence de validation d'une livraison (côté coursier), jouée AVANT le rechargement du tableau de bord.
+// Livraison validée (côté coursier) : la caisse devient l'argent gagné, puis va se ranger dans la carrière.
 function deliveredSequenceFx(orderId, commission){
-  return new Promise(resolve => {
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const card = document.querySelector('#deliveryMainWrap .mk-del');
-    if(!card || reduce){ resolve(); return; }
-    const d = T[LANG];
-    const btn = card.querySelector('.mk-del-actions .mk-btn:not(.ghost)');
-    // 1) le bouton se charge (couche qui se remplit, comme l'upvote) puis passe au vert
-    if(btn){
-      btn.classList.add('fx-busy');
-      const ov = document.createElement('span');
-      ov.className = 'upv-ov'; ov.setAttribute('data-tex','none');
-      ov.style.setProperty('--dur','.75s'); ov.style.setProperty('--ease','cubic-bezier(.4,0,.2,1)');
-      ov.style.justifyContent = 'center';
-      ov.innerHTML = btn.innerHTML;
-      const pat = document.createElement('span'); pat.className = 'upv-pat'; ov.appendChild(pat);
-      btn.appendChild(ov);
-      const head = document.createElement('span'); head.className = 'upv-head';
-      head.style.setProperty('--dur','.75s'); head.style.setProperty('--ease','cubic-bezier(.4,0,.2,1)');
-      btn.appendChild(head);
-      setTimeout(() => { ov.remove(); head.remove(); btn.classList.add('fx-done'); btn.textContent = '✓ ' + String((d.statusShort && d.statusShort.delivered) || 'Delivered').toUpperCase(); }, 780);
-    }
-    // 2) la barre de progression va jusqu'au bout, le vaisseau arrive
-    const track = card.querySelector('.ship-track');
-    if(track){
-      const fill = track.querySelector('.rail-fill'); if(fill) fill.style.width = '100%';
-      const ship = track.querySelector('.ship-icon'); if(ship) ship.style.left = '100%';
-      track.querySelectorAll('.stage').forEach(st => st.classList.add('done'));
-      track.querySelectorAll('.stage-label').forEach(st => st.classList.add('done'));
-    }
-    // 3) la carte passe au vert, un contour vert fait le tour du cadre
-    setTimeout(() => {
-      card.classList.add('del-done');
-      const ring = document.createElement('span'); ring.className = 'upv-ring';
-      ring.style.setProperty('--accent','#3dff7a'); ring.style.setProperty('--dur','1.2s'); ring.style.borderRadius = '6px';
-      card.appendChild(ring);
-      setTimeout(() => ring.remove(), 1300);
-    }, 600);
-    // 4) la marge gagnée est mise en avant et monte au-dessus de la ligne
-    setTimeout(() => {
-      const mar = card.querySelector('.mk-mar');
-      if(mar){
-        mar.classList.add('del-pop');
-        const cr = card.getBoundingClientRect(), mr = mar.getBoundingClientRect();
-        const fl = document.createElement('div'); fl.className = 'del-float';
-        fl.textContent = '+' + fmtNum(Number(commission) || 0) + ' aUEC';
-        fl.style.left = (mr.right - cr.left - 4) + 'px'; fl.style.top = (mr.top - cr.top - 6) + 'px';
-        card.appendChild(fl); setTimeout(() => fl.remove(), 1800);
-        pixelBurst(mar, 16);
-      } else { pixelBurst(card, 16); }
-    }, 900);
-    setTimeout(resolve, 2500);
-  });
+  if(!window.CUPts) return Promise.resolve();
+  const en = LANG === 'en';
+  return window.CUPts.play({ obj:'crate', obj2:'coins', from:document.activeElement, t:en ? 'Delivered' : 'Livré', s:Number(commission) > 0 ? '+' + fmtNum(Number(commission)) + ' aUEC' : '', land:['#deliveryMainWrap', '.sp-main .hz-holo'] });
 }
+
 async function advanceOrder(id, next){
   // Avant de marquer livrée : on s'assure de connaître les systèmes de l'itinéraire (en parallèle du reste).
   const routeReady = next === 'delivered' ? ensureRouteSystems(id) : null;
@@ -8906,138 +8824,30 @@ function toastShow(msg, danger){
   setTimeout(() => { t.classList.remove('show'); t.classList.remove('danger'); }, 2600);
 }
 
-// --- ÉCRAN DE CHARGEMENT "BIOS" (annonce marketplace/blueprint/desired item/commande) -----------------------
-// bootOverlayStart() ouvre l'écran et lance le log + la barre de progression ; bootOverlayFinish() est
-// appelée une fois qu'on connaît le résultat réel de l'envoi (succès ou erreur) — elle complète la barre à
-// 100%, affiche le message de confirmation adapté à l'action, PUIS referme. La durée totale visible est
-// toujours d'au moins BOOT_MIN_DURATION ms (2s par défaut), même si l'envoi réel a été quasi instantané :
-// bootOverlayFinish attend le temps restant avant de conclure, pour garder un effet de chargement cohérent
-// plutôt qu'un flash. Si l'envoi réel est anormalement lent, l'écran reste affiché jusqu'à son retour (pas
-// de timeout artificiel qui masquerait un vrai problème réseau).
-const BOOT_MIN_DURATION = 2000;
-let bootStartedAt = 0;
-let bootPercentRAF = null;
-const BOOT_ICON_OK = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="12" y="2" width="2" height="2"/><rect x="10" y="4" width="2" height="2"/><rect x="8" y="6" width="2" height="2"/><rect x="6" y="8" width="2" height="2"/><rect x="4" y="10" width="2" height="2"/><rect x="2" y="8" width="2" height="2"/></g></svg>`;
-const BOOT_ICON_ERR = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="currentColor"><rect x="3" y="3" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/></g></svg>`;
-function animateBootPercent(target, duration){
-  cancelAnimationFrame(bootPercentRAF);
-  const el = $('bootProgressPct');
-  const start = parseFloat(el.textContent) || 0;
-  const t0 = performance.now();
-  function step(t){
-    const p = Math.min(1, (t - t0) / duration);
-    el.textContent = Math.round(start + (target - start) * p);
-    if(p < 1) bootPercentRAF = requestAnimationFrame(step);
-  }
-  bootPercentRAF = requestAnimationFrame(step);
+// --- ACTIONS EN NUAGE DE POINTS (cu-points.js) : l'emblème pendant l'envoi, puis l'objet de l'action qui va se ranger
+// dans la page (« land »). actionStart(bouton) au départ, actionDone(action, texte) si la base a dit oui, actionFail(erreur) sinon.
+const ACT_FX = {
+  order:     { obj:'crate', land:['.sp-main .hz-holo'], keep:'crate', fr:['Commande envoyée', 'Les coursiers sont prévenus'], en:['Order sent', 'Couriers have been notified'] },
+  listing:   { obj:'tag', land:['.sp-crates > .crate:not(.sp-sk)', '.sp-main .sp-crates'], fr:['En vente', 'Ton annonce est sur le Market'], en:['On sale', 'Your listing is on the Market'] },
+  blueprint: { obj:'plan', land:['[data-cotab="blueprints"]', '.sp-cohost .cu-ph'], fr:['Blueprint en ligne', 'Les clients peuvent te le commander'], en:['Blueprint online', 'Clients can order it from you'] },
+  wanted:    { obj:'find', land:['[data-cotab="requests"]', '.sp-main .sp-crates'], fr:['Recherche lancée', 'Les vendeurs vont te répondre'], en:['Search posted', 'Sellers will reply to you'] },
+  offer:     { obj:'bubble', land:['#messagesPanel:not([hidden]) .msg-thread-items > :last-child', '#view-messages-mobile:not([hidden]) .msg-thread-items > :last-child'], fr:['Demande envoyée', 'La réponse arrivera dans ta messagerie'], en:['Request sent', 'The answer will reach your messages'] }
+};
+function actionStart(btn){ if(window.CUPts) window.CUPts.begin(btn); }
+async function actionDone(kind, text, id){   // id : la caisse exacte à encadrer dans le Market
+  const a = ACT_FX[kind], t = a[LANG] || a.fr, land = id ? ['[data-crate="' + id + '"]'].concat(a.land) : a.land;
+  if(window.CUPts) await window.CUPts.end({ obj:a.obj, land:land, keep:a.keep, t:text ? text.replace(/[.!]+$/, '') : t[0], s:text ? '' : t[1] });
+  else toastShow(text || t[0]);
 }
-function bootOverlayStart(lines){
-  const d = T[LANG];
-  bootStartedAt = performance.now();
-  $('bootTitle').textContent = d.bootTitle;
-  const overlay = $('bootOverlay');
-  overlay.hidden = false;
-  const confirmBox = $('bootConfirm');
-  confirmBox.hidden = true;
-  confirmBox.classList.remove('boot-confirm-error');
-  $('bootConfirmCloseBtn').hidden = true;
-  bootCloseResolver = null;
-  const logBox = $('bootLogLines');
-  logBox.innerHTML = '';
-  const fill = $('bootProgressFill');
-  fill.style.transition = 'none';
-  fill.style.width = '0%';
-  $('bootProgressPct').textContent = '0';
-  void fill.offsetWidth; // force reflow avant d'activer la transition
-  const fillDuration = BOOT_MIN_DURATION - 150;
-  fill.style.transition = `width ${fillDuration}ms linear`;
-  requestAnimationFrame(() => { fill.style.width = '92%'; });
-  animateBootPercent(92, fillDuration);
-  const spacing = Math.max(260, Math.floor((BOOT_MIN_DURATION - 300) / Math.max(1, lines.length)));
-  (lines||[]).forEach((line, i) => {
-    setTimeout(() => {
-      if(overlay.hidden) return;
-      const row = document.createElement('div');
-      row.className = 'boot-log-line';
-      row.textContent = line;
-      logBox.appendChild(row);
-      // Marque la ligne précédente comme "OK" dès que la suivante apparaît, pour l'effet BIOS classique.
-      const prev = row.previousElementSibling;
-      if(prev) prev.classList.add('done');
-    }, 150 + i * spacing);
-  });
+// la page où l'action se range : elle s'ouvre sous le voile, avant que les points s'y posent
+function actionGo(kind, edited){
+  const to = kind === 'order' ? 'orders' : kind === 'listing' && !edited ? 'market' : 'company';
+  if(!window.CU || !session) return; if(kind === 'listing' && !edited) clientTab = 'marketplace';
+  window.CU.go(to); if(to !== 'company') return;
+  const tab = kind === 'blueprint' ? 'blueprints' : kind === 'wanted' ? 'requests' : 'listings'; let n = 0;
+  const t = setInterval(() => { const b = document.querySelector('[data-cotab="' + tab + '"]'); if(b){ b.click(); clearInterval(t); } else if(++n > 20) clearInterval(t); }, 60);
 }
-let bootCloseResolver = null;
-async function bootOverlayFinish(confirmText, isError){
-  const elapsed = performance.now() - bootStartedAt;
-  const remaining = Math.max(0, BOOT_MIN_DURATION - elapsed);
-  if(remaining > 0) await new Promise(r => setTimeout(r, remaining));
-  const lastLine = $('bootLogLines').lastElementChild;
-  if(lastLine && !isError) lastLine.classList.add('done');
-  const fill = $('bootProgressFill');
-  fill.style.transition = 'width 180ms ease-out';
-  fill.style.width = '100%';
-  animateBootPercent(100, 180);
-  await new Promise(r => setTimeout(r, 230));
-  const confirmBox = $('bootConfirm');
-  confirmBox.hidden = false;
-  confirmBox.classList.toggle('boot-confirm-error', !!isError);
-  $('bootConfirmIcon').innerHTML = isError ? BOOT_ICON_ERR : BOOT_ICON_OK;
-  $('bootConfirmText').textContent = confirmText;
-  if(isError){
-    // En cas d'échec, on laisse l'écran affiché (temps de lire le message) tant que la personne n'a pas
-    // cliqué sur "FERMER" elle-même, plutôt que de le refermer tout seul après un délai fixe.
-    $('bootConfirmCloseBtn').hidden = false;
-    await new Promise(resolve => { bootCloseResolver = resolve; });
-  }else{
-    await new Promise(r => setTimeout(r, 750));
-    $('bootOverlay').hidden = true;
-  }
-}
-function bootOverlayClose(){
-  $('bootConfirmCloseBtn').hidden = true;
-  $('bootOverlay').hidden = true;
-  if(bootCloseResolver){ const r = bootCloseResolver; bootCloseResolver = null; r(); }
-}
-
-// --- PORTAIL "PSEUDO RSI OBLIGATOIRE" (première connexion) ---------------------------------------------
-// runFirstLoginGateBoot() réutilise l'écran de chargement BIOS (bootOverlayStart, même animation que pour
-// l'envoi d'une annonce) mais sans son message de confirmation habituel : une fois la barre à 100%, l'écran
-// se referme directement sur le portail qui demande le pseudo RSI (#rsiGateOverlay), à la place de l'ancien
-// renvoi vers la page profil.
-async function runFirstLoginGateBoot(){
-  const d = T[LANG];
-  bootOverlayStart(d.bootLinesFirstLogin);
-  const elapsed = performance.now() - bootStartedAt;
-  const remaining = Math.max(0, BOOT_MIN_DURATION - elapsed);
-  if(remaining > 0) await new Promise(r => setTimeout(r, remaining));
-  const lastLine = $('bootLogLines').lastElementChild;
-  if(lastLine) lastLine.classList.add('done');
-  const fill = $('bootProgressFill');
-  fill.style.transition = 'width 180ms ease-out';
-  fill.style.width = '100%';
-  animateBootPercent(100, 180);
-  await new Promise(r => setTimeout(r, 280));
-  $('bootOverlay').hidden = true;
-  if(rsiGateState !== 'booting') return; // la personne s'est déconnectée ou le pseudo a été enregistré entre-temps
-  rsiGateState = 'shown';
-  $('rsiGateOverlay').hidden = false;
-  $('rsiGateHandleInput').value = '';
-  $('rsiGateHandleInput').focus();
-}
-async function saveRsiHandleGate(){
-  if(!session) return;
-  const val = $('rsiGateHandleInput').value.trim();
-  if(!val){ alert(T[LANG].rsiRequiredNote); return; }
-  const { error } = await sb.from('profiles').update({ rsi_handle: val }).eq('id', session.user.id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  await loadProfile();
-  updateProfileChip();
-  toastShow(T[LANG].savedRsi);
-  rsiGateState = 'idle';
-  $('rsiGateOverlay').hidden = true;
-  routeApp();
-}
+async function actionFail(error){ const m = (error && error.message) || String(error || ''); if(window.CUPts) await window.CUPts.fail(m); else toastShow(m, true); }
 
 // --- PROFIL / AVATAR / RÔLE ---
 function roleAnimSvg(role, size){
@@ -10294,7 +10104,7 @@ async function initAuth(){
     const prevUserId = session && session.user ? session.user.id : null;
     session = s2;
     await loadProfile();
-    if(event === 'SIGNED_OUT'){ window.__keepFormState = true; setTimeout(() => { window.__keepFormState = false; }, 0); hasBooted = false; rsiGateState = 'idle'; $('bootOverlay').hidden = true; $('rsiGateOverlay').hidden = true; unsubscribeProfileChannel(); unsubscribeNotifChannel(); unsubscribePresenceChannel(); unsubscribeDataChannels(); routeApp(); return; }
+    if(event === 'SIGNED_OUT'){ window.__keepFormState = true; setTimeout(() => { window.__keepFormState = false; }, 0); hasBooted = false; unsubscribeProfileChannel(); unsubscribeNotifChannel(); unsubscribePresenceChannel(); unsubscribeDataChannels(); routeApp(); return; }
     if(event === 'SIGNED_IN' && !wasLoggedIn){
       trackEvent('signed_in', true);
       subscribeProfileChannel();

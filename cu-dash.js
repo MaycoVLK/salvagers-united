@@ -67,6 +67,16 @@
     }catch(e){ C.market = C.market || []; }
     C.marketAt = Date.now();
   }
+  // nouveau rang : la médaille en points, une fois (la première lecture sur cet appareil sert de repère). L'overlay a ses propres alertes.
+  function rankUp(uid, o){
+    if(!window.CUCareer || document.documentElement.classList.contains('cu-ovengine')) return;
+    var n = { jobber:o.jobs, courier:o.deliveries, seller:o.sales }, k = 'cu-ranks:' + uid, old = null, now = {}, up = null; Object.keys(n).forEach(function(c){ now[c] = window.CUCareer.of(c, n[c]).tier; });
+    try{ old = JSON.parse(localStorage.getItem(k)); }catch(e){} var save = function(){ try{ localStorage.setItem(k, JSON.stringify(now)); }catch(e){} };
+    if(!old){ save(); return; } Object.keys(now).forEach(function(c){ if(now[c] > (old[c] || 1)) up = c; }); if(!up){ save(); return; }
+    var P = window.CUPts; if(!P || P.busy() || document.hidden || (window.CUStart && window.CUStart.due()) || document.querySelector('.cu-tv, .cu-jmodal, .cu-rs, .cu-dlg, .modal-overlay:not([hidden])')){ C.careerAt = Date.now() - 270000; return; }   // pas le moment : on réessaie bientôt
+    save(); var en = L() === 'en', T = window.CUCareer.TXT[en ? 'en' : 'fr'], r = window.CUCareer.label(window.CUCareer.of(up, n[up]).key, en ? 'en' : 'fr');
+    P.play({ obj:'medal', long:1, t:en ? 'New rank' : 'Nouveau rang', s:(en ? 'You are now ' : 'Tu passes ') + T[up] + ' ' + r, land:['.spx.sp-nav [data-go="company"]', '.sp-main .hz-holo'] });
+  }
   async function loadCareer(){   // mêmes chiffres que « Ma boutique » (cu-company.js)
     var uid = me(); if(!uid) return;
     var p = prof() || {}, st = null, out = { shop:false, jobs:0, jobsEarned:0, deliveries:0, delivEarned:0, sales:0, sellEarned:0, courier:!!(p.is_courier || p.role === 'admin') };
@@ -74,7 +84,7 @@
     if(st){ out.jobs = (st.validated || 0) + (st.completed || 0); out.jobsEarned = st.earned || 0; }
     if(out.courier){ try{ var c = await fetchCourierCareerStats(uid); if(c){ out.deliveries = c.deliveries || 0; out.delivEarned = c.totalEarned || 0; } }catch(e){} }
     try{ var sh = await sb.from('marketplace_shops').select('id').eq('id', uid).maybeSingle(); if(sh && sh.data){ out.shop = true; var ss = await fetchSellerShopStats(uid); if(ss){ out.sales = ss.salesCount || 0; out.sellEarned = ss.totalEarned || 0; } } }catch(e){}
-    C.career = out; C.careerAt = Date.now();
+    C.career = out; C.careerAt = Date.now(); rankUp(uid, out);
   }
   async function refreshData(force){
     if(C.loading || !me()) return;

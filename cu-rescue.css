@@ -175,3 +175,4 @@
 .cu-nt.k-sos .cu-nt-t{ font-size:20px; } .cu-nt.k-sos .cu-nt-x{ font-size:15px; } .cu-nt.k-sos .cu-nt-a{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; } .cu-nt.k-sos .cu-nt-a button{ min-height:38px !important; padding:0 16px !important; font-size:17px !important; }
 .cu-rs .cu-rs-pay label small{ background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; min-width:0; }
 html[data-skin] #ov .cu-rs .cu-rs-pay label input[data-rs-in]{ background:none !important; border:0 !important; box-shadow:none !important; clip-path:none !important; padding:0 !important; }
+.cu-rs-sonar > cu-beacon{ position:absolute; inset:4%; color:var(--k); --danger:var(--k); }

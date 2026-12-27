@@ -1,9 +1,9 @@
 /* =====================================================================
    COURIERS UNITED · Dashboard : une scène, puis des lignes (prototype validé le 26/12/2026)
-     1. la scène montre une chose à la fois : la mission en cours, sinon une proposition (hologramme : cu-scene.js) ;
+     1. la scène montre une chose à la fois : la mission en cours, sinon une proposition (hologramme : cu-points.js) ;
      2. la frise donne les autres choix, « Autre chose » en propose d'autres ;
      3. dessous, des lignes sans cadre : ce qui attend le joueur, ses commandes, son organisation.
-   Un joueur arrivé depuis moins de 14 jours a d'abord un départ guidé (pseudo, vaisseau, envies), sur la même scène.
+   Pseudo, vaisseau et envies sont demandés à la première connexion (cu-start.js) ; ici on lit seulement les envies (cu-want).
    Mission, tâches et commandes viennent de cu-sp.js (api). Le reste est lu ici, au plus une fois toutes les 5 minutes.
    Rien ici ne vient du jeu (télémétrie) : la route part du lieu que le joueur a choisi lui-même dans Commerce.
      CUPont.mount(host, api) puis CUPont.render() ; CUPont.act(action) → true si l'action est à lui.
@@ -24,8 +24,6 @@
       host:{ y:'Tu as une idée de sortie ?', h:'Monte ton équipage', v:'Ouvert à tous', w:'Minage, escorte ou balade : poste un job, les joueurs te rejoignent.', b:'Poster un job', l:'Quand tu veux', n:'Équipage' },
       ord:{ y:'Il te manque du matériel ?', h:'Fais-toi livrer', v:'Payé en jeu', w:'Tu choisis les objets et le lieu, un coursier s\'occupe du reste.', b:'Passer commande', l:'2 minutes', n:'Livraison' },
       load:'On cherche ce qu\'il y a pour toi…',
-      q:[['Ton pseudo en jeu ?', 'Les autres joueurs s\'en servent pour t\'ajouter.', 'Pseudo'], ['Tu voles avec quoi ?', 'On calcule tes routes avec. Il s\'affiche aussi sur ton profil.', 'Vaisseau'], ['Qu\'est-ce qui te tente ?', '', 'Envies']], rsi:'Pseudo RSI', go:'Continuer', later:'Plus tard', of:'{n} sur 3', ship2:'Un autre vaisseau', shipPh:'Nom du vaisseau', none:'Aucun vaisseau à ce nom.',
-      want:[['money', 'Gagner de l\'argent'], ['crew', 'Voler à plusieurs'], ['sell', 'Vendre mes objets'], ['any', 'Un peu de tout']],
       since:'Depuis ta dernière visite', todo:'À voir', all:'Voir tout ({n})', less:'Réduire', see:'Voir', rep:'Répondre', ready:'Prêt', orders:'Commandes en cours',
       inq:'{n} veut ton {o}', offr:'{n} a ce que tu cherches', bp:'{n} veut un craft', onsale:'{o} est en vente', onsaleS:'{p} aUEC, tu en cherchais un', up:['1 upvote sur ton shop', '{n} upvotes sur ton shop'], upS:'Ta réputation monte',
       o:{ q:'Tu joues avec une organisation ?', lead:'J\'en dirige une', find:'J\'en cherche une', mem:'Je suis membre', no:'Je joue seul', back:'Retour', leadT:'Donne-lui un QG', leadS:'Un lien à coller sur ton Discord, et tes membres sont dedans : vos sorties, vos jobs réservés, votre ordre du jour.', mk:'Créer mon organisation', findT:'Elles recrutent', join:'Rejoindre', ask:'Demander', dir:'Toutes les organisations', memT:'Fais-la venir', memS:'Si elle est déjà sur CU, retrouve-la dans l\'annuaire. Sinon, envoie ce message à ton chef : son QG est prêt en une minute.', copy:'Copier le message', mine:'Chercher la mienne', ok:'C\'est noté. Tu la retrouveras dans l\'onglet Organisation.', copied:'Message copié.', sent:'Demande envoyée à {n}', sentS:'La réponse arrivera ici et dans tes notifications.', mem1:['1 membre', '{n} membres'],
@@ -43,8 +41,6 @@
       host:{ y:'Got an outing in mind?', h:'Build your crew', v:'Open to all', w:'Mining, escort or a joyride: post a job and players join you.', b:'Post a job', l:'Whenever', n:'Crew' },
       ord:{ y:'Missing some gear?', h:'Get it delivered', v:'Paid in game', w:'You pick the items and the place, a courier does the rest.', b:'Place an order', l:'2 minutes', n:'Delivery' },
       load:'Looking for what fits you…',
-      q:[['Your in-game handle?', 'Other players use it to add you.', 'Handle'], ['What do you fly?', 'We compute your routes with it. It also shows on your profile.', 'Ship'], ['What sounds good?', '', 'Interests']], rsi:'RSI handle', go:'Continue', later:'Later', of:'{n} of 3', ship2:'Another ship', shipPh:'Ship name', none:'No ship with that name.',
-      want:[['money', 'Making money'], ['crew', 'Flying with others'], ['sell', 'Selling my items'], ['any', 'A bit of everything']],
       since:'Since your last visit', todo:'To check', all:'See all ({n})', less:'Show less', see:'View', rep:'Reply', ready:'Ready', orders:'Orders in progress',
       inq:'{n} wants your {o}', offr:'{n} has what you want', bp:'{n} wants a craft', onsale:'{o} is up for sale', onsaleS:'{p} aUEC, you were looking for one', up:['1 upvote on your shop', '{n} upvotes on your shop'], upS:'Your reputation is growing',
       o:{ q:'Do you play with an organization?', lead:'I lead one', find:'I\'m looking for one', mem:'I\'m a member', no:'I play solo', back:'Back', leadT:'Give it an HQ', leadS:'One link to drop on your Discord and your members are in: your outings, your reserved jobs, your order of the day.', mk:'Create my organization', findT:'They\'re recruiting', join:'Join', ask:'Request', dir:'All organizations', memT:'Bring it here', memS:'If it is already on CU, find it in the directory. If not, send this message to your leader: the HQ is ready in a minute.', copy:'Copy the message', mine:'Find mine', ok:'Got it. You\'ll find it in the Organization tab.', copied:'Message copied.', sent:'Request sent to {n}', sentS:'The answer will show up here and in your notifications.', mem1:['1 member', '{n} members'],
@@ -52,8 +48,8 @@
     }
   };
   var A = null, host = null, holo = null, el = {};
-  // sel : clé choisie dans la frise · pg : page de propositions · step : question du départ guidé (3 = fini) · org : réponse à la question
-  var S = { sel:null, pg:0, step:null, find:false, org:'ask', all:false, D:null, at:0, uid:null, sent:'', key:'' };
+  // sel : clé choisie dans la frise · pg : page de propositions · org : réponse à la question
+  var S = { sel:null, pg:0, org:'ask', all:false, D:null, at:0, uid:null, sent:'', key:'' };
   function T(){ return TX[A.L()]; }
   function esc(x){ return A.esc(x); }
   function fill(s, o){ return String(s).replace(/\{(\w+)\}/g, function(m, k){ return o[k] == null ? '' : o[k]; }); }
@@ -80,7 +76,7 @@
   async function load(){
     var uid = A.me(); if(!uid || S.busy || (S.uid === uid && Date.now() - S.at < 300000)) return;
     if(S.D && w.CU && w.CU.quiet && w.CU.quiet()) return;
-    if(S.uid !== uid){ S.D = null; S.sel = null; S.pg = 0; S.step = null; S.org = 'ask'; }
+    if(S.uid !== uid){ S.D = null; S.sel = null; S.pg = 0; S.org = 'ask'; }
     S.uid = uid; S.busy = true; S.at = Date.now();
     var D = { news:[] }, seen = lastVisit(), p = A.prof() || {}, courier = p.is_courier || p.role === 'admin', open = ['pending', 'countered'];
     try{
@@ -126,7 +122,7 @@
   function jobIdea(j){
     var t = T().job, left = Math.max(1, (j.slots || 1) - (j.taken || 0)), solo = (j.slots || 1) === 1, at = j.starts_at ? new Date(j.starts_at).getTime() : 0, soon = at && at - Date.now() < 864e5, kin = w.CULook && w.CULook.kin && w.CULook.kin(j);
     return { id:'job:' + j.id, tag:solo ? 'solo' : 'crew', f:FORM[j.category] || 'gate', y:kin ? t.yo : solo ? t.ys : soon ? t.y : t.yf, h:j.title, v:j.reward > 0 ? A.num(j.reward) + ' aUEC' : t.free,
-      w:(at ? fill(t.din, { t:short(j.starts_at) }) : t.any) + (solo ? '' : ' ' + many(t.seats, left)) , b:t.b, act:'job:' + j.id, l:at ? fill(T().in, { t:short(j.starts_at) }) : t.when, n:A.cat(j.category), kin:kin, rank:(kin ? 0 : soon ? 1 : 2) };
+      w:(at ? fill(t.din, { t:short(j.starts_at) }) : t.any) + (solo ? '' : ' ' + many(t.seats, left)) , b:t.b, act:'job:' + j.id, crew:solo ? null : { n:j.slots, t:j.taken || 0 }, l:at ? fill(T().in, { t:short(j.starts_at) }) : t.when, n:A.cat(j.category), kin:kin, rank:(kin ? 0 : soon ? 1 : 2) };
   }
   function ideas(){
     var t = T(), D = S.D || {}, js = A.jobs() || {}, now = Date.now(), out = [], uid = A.me(), en = A.L() === 'en';
@@ -147,7 +143,7 @@
   }
   function misIdea(m, nx){
     var t = T(), ix = 0; m.steps.forEach(function(x, i){ if(x[2] === 1) ix = i; }); var st = m.steps[ix], todo = nx && nx.w === 3 && nx.act === m.act;
-    return { id:'mission', f:m.kind === 'route' ? 'route' : m.kind === 'job' ? FORM[m.cat] || 'gate' : 'crate', y:t.yMis[m.kind], kin:m.kin, h:m.a + (m.b ? ' → ' + m.b : ''), cd:m.eta || 0, up:m.up, cdl:m.cdl, v:m.eta ? '' : st[0], steps:m.steps, ix:ix,
+    return { id:'mission', crew:m.crew, f:m.kind === 'route' ? 'route' : m.kind === 'job' ? FORM[m.cat] || 'gate' : 'crate', y:t.yMis[m.kind], kin:m.kin, h:m.a + (m.b ? ' → ' + m.b : ''), cd:m.eta || 0, up:m.up, cdl:m.cdl, v:m.eta ? '' : st[0], steps:m.steps, ix:ix,
       w:m.kind === 'job' ? [m.steps[1][1], m.steps[0][1] + ' ' + String(m.steps[0][0]).toLowerCase()].filter(Boolean).join(', ') + '.' : st[1] ? st[0] + (A.L() === 'en' ? ': ' : ' : ') + st[1] : '', b:todo ? nx.s : m.btn, act:m.act, b2:todo ? m.btn : m.btn2, act2:todo ? m.act : m.act2, l:t.now, n:m.kind === 'job' ? A.cat(m.cat) : m.b || m.a };
   }
   function deck(){
@@ -158,57 +154,32 @@
     return { m:m, list:(m ? [misIdea(m, A.next())] : []).concat(p), more:l.length > per };
   }
 
-  /* ------------------------------------------------------------------ départ guidé */
-  function stepNow(){
-    if(S.step != null) return S.step;
-    var p = A.prof(); if(!p) return 3;
-    if(ls(key('cu-start')) || !(Date.now() - new Date(p.created_at).getTime() < 14 * 864e5)) return (S.step = 3);
-    return (S.step = !p.rsi_handle ? 0 : !p.ship_class ? 1 : 2);
-  }
-  function endStart(){ ls(key('cu-start'), '1'); S.step = 3; S.at = 0; }
-  function shipsHtml(q){
-    var t = T(), L = w.CUTrade && w.CUTrade.ships ? w.CUTrade.ships(q) : [];
-    return L.length ? L.map(function(x){ return '<button type="button" data-hz="ship" data-v="' + esc(x.n) + '" data-id="' + esc(x.id || '') + '">' + esc(x.n) + A.ARR + '</button>'; }).join('') : q ? '<p class="hz-sub">' + esc(t.none) + '</p>' : '';
-  }
-  async function save(o){ try{ var r = await sb.from('profiles').update(o).eq('id', A.me()); if(r && r.error) throw r.error; Object.assign(A.prof() || {}, o); return true; }catch(e){ toast((A.L() === 'en' ? 'Could not save: ' : 'Impossible d\'enregistrer : ') + (e.message || '')); return false; } }
-
   /* ------------------------------------------------------------------ rendu : chaque morceau ne se redessine que s'il change */
   function put(n, html){ if(n.__h !== html){ n.__h = html; n.innerHTML = html; return true; } return false; }
   function cdTxt(ms){ return A.cd(ms); }
   function stage(){
-    var t = T(), q = stepNow(), h, f, k;
-    el.st.classList.toggle('is-ask', q < 3);
-    if(q < 3){
-      var Q = t.q[q]; f = ['helm', 'ship', 'gate'][q]; k = 'q' + q + S.find;
-      h = '<h1>' + esc(Q[0]) + '</h1>' + (Q[1] ? '<p class="hz-sub">' + esc(Q[1]) + '</p>' : '') +
-        (q === 0 ? '<input type="text" data-hz-in="rsi" maxlength="60" autocomplete="off" spellcheck="false" aria-label="' + esc(t.rsi) + '" placeholder="' + esc(t.rsi) + '">'
-          : q === 1 ? (S.find ? '<input type="text" data-hz-in="ship" maxlength="60" autocomplete="off" spellcheck="false" aria-label="' + esc(t.shipPh) + '" placeholder="' + esc(t.shipPh) + '"><div class="hz-pick" data-hz-ships></div>' : '<div class="hz-pick">' + shipsHtml('') + '<button type="button" data-hz="find">' + esc(t.ship2) + A.ARR + '</button></div>')
-          : '<div class="hz-pick">' + t.want.map(function(x){ return '<button type="button" data-hz="want" data-v="' + x[0] + '">' + esc(x[1]) + A.ARR + '</button>'; }).join('') + '</div>') +
-        '<div class="hz-do">' + (q === 0 ? '<button type="button" class="btn p" data-hz="rsi">' + esc(t.go) + ' ' + A.ARR + '</button>' : '') + '<button type="button" class="hz-lnk" data-hz="skip">' + esc(t.later) + '</button></div>';
-      frise(t.q.map(function(x, i){ return { l:fill(t.of, { n:i + 1 }), n:x[2], ok:i < q }; }), q, false, true);
-    } else {
+    var t = T(), h, f, k, c = null;
       var D = deck(), L = D.list, i = Math.max(0, L.findIndex(function(x){ return x.id === S.sel; })), x = L[i];
       if(!S.D && !D.m){ f = 'gate'; k = 'load'; h = '<p class="hz-why">' + esc(t.load) + '</p>'; L = []; }
       else {
-        S.sel = x.id; f = x.f; k = x.id;
+        S.sel = x.id; f = x.f; k = x.id; c = x.crew;
         h = '<p class="hz-why">' + esc(x.y) + (x.kin ? x.kin.html : '') + '</p><h1' + (String(x.h).length > 26 ? ' class="is-l"' : '') + '>' + esc(x.h) + '</h1>' +
           '<div class="hz-v">' + (x.cd ? '<small>' + esc(x.cdl) + '</small><span data-hz-cd="' + x.cd + '"' + (x.up ? ' data-up' : '') + '></span>' : esc(x.v)) + '</div>' +
           (x.w ? '<p class="hz-sub">' + esc(x.w) + '</p>' : '') +
           '<div class="hz-do"><button type="button" class="btn p" data-act="' + esc(x.act) + '">' + esc(x.b) + ' ' + A.ARR + '</button>' + (x.b2 ? '<button type="button" class="hz-lnk" data-act="' + esc(x.act2) + '">' + esc(x.b2) + '</button>' : '') + '</div>';
       }
-      frise(L, i, D.more && L.length, false);
-    }
+      frise(L, i, D.more && L.length);
     if(put(el.tx, h)) tick();
     // le texte n'entre en scène que quand le sujet change, pas à chaque rafraîchissement
     if(S.key !== k){ S.key = k; el.tx.classList.remove('is-in'); void el.tx.offsetWidth; el.tx.classList.add('is-in'); }
     if(!holo && w.CUScene) holo = w.CUScene(el.cv);
-    if(holo) holo.show(f);
+    if(holo) holo.show(c ? 'crew' : f, c);
   }
-  function frise(L, cur, more, ask){
+  function frise(L, cur, more){
     var t = T();
-    put(el.fr, L.map(function(x, i){ return '<button type="button" data-hz="' + (ask ? 'back' : 'sel') + '" data-v="' + esc(ask ? i : x.id) + '"' + (ask && i > cur ? ' tabindex="-1"' : '') + '><small>' + esc(x.l) + '</small><b>' + esc(x.n) + '</b></button>'; }).join('') +
+    put(el.fr, L.map(function(x, i){ return '<button type="button" data-hz="sel" data-v="' + esc(x.id) + '"><small>' + esc(x.l) + '</small><b>' + esc(x.n) + '</b></button>'; }).join('') +
       (more ? '<button type="button" class="hz-re" data-hz="other"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4v6h6M4 13a8 8 0 0 0 14.5 3.5L21 14M21 20v-6h-6"/></svg>' + esc(t.other) + '</button>' : ''));
-    [].forEach.call(el.fr.children, function(b, i){ if(b.classList.contains('hz-re')) return; b.setAttribute('aria-current', i === cur); b.classList.toggle('ok', !!(L[i] && L[i].ok)); });
+    [].forEach.call(el.fr.children, function(b, i){ if(b.classList.contains('hz-re')) return; b.setAttribute('aria-current', i === cur); });
   }
   function line(x){ return '<button type="button" class="hz-ln' + (x.kin ? ' is-org" style="' + x.kin.css : '') + '" data-act="' + esc(x.act) + '"><span class="hz-wh' + (x.hot ? ' is-hot' : '') + '">' + esc(x.wh) + '</span><span class="hz-t"><b>' + (x.kin ? '<i class="cu-od" aria-hidden="true"></i>' : '') + esc(x.b) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span><span class="hz-go">' + esc(x.go) + '</span></button>'; }
   function list(){
@@ -222,12 +193,12 @@
       L.push({ wh:ago(x.at), b:x.k === 'up' ? many(t.up, x.n) : fill(t[x.k], { n:x.who, o:x.o }), s:x.k === 'up' ? t.upS : x.k === 'onsale' ? fill(t.onsaleS, { p:A.num(x.p) }) : p, go:x.k === 'up' || x.k === 'onsale' ? t.see : t.rep, act:x.act });
     });
     var cut = !S.all && L.length > 5;
-    put(el.ls, L.length && stepNow() > 2 ? '<section class="hz-bl"><h2>' + esc(work ? t.todo : t.since) + '</h2>' + (cut ? L.slice(0, 4) : L).map(line).join('') + (L.length > 5 ? '<button type="button" class="hz-lnk" data-hz="all">' + esc(cut ? fill(t.all, { n:L.length }) : t.less) + '</button>' : '') + '</section>' : '');
+    put(el.ls, L.length ? '<section class="hz-bl"><h2>' + esc(work ? t.todo : t.since) + '</h2>' + (cut ? L.slice(0, 4) : L).map(line).join('') + (L.length > 5 ? '<button type="button" class="hz-lnk" data-hz="all">' + esc(cut ? fill(t.all, { n:L.length }) : t.less) + '</button>' : '') + '</section>' : '');
     var has = A.orders().length > 0; el.or.hidden = !has; if(has) put(el.oh, esc(t.orders));
   }
   function orga(){
     var O = w.CUOrg, t = T().o, h = '';
-    if(stepNow() < 3 || !O || !O.ready()) h = '';
+    if(!O || !O.ready()) h = '';
     else if(O.mine()) h = O.brief() || '';
     else if(O.pending && O.pending()) h = box(fill(t.sent, { n:O.pending().name || '' }), '<p>' + esc(t.sentS) + '</p>');
     else if(ls(key('cu-org-ask')) !== 'no') h = {
@@ -253,22 +224,12 @@
 
   /* ------------------------------------------------------------------ gestes */
   function pick(i){ var L = deck().list, n = L.length; if(!n) return; var c = L.findIndex(function(x){ return x.id === S.sel; }); S.sel = L[(c + i + n) % n].id; stage(); }
-  async function answer(k, b){
-    if(k === 'rsi'){ var i = el.tx.querySelector('[data-hz-in="rsi"]'), v = i ? i.value.trim() : ''; if(!v){ if(i) i.focus(); return; } if(await save({ rsi_handle:v })){ try{ updateProfileChip(); }catch(e){} S.step = (A.prof() || {}).ship_class ? 2 : 1; } }
-    if(k === 'ship'){ var n = b.getAttribute('data-v'), id = +b.getAttribute('data-id') || 0; if(id && w.CUTrade.setShip) w.CUTrade.setShip(id); if(await save({ ship_class:n })){ S.step = 2; S.find = false; } }
-    if(k === 'want'){ ls(key('cu-want'), b.getAttribute('data-v')); endStart(); }
-    render();
-  }
   function onClick(e){
     var b = e.target.closest('[data-hz]'); if(!b) return; var k = b.getAttribute('data-hz'), v = b.getAttribute('data-v'); e.stopPropagation();
     if(k === 'sel'){ S.sel = v; stage(); }
     else if(k === 'other'){ S.pg++; var D = deck(); S.sel = (D.list[D.m ? 1 : 0] || {}).id; stage(); }
-    else if(k === 'back'){ if(+v < S.step){ S.step = +v; S.find = false; stage(); } }
-    else if(k === 'skip'){ endStart(); render(); }
-    else if(k === 'find'){ S.find = true; stage(); var i = el.tx.querySelector('input'); if(i) i.focus(); }
     else if(k === 'all'){ S.all = !S.all; list(); }
     else if(k === 'org'){ if(v === 'no'){ ls(key('cu-org-ask'), 'no'); toast(T().o.ok); } else { S.org = v; if(v === 'find') Promise.resolve(w.CUOrg.list()).then(orga); } orga(); }
-    else answer(k, b);
   }
   function act(a){
     if(a.indexOf('hz:') !== 0) return false;
@@ -289,20 +250,16 @@
     h.innerHTML = '<section class="hz-st"><div class="hz-holo" aria-hidden="true"><canvas></canvas></div><div class="hz-tx"></div></section><div class="hz-fr"></div><div></div><section class="hz-bl hz-ord sp-legacy-orders" hidden><h2></h2><div data-sp-slot="orders"></div></section><div></div>';
     var c = h.children; el = { st:c[0], cv:c[0].querySelector('canvas'), tx:c[0].children[1], fr:c[1], ls:c[2], or:c[3], oh:c[3].children[0], og:c[4] };
     h.addEventListener('click', onClick);
-    h.addEventListener('input', function(e){ if(e.target.getAttribute('data-hz-in') === 'ship'){ var o = h.querySelector('[data-hz-ships]'); if(o) o.innerHTML = e.target.value.trim() ? shipsHtml(e.target.value.trim()) : ''; } });
     h.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' && e.target.getAttribute('data-hz-in') === 'rsi'){ e.preventDefault(); answer('rsi'); }
-      if(stepNow() > 2 && e.target.closest('.hz-fr') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')){ pick(e.key === 'ArrowRight' ? 1 : -1); var b = el.fr.querySelector('[aria-current="true"]'); if(b) b.focus(); }
+      if(e.target.closest('.hz-fr') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')){ pick(e.key === 'ArrowRight' ? 1 : -1); var b = el.fr.querySelector('[aria-current="true"]'); if(b) b.focus(); }
     });
     // glisser la scène du doigt : le choix suivant ou précédent
     var x0 = null, y0 = 0;
     el.st.addEventListener('touchstart', function(e){ x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive:true });
-    el.st.addEventListener('touchend', function(e){ if(x0 === null) return; var p = e.changedTouches[0], dx = p.clientX - x0; if(stepNow() > 2 && Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(p.clientY - y0)) pick(dx < 0 ? 1 : -1); x0 = null; }, { passive:true });
+    el.st.addEventListener('touchend', function(e){ if(x0 === null) return; var p = e.changedTouches[0], dx = p.clientX - x0; if(Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(p.clientY - y0)) pick(dx < 0 ? 1 : -1); x0 = null; }, { passive:true });
     w.addEventListener('cu-look', function(){ if(holo) requestAnimationFrame(holo.paint); });
     w.addEventListener('cu-sell-route', render);
     setInterval(tick, 1000);
-    // vaisseaux proposés au départ guidé : la liste de Commerce, demandée seulement s'il en a besoin
-    if(stepNow() < 3 && w.CUTrade && w.CUTrade.loadShips) w.CUTrade.loadShips().then(render, function(){});
   }
   w.CUPont = { mount:mount, render:render, act:act, stale:function(){ S.at = 0; } };
 })();

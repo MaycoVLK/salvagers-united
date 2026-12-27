@@ -1,15 +1,13 @@
 /* =====================================================================
-   COURIERS UNITED · Visite guidée (nouvelle DA, style Terminal)
-   - se lance une seule fois par joueur, une fois le site prêt (écran de démarrage et portail « pseudo RSI » terminés) ;
+   COURIERS UNITED · Visite guidée en nuage de points (prototype « CU en points », validé le 27/12/2026)
+   - proposée une seule fois par joueur : à la fin de la première connexion (cu-start.js), sinon une fois le site prêt ;
    - mémorisée dans profiles.tour_done_at (sql/2026-11-30-tour.sql) + localStorage en secours ;
-   - mise en scène : une séquence d'ouverture (liaison, identification du pilote, logo), puis 5 chapitres.
-     À chaque étape, la cible s'encadre d'équerres, un fil la relie à la console qui explique, un halo part d'elle
-     sur la grille du fond (CUQ.ripple) et le titre arrive comme un signal capté (CUQ.decrypt). Les clics sont
-     montrés par le curseur du design system (CUKit.tap). Clôture : compte à rebours et passage en vitesse quantique.
+   - 8 étapes d'une ou deux phrases. Les points encadrent la cible, un fil la relie à la carte, puis ils filent vers la suite
+     (CUPts.shape.guide). Les clics sont montrés par le curseur du design system (CUKit.tap).
    - clavier : → / Entrée = suivant, ← = précédent, Échap = passer. Respecte prefers-reduced-motion.
    Relancer à la main : window.CUTour.start()
-   NOUVEAUTÉS (cu-news.js) : le même moteur rejoue seulement les étapes d'une fonctionnalité qui vient de sortir,
-   après une fenêtre « Hey <joueur>, nouvelle fonctionnalité sur le site · Voir / Passer » (window.CUTour.news())
+   NOUVEAUTÉS (cu-news.js) : le même moteur rejoue seulement les étapes d'une fonctionnalité qui vient de sortir (les étapes
+   « news:true » ne servent qu'à ça), après une fenêtre « Hey <joueur>, nouvelle fonctionnalité · Voir / Passer » (window.CUTour.news())
    Styles : cu-tour.css (classes .cu-tv-*)
    ===================================================================== */
 (function(){
@@ -18,28 +16,25 @@
   var TX = {
     fr:{
       k:'Visite guidée', skip:'Passer la visite', next:'Suivant', prev:'Précédent', end:'Terminer', go:'Lancer la visite', later:'Plus tard',
-      boot:['Liaison établie · Spatioport Couriers United', 'Identification du pilote', 'Plan de vol · 5 chapitres · 2 minutes'],
-      pilot:'Pilote', guest:'invité',
-      hiT:'Bienvenue à bord', hiS:'Des jobs entre joueurs, des équipages qui se montent en direct, des routes de commerce calculées pour toi et des carrières à faire grimper. On te fait faire le tour du propriétaire.',
-      byeK:'Fin de la visite', byeT:'Paré au décollage', byeS:'Tu connais le vaisseau. Prends ton premier job, lance une route ou monte un équipage : la carrière commence maintenant. Tu peux revoir cette visite depuis ton profil, en bas du menu.',
+      hiT:'Bienvenue à bord', hiS:'On te fait faire le tour ? Une minute.',
+      byeK:'Fin de la visite', byeT:'Paré au décollage', byeS:'Tu peux revoir cette visite depuis ton profil, en bas du menu.',
       byeGo:'Voir les jobs', replay:'Revoir la visite guidée', target:'Cible', chap:'Chapitre',
       nwK:'Nouveauté', nwHey:'Hey', nwOne:'Nouvelle fonctionnalité sur le site', nwMany:'{n} nouvelles fonctionnalités sur le site', nwSee:'Voir', nwSkip:'Passer', nwEnd:'Terminer', nwLong:'ça fait longtemps !', nwLongS:'{n} nouveautés depuis ta dernière visite. On te montre l\'essentiel en quelques étapes.', nwMore:'et {n} autres', nwLongGo:'Me montrer', nwLater:'Plus tard',
-      chaps:['Le pont', 'Le marché et les jobs', 'Les outils de bord', 'La vie à bord', 'En jeu'],
       steps:{
-        nav:['Le menu du vaisseau','Tout le site tient ici : le Dashboard, le Market, les Jobs, le Commerce, la Raffinerie, ta boutique et ton organisation. Le numéro de chaque rubrique est le même partout sur le site.'],
-        quick:['À faire maintenant','Ta mission en cours avec son compte à rebours, ou la meilleure idée du moment : un job qui part, une route qui rapporte, un joueur qui cherche ce que tu vends.'],
+        nav:['Tout part d\'ici','Le menu garde le même ordre partout, sur le site comme dans l\'overlay.'],
+        quick:['À faire maintenant','Ta mission en cours, ou la meilleure idée du moment. Un seul bouton.'],
         choice:['Change d\'idée','Chaque trait est une autre proposition. Un clic, ou glisse le doigt sur téléphone. « Autre chose » en montre de nouvelles.'],
         todo:['Ce qui t\'attend','Messages, demandes sur tes annonces, raffinages, départs : tout ce qui a bougé, au même endroit.'],
-        market:['Le Market','Les objets, les blueprints et les demandes des joueurs, rangés comme des caisses dans un hangar. Ouvre une caisse pour voir l\'annonce et contacter le vendeur.'],
-        jobs:['Le tableau des jobs','Primes, escortes, taxi, events… les contrats publiés par les joueurs. Maintiens « Rejoindre » pour monter à bord ; l\'organisateur valide ta mission à la fin.'],
-        org:['Ton organisation','Ton QG : la prochaine sortie et son équipage, la semaine jour par jour, les jobs réservés aux tiens (à vos couleurs partout), tes membres. Un lien collé sur ton Discord suffit pour les faire entrer.'],
+        market:['Le Market','Ce que les joueurs vendent. Ouvre une caisse pour leur écrire.'],
+        jobs:['Les jobs','Des contrats entre joueurs. Maintiens « Rejoindre » pour monter à bord.'],
+        org:['Ton organisation','Le QG de ton groupe : vos sorties, vos jobs réservés, vos membres. Votre logo y flotte en points.'],
         orgbrief:['L\'ordre du jour','Un titre, un mot, une photo : le chef ou un officier l\'écrit ici, et il s\'affiche aussi sur le dashboard de chaque membre. Il reste jusqu\'au prochain.'],
         orgtheme:['Le thème de l\'organisation','Un des quatre styles, aux couleurs et au logo de ton organisation. Le chef le crée, chaque membre le met ou l\'enlève ici.'],
         orgdir:['L\'annuaire','Toutes les organisations de CU, ce qu\'elles font et comment y entrer.'],
-        sos:['À terre ? Appelle les secours','Deux gestes : où tu es, combien tu offres. Tous les pilotes en ligne reçoivent ton appel, le premier qui accepte vient te relever.'],
-        trade:['Commerce','Ton activité, ton vaisseau, ta position : on calcule nos propres routes. La première part de là où tu es, pour gagner de l\'argent sans voyager loin. La carte suit ton vaisseau, puis montre tout le trajet.'],
+        sos:['À terre ?','Dis où tu es et combien tu offres. Le premier pilote qui accepte vient te relever.'],
+        trade:['Trade','Ton vaisseau, ta position, et tes routes sont calculées.'],
         refinery:['Raffinerie','Du minerai déposé en jeu ? Note quoi, où et le temps restant : le compte à rebours s\'affiche sur le site et dans l\'overlay, et une alerte te prévient quand c\'est prêt.'],
-        create:['Créer','Un job, un event, un équipage, un objet à vendre, une commande, ta radio… Toutes les créations partent de ce bouton, une question par écran.'],
+        create:['Créer','Un job, une vente, une commande : tout commence avec ce bouton.'],
         msgs:['La messagerie','Tes conversations, les demandes pour rejoindre tes jobs (à accepter d\'un clic) et les échanges avec les vendeurs.'],
         online:['Les joueurs en ligne','Qui est connecté, qui est dispo en équipage ou en coursier. Un clic pour lui écrire.'],
         music:['La radio de bord','En bas du menu, « Hors service » : les stations créées par les joueurs. Lance-en une pendant tes trajets quantum.'],
@@ -48,34 +43,30 @@
         chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur, puis jouez chacun à votre rythme.'],
         pilot:['Ton profil','Ton pseudo RSI, la langue, les sons, le style du site… et le bouton pour revoir cette visite.'],
         style:['Ton Couriers United à toi','Quatre styles : Terminal, Néon, Matériel de bord, Rétro. Chacun a ses couleurs, son fond et ses animations. L\'overlay suit ton choix.'],
-        company:['Ton profil','Ta bannière avec son cadre animé, ton logo, tes chiffres, et tout le reste en onglets : annonces, blueprints, recherches, carrière, succès. Les autres joueurs voient exactement la même page.'],
-        overlay:['L\'overlay en jeu','Tout Couriers United par-dessus Star Citizen : ton dashboard, les jobs, le commerce, la messagerie, sans Alt+Tab. À installer depuis le Microsoft Store (page Overlay, dans la FAQ).']
+        company:['Ton profil','Ta bannière, ton vaisseau et son nom, tes chiffres, tes annonces et tes succès. Les autres joueurs voient la même page.'],
       }
     },
     en:{
       k:'Guided tour', skip:'Skip the tour', next:'Next', prev:'Back', end:'Finish', go:'Start the tour', later:'Later',
-      boot:['Link established · Couriers United spaceport', 'Pilot identification', 'Flight plan · 5 chapters · 2 minutes'],
-      pilot:'Pilot', guest:'guest',
-      hiT:'Welcome aboard', hiS:'Player-run jobs, crews that form live, trade routes computed for you and careers to climb. Let us show you around the ship.',
-      byeK:'End of the tour', byeT:'Ready for launch', byeS:'You know the ship. Take your first job, run a route or form a crew: your career starts now. You can replay this tour from your profile, at the bottom of the menu.',
+      hiT:'Welcome aboard', hiS:'Want a quick tour? It takes a minute.',
+      byeK:'End of the tour', byeT:'Ready for launch', byeS:'You can replay this tour from your profile, at the bottom of the menu.',
       byeGo:'See the jobs', replay:'Replay the guided tour', target:'Target', chap:'Chapter',
       nwK:'What\'s new', nwHey:'Hey', nwOne:'New feature on the site', nwMany:'{n} new features on the site', nwSee:'Show me', nwSkip:'Skip', nwEnd:'Finish', nwLong:'long time no see!', nwLongS:'{n} new features since your last visit. Here are the essentials in a few steps.', nwMore:'and {n} more', nwLongGo:'Show me', nwLater:'Later',
-      chaps:['The bridge', 'Market and jobs', 'Onboard tools', 'Life aboard', 'In game'],
       steps:{
-        nav:['The ship\'s menu','The whole site lives here: Dashboard, Market, Jobs, Trade, Refinery, your shop and your organization. Each section keeps the same number everywhere on the site.'],
-        quick:['What to do now','Your current mission with its countdown, or the best idea right now: a job leaving soon, a route that pays, a player looking for what you sell.'],
+        nav:['It all starts here','The menu keeps the same order everywhere, on the site and in the overlay.'],
+        quick:['What to do now','Your current mission, or the best idea right now. One button.'],
         choice:['Change your mind','Each bar is another suggestion. Click it, or swipe on your phone. "Something else" brings new ones.'],
         todo:['What\'s waiting','Messages, requests on your listings, refining, departures: everything that moved, in one place.'],
-        market:['The Market','Items, blueprints and player requests, stacked like crates in a hangar. Open a crate to see the listing and contact the seller.'],
-        jobs:['The job board','Bounties, escorts, taxi, events… contracts posted by players. Hold "Join" to get aboard; the host approves your mission at the end.'],
-        org:['Your organization','Your HQ: the next outing and its crew, the week day by day, the jobs reserved for your own (in your colours everywhere), your members. One link pasted on your Discord is enough to let them in.'],
+        market:['The Market','What players are selling. Open a crate to message them.'],
+        jobs:['Jobs','Contracts between players. Hold "Join" to get aboard.'],
+        org:['Your organization','Your group\'s HQ: your outings, your reserved jobs, your members. Your logo floats there in points.'],
         orgbrief:['The order of the day','A title, a few words, a photo: the leader or an officer writes it here, and it also shows on every member\'s dashboard. It stays until the next one.'],
         orgtheme:['Organization theme','One of the four styles, in your organization\'s colours and logo. The leader creates it, each member turns it on or off here.'],
         orgdir:['The directory','Every organization on CU, what they do and how to get in.'],
-        sos:['Down? Call for a rescue','Two steps: where you are, how much you offer. Every pilot online gets your call, and the first to accept comes to get you.'],
-        trade:['Trade','Your activity, your ship, your location: we compute our own routes. The first one starts where you are, to make money without travelling far. The map follows your ship, then shows the whole trip.'],
+        sos:['Down?','Say where you are and how much you offer. The first pilot to accept comes to get you.'],
+        trade:['Trade','Your ship, your location, and your routes are computed.'],
         refinery:['Refinery','Dropped ore off in game? Note what, where and the time left: the countdown shows on the site and in the overlay, and an alert tells you when it\'s ready.'],
-        create:['Create','A job, an event, a crew, an item to sell, an order, your radio… Everything starts from this button, one question per screen.'],
+        create:['Create','A job, a sale, an order: it all starts with this button.'],
         msgs:['Messages','Your conversations, requests to join your jobs (accept in one click) and chats with sellers.'],
         online:['Players online','Who\'s connected, who\'s available as crew or courier. One click to message them.'],
         music:['The onboard radio','At the bottom of the menu, "Off duty": stations made by players. Play one during your quantum jumps.'],
@@ -84,8 +75,7 @@
         chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 by correspondence: challenge a player, then you each play at your own pace.'],
         pilot:['Your profile','Your RSI handle, language, sounds, the site style… and the button to replay this tour.'],
         style:['Make Couriers United yours','Four styles: Terminal, Neon, Ship hardware, Retro. Each has its own colours, background and animations. The overlay follows your choice.'],
-        company:['Your profile','Your banner with its animated frame, your logo, your numbers, and the rest in tabs: listings, blueprints, wanted items, career, achievements. Other players see exactly the same page.'],
-        overlay:['The in-game overlay','All of Couriers United on top of Star Citizen: your dashboard, jobs, trade and messages, no Alt+Tab. Install it from Microsoft Store (Overlay page, in the FAQ).']
+        company:['Your profile','Your banner, your ship and its name, your numbers, your listings and your achievements. Other players see the same page.'],
       }
     }
   };
@@ -93,37 +83,36 @@
   function go(k){ try{ w.CU && w.CU.go(k); }catch(e){} }
   function nav(k){ return ['.sp-navm .navi[data-go="' + k + '"]', '.spx.sp-tabbar .tab[data-go="' + k + '"]']; }
   function on(k){ try{ return w.CU && w.CU.current && w.CU.current() === k; }catch(e){ return false; } }
-  // étapes : ch = chapitre ; sel = cible (premier sélecteur visible) ; prep = navigation avant de viser ;
+  // étapes : news = seulement pour présenter une nouveauté ; sel = cible (premier sélecteur visible) ; prep = navigation avant de viser ;
   // tap = le curseur clique d'abord ce bouton (tapIf : seulement si utile), puis afterTap fait ce que le clic ferait
   var TOUR_STEPS = [
     { k:'hi' },
-    { k:'nav',      ch:0, sel:['.spx.sp-nav .navs', '.spx.sp-tabbar'], prep:function(){ go('orders'); } },
-    { k:'quick',    ch:0, sel:['.sp-main .hz-st'], prep:function(){ go('orders'); } },
-    { k:'choice',   ch:0, sel:['.sp-main .hz-fr'], prep:function(){ go('orders'); }, tap:['.sp-main .hz-fr button:nth-child(2)'], tapIf:function(){ return !!d.querySelector('.hz-fr button:nth-child(2)'); }, afterTap:function(){ var b = d.querySelector('.hz-fr button:nth-child(2)'); if(b) b.click(); } },
-    { k:'todo',     ch:0, sel:['.sp-main .sp-hz .hz-bl:not([hidden])', '.sp-main .hz-fr'], prep:function(){ go('orders'); } },
-    { k:'market',   ch:1, sel:['.sp-main .sp-crates', '.sp-main .sp-mk'], tap:nav('market'), tapIf:function(){ return !on('market'); }, afterTap:function(){ go('market'); } },
-    { k:'jobs',     ch:1, sel:['.sp-main .sp-jlist > .sp-jcard', '.sp-main .sp-jlist'], tap:nav('jobs'), tapIf:function(){ return !on('jobs'); }, afterTap:function(){ go('jobs'); } },
-    { k:'sos',      ch:1, sel:['.sp-main .sp-sos'], prep:function(){ if(!on('jobs')) go('jobs'); } },
-    { k:'org',      ch:1, sel:['.cu-orgp .og-duo', '.cu-orgp .og-next', '.cu-orgp'], tap:nav('org'), tapIf:function(){ return !on('org'); }, afterTap:function(){ go('org'); } },
-    { k:'orgbrief', ch:1, sel:['.cu-orgp .og-br', '.cu-orgp .og-next', '.cu-orgp .og-duo', '.cu-orgp'], prep:function(){ if(!on('org')) go('org'); if(w.CUOrg && w.CUOrg.mine()) w.CUOrg.open('qg'); }, tap:['.cu-orgp .og-br [data-og="bedit"]'], tapIf:function(){ return !!d.querySelector('.cu-orgp .og-br [data-og="bedit"]'); }, noClick:true },
-    { k:'orgtheme', ch:1, sel:['.cu-orgp .og-tm', '.cu-orgp .og-duo', '.cu-orgp .og-h', '.cu-orgp'], prep:function(){ go('org'); }, news:true },
-    { k:'orgdir',   ch:1, sel:['.cu-orgp .og-list', '.cu-orgp'], prep:function(){ if(!on('org')) go('org'); }, tap:['.cu-orgp [data-ogt="all"]'], tapIf:function(){ var b = d.querySelector('.cu-orgp [data-ogt="all"]'); return !!b && b.getAttribute('aria-pressed') !== 'true'; }, afterTap:function(){ if(w.CUOrg) w.CUOrg.open('all'); } },
+    { k:'nav',      sel:['.spx.sp-nav .navs', '.spx.sp-tabbar'], prep:function(){ go('orders'); } },
+    { k:'quick',    sel:['.sp-main .hz-st'], prep:function(){ go('orders'); } },
+    { k:'choice', news:true,   sel:['.sp-main .hz-fr'], prep:function(){ go('orders'); }, tap:['.sp-main .hz-fr button:nth-child(2)'], tapIf:function(){ return !!d.querySelector('.hz-fr button:nth-child(2)'); }, afterTap:function(){ var b = d.querySelector('.hz-fr button:nth-child(2)'); if(b) b.click(); } },
+    { k:'todo', news:true,     sel:['.sp-main .sp-hz .hz-bl:not([hidden])', '.sp-main .hz-fr'], prep:function(){ go('orders'); } },
+    { k:'market',   sel:['.sp-main .sp-crates', '.sp-main .sp-mk'], tap:nav('market'), tapIf:function(){ return !on('market'); }, afterTap:function(){ go('market'); } },
+    { k:'jobs',     sel:['.sp-main .sp-jlist > .sp-jcard', '.sp-main .sp-jlist'], tap:nav('jobs'), tapIf:function(){ return !on('jobs'); }, afterTap:function(){ go('jobs'); } },
+    { k:'sos',      sel:['.sp-main .sp-sos'], prep:function(){ if(!on('jobs')) go('jobs'); } },
     // Commerce : le clic sur « Commerce », puis le parcours se joue tout seul (CUTrade.demo) jusqu'à la carte de la route
-    { k:'trade',    ch:2, sel:['body.sp-tmap .sp-trade .ds-fn-step:not([hidden])', '.sp-trade:not([hidden])'], live:true, tap:nav('trade'), tapIf:function(){ return !on('trade'); }, afterTap:function(){ go('trade'); peek(true); }, prep:function(){ if(on('trade')) peek(true); }, wide:true },
-    { k:'refinery', ch:2, sel:['#cuRefPage:not([hidden]) .ds-fn-rail', '#cuRefPage:not([hidden]) .ds-fn-stage'], tap:nav('refinery'), tapIf:function(){ return !on('refinery'); }, afterTap:function(){ go('refinery'); try{ w.scrollTo(0, 0); }catch(e){} } },
-    { k:'create',   ch:3, sel:['.spx.sp-top [data-act="create"]', '.spx.sp-top .sp-mplus'], prep:function(){ go('orders'); } },
-    { k:'msgs',     ch:3, sel:['.spx.sp-top .messages-btn'] },
-    { k:'online',   ch:3, sel:['.spx.sp-top .sp-onl'] },
-    { k:'music',    ch:3, sel:['.cu-mp-pop:not([hidden])', '.sp-navf .navi[data-go="radio"]'], tap:['.sp-navf .navi[data-go="radio"]'],
+    { k:'trade',    sel:['body.sp-tmap .sp-trade .ds-fn-step:not([hidden])', '.sp-trade:not([hidden])'], live:true, tap:nav('trade'), tapIf:function(){ return !on('trade'); }, afterTap:function(){ go('trade'); peek(true); }, prep:function(){ if(on('trade')) peek(true); }, wide:true },
+    { k:'org',      sel:['.cu-orgp .og-br', '.cu-orgp .og-h.has-pts', '.cu-orgp .og-duo', '.cu-orgp'], tap:nav('org'), tapIf:function(){ return !on('org'); }, afterTap:function(){ go('org'); } },
+    { k:'orgbrief', news:true, sel:['.cu-orgp .og-br', '.cu-orgp .og-next', '.cu-orgp .og-duo', '.cu-orgp'], prep:function(){ if(!on('org')) go('org'); if(w.CUOrg && w.CUOrg.mine()) w.CUOrg.open('qg'); }, tap:['.cu-orgp .og-br [data-og="bedit"]'], tapIf:function(){ return !!d.querySelector('.cu-orgp .og-br [data-og="bedit"]'); }, noClick:true },
+    { k:'orgtheme', news:true, sel:['.cu-orgp .og-tm', '.cu-orgp .og-duo', '.cu-orgp .og-h', '.cu-orgp'], prep:function(){ go('org'); } },
+    { k:'orgdir', news:true,   sel:['.cu-orgp .og-list', '.cu-orgp'], prep:function(){ if(!on('org')) go('org'); }, tap:['.cu-orgp [data-ogt="all"]'], tapIf:function(){ var b = d.querySelector('.cu-orgp [data-ogt="all"]'); return !!b && b.getAttribute('aria-pressed') !== 'true'; }, afterTap:function(){ if(w.CUOrg) w.CUOrg.open('all'); } },
+    { k:'refinery', news:true, sel:['#cuRefPage:not([hidden]) .ds-fn-rail', '#cuRefPage:not([hidden]) .ds-fn-stage'], tap:nav('refinery'), tapIf:function(){ return !on('refinery'); }, afterTap:function(){ go('refinery'); try{ w.scrollTo(0, 0); }catch(e){} } },
+    { k:'create',   sel:['.spx.sp-top [data-act="create"]', '.spx.sp-top .sp-mplus'], prep:function(){ go('orders'); } },
+    { k:'msgs', news:true,     sel:['.spx.sp-top .messages-btn'] },
+    { k:'online', news:true,   sel:['.spx.sp-top .sp-onl'] },
+    { k:'music', news:true,    sel:['.cu-mp-pop:not([hidden])', '.sp-navf .navi[data-go="radio"]'], tap:['.sp-navf .navi[data-go="radio"]'],
       tapIf:function(){ return !(w.CUMusic && w.CUMusic.panelOpen && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
-    { k:'myradio',  ch:3, sel:['.cu-mp-pop:not([hidden]) .cu-mp-mk', '.cu-mp-pop:not([hidden])'], prep:function(){ radioCard(); } },
-    { k:'arcade',   ch:3, sel:['#cuArcPage:not([hidden]) .cu-arc-grid', '.sp-navf .navi[data-go="arcade"]'], tap:['.sp-navf .navi[data-go="arcade"]'],
+    { k:'myradio', news:true,  sel:['.cu-mp-pop:not([hidden]) .cu-mp-mk', '.cu-mp-pop:not([hidden])'], prep:function(){ radioCard(); } },
+    { k:'arcade', news:true,   sel:['#cuArcPage:not([hidden]) .cu-arc-grid', '.sp-navf .navi[data-go="arcade"]'], tap:['.sp-navf .navi[data-go="arcade"]'],
       tapIf:function(){ return !on('arcade'); }, afterTap:function(){ if(w.CUArcade && w.CUArcade.desktop()) go('arcade'); } },
-    { k:'chess',    ch:3, sel:['#cuArcPage:not([hidden]) .cu-arc-gc.is-chess'], prep:function(){ var pg = d.getElementById('cuArcPage'); if(pg && !pg.hidden && pg.querySelector('.cu-chs') && w.CUArcade) w.CUArcade.lobby(); }, news:true },
-    { k:'pilot',    ch:3, sel:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], prep:function(){ go('orders'); } },
-    { k:'style',    ch:3, sel:['#settingsPanel:not([hidden]) .cu-me-view.is-on', '#settingsPanel:not([hidden])'], tap:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], tapIf:function(){ return !stylesOpen(); }, afterTap:function(){ styles(true); } },
-    { k:'company',  ch:3, sel:['.sp-cohost:not([hidden]) .cu-ph'], tap:nav('company'), tapIf:function(){ return !on('company'); }, afterTap:function(){ go('company'); try{ w.scrollTo(0, 0); }catch(e){} }, news:true },
-    { k:'overlay',  ch:4, scene:true },
+    { k:'chess', news:true,    sel:['#cuArcPage:not([hidden]) .cu-arc-gc.is-chess'], prep:function(){ var pg = d.getElementById('cuArcPage'); if(pg && !pg.hidden && pg.querySelector('.cu-chs') && w.CUArcade) w.CUArcade.lobby(); } },
+    { k:'pilot', news:true,    sel:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], prep:function(){ go('orders'); } },
+    { k:'style', news:true,    sel:['#settingsPanel:not([hidden]) .cu-me-view.is-on', '#settingsPanel:not([hidden])'], tap:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], tapIf:function(){ return !stylesOpen(); }, afterTap:function(){ styles(true); } },
+    { k:'company', news:true,  sel:['.sp-cohost:not([hidden]) .cu-ph'], tap:nav('company'), tapIf:function(){ return !on('company'); }, afterTap:function(){ go('company'); try{ w.scrollTo(0, 0); }catch(e){} } },
     { k:'bye' }
   ];
   var STEPS = TOUR_STEPS, NEWS = null;   // NEWS = nouveautés en cours de présentation (sinon : visite complète)
@@ -140,153 +129,80 @@
   function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function name(){ var p = prof(); return p ? (p.rsi_handle || p.discord_username || '') : ''; }
-  function ripple(el, big){ try{ if(!w.CUQ || !w.CUQ.ripple) return; var r = el ? el.getBoundingClientRect() : null; w.CUQ.ripple(r ? r.left + r.width / 2 : w.innerWidth / 2, r ? r.top + r.height / 2 : w.innerHeight / 2, big); }catch(e){} }
-  function decrypt(el, txt){ if(!el) return; if(!reduced && w.CUQ && w.CUQ.decrypt) try{ w.CUQ.decrypt(el, txt, 520); return; }catch(e){} el.textContent = txt; }
-
-  // le logo 2027 du site (même SVG que le menu), pour la séquence d'ouverture
-  var LOGO = '';
-  try{ fetch('/cu-logo-2027-live.svg?v=1').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ LOGO = t || ''; }).catch(function(){}); }catch(e){}
-
-  var root = null, hole = null, card = null, link = null, tag = null, i = 0, target = null, running = false, busy = false;
+  var root = null, hole = null, card = null, E = null, i = 0, target = null, running = false, busy = false, rect = null, scene = false;
 
   function build(){
     root = d.createElement('div'); root.className = 'cu-tv' + (reduced ? ' is-reduced' : ''); root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', T().k);
-    root.innerHTML =
-      '<div class="cu-tv-hole is-none" aria-hidden="true"><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b><i class="cu-tv-sweep"></i></div>' +
-      '<span class="cu-tv-tag" aria-hidden="true"></span>' +
-      '<svg class="cu-tv-link" aria-hidden="true"><path d=""/><circle r="3.5"/></svg>' +
-      '<div class="cu-tv-card" aria-live="polite"></div>' +
-      '<button type="button" class="cu-tv-skip" data-t="skip"><span>' + esc(T().skip) + '</span><kbd>Échap</kbd></button>';
-    hole = root.querySelector('.cu-tv-hole'); card = root.querySelector('.cu-tv-card'); link = root.querySelector('.cu-tv-link'); tag = root.querySelector('.cu-tv-tag');
+    root.innerHTML = '<div class="cu-tv-hole is-none" aria-hidden="true"></div><div class="cu-tv-card out" aria-live="polite"></div><canvas aria-hidden="true"></canvas>';
+    hole = root.querySelector('.cu-tv-hole'); card = root.querySelector('.cu-tv-card');
     root.addEventListener('click', function(e){
       var b = e.target.closest('[data-t]'); if(!b) return;
       var a = b.getAttribute('data-t');
       if(a === 'skip') finish(); else if(a === 'next') next(); else if(a === 'prev') prev(); else if(a === 'end') finish();
       else if(a === 'jobs'){ finish(); go('jobs'); }
-      else if(a === 'dot'){ var n = +b.getAttribute('data-n'); if(n && n !== i) show(n, n > i ? 1 : -1); }
     });
-    d.body.appendChild(root); d.body.classList.add('cu-tv-on');
-    requestAnimationFrame(function(){ root.classList.add('on'); });
+    d.body.appendChild(root); d.body.classList.add('cu-tv-on'); rect = null;
+    if(w.CUPts){ E = w.CUPts.engine(root.querySelector('canvas'), { zone:zone }); E.blank(); }
+    requestAnimationFrame(function(){ if(root) root.classList.add('on'); });
+  }
+  // où dessiner : tout l'écran pour le cadre ; au-dessus du texte pour l'accueil et la fin
+  function zone(){
+    var W = w.innerWidth, H = w.innerHeight; if(!scene) return { left:0, top:0, right:W, bottom:H, width:W, height:H };
+    var c = card ? card.getBoundingClientRect() : null, b = c && c.top > 120 ? c.top : H * .5, h = Math.min(b - 44, 560), ww = Math.min(W - 24, 640);
+    return { left:(W - ww) / 2, top:b - h - 30, right:(W + ww) / 2, bottom:b - 30, width:ww, height:h };
+  }
+  function cardBox(){ var c = card.getBoundingClientRect(), s = w.innerWidth < 700; return [c.left, c.top, c.width, c.height, s ? 44 : 60, s ? 42 : 54, s ? 21 : 29]; }
+  function points(s){
+    if(!E || !w.CUPts) return; var H = w.CUPts.shape;
+    if(scene || !target){ E.go(H.mascot({ name:s.k === 'hi' && NEWS ? '' : name().slice(0, 30), free:0 }), { dur:1200 }); return; }
+    E.go(H.guide(function(){ return rect || [w.innerWidth / 2, w.innerHeight / 2, 0, 0]; }, cardBox, s.k === 'sos'), { dur:1000 });
   }
   function count(){ return STEPS.filter(function(s){ return s.k !== 'hi' && s.k !== 'bye'; }).length; }
-  // progression : un segment par étape, regroupés par chapitre
-  function bar(){
-    var n = count(), h = '<div class="cu-tv-bar" aria-hidden="true">', last = -1;
-    for(var k = 1; k <= n; k++){
-      var s = STEPS[k], ch = s && s.ch != null ? s.ch : 0;
-      if(last !== -1 && ch !== last) h += '<span class="gap"></span>';
-      last = ch;
-      h += '<i class="' + (k < i ? 'done' : k === i ? 'cur' : '') + '" data-t="dot" data-n="' + k + '"></i>';
-    }
-    return h + '</div>';
-  }
-  // séquence d'ouverture / de fin : radar et anneaux, journal de bord qui s'écrit, titre qui arrive comme un signal
-  function sceneHtml(kind){
-    var t = T(), nm = name();
-    var rings = '<div class="cu-tv-rings" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="sw"></b></div>';
-    if(kind === 'hi'){
-      return '<div class="cu-tv-scene is-hi">' + rings +
-        '<div class="cu-tv-logo" aria-hidden="true">' + LOGO + '</div>' +
-        '<ol class="cu-tv-log">' +
-          '<li style="--i:0"><span>' + esc(t.boot[0]) + '</span><b>OK</b></li>' +
-          '<li style="--i:1"><span>' + esc(t.boot[1]) + '</span><b>' + esc(nm || t.guest) + '</b></li>' +
-          '<li style="--i:2"><span>' + esc(t.boot[2]) + '</span><b>›</b></li></ol>' +
-        '<h2 class="cu-tv-big" data-dec="' + esc(t.hiT) + '">' + esc(t.hiT) + '</h2>' +
-        (nm ? '<div class="cu-tv-who"><span>' + esc(t.pilot) + '</span><b>' + esc(nm) + '</b></div>' : '') +
-        '<p>' + esc(t.hiS) + '</p>' +
-        '<div class="cu-tv-acts"><button type="button" class="btn-primary" data-t="next">' + esc(t.go) + ' ›</button><button type="button" class="btn-secondary" data-t="skip">' + esc(t.later) + '</button></div></div>';
-    }
-    if(kind === 'overlay'){
-      var st = t.steps.overlay;
-      return '<div class="cu-tv-scene is-ov">' + rings +
-        '<div class="cu-tv-k"><i></i>' + esc(t.chap) + ' 05 · ' + esc(t.chaps[4]) + '<em>' + pad(i) + ' / ' + pad(count()) + '</em></div>' +
-        '<div class="cu-tv-ovmock" aria-hidden="true"><div class="g"></div><div class="p l"><i></i><i></i><i></i><i></i></div><div class="p r"><i></i><i></i></div><div class="pill"></div></div>' +
-        '<h2 class="cu-tv-big" data-dec="' + esc(st[0]) + '">' + esc(st[0]) + '</h2><p>' + esc(st[1]) + '</p>' + bar() +
-        '<div class="cu-tv-acts"><button type="button" class="btn-secondary" data-t="prev">‹ ' + esc(t.prev) + '</button><button type="button" class="btn-primary" data-t="next">' + esc(t.next) + ' ›</button></div></div>';
-    }
-    // fin : compte à rebours en volets, puis les étoiles s'étirent (vitesse quantique)
-    return '<div class="cu-tv-scene is-bye">' + rings + '<div class="cu-tv-warp" aria-hidden="true">' + Array.apply(null, Array(36)).map(function(_, k){ return '<i style="--a:' + (k * 10) + 'deg;--d:' + ((k * 37) % 9) / 10 + 's"></i>'; }).join('') + '</div>' +
-      '<div class="cu-tv-k"><i></i>' + esc(t.byeK) + '</div>' +
-      '<div class="cu-tv-cd" aria-hidden="true"><b>3</b><b>2</b><b>1</b></div>' +
-      '<h2 class="cu-tv-big" data-dec="' + esc(t.byeT) + '">' + esc(t.byeT) + '</h2><p>' + esc(t.byeS) + '</p>' +
-      '<div class="cu-tv-acts"><button type="button" class="btn-primary" data-t="jobs">' + esc(t.byeGo) + ' ›</button><button type="button" class="btn-secondary" data-t="end">' + esc(t.end) + '</button></div></div>';
-  }
+  function bar(){ return '<div class="cu-tv-bar" role="img" aria-label="' + i + ' / ' + count() + '"><i style="width:' + Math.round(i / count() * 100) + '%"></i></div>'; }
+  function acts(a, b){ return '<div class="cu-tv-acts"><button type="button" class="btn-primary" data-t="' + a[0] + '">' + esc(a[1]) + '</button>' + (b ? '<button type="button" class="cu-tv-q" data-t="' + b[0] + '">' + esc(b[1]) + '</button>' : '') + '</div>'; }
   function newsHtml(){
-    var t = T(), L = lang();
+    var t = T(), L = lang(), who = name() ? ' <span>' + esc(name()) + '</span>' : '';
     if(NEWS.length > 2){
       // retour après une longue absence : une phrase et les titres seulement ; la visite qui suit ne montre que les parties nouvelles
       var shown = NEWS.slice(0, 5);
-      return '<div class="cu-tv-scene is-news"><div class="cu-tv-k"><i></i>' + esc(t.nwK) + ' · ' + esc(t.nwMany.replace('{n}', NEWS.length)) + '</div>' +
-        '<h2 class="cu-tv-big">' + esc(t.nwHey) + (name() ? ' <span>' + esc(name()) + '</span>' : '') + ', ' + esc(t.nwLong) + '</h2>' +
-        '<p>' + esc(t.nwLongS.replace('{n}', NEWS.length)) + '</p>' +
-        '<ul class="cu-tv-nwl">' + shown.map(function(x, k){ var c = x[L] || x.fr; return '<li style="--i:' + k + '">' + esc(c.t) + '</li>'; }).join('') +
-          (NEWS.length > shown.length ? '<li class="more" style="--i:' + shown.length + '">' + esc(t.nwMore.replace('{n}', NEWS.length - shown.length)) + '</li>' : '') + '</ul>' +
-        '<div class="cu-tv-acts"><button type="button" class="btn-primary" data-t="next">' + esc(t.nwLongGo) + ' ›</button><button type="button" class="btn-secondary" data-t="skip">' + esc(t.nwLater) + '</button></div></div>';
+      return '<h2>' + esc(t.nwHey) + who + ', ' + esc(t.nwLong) + '</h2><p>' + esc(t.nwLongS.replace('{n}', NEWS.length)) + '</p><ul class="cu-tv-nwl">' + shown.map(function(x){ return '<li>' + esc((x[L] || x.fr).t) + '</li>'; }).join('') +
+        (NEWS.length > shown.length ? '<li class="more">' + esc(t.nwMore.replace('{n}', NEWS.length - shown.length)) + '</li>' : '') + '</ul>' + acts(['next', t.nwLongGo], ['skip', t.nwLater]);
     }
-    return '<div class="cu-tv-scene is-news"><div class="cu-tv-k"><i></i>' + esc(t.nwK) + ' · ' + esc(NEWS.length > 1 ? t.nwMany.replace('{n}', NEWS.length) : t.nwOne) + '</div>' +
-      '<h2 class="cu-tv-big">' + esc(t.nwHey) + (name() ? ' <span>' + esc(name()) + '</span>' : '') + ',</h2>' +
-      NEWS.map(function(x){ var c = x[L] || x.fr; return '<div class="cu-tv-nw"><b>' + esc(c.t) + '</b><p>' + esc(c.s) + '</p></div>'; }).join('') +
-      '<div class="cu-tv-acts"><button type="button" class="btn-primary" data-t="next">' + esc(t.nwSee) + ' ›</button><button type="button" class="btn-secondary" data-t="skip">' + esc(t.nwSkip) + '</button></div></div>';
+    return '<p>' + esc(t.nwHey) + (name() ? ' ' + esc(name()) : '') + ', ' + esc((NEWS.length > 1 ? t.nwMany.replace('{n}', NEWS.length) : t.nwOne).toLowerCase()) + '</p>' +
+      NEWS.map(function(x){ var c = x[L] || x.fr; return '<h2 class="is-s">' + esc(c.t) + '</h2><p>' + esc(c.s) + '</p>'; }).join('') + acts(['next', t.nwSee], ['skip', t.nwSkip]);
   }
   function renderCard(s){
-    var t = T(), n = count(), last = i === STEPS.length - 1, scene = !!(s.k === 'hi' || s.k === 'bye' || s.scene);
-    var html;
-    if(s.k === 'hi' && NEWS) html = newsHtml();
-    else if(s.k === 'hi') html = sceneHtml('hi');
-    else if(s.k === 'bye') html = sceneHtml('bye');
-    else if(s.scene) html = sceneHtml(s.k);
+    var t = T(), last = i === STEPS.length - 1, html; scene = s.k === 'hi' || s.k === 'bye';
+    if(s.k === 'hi') html = NEWS ? newsHtml() : '<h2>' + esc(t.hiT) + '</h2><p>' + esc(t.hiS) + '</p>' + acts(['next', t.go], ['skip', t.later]);
+    else if(s.k === 'bye') html = '<h2>' + esc(t.byeT) + '</h2><p>' + esc(t.byeS) + '</p>' + acts(['jobs', t.byeGo], ['end', t.end]);
     else {
-      var st = t.steps[s.k], ch = s.ch || 0;
-      html = '<div class="cu-tv-in">' +
-        '<div class="cu-tv-k"><i></i>' + esc(NEWS ? t.nwK : t.chap + ' ' + pad(ch + 1) + ' · ' + t.chaps[ch]) + '</div>' +
-        '<div class="cu-tv-head"><span class="cu-tv-n" aria-hidden="true">' + pad(i) + '</span><h3 data-dec="' + esc(st[0]) + '">' + esc(st[0]) + '</h3></div>' +
-        '<p>' + esc(st[1]) + '</p>' + bar() +
-        '<div class="cu-tv-nav"><button type="button" class="btn-secondary btn-sm" data-t="prev"' + (i <= 1 ? ' disabled' : '') + '>‹ ' + esc(t.prev) + '</button>' +
-        '<span class="cu-tv-of">' + pad(i) + ' / ' + pad(n) + '</span>' +
-        '<button type="button" class="btn-primary btn-sm" data-t="next">' + (last ? esc(t.nwEnd) : esc(t.next) + ' ›') + '</button></div></div>';
+      var st = t.steps[s.k];
+      html = '<button type="button" class="cu-tv-x" data-t="skip" aria-label="' + esc(t.skip) + '" title="' + esc(t.skip) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3>' + esc(st[0]) + '</h3><p>' + esc(st[1]) + '</p>' + bar() + '<div class="cu-tv-nav">' + (i > 1 ? '<button type="button" class="cu-tv-q" data-t="prev">' + esc(t.prev) + '</button>' : '<button type="button" class="cu-tv-q" data-t="skip">' + esc(t.nwSkip) + '</button>') +
+        '<button type="button" class="btn-primary" data-t="next">' + esc(last ? t.nwEnd : t.next) + '</button></div>';
     }
-    card.classList.toggle('is-scene', scene);
-    root.classList.toggle('is-scene', scene);
-    root.setAttribute('data-k', s.k);
+    card.classList.toggle('is-scene', scene); root.classList.toggle('is-scene', scene); root.setAttribute('data-k', s.k);
     card.innerHTML = html;
-    var h = card.querySelector('[data-dec]'); if(h) decrypt(h, h.getAttribute('data-dec'));
-    var f = card.querySelector('[data-t="next"], [data-t="jobs"]'); if(f) try{ f.focus({ preventScroll:true }); }catch(e){}
+    var f = card.querySelector('.btn-primary'); if(f) try{ f.focus({ preventScroll:true }); }catch(e){}
   }
 
-  // cadre à équerres autour de la cible + console à côté + fil qui les relie
+  // la cible dans la lumière, la carte à côté ; le cadre et le fil sont dessinés en points (points)
   function place(){
     if(!root) return;
-    var vw = w.innerWidth, vh = w.innerHeight, mobile = vw < 700;
-    var st0 = STEPS[i];
+    var vw = w.innerWidth, vh = w.innerHeight, st0 = STEPS[i];
     if(target && (!target.isConnected || (st0 && st0.live && !busy))){ var nt = st0 && st0.sel ? find(st0.sel) : null; if(nt || !target.isConnected) target = nt; }   // la page a redessiné l'élément (ou le parcours a avancé) : on le retrouve
-    if(!target){
-      hole.classList.add('is-none'); tag.classList.remove('on'); link.classList.remove('on');
-      hole.style.left = (vw / 2) + 'px'; hole.style.top = (vh / 2) + 'px'; hole.style.width = '0px'; hole.style.height = '0px';
-      card.style.left = ''; card.style.top = ''; card.removeAttribute('data-side');
-      return;
-    }
-    var r = target.getBoundingClientRect(), pad0 = 10;
-    var x = Math.max(4, r.left - pad0), y = Math.max(4, r.top - pad0), ww = Math.min(vw - 8 - x, r.width + pad0 * 2), hh = Math.min(vh - 8 - y, r.height + pad0 * 2);
-    hole.classList.remove('is-none');
+    if(E) E.kick();
+    if(!target || scene){ hole.classList.add('is-none'); hole.style.cssText = 'left:' + vw / 2 + 'px;top:' + vh / 2 + 'px;width:0;height:0'; card.style.left = card.style.top = ''; card.removeAttribute('data-side'); return; }
+    var r = target.getBoundingClientRect(), p = 8, x = Math.max(5, r.left - p), y = Math.max(5, r.top - p), ww = Math.max(10, Math.min(vw - 5, r.right + p) - x), hh = Math.max(10, Math.min(vh - 5, r.bottom + p) - y);
+    rect = [x, y, ww, hh]; hole.classList.remove('is-none');
     hole.style.left = x + 'px'; hole.style.top = y + 'px'; hole.style.width = ww + 'px'; hole.style.height = hh + 'px';
-    tag.textContent = T().target + ' · ' + pad(i); tag.style.left = x + 'px'; tag.style.top = Math.max(4, y - 22) + 'px'; tag.classList.add('on');
-    if(mobile){ card.style.left = ''; card.style.top = ''; card.setAttribute('data-side', (y + hh / 2) > vh * 0.55 ? 'top' : 'bottom'); link.classList.remove('on'); return; }
-    var cw = card.offsetWidth || 400, ch = card.offsetHeight || 260, gap = 46, side, cx, cy;
-    if(x + ww + gap + cw < vw - 16){ side = 'right'; cx = x + ww + gap; cy = y + hh / 2 - ch / 2; }
-    else if(x - gap - cw > 16){ side = 'left'; cx = x - gap - cw; cy = y + hh / 2 - ch / 2; }
-    else if(y + hh + gap + ch < vh - 16){ side = 'bottom'; cx = x + ww / 2 - cw / 2; cy = y + hh + gap; }
-    else if(y - gap - ch > 16){ side = 'top'; cx = x + ww / 2 - cw / 2; cy = y - gap - ch; }
-    else { side = 'over'; cx = vw - cw - 28; cy = vh - ch - 28; }   // cible plein écran (carte du commerce) : la console se pose dans un coin
-    cx = Math.max(16, Math.min(vw - cw - 16, cx)); cy = Math.max(16, Math.min(vh - ch - 16, cy));
-    card.setAttribute('data-side', side); card.style.left = cx + 'px'; card.style.top = cy + 'px';
-    // le fil : du bord de la console au bord du cadre, en équerre
-    var ax, ay, bx, by, path;
-    if(side === 'right'){ ax = cx; ay = Math.max(cy + 24, Math.min(cy + ch - 24, y + hh / 2)); bx = x + ww; by = Math.max(y + 8, Math.min(y + hh - 8, ay)); path = 'M' + ax + ' ' + ay + 'H' + (ax + bx) / 2 + 'V' + by + 'H' + bx; }
-    else if(side === 'left'){ ax = cx + cw; ay = Math.max(cy + 24, Math.min(cy + ch - 24, y + hh / 2)); bx = x; by = Math.max(y + 8, Math.min(y + hh - 8, ay)); path = 'M' + ax + ' ' + ay + 'H' + (ax + bx) / 2 + 'V' + by + 'H' + bx; }
-    else if(side === 'bottom'){ ax = Math.max(cx + 24, Math.min(cx + cw - 24, x + ww / 2)); ay = cy; bx = Math.max(x + 8, Math.min(x + ww - 8, ax)); by = y + hh; path = 'M' + ax + ' ' + ay + 'V' + (ay + by) / 2 + 'H' + bx + 'V' + by; }
-    else if(side === 'top'){ ax = Math.max(cx + 24, Math.min(cx + cw - 24, x + ww / 2)); ay = cy + ch; bx = Math.max(x + 8, Math.min(x + ww - 8, ax)); by = y; path = 'M' + ax + ' ' + ay + 'V' + (ay + by) / 2 + 'H' + bx + 'V' + by; }
-    if(path){ link.querySelector('path').setAttribute('d', path); var c = link.querySelector('circle'); c.setAttribute('cx', bx); c.setAttribute('cy', by); link.classList.add('on'); }
-    else link.classList.remove('on');
+    if(vw < 700){ card.style.left = ''; card.style.top = ''; card.setAttribute('data-side', (y + hh / 2) > vh * .55 ? 'top' : 'bottom'); return; }
+    var cw = card.offsetWidth || 410, ch = card.offsetHeight || 240, gap = 28, cx, cy;
+    if(x + ww + gap + cw < vw - 14){ cx = x + ww + gap; cy = y + hh / 2 - ch / 2; }
+    else if(x - gap - cw > 14){ cx = x - gap - cw; cy = y + hh / 2 - ch / 2; }
+    else if(y + hh + gap + ch < vh - 14){ cx = x + ww / 2 - cw / 2; cy = y + hh + gap; }
+    else if(y - gap - ch > 14){ cx = x + ww / 2 - cw / 2; cy = y - gap - ch; }
+    else { cx = vw - cw - 28; cy = vh - ch - 28; }   // cible plein écran : la carte se pose dans un coin
+    card.style.left = Math.max(14, Math.min(vw - cw - 14, cx)) + 'px'; card.style.top = Math.max(14, Math.min(vh - ch - 14, cy)) + 'px';
   }
 
   // Commerce : le parcours se joue tout seul le temps de son étape (CUTrade.demo), puis redevient celui du joueur
@@ -319,7 +235,7 @@
   async function show(n, dir){
     if(busy) return; busy = true;
     i = n; var s = STEPS[i];
-    card.classList.add('out'); root.classList.remove('is-hit');
+    card.classList.add('out'); 
     if(s.k !== 'trade') peek(false);
     if(s.k !== 'style') styles(false);
     if(s.k !== 'music' && s.k !== 'myradio') music(false); else if(s.k === 'myradio' && w.CUMusic) try{ w.CUMusic.preview(false); }catch(e){}
@@ -333,7 +249,7 @@
         try{ var rt = tp.getBoundingClientRect(); if(rt.top < 0 || rt.bottom > w.innerHeight) tp.scrollIntoView({ block:'center' }); }catch(e){}
         if(s.noClick){ target = find(s.sel) || tp; }
         else target = tp;
-        renderCard(s); place(); card.classList.remove('out'); ripple(tp);
+        renderCard(s); place(); card.classList.remove('out'); points(s);
         var mine = i; await wait(reduced ? 0 : 520);
         if(!running || i !== mine){ busy = false; return; }
         tapping = true; await w.CUKit.tap(tp); tapping = false;
@@ -346,14 +262,14 @@
       else if(s.afterTap && need){ try{ s.afterTap(); }catch(e){} }
     }
     if(s.sel){
-      for(var k = 0; k < 25 && !target; k++){ target = find(s.sel); if(!target) await wait(100); }
+      for(var k = 0; k < 25 && !target; k++){ target = find(k < 14 && s.sel.length > 1 ? s.sel.slice(0, -1) : s.sel); if(!target) await wait(100); }
       if(!target){ busy = false; var nx = i + (dir || 1); if(nx > STEPS.length - 1){ finish(); return; } return show(Math.max(1, nx), dir); }   // élément absent (téléphone, droits…) : étape sautée
       try{ var r0 = target.getBoundingClientRect(); if(r0.top < 0 || r0.bottom > w.innerHeight) target.scrollIntoView({ block:'center', behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
     }
     await wait(reduced ? 0 : 180);
     renderCard(s); place();
-    requestAnimationFrame(function(){ card.classList.remove('out'); place(); root.classList.add('is-hit'); });
-    ripple(target, s.k === 'hi' || s.k === 'bye' || s.scene);
+    requestAnimationFrame(function(){ if(!card) return; card.classList.remove('out'); place(); });
+    points(s);
     setTimeout(place, 380); setTimeout(place, 1000);
     busy = false;
   }
@@ -392,18 +308,19 @@
     try{ sb.from('profiles').update({ tour_done_at:new Date().toISOString() }).eq('id', id).then(function(){}, function(){}); }catch(e){}
   }
   function finish(){
-    if(!running) return; running = false; markDone(); peek(false); music(false); styles(false);
+    if(!running) return; running = false; busy = tapping = false; queued = 0; markDone(); peek(false); music(false); styles(false);
     d.removeEventListener('keydown', onKey, true); w.removeEventListener('resize', place); w.removeEventListener('scroll', place, true);
     var r = root; root = null; r.classList.remove('on'); r.classList.add('bye'); d.body.classList.remove('cu-tv-on');
-    setTimeout(function(){ r.remove(); }, reduced ? 0 : 520);
+    var e0 = E; E = null; setTimeout(function(){ if(e0) e0.stop(); r.remove(); }, reduced ? 0 : 520);
   }
-  function start(news){
+  // skip : sans l'écran d'accueil (la première connexion et « Revoir la visite » l'ont déjà proposée)
+  function start(news, skip){
     if(running || !uid()) return; running = true;
     NEWS = news && news.length ? news : null;
     STEPS = NEWS ? newsSteps(NEWS) : TOUR_STEPS.filter(function(s){ return !s.news; });
     build(); i = 0;
     d.addEventListener('keydown', onKey, true); w.addEventListener('resize', place); w.addEventListener('scroll', place, true);
-    show(0, 1);
+    show(skip ? 1 : 0, 1);
     clearInterval(start.t); start.t = setInterval(function(){ if(running) place(); else clearInterval(start.t); }, 600);   // suit l'élément si la page bouge
   }
   // étapes d'une (ou plusieurs) nouveauté(s) : celles de la visite complète, citées par leur clé dans cu-news.js
@@ -421,8 +338,7 @@
   function ready(){
     if(!due()) return false;
     if(/^\/overlay/.test(location.pathname) || /[?&]overlay=1\b/.test(location.search) || d.documentElement.classList.contains('cu-ovengine')) return false;
-    var block = ['#bootOverlay', '#rsiGateOverlay'].some(function(s){ var el = d.querySelector(s); return el && !el.hidden; });
-    if(block || d.hidden) return false;
+    if(d.hidden || (w.CUStart && (w.CUStart.isOpen() || w.CUStart.due())) || (w.CUPts && w.CUPts.busy())) return false;   // la première connexion passe d'abord
     if(d.querySelector('.cu-crew-ov, .cu-jmodal, .modal-overlay:not([hidden])')) return false;
     return !!d.querySelector('.spx.sp-nav .navs, .spx.sp-tabbar .tab');
   }
@@ -440,5 +356,5 @@
   // site affiché dans l'overlay : la visite est celle de l'overlay
   var OV = null; try{ if(w.parent !== w && /[?&]overlay=1\b/.test(location.search)) OV = w.parent.CUOverlay || null; }catch(e){}
   if(OV){ w.CUTour = { start:OV.tour, news:OV.news, stop:function(){}, TX:TX }; return; }
-  w.CUTour = { start:function(){ start(); }, news:function(all){ start(all ? (w.CU_NEWS || []).slice(0, 1) : pendingNews()); }, stop:function(){ finish(); }, TX:TX };
+  w.CUTour = { start:function(){ start(null, true); }, seen:function(){ NEWS = null; markDone(); }, news:function(all){ start(all ? (w.CU_NEWS || []).slice(0, 1) : pendingNews()); }, stop:function(){ finish(); }, TX:TX };
 })();

@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-28-points', at:'2026-12-28',
+    fr:{ t:'Couriers United, en points', s:'Le casque est maintenant au cœur du logo, et tout le site s\'anime en nuage de points : tes commandes, tes jobs, ton équipage place par place, et le logo de ton organisation au QG. Ton vaisseau et son nom s\'affichent sur ton profil.' },
+    en:{ t:'Couriers United, in points', s:'The helmet now sits at the heart of the logo, and the whole site moves as a point cloud: your orders, your jobs, your crew seat by seat, and your organization\'s logo at the HQ. Your ship and its name show on your profile.' },
+    site:['quick', 'jobs', 'org', 'company'], overlay:['quick', 'org', 'profile'] },
   { id:'2026-12-26-profil', at:'2026-12-26',
     fr:{ t:'Ton profil fait peau neuve', s:'Une grande bannière avec ton cadre animé, enfin visible par tous, ton logo, tes insignes de rang et tes chiffres d\'un coup d\'œil. Annonces, blueprints, recherches, carrière et succès sont rangés en onglets, et tout le monde voit la même page que toi.' },
     en:{ t:'Your profile, redesigned', s:'A large banner with your animated frame, finally visible to everyone, your logo, your rank badges and your numbers at a glance. Listings, blueprints, wanted items, career and achievements sit in tabs, and everyone sees the same page as you.' },

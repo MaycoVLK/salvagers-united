@@ -23,6 +23,9 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - **Styles au choix du joueur** : Terminal, Néon, Matériel de bord, Rétro (`cu-look.js`, `cu-looks.css`, voir `DESIGN-SYSTEM.md`). Un style ne change jamais la construction des pages. Un style a **toutes** ses animations à lui, y compris grand / compact dans l'overlay (jetons `--an-*`, `CULook.turn`, `CULook.morph`). Un nouvel écran se vérifie dans les quatre, sans couleur en dur (`--ks`, `--kd`, `--kw`, `--kon`, `--kink`).
 - Textes toujours en **FR et EN**.
 
+- **Nuage de points = signature de CU** (`cu-points.js`, `CUPts`, voir `DESIGN-SYSTEM.md`) : toute animation d'action, d'équipage, de logo ou de visite passe par là, dans les quatre styles. Pas de mascotte mignonne, pas d'yeux dans la visière, pas de silhouettes humaines. Les vidéos gardent ce style aussi.
+- **Première connexion** : `cu-start.js` (pseudo, vaisseau de la liste de Commerce, nom du vaisseau, envies), `profiles.start_done_at` (`sql/2026-12-28-premiere-connexion.sql`).
+
 ## Chaque nouvelle fonctionnalité (pas les correctifs)
 1. Une entrée en tête de `cu-news.js` (popup des nouveautés).
 2. Des étapes dans la visite guidée du site (`cu-tour.js`) et dans celle de l'overlay (`TSTEPS`/`TOUR`, `cu-ov.js`).

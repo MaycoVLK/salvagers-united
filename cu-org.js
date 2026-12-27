@@ -80,6 +80,8 @@
   function norm(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function tagOf(n){ var p = norm(n).split(/\s+/).filter(Boolean); return (p.length > 1 ? p.map(function(x){ return x.slice(0, 2); }).join('') : norm(n)).replace(/[^A-Za-z0-9]/g, '').slice(0, 5).toUpperCase() || 'ORG'; }
   function link(o){ return 'https://www.couriers-united.space/o/' + (norm(o.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'org') + '-' + o.code; }
+  // le logo (ou l'emblème) en nuage de points : cu-points.js. Toujours un seul au QG : sur l'ordre du jour, ou dans l'en-tête quand une photo y prend la place
+  function pts(o, k, c){ return '<cu-orgpts class="' + (c || '') + (o.color ? ' has-c' : '') + '"' + (o.color ? ' style="' + w.CULook.tint(o.color) + '"' : '') + (o.logo ? ' src="' + esc(o.logo) + '"' : '') + ' glyph="' + esc('<path d="' + (G[o.glyph] || G.wing) + '"/>') + '" k="' + k + '"></cu-orgpts>'; }
   function emblem(o, c){ return '<span class="og-emb' + (c ? ' ' + c : '') + (o.color ? ' has-c" style="' + w.CULook.tint(o.color) : '') + '">' + (o.logo ? '<img src="' + esc(o.logo) + '" alt="" loading="lazy" decoding="async">' : svg(G[o.glyph] || G.wing)) + '</span>'; }
   function av(p){ return '<span class="og-av" aria-hidden="true">' + (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" loading="lazy">' : esc(String(p.name || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?')) + '</span>'; }
   function about(o){ return o.about ? '<p class="og-about">' + esc(o.about) + '</p>' : ''; }
@@ -126,8 +128,8 @@
       '<div class="og-bt"><span class="k">' + esc(t.br) + '</span><textarea name="t" class="cd og-bi" rows="1" maxlength="70" placeholder="' + esc(t.brT) + '" aria-label="' + esc(t.brT) + '">' + esc(e.title) + '</textarea>' +
       '<textarea name="b" class="og-bi og-bb" rows="3" maxlength="600" placeholder="' + esc(t.brB) + '" aria-label="' + esc(t.brB) + '">' + esc(e.body) + '</textarea>' +
       '<div class="og-acts"><button type="submit" class="btn p">' + esc(t.brPub) + '</button><button type="button" class="btn s" data-og="bquit">' + esc(t.quit) + '</button>' + (b ? '<button type="button" class="btn s og-bdel" data-og="bdel" aria-label="' + esc(t.brDel) + '" title="' + esc(t.brDel) + '">' + esc(t.brDel) + '</button>' : '') + '</div></div></form>';
-    if(!b) return S.bk && staff() ? '<section class="plate og-br is-new"><i class="og-wm" aria-hidden="true">' + svg(G[o.glyph] || G.wing) + '</i><div class="og-bt"><h2 class="cd">' + esc(t.brNew) + '</h2><p class="og-lead">' + esc(t.brNewS) + '</p><div><button type="button" class="btn p" data-og="bedit">' + esc(t.brGo) + '</button></div></div></section>' : '';
-    return '<section class="plate og-br' + (b.cover ? ' has-cv' : '') + '">' + (b.cover ? '<div class="og-cv">' + cover(b) + '</div>' : '<i class="og-wm" aria-hidden="true">' + svg(G[o.glyph] || G.wing) + '</i>') +
+    if(!b) return S.bk && staff() ? '<section class="plate og-br is-new">' + pts(o, 'br', 'og-pts') + '<div class="og-bt"><h2 class="cd">' + esc(t.brNew) + '</h2><p class="og-lead">' + esc(t.brNewS) + '</p><div><button type="button" class="btn p" data-og="bedit">' + esc(t.brGo) + '</button></div></div></section>' : '';
+    return '<section class="plate og-br' + (b.cover ? ' has-cv' : '') + '">' + (b.cover ? '<div class="og-cv">' + cover(b) + '</div>' : pts(o, 'br', 'og-pts')) +
       '<div class="og-bt"><span class="k">' + esc(t.br) + '</span><h2 class="cd">' + esc(b.title) + '</h2>' + (b.body ? '<p>' + esc(b.body) + '</p>' : '') +
       '<div class="og-by">' + (b.by ? av({ name:b.by, avatar:b.avatar }) + '<b>' + esc(b.by) + '</b>' : '') + '<small class="mono">' + esc(ago(b.at)) + '</small>' + (staff() ? '<button type="button" class="btn s sm" data-og="bedit">' + svg(IC.pen) + esc(t.brMod) + '</button>' : '') + '</div></div></section>';
   }
@@ -222,12 +224,13 @@
   }
   function doneHtml(){
     var t = T(), o = org(); if(!o) return '';
-    return '<section class="og-scr og-card is-done"><span class="og-stamp"><i></i>' + emblem(o, 'is-xl') + '</span><h1 class="og-big"><em>' + esc(o.name) + '</em><br>' + esc(t.done) + '</h1><p class="og-lead">' + esc(t.doneS) + '</p>' +
+    return '<section class="og-scr og-card is-done"><span class="og-stamp">' + pts(o, 'done', 'og-pts is-xl') + '</span><h1 class="og-big"><em>' + esc(o.name) + '</em><br>' + esc(t.done) + '</h1><p class="og-lead">' + esc(t.doneS) + '</p>' +
       '<div class="plate og-link"><span class="mono">' + esc(link(o).replace('https://www.', '')) + '</span><button type="button" class="btn p sm" data-og="copy">' + esc(t.copy) + '</button></div><button type="button" class="btn s" data-og="enter">' + esc(t.enter) + '</button></section>';
   }
   function headHtml(){
     var t = T(), o = org(), ids = online(), n = S.D.members.filter(function(m){ return ids.has(m.id) || m.id === me(); }).length;
-    return '<header class="og-h">' + emblem(o) + '<div class="og-ht"><h1 class="cd">' + esc(o.name) + '</h1><div class="og-meta"><span>' + esc(pl(t.mem, S.D.members.length)) + '</span><span><i class="og-on"></i>' + n + ' ' + esc(t.on) + '</span>' + badge(o) + '</div>' + (S.tab === 'qg' ? about(o) : '') + '</div>' +
+    var inBr = S.B ? !S.B.cover : S.bk && staff();
+    return '<header class="og-h' + (S.tab === 'qg' && !inBr && !S.be ? ' has-pts' : '') + '">' + (S.tab === 'qg' && !inBr && !S.be ? pts(o, 'h', 'og-pts') : emblem(o)) + '<div class="og-ht"><h1 class="cd">' + esc(o.name) + '</h1><div class="og-meta"><span>' + esc(pl(t.mem, S.D.members.length)) + '</span><span><i class="og-on"></i>' + n + ' ' + esc(t.on) + '</span>' + badge(o) + '</div>' + (S.tab === 'qg' ? about(o) : '') + '</div>' +
       '<div class="og-ha' + (staff() ? '' : ' is-1') + '">' + (staff() ? '<button type="button" class="btn s" data-og="copy">' + esc(t.invite) + '</button>' : '') + '<button type="button" class="btn s og-more" data-og="menu" aria-haspopup="menu" aria-label="' + esc(t.more) + '">' + svg(IC.dots) + '</button></div></header>' +
       '<div class="seg og-tabs" role="group"><span class="pill"></span>' + ['qg', 'mem'].concat(staff() ? ['dis'] : [], 'all').map(function(k){ var c = k === 'mem' && staff() ? S.D.requests.length : 0;
         return '<button type="button" aria-pressed="' + (S.tab === k) + '" data-ogt="' + k + '">' + esc(t.tabs[k]) + (c ? '<em>' + c + '</em>' : '') + '</button>'; }).join('') + '</div>';

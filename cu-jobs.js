@@ -59,7 +59,7 @@
       fPhoto:'Photo (facultatif)', fPhotoHint:'Sans photo, un pictogramme du type de job est affiché.', fPhotoPick:'Choisir une image', fPhotoDel:'Retirer', errPhoto:'Photo non enregistrée : la base n\'a pas encore la colonne photo_url. Le job est publié sans photo.', errBig:'Image trop lourde (8 Mo max).',
       fTarget:'Cible (pseudo RSI)', fTargetPh:'ex : Vandal42', fProof:'Demander une capture d\'écran comme preuve', fSubmit:'Publier le job', fCancel:'Annuler',
       fRules:'Les échanges se règlent en jeu. Reste dans les règles de Star Citizen : pas de triche, pas de harcèlement hors jeu.',
-      okPost:'Job publié !', okAccept:'Job accepté. Bonne chasse !', okAbandon:'Job abandonné.', okProof:'Preuve envoyée au jobber.',
+      okPost:'Job publié !', pubT:'Job publié', pubS:'Visible par tous les joueurs', pubO:'Visible par ton organisation', okAccept:'Job accepté. Bonne chasse !', okAbandon:'Job abandonné.', okProof:'Preuve envoyée au jobber.',
       okValid:'Mission validée.', okReject:'Preuve refusée.', okCancel:'Job annulé.', okClose:'Job complété.',
       errTitle:'Le titre doit faire au moins 3 caractères.', errGeneric:'Action impossible : ',
       confirmAbandon:'Abandonner ce job ? Ta place sera libérée.', confirmCancel:'Annuler ce job ? Les joueurs qui l\'ont accepté seront prévenus.',
@@ -106,7 +106,7 @@
       fPhoto:'Photo (optional)', fPhotoHint:'Without a photo, a pictogram of the job type is shown.', fPhotoPick:'Choose an image', fPhotoDel:'Remove', errPhoto:'Photo not saved: the database doesn\'t have the photo_url column yet. The job is posted without a photo.', errBig:'Image too large (8 MB max).',
       fTarget:'Target (RSI handle)', fTargetPh:'e.g. Vandal42', fProof:'Require a screenshot as proof', fSubmit:'Post the job', fCancel:'Cancel',
       fRules:'Trades are settled in game. Play by Star Citizen\'s rules: no cheating, no harassment outside the game.',
-      okPost:'Job posted!', okAccept:'Job accepted. Good hunting!', okAbandon:'Job abandoned.', okProof:'Proof sent to the jobber.',
+      okPost:'Job posted!', pubT:'Job posted', pubS:'Visible to every player', pubO:'Visible to your organization', okAccept:'Job accepted. Good hunting!', okAbandon:'Job abandoned.', okProof:'Proof sent to the jobber.',
       okValid:'Mission approved.', okReject:'Proof rejected.', okCancel:'Job cancelled.', okClose:'Job completed.',
       errTitle:'The title needs at least 3 characters.', errGeneric:'Action not possible: ',
       confirmAbandon:'Abandon this job? Your slot will be freed.', confirmCancel:'Cancel this job? Players who accepted it will be notified.',
@@ -160,9 +160,14 @@
       '</svg>' +
       (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '<i class="ja-scan" aria-hidden="true"></i>');
   }
+  // sans photo : un casque par place, allumé quand elle est prise (cu-points.js) ; immobile sur les cartes, vivant sur la fiche
+  function crewHtml(j, cls){
+    var big = cls === 'cu-jd-cover', tk = S.myTakes[j.id], in_ = tk && tk.status !== 'abandoned' && (j.taken || 0) > 0;
+    return '<cu-crew n="' + (j.slots || 1) + '" taken="' + (j.taken || 0) + '" k="' + esc(j.id) + '"' + (big ? '' : ' still') + (big && in_ ? ' me="' + (j.taken - 1) + '"' : '') + '></cu-crew>';
+  }
   function coverHtml(j, cls){
     return '<div class="cu-job-cover ' + (cls || '') + (j.photo_url ? ' has-photo' : '') + '">' +
-      (j.photo_url ? '<img src="' + esc(j.photo_url) + '" alt="" loading="lazy">' : artHtml(j.category)) + '</div>';
+      (j.photo_url ? '<img src="' + esc(j.photo_url) + '" alt="" loading="lazy">' : crewHtml(j, cls)) + '</div>';
   }
 
   /* ------------------------------------------------------------------ état */
@@ -844,14 +849,16 @@
       }
       btn.disabled = false;
       if(r.error && (row.ships || row.starts_at || cat === 'event') && (r.error.code === 'PGRST204' || r.error.code === '23514' || /ships|starts_at|category/.test(r.error.message || ''))){ toast(t.errV3, true); return; }
-      if(r.error){ toast(t.errGeneric + errMsg(r.error), true); return; }
+      if(r.error){ if(window.CUPts) await window.CUPts.fail(errMsg(r.error)); else toast(t.errGeneric + errMsg(r.error), true); return; }
       // l'organisateur prend sa place tout de suite
       var seat = row.ships ? String(fd.get('myseat') || '') : '';
       if(seat && r.data && r.data.id){ var sr = await sb.rpc('job_accept', { p_job:r.data.id, p_ship:seat }); if(sr && sr.error) toast(t.errGeneric + errMsg(sr.error), true); else if(row.is_pirate && window.CUSell) window.CUSell.pirateJob(row); }
       var co = (row.ships || cat === 'event') ? coGet() : null;
       if(co && r.data && r.data.id){ var cr = await sb.rpc('job_set_cohost', { p_job:r.data.id, p_user:co }); if(cr && cr.error) toast(t.errGeneric + errMsg(cr.error), true); }
-      dropDraft(); closeModal(); toast(noCol ? t.errPhoto : t.okPost, noCol);
-      S.tab = 'mine'; S.mf = 'host'; await loadAll();
+      if(window.CUPts) window.CUPts.begin(btn);
+      dropDraft(); closeModal(); if(noCol || !window.CUPts) toast(noCol ? t.errPhoto : t.okPost, noCol);
+      if(window.CUPts) window.CUPts.end({ obj:'job', t:t.pubT, s:toOrg ? t.pubO : t.pubS, land:['[data-job="' + r.data.id + '"]', '.cu-job[data-id="' + r.data.id + '"]', '.sp-main .sp-jlist'] });
+      S.tab = 'board'; S.cat = ''; S.sys = ''; S.mode = 'all'; S.q = ''; await loadAll(); try{ window.CUSp.render(); }catch(err){}   // le job tout juste publié, là où les autres le voient
     });
     if(!fn) setTimeout(function(){ var i = $('cuJfT'); if(i) i.focus(); }, 60);
   }

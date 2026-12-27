@@ -1,5 +1,5 @@
 // Visuels d'aperçu de lien (Discord, X, WhatsApp…) : 1200 × 630, nouvelle direction artistique : fond sombre,
-// l'hologramme du dashboard (holo-*.png, tracés de cu-scene.js), du texte, aucun encadré.
+// l'hologramme du dashboard (holo-*.png, tracés de cu-points.js), du texte, aucun encadré.
 // cover(): visuel générique · job(j): un job / event. Rendu : satori (HTML/flex → SVG) puis resvg (SVG → PNG).
 const fs = require('fs');
 const path = require('path');

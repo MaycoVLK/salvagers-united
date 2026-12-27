@@ -24,7 +24,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Textes toujours en **FR et EN**.
 
 - **Nuage de points = signature de CU** (`cu-points.js`, `CUPts`, voir `DESIGN-SYSTEM.md`) : toute animation d'action, d'équipage, de logo ou de visite passe par là, dans les quatre styles. Pas de mascotte mignonne, pas d'yeux dans la visière, pas de silhouettes humaines. Les vidéos gardent ce style aussi.
-- **Première connexion** : `cu-start.js` (pseudo, vaisseau de la liste de Commerce, nom du vaisseau, envies), `profiles.start_done_at` (`sql/2026-12-28-premiere-connexion.sql`).
+- **Première connexion** : `cu-start.js` (pseudo, vaisseau de la liste de Commerce, nom du vaisseau, envies, organisation : question posée aux joueurs de moins de 14 jours sans organisation ni invitation ; un chef voit ce que CU fait pour elle), `profiles.start_done_at` (`sql/2026-12-28-premiere-connexion.sql`).
 
 ## Chaque nouvelle fonctionnalité (pas les correctifs)
 1. Une entrée en tête de `cu-news.js` (popup des nouveautés).

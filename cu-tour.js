@@ -339,6 +339,7 @@
     if(!due()) return false;
     if(/^\/overlay/.test(location.pathname) || /[?&]overlay=1\b/.test(location.search) || d.documentElement.classList.contains('cu-ovengine')) return false;
     if(d.hidden || (w.CUStart && (w.CUStart.isOpen() || w.CUStart.due())) || (w.CUPts && w.CUPts.busy())) return false;   // la première connexion passe d'abord
+    if(due() === 'tour' && !on('orders')) return false;   // jamais par-dessus un parcours commencé (créer son organisation)
     if(d.querySelector('.cu-crew-ov, .cu-jmodal, .modal-overlay:not([hidden])')) return false;
     return !!d.querySelector('.spx.sp-nav .navs, .spx.sp-tabbar .tab');
   }

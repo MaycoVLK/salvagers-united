@@ -76,7 +76,7 @@
   async function load(){
     var uid = A.me(); if(!uid || S.busy || (S.uid === uid && Date.now() - S.at < 300000)) return;
     if(S.D && w.CU && w.CU.quiet && w.CU.quiet()) return;
-    if(S.uid !== uid){ S.D = null; S.sel = null; S.pg = 0; S.org = 'ask'; }
+    if(S.uid !== uid){ S.D = null; S.sel = null; S.pg = 0; var oa = ls(key('cu-org-ask')); S.org = /^(lead|find|mem)$/.test(oa || '') ? oa : 'ask'; }   // réponse donnée à la première connexion (cu-start.js)
     S.uid = uid; S.busy = true; S.at = Date.now();
     var D = { news:[] }, seen = lastVisit(), p = A.prof() || {}, courier = p.is_courier || p.role === 'admin', open = ['pending', 'countered'];
     try{
@@ -261,5 +261,5 @@
     w.addEventListener('cu-sell-route', render);
     setInterval(tick, 1000);
   }
-  w.CUPont = { mount:mount, render:render, act:act, stale:function(){ S.at = 0; } };
+  w.CUPont = { orgMsg:function(){ return (TX[(w.CU && w.CU.lang() === 'en') ? 'en' : 'fr']).o.msg; }, mount:mount, render:render, act:act, stale:function(){ S.at = 0; } };
 })();

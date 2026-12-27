@@ -550,6 +550,7 @@
     // étiquette d'un job réservé (cartes, fiche) : cadenas + sigle ; celui d'une ancienne organisation garde un cadenas seul
     lock:function(j){ var k = w.CULook && w.CULook.kin && w.CULook.kin(j); if(k) return k.html; if(!j || !j.org_id) return ''; var o = org(), mine = o && o.id === j.org_id; return '<span class="cu-olock" title="' + esc(mine ? o.name : 'Organisation') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC.lock + '"/></svg>' + esc(mine ? tagOf(o.name) : 'ORG') + '</span>'; },
     // dashboard (cu-pont.js) : l'annuaire, créer, voir une fiche, entrer ou demander à entrer
+    invited:function(){ return S.scr === 'card' && !!S.code && !org(); },   // une invitation est ouverte
     pending:function(){ return S.D && S.D.pending || null; }, dir:function(){ return S.list; }, list:function(){ return S.list ? Promise.resolve() : loadList(); }, create:function(){ w.CU.go('org'); create(); },
     see:function(id){ w.CU.go('org'); var x = (S.list || []).filter(function(y){ return y.id === id; })[0]; if(x){ S.code = null; S.card = x; S.scr = 'card'; paint(); top(); } },
     join:async function(id){ var r = await rpc('org_join', { p_org:id }), x = (S.list || []).filter(function(y){ return y.id === id; })[0] || {}; if(r.error){ toast(errMsg(r.error), true); return; } await load(); if(r.data === 'in'){ toast(fill(T().welcome, { n:x.name })); if(w.CUJobs && w.CUJobs.reload) w.CUJobs.reload(); } },

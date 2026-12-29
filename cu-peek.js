@@ -17,7 +17,7 @@
   function idOf(el){ var m = RE.exec(el.getAttribute('data-peek') || el.getAttribute('data-u') || el.getAttribute('data-id') || el.getAttribute('data-v') || el.getAttribute('data-act') || el.getAttribute('onclick') || ''); return m ? (m[1] || m[2] || m[3]).toLowerCase() : null; }
   // le lien survolé ; dans la liste des joueurs en ligne, toute la ligne compte. Une carte de shop ou le podium montre déjà son cadre : on n'ajoute rien.
   function target(n){
-    if(!n || !n.closest || n.closest('#cuPeek, .sd-card, .ol-msg, .cu-rk-pod')) return null;
+    if(!n || !n.closest || n.closest('#cuPeek, .sd-card, .ol-msg, .lr-p')) return null;
     var row = n.closest('.ol-row'), a = row ? row.querySelector(LINK) : n.closest(LINK), id = a && idOf(a); return id ? { id:id, el:row || a } : null;
   }
 

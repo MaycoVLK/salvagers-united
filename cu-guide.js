@@ -10,11 +10,11 @@
 
    CUGuide.init({ api, lang(), sb, box, fold(), unfold(), toast(m, bad), store(), changed() })
    CUGuide.start(lieu | identifiant) · stop() · on() → identifiant du lieu, ou null
-   CUGuide.can() · listen(fn | null) : attend une position pour le parcours « Noter un lieu » · waiting() · game() : retour au jeu
+   CUGuide.can() · listen(fn | null, garder) : attend une position pour « Noter un lieu » ; garder = sans rouvrir la fenêtre, pour tracer une zone en vol · waiting() · game() : retour au jeu
    ===================================================================== */
 (function(){
 'use strict';
-var w = window, d = document, G = w.CUWorlds, C = null, S = null, H = null, linked = false, wait = null, M = null, bg = 0, box = null, X = null, raf = 0, last = 0, was = 0, FOV = 120, NEAR = 400;   // NEAR : à cette distance (m), le lieu est validé
+var w = window, d = document, G = w.CUWorlds, C = null, S = null, H = null, linked = false, wait = null, waitK = false, M = null, bg = 0, box = null, X = null, raf = 0, last = 0, was = 0, FOV = 120, NEAR = 400;   // NEAR : à cette distance (m), le lieu est validé
 var TX = {
   fr:{ ask:'Tape /showlocation dans le chat', askS:'Le jeu copie ta position, la boussole démarre.', near:'Encore {d}', left:'Tourne à gauche', right:'Tourne à droite', re:'/showlocation pour recaler', err:'à {d} près', foot:'Direction {c}, cap {n}°', footS:'Avance un peu et retape /showlocation : tu sauras où tourner.', veh:'Ce véhicule', ahead:'Tout droit', sit:'Le jeu ne donne pas le cap ici : /showlocation pour recaler', guess:'Estimé sur ton allure : /showlocation pour recaler', val:'/showlocation pour valider', noHd:'{v} ne donne pas son cap : avance et retape /showlocation', noLk:'L\'overlay n\'est pas relié au jeu : Réglages, Lien avec le jeu', other:'C\'est sur {w}', otherS:'Va sur {w}, puis retape /showlocation.', there:'Tu y es', about:'C\'est par ici', aboutS:'Position notée à 2 km près : cherche autour.', close:'Tu y es presque', last:'{n}, à {d} direction {c}', down:'C\'est en dessous : descends', up:'C\'est au-dessus : monte', stop:'Arrêter le guidage', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SO','O','NO'], long:['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'], old:'Mets l\'appli à jour pour être guidé jusqu\'aux lieux.', gone:'Ce lieu n\'est plus sur la map.', bad:'Le lieu n\'a pas pu être chargé. Réessaie.' },
   en:{ ask:'Type /showlocation in the chat', askS:'The game copies your position, the compass starts.', near:'{d} to go', left:'Turn left', right:'Turn right', re:'/showlocation to correct', err:'within {d}', foot:'Heading {c}, {n}°', footS:'Move a little and type /showlocation again: you\'ll know which way to turn.', veh:'This vehicle', ahead:'Straight ahead', sit:'The game gives no heading here: /showlocation to update', guess:'Estimated from your pace: /showlocation to correct', val:'/showlocation to confirm', noHd:'{v} doesn\'t share its heading: move and type /showlocation again', noLk:'The overlay isn\'t linked to the game: Settings, Game link', other:'It\'s on {w}', otherS:'Go to {w}, then type /showlocation again.', there:'You\'re there', about:'It\'s around here', aboutS:'Position saved within 2 km: look around.', close:'Almost there', last:'{n}, {d} to the {c}', down:'It\'s below you: descend', up:'It\'s above you: climb', stop:'Stop guidance', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SW','W','NW'], long:['north','north-east','east','south-east','south','south-west','west','north-west'], old:'Update the app to be guided to places.', gone:'This place is no longer on the map.', bad:'The place could not be loaded. Try again.' }
@@ -25,7 +25,7 @@ function dist(m){ var L = C.lang() === 'en' ? 'en-GB' : 'fr-FR'; return m < 1000
 function off(a, b){ return ((a - b + 540) % 360) - 180; }
 function can(){ return !!(C && C.api && C.api.loc); }
 // distance réelle, altitude comprise : passer 2 km au-dessus d'un camp, ce n'est pas y être
-function gap(){ var x = G.path(S.est || S.fix, S.p); x.est = !!S.est; x.z = ship() ? (S.fix.al || 0) - (S.p.al || 0) : 0; x.d = Math.sqrt(x.m * x.m + x.z * x.z); return x; }
+function gap(){ var x = G.path(S.est || S.fix, S.p); x.est = !!S.est; x.z = ship() && S.p.al != null ? (S.fix.al || 0) - (S.p.al || 0) : 0; x.d = Math.sqrt(x.m * x.m + x.z * x.z); return x; }
 function reached(x){ return !S.done && !x.est && x.d < (S.p.a && S.p.a.approx ? 2500 : NEAR); }
 // aux commandes, avec un cap. Un véhicule au sol qui ne donne pas le sien annonce 0 en permanence : on n'y croit qu'après l'avoir vu changer
 var turn = '';
@@ -38,6 +38,7 @@ function arm(){ if(can()) try{ C.api.loc(!!(S || wait)); }catch(e){} if(w.CULive
 function onPos(m){
   if(!m || !m.v) return; var p = G.locate(m.v, m.t + G.skew());
   if(!p.space) M = { fix:p, err:15, live:!!ship(), t:Date.now() }; else M = null;
+  if(wait && waitK){ watch(); try{ wait(m); }catch(e){ wait = null; arm(); } return; }   // tracé d'une zone en vol : la fenêtre reste repliée
   if(wait){ watch(); var f = wait; if(C.unfold) C.unfold(); setTimeout(function(){ try{ f(m); }catch(e){ wait = null; arm(); } }, 350); return; }
   if(!S) return; if(!S.p){ S.first = m; return; }
   if(p.space || p.w !== S.p.w){ S.st = 'other'; S.fix = null; S.foot = null; arm(); draw(true); return; }
@@ -117,18 +118,20 @@ function arrive(x){
     S.st = 'fly'; S.pic = 0; S.hk = null; var i = box.querySelector('.gd-i'); i.classList.remove('on'); arm(); X.go(tape, { dur:900 }); draw(); setTimeout(function(){ if(S === me) stop(); }, 3e5);
   }, u ? 9000 : 5000);
 }
+// une zone ou une parcelle : on vise son milieu
+function zoned(l, id){ var o = null; (Array.isArray(l) ? l : []).forEach(function(z){ if(!G.get(z.w)) return; [z].concat(z.plots || []).forEach(function(p){ if(p.id !== id) return; var x = 0, y = 0, R = G.get(z.w).r, k = Math.PI / 180; p.poly.forEach(function(q){ x += q[0] / p.poly.length; y += q[1] / p.poly.length; }); o = { id:p.id, n:p.n, w:z.w, la:z.la + y / R / k, lo:z.lo + x / R / k / Math.cos(z.la * k), al:z.al, k:'zone', a:{}, ph:p.ph || [] }; }); }); return o; }
 function start(p){
   if(!can()){ C.old(T().old); return; }
   build(); var id = typeof p === 'string' ? p : p.id, me = S = { st:'ask', p:null, err:0, h:null, v:0 }; last = was = 0; clearInterval(raf); raf = setInterval(loop, 33); arm();
   function go(x){ if(S !== me) return; S.p = x; S.id = x.id; S.mk = glyph(x.k); box.hidden = false; box.className = 'is-ask'; S.err = 0; if(!S.first && M && M.fix && M.fix.w === x.w){ S.fix = M.fix; S.err = M.err; S.live = M.live; S.t0 = M.t; M = null; var g0 = gap(); if(reached(g0)){ C.changed(); arrive(g0); return; } S.st = 'fly'; arm(); X.go(tape, { dur:900 }); draw(); } else draw(true); C.changed(); if(S.first){ var f = S.first; S.first = null; onPos(f); } }
   S.id = id; if(typeof p !== 'string'){ go(p); C.fold(); return; }
-  var t0 = Date.now(); Promise.resolve(C.sb.rpc('org_places')).then(function(r){ if(S !== me) return; var D = r && r.data, x = D && (D.places || []).filter(function(q){ return q.id === id && G.get(q.w); })[0]; if(D && D.now) G.skew(Math.round(D.now - (t0 + Date.now()) / 2)); if(x) go(x); else { stop(); C.toast(D ? T().gone : T().bad, true); } }, function(){ if(S === me){ stop(); C.toast(T().bad, true); } });
+  var t0 = Date.now(); Promise.all([C.sb.rpc('org_places'), C.sb.rpc('org_zones')]).then(function(rr){ if(S !== me) return; var D = rr[0] && rr[0].data, x = D && (D.places || []).filter(function(q){ return q.id === id && G.get(q.w); })[0] || zoned(rr[1] && rr[1].data, id); if(D && D.now) G.skew(Math.round(D.now - (t0 + Date.now()) / 2)); if(x) go(x); else { stop(); C.toast(D ? T().gone : T().bad, true); } }, function(){ if(S === me){ stop(); C.toast(T().bad, true); } });
 }
 function stop(){ if(!S) return; if(S.fix){ M = { fix:S.fix, err:S.err, live:S.live, t:S.t0 || Date.now() }; } S = null;   // sinon M vaut déjà ce qu'il faut : suivi sur un autre astre, ou vide après un saut
   watch(); clearInterval(raf); if(X) X.stop(); if(box){ box.remove(); box = X = null; } arm(); C.changed(); }
 
 w.CUGuide = {
   init:function(o){ C = o; if(!C.api) return; C.api.on('cu:pos', onPos); C.api.on('cu:tele', function(m){ if(!m) return; if(m.state){ linked = m.state === 'on'; if(!linked) H = null; } if(m.hud) H = m.hud; }); },
-  start:start, stop:stop, on:function(){ return S ? S.id : null; }, can:can, listen:function(f){ wait = f || null; arm(); }, waiting:function(){ return !!wait; }, game:function(){ C.fold(); }, name:function(){ return S && S.p ? S.p.n : ''; }, _:function(){ return S; }
+  start:start, stop:stop, on:function(){ return S ? S.id : null; }, can:can, listen:function(f, keep){ wait = f || null; waitK = !!(f && keep); arm(); }, say:function(m, bad){ C.toast(m, bad); if(!bad && C.tick) C.tick(); }, waiting:function(){ return !!wait; }, game:function(){ C.fold(); }, name:function(){ return S && S.p ? S.p.n : ''; }, _:function(){ return S; }
 };
 })();

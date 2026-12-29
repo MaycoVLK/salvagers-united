@@ -308,18 +308,20 @@
     if(ro && !host.__cfo){ host.__cfo = true; ro.observe(host); }
   }
 
-  /* ------------------------------------------------------------------ pictogrammes des rangs (3 carrières) */
-  // Insigne HUD : forme propre à la carrière (hexagone vendeur, losange coursier, cercle jobber),
+  /* ------------------------------------------------------------------ pictogrammes des rangs (4 carrières) */
+  // Insigne HUD : forme propre à la carrière (hexagone vendeur, losange coursier, cercle jobber, pentagone explorateur),
   // symbole au centre, barrettes sous l'insigne (1 à 3), ailes pour le rang maximum.
   var SHAPE = {
     seller:'<path d="M16 2.5 26 8.2v11.6L16 25.5 6 19.8V8.2Z"/>',
     courier:'<path d="M16 2 27.5 14 16 26 4.5 14Z"/>',
-    jobber:'<circle cx="16" cy="14" r="11"/>'
+    jobber:'<circle cx="16" cy="14" r="11"/>',
+    explorer:'<path d="M16 1.8 28 10.6 23.4 24.7H8.600L4 10.600Z"/>'
   };
   var SYM = {
     seller:'<path d="M12 11.5h8l-1 7h-6z"/><path d="M13.5 11.5a2.5 2.5 0 0 1 5 0"/>',
     courier:'<path d="M16 8.5 20.5 18 16 15.6 11.5 18Z"/>',
-    jobber:'<circle cx="16" cy="14" r="4.2"/><path d="M16 6.5v3M16 18.5v3M8.5 14h3M20.5 14h3"/>'
+    jobber:'<circle cx="16" cy="14" r="4.2"/><path d="M16 6.5v3M16 18.5v3M8.5 14h3M20.5 14h3"/>',
+    explorer:'<path d="M9.800 19.500 14.600 11l3 4.800 1.700-2.300 3 6zM14.600 11V6.500l3.600 1.500-3.600 1.500"/>'
   };
   function rankSvg(kind, tier){
     var bars = '';
@@ -331,9 +333,10 @@
       '<g class="cu-rk-y">' + SYM[kind] + '</g>' + bars + wings + '</svg>';
   }
   var JOBBER_RANKS = [ { key:'freelancer', min:0, max:4 }, { key:'mercenary', min:5, max:14 }, { key:'veteran', min:15, max:24 }, { key:'legend', min:25, max:Infinity } ];
+  var EXPLORER_RANKS = [ { key:'scout', min:0, max:4 }, { key:'pathfinder', min:5, max:14 }, { key:'cartographer', min:15, max:24 }, { key:'pioneer', min:25, max:Infinity } ];
   var RANK_LBL = {
-    fr:{ novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende' },
-    en:{ novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend' }
+    fr:{ novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', scout:'Éclaireur', pathfinder:'Pisteur', cartographer:'Cartographe', pioneer:'Pionnier' },
+    en:{ novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', scout:'Scout', pathfinder:'Pathfinder', cartographer:'Cartographer', pioneer:'Pioneer' }
   };
   function installRanks(){
     var order = { seller:['novice','trader','merchant','tycoon'], courier:['rookie','junior','senior','master'] };
@@ -342,7 +345,7 @@
   }
   function rankOf(kind, n){
     n = n || 0;
-    var list = kind === 'jobber' ? JOBBER_RANKS : kind === 'seller' ? (window.__cuSR || [ { key:'novice', min:0, max:4 }, { key:'trader', min:5, max:14 }, { key:'merchant', min:15, max:24 }, { key:'tycoon', min:25, max:Infinity } ])
+    var list = kind === 'jobber' ? JOBBER_RANKS : kind === 'explorer' ? EXPLORER_RANKS : kind === 'seller' ? (window.__cuSR || [ { key:'novice', min:0, max:4 }, { key:'trader', min:5, max:14 }, { key:'merchant', min:15, max:24 }, { key:'tycoon', min:25, max:Infinity } ])
       : [ { key:'rookie', min:0, max:4 }, { key:'junior', min:5, max:14 }, { key:'senior', min:15, max:24 }, { key:'master', min:25, max:Infinity } ];
     var i = list.findIndex(function(r){ return n >= r.min && n <= r.max; }); if(i < 0) i = 0;
     var r = list[i], nx = list[i + 1] || null;

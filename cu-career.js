@@ -1,6 +1,6 @@
 /* =====================================================================
    COURIERS UNITED · Cartes « Carrière » partagées
-   Une seule source pour l'affichage des carrières (Vendeur, Coursier, Jobber) :
+   Une seule source pour l'affichage des carrières (Vendeur, Coursier, Jobber, Explorateur) :
    même icône de rang, même libellé, même barre de progression partout
    (Ma boutique, dashboard, overlay en jeu).
    Autonome : fonctionne sur le site comme dans l'overlay (pas de dépendance au site).
@@ -11,12 +11,14 @@
   var SHAPE = {
     seller:'<path d="M16 2.5 26 8.2v11.6L16 25.5 6 19.8V8.2Z"/>',
     courier:'<path d="M16 2 27.5 14 16 26 4.5 14Z"/>',
-    jobber:'<circle cx="16" cy="14" r="11"/>'
+    jobber:'<circle cx="16" cy="14" r="11"/>',
+    explorer:'<path d="M16 1.8 28 10.6 23.4 24.7H8.600L4 10.600Z"/>'
   };
   var SYM = {
     seller:'<path d="M12 11.5h8l-1 7h-6z"/><path d="M13.5 11.5a2.5 2.5 0 0 1 5 0"/>',
     courier:'<path d="M16 8.5 20.5 18 16 15.6 11.5 18Z"/>',
-    jobber:'<circle cx="16" cy="14" r="4.2"/><path d="M16 6.5v3M16 18.5v3M8.5 14h3M20.5 14h3"/>'
+    jobber:'<circle cx="16" cy="14" r="4.2"/><path d="M16 6.5v3M16 18.5v3M8.5 14h3M20.5 14h3"/>',
+    explorer:'<path d="M9.800 19.500 14.600 11l3 4.800 1.700-2.300 3 6zM14.600 11V6.500l3.600 1.500-3.600 1.500"/>'
   };
   function svg(kind, tier){
     if(window.CURanks && window.CURanks.svg) return window.CURanks.svg(kind, tier);   // site : même source que le reste
@@ -28,11 +30,11 @@
       '<g class="cu-rk-y">' + SYM[kind] + '</g>' + bars + wings + '</svg>';
   }
   var RANKS = {
-    jobber:['freelancer','mercenary','veteran','legend'], courier:['rookie','junior','senior','master'], seller:['novice','trader','merchant','tycoon']
+    jobber:['freelancer','mercenary','veteran','legend'], explorer:['scout','pathfinder','cartographer','pioneer'], courier:['rookie','junior','senior','master'], seller:['novice','trader','merchant','tycoon']
   };
   var LBL = {
-    fr:{ novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende' },
-    en:{ novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend' }
+    fr:{ novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', scout:'Éclaireur', pathfinder:'Pisteur', cartographer:'Cartographe', pioneer:'Pionnier' },
+    en:{ novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', scout:'Scout', pathfinder:'Pathfinder', cartographer:'Cartographer', pioneer:'Pioneer' }
   };
   function of(kind, n){
     if(window.CURanks && window.CURanks.of) return window.CURanks.of(kind, n);
@@ -45,12 +47,12 @@
     return (LBL[lang === 'en' ? 'en' : 'fr'] || LBL.fr)[k] || k;
   }
   var TXT = {
-    fr:{ seller:'Vendeur', courier:'Coursier', jobber:'Jobber', unit:{ seller:'ventes', courier:'livraisons', jobber:'missions' }, unit1:{ seller:'vente', courier:'livraison', jobber:'mission' },
+    fr:{ seller:'Vendeur', courier:'Coursier', jobber:'Jobber', explorer:'Explorateur', unit:{ seller:'ventes', courier:'livraisons', jobber:'missions', explorer:'lieux notés' }, unit1:{ seller:'vente', courier:'livraison', jobber:'mission', explorer:'lieu noté' },
       earned:'aUEC gagnés', next:'encore {n} pour {r}', max:'Rang maximum',
-      off:{ seller:'Pas encore de shop', courier:'Pas encore coursier', jobber:'Aucune mission' }, cta:{ seller:'Ouvrir mon shop', courier:'Devenir coursier', jobber:'Voir les jobs' } },
-    en:{ seller:'Seller', courier:'Courier', jobber:'Jobber', unit:{ seller:'sales', courier:'deliveries', jobber:'missions' }, unit1:{ seller:'sale', courier:'delivery', jobber:'mission' },
+      off:{ seller:'Pas encore de shop', courier:'Pas encore coursier', jobber:'Aucune mission', explorer:'Aucun lieu noté' }, cta:{ seller:'Ouvrir mon shop', courier:'Devenir coursier', jobber:'Voir les jobs', explorer:'Ouvrir la Map' } },
+    en:{ seller:'Seller', courier:'Courier', jobber:'Jobber', explorer:'Explorer', unit:{ seller:'sales', courier:'deliveries', jobber:'missions', explorer:'places saved' }, unit1:{ seller:'sale', courier:'delivery', jobber:'mission', explorer:'place saved' },
       earned:'aUEC earned', next:'{n} more for {r}', max:'Top rank',
-      off:{ seller:'No shop yet', courier:'Not a courier yet', jobber:'No mission yet' }, cta:{ seller:'Open my shop', courier:'Become a courier', jobber:'See jobs' } }
+      off:{ seller:'No shop yet', courier:'Not a courier yet', jobber:'No mission yet', explorer:'No place saved' }, cta:{ seller:'Open my shop', courier:'Become a courier', jobber:'See jobs', explorer:'Open the Map' } }
   };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function fmt0(n){ return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
@@ -59,7 +61,7 @@
   function html(data, opts){
     opts = opts || {};
     var lang = opts.lang === 'en' ? 'en' : 'fr', t = TXT[lang], fmt = opts.fmt || fmt0, own = !!opts.own, ctaAttr = opts.cta || 'data-ph';
-    return (opts.order || ['seller','courier','jobber']).map(function(k){
+    return (opts.order || ['seller','courier','jobber','explorer']).map(function(k){
       var c = data[k] || {}; if(!c.on && !own) return '';
       var n = c.n || 0, R = of(k, n);
       var prog = R.next ? esc(t.next.replace('{n}', Math.max(0, R.nextAt - n)).replace('{r}', label(R.next, lang))) : esc(t.max);
@@ -256,6 +258,12 @@
     }, function(e){ delete JS[uid]; return { data:null, error:e }; });
     JS[uid] = { at:0, p:p }; return p;
   }
+  /* CUKit.explorer(uid, force) → Promise<nombre> : lieux notés par un joueur (carrière d'explorateur). Un nombre seulement, gardé 60 s ; 0 si la base ne connaît pas encore la fonction. */
+  var EX = {};
+  function explorer(uid, force){
+    if(!uid || typeof sb === 'undefined') return Promise.resolve(0); var c = EX[uid]; if(!force && c && Date.now() - c.at < 60000) return c.p;
+    var p = Promise.resolve(sb.rpc('explorer_stats', { p_user:uid })).then(function(r){ return r && !r.error ? +r.data || 0 : 0; }, function(){ return 0; }); EX[uid] = { at:Date.now(), p:p }; return p;
+  }
   jobStats.reset = function(uid){ if(uid) delete JS[uid]; else JS = {}; };
 
   /* CUKit.menu(ancre, items, o) → menu déroulant du design system (.cu-sfm, styles cu-ui.css), le même partout (⋯ Signaler / Bloquer, Jouer › Solo / Duel…)
@@ -299,5 +307,5 @@
     var t = e.target, k = t && t.getAttribute && t.getAttribute('data-combo');
     if(k && !t._cuCombo && window.CU_COMBOS[k]){ combo(t, window.CU_COMBOS[k]); t._cuCombo && t.dispatchEvent(new Event('focus')); }
   });
-  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo, tap:tap, menu:menu, jobStats:jobStats };
+  window.CUKit = { seats:seats, manifest:manifest, cd:cd, nextEvent:nextEvent, strip:stripHtml, stripItems:stripItems, tag:tag, card:card, combo:combo, tap:tap, menu:menu, jobStats:jobStats, explorer:explorer };
 })();

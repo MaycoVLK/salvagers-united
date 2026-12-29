@@ -29,6 +29,7 @@
         jobs:['Les jobs','Des contrats entre joueurs. Maintiens « Rejoindre » pour monter à bord.'],
         org:['Ton organisation','Le QG de ton groupe : vos sorties, vos jobs réservés, vos membres. Votre logo y flotte en points.'],
         orgbrief:['L\'ordre du jour','Un titre, un mot, une photo : le chef ou un officier l\'écrit ici, et il s\'affiche aussi sur le dashboard de chaque membre. Il reste jusqu\'au prochain.'],
+        explorer:['Explorateur','Tes lieux notés font monter ton rang. Ici, les 14 succès : ceux marqués d\'un losange donnent un cadre animé.'],
         orgmap:['La Map','Les bons coins de ton organisation : une photo vue du dessus, les ressources, les accès. Chacun peut y prendre sa parcelle, et l\'overlay t\'y emmène en vol.'],
         orgtheme:['Le thème de l\'organisation','Un des quatre styles, aux couleurs et au logo de ton organisation. Le chef le crée, chaque membre le met ou l\'enlève ici.'],
         orgdir:['L\'annuaire','Toutes les organisations de CU, ce qu\'elles font et comment y entrer.'],
@@ -62,6 +63,7 @@
         jobs:['Jobs','Contracts between players. Hold "Join" to get aboard.'],
         org:['Your organization','Your group\'s HQ: your outings, your reserved jobs, your members. Your logo floats there in points.'],
         orgbrief:['The order of the day','A title, a few words, a photo: the leader or an officer writes it here, and it also shows on every member\'s dashboard. It stays until the next one.'],
+        explorer:['Explorer','The places you save raise your rank. Here are the 14 achievements: the ones with a diamond unlock an animated frame.'],
         orgmap:['The Map','Your organization\'s best spots: a photo from above, the resources, the access. Everyone can claim a plot there, and the overlay flies you to it.'],
         orgtheme:['Organization theme','One of the four styles, in your organization\'s colours and logo. The leader creates it, each member turns it on or off here.'],
         orgdir:['The directory','Every organization on CU, what they do and how to get in.'],
@@ -115,6 +117,7 @@
     { k:'chess', news:true,    sel:['#cuArcPage:not([hidden]) .cu-arc-gc.is-chess'], prep:function(){ var pg = d.getElementById('cuArcPage'); if(pg && !pg.hidden && pg.querySelector('.cu-chs') && w.CUArcade) w.CUArcade.lobby(); } },
     { k:'pilot', news:true,    sel:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], prep:function(){ go('orders'); } },
     { k:'style', news:true,    sel:['#settingsPanel:not([hidden]) .cu-me-view.is-on', '#settingsPanel:not([hidden])'], tap:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], tapIf:function(){ return !stylesOpen(); }, afterTap:function(){ styles(true); } },
+    { k:'explorer', news:true, sel:['.cu-tc-g[data-g="explorer"]', '.sp-cotabs', '.sp-cohost:not([hidden]) .cu-ph'], tap:nav('company'), tapIf:function(){ return !on('company'); }, afterTap:toExplorer, prep:function(){ if(on('company')) toExplorer(); }, wide:true },
     { k:'company', news:true,  sel:['.sp-cohost:not([hidden]) .cu-ph'], tap:nav('company'), tapIf:function(){ return !on('company'); }, afterTap:function(){ go('company'); try{ w.scrollTo(0, 0); }catch(e){} } },
     { k:'bye' }
   ];
@@ -233,6 +236,16 @@
     var p = d.getElementById('settingsPanel'); if(!p) return;
     if(!v){ if(stylesOpen()) p.hidden = true; return; }
     p.hidden = false; if(w.CUMe){ w.CUMe.paint(); w.CUMe.view('theme'); }
+  }
+
+  // la boutique s'ouvre, puis le curseur clique l'onglet Succès et le cadre rejoint la ligne Explorateur
+  function toExplorer(){
+    if(!on('company')) go('company'); var n = 0, me0 = i;
+    (function go2(){
+      if(!running || i !== me0 || STEPS[i].k !== 'explorer') return; var b = find(['[data-cotab="ach"]']); if(!b){ if(++n < 25) setTimeout(go2, 200); return; }
+      function land(){ var m = 0; if(w.CUSp) w.CUSp.coTab('ach'); (function look(){ if(!running || i !== me0) return; var g = find(['.cu-tc-g[data-g="explorer"]']); if(!g){ if(++m < 25) setTimeout(look, 200); return; } g.scrollIntoView({ block:'center' }); target = g; place(); })(); }
+      if(b.getAttribute('aria-selected') === 'true'){ land(); return; } target = b; try{ b.scrollIntoView({ block:'center' }); }catch(e){} place(); setTimeout(function(){ w.CUKit && w.CUKit.tap ? w.CUKit.tap(b).then(land, land) : land(); }, reduced ? 0 : 450);
+    })();
   }
 
   async function show(n, dir){

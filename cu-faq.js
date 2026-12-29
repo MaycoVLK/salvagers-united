@@ -47,6 +47,7 @@
           ['Où trouver le thème de mon organisation ?','Dans ton profil, « Apparence » : il s\'ajoute aux quatre styles, avec le nom de ton organisation. L\'overlay suit. Lui seul remplace le logo de Couriers United par celui de ton organisation. Si tu la quittes, tu retrouves ton style d\'avant.'],
           ['Où voir toutes les organisations ?','Onglet « Annuaire » de ta page Organisation, ou directement sur cette page si tu n\'en as pas. Clique sur une organisation pour lire sa description.'],
           ['Comment écrire l\'ordre du jour ?','Onglet « QG » de ton organisation, réservé au chef et aux officiers : un titre, un message si tu veux, une photo de couverture si tu veux (glisse-la pour la cadrer). Il s\'affiche au QG et sur le dashboard de tous les membres, et il reste là jusqu\'à ce que l\'un de vous le change ou le retire. Personne d\'autre ne le voit.'],
+          ['Comment retrouver un lieu quand il y en a beaucoup ?','La liste range les lieux par astre : clique un astre pour y aller. À partir de 7 lieux, une recherche apparaît : tape un nom, un type, un auteur ou une ressource, ou choisis un type avec les icônes.'],
           ['C\'est quoi la Map ?','L\'onglet « Map » de ta page Organisation : les lieux que ton organisation veut retrouver, sur chaque astre. Seuls ses membres les voient, et tous peuvent en ajouter.'],
           ['Comment noter un lieu sur la Map ?','Map, puis « Noter un lieu ». Envoie une capture vue du dessus : le contour se dessine tout seul, un clic le corrige. Pas de capture ? Un simple carré suffit. En jeu, tape /showlocation dans le chat : l\'overlay attrape la position, ou colle-la sur le site. Ajoute ensuite le type, les accès, les ressources, tes photos et un nom.'],
           ['Comment prendre une parcelle ?','Ouvre un lieu, « Ouvrir le plan », zoome et pose ton carré de 100, 200 ou 300 m, que tu peux découper. Une parcelle par joueur et par lieu.'],
@@ -126,9 +127,11 @@
           ['Abandon, nulle, refus ?','Menu ⋯ de la partie : proposer la nulle (ton adversaire accepte ou continue à jouer) ou abandonner. Tant que tu n\'as pas joué ton premier coup, tu peux refuser une partie qu\'on t\'a proposée. Mat, pat, triple répétition, règle des 50 coups et matériel insuffisant sont détectés automatiquement.'],
         ]},
         { id:'career', t:'Carrières', s:'Rangs, succès et cadres à débloquer.', q:[
-          ['Quelles carrières existent ?','Trois : jobber (missions réussies), coursier (livraisons) et vendeur (ventes). Chacune a 4 rangs, débloqués à 5, 15 et 25.'],
+          ['Quelles carrières existent ?','Quatre : jobber (missions réussies), coursier (livraisons), vendeur (ventes) et explorateur (lieux notés sur la Map). Chacune a 4 rangs, débloqués à 5, 15 et 25.'],
           ['Les rangs jobber ?','Freelance, Mercenaire, Vétéran puis Légende, selon tes missions réussies sur des jobs organisés par d\'autres joueurs.'],
           ['C\'est quoi les succès jobber ?','14 succès (Premier contrat, Dead or Alive, Garde du corps, Tour du Verse, Mécène…). Ils se débloquent tout seuls, uniquement à partir des données du site (missions validées par l\'organisateur) : impossible de les déclarer à la main.'],
+          ['Comment marche la carrière d\'explorateur ?','Éclaireur, Pisteur, Cartographe puis Pionnier : ton rang suit le nombre de lieux que tu as notés sur la Map de ton organisation. Plusieurs lieux au même endroit (à moins de 2 km environ) ne comptent qu\'une fois.'],
+          ['C\'est quoi les succès explorateur ?','14 succès (Feu de camp, La flemme, Spéléologue, Perdre le nord, Bourgmestre…). Six d\'entre eux débloquent un cadre animé pour ta bannière. Les autres joueurs voient tes succès et ton rang, jamais tes lieux.'],
           ['À quoi servent les rangs et les succès ?','Ils s\'affichent sur ton profil (« Ma boutique ») : tes insignes de rang à côté de ton nom, le détail dans les onglets Carrière et Succès. Ils débloquent aussi des cadres animés (radar, réticule, convoi, pavillon noir, formation…) pour ta bannière et ton shop.']
         ]},
         { id:'overlay', t:'Overlay', s:'Couriers United sans quitter le jeu.', q:[
@@ -200,6 +203,7 @@
           ['Where do I find my organization\'s theme?','In your profile, "Appearance": it joins the four styles, under your organization\'s name. The overlay follows. It is the only one that replaces the Couriers United logo with your organization\'s. If you leave, you get your previous style back.'],
           ['Where can I see every organization?','"Directory" tab of your Organization page, or right on that page if you have none. Click an organization to read its description.'],
           ['How do I write the order of the day?','"HQ" tab of your organization, for the leader and officers: a title, a message if you like, a cover photo if you like (drag it to frame it). It shows at the HQ and on every member\'s dashboard, and it stays until one of you changes or removes it. Nobody else sees it.'],
+          ['How do I find a place when there are many?','The list sorts places by world: click a world to go there. From 7 places on, a search box appears: type a name, a type, an author or a resource, or pick a type with the icons.'],
           ['What is the Map?','The "Map" tab of your Organization page: the places your organization wants to find again, on every planet and moon. Only its members see them, and all of them can add some.'],
           ['How do I save a place on the Map?','Map, then "Save a place". Send a screenshot taken from above: the outline draws itself, one click corrects it. No screenshot? A simple square will do. In game, type /showlocation in the chat: the overlay catches the position, or paste it on the site. Then add the type, the access, the resources, your photos and a name.'],
           ['How do I claim a plot?','Open a place, "Open the plan", zoom in and place your 100, 200 or 300 m square, which you can cut to shape. One plot per player and per place.'],
@@ -279,9 +283,11 @@
           ['Resign, draw, decline?','The game\'s ⋯ menu: offer a draw (your opponent accepts or keeps playing) or resign. Until you have played your first move, you can decline a game someone offered you. Checkmate, stalemate, threefold repetition, the 50-move rule and insufficient material are detected automatically.'],
         ]},
         { id:'career', t:'Careers', s:'Ranks, achievements and frames to unlock.', q:[
-          ['Which careers are there?','Three: jobber (successful missions), courier (deliveries) and seller (sales). Each has 4 ranks, unlocked at 5, 15 and 25.'],
+          ['Which careers are there?','Four: jobber (successful missions), courier (deliveries), seller (sales) and explorer (places saved on the Map). Each has 4 ranks, unlocked at 5, 15 and 25.'],
           ['Jobber ranks?','Freelancer, Mercenary, Veteran then Legend, based on your successful missions on jobs hosted by other players.'],
           ['What are jobber achievements?','14 achievements (First contract, Dead or Alive, Bodyguard, Verse tour, Patron…). They unlock on their own, only from the site\'s data (missions approved by the host): they can\'t be self-reported.'],
+          ['How does the explorer career work?','Scout, Pathfinder, Cartographer then Pioneer: your rank follows the number of places you saved on your organization\'s Map. Several places in the same spot (within 2 km or so) only count once.'],
+          ['What are explorer achievements?','14 achievements (Campfire, Pics or it didn\'t happen, Caver, Lost the north, Town founder…). Six of them unlock an animated frame for your banner. Other players see your achievements and your rank, never your places.'],
           ['What are ranks and achievements for?','They show on your profile ("My shop"): your rank badges next to your name, the details in the Career and Achievements tabs. They also unlock animated frames (radar, reticle, convoy, black flag, formation…) for your banner and shop.']
         ]},
         { id:'overlay', t:'Overlay', s:'Couriers United without leaving the game.', q:[

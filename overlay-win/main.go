@@ -28,7 +28,7 @@ import (
 )
 
 const (
-	version = "0.5.11"
+	version = "0.5.12"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )

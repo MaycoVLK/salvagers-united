@@ -72,8 +72,9 @@
   function where(){ return loc.slice(-2).join(' › '); }
 
   /* ---------------------------------------------------------------- affichage */
+  var painted = 0;
   function paint(){
-    if(!C) return; var t = T(), m = mode(), D = C.deck, M = C.mini, L = C.lang();
+    if(!C) return; painted = Date.now(); var t = T(), m = mode(), D = C.deck, M = C.mini, L = C.lang();
     if(D && D.__l !== L){ D.__l = L; D.innerHTML = deckHtml(t); }
     if(M && !M.firstChild) M.innerHTML = miniHtml();
     var face = m === 'pers' ? 'p' : m === 'ship' ? 's' : 'c';
@@ -105,13 +106,13 @@
     }
     if(M){ mini(M, 'hull', v.hull); mini(M, 'sh', v.sh); mini(M, 'h2', v.h2); mini(M, 'qe', v.qs === 4 ? 100 : -1, false, [v.qd, eta(v.qe)].filter(Boolean).join(' · ') || '…'); }
   }
-  function rate(){ if(C && C.api && C.api.tele && C.api.tele.hud) try{ C.api.tele.hud(shown === 'deck' || quick ? 250 : shown === 'mini' ? 1000 : 0); }catch(e){} }
+  function rate(){ if(C && C.api && C.api.tele && C.api.tele.hud) try{ C.api.tele.hud(quick ? 50 : shown === 'deck' ? 250 : shown === 'mini' ? 1000 : 0); }catch(e){} }
   function onTele(m){
     if(!m) return;
     if(m.state){ st = m.state; if(st !== 'on'){ H = null; loc = []; } }
     if(m.loc) loc = m.loc;
     if(m.hud) H = m.hud;
-    if(m.state || shown) paint();
+    if(m.state || shown && (!quick || Date.now() - painted > 240)) paint();   // en guidage le cap arrive bien plus souvent : la barre, elle, garde son rythme
   }
   window.CULive = {
     init:function(o){

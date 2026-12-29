@@ -109,6 +109,32 @@ func TestSilence(t *testing.T) {
 	r.wait(t, "arrêt", st("off"))
 }
 
+// bloc « environment » : air et température ; un bloc vide veut dire « irrespirable, 0 °C », pas « inconnu »
+func TestEnv(t *testing.T) {
+	a := parseFrame([]byte{0x32, 9, 0x1a, 7, 0x0d, 0, 0, 0x20, 0xc2, 0x18, 1}).env // -40 °C, respirable
+	if a == nil || !a.Air || a.Temp != -40 {
+		t.Fatalf("lu : %+v", a)
+	}
+	if e := parseFrame([]byte{0x32, 2, 0x1a, 0}).env; e == nil || e.Air || e.Temp != 0 {
+		t.Fatalf("bloc vide : %+v", e)
+	}
+	if e := parseFrame([]byte{0x32, 0}).env; e != nil {
+		t.Fatalf("absent : %+v", e)
+	}
+	r := &teleRec{}
+	c := newTelemetry("", r.add)
+	c.sendEnv(&teleEnv{Temp: 10})
+	c.sendEnv(&teleEnv{Temp: 11})
+	c.sendEnv(&teleEnv{Temp: 11, Air: true})
+	if n := len(r.all()); n != 2 {
+		t.Fatalf("%d messages au lieu de 2", n)
+	}
+	f := parseFrame([]byte{0x32, 14, 0x12, 12, 0x32, 10, 0x0a, 8, 0x0a, 2, 'i', 'd', 0x12, 2, 'A', 'b'})
+	if len(f.loc) != 1 || f.loc[0] != "Ab" || f.ids[0] != "id" {
+		t.Fatalf("lieu : %+v %+v", f.loc, f.ids)
+	}
+}
+
 func TestGarbage(t *testing.T) {
 	for _, b := range [][]byte{nil, {0xff}, {0x32, 0xff, 0xff, 0xff, 0xff, 0x0f}, {0x2a, 0x05, 0x0a}, {0x32, 0x03, 0x12, 0x01, 0x32}} {
 		parseFrame(b)

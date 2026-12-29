@@ -36,7 +36,16 @@ type teleMsg struct {
 	State string   `json:"state,omitempty"` // off : pas de code · wait : jeu fermé ou option désactivée · bad : code refusé · on : connecté
 	Event string   `json:"event,omitempty"` // downed · dead · respawn · spawn
 	Loc   []string `json:"loc,omitempty"`   // du plus large au plus précis : système, planète, lune, lieu
+	Ids   []string `json:"ids,omitempty"`   // identifiants du jeu pour ces mêmes lieux (les noms affichés peuvent être traduits)
+	Env   *teleEnv `json:"env,omitempty"`   // ce qui entoure le personnage (0.5.10)
 	Hud   *teleHud `json:"hud,omitempty"`   // état du personnage ou du vaisseau
+}
+
+// l'air et la température autour du personnage, tels que le jeu les donne
+type teleEnv struct {
+	Air  bool `json:"air"`         // respirable sans casque
+	Temp int  `json:"t"`           // degrés Celsius, hors de la combinaison
+	Ship bool `json:"v,omitempty"` // aux commandes d'un véhicule : c'est peut-être l'air de la cabine
 }
 
 // état affiché dans l'overlay ; les niveaux sont en pourcentage, -1 = le jeu ne donne pas cette valeur
@@ -91,6 +100,9 @@ type telemetry struct {
 	code   string
 	state  string
 	loc    []string
+	ids    []string
+	env    *teleEnv
+	envAt  time.Time
 	every  time.Duration // rythme de l'état demandé par la page ; 0 = pas affiché, donc pas envoyé
 	hudKey string
 	hudAt  time.Time
@@ -147,10 +159,25 @@ func (t *telemetry) sendHud(h *teleHud) {
 	}
 }
 
+// l'air change : tout de suite ; la température seule : au plus toutes les 2 secondes
+func (t *telemetry) sendEnv(e *teleEnv) {
+	if e == nil {
+		return
+	}
+	t.mu.Lock()
+	if o := t.env; o != nil && (*o == *e || o.Air == e.Air && o.Ship == e.Ship && time.Since(t.envAt) < 2*time.Second) {
+		t.mu.Unlock()
+		return
+	}
+	t.env, t.envAt = e, time.Now()
+	t.mu.Unlock()
+	t.send(teleMsg{Env: e})
+}
+
 // renvoie l'état courant à la page (à son chargement)
 func (t *telemetry) repeat() {
 	t.mu.Lock()
-	m := teleMsg{State: t.state, Loc: t.loc}
+	m := teleMsg{State: t.state, Loc: t.loc, Ids: t.ids, Env: t.env}
 	t.mu.Unlock()
 	t.send(m)
 }
@@ -160,7 +187,7 @@ func (t *telemetry) setState(s string) {
 	same := t.state == s
 	t.state = s
 	if s != "on" {
-		t.loc, t.hudKey = nil, ""
+		t.loc, t.ids, t.env, t.hudKey = nil, nil, nil, ""
 	}
 	t.mu.Unlock()
 	if !same {
@@ -267,15 +294,19 @@ func (t *telemetry) stream(parent context.Context, code string) error {
 		last = f.seq
 		if f.actor && !sameStrings(f.loc, t.loc) {
 			t.mu.Lock()
-			t.loc = f.loc
+			t.loc, t.ids = f.loc, f.ids
 			t.mu.Unlock()
 			if len(f.loc) > 0 {
-				t.send(teleMsg{Loc: f.loc})
+				t.send(teleMsg{Loc: f.loc, Ids: f.ids})
 			}
 		}
 		for _, e := range f.events {
 			t.send(teleMsg{Event: e, Loc: t.loc})
 		}
+		if f.env != nil {
+			f.env.Ship = f.hud.V != nil
+		}
+		t.sendEnv(f.env)
 		t.sendHud(&f.hud)
 	}
 }
@@ -304,6 +335,8 @@ type teleFrame struct {
 	seq    uint64
 	actor  bool
 	loc    []string
+	ids    []string
+	env    *teleEnv
 	events []string
 	hud    teleHud
 }
@@ -415,7 +448,7 @@ func parseFrame(b []byte) (f teleFrame) {
 			})
 		case 6: // actor
 			f.actor = true
-			f.hud.P, f.loc = parseActor(x.sub)
+			f.hud.P, f.loc, f.ids, f.env = parseActor(x.sub)
 		case 9: // game.state
 			pbEach(x.sub, func(k int, x pbVal) {
 				if k == 1 {
@@ -427,9 +460,10 @@ func parseFrame(b []byte) (f teleFrame) {
 	return
 }
 
-func parseActor(b []byte) (*telePers, []string) {
+func parseActor(b []byte) (*telePers, []string, []string, *teleEnv) {
 	p := &telePers{Health: -1, Oxygen: -1, Hunger: -1, Thirst: -1, Temp: -1}
-	var loc []string
+	var loc, ids []string
+	var env *teleEnv
 	pbEach(b, func(k int, x pbVal) {
 		switch k {
 		case 1: // vitals
@@ -465,11 +499,17 @@ func parseActor(b []byte) (*telePers, []string) {
 						if k != 1 {
 							return
 						}
+						id, name := "", ""
 						pbEach(x.sub, func(k int, x pbVal) {
-							if k == 2 && len(x.sub) > 0 && len(loc) < 8 {
-								loc = append(loc, string(x.sub))
+							if k == 1 {
+								id = string(x.sub)
+							} else if k == 2 {
+								name = string(x.sub)
 							}
 						})
+						if name != "" && len(loc) < 8 {
+							loc, ids = append(loc, name), append(ids, id)
+						}
 					})
 				case 8:
 					p.Crime = int(x.v)
@@ -477,9 +517,18 @@ func parseActor(b []byte) (*telePers, []string) {
 					p.Name = string(x.sub)
 				}
 			})
+		case 3: // environment : un air irrespirable ou 0 °C ne sont pas transmis (proto3), le bloc l'est
+			env = &teleEnv{}
+			pbEach(x.sub, func(k int, x pbVal) {
+				if k == 1 {
+					env.Temp = round(x.f)
+				} else if k == 3 {
+					env.Air = x.v != 0
+				}
+			})
 		}
 	})
-	return p, loc
+	return p, loc, ids, env
 }
 
 func parseShip(b []byte) *teleShip {

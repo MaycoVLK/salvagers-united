@@ -5,7 +5,7 @@
    - Le moment : la médaille en points éclate et devient la bannière, puis « Le porter ». Une fois par cadre.
      Première fois sur un appareil : rien n'est rejoué, sauf si le joueur a gagné des cadres et n'en porte aucun (le plus rare lui est alors proposé, une fois).
      Jamais dans l'overlay, ni par-dessus un parcours, une fenêtre ou une saisie : on attend.
-   API : window.CUFrames = { load(), rarity(key), text(key), short(key), name(key), check(force), open(keys, info) }. Styles : cu-ui.css, section « CADRE GAGNÉ ».
+   API : window.CUFrameInfo = { load(), rarity(key), text(key), short(key), name(key), check(force), open(keys, info) }. Styles : cu-ui.css, section « CADRE GAGNÉ ».
    ===================================================================== */
 (function(){
   'use strict';
@@ -142,6 +142,6 @@
     ['cuAch'].forEach(function(n){ var o = w[n]; if(typeof o === 'function') w[n] = function(){ later(2500); return o.apply(this, arguments); }; });   // un succès vient de tomber
     d.addEventListener('cu:places', function(){ later(4000); });
   }
-  w.CUFrames = { load:load, rarity:rarity, text:text, short:short, name:name, full:full, check:check, open:open };
+  w.CUFrameInfo = { load:load, rarity:rarity, text:text, short:short, name:name, full:full, check:check, open:open };
   if(d.readyState === 'complete') init(); else w.addEventListener('load', init);
 })();

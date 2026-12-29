@@ -3188,7 +3188,7 @@ function renderShopsDirectory(){
   grid.innerHTML = list.map(r => {
     const sh = r.shop, col = normalizeShopColor(sh.theme_color);
     const logo = sh.logo_url ? `<img loading="lazy" decoding="async" src="${escHtml(sh.logo_url)}" alt="">` : escHtml((sh.shop_name[0]||'?').toUpperCase());
-    const bare = !(window.CUFrames && window.CUFrames.full(sh.frame));
+    const bare = !sh.frame || sh.frame === 'none' || !!window.CUFrameInfo && !window.CUFrameInfo.full(sh.frame);
     return `<button type="button" class="sd-card${bare ? ' is-bare' : ''}" data-frame="${escHtml(sh.frame || '')}" style="--sc:${col}; --sc-dim:${col}88;" onclick="openSellerShop('${sh.id}')">
       <span class="sd-banner shop-texture-host">${sh.logo_url ? `<img class="lr-bg" loading="lazy" decoding="async" src="${escHtml(sh.logo_url)}" alt="">` : ''}<span class="shop-texture-layer ${(SHOP_TEXTURE_PRESETS.find(t => t.key === (sh.texture || DEFAULT_SHOP_TEXTURE)) || SHOP_TEXTURE_PRESETS[1]).cls}"></span></span>
       ${sotdCache.id && sotdCache.id===sh.id ? `<span class="sotd-badge">${d.sotdBadge}</span>` : ''}

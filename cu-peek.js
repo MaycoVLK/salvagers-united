@@ -25,7 +25,7 @@
   function fresh(id){ var c = C[id]; return c && Date.now() - c.at < KEEP ? c : null; }
   function read(ids){
     ids = ids.filter(function(i, k){ return !fresh(i) && ids.indexOf(i) === k; }); if(!ids.length) return;
-    if(w.CUFrames) w.CUFrames.load();   // la rareté, gardée 10 minutes
+    if(w.CUFrameInfo) w.CUFrameInfo.load();   // la rareté, gardée 10 minutes
     var p = Promise.all([
       sb.from('marketplace_shops').select('id,shop_name,logo_url,theme_color,texture,frame').in('id', ids),
       sb.from('profiles').select('id,rsi_handle,discord_username,avatar_url,ship_class,ship_name').in('id', ids)
@@ -39,7 +39,7 @@
   /* ---------- la carte ---------- */
   function frameLine(key){
     var t = tx(), f = null; try{ f = key && key !== 'none' ? frameDef(key) : null; }catch(e){} if(!f) return '<p class="pk-fr is-no">' + esc(t.none) + '</p>';
-    var n = '', how = '', ra = w.CUFrames ? w.CUFrames.text(key) : ''; try{ n = T[LANG][f.nameKey] || f.key; how = f.unlock ? unlockRuleText(f.unlock) : ''; }catch(e){}
+    var n = '', how = '', ra = w.CUFrameInfo ? w.CUFrameInfo.text(key) : ''; try{ n = T[LANG][f.nameKey] || f.key; how = f.unlock ? unlockRuleText(f.unlock) : ''; }catch(e){}
     return '<p class="pk-fr"><b>' + esc(t.frame.replace('{n}', function(){ return n || f.key; })) + '</b>' + (ra ? '<em>' + esc(ra) + '</em>' : '') + (how ? '<span>' + esc(how) + '</span>' : '') + '</p>';
   }
   function paint(id, el){

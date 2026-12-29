@@ -97,14 +97,16 @@
     if(need.length) Promise.resolve(sb.from('marketplace_shops').select('id,theme_color,texture,frame').in('id', need)).then(function(r){
       if(!r || r.error) return; need.forEach(function(i){ SH[i] = { at:Date.now(), s:null }; }); r.data.forEach(function(s){ SH[s.id] = { at:Date.now(), s:s }; }); paint();
     }).catch(function(){});
-    if(window.CUFrames) window.CUFrames.load().then(paint);
+    if(window.CUFrameInfo) window.CUFrameInfo.load().then(paint);
     paint();
-    function paint(){ pods.forEach(function(p){
-      if(!p.isConnected) return; var c = SH[p.getAttribute('data-v')], s = c && c.s, f = s && s.frame && s.frame !== 'none' ? s.frame : null, l = p.querySelector('.f'), F = window.CUFrames, cv = p.querySelector('.cu-ph-cover');
+    // la bannière d'abord ; la rareté est un plus : si cu-frames.js manque, les cadres s'affichent quand même
+    function paint(){ pods.forEach(function(p){ try{
+      if(!p.isConnected) return; var c = SH[p.getAttribute('data-v')], s = c && c.s, f = s && s.frame && s.frame !== 'none' ? s.frame : null, l = p.querySelector('.f'), F = window.CUFrameInfo, cv = p.querySelector('.cu-ph-cover');
       if(s && /^#[0-9a-f]{3,8}$/i.test(s.theme_color || '')) p.style.setProperty('--pc', s.theme_color);
-      if(c) p.classList.toggle('is-bare', !window.CUFrames || !window.CUFrames.full(f));
       if(window.CUProfile) window.CUProfile.cover(cv, s && s.texture || 'none', f || 'none');
-      l.innerHTML = f && F ? '<span>' + esc(F.name(f)) + '</span>' + (F.short(f) ? '<em>' + esc(F.short(f)) + '</em>' : '') : c ? '<span>' + esc(T().noFrame) + '</span>' : ''; if(f && F && F.text(f)) l.title = F.text(f); else l.removeAttribute('title');
+      if(c) p.classList.toggle('is-bare', !f || !!F && !F.full(f));
+      l.innerHTML = f && F ? '<span>' + esc(F.name(f)) + '</span>' + (F.short(f) ? '<em>' + esc(F.short(f)) + '</em>' : '') : c && !f ? '<span>' + esc(T().noFrame) + '</span>' : ''; if(f && F && F.text(f)) l.title = F.text(f); else l.removeAttribute('title');
+    }catch(e){ console.warn('podium', e); }
     }); }
   }
   function avatar(p){ return '<span class="lr-av">' + (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" loading="lazy" decoding="async">' : esc((p.name || '?').charAt(0).toUpperCase())) + '</span>'; }

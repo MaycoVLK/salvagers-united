@@ -606,9 +606,10 @@ setInterval(function(){ if(!live) [].forEach.call(d.querySelectorAll('#dock [dat
    Une étape : s = zone éclairée (« @ » = dans le site ; plusieurs = la première visible), go = page à ouvrir, tap = bouton « cliqué »
    par CUKit.tap avant d'y aller, k = clé citée par cu-news.js (colonne overlay). */
 var TSTEPS = [
-  {}, { s:['@.spx.sp-nav', '@.spx.sp-tabbar'], go:'orders' }, { s:['#deck'], k:'live' }, { s:['@.hz-st', '#stage'], go:'orders', k:'quick' },
-  { s:['@.cu-orgp .og-duo', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', k:'org' },
-  { s:['@.cu-orgp .og-br', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', k:'brief' },
+  {}, { s:['@.spx.sp-nav', '@.spx.sp-tabbar'], go:'orders' }, { s:['#deck'], k:'live' }, { s:['.cu-arr', '#deck'], k:'arrive' }, { s:['@.hz-st', '#stage'], go:'orders', k:'quick' },
+  { s:['@.cu-orgp .og-duo', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', tab:'qg', k:'org' },
+  { s:['@.cu-orgp .og-br', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', tab:'qg', k:'brief' },
+  { s:['@.cu-orgp [data-cu-map]', '@.cu-orgp', '#stage'], go:'org', tab:'map', k:'map' },
   { s:['@.sp-cohost .cu-ph', '#stage'], go:'company', k:'profile' },
   { s:['@.sp-trade', '#stage'], go:'trade', k:'sell' }, { s:['@.spx.scr', '@#cuRefPage', '#stage'], go:'refinery', k:'refinery' },
   { s:['@.cu-mp-pop'], go:'radio', k:'music' }, { s:['@.cu-mp-pop .cu-mp-mk', '@.cu-mp-pop'], go:'radio', k:'myradio' },
@@ -622,9 +623,11 @@ var TOUR = {
       ['Bienvenue à bord', 'Couriers United par-dessus Star Citizen, sans Alt+Tab. Le tour prend une minute.'],
       ['Le site, en entier', 'Même menu, mêmes pages, mêmes gestes. Si tu connais le site, tu connais l\'overlay.'],
       ['Toi, en direct', 'Santé, oxygène, faim, soif. Aux commandes, ton vaisseau prend la place : coque, boucliers, carburant. Rien ne quitte ton PC.'],
+      ['Tu arrives quelque part', 'L\'air, la température, le plus grand hangar, l\'autoload : la carte s\'affiche en jeu, puis s\'en va. Il faut la dernière version de l\'appli.'],
       ['Ton dashboard', 'Ta mission en cours, ou la meilleure idée du moment. Dessous, ce qui t\'attend.'],
       ['Ton organisation', 'La prochaine sortie, les jobs réservés aux tiens, qui est en ligne. Le tout sans quitter le jeu.'],
       ['L\'ordre du jour', 'Ce que ton chef ou tes officiers ont prévu, en tête du QG et sur ton dashboard. Un titre, un mot, une photo.'],
+      ['La Map', 'Les bons coins de ton organisation. Choisis un lieu, tape /showlocation une fois dans le chat, et suis le ruban jusqu\'à sa photo.'],
       ['Ton profil', 'Ta bannière et son cadre animé, tes chiffres, tes annonces et tes succès. Les autres joueurs voient la même page.'],
       ['Commerce', 'Trois routes calculées depuis ta position. Celle que tu prends reste affichée en jeu, overlay replié.'],
       ['Raffinerie', 'Le minerai, le lieu, le temps restant. Le compte à rebours reste à l\'écran et une alerte te prévient.'],
@@ -647,9 +650,11 @@ var TOUR = {
       ['Welcome aboard', 'Couriers United on top of Star Citizen, no Alt+Tab. The tour takes a minute.'],
       ['The whole site', 'Same menu, same pages, same moves. If you know the site, you know the overlay.'],
       ['You, live', 'Health, oxygen, food, water. At the controls, your ship takes over: hull, shields, fuel. Nothing leaves your PC.'],
+      ['Arriving somewhere', 'The air, the temperature, the largest hangar, autoload: the card shows in game, then leaves. It needs the latest version of the app.'],
       ['Your dashboard', 'Your current mission, or the best idea right now. Below, what\'s waiting for you.'],
       ['Your organization', 'The next outing, the jobs reserved for your own, who is online. All without leaving the game.'],
       ['The order of the day', 'What your leader or officers have planned, at the top of the HQ and on your dashboard. A title, a few words, a photo.'],
+      ['The Map', 'Your organization\'s best spots. Pick a place, type /showlocation once in the chat, and follow the ribbon to its photo.'],
       ['Your profile', 'Your banner and its animated frame, your numbers, your listings and achievements. Other players see the same page.'],
       ['Trade', 'Three routes computed from your location. The one you take stays on screen in game, overlay folded.'],
       ['Refinery', 'The ore, the place, the time left. The countdown stays on screen and an alert tells you when it\'s ready.'],
@@ -667,7 +672,7 @@ var TOUR = {
     ],
     keys:[['Alt+F6', 'open or close'], ['Alt+M', 'your messages'], ['Alt+J', 'take the last alerted job'], ['Esc', 'back to the game']] }
 };
-var tourOn = false, tourI = 0, tourT = null, tourNews = null, tourL = [], tourSeq = 0, tourTap = null, tourDemo = false;
+var tourOn = false, tourI = 0, tourT = null, tourNews = null, tourL = [], tourSeq = 0, tourTap = null, tourDemo = false, tourArr = false;
 function tx(){ return TOUR[CFG.lang] || TOUR.en; }
 /* nouveautés pas encore vues dans l'overlay (mémoire propre : le site présente les siennes de son côté) */
 function newsKey(){ return 'cuo-news-seen:' + (me() || '-'); }
@@ -689,7 +694,7 @@ function tourStart(news){
   tourNews = news && news.length ? news : null;
   var keys = []; if(tourNews) tourNews.slice().reverse().forEach(function(x){ (x.overlay || []).forEach(function(k){ if(keys.indexOf(k) < 0) keys.push(k); }); });
   tourL = tourNews ? [-1].concat(keys.map(function(k){ return TSTEPS.findIndex(function(s){ return s.k === k; }); }).filter(function(i){ return i >= 0; })) : TSTEPS.map(function(_, i){ return i; });
-  if(!API) tourL = tourL.filter(function(i){ return i < 0 || ['live', 'link'].indexOf(TSTEPS[i].k) < 0; });
+  if(!API) tourL = tourL.filter(function(i){ return i < 0 || ['live', 'link', 'arrive'].indexOf(TSTEPS[i].k) < 0; });
   var box = d.createElement('div'); box.id = 'ovTour'; box.innerHTML = '<div class="spot none"></div><div class="tcard" role="dialog" aria-modal="true" aria-live="polite"></div><canvas aria-hidden="true"></canvas>'; d.body.appendChild(box);
   box.addEventListener('click', function(e){ e.stopPropagation(); var b = e.target.closest('[data-t]'); if(!b) return; var a = b.getAttribute('data-t'); if(a === 'skip') tourEnd(); else tourGo(tourI + (a === 'prev' ? -1 : 1)); });
   tourPts(box);
@@ -708,25 +713,30 @@ function tourGo(i){
     tourRender(); tourPlace(); var z = zone(tourTap), open = function(){
       if(seq !== tourSeq || !tourOn) return; tourTap = null;
       try{ if(st.go !== 'radio' && w.CUMusic) w.CUMusic.panel(false); if(st.go === 'radio') w.CUMusic.panel(true, { lang:function(){ return CFG.lang; } }); else w.CU.go(st.go); w.scrollTo(0, 0); }catch(e){}
-      setTimeout(function(){ if(seq === tourSeq){ tourMedia(st); tourPlace(); } }, 350);
+      setTimeout(function(){ if(seq === tourSeq){ tourMedia(st); tourPlace(); tourTab(st, seq); } }, 350);
     };
     if(z && w.CUKit && w.CUKit.tap) setTimeout(function(){ if(seq === tourSeq && tourOn) w.CUKit.tap(z.el).then(open, open); }, 420); else open();
     return;
   }
   if(st.go !== 'radio') try{ w.CUMusic.panel(false); }catch(e){}
-  if(st.k !== 'look') toggleSet(false);
-  else if($('setp').hidden){   // le bouton des réglages est « cliqué », puis le choix du style s'affiche
-    tourTap = ['#bSet']; tourRender(); tourPlace();
-    var openSet = function(){ if(seq !== tourSeq || !tourOn) return; tourTap = null; toggleSet(true); $('ovLook').scrollIntoView({ block:'nearest' }); tourPlace(); };
-    if(window.CUKit && window.CUKit.tap) setTimeout(function(){ if(seq === tourSeq && tourOn) window.CUKit.tap($('bSet')).then(openSet, openSet); }, 420); else openSet();
-    return;
-  }
+  if(tourTab(st, seq)) return;
   tourRender(); tourPlace();
+}
+/* l'onglet de l'organisation est « cliqué » lui aussi (l'organisation peut finir de se charger après la page) */
+function tourTab(st, seq, n){
+  var w = ew(), tab = st.tab && ready && w && w.document.querySelector('.cu-orgp [data-ogt="' + st.tab + '"]');
+  if(st.tab && !tab && (n || 0) < 6) setTimeout(function(){ if(seq === tourSeq && tourOn) tourTab(st, seq, (n || 0) + 1); }, 400);
+  if(!tab || tab.getAttribute('aria-pressed') === 'true') return false;
+  tourTap = ['@.cu-orgp [data-ogt="' + st.tab + '"]']; tourRender(); tourPlace();
+  var open = function(){ if(seq !== tourSeq || !tourOn) return; tourTap = null; try{ w.CUOrg.open(st.tab); }catch(e){} setTimeout(function(){ if(seq === tourSeq) tourPlace(); }, 350); };
+  if(w.CUKit && w.CUKit.tap) setTimeout(function(){ if(seq === tourSeq && tourOn) w.CUKit.tap(tab).then(open, open); }, 420); else open();
+  return true;
 }
 /* Commerce se joue tout seul et la radio fait entendre un extrait, le temps de leur étape */
 function tourMedia(st){
   var w = ew(), sell = st.k === 'sell'; if(window.CUMusic) window.CUMusic.preview(st.k === 'music');
   if(tourDemo !== sell && ready && w && w.CUTrade && (!sell || w.CU.current() === 'trade')){ tourDemo = sell; try{ w.CUTrade.demo(sell); }catch(e){} }
+  var arr = d.querySelector('.cu-arr'); if(st.k === 'arrive'){ if(!arr && window.CUArrive && window.CUArrive.can()) window.CUArrive.show({ b:'microtech', bn:'microTech', path:['Stanton', 'microTech'] }); } else if(arr && tourArr) arr.click(); tourArr = st.k === 'arrive';
   if(st.k === 'arcade' || st.k === 'chess') try{ w.document.querySelector(st.k === 'chess' ? '.cu-arc-gc.is-chess' : '.cu-arc-grid').scrollIntoView({ block:'center' }); }catch(e){}
   if(st.k === 'myradio' && w) try{ var b = w.document.querySelector('.cu-mp-pop [data-mp="back"]'); if(b) b.click(); var m = w.document.querySelector('.cu-mp-pop .cu-mp-mk'); if(m) m.scrollIntoView({ block:'nearest' }); }catch(e){}
 }

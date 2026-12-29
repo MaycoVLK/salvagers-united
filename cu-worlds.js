@@ -11,7 +11,7 @@
      CUWorlds.path(a, b)                 : { m, brg } distance au sol et cap (0 = nord, 90 = est)
      CUWorlds.move(p, cap, mètres)       : le point d'arrivée
      CUWorlds.hour(p, ms)                : heure solaire locale (0 à 24) · CUWorlds.sun(p, ms) : { day, m } minutes avant que ça change
-     CUWorlds.now() / skew(ms)           : heure du serveur (l'horloge d'un PC se trompe parfois de plusieurs secondes)
+     CUWorlds.now() / skew(ms, rtt) / sync(f) : heure du serveur (l'horloge d'un PC se trompe parfois de plusieurs secondes)
    Sources des mesures : relevés de la communauté (starmap.space, sc-nav de ByteCollective pour Nyx I, Star-Citizen-Navigation de Valalol).
    À revérifier quand CIG déplace ou redimensionne un astre : node outils/test-worlds.js
    ===================================================================== */
@@ -54,6 +54,12 @@
   list.forEach(function(o){ by[o.id] = o; });
   function mod(a, n){ return ((a % n) + n) % n; }
   function now(){ return Date.now() + skew; }
+  // l'écart avec l'horloge du serveur ; rtt = durée de l'aller-retour qui l'a mesuré : on garde la mesure la plus rapide, donc la plus juste
+  var best = 1e9, bestAt = 0;
+  function skewed(ms, rtt){ if(ms != null){ var q = rtt == null ? 1e8 : rtt, n = Date.now(); if(q <= best || n - bestAt > 12e5){ skew = ms; best = q; bestAt = n; } } return skew; }
+  // cinq mesures de suite. Un dixième de seconde d'erreur, c'est 70 m à l'équateur de Nyx I. ask() → l'heure du serveur en ms, ou rien
+  var syncing = null;
+  function sync(ask){ if(syncing || Date.now() - bestAt < 3e5 && best < 200) return syncing || Promise.resolve(); var i = 0; return syncing = (function go(){ var t = Date.now(); return Promise.resolve(ask()).then(function(ms){ var n = Date.now(); if(ms > 1e12) skewed(Math.round(ms - (t + n) / 2), n - t); else i = 9; return ++i < 5 ? go() : null; }, function(){}); })().then(function(){ syncing = null; }); }
   function spin(o, t){ return o.p ? mod((t - EPOCH) / 36e5 / o.p * 360 + o.a, 360) : o.a; }
   function read(s){
     var m = String(s || '').match(/x\s*[:=]\s*(-?[\d.,]+(?:e[+-]?\d+)?)[\s,;]+y\s*[:=]\s*(-?[\d.,]+(?:e[+-]?\d+)?)[\s,;]+z\s*[:=]\s*(-?[\d.,]+(?:e[+-]?\d+)?)/i); if(!m) return null;
@@ -82,6 +88,6 @@
     post:{ fr:'Avant-poste', en:'Outpost', p:'M4 21V10l8-6 8 6v11M2 21h20M10 21v-6h4v6' }, land:{ fr:'Zone de pose', en:'Landing spot', p:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M12 8v8M8.500 12.500L12 16l3.500-3.500' },
     view:{ fr:'Panorama', en:'Viewpoint', p:'M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 1 1-.1 0' }, danger:{ fr:'Danger', en:'Danger', p:'M12 3l10 18H2zM12 10v5M12 18v.200' }
   };
-  root.CUWorlds = { list:list, kinds:KINDS, get:function(id){ return by[id]; }, read:read, locate:locate, where:where, path:path, move:move, noon:noon, hour:hour, sun:sun, now:now, skew:function(ms){ if(ms != null) skew = ms; return skew; } };
+  root.CUWorlds = { list:list, kinds:KINDS, get:function(id){ return by[id]; }, read:read, locate:locate, where:where, path:path, move:move, noon:noon, hour:hour, sun:sun, now:now, skew:skewed, sync:sync };
   if(typeof module !== 'undefined') module.exports = root.CUWorlds;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -87,6 +87,15 @@ type teleShip struct {
 	QDest   string  `json:"qd,omitempty"`
 	QEta    int     `json:"qe"`
 	QCal    int     `json:"qc"`
+
+	// pendant un guidage seulement (0.5.13, odometer.go)
+	Odo   []float64 `json:"o,omitempty"`  // chemin parcouru : est, nord, distance, de travers (m)
+	OdoAt int64     `json:"ot,omitempty"` // heure du PC à cette trame (ms)
+	AltF  *float64  `json:"af,omitempty"` // altitude exacte (m)
+
+	// valeurs brutes, pour le calcul du chemin
+	spd, climb, head, alt, g float64
+	decoupled                bool
 }
 
 var errTeleAuth = errors.New("code refusé")
@@ -105,6 +114,7 @@ type telemetry struct {
 	ids    []string
 	env    *teleEnv
 	envAt  time.Time
+	odo    odometer
 	every  time.Duration // rythme de l'état demandé par la page ; 0 = pas affiché, donc pas envoyé
 	hudKey string
 	hudAt  time.Time
@@ -151,6 +161,9 @@ func (t *telemetry) sendHud(h *teleHud) {
 	if t.every == 0 || time.Since(t.hudAt) < t.every {
 		t.mu.Unlock()
 		return
+	}
+	if h.V != nil && h.V.Head >= 0 && t.every <= 50*time.Millisecond {
+		t.odo.stamp(h.V)
 	}
 	b, _ := json.Marshal(h)
 	same := string(b) == t.hudKey
@@ -294,6 +307,12 @@ func (t *telemetry) stream(parent context.Context, code string) error {
 			continue
 		}
 		last = f.seq
+		if f.at == 0 {
+			f.at = time.Now().UnixMilli()
+		}
+		t.mu.Lock()
+		t.odo.add(f.hud.V, f.at)
+		t.mu.Unlock()
 		if f.actor && !sameStrings(f.loc, t.loc) {
 			t.mu.Lock()
 			t.loc, t.ids = f.loc, f.ids
@@ -335,6 +354,7 @@ func sameStrings(a, b []string) bool {
 /* ------------------------------------------------------------------ protobuf : seulement les champs utiles */
 type teleFrame struct {
 	seq    uint64
+	at     int64 // horloge du jeu, ms
 	actor  bool
 	loc    []string
 	ids    []string
@@ -429,6 +449,8 @@ func parseFrame(b []byte) (f teleFrame) {
 			pbEach(x.sub, func(k int, x pbVal) {
 				if k == 1 {
 					f.seq = x.v
+				} else if k == 2 {
+					f.at = int64(x.v)
 				}
 			})
 		case 3: // vehicle.state
@@ -534,7 +556,7 @@ func parseActor(b []byte) (*telePers, []string, []string, *teleEnv) {
 }
 
 func parseShip(b []byte) *teleShip {
-	s := &teleShip{Hull: -1, Shield: -1, H2: -1, Quantum: -1, Alt: -1, Head: -1, QEta: -1, QCal: -1}
+	s := &teleShip{Hull: -1, Shield: -1, H2: -1, Quantum: -1, Alt: -1, Head: -1, QEta: -1, QCal: -1, alt: -1}
 	pbEach(b, func(k int, x pbVal) {
 		switch k {
 		case 1:
@@ -554,22 +576,42 @@ func parseShip(b []byte) *teleShip {
 							s.Gear = int(x.v)
 						}
 					})
+				case 2: // réglages : ifcs_coupled { possible, actif }
+					pbEach(x.sub, func(k int, x pbVal) {
+						if k == 1 {
+							can, on := false, false
+							pbEach(x.sub, func(k int, x pbVal) {
+								if k == 1 {
+									can = x.v != 0
+								} else if k == 2 {
+									on = x.v != 0
+								}
+							})
+							s.decoupled = can && !on
+						}
+					})
 				case 3: // instruments
 					s.H2 = 0 // proto3 : un réservoir vide n'est pas transmis, ni un cap plein nord
 					s.Head = 0
 					pbEach(x.sub, func(k int, x pbVal) {
 						switch k {
 						case 1:
+							s.spd = x.f
 							s.Speed = max(0, round(x.f))
 						case 2:
 							s.H2 = pct(x.f)
 						case 3:
 							s.Quantum = pct(x.f)
+						case 4:
+							s.g, _ = gauge(x.sub)
 						case 6:
+							s.alt = math.Max(0, x.f)
 							s.Alt = max(0, round(x.f))
 						case 8:
+							s.climb = x.f
 							s.Climb = round(x.f)
 						case 10:
+							s.head = x.f
 							s.Head = math.Round(x.f*10) / 10
 						}
 					})

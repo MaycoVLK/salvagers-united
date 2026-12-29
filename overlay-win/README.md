@@ -41,3 +41,6 @@ Avant chaque nouvelle version : changer `version` dans main.go et dans app.rc / 
 
 ## Position (0.5.11)
 `cuOverlay.loc(true)` écoute le presse-papiers ; `cu:pos` reçoit `{ v:[x, y, z], t:ms }` quand le jeu y met la ligne de `/showlocation`. Tout autre texte est ignoré. La page coupe l'écoute dès qu'elle n'en a plus besoin. `teleShip` ajoute `hd` (cap, -1 = inconnu) et `vs` (vitesse verticale).
+
+## Chemin parcouru (0.5.13)
+`odometer.go` additionne la route du vaisseau à chaque trame du jeu. Envoyé seulement au rythme rapide (guidage) : `o` = [est, nord, longueur, dérive] en mètres, `ot` = heure du PC (ms), `af` = altitude exacte. La page ne lit que des différences. Rien n'est enregistré ni envoyé hors du PC.

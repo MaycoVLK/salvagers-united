@@ -15,6 +15,14 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-29-map', at:'2026-12-29',
+    fr:{ t:'La Map de ton organisation', s:'Un bon coin à garder ? Note-le avec sa photo vue du dessus, ses ressources et ses accès : toute ton organisation le retrouve. Chacun peut y prendre sa parcelle, et l\'overlay t\'y emmène en vol, jusqu\'à la photo du lieu.' },
+    en:{ t:'Your organization\'s Map', s:'Found a spot worth keeping? Save it with a photo from above, its resources and its access: your whole organization finds it again. Everyone can claim a plot there, and the overlay flies you to it, right up to the photo of the place.' },
+    site:['orgmap'], overlay:['map'] },
+  { id:'2026-12-29-arrivee', at:'2026-12-29',
+    fr:{ t:'Tu arrives quelque part ? L\'overlay te dit où', s:'L\'air est-il respirable, quelle température, quel hangar au maximum, y a-t-il l\'autoload : la réponse s\'affiche en jeu au moment où tu arrives. Il faut la dernière version de l\'appli, sur le Microsoft Store.' },
+    en:{ t:'Arriving somewhere? The overlay tells you where', s:'Is the air breathable, how hot is it, what is the largest hangar, is there autoload: the answer shows in game as you arrive. It needs the latest version of the app, on Microsoft Store.' },
+    site:['overlay'], overlay:['arrive'] },
   { id:'2026-12-28-points', at:'2026-12-28',
     fr:{ t:'Couriers United, en points', s:'Le casque est maintenant au cœur du logo, et tout le site s\'anime en nuage de points : tes commandes, tes jobs, ton équipage place par place, et le logo de ton organisation au QG. Ton vaisseau et son nom s\'affichent sur ton profil.' },
     en:{ t:'Couriers United, in points', s:'The helmet now sits at the heart of the logo, and the whole site moves as a point cloud: your orders, your jobs, your crew seat by seat, and your organization\'s logo at the HQ. Your ship and its name show on your profile.' },

@@ -61,7 +61,7 @@ w.CUZone = function(X){
   // mètres autour du centre ↔ latitude, longitude
   function geo(q){ var R = X.G.get(Z.w).r; return { la:Z.la + q[1] / R / D2, lo:((Z.lo + q[0] / R / D2 / Math.cos(Z.la * D2) + 540) % 360) - 180 }; }
   function loc(o, p){ var R = X.G.get(o.w).r, dl = ((p.lo - o.lo + 540) % 360) - 180; return [dl * D2 * R * Math.cos(o.la * D2), (p.la - o.la) * D2 * R]; }
-  function spot(p){ var c = geo(mid(p.poly)); return { id:p.id, n:p.n, w:Z.w, la:c.la, lo:c.lo, al:Z.al, k:'zone', a:{}, ph:p.ph || [] }; }
+  function spot(p){ var c = geo(mid(p.poly)); return { id:p.id, n:p.n, w:Z.w, la:c.la, lo:c.lo, al:Z.al, k:'zone', a:{}, ph:p.ph || [], zone:{ la:Z.la, lo:Z.lo, poly:p.poly } }; }
   /* ---------- l'image vue du dessus ----------
      u, v : fractions de la largeur de l'image · C : { x, y : son centre en mètres, w : sa largeur en mètres, r : cap de son bord haut, u, v : le repère } */
   var LK = 4 + COLS.length;

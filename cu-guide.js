@@ -14,7 +14,7 @@
    ===================================================================== */
 (function(){
 'use strict';
-var w = window, d = document, G = w.CUWorlds, C = null, S = null, H = null, linked = false, wait = null, waitK = false, M = null, bg = 0, box = null, X = null, raf = 0, last = 0, was = 0, FOV = 120, NEAR = 400;   // NEAR : à cette distance (m), le lieu est validé
+var w = window, d = document, G = w.CUWorlds, C = null, S = null, H = null, linked = false, wait = null, waitK = false, M = null, bg = 0, box = null, X = null, raf = 0, last = 0, was = 0, FOV = 110, NEAR = 400;   // NEAR : à cette distance (m), le lieu est validé
 var TX = {
   fr:{ ask:'Tape /showlocation dans le chat', askS:'Le jeu copie ta position, la boussole démarre.', near:'Encore {d}', left:'Tourne à gauche', right:'Tourne à droite', re:'/showlocation pour recaler', err:'à {d} près', foot:'Direction {c}, cap {n}°', footS:'Avance un peu et retape /showlocation : tu sauras où tourner.', veh:'Ce véhicule', ahead:'Tout droit', sit:'Le jeu ne donne pas le cap ici : /showlocation pour recaler', guess:'Estimé sur ton allure : /showlocation pour recaler', val:'/showlocation pour valider', noHd:'{v} ne donne pas son cap : avance et retape /showlocation', noLk:'L\'overlay n\'est pas relié au jeu : Réglages, Lien avec le jeu', other:'C\'est sur {w}', otherS:'Va sur {w}, puis retape /showlocation.', there:'Tu y es', about:'C\'est par ici', aboutS:'Position notée à 2 km près : cherche autour.', close:'Tu y es presque', last:'{n}, à {d} direction {c}', down:'C\'est en dessous : descends', up:'C\'est au-dessus : monte', stop:'Arrêter le guidage', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SO','O','NO'], long:['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'], old:'Mets l\'appli à jour pour être guidé jusqu\'aux lieux.', gone:'Ce lieu n\'est plus sur la map.', bad:'Le lieu n\'a pas pu être chargé. Réessaie.' },
   en:{ ask:'Type /showlocation in the chat', askS:'The game copies your position, the compass starts.', near:'{d} to go', left:'Turn left', right:'Turn right', re:'/showlocation to correct', err:'within {d}', foot:'Heading {c}, {n}°', footS:'Move a little and type /showlocation again: you\'ll know which way to turn.', veh:'This vehicle', ahead:'Straight ahead', sit:'The game gives no heading here: /showlocation to update', guess:'Estimated from your pace: /showlocation to correct', val:'/showlocation to confirm', noHd:'{v} doesn\'t share its heading: move and type /showlocation again', noLk:'The overlay isn\'t linked to the game: Settings, Game link', other:'It\'s on {w}', otherS:'Go to {w}, then type /showlocation again.', there:'You\'re there', about:'It\'s around here', aboutS:'Position saved within 2 km: look around.', close:'Almost there', last:'{n}, {d} to the {c}', down:'It\'s below you: descend', up:'It\'s above you: climb', stop:'Stop guidance', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SW','W','NW'], long:['north','north-east','east','south-east','south','south-west','west','north-west'], old:'Update the app to be guided to places.', gone:'This place is no longer on the map.', bad:'The place could not be loaded. Try again.' }
@@ -46,7 +46,7 @@ function onPos(m){
   var o = S.raw; S.foot = null; if(o && o.foot && !ship() && m.t - o.t < (seated() ? 9e5 : 18e4) && o.p.w === p.w){ var q = G.path(o.p, p); if(q.m > 12 && q.m < (seated() ? 3e4 : 1500)) S.foot = { hd:q.brg, t:Date.now(), v:q.m / Math.max(1, (m.t - o.t) / 1000), at:m.t }; }
   S.raw = { p:p, t:m.t, foot:!ship() }; S.fix = p; S.est = null; S.err = 15; S.t0 = Date.now(); S.live = !!ship(); M = null;
   var x = gap(); if(reached(x)){ arrive(x); return; } if(S.done && x.d < 60){ stop(); return; }
-  var neu = S.st !== 'fly'; S.st = 'fly'; arm(); if(neu) X.go(tape, { from:[innerWidth / 2, box.getBoundingClientRect().top + 60], dur:1100 }); else X.redo(420); draw(true);
+  var neu = S.st !== 'fly'; S.st = 'fly'; arm(); if(neu) slide(); else { var kk = box.querySelector('.gd-k'); kk.classList.remove('is-ping'); void kk.offsetWidth; kk.classList.add('is-ping'); } draw(true);
 }
 /* aux commandes : on avance la position estimée avec le cap et la vitesse du vaisseau */
 function drift(dt, o){
@@ -60,32 +60,54 @@ function drift(dt, o){
 function guess(){ if(ship()){ S.est = null; return; } var f = S.foot, k = f && (Date.now() - f.at) / 1000; if(!f || !seated() || f.v < 2 || k > 120) return; S.est = G.move(S.fix, f.hd, f.v * k); }
 // entre deux guidages : la position continue d'être suivie, une fois par seconde, tant qu'elle vaut quelque chose
 function watch(){ clearInterval(bg); var l = performance.now(); bg = setInterval(function(){ if(S){ clearInterval(bg); return; } var n = performance.now(), dt = Math.min(3, (n - l) / 1000); l = n; if(M) drift(dt, M); if(!M || !M.fix || !linked || M.err > 5000 || Date.now() - M.t > 36e5){ M = null; clearInterval(bg); } }, 1000); }
+/* le jeu donne le cap 5 à 20 fois par seconde, l'écran en montre 60 : entre deux, on prolonge le virage en cours */
+var hd = { v:null, w:0, t:0 };
+function sample(){ var v = ship(), n = performance.now(); if(!v){ hd.v = null; return; } if(hd.v != null){ var dt = (n - hd.t) / 1000, w0 = off(v.hd, hd.v) / dt; if(dt < .02) return; hd.w = dt > .6 || Math.abs(w0) > 400 ? 0 : hd.w * .35 + w0 * .65; } hd.v = v.hd; hd.t = n; }
+function live(n){ return hd.v + hd.w * Math.min(.26, (n - hd.t) / 1000); }
 function head(){ var v = ship(); if(v) return v.hd; if(S.foot && Date.now() - S.foot.t < (seated() ? 6e5 : 18e4)) return S.foot.hd; return null; }
 
-/* ---------- la bande : une graduation tous les 5 degrés, et le repère du lieu qui glisse quand on tourne ---------- */
-var tape = { sig:function(){ return S ? (S.h == null ? 'x' : Math.round(S.h * 10)) + ':' + Math.round(S.brg * 10) : ''; }, mas:1, flat:1, still:1, pit:0, dyn:function(i, o){
-  var vs = this.vs, z0 = box.querySelector('.gd-z'), wd = z0.offsetWidth, u = wd / FOV, h = S ? S.h : null, no = h == null; o[2] = 0; o[4] = 0; if(!S){ o[3] = 0; return; }
-  if(i < 1152){ var k = i % 72, n = Math.floor(i / 72), a = no ? 999 : off(k * 5, h), big = k % 9 === 0, mid = k % 3 === 0, hh = big ? 20 : mid ? 13 : 7; if(Math.abs(a) > FOV / 2){ o[3] = 0; return; } o[0] = (a * u + (n % 2) * 1.5) / vs; o[1] = (-14 + n / 16 * hh) / vs; var f = 1 - Math.pow(Math.abs(a) / (FOV / 2), 3); o[3] = (big ? 1 : .6) * f; o[4] = big ? 1 : 0; o[5] = 1.7 / vs; return; }
-  i -= 1152; if(i < 400){ var x = i / 400 * 2 - 1; o[0] = x * wd / 2 / vs; o[1] = -18 / vs; o[3] = .55 * (1 - Math.abs(x)); o[5] = 1.4 / vs; return; }
-  i -= 400; var da = no ? 0 : Math.max(-FOV / 2 + 6, Math.min(FOV / 2 - 6, off(S.brg, h))), cx = da * u, y0 = no ? 20 : 42, ok = !no && Math.abs(da) < 6 ? 1 : 0, z = 44 + ok * 6, mk = S.mk;
-  if(i < 1000){ if(!mk){ o[3] = 0; return; } var l = mk.L[i % mk.L.length]; o[0] = (cx + l[0] * z) / vs; o[1] = (y0 + l[1] * z) / vs; o[3] = 1; o[4] = 1; o[5] = Math.max(1.4, mk.q * z * 1.15) / vs; return; }
-  i -= 1000; if(i < 480){ var q = i / 480 * 6.2832, rr = 35 + ok * 4 + (i % 2) * 2.2 , gap = Math.abs(((q * 4 / 6.2832) % 1) - .5) < (ok ? .5 : .32); o[0] = (cx + Math.cos(q) * rr) / vs; o[1] = (y0 + Math.sin(q) * rr) / vs; o[3] = gap ? .95 : 0; o[5] = 1.7 / vs; return; }
-  i -= 480; if(i < 30 && !no){ o[0] = cx / vs; o[1] = (-15 + i / 30 * 18) / vs; o[3] = .9; o[4] = 1; o[5] = 1.7 / vs; return; } o[3] = 0; } };
+/* ---------- la bande : dessinée UNE fois, en points, puis glissée par la carte graphique (transform). Rien n'est redessiné en tournant. ---------- */
+var W0 = 0, U = 4, INK = [];
+function ink(){ var c = getComputedStyle(box.querySelector('.gd-c')); INK = [c.color, c.getPropertyValue('--gd-ink').trim() || '#fff', d.documentElement.getAttribute('data-look') === 'retro']; }
+function cvs(q, wd, ht, f){ var c = box.querySelector(q), dp = Math.max(1, Math.min(2, devicePixelRatio || 1)), g; c.width = Math.round(wd * dp); c.height = Math.round(ht * dp); c.style.width = wd + 'px'; c.style.height = ht + 'px'; g = c.getContext('2d'); g.scale(dp, dp); f(g); }
+function dot(g, x, y, z, c, a){ g.globalAlpha = a * .4; g.fillStyle = '#000'; g.fillRect(x - z / 2 - .7, y - z / 2 - .7, z + 1.4, z + 1.4); g.globalAlpha = a; g.fillStyle = c; g.fillRect(x - z / 2, y - z / 2, z, z); }
+function strip(){
+  ink(); W0 = box.querySelector('.gd-w').offsetWidth; U = W0 / FOV; var t = T(), F = getComputedStyle(box.querySelector('.gd-d')).fontFamily;
+  cvs('.gd-s', (360 + FOV) * U, 40, function(g){
+    var p = [], k; for(k = -Math.ceil(FOV / 10) * 5; k <= 360 + FOV / 2; k += 5){ var a = (k + FOV / 2) * U, big = k % 45 === 0, mid = k % 15 === 0, n = big ? 0 : mid ? 5 : 2; for(var i = 0; i < n; i++) p.push([a, 20 + i * 3 - (n - 1) * 1.5, 1.8, mid ? 0 : 1, mid ? 1 : .8]); }
+    p.forEach(function(q){ dot(g, q[0], q[1], q[2], INK[q[3]], q[4]); });
+    g.globalAlpha = 1; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    for(k = -90; k <= 450; k += 45){ var x = (k + FOV / 2) * U, main = k % 90 === 0; g.font = '700 ' + (main ? 20 : 13) + 'px ' + F; g.lineWidth = 2.4; g.strokeStyle = 'rgba(0,0,0,.45)'; var l = t.card[((k + 360) % 360) / 45]; g.strokeText(l, x, 21); g.fillStyle = INK[1]; g.globalAlpha = main ? 1 : .85; g.fillText(l, x, 21); g.globalAlpha = 1; }
+  });
+  // le repère du lieu : son pictogramme en points, dans un anneau qui se ferme quand on est dans l'axe
+  ['.gd-m0', '.gd-m1'].forEach(function(q, on){ cvs(q, 64, 64, function(g){ var i, n, P = new Path2D((G.kinds[S.p.k] || G.kinds.post).p); g.save(); g.translate(19, 18.5); g.scale(1.083, 1.083); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 3.4; g.strokeStyle = 'rgba(0,0,0,.5)'; g.stroke(P); g.lineWidth = 1.7; g.strokeStyle = INK[1]; g.stroke(P); g.restore();
+    n = 72; for(i = 0; i < n; i++){ var a = i / n * 6.2832 - 1.5708, open = !on && (i + 4) % 18 < 8; if(!open) dot(g, 32 + Math.cos(a) * 27, 32 + Math.sin(a) * 27, on ? 2.4 : 2, INK[0], 1); } }); });
+  S.hk = null;
+}
+// la même image pour l'arrivée en points : le pictogramme se pose à la place du repère, puis la vraie bande prend le relais
+function landing(){ return cloud(S.mk, .52, 26); }
+function slide(){ if(!S || S.st !== 'fly') return; strip(); X.go(landing(), { dur:620 }); clearTimeout(slide.t); slide.t = setTimeout(function(){ if(S && S.st === 'fly' && box) box.classList.add('is-run'); }, 560); }
+function move(){
+  var h = S.h, m = box.querySelector('.gd-k'), s = box.querySelector('.gd-s'); if(h == null){ if(S.hk !== 'x'){ S.hk = 'x'; m.style.transform = 'translate3d(0,0,0)'; m.classList.remove('is-l', 'is-r'); } return; }
+  var a = off(S.brg, h), lim = FOV / 2 - 12.5, e = Math.max(-lim, Math.min(lim, a)), k = h.toFixed(2) + e.toFixed(2); if(k === S.hk) return; S.hk = k;
+  s.style.transform = 'translate3d(' + (-h * U).toFixed(2) + 'px,0,0)'; m.style.transform = 'translate3d(' + (e * U).toFixed(2) + 'px,0,0)';
+  if(m.__l !== (a < -lim)){ m.__l = a < -lim; m.classList.toggle('is-l', m.__l); } if(m.__r !== (a > lim)){ m.__r = a > lim; m.classList.toggle('is-r', m.__r); }
+}
 var memo = {};
 function glyph(k){ if(memo[k]) return memo[k]; var c = d.createElement('canvas'), g = c.getContext('2d'), K = G.kinds[k] || G.kinds.post; c.width = c.height = 420; g.scale(17.5, 17.5); g.lineWidth = 1.7; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.stroke(new Path2D(K.p)); return memo[k] = w.CUPts.shape.cloud(c); }
 function tick(){ if(memo.ok) return memo.ok; var c = d.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 420; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 26; g.beginPath(); g.arc(210, 210, 180, 0, 6.2832); g.stroke(); g.lineWidth = 40; g.beginPath(); g.moveTo(125, 215); g.lineTo(188, 278); g.lineTo(300, 150); g.stroke(); return memo.ok = w.CUPts.shape.cloud(c); }
-function cloud(o, z){ return { sig:function(){ return 1; }, mas:1, lens:1, flat:1, still:1, pit:0, pal:o.pal || [], dyn:function(i, p){ var l = o.L[i % o.L.length]; p[0] = l[0] * z; p[1] = l[1] * z; p[2] = 0; p[3] = l[3]; p[4] = o.pal && o.pal.length ? l[2] : 1; p[5] = o.q * z * .95; } }; }
+function cloud(o, z, dy){ return { sig:function(){ return 1; }, mas:1, lens:1, flat:1, still:1, pit:0, pal:o.pal || [], dyn:function(i, p){ var l = o.L[i % o.L.length]; p[0] = l[0] * z; p[1] = l[1] * z + (dy || 0) / this.vs; p[2] = 0; p[3] = l[3]; p[4] = o.pal && o.pal.length ? l[2] : 1; p[5] = o.q * z * .95; } }; }
 
 /* ---------- affichage ---------- */
 function build(){
   if(box) return; box = d.createElement('div'); box.id = 'cuGuide'; box.setAttribute('role', 'status');
-  box.innerHTML = '<div class="gd-p"><div class="gd-l" aria-hidden="true"></div><div class="gd-z"></div><div class="gd-i"></div><canvas aria-hidden="true"></canvas><b class="gd-d"></b><span class="gd-t"></span><small class="gd-n"></small></div><button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-  box.querySelector('.gd-x').addEventListener('click', function(e){ e.stopPropagation(); stop(); }); C.box.appendChild(box); X = w.CUPts.engine(box.querySelector('canvas'), { zone:box.querySelector('.gd-z'), n:3100, eco:33, edge:true }); X.blank();
+  box.innerHTML = '<div class="gd-p"><div class="gd-c" aria-hidden="true"><div class="gd-w"><canvas class="gd-s"></canvas></div><i class="gd-a"></i><div class="gd-k"><canvas class="gd-m0"></canvas><canvas class="gd-m1"></canvas><i></i></div></div><div class="gd-z"></div><div class="gd-i"></div><canvas class="gd-e" aria-hidden="true"></canvas><b class="gd-d"></b><span class="gd-t"></span><small class="gd-n"></small></div><button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  box.querySelector('.gd-x').addEventListener('click', function(e){ e.stopPropagation(); stop(); }); C.box.appendChild(box); X = w.CUPts.engine(box.querySelector('.gd-e'), { zone:box.querySelector('.gd-z'), n:3100, eco:33, edge:true }); X.blank();
 }
 function put(q, v){ var e = box.querySelector(q); if(e.__v !== v){ e.__v = v; e.textContent = v; e.hidden = !v; } }
 function draw(now){
   if(!S || !box) return; var t = T(), p = S.p, st = S.st; if(!p) return;
-  if(box.__l !== C.lang()){ box.__l = C.lang(); box.querySelector('.gd-l').innerHTML = t.card.map(function(c){ return '<b>' + c + '</b>'; }).join(''); box.querySelector('.gd-x').setAttribute('aria-label', t.stop); box.querySelector('.gd-x').title = t.stop; }
+  if(box.__l !== C.lang()){ box.__l = C.lang(); if(box.classList.contains('is-run')) strip(); box.querySelector('.gd-x').setAttribute('aria-label', t.stop); box.querySelector('.gd-x').title = t.stop; }
   put('.gd-n', st === 'in' ? '' : p.n);
   if(st === 'fly' && S.fix){
     var x = gap(); if(reached(x)){ arrive(x); return; } if(S.done && !x.est && x.d < 60){ stop(); return; }   // la position estimée suffit : pas besoin de retaper la commande pour valider
@@ -95,43 +117,42 @@ function draw(now){
     put('.gd-t', x.est && x.d < NEAR ? t.val : over ? (x.z > 0 ? t.down : t.up) : a == null ? fill(t.foot, { c:t.long[Math.round(x.brg / 45) % 8], n:Math.round(x.brg) % 360 }) : al ? [eta ? (eta > 90 ? Math.round(eta / 60) + ' ' + t.min : Math.round(eta) + ' ' + t.sec) : '', S.err > 60 ? fill(t.err, { d:dist(er) }) : ''].filter(Boolean).join(' · ') || t.ahead : (a < 0 ? '‹  ' + t.left : t.right + '  ›'));
     if(seated() && h != null) put('.gd-n', x.est ? t.guess : t.sit); else if(low) put('.gd-n', p.n + ' · ' + t.re);   // une seule commande au départ : en vol, recaler est proposé en petit, jamais exigé
     if(a == null) put('.gd-n', !linked ? t.noLk : H && H.v ? fill(t.noHd, { v:H.v.n || t.veh }) : seated() ? t.sit : t.footS);   // on dit pourquoi la bande ne tourne pas
-    box.className = 'is-fly' + (al ? ' is-al' : '') + (h == null ? ' is-foot' : '');
+    box.className = 'is-fly' + (box.classList.contains('is-run') ? ' is-run' : '') + (al ? ' is-al' : '') + (h == null ? ' is-foot' : '');
     return;
   }
   if(st === 'in'){ put('.gd-d', p.a && p.a.approx ? t.about : t.there); put('.gd-t', p.a && p.a.approx ? t.aboutS : S.end.m > 30 ? fill(t.last, { n:p.n, d:dist(S.end.m), c:t.long[Math.round(S.end.brg / 45) % 8] }) : p.n); box.className = 'is-in' + (S.pic ? ' is-pic' : ''); return; }
   var W = G.get(p.w).n; if(st === 'other'){ put('.gd-d', fill(t.other, { w:W })); put('.gd-t', fill(t.otherS, { w:W })); } else { put('.gd-d', t.ask); put('.gd-t', t.askS); } box.className = 'is-ask';
-  if(now && X) X.go(cloud(glyph(p.k), 1.3), { dur:700 });
+  if(now && X) X.go(cloud(glyph(p.k), 1.05), { dur:700 });
 }
 function loop(n){
-  if(!S) return; n = performance.now(); var dt = Math.min(1, (n - last) / 1000); last = n; if(!S.fix && M) drift(dt, M); if(S.st !== 'fly'){ if(S.st === 'in') drift(dt, S); return; }
-  drift(dt, S); if(S) guess(); if(!S || S.st !== 'fly') return; var h = head(); if(h == null) S.h = null; else S.h = S.h == null ? h : (S.h + off(h, S.h) * Math.min(1, dt * 7) + 360) % 360;
-  var hk = S.h == null ? null : Math.round(S.h * 10); if(hk !== S.hk){ S.hk = hk;
-  var u = box.querySelector('.gd-z').offsetWidth / FOV; [].forEach.call(box.querySelectorAll('.gd-l b'), function(b, i){ var a = S.h == null ? 999 : off(i * 45, S.h), on = Math.abs(a) < FOV / 2 - 4; b.style.opacity = on ? 1 - Math.pow(Math.abs(a) / (FOV / 2), 3) : 0; if(on) b.style.transform = 'translate(-50%, 0) translateX(' + (a * u).toFixed(1) + 'px)'; }); }
-  if(n - was > 200){ was = n; draw(); }
+  if(!S) return; raf = requestAnimationFrame(loop); var dt = Math.min(1, (n - last) / 1000); if(dt < .004) return; last = n; if(!S.fix && M) drift(dt, M); if(S.st !== 'fly'){ if(S.st === 'in') drift(dt, S); return; }
+  drift(dt, S); if(S) guess(); if(!S || S.st !== 'fly') return;
+  var h = hd.v != null ? live(n) : head(); if(h == null) S.h = null; else S.h = S.h == null ? (h + 360) % 360 : (S.h + off(h, S.h) * (1 - Math.exp(-dt * 13)) + 360) % 360;
+  if(S.fix && S.p) S.brg = gap().brg; move(); if(n - was > 200){ was = n; draw(); }
 }
 function arrive(x){
-  var p = S.p, me = S, t0 = performance.now(); S.st = 'in'; S.end = x; arm(); draw(); X.go(cloud(tick(), 1.55), { dur:800 }); var u = p.ph && p.ph[0];   // validé : le repère devient une coche, puis la photo du lieu
+  var p = S.p, me = S, t0 = performance.now(); S.st = 'in'; S.end = x; clearTimeout(slide.t); arm(); draw(); X.go(cloud(tick(), 1.2), { dur:800 }); var u = p.ph && p.ph[0];   // validé : le repère devient une coche, puis la photo du lieu
   if(u){ var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function(){ if(S !== me) return; var c = d.createElement('canvas'), k = Math.max(480 / im.naturalWidth, 270 / im.naturalHeight), a = im.naturalWidth * k, b = im.naturalHeight * k; c.width = 480; c.height = 270; c.getContext('2d').drawImage(im, (480 - a) / 2, (270 - b) / 2, a, b); var o = null; try{ o = w.CUPts.shape.cloud(c); }catch(e){} if(!o) return; setTimeout(function(){ if(S !== me) return; S.pic = 1; draw(); requestAnimationFrame(function(){ X.go(cloud(o, 4.45), { dur:1300 }); }); setTimeout(function(){ var i = S === me && box.querySelector('.gd-i'); if(i){ i.style.backgroundImage = 'url("' + im.src.replace(/["\\]/g, '') + '")'; i.classList.add('on'); } }, 1700); }, Math.max(0, 2200 - (performance.now() - t0))); }; im.src = u + (u.indexOf('?') === -1 ? '?' : '&') + 'pts=1'; }
   if(C.sound) C.sound(); setTimeout(function(){
     if(S !== me) return; S.done = true; if(!S.fix || gap().d < 60 || p.a && p.a.approx){ stop(); return; }
     // encore quelques centaines de mètres : la boussole revient toute seule, sans rien redemander
-    S.st = 'fly'; S.pic = 0; S.hk = null; var i = box.querySelector('.gd-i'); i.classList.remove('on'); arm(); X.go(tape, { dur:900 }); draw(); setTimeout(function(){ if(S === me) stop(); }, 3e5);
+    S.st = 'fly'; S.pic = 0; S.hk = null; var i = box.querySelector('.gd-i'); i.classList.remove('on'); arm(); slide(); draw(); setTimeout(function(){ if(S === me) stop(); }, 3e5);
   }, u ? 9000 : 5000);
 }
 // une zone ou une parcelle : on vise son milieu
 function zoned(l, id){ var o = null; (Array.isArray(l) ? l : []).forEach(function(z){ if(!G.get(z.w)) return; [z].concat(z.plots || []).forEach(function(p){ if(p.id !== id) return; var x = 0, y = 0, R = G.get(z.w).r, k = Math.PI / 180; p.poly.forEach(function(q){ x += q[0] / p.poly.length; y += q[1] / p.poly.length; }); o = { id:p.id, n:p.n, w:z.w, la:z.la + y / R / k, lo:z.lo + x / R / k / Math.cos(z.la * k), al:z.al, k:'zone', a:{}, ph:p.ph || [] }; }); }); return o; }
 function start(p){
   if(!can()){ C.old(T().old); return; }
-  build(); var id = typeof p === 'string' ? p : p.id, me = S = { st:'ask', p:null, err:0, h:null, v:0 }; last = was = 0; clearInterval(raf); raf = setInterval(loop, 33); arm();
-  function go(x){ if(S !== me) return; S.p = x; S.id = x.id; S.mk = glyph(x.k); box.hidden = false; box.className = 'is-ask'; S.err = 0; if(!S.first && M && M.fix && M.fix.w === x.w){ S.fix = M.fix; S.err = M.err; S.live = M.live; S.t0 = M.t; M = null; var g0 = gap(); if(reached(g0)){ C.changed(); arrive(g0); return; } S.st = 'fly'; arm(); X.go(tape, { dur:900 }); draw(); } else draw(true); C.changed(); if(S.first){ var f = S.first; S.first = null; onPos(f); } }
+  build(); var id = typeof p === 'string' ? p : p.id, me = S = { st:'ask', p:null, err:0, h:null, v:0 }; last = was = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); arm();
+  function go(x){ if(S !== me) return; S.p = x; S.id = x.id; S.mk = glyph(x.k); box.hidden = false; box.className = 'is-ask'; S.err = 0; if(!S.first && M && M.fix && M.fix.w === x.w){ S.fix = M.fix; S.err = M.err; S.live = M.live; S.t0 = M.t; M = null; var g0 = gap(); if(reached(g0)){ C.changed(); arrive(g0); return; } S.st = 'fly'; arm(); slide(); draw(); } else draw(true); C.changed(); if(S.first){ var f = S.first; S.first = null; onPos(f); } }
   S.id = id; if(typeof p !== 'string'){ go(p); C.fold(); return; }
   var t0 = Date.now(); Promise.all([C.sb.rpc('org_places'), C.sb.rpc('org_zones')]).then(function(rr){ if(S !== me) return; var D = rr[0] && rr[0].data, x = D && (D.places || []).filter(function(q){ return q.id === id && G.get(q.w); })[0] || zoned(rr[1] && rr[1].data, id); if(D && D.now) G.skew(Math.round(D.now - (t0 + Date.now()) / 2)); if(x) go(x); else { stop(); C.toast(D ? T().gone : T().bad, true); } }, function(){ if(S === me){ stop(); C.toast(T().bad, true); } });
 }
 function stop(){ if(!S) return; if(S.fix){ M = { fix:S.fix, err:S.err, live:S.live, t:S.t0 || Date.now() }; } S = null;   // sinon M vaut déjà ce qu'il faut : suivi sur un autre astre, ou vide après un saut
-  watch(); clearInterval(raf); if(X) X.stop(); if(box){ box.remove(); box = X = null; } arm(); C.changed(); }
+  watch(); cancelAnimationFrame(raf); if(X) X.stop(); if(box){ box.remove(); box = X = null; } arm(); C.changed(); }
 
 w.CUGuide = {
-  init:function(o){ C = o; if(!C.api) return; C.api.on('cu:pos', onPos); C.api.on('cu:tele', function(m){ if(!m) return; if(m.state){ linked = m.state === 'on'; if(!linked) H = null; } if(m.hud) H = m.hud; }); },
+  init:function(o){ C = o; if(!C.api) return; C.api.on('cu:pos', onPos); C.api.on('cu:tele', function(m){ if(!m) return; if(m.state){ linked = m.state === 'on'; if(!linked){ H = null; hd.v = null; } } if(m.hud){ H = m.hud; sample(); } }); w.addEventListener('cu-look', function(){ if(S && box && box.classList.contains('is-run')) requestAnimationFrame(strip); }); },
   start:start, stop:stop, on:function(){ return S ? S.id : null; }, can:can, listen:function(f, keep){ wait = f || null; waitK = !!(f && keep); arm(); }, say:function(m, bad){ C.toast(m, bad); if(!bad && C.tick) C.tick(); }, waiting:function(){ return !!wait; }, game:function(){ C.fold(); }, name:function(){ return S && S.p ? S.p.n : ''; }, _:function(){ return S; }
 };
 })();

@@ -137,7 +137,7 @@ func (t *telemetry) setCode(code string) {
 // la page dit à quel rythme elle affiche l'état (ms ; 0 = plus du tout)
 func (t *telemetry) setEvery(ms int) {
 	if ms != 0 {
-		ms = min(max(ms, 200), 5000)
+		ms = min(max(ms, 50), 5000) // 50 pendant un guidage (0.5.12) : le jeu n'en donne pas plus
 	}
 	t.mu.Lock()
 	t.every = time.Duration(ms) * time.Millisecond

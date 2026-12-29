@@ -111,7 +111,7 @@
     { k:'create',   sel:['.spx.sp-top [data-act="create"]', '.spx.sp-top .sp-mplus'], prep:function(){ go('orders'); } },
     { k:'msgs', news:true,     sel:['.spx.sp-top .messages-btn'] },
     { k:'online', news:true,   sel:['.spx.sp-top .sp-onl'] },
-    { k:'podium', news:true,   sel:['#cuRankPage:not([hidden]) .cu-rk-podium', '#cuRankPage:not([hidden]) .cu-rk-list'], tap:nav('rank'), tapIf:function(){ return !on('rank'); }, afterTap:function(){ go('rank'); }, wide:true },
+    { k:'podium', news:true,   sel:['#cuRankPage:not([hidden]) .lr-pod', '#cuRankPage:not([hidden]) .lr-board'], tap:nav('rank'), tapIf:function(){ return !on('rank'); }, afterTap:function(){ go('rank'); }, wide:true },
     { k:'music', news:true,    sel:['.cu-mp-pop:not([hidden])', '.sp-navf .navi[data-go="radio"]'], tap:['.sp-navf .navi[data-go="radio"]'],
       tapIf:function(){ return !(w.CUMusic && w.CUMusic.panelOpen && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
     { k:'myradio', news:true,  sel:['.cu-mp-pop:not([hidden]) .cu-mp-mk', '.cu-mp-pop:not([hidden])'], prep:function(){ radioCard(); } },

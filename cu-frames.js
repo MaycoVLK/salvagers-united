@@ -42,6 +42,9 @@
   function rarity(k){ var f = def(k), n = f && count(f.unlock); return n && B.total ? { n:n, total:Math.max(B.total, n) } : null; }   // personne ne l'a gagné : on ne dit rien
   function text(k, own){ var r = rarity(k), t = tx(); return r ? put(own ? (r.n === 1 ? t.me1 : t.me) : (r.n === 1 ? t.one : t.many), r.n, r.total) : ''; }
   function short(k){ var r = rarity(k); return r ? put(tx().sh, r.n, r.total) : ''; }
+  // cadres faits d'un simple contour ou de quelques effets : la bannière montre alors le logo du joueur, flouté, derrière
+  var THIN = ['drops', 'orbit', 'neon', 'flash', 'bolts', 'glitch', 'shatter'];
+  function full(k){ return !!def(k) && THIN.indexOf(k) < 0; }
   function rare(a, b){ var x = rarity(a), y = rarity(b); return (x ? x.n : 1e6) - (y ? y.n : 1e6); }
 
   /* ---------- ai-je gagné quelque chose ? ---------- */
@@ -139,6 +142,6 @@
     ['cuAch'].forEach(function(n){ var o = w[n]; if(typeof o === 'function') w[n] = function(){ later(2500); return o.apply(this, arguments); }; });   // un succès vient de tomber
     d.addEventListener('cu:places', function(){ later(4000); });
   }
-  w.CUFrames = { load:load, rarity:rarity, text:text, short:short, name:name, check:check, open:open };
+  w.CUFrames = { load:load, rarity:rarity, text:text, short:short, name:name, full:full, check:check, open:open };
   if(d.readyState === 'complete') init(); else w.addEventListener('load', init);
 })();

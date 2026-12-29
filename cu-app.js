@@ -3035,7 +3035,7 @@ async function loadMarketplaceFeed(){
   const box = $('marketplaceFeed'); if(!box) return;
   const d = T[LANG];
   box.innerHTML = `<p class="muted">…</p>`;
-  loadShopLeaderboard();
+  if(window.CURank) window.CURank.strip();   // bande « Top 3 de la semaine »
   loadShopOfTheDay();
   renderSellerAd('mktShopAdCard');
   const { data, error } = await sb.from('marketplace_listings').select('*').eq('is_deleted', false).order('created_at',{ascending:false}).limit(200);
@@ -3184,24 +3184,16 @@ function renderShopsDirectory(){
   };
   list.sort(by[shopsDirSort] || by.name);
   $('shopsDirCount').innerHTML = `` + d.sdCount.replace('{n}', list.length);
-  $('shopsDirSortedBy').textContent = d.sdSortedBy.replace('{x}', d['sdS_'+shopsDirSort]);
   const empty = $('shopsDirEmpty'); empty.hidden = list.length > 0; empty.innerHTML = `${d.sdNone}`;
   grid.innerHTML = list.map(r => {
     const sh = r.shop, col = normalizeShopColor(sh.theme_color);
     const logo = sh.logo_url ? `<img loading="lazy" decoding="async" src="${escHtml(sh.logo_url)}" alt="">` : escHtml((sh.shop_name[0]||'?').toUpperCase());
-    let since = '';
-    const ds = sh.created_at ? Math.floor((Date.now() - new Date(sh.created_at).getTime()) / 86400000) : null;
-    if(ds !== null && !isNaN(ds)) since = ds < 7 ? d.sdSinceWeek : d.sdSinceDays.replace('{n}', ds);
-    return `<div class="sd-card" data-frame="${escHtml(sh.frame || '')}" style="--sc:${col}; --sc-dim:${col}88;" onclick="openSellerShop('${sh.id}')">
+    const bare = !(window.CUFrames && window.CUFrames.full(sh.frame));
+    return `<button type="button" class="sd-card${bare ? ' is-bare' : ''}" data-frame="${escHtml(sh.frame || '')}" style="--sc:${col}; --sc-dim:${col}88;" onclick="openSellerShop('${sh.id}')">
+      <span class="sd-banner shop-texture-host">${sh.logo_url ? `<img class="lr-bg" loading="lazy" decoding="async" src="${escHtml(sh.logo_url)}" alt="">` : ''}<span class="shop-texture-layer ${(SHOP_TEXTURE_PRESETS.find(t => t.key === (sh.texture || DEFAULT_SHOP_TEXTURE)) || SHOP_TEXTURE_PRESETS[1]).cls}"></span></span>
       ${sotdCache.id && sotdCache.id===sh.id ? `<span class="sotd-badge">${d.sotdBadge}</span>` : ''}
-      <div class="sd-banner shop-texture-host"><div class="shop-texture-layer ${(SHOP_TEXTURE_PRESETS.find(t => t.key === (sh.texture || DEFAULT_SHOP_TEXTURE)) || SHOP_TEXTURE_PRESETS[1]).cls}"></div></div>
-      <div class="sd-body">
-        <div class="sd-logo">${logo}</div>
-        <div style="display:flex; flex-direction:column; gap:4px;"><span class="sd-name">${escHtml(sh.shop_name)}</span><span class="sd-tag">${escHtml(sh.description || '')}</span></div>
-        <div class="sd-stats"><span><b class="o">${r.sales}</b> ${d.sdSales}</span><span><b>${r.listings}</b> ${d.sdListings}</span><span><b>${r.bps}</b> ${d.sdBp}</span></div>
-        <div class="sd-foot"><span class="since">${since}</span><span class="visit mk-btn">${d.sdVisit}</span></div>
-      </div>
-    </div>`;
+      <span class="sd-body"><span class="sd-logo">${logo}</span><span class="sd-id"><b class="sd-name">${escHtml(sh.shop_name)}</b><span class="sd-stats">${[[r.sales, d.sdSales], [r.listings, d.sdListings], [r.bps, d.sdBp]].filter(x => x[0]).map(x => `<span><b>${x[0]}</b> ${x[0] === 1 ? x[1].replace(/s$/, '') : x[1]}</span>`).join('') || escHtml(sh.location_system || '')}</span></span></span>
+    </button>`;
   }).join('');
   grid.querySelectorAll('.sd-card[data-frame]').forEach(card => {
     const fk = card.dataset.frame; if(!fk) return;
@@ -3235,7 +3227,7 @@ function lbWeek(off, now){
   };
 }
 function lbDayKey(){ const q = lbParts(Date.now()); return q.y+'-'+String(q.m).padStart(2,'0')+'-'+String(q.d).padStart(2,'0'); }
-let lbWeekOff = 0, lbToken = 0; const lbCache = {};
+const lbCache = {};
 async function lbFetch(off){
   const c = lbCache[off]; if(c && Date.now() - c.at < 60000) return c.data;
   const wk = lbWeek(off), a = new Date(wk.start).toISOString(), z = new Date(wk.end).toISOString();
@@ -3265,66 +3257,6 @@ async function lbFetch(off){
   const data = { sales: rank(sRes.data,'updated_at'), ups: rank(uRes.data,'created_at'), exp, shopById, profById };
   lbCache[off] = { at: Date.now(), data };
   return data;
-}
-function lbWeekTexts(off){
-  const d = T[LANG], wk = lbWeek(off), loc = LANG==='fr' ? 'fr-FR' : 'en-GB';
-  const f = (dt,o) => new Intl.DateTimeFormat(loc, Object.assign({ timeZone:'UTC' }, o)).format(dt);
-  const diffM = wk.mon.getUTCMonth() !== wk.sun.getUTCMonth();
-  const s1 = f(wk.mon, Object.assign({ weekday:'long', day:'numeric' }, diffM ? { month:'long' } : {}));
-  const s2 = f(wk.sun, { weekday:'long', day:'numeric', month:'long' });
-  const long = LANG==='fr' ? `du ${s1} au ${s2}` : `${s1} to ${s2}`;
-  const mon = f(wk.sun, { month:'short' }).replace('.','').toUpperCase();
-  const short = `${f(wk.mon, Object.assign({ day:'numeric' }, diffM ? { month:'short' } : {})).replace('.','').toUpperCase()} → ${f(wk.sun,{day:'numeric'})} ${mon}`;
-  let left = '', leftS = '';
-  if(off===0){ const ms = Math.max(0, wk.end - Date.now()), dd = Math.floor(ms/864e5), hh = Math.floor(ms%864e5/36e5); left = `${dd} ${d.lbDayU} ${hh} h`; }
-  return { long, short, left };
-}
-function lbRenderHead(off){
-  const d = T[LANG], seg = $('lbSeg'), wk = $('lbWk'); if(!seg || !wk) return;
-  seg.innerHTML = `<button type="button" class="${off===0?'on':''}" onclick="setLbWeek(0)"><span class="lb-s-d">${d.lbTabThis}</span><span class="lb-s-m">${d.lbTabThisS}</span></button><button type="button" class="${off===-1?'on':''}" onclick="setLbWeek(-1)"><span class="lb-s-d">${d.lbTabLast}</span><span class="lb-s-m">${d.lbTabLastS}</span></button>`;
-  const t = lbWeekTexts(off);
-  wk.className = 'lb-wk' + (off===0 ? '' : ' end');
-  wk.innerHTML = off===0
-    ? `<i></i><span class="d"><b>${d.lbWkNow}</b> ${t.long} · ${d.lbEndsIn} ${t.left}</span><span class="m"><b>${t.short}</b> · ${d.lbEndsInS} ${t.left.toUpperCase()}</span>`
-    : `<i></i><span class="d"><b>${d.lbWkEnded}</b> ${t.long}</span><span class="m"><b>${t.short}</b> · ${d.lbWkEnded}</span>`;
-}
-function setLbWeek(off){ lbWeekOff = off; loadShopLeaderboard(); }
-async function loadShopLeaderboard(){
-  const grid = $('shopLeaderboardGrid'); if(!grid) return;
-  const d = T[LANG], off = lbWeekOff, my = ++lbToken;
-  lbRenderHead(off);
-  if(!grid.children.length) grid.innerHTML = `<p class="muted" style="grid-column:1/-1;">…</p>`;
-  let data;
-  try{ data = await lbFetch(off); }catch(e){ console.error(e); return; }
-  if(my !== lbToken) return;
-  const info = id => {
-    const sh = data.shopById[id], pr = data.profById[id];
-    const name = (sh && sh.shop_name) || (pr && (pr.rsi_handle || pr.discord_username)) || '—';
-    return { name, col: normalizeShopColor(sh && sh.theme_color), logo: sh && sh.logo_url, letter: (name[0]||'?').toUpperCase() };
-  };
-  const slot = (label, suf, list, valHtml, itemHtml, emptyMsg) => {
-    if(!list.length) return `<div class="lb-empty"><b>${off===0 ? d.lbEmptyT : d.lbEmptyOldT}</b>${off===0 ? emptyMsg : d.lbNoDataYet}</div>`;
-    const w = list[0], i = info(w.id);
-    const logo = i.logo ? `<img loading="lazy" decoding="async" src="${escHtml(i.logo)}" alt="">` : i.letter;
-    const tag = off===0 ? `<span class="lb-suf">${suf}</span>` : `<span class="lb-fin">${d.lbFinal}</span>`;
-    return `<div class="lb-slot" style="--c:${i.col}">
-      <div class="lb-lbl">${label}${tag}</div>
-      <div class="lb-top"><button type="button" class="lb-logo" onclick="openSellerShop('${w.id}')" aria-label="${escHtml(i.name)}">${logo}</button><div class="lb-mid"><div class="lb-name">${escHtml(i.name)}</div><div class="lb-val">${valHtml(w)}</div><div class="lb-item">${itemHtml ? itemHtml(w) : ''}</div></div></div>
-      <div class="lb-rks">${[1,2].map(k=>{ const r = list[k]; if(!r) return `<div class="lb-rk ph"><i>${k+1}</i><span class="lb-logo s">·</span><span class="n">—</span></div>`; const j = info(r.id); return `<div class="lb-rk" onclick="openSellerShop('${r.id}')"><i>${k+1}</i><span class="lb-logo s" style="--c:${j.col}">${j.letter}</span><span class="n">${escHtml(j.name)}</span><b>${valHtml(r, true)}</b></div>`; }).join('')}</div>
-    </div>`;
-  };
-  grid.innerHTML = [
-    slot(d.lbLblSales, d.lbThisWeekSuf, data.sales, (r,mini)=> mini ? r.n : `${r.n} <small>${d.lbSalesWord}</small>`, null, d.lbEmptySales),
-    slot(d.lbLblUpvotes, d.lbThisWeekSuf, data.ups, (r,mini)=> mini ? r.n : `${r.n} <small>${d.lbUpvotesWord}</small>`, null, d.lbEmptyUps),
-    slot(d.lbLblPrice, d.lbThisWeekSuf, data.exp, (r)=> fmtNum(r.price), r=> escHtml(r.item), d.lbEmptyPrice)
-  ].join('');
-  grid.scrollLeft = 0;
-  const dots = $('lbDots'), n = grid.querySelectorAll('.lb-slot, .lb-empty').length;
-  if(dots){ dots.innerHTML = Array.from({length:n}, (_,k)=>`<i class="${k===0?'on':''}"></i>`).join(''); }
-  if(!grid.__lbScroll){
-    grid.__lbScroll = true;
-    grid.addEventListener('scroll', ()=>{ const f = grid.firstElementChild; if(!f) return; const step = f.offsetWidth + 10, k = Math.round(grid.scrollLeft / step); const dd = $('lbDots'); if(dd) [...dd.children].forEach((x,j)=> x.classList.toggle('on', j===k)); }, { passive:true });
-  }
 }
 // --- SHOP DU JOUR : tiré au sort une fois par jour (RPC get_shop_of_the_day, mémorisé en base pour que ce soit le même pour tout le monde) ---
 let sotdCache = { day:'', id:null, promise:null }, sotdTimer = 0;

@@ -39,18 +39,18 @@
 <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/vendor/supabase-2.121.0.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
-<link rel="stylesheet" href="/cu-app.css?v=14">
-<link rel="stylesheet" href="/cu-ui.css?v=128">
+<link rel="stylesheet" href="/cu-app.css?v=15">
+<link rel="stylesheet" href="/cu-ui.css?v=129">
 <link rel="stylesheet" href="/cu-ds.css?v=62">
 <link rel="stylesheet" href="/cu-q.css?v=9">
-<link rel="stylesheet" href="/cu-sp.css?v=26">
+<link rel="stylesheet" href="/cu-sp.css?v=27">
 <link rel="stylesheet" href="/cu-skin.css?v=9">
 <link rel="stylesheet" href="/cu-rescue.css?v=4">
 <link rel="stylesheet" href="/cu-ovfilm.css?v=2">
 <link rel="stylesheet" href="/cu-tour.css?v=4">
 <link rel="stylesheet" href="/cu-org.css?v=7">
 <link rel="stylesheet" href="/cu-admin.css?v=3">
-<link rel="stylesheet" href="/cu-looks.css?v=19">
+<link rel="stylesheet" href="/cu-looks.css?v=20">
 <link rel="stylesheet" href="/cu-medal.css?v=2">
 <link rel="stylesheet" href="/cu-points.css?v=2">
 <link rel="stylesheet" href="/cu-map.css?v=2">
@@ -365,28 +365,6 @@
           </div>
         </section>
         <div class="cu-rk-strip" id="cuRankStrip" hidden></div>
-        <div class="card shop-leaderboard-card">
-          <div class="lb-hdr">
-            <h3 style="margin-top:0; display:flex; align-items:center; gap:8px;">
-              <svg class="icon trophy-icon" viewBox="0 0 8 7" shape-rendering="crispEdges"><g fill="currentColor">
-                <rect x="1" y="0" width="6" height="1"/><rect x="0" y="1" width="8" height="1"/><rect x="1" y="2" width="6" height="1"/>
-                <rect x="2" y="3" width="4" height="1"/><rect x="3" y="4" width="2" height="1"/><rect x="3" y="5" width="2" height="1"/>
-                <rect x="1" y="6" width="6" height="1"/>
-              </g></svg>
-              <span data-i18n="leaderboardTitle">Boutiques de la semaine</span>
-            </h3>
-            <button type="button" class="lb-all" onclick="openShopsDirectory()" id="lbAllBtn">TOUS LES SHOPS ▸</button>
-            <div class="lb-brk"></div>
-            <div class="lb-seg" id="lbSeg"></div>
-            <div class="lb-wk" id="lbWk"></div>
-          </div>
-          <div class="shop-leaderboard-grid" id="shopLeaderboardGrid"></div>
-          <div class="lb-dots" id="lbDots"></div>
-          <div class="shops-dir-entry">
-            <span class="shops-dir-entry-txt"><span class="sl">//</span> <span id="shopsDirEntryTxt" data-i18n="shopsDirEntryTxt">Cherche, trie, trouve ton prochain vendeur.</span></span>
-            <button type="button" class="mk-btn" onclick="openShopsDirectory()" data-i18n="shopsDirViewAll">VOIR TOUS LES SHOPS ▸</button>
-          </div>
-        </div>
         <div class="sotd" id="shopOfDayStrip" hidden></div>
         <div class="card shop-ad" id="mktShopAdCard" hidden></div>
         <h3 data-i18n="marketplaceFeedTitle" style="margin-top:0;">Derniers objets en vente</h3>
@@ -1148,10 +1126,6 @@
     <section id="view-shops-directory" hidden>
       <button class="back" onclick="closeShopsDirectory()" data-i18n="back">&lt; RETOUR</button>
       <div class="mk-col" style="padding-top:6px; gap:24px;">
-        <div style="display:flex; flex-direction:column; gap:6px;">
-          <h1 class="slashes sd-h1" data-i18n="sdTitle">Shops</h1>
-          <span style="color:var(--muted); font-size:13px;" data-i18n="sdSub">Every shop open on Couriers United.</span>
-        </div>
         <div class="sd-toolbar">
           <input type="text" id="shopsDirSearch" class="sd-search" data-i18n-ph="sdSearchPh" placeholder="Search a shop by name or specialty..." oninput="renderShopsDirectory()">
           <div style="position:relative;">
@@ -1159,7 +1133,7 @@
             <div class="sd-menu" id="shopsDirMenu" hidden></div>
           </div>
         </div>
-        <div class="sd-count-row"><span class="mk-lbl" style="font-size:12px;" id="shopsDirCount"></span><span class="mk-m12" id="shopsDirSortedBy"></span></div>
+        <div class="sd-count-row"><span class="mk-lbl" style="font-size:12px;" id="shopsDirCount"></span></div>
         <div id="shopsDirEmpty" class="sd-empty" hidden></div>
         <div id="shopsDirGrid" class="sd-grid"></div>
       </div>
@@ -1258,7 +1232,7 @@
 <script src="/cu-img.js?v=1"></script>
 <script src="/cu-medal.js?v=2"></script>
 <script src="/cu-points.js?v=5"></script>
-<script src="/cu-app.js?v=29"></script>
+<script src="/cu-app.js?v=30"></script>
 <script src="/cu-custom.js?v=6"></script>
 <script src="/cu-dialog.js?v=3"></script>
 <script src="/cu-q.js?v=17"></script>
@@ -1282,11 +1256,11 @@
 <script src="/cu-org.js?v=12" defer></script>
 <script src="/cu-admin.js?v=3" defer></script>
 <script src="/cu-company.js?v=17"></script>
-<script src="/cu-frames.js?v=1"></script>
-<script src="/cu-peek.js?v=2"></script>
+<script src="/cu-frames.js?v=2"></script>
+<script src="/cu-peek.js?v=3"></script>
 <script src="/cu-history.js?v=3"></script>
 <script src="/cu-notify.js?v=18"></script>
-<script src="/cu-rank.js?v=6"></script>
+<script src="/cu-rank.js?v=7"></script>
 <script src="/cu-courier.js?v=3"></script>
 <script src="/cu-ovfilm.js?v=2"></script>
 <script src="/cu-ovpage.js?v=10"></script>
@@ -1296,7 +1270,7 @@
 <script src="/cu-dash.js?v=24"></script>
 <script src="/cu-activity.js?v=5"></script>
 <script src="/cu-news.js?v=49"></script>
-<script src="/cu-tour.js?v=49"></script>
+<script src="/cu-tour.js?v=50"></script>
 <script src="/cu-me.js?v=9"></script>
 <script src="/cu-pont.js?v=3" defer></script>
 <script src="/cu-start.js?v=2" defer></script>

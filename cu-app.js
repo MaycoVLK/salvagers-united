@@ -3674,9 +3674,8 @@ const SHOP_LOC_PIN_ICON = `<svg class="icon" viewBox="0 0 16 16" shape-rendering
 const SHOP_COLOR_UNLOCKS = {};
 const SHOP_TEXTURE_UNLOCKS = {};
 const SHOP_CUSTOM_COLOR_UNLOCK = null;
-// Retour en arrière : mettre true pour retrouver l'ancienne animation d'un cadre (les anciennes versions sont toujours dans le code).
-const FRAME_LEGACY = { trail:false, shield:false, ammo:false, route:false, crates:false, coins:false, forge:false };
-const FRAME_NEW_KIND = { trail:'fly', shield:'alien', ammo:'army', route:'warp', crates:'dropoff', coins:'handshake', forge:'forge2' };
+// Le dessin d'un cadre, quand il ne porte pas le nom du cadre. fifteen, hearts, ammo, coins, shield, trail et crates sont des scènes de cu-scenes.js (branchées par cu-achv.js).
+const FRAME_KIND = { route:'warp', forge:'forge2' };
 const SHOP_FRAMES = [
   // du plus simple au plus détaillé ; pyro / stanton / nyx restent toujours côte à côte
   { key:'none', nameKey:'frameNone' },
@@ -3760,60 +3759,7 @@ function shipTrailTick(ts){
   shipTrailRaf = (shipTrailInstances.size && !document.hidden) ? requestAnimationFrame(shipTrailTick) : null;
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && shipTrailInstances.size && !shipTrailRaf){ shipTrailLast = performance.now(); shipTrailRaf = requestAnimationFrame(shipTrailTick); } });
-function startShipTrail(layer){
-  const canvas = document.createElement('canvas'); canvas.style.cssText = 'position:absolute; inset:0; width:100%; height:100%;'; layer.appendChild(canvas);
-  const ctx = canvas.getContext('2d');
-  const inst = { canvas, W:0, H:0, pts:[], x:0, y:0, ang:Math.random()*6.283, tx:0, ty:0, nextPick:0, color:'#fff', colorAge:99, ready:false };
-  const pickTarget = (now) => { inst.tx = inst.W*(.06+Math.random()*.88); inst.ty = inst.H*(.1+Math.random()*.8); inst.nextPick = now + 1800 + Math.random()*2600; };
-  inst.step = (dt, now) => {
-    const w = layer.clientWidth, h = layer.clientHeight;
-    if(!w || !h) return; // vue masquée : on attend
-    const dpr = window.devicePixelRatio || 1;
-    if(w !== inst.W || h !== inst.H){ inst.W = w; inst.H = h; canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr); if(!inst.ready){ inst.x = w*(.15+Math.random()*.7); inst.y = h*(.2+Math.random()*.6); inst.ready = true; pickTarget(now); } }
-    if(++inst.colorAge > 90){ inst.color = (getComputedStyle(layer).getPropertyValue('--accent') || '#fff').trim() || '#fff'; inst.colorAge = 0; }
-    const speed = Math.max(70, Math.min(210, (inst.W + inst.H) * .18));
-    const m = Math.max(6, Math.min(13, Math.min(inst.W, inst.H)/10));
-    // trajectoire droite, façon écran de veille DVD : le vaisseau rebondit sur les bords et repart dans une nouvelle direction
-    if(!inst.dvd){ inst.dvd = true; inst.ang = Math.PI/4 + Math.floor(Math.random()*4)*Math.PI/2 + (Math.random()-.5)*.5; }
-    let vx = Math.cos(inst.ang), vy = Math.sin(inst.ang);
-    inst.x += vx*speed*dt; inst.y += vy*speed*dt;
-    let bounced = false;
-    if(inst.x < m){ inst.x = m; vx = Math.abs(vx); bounced = true; } else if(inst.x > inst.W-m){ inst.x = inst.W-m; vx = -Math.abs(vx); bounced = true; }
-    if(inst.y < m){ inst.y = m; vy = Math.abs(vy); bounced = true; } else if(inst.y > inst.H-m){ inst.y = inst.H-m; vy = -Math.abs(vy); bounced = true; }
-    if(bounced){
-      let a = Math.atan2(vy, vx) + (Math.random()-.5)*.7; vx = Math.cos(a); vy = Math.sin(a);
-      if(inst.x <= m+1) vx = Math.abs(vx); if(inst.x >= inst.W-m-1) vx = -Math.abs(vx); if(inst.y <= m+1) vy = Math.abs(vy); if(inst.y >= inst.H-m-1) vy = -Math.abs(vy);
-      if(Math.abs(vy) < .3) vy = (vy < 0 ? -1 : 1)*.3; if(Math.abs(vx) < .3) vx = (vx < 0 ? -1 : 1)*.3;
-      inst.ang = Math.atan2(vy, vx);
-    }
-    inst.pts.push({ x:inst.x, y:inst.y, t:now });
-    const life = 1300; while(inst.pts.length && now - inst.pts[0].t > life) inst.pts.shift();
-    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,inst.W,inst.H);
-    ctx.strokeStyle = inst.color; ctx.fillStyle = inst.color; ctx.lineCap = 'round'; ctx.shadowColor = inst.color;
-    const sz = Math.max(6, Math.min(13, Math.min(inst.W, inst.H) / 10));
-    for(let i=1;i<inst.pts.length;i++){
-      const a = inst.pts[i-1], b = inst.pts[i], age = (now - b.t) / life, k = Math.max(0, 1-age);
-      ctx.globalAlpha = Math.pow(k, 1.4) * .95; ctx.lineWidth = .8 + k * sz * .32; ctx.shadowBlur = 8*k;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    }
-    ctx.globalAlpha = 1; ctx.shadowBlur = 10;
-    ctx.save(); ctx.translate(inst.x, inst.y); ctx.rotate(inst.ang);
-    ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz*.7, -sz*.62); ctx.lineTo(-sz*.7, sz*.62); ctx.closePath(); ctx.fill();
-    ctx.restore();
-  };
-  inst.obsEl = layer; observeShipInst(inst, layer);
-  shipTrailInstances.add(inst);
-  if(!shipTrailRaf){ shipTrailLast = performance.now(); shipTrailRaf = requestAnimationFrame(shipTrailTick); }
-}
 // --- Scènes pixel-art (pièces, caisses, éclairs, munitions, itinéraire) : même moteur partagé que le vaisseau ---
-const PX_BMP = {
-  coin:  ['..####..','.#....#.','#..##..#','#.####.#','#.####.#','#..##..#','.#....#.','..####..'],
-  crate: ['########','##....##','#.#..#.#','#..##..#','#..##..#','#.#..#.#','##....##','########'],
-  heart: ['.##.##.','#######','#######','.#####.','..###..','...#...'],
-  anvil: ['############..','.############.','...########...','....######....','....######....','..##########..'],
-  d1: ['.#.','##.','.#.','.#.','###'], d5: ['###','#..','###','..#','###'],
-  bullet:['.#.','###','###','###','###','...','###','###','###']
-};
 let SHIP_MESH = null;
 const buildShipMesh = () => {
   const V = { sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], cross:(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2] };
@@ -3843,7 +3789,7 @@ const buildShipMesh = () => {
 function startPixelScene(layer, kind){
   const canvas = document.createElement('canvas'); canvas.style.cssText = 'position:absolute; inset:0; width:100%; height:100%;';
   let mount = layer;
-  if(['stanton','nyx','pyro','fly','alien','army','warp','dropoff','handshake','forge2','skyline','cliff','cockpit','godray','cavern'].includes(kind)){
+  if(['stanton','nyx','pyro','warp','forge2','skyline','cliff','cockpit','godray','cavern'].includes(kind)){
     // Décor placé DERRIÈRE le contenu de la carte (z-index négatif dans l'hôte isolé) : le texte passe devant.
     const host = layer.parentElement; const back = document.createElement('div'); back.className = 'shop-frame-extra shop-frame-back';
     host.insertBefore(back, layer); if(getComputedStyle(host).isolation !== 'isolate') host.style.isolation = 'isolate'; mount = back;
@@ -3854,16 +3800,9 @@ function startPixelScene(layer, kind){
   const inst = { canvas, W:0, H:0, p:2, items:[], parts:[], spawnT:0, color:'#fff', colorAge:99, ready:false, S:{} };
   const burst = (x, y, n, sp, life, type) => { for(let i=0;i<n;i++){ const a = rnd(0, 6.283), v = rnd(.35,1)*sp; inst.parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, age:0, life:rnd(.6,1)*life, s:Math.random()<.35 ? inst.p*1.5 : inst.p, type:type||'px' }); } };
   const star4 = (x, y, r) => { ctx.beginPath(); ctx.moveTo(x, y-r); ctx.quadraticCurveTo(x, y, x+r, y); ctx.quadraticCurveTo(x, y, x, y+r); ctx.quadraticCurveTo(x, y, x-r, y); ctx.quadraticCurveTo(x, y, x, y-r); ctx.fill(); };
-  const drawBmp = (bmp, cx, cy, p, sx, sc, rot) => {
-    ctx.save(); ctx.translate(Math.round(cx), Math.round(cy)); if(rot) ctx.rotate(rot); ctx.scale(sx*sc, sc);
-    const w = bmp[0].length, h = bmp.length;
-    for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(bmp[y][x] === '#') ctx.fillRect((x-w/2)*p, (y-h/2)*p, p, p);
-    ctx.restore();
-  };
   const easeBack = t => { const c = 1.9; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
   const reset = () => {
     const { W, H, p } = inst; inst.items = []; inst.parts = []; inst.spawnT = 0; inst.S = {};
-    if(kind === 'route') newRoute();
     if(kind === 'skyline'){
       // composition calquée sur la photo (2000x837) : tout est dessiné en coordonnées « image » puis cadré (cover) dans la carte
       const IW = 2000, IH = 837, sc = Math.max(W/IW, H/IH), vw = W/sc, vh = H/sc;
@@ -4154,65 +4093,9 @@ function startPixelScene(layer, kind){
       inst.S = { sx:W*.8, sy:H*.46, R, t:0, next:4.2, wave:-1, boost:0, arcs:[], arcT:0,
         rocks:Array.from({length:9}, (_, i) => ({ a:i*.7 + .3, r:R*(1.5 + (i%4)*.55), sz:R*(.2 + (i%3)*.12), rot:i, vr:(i%2 ? 1 : -1)*(.3 + (i%3)*.2), drift:.04 + (i%3)*.015, seed:i })) };
     }
-    if(kind === 'fly'){ inst.S = { t:0, K:Math.max(8, Math.min(W*.04, H*.06)), cx:W*.56, cy:H*.28, cam:{ tx:-.5, ty:0, yaw:.35, pitch:.3, d:10 }, spd:0, last:null, trL:[], trR:[], vis:true,
-      stars:Array.from({length:Math.max(26, Math.min(110, Math.round(W*H/2600)))}, () => { const z = rnd(-48,-10); return { p:[rnd(-1,1)*((W*1.3 + 300)/Math.max(8, Math.min(W*.04, H*.06)))*(10 - z)/10, rnd(-20,20), z], a:rnd(.2,.6), q:null }; }),
-      dust:Array.from({length:Math.max(8, Math.min(22, Math.round(W*H/9000)))}, () => ({ p:[rnd(-16,16), rnd(-9,9), rnd(1,6)], q:null })) }; }
-    if(kind === 'alien'){ inst.S = { ax:W*.8, ay:H*.58, size:Math.max(34, Math.min(H*.5, W*.34)), t:0, ship:null, shots:[], shake:0, hit:0, next:1, sz:Math.max(9, Math.min(22, H*.055)), sc:Math.max(.7, Math.min(1.6, H/300)) }; }
-    if(kind === 'army'){ const u = Math.max(1.6, Math.min(3, Math.min(W,H)/90)); inst.S = { u, sc:Math.max(.7, W/420), plat:[], veh:[], nextP:0, nextV:rnd(.8,2), t:0, lanes:(H < 160 ? [H*.14, H*.4] : [H*.1, H*.26, H*.42, H*.58]), roadY:H*.86 }; }
     if(kind === 'warp'){ inst.S = { cx:W*.55, cy:H*.45, ph:'idle', t:0, w:.05, flash:0, R:Math.hypot(W,H)*.55, stars:Array.from({length:Math.max(40, Math.min(110, Math.round(W*H/2500)))}, () => ({ a:rnd(0,6.283), r:rnd(.02,1), sp:rnd(.6,1.4) })) }; }
-    if(kind === 'dropoff'){
-      const mkCloud = (zr, yr, wr, a, v) => ({ p:[rnd(-45,45), rnd(yr[0], yr[1]), rnd(zr[0], zr[1])], a, v, puffs:Array.from({length:6}, (_, i) => [(i - 2.5)*rnd(.5,.9)*wr, rnd(-.15,.25)*wr, rnd(.3,.55)*wr]) });
-      const clouds = []; for(let i=0;i<9;i++) clouds.push(mkCloud([-50,-35], [-6,10], 4, .06, .25)); for(let i=0;i<8;i++) clouds.push(mkCloud([-22,-12], [-8,8], 2.4, .08, .5)); for(let i=0;i<9;i++) clouds.push(mkCloud([-7,-5], [-11,-8.5], 3.5, .13, .35));
-      const near = []; for(let i=0;i<4;i++) near.push(mkCloud([3,7], [-5,6], 1.2, .04, 1.4));
-      inst.S = { t:0, lastT:0, K:Math.max(8, Math.min(W*.04, H*.06)), cx:W*.7, cy:H*.26, cam:{ tx:0, ty:0, yaw:.35, pitch:.2, d:10 }, crates:[], dropped:[0,0,0], clouds, near,
-        birds:Array.from({length:3}, (_, i) => ({ p:[rnd(-30,30), rnd(-2,7), rnd(-18,-7)], v:rnd(1.2,2.2), n:5 + (i % 2)*2, ph:rnd(0,6) })),
-        stars:Array.from({length:Math.max(40, Math.min(90, Math.round(W*H/2200)))}, () => ({ p:[rnd(-70,70), rnd(-8,38), -95], a:rnd(.2,.6), ph:rnd(0,6.283) })) };
-    }
-    if(kind === 'handshake'){ inst.S = { q:Math.max(3, Math.min(4.6, H*.022)), midX:W*.84, wide:(H >= 150 && W/H > 2.4), ground:Math.round(H*((H >= 150 && W/H > 2.4) ? .4 : .8)), t:0, cyc:13.2 }; }
     if(kind === 'glitch'){ inst.S = { t:0, next:rnd(.6,1.4), burst:0, seg:[], hold:0 }; }
-    if(kind === 'forge'){ const u = p, aw = 14*u, right = true; const cx = right ? W - 6 - 19*u : 6 + 7*u; inst.S = { cx, top: H - 6*u - 5, u, t:rnd(0,1), struck:false }; }
     if(kind === 'forge2'){ const u = Math.max(3, Math.min(11, W*.02)); inst.S = { u, ax:W*.8, ay:H*.5, t:0, sparks:[], emb:[], hits:0, heat:1, ring:0, flash:0, last:-1, smoke:[], swing:0 }; }
-    if(kind === 'fifteen'){ inst.S = { x:rnd(.2,.7)*W, y:rnd(.2,.7)*H, ang:rnd(0,6.283), state:'live', t:0, pop:0 }; }
-  };
-  const newRoute = () => {
-    const { W, H } = inst; const flip = Math.random() < .5, mir = Math.random() < .5;
-    let nodes = [{x:rnd(.08,.16)*W, y:rnd(.7,.88)*H}, {x:rnd(.42,.58)*W, y:rnd(.12,.3)*H}, {x:rnd(.84,.92)*W, y:rnd(.65,.88)*H}];
-    if(mir) nodes = nodes.map(n => ({ x:n.x, y:H-n.y })); if(flip) nodes = nodes.map(n => ({ x:W-n.x, y:n.y }));
-    const pts = []; const cum = [0]; let total = 0; const nodeAt = [0];
-    for(let s=0;s<2;s++){
-      const a = nodes[s], b = nodes[s+1], mx = (a.x+b.x)/2, my = (a.y+b.y)/2, dx = b.x-a.x, dy = b.y-a.y, k = rnd(-.25,.25);
-      const cx = mx - dy*k, cy = my + dx*k;
-      for(let i=(s?1:0); i<=40; i++){ const t = i/40, u = 1-t; const x = u*u*a.x + 2*u*t*cx + t*t*b.x, y = u*u*a.y + 2*u*t*cy + t*t*b.y; if(pts.length){ const q = pts[pts.length-1]; total += Math.hypot(x-q.x, y-q.y); } pts.push({x, y, d:total}); }
-      nodeAt.push(total);
-    }
-    inst.S = { nodes, pts, total, nodeAt, t:0, tDraw:4.4, tHold:1.5, tFade:.7 };
-  };
-  // vaisseau vu de côté (nez à droite), plus détaillé ; o = { ang, roll, fl (flamme), gear (train 0..1) }
-  const drawShipSide = (x, y, sz, o) => {
-    o = o || {}; const a = ctx.globalAlpha, fl = o.fl || 0;
-    ctx.save(); ctx.translate(x, y); if(o.ang) ctx.rotate(o.ang); if(o.roll) ctx.scale(1, Math.cos(o.roll) || .05);
-    const P = pts => { ctx.beginPath(); pts.forEach((q,i) => i ? ctx.lineTo(q[0]*sz, q[1]*sz) : ctx.moveTo(q[0]*sz, q[1]*sz)); ctx.closePath(); ctx.fill(); };
-    if(fl > 0){ ctx.globalAlpha = a*.8; P([[-2.2,-.1],[-2.2-1.9*fl,.08],[-2.2,.26]]); ctx.fillStyle = '#fff'; ctx.globalAlpha = a*.7; P([[-2.2,0],[-2.2-.9*fl,.08],[-2.2,.17]]); ctx.fillStyle = inst.color; ctx.globalAlpha = a; }
-    if(o.gear > 0){ const g = o.gear; ctx.strokeStyle = inst.color; ctx.lineWidth = Math.max(1.5, sz*.1); ctx.globalAlpha = a*.8; ctx.beginPath(); ctx.moveTo(1.1*sz, .38*sz); ctx.lineTo(1.15*sz, (.38 + .6*g)*sz); ctx.moveTo(-1.2*sz, .42*sz); ctx.lineTo(-1.25*sz, (.42 + .56*g)*sz); ctx.stroke(); ctx.fillRect(.95*sz, (.38 + .6*g)*sz, .45*sz, 2); ctx.fillRect(-1.45*sz, (.42 + .56*g)*sz, .45*sz, 2); ctx.globalAlpha = a; }
-    P([[-1.1,-.4],[-1.8,-1.15],[-2.15,-1.15],[-1.95,-.35]]);                                                                              // dérive dorsale
-    P([[2.5,.08],[1.7,-.26],[.7,-.42],[-.9,-.42],[-1.7,-.32],[-2.05,-.12],[-2.05,.3],[-1.0,.42],[.9,.36],[1.8,.22]]);                       // fuselage
-    ctx.globalAlpha = a*.92; P([[.5,.12],[-1.3,.18],[-2.0,1.0],[-1.2,1.0],[.2,.4]]);                                                        // aile
-    ctx.fillStyle = '#000'; ctx.globalAlpha = a*.3; P([[1.8,.22],[.9,.36],[-1.0,.42],[-2.05,.3],[-2.05,.12],[-.5,.14],[1.2,.12]]); P([[.3,.2],[-1.0,.24],[-1.7,1.0],[-1.3,1.0]]);   // ombres
-    ctx.globalAlpha = a*.45; ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-.3*sz, -.4*sz); ctx.lineTo(-.4*sz, .38*sz); ctx.moveTo(-1.3*sz, -.36*sz); ctx.lineTo(-1.4*sz, .36*sz); ctx.moveTo(1.1*sz, -.3*sz); ctx.lineTo(1.0*sz, .3*sz); ctx.stroke();   // panneaux
-    ctx.fillStyle = inst.color; ctx.globalAlpha = a; P([[-1.6,-.16],[-2.3,-.1],[-2.3,.3],[-1.6,.34]]);                                      // nacelle moteur
-    ctx.fillStyle = '#000'; ctx.globalAlpha = a*.6; ctx.fillRect(-2.3*sz, -.06*sz, .12*sz, .28*sz);
-    ctx.fillStyle = '#fff'; ctx.globalAlpha = a*.8; P([[1.9,-.12],[1.2,-.36],[.7,-.36],[.95,-.06]]);                                         // cockpit
-    ctx.restore();
-  };
-  // grosse explosion : flash, boules de feu, ondes de choc, éclats, étincelles
-  const boom = (x, y, sc) => {
-    const P = inst.parts, p = inst.p;
-    P.push({ x, y, vx:0, vy:0, age:0, life:.22, s:0, r:26*sc, type:'flash' });
-    for(let i=0;i<8;i++){ const a = rnd(0, 6.283), d = rnd(0, 14)*sc; P.push({ x:x+Math.cos(a)*d, y:y+Math.sin(a)*d, vx:Math.cos(a)*rnd(8,40)*sc, vy:Math.sin(a)*rnd(8,40)*sc - 10, age:0, life:rnd(.5,1.0), s:0, r:rnd(9,19)*sc, type:'fire' }); }
-    P.push({ x, y, vx:0, vy:0, age:0, life:.55, s:0, r:85*sc, type:'bring' }); P.push({ x, y, vx:0, vy:0, age:0, life:.35, s:0, r:50*sc, type:'bring' });
-    for(let i=0;i<28;i++){ const a = rnd(0, 6.283), v = rnd(.3,1)*260*sc; P.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, age:0, life:rnd(.6,1.2), s:Math.random() < .4 ? p*1.6 : p, type:'px' }); }
-    for(let i=0;i<12;i++){ const a = rnd(0, 6.283), v = rnd(.5,1)*320*sc; P.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, age:0, life:rnd(.35,.7), s:p, type:'ember' }); }
-    for(let i=0;i<5;i++){ const a = rnd(0, 6.283), v = rnd(.3,.8)*130*sc; P.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, age:0, life:rnd(.5,.9), s:p*1.3, type:'star' }); }
   };
   // un bâtiment de la ville industrielle futuriste (11 silhouettes)
   const drawBld = (b, L, li, t) => {
@@ -4254,19 +4137,6 @@ function startPixelScene(layer, kind){
   const LGT = v3.norm([-.45,.8,.4]);
   const polyPath = q => { ctx.beginPath(); q.forEach((a,i) => i ? ctx.lineTo(a[0], a[1]) : ctx.moveTo(a[0], a[1])); ctx.closePath(); };
   const projAll = (cm, ws) => { const out = []; for(let i=0;i<ws.length;i++){ const q = cm.proj(ws[i]); if(!q) return null; out.push(q); } return out; };
-  // boîte quelconque (hangars, tour, conteneurs) avec fenêtres éclairées optionnelles
-  const addBox = (list, cm, c, d, A, o) => {
-    o = o || {}; const hx = d[0]/2, hy = d[1]/2, hz = d[2]/2;
-    const faces = [[[0,1,0],[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]]],[[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]],[[1,0,0],[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]]],[[-1,0,0],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]]]];
-    faces.forEach(fc => { const n = fc[0], fcw = [c[0] + n[0]*hx, c[1] + n[1]*hy, c[2] + n[2]*hz]; if(v3.dot(n, v3.sub(cm.pos, fcw)) <= 0) return;
-      const q = projAll(cm, fc[1].map(v => [c[0] + v[0]*hx, c[1] + v[1]*hy, c[2] + v[2]*hz])); if(!q) return;
-      const sh = Math.max(0, v3.dot(n, LGT)), dp = q.reduce((a, b) => a + b[2], 0)/q.length, side = n[1] === 0, wd = n[0] ? d[2] : d[0];
-      list.push({ d:dp, f:() => { polyPath(q); ctx.fillStyle = inst.color; ctx.globalAlpha = (.26 + .5*sh)*A; ctx.fill(); ctx.fillStyle = '#000'; ctx.globalAlpha = (1 - sh)*.34*A; ctx.fill(); ctx.globalAlpha = .6*A; ctx.stroke();
-        if(o.win && side){ const cols = Math.max(2, Math.round(wd*1.3)), rows = Math.max(2, Math.round(d[1]*1.1)); ctx.fillStyle = '#fff';
-          for(let i=0;i<cols;i++) for(let j=0;j<rows;j++){ const hsh = Math.sin((i*12.9 + j*78.2 + c[0]*3.1 + c[2])*43758.5); if(hsh - Math.floor(hsh) > .45*o.win + .25) continue; const u0 = (i + .25)/cols, u1 = (i + .7)/cols, v0 = (j + .3)/rows, v1 = (j + .65)/rows, P = (u, v) => [q[0][0] + (q[1][0] - q[0][0])*u + (q[3][0] - q[0][0])*v, q[0][1] + (q[1][1] - q[0][1])*u + (q[3][1] - q[0][1])*v];
-            const a1 = P(u0, v0), a2 = P(u1, v0), a3 = P(u1, v1), a4 = P(u0, v1); ctx.globalAlpha = .45*A; ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.lineTo(a3[0], a3[1]); ctx.lineTo(a4[0], a4[1]); ctx.closePath(); ctx.fill(); }
-          ctx.fillStyle = inst.color; } } }); });
-  };
   const ship3 = (list, cm, T, o) => {
     SHIP_MESH = SHIP_MESH || buildShipMesh();
     const A = o.A === undefined ? 1 : o.A, pos = T.pos, rr = T.roll || 0, pp = T.pitch || 0, yy = T.yaw || 0;
@@ -4320,50 +4190,7 @@ function startPixelScene(layer, kind){
     const { W, H, p } = inst;
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
     ctx.fillStyle = inst.color; ctx.strokeStyle = inst.color; ctx.shadowColor = inst.color; ctx.shadowBlur = 0; ctx.lineJoin = 'miter'; ctx.lineCap = 'butt';
-    if(kind === 'coins' || kind === 'crates'){
-      const max = Math.max(3, Math.min(7, Math.round(W*H/16000))), R = Math.max(7, Math.min(15, Math.min(W,H)/12));
-      if((inst.spawnT -= dt) <= 0 && inst.items.length < max){ inst.spawnT = rnd(.4,1); inst.items.push({ x:rnd(.07,.93)*W, y:rnd(.12,.88)*H, age:0, life:rnd(3,5), ph:rnd(0,6.283), spd:rnd(1.6,3), bob:rnd(0,6.283), tw:rnd(.6,1.6) }); }
-      for(let i=inst.items.length-1;i>=0;i--){
-        const it = inst.items[i]; it.age += dt;
-        if(it.age >= it.life){ burst(it.x, it.y, 9, 85, .8, 'star'); burst(it.x, it.y, 7, 60, .9, 'dot'); inst.items.splice(i,1); continue; }
-        const left = it.life - it.age; const sc = it.age < .35 ? Math.max(0, easeBack(it.age/.35)) : (left < .25 ? left/.25 : 1);
-        const cy = it.y + Math.sin(it.bob + it.age*1.7)*R*.35, ang = it.ph + it.age*it.spd;
-        if(it.age > it.tw && !it.twd){ it.twd = true; burst(it.x + rnd(-R,R), cy + rnd(-R,R), 1, 8, .7, 'star'); }
-        ctx.save(); ctx.translate(it.x, cy); ctx.shadowColor = inst.color; ctx.shadowBlur = 14;
-        if(kind === 'coins'){
-          const sx = Math.cos(ang), ax = Math.max(.1, Math.abs(sx)), r = R*sc, th = r*.2*(1-ax)*(sx < 0 ? -1 : 1);
-          ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(th, 0, r*ax, r, 0, 0, 6.283); ctx.fill();
-          ctx.globalAlpha = .92; ctx.beginPath(); ctx.ellipse(0, 0, r*ax, r, 0, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
-          ctx.save(); ctx.beginPath(); ctx.ellipse(0, 0, r*ax, r, 0, 0, 6.283); ctx.clip();
-          ctx.fillStyle = '#000'; ctx.globalAlpha = .24; ctx.beginPath(); ctx.ellipse(0, 0, r*.72*ax, r*.72, 0, 0, 6.283); ctx.fill();
-          ctx.strokeStyle = '#fff'; ctx.globalAlpha = .5; ctx.lineWidth = 1; ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.globalAlpha = .75; ctx.save(); ctx.scale(ax, 1); star4(0, 0, r*.42); ctx.restore();
-          const sh = (((it.age*.8) % 1.6) - .3) * 2.4 - 1.2; ctx.globalAlpha = .32; ctx.rotate(.5); ctx.fillRect(sh*r - r*.1, -r*1.6, r*.3, r*3.2);
-          ctx.restore();
-        } else {
-          // caisse : cube 3D filaire/ombré qui tourne, éclairé par le dessus
-          const S = R*.62*sc, T = -.5, cT = Math.cos(T), sT = Math.sin(T), cA = Math.cos(ang), sA = Math.sin(ang);
-          const tr = (x,y,z) => { const x1 = x*cA + z*sA, z1 = -x*sA + z*cA, y1 = y*cT - z1*sT, z2 = y*sT + z1*cT; return [x1*S, y1*S, z2]; };
-          const faces = [
-            { n:[0,0,1],  v:[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]] }, { n:[0,0,-1], v:[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]] },
-            { n:[1,0,0],  v:[[1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]] }, { n:[-1,0,0], v:[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]] },
-            { n:[0,-1,0], v:[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]] }, { n:[0,1,0], v:[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]] }
-          ];
-          faces.map(f => ({ f, nz:tr(f.n[0], f.n[1], f.n[2])[2]/S })).filter(o => o.nz > .02).sort((a,b) => a.nz - b.nz).forEach(o => {
-            const pts = o.f.v.map(q => tr(q[0], q[1], q[2])), light = Math.max(0, (o.f.n[1] === -1 ? .95 : .35) * (.6 + .4*o.nz));
-            ctx.beginPath(); pts.forEach((q,k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath();
-            ctx.globalAlpha = .42 + .3*light; ctx.fill(); ctx.shadowBlur = 0;
-            ctx.fillStyle = '#fff'; ctx.globalAlpha = .26*light; ctx.fill(); ctx.fillStyle = '#000'; ctx.globalAlpha = .26*(1-light); ctx.fill(); ctx.fillStyle = inst.color;
-            ctx.strokeStyle = inst.color; ctx.globalAlpha = .95; ctx.lineWidth = 1.2; ctx.stroke();
-            // planches : cadre intérieur + croix
-            const P = (u,v) => [ (pts[0][0]*(1-u)+pts[1][0]*u)*(1-v) + (pts[3][0]*(1-u)+pts[2][0]*u)*v, (pts[0][1]*(1-u)+pts[1][1]*u)*(1-v) + (pts[3][1]*(1-u)+pts[2][1]*u)*v ];
-            ctx.globalAlpha = .45; ctx.lineWidth = 1; ctx.beginPath(); [[.18,.18],[.82,.18],[.82,.82],[.18,.82],[.18,.18]].forEach((uv,k) => { const q = P(uv[0], uv[1]); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.stroke();
-            ctx.beginPath(); let q0 = P(.18,.18), q1 = P(.82,.82), q2 = P(.82,.18), q3 = P(.18,.82); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); ctx.moveTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]); ctx.stroke();
-          });
-        }
-        ctx.restore();
-      }
-    } else if(kind === 'bolts'){
+    if(kind === 'bolts'){
       const act = inst.items.length;
       if((inst.spawnT -= dt) <= 0 && act < 6){
         inst.spawnT = rnd(.7,1.7); const x0 = rnd(.06,.94)*W, n = 1 + Math.floor(Math.random()*3);
@@ -4386,43 +4213,6 @@ function startPixelScene(layer, kind){
         ctx.shadowBlur = 0; ctx.globalAlpha = .6*al; ctx.lineWidth = Math.max(1, p*.6);
         b.br.forEach(q => { if(q[0][1] <= lim) path(q); });
       }
-    } else if(kind === 'ammo'){
-      const its = inst.items, len = 9*p;
-      if((inst.spawnT -= dt) <= 0 && its.length < 4){
-        inst.spawnT = rnd(.5,1.5); let y = 0, ok = false;
-        for(let k=0;k<8 && !ok;k++){ y = rnd(.08,.92)*H; ok = its.every(b => Math.abs(b.y - y) > p*5 || b.x > W*.35); }
-        if(ok) its.push({ x:-len, y, v:rnd(.5,1.2)*Math.max(110, W*.42), trail:[] });
-      }
-      for(let i=its.length-1;i>=0;i--){
-        const b = its[i]; b.x += b.v*dt; b.trail.push(b.x); if(b.trail.length > 6) b.trail.shift();
-        if(b.x >= W - 3){ burst(W-3, b.y, 20, 120, .85); burst(W-3, b.y, 7, 55, .5); inst.parts.push({ x:W-3, y:b.y, vx:0, vy:0, age:0, life:.35, s:0, type:'ring' }); its.splice(i,1); continue; }
-        ctx.shadowBlur = 6;
-        b.trail.forEach((tx, k) => { ctx.globalAlpha = (k/b.trail.length)*.35; ctx.fillRect(Math.round(tx - len/2 - (b.trail.length-k)*p*1.2), Math.round(b.y - p/2), p*2, p); });
-        ctx.globalAlpha = .88; drawBmp(PX_BMP.bullet, b.x, b.y, p, 1, 1, Math.PI/2);
-      }
-    } else if(kind === 'route'){
-      const S = inst.S; S.t += dt; const cyc = S.tDraw + S.tHold + S.tFade;
-      if(S.t > cyc){ newRoute(); }
-      const R = Math.max(5, Math.min(10, Math.min(W,H)/14));
-      const prog = Math.min(1, S.t / S.tDraw), dist = prog * S.total;
-      const fade = S.t > S.tDraw + S.tHold ? Math.max(0, 1 - (S.t - S.tDraw - S.tHold)/S.tFade) : 1;
-      // pointillé qui se complète
-      const step = Math.max(7, p*3); let last = null;
-      for(let s=0; s<=dist; s+=step){
-        let k = 0; while(k < S.pts.length-1 && S.pts[k+1].d < s) k++;
-        const a = S.pts[k], b = S.pts[Math.min(k+1, S.pts.length-1)], t = b.d > a.d ? (s-a.d)/(b.d-a.d) : 0;
-        const x = a.x + (b.x-a.x)*t, y = a.y + (b.y-a.y)*t; last = [x,y];
-        ctx.globalAlpha = .8*fade; ctx.shadowBlur = 4; ctx.fillRect(Math.round(x/p)*p - p/2, Math.round(y/p)*p - p/2, p, p);
-      }
-      if(last && prog < 1){ ctx.globalAlpha = fade; ctx.shadowBlur = 10; ctx.fillRect(last[0]-p, last[1]-p, p*2, p*2); }
-      // les 3 cercles (systèmes) : creux tant que non atteints, pleins + onde quand atteints
-      S.nodes.forEach((n, i) => {
-        const reachedAt = S.nodeAt[i] / S.total * S.tDraw; const since = S.t - reachedAt, reached = since >= 0;
-        ctx.shadowBlur = reached ? 8 : 0; ctx.lineWidth = p;
-        ctx.globalAlpha = (reached ? .95 : .3)*fade; ctx.beginPath(); ctx.arc(n.x, n.y, R, 0, 6.283); ctx.stroke();
-        if(reached){ ctx.globalAlpha = .6*fade; ctx.beginPath(); ctx.arc(n.x, n.y, R*.45, 0, 6.283); ctx.fill();
-          if(since < .6){ ctx.globalAlpha = (1 - since/.6)*.7*fade; ctx.lineWidth = Math.max(1, p*.6); ctx.beginPath(); ctx.arc(n.x, n.y, R + since*30, 0, 6.283); ctx.stroke(); } }
-      });
     } else if(kind === 'flash'){
       if((inst.spawnT -= dt) <= 0 && inst.items.length < 3){ inst.spawnT = rnd(.5,1.2); inst.items.push({ x:rnd(.05,.95)*W, y:rnd(.08,.92)*H, age:0, life:rnd(.6,1), sz:p*(Math.random() < .3 ? 5 : rnd(2,3.5)) }); }
       for(let i=inst.items.length-1;i>=0;i--){
@@ -4431,16 +4221,6 @@ function startPixelScene(layer, kind){
         ctx.globalAlpha = .5*a; ctx.shadowBlur = 10; const x = Math.round(f.x/p)*p, y = Math.round(f.y/p)*p;
         ctx.fillRect(x - f.sz, y - p/2, f.sz*2, p); ctx.fillRect(x - p/2, y - f.sz, p, f.sz*2); ctx.fillRect(x - p, y - p, p*2, p*2);
       }
-    } else if(kind === 'forge'){
-      const S = inst.S, u = S.u; S.t = (S.t + dt) % 1.5; const t = S.t;
-      const px = S.cx + 16*u, py = S.top - 12*u, tx = S.cx, ty = S.top - 3.5*u, L = Math.hypot(tx-px, ty-py), as = Math.atan2(ty-py, tx-px), up = 1.1;
-      let a; if(t < 1) { const e = t*t*(3-2*t); a = as + up*e; } else if(t < 1.12){ const q = (t-1)/.12; a = as + up*(1 - q*q); } else a = as;
-      if(t >= 1.12 && !S.struck){ S.struck = true; burst(S.cx + rnd(-3,3)*u, S.top, 9, 110, .55); S.flash = .18; } if(t < 1) S.struck = false;
-      ctx.globalAlpha = .9; ctx.shadowBlur = 5;
-      const bw = PX_BMP.anvil[0].length, bh = PX_BMP.anvil.length;
-      for(let y=0;y<bh;y++) for(let x=0;x<bw;x++) if(PX_BMP.anvil[y][x] === '#') ctx.fillRect(Math.round(S.cx + (x-bw/2)*u), Math.round(S.top + y*u), u, u);
-      ctx.save(); ctx.translate(px, py); ctx.rotate(a); ctx.fillRect(0, -u*.7, L, u*1.4); ctx.fillRect(L - 2*u, -3.5*u, 4*u, 7*u); ctx.restore();
-      if(S.flash > 0){ S.flash -= dt; ctx.globalAlpha = Math.max(0, S.flash/.18)*.6; ctx.fillRect(S.cx - 2*u, S.top - 2*u, 4*u, 2*u); }
     } else if(kind === 'forge2'){
       const S = inst.S, u = S.u, ax = S.ax, ay0 = S.ay, col = inst.color; S.t = (S.t + dt) % 6.6; const t = S.t, tt = performance.now()/1000;
       const e3 = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3), ei3 = k => Math.pow(Math.min(1, Math.max(0, k)), 3);
@@ -4532,24 +4312,6 @@ function startPixelScene(layer, kind){
       for(let i=S.sparks.length-1;i>=0;i--){ const q = S.sparks[i]; q.a += dt; if(q.a > q.life){ S.sparks.splice(i,1); continue; } q.vy += dt*520*u/5; q.x += q.vx*dt; q.y += q.vy*dt; if(q.y > ay - u*.5 && q.x > ax - u*3 && q.x < ax + u*5 && q.vy > 0){ q.y = ay - u*.5; q.vy *= -.4; q.vx *= .7; }
         const k = q.a/q.life; ctx.globalAlpha = (1 - k)*.95; ctx.lineWidth = q.big ? 2.2 : 1.4; ctx.strokeStyle = k < .35 ? '#fff' : col; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx*.03, q.y - q.vy*.03); ctx.stroke(); }
       ctx.strokeStyle = col; ctx.globalAlpha = 1;
-    } else if(kind === 'hearts'){
-      const max = Math.max(3, Math.min(6, Math.round(W*H/20000)));
-      if((inst.spawnT -= dt) <= 0 && inst.items.length < max){ inst.spawnT = rnd(.5,1.1); const life = rnd(3.6,5.4); inst.items.push({ x:rnd(.08,.92)*W, y:rnd(.12,.88)*H, age:0, life, ph:rnd(0,6.283), pierce:life*rnd(.42,.55), ang:rnd(-.5,.2) }); }
-      for(let i=inst.items.length-1;i>=0;i--){
-        const h = inst.items[i]; h.age += dt;
-        if(h.age >= h.life){ burst(h.x, h.y, 10, 70, .7); inst.items.splice(i,1); continue; }
-        const left = h.life - h.age; const sc = h.age < .3 ? Math.max(0, easeBack(h.age/.3)) : (left < .22 ? left/.22 : 1);
-        const by = h.y + Math.sin(h.ph + h.age*1.6)*p*1.5;
-        ctx.globalAlpha = .88; ctx.shadowBlur = 6; drawBmp(PX_BMP.heart, h.x, by, p, 1, sc, 0);
-        if(h.age > h.pierce){
-          const q = Math.min(1, (h.age - h.pierce)/.25), e = 1-Math.pow(1-q,3), len = p*13, off = (1-e)*p*22;
-          if(q >= 1 && !h.hit){ h.hit = true; burst(h.x, by, 5, 45, .35); }
-          ctx.save(); ctx.translate(h.x, by); ctx.rotate(h.ang); ctx.translate(-off, 0); ctx.globalAlpha = (left < .22 ? left/.22 : 1)*Math.min(1,q*2);
-          ctx.fillRect(-len/2, -p/2, len, p); ctx.beginPath(); ctx.moveTo(len/2 + p*1.5, 0); ctx.lineTo(len/2 - p, -p*1.8); ctx.lineTo(len/2 - p, p*1.8); ctx.closePath(); ctx.fill();
-          ctx.fillRect(-len/2 - p, -p*1.6, p, p*1.2); ctx.fillRect(-len/2 - p, p*.4, p, p*1.2); ctx.fillRect(-len/2 + p, -p*1.6, p, p*1.2); ctx.fillRect(-len/2 + p, p*.4, p, p*1.2);
-          ctx.restore();
-        }
-      }
     } else if(kind === 'skyline'){
       const S = inst.S, t = (S.t += dt), KI = 60;
       if(!S.c || S.col !== inst.color) S.render();
@@ -5066,137 +4828,6 @@ function startPixelScene(layer, kind){
         ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.rot); ctx.beginPath(); for(let i=0;i<7;i++){ const a = i/7*6.283, rr = g.r*(.7 + ((g.seed*7 + i*13) % 10)/16); i ? ctx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr) : ctx.moveTo(Math.cos(a)*rr, Math.sin(a)*rr); } ctx.closePath();
         ctx.globalAlpha = .5; ctx.fill(); ctx.fillStyle = '#000'; ctx.globalAlpha = .45; ctx.fill(); ctx.fillStyle = inst.color; ctx.globalAlpha = .8; ctx.lineWidth = 1.3; ctx.stroke(); ctx.restore(); });
       ctx.globalAlpha = 1;
-    } else if(kind === 'fly'){
-      const S = inst.S, T = 11.2; S.t = (S.t + dt) % T; const t = S.t, K = S.K, far = (W*1.2 + 250)/K + 14; if(!S.msl){ S.msl = []; S.fired = [0,0]; S.lt = 0; } if(t < S.lt){ S.fired = [0,0]; } S.lt = t;
-      const K1 = { x:[[0,-far],[1.5,-3],[3.0,-.5],[3.8,.2],[4.5,4.8],[5.3,far]], y:[[0,-.6],[1.5,-.1],[3.0,.12],[3.8,0],[4.5,.9],[5.3,4.2]], z:[[0,2],[1.5,.4],[3.0,0],[5.3,0]], pitch:[[0,.1],[1.5,.03],[3.0,.02],[3.7,-.02],[4.3,.34],[5.3,.46]], roll:[[0,0],[3.4,.0],[4.2,-.35],[5.3,-.1]], yaw:[[0,0],[5.3,0]], fl:[[0,2.0],[1.2,1.6],[2.2,.4],[3.5,.35],[3.9,2.2],[5.3,2.5]] };
-      const PI = Math.PI, K2 = { x:[[6.0,-far],[7.0,-5],[7.8,-1.9],[9.6,.4],[10.2,1.2],[10.8,6],[11.2,far]], y:[[6.0,-1.2],[7.0,-.3],[8.0,.3],[9.5,.2],[10.8,.8],[11.2,2]], z:[[6.0,3],[7.5,1.2],[9.0,0],[11.2,0]],
-        pitch:[[6.0,.25],[7.4,.05],[10.0,0],[10.8,.3],[11.2,.4]], roll:[[6.0,0],[7.4,0],[8.5,-2*PI],[8.9,-2*PI],[10.0,0],[11.2,0]], yaw:[[6.0,.25],[7.4,.1],[11.2,0]], fl:[[6.0,2.2],[7.4,1.4],[8.0,.8],[9.0,.8],[9.9,1.0],[10.4,1.8],[11.2,2.4]] };
-      const seg = t < 5.4 ? K1 : t >= 6.0 ? K2 : null, vis = !!seg;
-      let pos = [0,0,0], pose = null;
-      if(seg){ pos = [hm(seg.x, t), hm(seg.y, t), hm(seg.z, t)]; pose = { pos, roll:hm(seg.roll, t), pitch:hm(seg.pitch, t), yaw:hm(seg.yaw, t) }; }
-      const fl = seg ? hm(seg.fl, t) : 0;
-      // vitesse (pour le « punch » de caméra) et suivi caméra avec inertie
-      if(vis && S.last && S.vis){ const sp = Math.hypot(pos[0] - S.last[0], pos[1] - S.last[1])/Math.max(dt, .001); S.spd += (sp - S.spd)*Math.min(1, dt*6); } else S.spd += (0 - S.spd)*Math.min(1, dt*3);
-      S.last = vis ? pos.slice() : null; S.vis = vis;
-      const goalX = vis ? Math.max(-4, Math.min(6, pos[0]*.55)) : -.5, goalY = vis ? Math.max(-2, Math.min(2.5, pos[1]*.45)) : 0, c = S.cam, ks = vis ? 2.4 : 1.5, kf = 1 - Math.exp(-ks*dt);
-      const ox = c.tx; c.tx += (goalX - c.tx)*kf; c.ty += (goalY - c.ty)*kf; const camV = (c.tx - ox)/Math.max(dt, .001);
-      const punch = Math.min(1, S.spd/22); c.d += ((10 - 3.4*punch) - c.d)*(1 - Math.exp(-3*dt)); c.yaw = .38 + .08*Math.sin(t*.45) - .004*camV; c.pitch = .3 + .03*Math.sin(t*.6);
-      const shk = Math.max(0, fl - 1.1)*.9, jx = shk ? rnd(-shk, shk) : 0, jy = shk ? rnd(-shk, shk) : 0;
-      const cm = mkCam(c, S.cx + jx, S.cy + jy, K), list = [];
-      ctx.shadowBlur = 0;
-      // étoiles lointaines et poussières proches : parallaxe réelle + traînées de mouvement
-      S.stars.forEach(st => { const q = cm.proj(st.p); if(!q){ st.q = null; return; } ctx.globalAlpha = st.a; if(st.q && Math.abs(st.q[0] - q[0]) < 160) { ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(st.q[0], st.q[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } else ctx.fillRect(q[0], q[1], 1.2, 1.2); st.q = q; });
-      S.dust.forEach(d => { const q = cm.proj(d.p); if(!q){ d.q = null; return; } ctx.globalAlpha = .16; if(d.q && Math.abs(d.q[0] - q[0]) < 220){ ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(d.q[0], d.q[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } d.q = q; });
-      const lim = z => ((W*1.3 + 300)/K)*(10 - z)/10 + 6; if(!S.ast){ S.ast = Array.from({length:9}, () => { const z = rnd(-28,-6), L = lim(z); return ({ p:[rnd(-L, L), rnd(-10,10), z], r:rnd(.7,2.4), rot:rnd(0,6.28), rs:rnd(-.6,.6), shape:Array.from({length:7}, (_, i) => [i/7*6.283 + rnd(-.3,.3), rnd(.65,1.1)]) }); }); S.bgs = [{ x:-lim(-16), y:3.5, z:-16, v:5 }, { x:lim(-22)*.2, y:-3.2, z:-22, v:3.5 }]; S.exh = []; S.lines = []; }
-      { const q = cm.proj([17, 5.5, -75]); if(q){ const r = 15*q[3]; ctx.globalAlpha = .1; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.283); ctx.fill(); ctx.globalAlpha = .4; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = .3; ctx.beginPath(); ctx.ellipse(q[0], q[1], r*1.7, r*.42, -.3, 0, 6.283); ctx.stroke(); const m = cm.proj([5, 8, -60]); if(m){ ctx.globalAlpha = .3; ctx.beginPath(); ctx.arc(m[0], m[1], 3*m[3], 0, 6.283); ctx.fill(); } } }
-      { const q = cm.proj([-13, 6.5, -50]); if(q){ const r = 9*q[3]; ctx.globalAlpha = .28; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(q[0], q[1], r, r*.3, .15, 0, 6.283); ctx.stroke(); ctx.globalAlpha = .35; ctx.fillRect(q[0] - r*.12, q[1] - r*.5, r*.24, r); ctx.fillRect(q[0] - r*.25, q[1] - r*.08, r*.5, r*.16); if(Math.sin(t*3) > .4){ ctx.fillStyle = '#fff'; ctx.globalAlpha = .8; ctx.fillRect(q[0] - 1, q[1] - r*.5 - 3, 2, 2); ctx.fillStyle = inst.color; } } }
-      S.ast.forEach(a => { a.p[0] -= .35*dt; const L = lim(a.p[2]); if(a.p[0] < -L) a.p[0] = L; a.rot += a.rs*dt; const q = cm.proj(a.p); if(!q) return; const r = a.r*q[3]; ctx.beginPath(); a.shape.forEach((v, i) => { const x = q[0] + Math.cos(v[0] + a.rot)*v[1]*r, y = q[1] + Math.sin(v[0] + a.rot)*v[1]*r; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.globalAlpha = .28; ctx.fill(); ctx.fillStyle = '#000'; ctx.globalAlpha = .3; ctx.fill(); ctx.fillStyle = inst.color; ctx.globalAlpha = .6; ctx.lineWidth = 1; ctx.stroke(); });
-      { const sp = Math.min(1, S.spd/14); if(sp > .12 && S.lines){ for(let i=0, n=Math.ceil(sp*5); i<n; i++) S.lines.push({ x:W + 20 + rnd(0, 80), y:rnd(0, H), l:rnd(40, 160)*(.5 + sp), v:rnd(1400, 2600)*(.5 + sp), a:rnd(.15, .45) }); }
-        if(S.lines){ ctx.lineWidth = 1; for(let i=S.lines.length-1;i>=0;i--){ const ln = S.lines[i]; ln.x -= ln.v*dt; if(ln.x + ln.l < -10){ S.lines.splice(i,1); continue; } ctx.globalAlpha = ln.a; ctx.beginPath(); ctx.moveTo(ln.x, ln.y); ctx.lineTo(ln.x + ln.l, ln.y); ctx.stroke(); } } }
-      if(vis){
-        // traînées de bouts d'aile (le sillage souligne les trajectoires)
-        const tipL = v3.add(rotShip([-2.2,.1,-2.3], pose.roll, pose.pitch, pose.yaw), pos), tipR = v3.add(rotShip([-2.2,.1,2.3], pose.roll, pose.pitch, pose.yaw), pos);
-        S.trL.push(tipL); S.trR.push(tipR); if(S.trL.length > 30){ S.trL.shift(); S.trR.shift(); }
-      } else { S.trL.length = 0; S.trR.length = 0; }
-      [S.trL, S.trR].forEach(tr => { for(let i=1;i<tr.length;i++){ const a = cm.proj(tr[i-1]), b = cm.proj(tr[i]); if(!a || !b) continue; ctx.globalAlpha = (i/tr.length)*.38; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } });
-      if(vis && t > 6){ [[7.55,-1],[9.1,1]].forEach((m, i) => { if(t >= m[0] && !S.fired[i]){ S.fired[i] = 1; const o = v3.add(rotShip([-.2, -.12, m[1]*2.0], pose.roll, pose.pitch, pose.yaw), pos), dir = rotShip([1,0,0], pose.roll, pose.pitch, pose.yaw); S.msl.push({ p:o, v:[dir[0]*10 + 3, dir[1]*10, dir[2]*10 - m[1]*1.5], a:0, tr:[], fl:1 }); } }); }
-      if(vis) ship3(list, cm, pose, { fl, door:0, gear:0, A:.95 });
-      S.bgs.forEach(b => { b.x += b.v*dt; const L = lim(b.z); if(b.x > L) b.x = -L; ship3(list, cm, { pos:[b.x, b.y, b.z], roll:0, pitch:.02, yaw:0 }, { fl:1.1, scale:.3, A:.6 }); });
-      if(vis && fl > .3){ const back = rotShip([-1, 0, 0], pose.roll, pose.pitch, pose.yaw); [-1,1].forEach(sd => { const nz = v3.add(rotShip([-2.5, .05, sd*1.225], pose.roll, pose.pitch, pose.yaw), pos); for(let k=0;k<2;k++) S.exh.push({ p:nz.slice(), v:[back[0]*rnd(2,6)*(1 + S.spd/6) + rnd(-.3,.3), back[1]*rnd(2,6)*(1 + S.spd/6) + rnd(-.3,.3), back[2]*rnd(2,6)*(1 + S.spd/6) + rnd(-.3,.3)], a:0, life:rnd(.5,.9) }); }); }
-      for(let i=S.exh.length-1;i>=0;i--){ const e = S.exh[i]; e.a += dt; if(e.a > e.life){ S.exh.splice(i,1); continue; } e.p = v3.add(e.p, [e.v[0]*dt, e.v[1]*dt, e.v[2]*dt]); const q = cm.proj(e.p); if(q){ const k = e.a/e.life, sz = Math.max(1.2, q[3]*.14*(1 - k)); list.push({ d:q[2], f:() => { ctx.globalAlpha = (1 - k)*.7; ctx.fillRect(q[0] - sz/2, q[1] - sz/2, sz, sz); } }); } }
-      flush(list);
-      for(let i=S.msl.length-1;i>=0;i--){ const m = S.msl[i]; m.a += dt; m.fl = Math.max(0, m.fl - dt*3); if(m.a > 3){ S.msl.splice(i,1); continue; } m.v[0] += 16*dt*Math.min(1, m.a); m.p = v3.add(m.p, [m.v[0]*dt, m.v[1]*dt, m.v[2]*dt]); m.tr.push(m.p.slice()); if(m.tr.length > 18) m.tr.shift();
-        for(let k=1;k<m.tr.length;k++){ const a1 = cm.proj(m.tr[k-1]), b1 = cm.proj(m.tr[k]); if(!a1 || !b1) continue; ctx.globalAlpha = (k/m.tr.length)*.55; ctx.lineWidth = 1 + 2.2*(k/m.tr.length); ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(b1[0], b1[1]); ctx.stroke(); }
-        const h = cm.proj(m.p), tl = cm.proj(m.tr[Math.max(0, m.tr.length - 3)]), o0 = cm.proj(m.tr[0]); if(h && tl){ ctx.globalAlpha = .95; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(tl[0], tl[1]); ctx.lineTo(h[0], h[1]); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(h[0], h[1], 1.7, 0, 6.283); ctx.fill(); ctx.fillStyle = inst.color; if(m.fl > 0 && o0){ ctx.globalAlpha = m.fl*.7; ctx.beginPath(); ctx.arc(o0[0], o0[1], 7*m.fl + 2, 0, 6.283); ctx.fill(); } } }
-      ctx.globalAlpha = 1;
-    } else if(kind === 'alien'){
-      const S = inst.S; S.t += dt; S.shake = Math.max(0, S.shake - dt); S.hit = Math.max(0, S.hit - dt*2.2);
-      const Z = S.size, ox = (S.shake > 0 ? rnd(-1,1)*S.shake*10 : 0), flick = S.shake > 0 ? .55 + .3*Math.random() : .88 + .06*Math.sin(S.t*9);
-      const seg = [[.1,-.88,.3,-.62,.34,-.36],[.37,-.2,.27,-.08,.13,.02],[.12,.1,.12,.16,.13,.2],[.32,.24,.56,.3,.64,.46],[.67,.5,.68,.5,.68,.52]];
-      const pts0 = [[0,-1]].concat(seg.map(q => [q[4], q[5]]));
-      const outline = () => { ctx.beginPath(); ctx.moveTo(0, -Z); seg.forEach(q => ctx.bezierCurveTo(q[0]*Z, q[1]*Z, q[2]*Z, q[3]*Z, q[4]*Z, q[5]*Z)); ctx.lineTo(-.68*Z, .52*Z);
-        for(let i=seg.length-1;i>=0;i--){ const q = seg[i], p0 = pts0[i]; ctx.bezierCurveTo(-q[2]*Z, q[3]*Z, -q[0]*Z, q[1]*Z, -p0[0]*Z, p0[1]*Z); } ctx.closePath(); };
-      ctx.save(); ctx.translate(S.ax + ox, S.ay); ctx.lineJoin = 'round';
-      // double anneau néon (le deuxième tourne en pointillés)
-      ctx.shadowColor = inst.color; ctx.shadowBlur = 14; ctx.lineWidth = Math.max(2, Z*.035);
-      ctx.globalAlpha = .45*flick; ctx.beginPath(); ctx.ellipse(0, -Z*.05, Z*.8, Z*.88, 0, 0, 6.283); ctx.stroke();
-      ctx.globalAlpha = .34*flick; ctx.lineWidth = Math.max(1.5, Z*.022); ctx.setLineDash([Z*.05, Z*.06]); ctx.lineDashOffset = -S.t*Z*.25; ctx.beginPath(); ctx.ellipse(0, -Z*.05, Z*.62, Z*.7, 0, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
-      ctx.shadowBlur = 8;
-      // corps + volume
-      outline(); ctx.globalAlpha = .26*flick; ctx.fill();
-      ctx.save(); outline(); ctx.clip(); ctx.shadowBlur = 0;
-      ctx.globalAlpha = .13*flick; ctx.fillRect(-Z, -Z, Z*2, Z*.7);                                                                       // dessus plus lumineux
-      ctx.globalAlpha = .12*flick; for(let y = -Z; y < Z*.55; y += Z*.045) ctx.fillRect(-Z, y + ((S.t*Z*.05) % (Z*.045)), Z*2, 1);        // trames holographiques
-      const by = ((S.t*.3) % 1.4 - .2)*Z*1.5 - Z; ctx.globalAlpha = .2*flick; ctx.fillRect(-Z, by, Z*2, Z*.07);                           // balayage
-      ctx.globalAlpha = .38*flick; ctx.lineWidth = 1; ctx.beginPath();
-      ctx.moveTo(0, -.97*Z); ctx.lineTo(0, -.6*Z);                                                                                         // arête du front
-      [[-1,.5],[1,.5]].forEach(sd => { ctx.moveTo(sd[0]*.04*Z, -.9*Z); ctx.quadraticCurveTo(sd[0]*.2*Z, -.72*Z, sd[0]*.3*Z, -.44*Z); });  // plis du crâne
-      [[-1],[1]].forEach(sd => { ctx.moveTo(sd[0]*.3*Z, -.3*Z); ctx.quadraticCurveTo(sd[0]*.22*Z, -.12*Z, sd[0]*.1*Z, -.02*Z); });         // pommettes
-      ctx.moveTo(-.11*Z, .12*Z); ctx.lineTo(-.11*Z, .24*Z); ctx.moveTo(.11*Z, .12*Z); ctx.lineTo(.11*Z, .24*Z);                           // cou
-      ctx.moveTo(-.46*Z, .34*Z); ctx.lineTo(-.1*Z, .26*Z); ctx.moveTo(.46*Z, .34*Z); ctx.lineTo(.1*Z, .26*Z); ctx.stroke();               // clavicules
-      ctx.restore();
-      ctx.shadowBlur = 10; outline(); ctx.globalAlpha = .88*flick; ctx.lineWidth = Math.max(1.3, Z*.014); ctx.stroke();                     // contour
-      // grands yeux en amande (sans bouche)
-      ctx.shadowBlur = 12; ctx.globalAlpha = .95*flick;
-      [-1,1].forEach(sd => { ctx.beginPath(); ctx.moveTo(sd*.3*Z, -.54*Z); ctx.quadraticCurveTo(sd*.16*Z, -.47*Z, sd*.045*Z, -.31*Z); ctx.quadraticCurveTo(sd*.19*Z, -.33*Z, sd*.3*Z, -.54*Z); ctx.fill(); });
-      ctx.fillStyle = '#fff'; ctx.globalAlpha = .9*flick; [-1,1].forEach(sd => { ctx.beginPath(); ctx.ellipse(sd*.15*Z, -.41*Z, Z*.03, Z*.012, sd*.5, 0, 6.283); ctx.fill(); }); ctx.fillStyle = inst.color;
-      ctx.globalAlpha = .5*flick; ctx.shadowBlur = 0; ctx.fillRect(-.03*Z, -.17*Z, 2, 2); ctx.fillRect(.03*Z - 2, -.17*Z, 2, 2);                // narines
-      if(S.hit > 0){ outline(); ctx.fillStyle = '#fff'; ctx.globalAlpha = S.hit*.45; ctx.fill(); ctx.fillStyle = inst.color; }                 // flash d'impact
-      ctx.restore();
-      // vaisseau de bombardement (plus gros, il s'incline en piqué quand il tire)
-      const sz = S.sz;
-      if(!S.ship){ if((S.next -= dt) <= 0){ S.ship = { x:-sz*3, y:H*.14, v:Math.max(80, W*.22), fire:.5, burst:0, miss:Math.random() < .75, mdone:false, bank:0 }; } }
-      else {
-        const sh = S.ship; sh.x += sh.v*dt; sh.fire -= dt;
-        const inRange = sh.x > W*.1 && sh.x < W*.62;
-        sh.bank += ((inRange ? .12 : 0) - sh.bank)*Math.min(1, dt*4);
-        if(sh.fire <= 0 && inRange){ sh.fire = .14; sh.burst++; if(sh.burst % 4 === 3) sh.fire = .55;
-          const tx = S.ax + rnd(-.25,.25)*Z, ty = S.ay + rnd(-.6,.15)*Z, d = Math.hypot(tx-sh.x, ty-sh.y) || 1; S.shots.push({ x:sh.x + sz*2, y:sh.y + sz*.2, vx:(tx-sh.x)/d*380, vy:(ty-sh.y)/d*380, tx, ty, m:false }); }
-        if(sh.miss && !sh.mdone && sh.x > W*.38){ sh.mdone = true; const tx = S.ax, ty = S.ay - Z*.2, d = Math.hypot(tx-sh.x, ty-sh.y) || 1; S.shots.push({ x:sh.x + sz, y:sh.y + sz*.6, vx:(tx-sh.x)/d*120, vy:(ty-sh.y)/d*120, tx, ty, m:true, acc:300 }); }
-        if(sh.x > W + sz*4){ S.ship = null; S.next = rnd(1.5,3); }
-        else { ctx.shadowColor = inst.color; ctx.shadowBlur = 8; ctx.globalAlpha = .88; drawShipSide(sh.x, sh.y + Math.sin(S.t*2)*sz*.1, sz, { ang:sh.bank, fl:1 }); ctx.shadowBlur = 0; }
-      }
-      for(let i=S.shots.length-1;i>=0;i--){
-        const b = S.shots[i];
-        if(b.m){ const d = Math.hypot(b.vx, b.vy) || 1; b.vx += b.vx/d*b.acc*dt; b.vy += b.vy/d*b.acc*dt; if(Math.random() < .7) inst.parts.push({ x:b.x, y:b.y, vx:rnd(-12,12), vy:rnd(-12,12), age:0, life:.55, s:inst.p, type:'dot' }); }
-        b.x += b.vx*dt; b.y += b.vy*dt;
-        if(Math.hypot(b.tx-b.x, b.ty-b.y) < (b.m ? 14 : 9) || b.x > W + 10){
-          if(b.m){ boom(b.tx, b.ty, S.sc*1.35); S.shake = .7; S.hit = 1; } else { burst(b.tx, b.ty, 12, 100, .6); burst(b.tx, b.ty, 4, 60, .7, 'star'); inst.parts.push({ x:b.tx, y:b.ty, vx:0, vy:0, age:0, life:.4, s:0, r:34*S.sc, type:'bring' }); inst.parts.push({ x:b.tx, y:b.ty, vx:0, vy:0, age:0, life:.18, s:0, r:12*S.sc, type:'flash' }); for(let f=0;f<3;f++) inst.parts.push({ x:b.tx + rnd(-6,6), y:b.ty + rnd(-6,6), vx:rnd(-20,20), vy:rnd(-20,20), age:0, life:.45, s:0, r:rnd(5,10)*S.sc, type:'fire' }); S.shake = .35; S.hit = .6; }
-          S.shots.splice(i,1); continue; }
-        const d = Math.hypot(b.vx, b.vy) || 1; ctx.shadowColor = inst.color; ctx.shadowBlur = 10; ctx.globalAlpha = .95;
-        if(b.m){ ctx.fillRect(b.x - 5, b.y - 1.5, 10, 3); ctx.fillStyle = '#fff'; ctx.fillRect(b.x + 1, b.y - 1, 4, 2); ctx.fillStyle = inst.color; }
-        else { ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - b.vx/d*16, b.y - b.vy/d*16); ctx.stroke(); }
-        ctx.shadowBlur = 0;
-      }
-      ctx.globalAlpha = 1;
-    } else if(kind === 'army'){
-      const S = inst.S, u = S.u; S.t += dt; ctx.shadowBlur = 0;
-      const rd = S.roadY, rw = u*9;
-      ctx.globalAlpha = .12; ctx.fillRect(0, rd - rw, W, 1); ctx.fillRect(0, rd + rw, W, 1);
-      for(let x = -((S.t*30) % 26); x < W; x += 26) ctx.fillRect(x, rd, 11, 1);
-      // pelotons : plus nombreux, dans les deux sens selon la voie
-      if((S.nextP -= dt) <= 0){ S.nextP = rnd(.45,1.3); const lane = Math.floor(Math.random()*S.lanes.length), dir = lane % 2 ? -1 : 1, cols = 3, rows = 5 + Math.floor(Math.random()*5), sp = u*4.4;
-        const x0 = dir > 0 ? -4 : W + 4;
-        if(S.plat.every(pl => pl.lane !== lane || Math.abs(pl.x - x0) > pl.rows*pl.sp + 12)) S.plat.push({ lane, dir, x:x0, cols, rows, sp, v:rnd(24,36)*S.sc }); }
-      S.plat = S.plat.filter(pl => pl.dir > 0 ? pl.x - pl.rows*pl.sp < W + 10 : pl.x + pl.rows*pl.sp > -10);
-      S.plat.forEach(pl => {
-        pl.x += pl.dir*pl.v*dt;
-        for(let r=0;r<pl.rows;r++){ const sx = pl.x - pl.dir*r*pl.sp; if(sx < -6 || sx > W + 6) continue;
-          for(let c=0;c<pl.cols;c++){ const sy = S.lanes[pl.lane] + (c - (pl.cols-1)/2)*pl.sp*1.1 + Math.sin(S.t*7 + r*1.3 + c)*.7;
-            ctx.globalAlpha = .5; ctx.fillRect(Math.round(sx), Math.round(sy), u*1.6, u*1.6); ctx.globalAlpha = .4; ctx.fillRect(Math.round(pl.dir > 0 ? sx + u*1.6 : sx - u*1.5), Math.round(sy + u*.5), u*1.5, Math.max(1, u*.5)); } }
-      });
-      // véhicules sur la route (2 voies, 3 types), jamais sur les soldats
-      if((S.nextV -= dt) <= 0){ S.nextV = rnd(1.6,3.6); const lane = Math.random() < .5 ? 0 : 1, dir = lane ? -1 : 1, x0 = dir > 0 ? -u*14 : W + u*14, type = ['tank','truck','jeep','tank'][Math.floor(Math.random()*4)];
-        if(S.veh.every(v => v.lane !== lane || Math.abs(v.x - x0) > u*26)) S.veh.push({ x:x0, lane, dir, type, v:rnd(40,62)*S.sc }); }
-      S.veh = S.veh.filter(v => v.dir > 0 ? v.x < W + u*16 : v.x > -u*16);
-      S.veh.forEach(v => { v.x += v.dir*v.v*dt; const k = u*4.2, y = rd + (v.lane ? 1 : -1)*rw*.5;
-        ctx.save(); ctx.translate(v.x, y); ctx.scale(v.dir, 1); ctx.shadowBlur = 5; ctx.shadowColor = inst.color;
-        if(v.type === 'tank'){ ctx.globalAlpha = .5; ctx.fillRect(-k*1.3, -k*.35, k*2.6, k*.7); ctx.fillStyle = '#000'; ctx.globalAlpha = .35; ctx.fillRect(-k*1.3, -k*.35, k*2.6, k*.16); ctx.fillRect(-k*1.3, k*.19, k*2.6, k*.16); ctx.fillStyle = inst.color;
-          ctx.globalAlpha = .75; ctx.beginPath(); ctx.arc(-k*.1, 0, k*.32, 0, 6.283); ctx.fill(); ctx.fillRect(0, -1, k*1.5, 2); }
-        else if(v.type === 'truck'){ ctx.globalAlpha = .5; ctx.fillRect(-k*1.6, -k*.38, k*2.4, k*.76); ctx.globalAlpha = .72; ctx.fillRect(k*.8, -k*.34, k*.7, k*.68); ctx.fillStyle = '#000'; ctx.globalAlpha = .3; ctx.fillRect(-k*1.5, -k*.15, k*2.1, 1); ctx.fillStyle = inst.color; }
-        else { ctx.globalAlpha = .55; ctx.fillRect(-k*.8, -k*.26, k*1.6, k*.52); ctx.globalAlpha = .75; ctx.fillRect(-k*.1, -k*.4, k*.6, k*.2); ctx.fillRect(k*.4, -k*.5, 1.5, k*.3); }
-        ctx.restore(); ctx.shadowBlur = 0; });
-      ctx.globalAlpha = 1;
     } else if(kind === 'warp'){
       const S = inst.S; S.t += dt; ctx.shadowBlur = 0;
       if(S.ph === 'idle'){ S.w = .05; if(S.t > 2.4){ S.ph = 'charge'; S.t = 0; } }
@@ -5213,95 +4844,6 @@ function startPixelScene(layer, kind){
       if(w > .5){ ctx.lineWidth = 1; for(let k=0;k<3;k++){ const rr = ((S.t*.9 + k/3) % 1)*R*.9; ctx.globalAlpha = (1 - rr/(R*.9))*.12*w; ctx.beginPath(); ctx.arc(S.cx, S.cy, rr, 0, 6.283); ctx.stroke(); } }
       if(S.flash > 0){ ctx.globalAlpha = S.flash*.2; ctx.fillRect(0, 0, W, H); S.flash = Math.max(0, S.flash - dt*2.2); }
       ctx.globalAlpha = 1;
-    } else if(kind === 'dropoff'){
-      // largage aérien : le vaisseau de « Manœuvre » survole un ciel de nuages, d'oiseaux et d'étoiles et largue des caisses sous parachute
-      const S = inst.S, T = 13.8; S.t = (S.t + dt) % T; const t = S.t, K = S.K, sm = sm3;
-      if(t < S.lastT){ S.crates = []; S.dropped = [0,0,0]; } S.lastT = t;
-      const kx = [[0,-16],[3,-.5],[4.5,.8],[9,5.5],[9.8,7],[11.2,20],[12.4,40]], kf = [[0,1.6],[2.6,1.0],[3.2,.4],[9,.4],[9.8,2.0],[12.4,2.4]], kp = [[0,0],[9,.02],[10,.12],[11.5,.3],[12.4,.3]];
-      const pos = [hm(kx, t), .15*Math.sin(t*.9) + (t > 9.5 ? (t - 9.5)*.5 : 0), 0], vx = (hm(kx, t) - hm(kx, t - .05))/.05;
-      const pose = { pos, roll:.08*Math.sin(t*.7), pitch:hm(kp, t) + .03*Math.sin(t*1.1), yaw:0 };
-      const door = t < 8 ? sm((t - 3.3)/.9) : 1 - sm((t - 8)/.9), fl = hm(kf, t), show = t < 12.5;
-      // largage des caisses
-      [4.4, 5.6, 6.8].forEach((rt, i) => { if(t >= rt && !S.dropped[i]){ S.dropped[i] = 1; const o = v3.add(rotShip([-2.3, -.25, (i - 1)*.18], pose.roll, pose.pitch, 0), pos); S.crates.push({ p:o, v:[vx, -.3, 0], age:0, chute:0, ph:rnd(0,6), sw:rnd(.6,1.2) }); } });
-      S.crates.forEach(c => { c.age += dt; if(c.age < .8) c.v[1] -= 6*dt; else { c.chute = Math.min(1, (c.age - .8)/.6); const k = 1 - Math.exp(-2.4*dt); c.v[1] += (-1.7 - c.v[1])*k; c.v[0] += (.35 - c.v[0])*(1 - Math.exp(-1.6*dt)); }
-        c.p[0] += (c.v[0] + Math.sin(c.age*1.6 + c.ph)*.35*c.chute*c.sw)*dt; c.p[1] += c.v[1]*dt; c.p[2] += Math.sin(c.age*1.1 + c.ph)*.1*dt; });
-      S.crates = S.crates.filter(c => c.p[1] > -9.5);
-      // caméra : suit le vaisseau avec inertie, puis plonge pour regarder les parachutes descendre
-      const lookDown = t > 7.2 && t < 11.4 ? 1 : 0, g = { yaw:.35 + .05*Math.sin(t*.35), pitch:.2 + .1*lookDown, d:10, tx:Math.max(-4, Math.min(8, pos[0]*.8)), ty:(lookDown ? -2.6 : pos[1]*.6) };
-      const c = S.cam, kk = 1 - Math.exp(-2.1*dt); ['yaw','pitch','d','tx','ty'].forEach(k2 => c[k2] += (g[k2] - c[k2])*kk);
-      const cm = mkCam(c, S.cx, S.cy, K), list = [];
-      ctx.shadowBlur = 0;
-      // ----- ciel : étoiles, lune, nuages lointains, oiseaux -----
-      S.stars.forEach(st => { const q = cm.proj(st.p); if(!q) return; ctx.globalAlpha = st.a*(.55 + .45*Math.sin(t*1.8 + st.ph)); ctx.fillRect(q[0], q[1], 1.3, 1.3); });
-      { const q = cm.proj([-24, 14, -95]); if(q){ const r = 4.5*q[3]; ctx.globalAlpha = .45; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.283); ctx.fill(); ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(q[0] + r*.4, q[1] - r*.1, r*.9, 0, 6.283); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; } }
-      const cloud = (cl, mul) => { const q0 = cm.proj(cl.p); if(!q0) return; ctx.globalAlpha = cl.a*mul; cl.puffs.forEach(pf => { const q = cm.proj([cl.p[0] + pf[0], cl.p[1] + pf[1], cl.p[2]]); if(!q) return; ctx.beginPath(); ctx.arc(q[0], q[1], pf[2]*q[3], 0, 6.283); ctx.fill(); }); ctx.fillStyle = '#fff'; ctx.globalAlpha = cl.a*mul*.25; const q = cm.proj([cl.p[0], cl.p[1] + cl.puffs[2][1] + .2, cl.p[2]]); if(q){ ctx.beginPath(); ctx.arc(q[0], q[1], cl.puffs[2][2]*q[3]*.7, 0, 6.283); ctx.fill(); } ctx.fillStyle = inst.color; };
-      S.clouds.forEach(cl => { cl.p[0] -= cl.v*dt; if(cl.p[0] < -46) cl.p[0] = 46; cloud(cl, 1); });
-      S.birds.forEach(b => { b.p[0] += b.v*dt; if(b.p[0] > 36) b.p[0] = -36; for(let i=0;i<b.n;i++){ const side = i % 2 ? 1 : -1, rank = Math.ceil(i/2), wp = [b.p[0] - rank*.7, b.p[1] + side*rank*.28, b.p[2]], q = cm.proj(wp); if(!q) continue;
-        const w = .32*q[3], fp = Math.sin(t*9 + b.ph + i*.7), h = w*(.2 + .5*fp); ctx.globalAlpha = .55; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(q[0] - w, q[1] - h); ctx.quadraticCurveTo(q[0] - w*.45, q[1] - h*.1 - w*.2, q[0], q[1]); ctx.quadraticCurveTo(q[0] + w*.45, q[1] - h*.1 - w*.2, q[0] + w, q[1] - h); ctx.stroke(); } });
-      // ----- caisses et parachutes + vaisseau -----
-      S.crates.forEach(cr => { const al = Math.max(0, Math.min(1, (cr.p[1] + 8.8)/2.2)); if(al <= 0) return; addBox(list, cm, cr.p, [.46, .46, .46], .95*al);
-        if(cr.chute > 0){ const k = cr.chute, top = cm.proj([cr.p[0], cr.p[1] + 1.9*k, cr.p[2]]), b = cm.proj([cr.p[0], cr.p[1] + .23, cr.p[2]]); if(!top || !b) return;
-          const r = 1.0*top[3]*(.35 + .65*k), h = r*.7*(.5 + .5*k), x0 = top[0], y0 = top[1], sw = Math.sin(cr.age*1.6 + cr.ph)*r*.06;
-          list.push({ d:top[2] - .3, f:() => { ctx.globalAlpha = .5*al; ctx.beginPath(); ctx.moveTo(x0 - r, y0); ctx.bezierCurveTo(x0 - r + sw, y0 - h*1.5, x0 + r + sw, y0 - h*1.5, x0 + r, y0); for(let i=0;i<4;i++) ctx.quadraticCurveTo(x0 + r - (i + .5)*r/2, y0 + r*.14, x0 + r - (i + 1)*r/2, y0); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#000'; ctx.globalAlpha = .22*al; ctx.beginPath(); ctx.moveTo(x0, y0 - h*1.1); ctx.bezierCurveTo(x0 + r*.45, y0 - h*.9, x0 + r*.8, y0 - h*.3, x0 + r, y0); ctx.lineTo(x0, y0); ctx.closePath(); ctx.fill(); ctx.fillStyle = inst.color;
-            ctx.globalAlpha = .85*al; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = .45*al; ctx.lineWidth = 1; ctx.beginPath(); for(let i=0;i<=4;i++){ const px = x0 - r + i*r/2; ctx.moveTo(x0 + sw, y0 - h*1.1); ctx.lineTo(px, y0); ctx.moveTo(px, y0); ctx.lineTo(b[0] + (i - 2)*b[3]*.09, b[1]); } ctx.stroke(); } }); } });
-      if(show) ship3(list, cm, pose, { fl, door, gear:0, A:.95 });
-      flush(list);
-      // nuages proches qui filent devant la caméra + banc de nuages au premier plan bas
-      S.near.forEach(cl => { cl.p[0] -= cl.v*dt; if(cl.p[0] < -22) cl.p[0] = 22; cloud(cl, 1); });
-      ctx.globalAlpha = 1;
-    } else if(kind === 'handshake'){
-      const S = inst.S, q = S.q; S.t = (S.t + dt) % S.cyc; const t = S.t, sm = k => { k = Math.min(1, Math.max(0, k)); return k*k*(3-2*k); };
-      const mx = S.midX, gy = S.ground, my0 = gy - 9.3*q, G = 5.6, dL = (mx + 7*q)/q, dR = (W - mx + 7*q)/q;
-      // chronologie : marche 0-4.2 · zoom 4.2-5.2 · poignée 5.2-8.2 · dézoom 8.2-9.2 · ils repartent 9.2-13.2
-      let gL = G, gR = G, walking = false;
-      if(t < 4.2){ const k = t/4.2; gL = G + (dL - G)*(1 - k); gR = G + (dR - G)*(1 - k); walking = true; }
-      else if(t >= 9.2){ const k = (t - 9.2)/4; gL = G + (dL - G)*k; gR = G + (dR - G)*k; walking = true; }
-      const ZM = S.wide ? .2 : .55, z = 1 + ZM*(t < 8.2 ? sm((t - 4.2)/1) : 1 - sm((t - 8.2)/1));
-      const shaking = t > 5.2 && t < 8.2, pump = shaking ? Math.sin((t - 5.2)*Math.PI*2*1.4)*Math.min(1, (8.2 - t)/.5, (t - 5.2)/.3) : 0, my = my0 + pump*q*.8;
-      const extL = Math.min(1, Math.max(0, (G + 6 - gL)/6)), extR = Math.min(1, Math.max(0, (G + 6 - gR)/6)), clasp = extL > .97 && extR > .97;
-      const pf = (z - 1)/ZM;
-      ctx.save(); ctx.translate(mx + (W*.74 - mx)*pf, my0 + ((S.wide ? my0 : H*.56) - my0)*pf); ctx.scale(z, z); ctx.translate(-mx, -my0);
-      ctx.shadowColor = inst.color; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      const seg = (a, b, w, al) => { ctx.globalAlpha = al; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
-      const ik = (S0, T, l1, l2) => { const dx = T[0] - S0[0], dy = T[1] - S0[1], d = Math.hypot(dx, dy) || 1, dm = Math.min(d, l1 + l2 - .01), aa = (l1*l1 - l2*l2 + dm*dm)/(2*dm), hh = Math.sqrt(Math.max(0, l1*l1 - aa*aa)), ux = dx/d, uy = dy/d;
-        const e1 = [S0[0] + ux*aa - uy*hh, S0[1] + uy*aa + ux*hh], e2 = [S0[0] + ux*aa + uy*hh, S0[1] + uy*aa - ux*hh]; return [e1[1] > e2[1] ? e1 : e2, [S0[0] + ux*dm, S0[1] + uy*dm]]; };
-      const pilot = (x, dir, ph, ext, v) => {
-        const wk = walking ? 1 : 0, bob = wk ? Math.abs(Math.sin(ph))*.35*q : 0, hip = [x, gy - 7.4*q - bob], sho = [x + dir*.35*q, hip[1] - 5*q], hd = [sho[0] + dir*.3*q, sho[1] - 2.9*q];
-        const leg = (p2, al) => { const aT = .55*Math.sin(p2)*wk, bend = wk ? .1 + .7*Math.max(0, Math.cos(p2)) : .04, aS = aT - bend,
-            kn = [hip[0] + dir*Math.sin(aT)*3.7*q, hip[1] + Math.cos(aT)*3.7*q], ft = [kn[0] + dir*Math.sin(aS)*3.8*q, kn[1] + Math.cos(aS)*3.8*q];
-          seg(hip, kn, 1.8*q, al); seg(kn, ft, 1.45*q, al); ctx.globalAlpha = al*1.1; ctx.fillRect(Math.min(ft[0], ft[0] + dir*1.7*q) - .1*q, ft[1] - .5*q, 1.9*q, .9*q);        // cuisse, tibia, botte
-          ctx.fillStyle = '#000'; ctx.globalAlpha = .28; ctx.beginPath(); ctx.arc(kn[0], kn[1], .75*q, 0, 6.283); ctx.fill(); ctx.fillStyle = inst.color; };                        // genouillère
-        const swing = Math.sin(ph + Math.PI)*.5*wk;
-        // bras arrière (libre)
-        { const rest = [sho[0] + dir*Math.sin(swing)*5.6*q*-1, sho[1] + Math.cos(swing)*5.6*q], r = ik(sho, rest, 3*q, 3*q); seg(sho, r[0], 1.5*q, .34); seg(r[0], r[1], 1.25*q, .34); }
-        leg(ph + Math.PI, .4);
-        // sac de survie dans le dos
-        ctx.globalAlpha = .5; ctx.fillRect(dir > 0 ? sho[0] - 3.4*q : sho[0] + 1.4*q, sho[1] - .4*q, 2*q, 5.2*q); ctx.globalAlpha = .75; ctx.fillRect(dir > 0 ? sho[0] - 3.4*q : sho[0] + 1.4*q, sho[1] + 3.6*q, 2*q, .5*q);
-        ctx.strokeStyle = '#fff'; ctx.globalAlpha = .5; ctx.lineWidth = 1; ctx.beginPath(); const bx0 = dir > 0 ? sho[0] - 2.4*q : sho[0] + 2.4*q; ctx.moveTo(bx0, sho[1] - .4*q); ctx.lineTo(bx0 + dir*-.3*q, sho[1] - 2*q); ctx.stroke(); ctx.strokeStyle = inst.color;     // antenne
-        // torse (combinaison pressurisée) + ceinture + panneau thoracique
-        const lean = wk*.25*q*dir; ctx.globalAlpha = .62; ctx.beginPath(); ctx.moveTo(hip[0] - 1.5*q, hip[1]); ctx.lineTo(hip[0] + 1.5*q, hip[1]); ctx.lineTo(sho[0] + 1.8*q + lean, sho[1]); ctx.lineTo(sho[0] - 1.8*q + lean, sho[1]); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#000'; ctx.globalAlpha = .26; ctx.fillRect(hip[0] - 1.5*q, hip[1] - 1.6*q, 3*q, 1.6*q); ctx.globalAlpha = .6; ctx.fillRect(hip[0] - 1.6*q, hip[1] - .5*q, 3.2*q, .5*q); ctx.fillStyle = inst.color;
-        ctx.globalAlpha = .9; ctx.lineWidth = 1; ctx.strokeStyle = '#fff'; ctx.globalAlpha = .4; ctx.strokeRect(sho[0] + dir*.2*q - .9*q + lean, sho[1] + .9*q, 1.8*q, 1.5*q); ctx.strokeStyle = inst.color;
-        ctx.fillStyle = Math.sin(t*5 + v*2) > 0 ? '#fff' : inst.color; ctx.globalAlpha = .85; ctx.fillRect(sho[0] + dir*.2*q - .3*q + lean, sho[1] + 1.3*q, .6*q, .6*q); ctx.fillStyle = inst.color;
-        ctx.globalAlpha = .5; ctx.fillRect(sho[0] - 1.9*q + lean, sho[1] + .1*q, 3.8*q, .5*q);                                                                                    // bandes de la combinaison
-        if(v === 1){ ctx.globalAlpha = .45; ctx.fillRect(sho[0] - 1.8*q + lean, sho[1] + 3.2*q, 3.6*q, .5*q); }
-        leg(ph, .62);
-        // épaulière + col
-        ctx.globalAlpha = .8; ctx.beginPath(); ctx.arc(sho[0] + lean, sho[1] + .15*q, 1.2*q, 0, 6.283); ctx.fill(); ctx.globalAlpha = .55; ctx.fillRect(sho[0] - .9*q + lean, sho[1] - .8*q, 1.8*q, .9*q);
-        // casque : coque, visière dorée, reflet, crête
-        ctx.globalAlpha = .78; ctx.beginPath(); ctx.arc(hd[0], hd[1], 2.6*q, 0, 6.283); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.globalAlpha = .25; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = inst.color;
-        ctx.fillStyle = '#fff'; ctx.globalAlpha = .52; ctx.beginPath(); ctx.ellipse(hd[0] + dir*1.1*q, hd[1] + .05*q, 1.45*q, 1.55*q, 0, 0, 6.283); ctx.fill(); ctx.fillStyle = '#000'; ctx.globalAlpha = .28; ctx.beginPath(); ctx.ellipse(hd[0] + dir*1.3*q, hd[1] + .5*q, 1.1*q, .9*q, 0, 0, 6.283); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.globalAlpha = .75; ctx.beginPath(); ctx.ellipse(hd[0] + dir*.7*q, hd[1] - .7*q, .4*q, .22*q, -.6*dir, 0, 6.283); ctx.fill(); ctx.fillStyle = inst.color;
-        if(v === 1){ ctx.globalAlpha = .7; ctx.fillRect(hd[0] - dir*.2*q - .3*q, hd[1] - 3.3*q, .6*q, 1*q); }
-        // bras avant : tendu vers la poignée de main (cinématique inverse), gant
-        { const rest = [sho[0] + dir*Math.sin(-swing)*5.6*q*-1, sho[1] + Math.cos(swing)*5.6*q], T = [mx - dir*.35*q, my], hnd = [rest[0] + (T[0] - rest[0])*ext, rest[1] + (T[1] - rest[1])*ext], r = ik(sho, hnd, 3*q, 3*q);
-          seg(sho, r[0], 1.55*q, .66); seg(r[0], r[1], 1.3*q, .66); ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(r[1][0], r[1][1], .95*q, 0, 6.283); ctx.fill(); }
-      };
-      const go = t >= 9.2, phL = go ? (gL - G)*1.15 : (dL - gL)*1.15, phR = go ? (gR - G)*1.15 : (dR - gR)*1.15; pilot(mx - gL*q, go ? -1 : 1, phL, extL, 0); pilot(mx + gR*q, go ? 1 : -1, phR, extR, 1);
-      if(clasp){ ctx.shadowBlur = 10; ctx.fillStyle = '#fff'; ctx.globalAlpha = .85; ctx.fillRect(mx - .5*q, my - .5*q, 1*q, 1*q); ctx.fillStyle = inst.color; ctx.shadowBlur = 0;
-        if(Math.abs(pump) > .95 && !S.spk){ S.spk = true; burst(mx, my0 - q, 3, 30, .7, 'star'); } if(Math.abs(pump) < .5) S.spk = false; }
-      ctx.shadowBlur = 0; ctx.lineCap = 'butt'; ctx.globalAlpha = .14; ctx.fillRect(-W, gy + 1, W*3, 1); ctx.restore(); ctx.globalAlpha = 1;
     } else if(kind === 'glitch'){
       const S = inst.S; S.t += dt; S.hold -= dt;
       ctx.shadowBlur = 0; ctx.globalAlpha = .55; ctx.fillRect(0, 0, W, 1); ctx.fillRect(0, H-1, W, 1); ctx.fillRect(0, 0, 1, H); ctx.fillRect(W-1, 0, 1, H);
@@ -5324,20 +4866,6 @@ function startPixelScene(layer, kind){
         });
         ctx.globalAlpha = .5; S.px.forEach(q => ctx.fillRect(q.x, q.y, q.s, q.s));
       }
-    } else if(kind === 'fifteen'){
-      const S = inst.S, q = Math.max(2, p + 1), bw = 7*q, bh = 5*q;
-      const cells = []; PX_BMP.d1.forEach((r,y) => [...r].forEach((c,x) => { if(c === '#') cells.push([x,y]); })); PX_BMP.d5.forEach((r,y) => [...r].forEach((c,x) => { if(c === '#') cells.push([x+4,y]); }));
-      if(S.state === 'live'){
-        S.pop = Math.min(1, S.pop + dt*3); S.ang += rnd(-1,1)*dt*2.4; const sp = Math.max(45, Math.min(120, Math.min(W,H)*.32));
-        S.x += Math.cos(S.ang)*sp*dt; S.y += Math.sin(S.ang)*sp*dt;
-        if(S.x - bw/2 <= 1 || S.x + bw/2 >= W-1 || S.y - bh/2 <= 1 || S.y + bh/2 >= H-1){
-          cells.forEach(([cx,cy]) => { const px = S.x + (cx-3.5+.5)*q, py = S.y + (cy-2.5+.5)*q, a = Math.atan2(py-S.y, px-S.x) + rnd(-.6,.6), v = rnd(50,130); inst.parts.push({ x:px, y:py, vx:Math.cos(a)*v, vy:Math.sin(a)*v, age:0, life:rnd(.6,1), s:Math.random()<.5 ? q : p }); });
-          S.state = 'gone'; S.t = rnd(.9,1.6);
-        } else {
-          const sc = Math.max(0, easeBack(S.pop)); ctx.globalAlpha = .9; ctx.shadowBlur = 7;
-          ctx.save(); ctx.translate(Math.round(S.x), Math.round(S.y)); ctx.scale(sc, sc); cells.forEach(([cx,cy]) => ctx.fillRect((cx-3.5)*q, (cy-2.5)*q, q, q)); ctx.restore();
-        }
-      } else if((S.t -= dt) <= 0){ S.state = 'live'; S.pop = 0; S.x = rnd(.25,.75)*W; S.y = rnd(.3,.7)*H; S.ang = rnd(0,6.283); }
     }
     // particules (éclats de pixels)
     ctx.shadowBlur = 0;
@@ -5388,11 +4916,6 @@ function applyShopFrame(host, key){
       const e = mk('frm-orb', { '--s': o.s+'px', '--dur': o.dur+'s', '--ease': o.ease, '--del': (-rnd(0,o.dur)).toFixed(1)+'s' });
       if(o.rev) e.style.animationDirection = 'reverse';
     });
-  } else if(key === 'shield' && !FRAME_LEGACY.shield){
-    if(!reduce) startPixelScene(layer, 'alien');
-  } else if(key === 'shield'){
-    const n = count(7000, 4, 14);
-    for(let i=0;i<n;i++){ const e = mk('frm-shield', { left: rnd(2,92)+'%', top: rnd(4,88)+'%', '--dur': rnd(4,8).toFixed(1)+'s', '--del': (-rnd(0,8)).toFixed(1)+'s' }); const sc = rnd(.8,1.3)*f; e.style.width = (18*sc)+'px'; e.style.height = (21*sc)+'px'; }
   } else if(key === 'nyx'){
     if(!reduce) startPixelScene(layer, 'nyx'); // système solaire en arrière-plan
   } else if(key === 'pyro'){
@@ -5437,10 +4960,8 @@ function applyShopFrame(host, key){
     if(!reduce) startPixelScene(layer, 'skyline'); // ville vue à travers une fenêtre, vaisseaux qui passent
   } else if(key === 'stanton'){
     if(!reduce) startPixelScene(layer, 'stanton'); // ville futuriste qui défile derrière les infos, vaisseaux qui passent
-  } else if(key === 'trail' && !reduce){
-    if(FRAME_LEGACY.trail) startShipTrail(layer); else startPixelScene(layer, 'fly');
-  } else if(['coins','crates','bolts','ammo','route','flash','forge','hearts','fifteen','glitch'].includes(key) && !reduce){
-    startPixelScene(layer, (FRAME_NEW_KIND[key] && !FRAME_LEGACY[key]) ? FRAME_NEW_KIND[key] : key);
+  } else if(['bolts','route','flash','forge','glitch'].includes(key) && !reduce){
+    startPixelScene(layer, FRAME_KIND[key] || key);
   }
 }
 function f2(f){ return Math.max(.5, f); }

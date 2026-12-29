@@ -3096,5 +3096,32 @@ html .spx .sp-jcard.is-org{ --a:var(--og-a); box-shadow:inset 0 0 0 1px color-mi
 .cu-ph-cover.pk-cv{ height:176px; } .cu-pk.is-low .pk-cv{ height:84px; } .pk-b{ position:relative; display:grid; grid-template-columns:72px minmax(0, 1fr); gap:2px 16px; padding:12px 18px 16px; }
 .pk-lg{ position:relative; z-index:2; grid-row:1 / span 2; width:72px; height:72px; margin-top:-40px; display:grid; place-items:center; overflow:hidden; background:var(--panel, #14110e); border:2px solid var(--accent); font:800 30px/1 var(--f-hud); color:var(--accent); } .pk-lg img{ width:100%; height:100%; object-fit:cover; display:block; }
 .pk-n{ font:700 21px/1.15 var(--f-hud); color:var(--text); overflow-wrap:anywhere; } .pk-h{ font:500 14.5px/1.35 var(--f-body); color:var(--text-2, var(--muted)); overflow-wrap:anywhere; }
-.pk-fr{ grid-column:1 / -1; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line, var(--line-2)); display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 14px; font:500 14.5px/1.35 var(--f-body); color:var(--text-2, var(--muted)); } .pk-fr b{ font-weight:600; color:var(--text); }
+.pk-fr{ grid-column:1 / -1; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line, var(--line-2)); display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 14px; font:500 14.5px/1.35 var(--f-body); color:var(--text-2, var(--muted)); } .pk-fr b{ font-weight:600; color:var(--text); } .pk-fr em{ font-style:normal; font-weight:600; color:var(--accent); } .pk-fr em ~ span{ flex-basis:100%; }
 @media (prefers-reduced-motion:reduce){ .cu-pk{ animation:none; } }
+
+/* =====================================================================
+   CADRE GAGNÉ (cu-frames.js) : la bannière du joueur au centre, le nom du cadre, sa rareté, « Le porter »
+   ===================================================================== */
+.cu-pl.is-frame{ z-index:1300; } .cu-pl.is-frame > canvas{ z-index:2; }
+.cu-fw{ position:absolute; inset:0; overflow:auto; box-sizing:border-box; padding:24px 20px; display:grid; align-content:safe center; justify-items:center; gap:26px; }
+.fw-c{ position:relative; width:min(780px, 100%); opacity:0; transition:opacity .5s; } .cu-fw.is-lit .fw-c{ opacity:1; }
+.cu-fw .cu-ph-cover.fw-cv{ height:clamp(170px, 36vh, 330px); }
+.fw-id{ position:relative; z-index:2; display:flex; align-items:center; gap:14px; margin:-30px 0 0 22px; } .fw-id b{ padding-top:34px; font:700 19px/1.2 var(--f-hud); color:var(--text); overflow-wrap:anywhere; }
+.fw-lg{ flex:none; width:66px; height:66px; display:grid; place-items:center; overflow:hidden; box-sizing:border-box; background:var(--ks, var(--panel)); border:2px solid var(--accent); font:800 28px/1 var(--f-hud); color:var(--accent); } .fw-lg img{ width:100%; height:100%; object-fit:cover; }
+.fw-t{ width:min(780px, 100%); display:grid; justify-items:center; text-align:center; gap:8px; opacity:0; visibility:hidden; transform:translateY(14px); transition:opacity .4s .1s, transform .5s .1s cubic-bezier(.2, .9, .2, 1), visibility 0s .1s; } .cu-fw.is-on .fw-t{ opacity:1; visibility:visible; transform:none; }
+.fw-t p, .fw-t h2{ margin:0; } .fw-k{ font:600 18px/1.3 var(--f-body); color:var(--accent); }
+.fw-t h2{ font-family:var(--f-hud); font-weight:800; font-size:clamp(32px, 4vw, 56px); line-height:1; color:var(--text); text-transform:uppercase; overflow-wrap:anywhere; } html[data-look="bord"] .fw-t h2{ text-transform:none; font-weight:400; }
+.fw-r{ font-size:19px; line-height:1.4; color:var(--text); } .fw-r:empty, .fw-h:empty{ display:none; } .fw-h{ font-size:16.5px; line-height:1.4; color:var(--text-2, var(--muted)); } .fw-h.is-err{ color:var(--danger); }
+.fw-l{ display:flex; flex-wrap:wrap; justify-content:center; gap:4px 22px; margin-top:6px; } .cu-fw .fw-l button{ all:unset; box-sizing:border-box; cursor:pointer; min-height:44px; display:inline-flex; align-items:center; font:600 17px/1.2 var(--f-body); color:var(--text-2, var(--muted)); border-bottom:2px solid transparent; } .cu-fw .fw-l button[aria-pressed="true"]{ color:var(--text); border-color:var(--accent); }
+.fw-a{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 26px; margin-top:16px; } .fw-a .btn-primary:not(#_#_#_){ min-width:210px; min-height:52px; font-size:17px !important; } .cu-fw .fw-q{ all:unset; cursor:pointer; min-height:44px; display:inline-flex; align-items:center; font:600 17px/1.2 var(--f-body); color:var(--text-2, var(--muted)); } .cu-fw .fw-q:hover, .cu-fw .fw-l button:hover{ color:var(--text); }
+.cu-fw :is(.fw-q, .fw-l button):focus-visible{ outline:2px solid var(--accent); outline-offset:4px; } .cu-fw.is-ok :is(.fw-h, .fw-l, .fw-a){ visibility:hidden; }
+@media (max-width:700px){ .cu-fw{ gap:20px; padding:18px 14px; } .cu-fw .cu-ph-cover.fw-cv{ height:170px; } .fw-id{ margin-left:14px; } .fw-a{ width:100%; } .fw-a .btn-primary{ flex:1 1 100%; } .fw-r{ font-size:17.5px; } }
+
+/* PODIUM : chacun sur sa bannière et son cadre animé (cu-rank.js) */
+.cu-rk-podium, html[data-look="neon"][data-skin] body.sp-on .cu-rk-podium:not(#_#_){ max-width:1180px; } .cu-rk-podium{ gap:18px; } .cu-rk-rows{ max-width:1180px; } .cu-rk-pod .n{ font-size:18px; } .cu-rk-pod .v{ font-size:14.5px; } .cu-rk-pod .v b{ font-size:18px; }
+.cu-rk-pod .cu-ph-cover.cu-rk-cv{ width:100%; height:168px; } .cu-rk-pod.p1 .cu-ph-cover.cu-rk-cv{ height:214px; }
+.cu-rk-pod .cu-rk-cv + .cu-rk-av.big{ position:relative; z-index:2; margin-top:-42px; }
+.cu-rk-pod .f{ min-height:20px; display:flex; flex-wrap:wrap; justify-content:center; gap:0 10px; font:500 14.5px/1.35 var(--f-body); color:var(--text-2, var(--muted)); } .cu-rk-pod .f em{ font-style:normal; font-weight:600; color:var(--accent); }
+.cu-rk-podium .cu-rk-step{ height:58px; } .cu-rk-podium .p1 .cu-rk-step{ height:92px; } .cu-rk-podium .p2 .cu-rk-step{ height:72px; }
+@media (max-width:700px){ .cu-rk-podium{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 12px; } .cu-rk-podium .p1{ grid-column:1 / -1; order:-1; } .cu-rk-pod .cu-ph-cover.cu-rk-cv{ height:112px; } .cu-rk-pod.p1 .cu-ph-cover.cu-rk-cv{ height:168px; }
+  .cu-rk-podium :is(.p1, .p2, .p3) .cu-rk-step{ height:44px; padding-top:6px; } .cu-rk-step b{ font-size:1.3rem; } }

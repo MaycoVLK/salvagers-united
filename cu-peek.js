@@ -1,6 +1,6 @@
 /* =====================================================================
    COURIERS UNITED · La carte d'un joueur au survol de son pseudo (souris seulement)
-   Sa bannière avec son cadre animé, son logo, son shop, et comment ce cadre se gagne.
+   Sa bannière avec son cadre animé, son logo, son shop, comment ce cadre se gagne et combien de joueurs l'ont (cu-frames.js).
    Elle marche partout où un pseudo mène à un shop : liste des joueurs en ligne, vendeurs du Market, classement, fiches.
    Rien à brancher : l'identifiant est lu sur le lien lui-même (openPublicProfile, openSellerShop, data-act="shop:…", data-peek="…").
    Données : une seule lecture pour toute la liste des joueurs en ligne, gardée 5 minutes. Styles : cu-ui.css, section « CARTE JOUEUR ».
@@ -15,9 +15,9 @@
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
 
   function idOf(el){ var m = RE.exec(el.getAttribute('data-peek') || el.getAttribute('data-u') || el.getAttribute('data-id') || el.getAttribute('data-v') || el.getAttribute('data-act') || el.getAttribute('onclick') || ''); return m ? (m[1] || m[2] || m[3]).toLowerCase() : null; }
-  // le lien survolé ; dans la liste des joueurs en ligne, toute la ligne compte. Une carte de shop montre déjà son cadre : on n'ajoute rien.
+  // le lien survolé ; dans la liste des joueurs en ligne, toute la ligne compte. Une carte de shop ou le podium montre déjà son cadre : on n'ajoute rien.
   function target(n){
-    if(!n || !n.closest || n.closest('#cuPeek, .sd-card, .ol-msg')) return null;
+    if(!n || !n.closest || n.closest('#cuPeek, .sd-card, .ol-msg, .cu-rk-pod')) return null;
     var row = n.closest('.ol-row'), a = row ? row.querySelector(LINK) : n.closest(LINK), id = a && idOf(a); return id ? { id:id, el:row || a } : null;
   }
 
@@ -25,6 +25,7 @@
   function fresh(id){ var c = C[id]; return c && Date.now() - c.at < KEEP ? c : null; }
   function read(ids){
     ids = ids.filter(function(i, k){ return !fresh(i) && ids.indexOf(i) === k; }); if(!ids.length) return;
+    if(w.CUFrames) w.CUFrames.load();   // la rareté, gardée 10 minutes
     var p = Promise.all([
       sb.from('marketplace_shops').select('id,shop_name,logo_url,theme_color,texture,frame').in('id', ids),
       sb.from('profiles').select('id,rsi_handle,discord_username,avatar_url,ship_class,ship_name').in('id', ids)
@@ -38,8 +39,8 @@
   /* ---------- la carte ---------- */
   function frameLine(key){
     var t = tx(), f = null; try{ f = key && key !== 'none' ? frameDef(key) : null; }catch(e){} if(!f) return '<p class="pk-fr is-no">' + esc(t.none) + '</p>';
-    var n = '', how = ''; try{ n = T[LANG][f.nameKey] || f.key; how = f.unlock ? unlockRuleText(f.unlock) : ''; }catch(e){}
-    return '<p class="pk-fr"><b>' + esc(t.frame.replace('{n}', function(){ return n || f.key; })) + '</b>' + (how ? '<span>' + esc(how) + '</span>' : '') + '</p>';
+    var n = '', how = '', ra = w.CUFrames ? w.CUFrames.text(key) : ''; try{ n = T[LANG][f.nameKey] || f.key; how = f.unlock ? unlockRuleText(f.unlock) : ''; }catch(e){}
+    return '<p class="pk-fr"><b>' + esc(t.frame.replace('{n}', function(){ return n || f.key; })) + '</b>' + (ra ? '<em>' + esc(ra) + '</em>' : '') + (how ? '<span>' + esc(how) + '</span>' : '') + '</p>';
   }
   function paint(id, el){
     var c = C[id]; if(!c || c.wait || !c.prof && !c.shop) return; var s = c.shop, p = c.prof || {}, t = tx(), hd = p.rsi_handle || p.discord_username || '', name = s && s.shop_name || hd || '—', pic = s && s.logo_url || p.avatar_url, ship = [p.ship_name, p.ship_class].filter(Boolean).join(' · ');

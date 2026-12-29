@@ -38,7 +38,8 @@
         refinery:['Raffinerie','Du minerai déposé en jeu ? Note quoi, où et le temps restant : le compte à rebours s\'affiche sur le site et dans l\'overlay, et une alerte te prévient quand c\'est prêt.'],
         create:['Créer','Un job, une vente, une commande : tout commence avec ce bouton.'],
         msgs:['La messagerie','Tes conversations, les demandes pour rejoindre tes jobs (à accepter d\'un clic) et les échanges avec les vendeurs.'],
-        online:['Les joueurs en ligne','Qui est connecté, qui est dispo en équipage ou en coursier. Survole un pseudo : son shop et son cadre animé s\'affichent.'],
+        online:['Les joueurs en ligne','Qui est connecté, qui est dispo en équipage ou en coursier. Survole un pseudo : son shop, son cadre animé et le nombre de joueurs qui l\'ont s\'affichent.'],
+        podium:['Le podium','Les trois premiers y sont sur leur bannière, avec leur cadre animé. Prends-leur la place : la tienne s\'y verra.'],
         music:['La radio de bord','En bas du menu, « Hors service » : les stations créées par les joueurs. Lance-en une pendant tes trajets quantum.'],
         myradio:['Crée ta radio','La radio, c\'est vous : ta station avec ta pochette et jusqu\'à 10 morceaux. Un admin l\'écoute, puis elle passe à l\'antenne pour tous.'],
         arcade:['L\'arcade','Des jeux pour les trajets : Soute, Embuscade dans Pyro, Assaut au sol, et des échecs Drake en différé contre un autre joueur.'],
@@ -72,7 +73,8 @@
         refinery:['Refinery','Dropped ore off in game? Note what, where and the time left: the countdown shows on the site and in the overlay, and an alert tells you when it\'s ready.'],
         create:['Create','A job, a sale, an order: it all starts with this button.'],
         msgs:['Messages','Your conversations, requests to join your jobs (accept in one click) and chats with sellers.'],
-        online:['Players online','Who\'s connected, who\'s available as crew or courier. Hover over a name: their shop and animated frame show up.'],
+        online:['Players online','Who\'s connected, who\'s available as crew or courier. Hover over a name: their shop, their animated frame and how many players have it show up.'],
+        podium:['The podium','The top three stand on their banner, with their animated frame. Take their place and yours goes up there.'],
         music:['The onboard radio','At the bottom of the menu, "Off duty": stations made by players. Play one during your quantum jumps.'],
         myradio:['Create your radio','The radio is yours: your station with your cover and up to 10 tracks. An admin listens to it, then it goes on air for everyone.'],
         arcade:['The arcade','Games for the trip: Cargo Hold, Pyro Ambush, Ground Assault, and Drake chess by correspondence against another player.'],
@@ -109,6 +111,7 @@
     { k:'create',   sel:['.spx.sp-top [data-act="create"]', '.spx.sp-top .sp-mplus'], prep:function(){ go('orders'); } },
     { k:'msgs', news:true,     sel:['.spx.sp-top .messages-btn'] },
     { k:'online', news:true,   sel:['.spx.sp-top .sp-onl'] },
+    { k:'podium', news:true,   sel:['#cuRankPage:not([hidden]) .cu-rk-podium', '#cuRankPage:not([hidden]) .cu-rk-list'], tap:nav('rank'), tapIf:function(){ return !on('rank'); }, afterTap:function(){ go('rank'); }, wide:true },
     { k:'music', news:true,    sel:['.cu-mp-pop:not([hidden])', '.sp-navf .navi[data-go="radio"]'], tap:['.sp-navf .navi[data-go="radio"]'],
       tapIf:function(){ return !(w.CUMusic && w.CUMusic.panelOpen && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
     { k:'myradio', news:true,  sel:['.cu-mp-pop:not([hidden]) .cu-mp-mk', '.cu-mp-pop:not([hidden])'], prep:function(){ radioCard(); } },
@@ -373,5 +376,5 @@
   // site affiché dans l'overlay : la visite est celle de l'overlay
   var OV = null; try{ if(w.parent !== w && /[?&]overlay=1\b/.test(location.search)) OV = w.parent.CUOverlay || null; }catch(e){}
   if(OV){ w.CUTour = { start:OV.tour, news:OV.news, stop:function(){}, TX:TX }; return; }
-  w.CUTour = { start:function(){ start(null, true); }, seen:function(){ NEWS = null; markDone(); }, news:function(all){ start(all ? (w.CU_NEWS || []).slice(0, 1) : pendingNews()); }, stop:function(){ finish(); }, TX:TX };
+  w.CUTour = { due:due, start:function(){ start(null, true); }, seen:function(){ NEWS = null; markDone(); }, news:function(all){ start(all ? (w.CU_NEWS || []).slice(0, 1) : pendingNews()); }, stop:function(){ finish(); }, TX:TX };
 })();

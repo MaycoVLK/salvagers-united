@@ -50,24 +50,24 @@ function drift(dt){
 function head(){ var v = ship(); if(v) return v.hd; if(S.foot && Date.now() - S.foot.t < 12e4) return S.foot.hd; return null; }
 
 /* ---------- la bande : une graduation tous les 5 degrés, et le repère du lieu qui glisse quand on tourne ---------- */
-var tape = { mas:1, flat:1, still:1, pit:0, dyn:function(i, o){
+var tape = { sig:function(){ return S ? (S.h == null ? 'x' : Math.round(S.h * 5)) + ':' + Math.round(S.brg * 5) : ''; }, mas:1, flat:1, still:1, pit:0, dyn:function(i, o){
   var vs = this.vs, z0 = box.querySelector('.gd-z'), wd = z0.offsetWidth, u = wd / FOV, h = S ? S.h : null, no = h == null; o[2] = 0; o[4] = 0; if(!S){ o[3] = 0; return; }
   if(i < 1152){ var k = i % 72, n = Math.floor(i / 72), a = no ? 999 : off(k * 5, h), big = k % 9 === 0, mid = k % 3 === 0, hh = big ? 20 : mid ? 13 : 7; if(Math.abs(a) > FOV / 2){ o[3] = 0; return; } o[0] = (a * u + (n % 2) * 1.5) / vs; o[1] = (-14 + n / 16 * hh) / vs; var f = 1 - Math.pow(Math.abs(a) / (FOV / 2), 3); o[3] = (big ? 1 : .6) * f; o[4] = big ? 1 : 0; o[5] = 1.7 / vs; return; }
   i -= 1152; if(i < 400){ var x = i / 400 * 2 - 1; o[0] = x * wd / 2 / vs; o[1] = -18 / vs; o[3] = .55 * (1 - Math.abs(x)); o[5] = 1.4 / vs; return; }
   i -= 400; var da = no ? 0 : Math.max(-FOV / 2 + 6, Math.min(FOV / 2 - 6, off(S.brg, h))), cx = da * u, y0 = no ? 20 : 42, ok = !no && Math.abs(da) < 6 ? 1 : 0, z = 44 + ok * 6, mk = S.mk;
   if(i < 1000){ if(!mk){ o[3] = 0; return; } var l = mk.L[i % mk.L.length]; o[0] = (cx + l[0] * z) / vs; o[1] = (y0 + l[1] * z) / vs; o[3] = 1; o[4] = 1; o[5] = Math.max(1.4, mk.q * z * 1.15) / vs; return; }
-  i -= 1000; if(i < 480){ var q = i / 480 * 6.2832, rr = 35 + ok * 4 + (i % 2) * 2.2 + (ok ? Math.sin(performance.now() / 260) * 1.4 : 0), gap = Math.abs(((q * 4 / 6.2832) % 1) - .5) < (ok ? .5 : .32); o[0] = (cx + Math.cos(q) * rr) / vs; o[1] = (y0 + Math.sin(q) * rr) / vs; o[3] = gap ? .95 : 0; o[5] = 1.7 / vs; return; }
+  i -= 1000; if(i < 480){ var q = i / 480 * 6.2832, rr = 35 + ok * 4 + (i % 2) * 2.2 , gap = Math.abs(((q * 4 / 6.2832) % 1) - .5) < (ok ? .5 : .32); o[0] = (cx + Math.cos(q) * rr) / vs; o[1] = (y0 + Math.sin(q) * rr) / vs; o[3] = gap ? .95 : 0; o[5] = 1.7 / vs; return; }
   i -= 480; if(i < 30 && !no){ o[0] = cx / vs; o[1] = (-15 + i / 30 * 18) / vs; o[3] = .9; o[4] = 1; o[5] = 1.7 / vs; return; } o[3] = 0; } };
 var memo = {};
 function glyph(k){ if(memo[k]) return memo[k]; var c = d.createElement('canvas'), g = c.getContext('2d'), K = G.kinds[k] || G.kinds.post; c.width = c.height = 420; g.scale(17.5, 17.5); g.lineWidth = 1.7; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.stroke(new Path2D(K.p)); return memo[k] = w.CUPts.shape.cloud(c); }
 function tick(){ if(memo.ok) return memo.ok; var c = d.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 420; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 26; g.beginPath(); g.arc(210, 210, 180, 0, 6.2832); g.stroke(); g.lineWidth = 40; g.beginPath(); g.moveTo(125, 215); g.lineTo(188, 278); g.lineTo(300, 150); g.stroke(); return memo.ok = w.CUPts.shape.cloud(c); }
-function cloud(o, z){ return { mas:1, lens:1, flat:1, still:1, pit:0, pal:o.pal || [], dyn:function(i, p){ var l = o.L[i % o.L.length]; p[0] = l[0] * z; p[1] = l[1] * z; p[2] = 0; p[3] = l[3]; p[4] = o.pal && o.pal.length ? l[2] : 1; p[5] = o.q * z * .95; } }; }
+function cloud(o, z){ return { sig:function(){ return 1; }, mas:1, lens:1, flat:1, still:1, pit:0, pal:o.pal || [], dyn:function(i, p){ var l = o.L[i % o.L.length]; p[0] = l[0] * z; p[1] = l[1] * z; p[2] = 0; p[3] = l[3]; p[4] = o.pal && o.pal.length ? l[2] : 1; p[5] = o.q * z * .95; } }; }
 
 /* ---------- affichage ---------- */
 function build(){
   if(box) return; box = d.createElement('div'); box.id = 'cuGuide'; box.setAttribute('role', 'status');
   box.innerHTML = '<div class="gd-p"><div class="gd-l" aria-hidden="true"></div><div class="gd-z"></div><div class="gd-i"></div><canvas aria-hidden="true"></canvas><b class="gd-d"></b><span class="gd-t"></span><small class="gd-n"></small></div><button type="button" class="gd-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-  box.querySelector('.gd-x').addEventListener('click', function(e){ e.stopPropagation(); stop(); }); C.box.appendChild(box); X = w.CUPts.engine(box.querySelector('canvas'), { zone:box.querySelector('.gd-z'), n:3100 }); X.blank();
+  box.querySelector('.gd-x').addEventListener('click', function(e){ e.stopPropagation(); stop(); }); C.box.appendChild(box); X = w.CUPts.engine(box.querySelector('canvas'), { zone:box.querySelector('.gd-z'), n:3100, eco:50, edge:true }); X.blank();
 }
 function put(q, v){ var e = box.querySelector(q); if(e.__v !== v){ e.__v = v; e.textContent = v; e.hidden = !v; } }
 function draw(now){
@@ -87,13 +87,14 @@ function draw(now){
   }
   if(st === 'in'){ put('.gd-d', p.a && p.a.approx ? t.about : t.there); put('.gd-t', p.a && p.a.approx ? t.aboutS : S.end.m > 30 ? fill(t.last, { n:p.n, d:dist(S.end.m), c:t.long[Math.round(S.end.brg / 45) % 8] }) : p.n); box.className = 'is-in' + (S.pic ? ' is-pic' : ''); return; }
   var W = G.get(p.w).n; if(st === 'other'){ put('.gd-d', fill(t.other, { w:W })); put('.gd-t', fill(t.otherS, { w:W })); } else { put('.gd-d', t.ask); put('.gd-t', t.askS); } box.className = 'is-ask';
-  if(X && !S.idle){ S.idle = 1; } if(now && X) X.go(cloud(glyph(p.k), 1.3), { dur:700 });
+  if(now && X) X.go(cloud(glyph(p.k), 1.3), { dur:700 });
 }
 function loop(n){
-  if(!S) return; raf = requestAnimationFrame(loop); if(n - last < 30) return; var dt = Math.min(1, (n - last) / 1000); last = n; if(S.st !== 'fly') return;
+  if(!S) return; n = performance.now(); var dt = Math.min(1, (n - last) / 1000); last = n; if(S.st !== 'fly') return;
   drift(dt); if(!S || S.st !== 'fly') return; var h = head(); if(h == null) S.h = null; else S.h = S.h == null ? h : (S.h + off(h, S.h) * Math.min(1, dt * 7) + 360) % 360;
-  var u = box.querySelector('.gd-z').offsetWidth / FOV; [].forEach.call(box.querySelectorAll('.gd-l b'), function(b, i){ var a = S.h == null ? 999 : off(i * 45, S.h), on = Math.abs(a) < FOV / 2 - 4; b.style.opacity = on ? 1 - Math.pow(Math.abs(a) / (FOV / 2), 3) : 0; if(on) b.style.transform = 'translate(-50%, 0) translateX(' + (a * u).toFixed(1) + 'px)'; });
-  if(n - was > 140){ was = n; draw(); }
+  var hk = S.h == null ? null : Math.round(S.h * 5); if(hk !== S.hk){ S.hk = hk;
+  var u = box.querySelector('.gd-z').offsetWidth / FOV; [].forEach.call(box.querySelectorAll('.gd-l b'), function(b, i){ var a = S.h == null ? 999 : off(i * 45, S.h), on = Math.abs(a) < FOV / 2 - 4; b.style.opacity = on ? 1 - Math.pow(Math.abs(a) / (FOV / 2), 3) : 0; if(on) b.style.transform = 'translate(-50%, 0) translateX(' + (a * u).toFixed(1) + 'px)'; }); }
+  if(n - was > 200){ was = n; draw(); }
 }
 function arrive(x){
   var p = S.p, me = S, t0 = performance.now(); S.st = 'in'; S.end = x; arm(); draw(); X.go(cloud(tick(), 1.55), { dur:800 }); var u = p.ph && p.ph[0];   // validé : le repère devient une coche, puis la photo du lieu
@@ -102,12 +103,12 @@ function arrive(x){
 }
 function start(p){
   if(!can()){ C.old(T().old); return; }
-  build(); var id = typeof p === 'string' ? p : p.id, me = S = { st:'ask', p:null, err:0, h:null, v:0 }; last = was = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); arm();
+  build(); var id = typeof p === 'string' ? p : p.id, me = S = { st:'ask', p:null, err:0, h:null, v:0 }; last = was = 0; clearInterval(raf); raf = setInterval(loop, 50); arm();   // 20 fois par seconde suffisent, le jeu passe avant
   function go(x){ if(S !== me) return; S.p = x; S.id = x.id; S.mk = glyph(x.k); box.hidden = false; box.className = 'is-ask'; draw(true); C.changed(); if(S.first){ var f = S.first; S.first = null; onPos(f); } }
   S.id = id; if(typeof p !== 'string'){ go(p); C.fold(); return; }
   var t0 = Date.now(); Promise.resolve(C.sb.rpc('org_places')).then(function(r){ if(S !== me) return; var D = r && r.data, x = D && (D.places || []).filter(function(q){ return q.id === id && G.get(q.w); })[0]; if(D && D.now) G.skew(Math.round(D.now - (t0 + Date.now()) / 2)); if(x) go(x); else { stop(); C.toast(D ? T().gone : T().bad, true); } }, function(){ if(S === me){ stop(); C.toast(T().bad, true); } });
 }
-function stop(){ if(!S) return; S = null; cancelAnimationFrame(raf); if(X) X.stop(); if(box){ box.remove(); box = X = null; } arm(); C.changed(); }
+function stop(){ if(!S) return; S = null; clearInterval(raf); if(X) X.stop(); if(box){ box.remove(); box = X = null; } arm(); C.changed(); }
 
 w.CUGuide = {
   init:function(o){ C = o; if(!C.api) return; C.api.on('cu:pos', onPos); C.api.on('cu:tele', function(m){ if(!m) return; if(m.state){ linked = m.state === 'on'; if(!linked) H = null; } if(m.hud) H = m.hud; }); },

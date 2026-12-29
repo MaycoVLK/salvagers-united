@@ -2,7 +2,7 @@
    COURIERS UNITED · Le nuage de points, signature du site (prototype « CU en points », validé le 27/12/2026)
    Les mêmes points passent d'une forme à l'autre : hologramme du dashboard, première connexion, visite guidée,
    actions (commande, job, annonce…), équipages, logos d'organisation.
-     CUPts.engine(canvas, { zone, scope, n:nombre de points }) → { go(forme, { from, dur }), zone(z), paint(), stop() } ; zone = élément, ou fonction → rect
+     CUPts.engine(canvas, { zone, scope, n:nombre de points, eco:ms entre deux images, edge:contour sombre }) ; en éco, une forme avec sig() n'est redessinée que si sig() change → { go(forme, { from, dur }), zone(z), paint(), stop() } ; zone = élément, ou fonction → rect
      CUPts.shape : mascot({ name, st:'on'|'idle'|'alert'|'err' }), solo('crate'), crewed(places, pris, moi), hull({ name }), guide(…), cloud(img)…
      CUPts.play({ obj, t, s, from, land }) : une action, du bouton jusqu'à l'endroit où ça se range ;
      CUPts.begin(from) puis CUPts.end({ … }) ou CUPts.fail(texte) : la même, quand il faut attendre la base.
@@ -161,7 +161,7 @@ const g=cv.getContext('2d'),slow=OVL,scope=!!opt.scope,F={};let zone=opt.zone||c
 const sx=new Float32Array(NM),sy=new Float32Array(NM),view={x:0,y:0,s:0,base:0,yaw:0,pit:0},o4=[0,0,0,1,0,0],bx=new Float32Array(NM),by=new Float32Array(NM),bs=new Float32Array(NM),ba=new Float32Array(NM),bc=new Uint8Array(NM);let sweep=0,NP=0,dirty=null;
 /* 0 accent · 1 encre · 2 rouge · 3 couleur de l'organisation · 4… celles du logo : lues dans le style du site, donc aussi dans un thème d'organisation */
 const ink=v=>{const s=document.createElement('i');s.style.cssText='display:none;color:'+v;(cv.parentNode||document.body).appendChild(s);const c=getComputedStyle(s).color;s.remove();return c};
-const paint=()=>{look=document.documentElement.getAttribute('data-look')||'terminal';const c=getComputedStyle(cv);col2=c.getPropertyValue('--l-a2').trim()||c.color;COL=[c.color,ink('var(--ink, var(--text, #fff1da))'),ink('var(--danger, #ff5a48)'),ink('var(--og-a, var(--accent, #ffa43a))'),...(to&&to.pal||[])];F.lk='';dirty=null;kick()};
+const paint=()=>{look=document.documentElement.getAttribute('data-look')||'terminal';const c=getComputedStyle(cv);col2=c.getPropertyValue('--l-a2').trim()||c.color;COL=[c.color,ink('var(--ink, var(--text, #fff1da))'),ink('var(--danger, #ff5a48)'),ink('var(--og-a, var(--accent, #ffa43a))'),...(to&&to.pal||[])];F.lk='';dirty=null;sg=null;kick()};
 let mineTop=0;const go=(Sh,o={})=>{if(opt.zone&&!mineTop){mineTop=1;TOP++}from=cur.map(p=>[...p]);if(o.from){const r=cv.getBoundingClientRect(),z=rectOf(zone),m=.335*Math.min(z.width,z.height*1.12);from=from.map((p,i)=>[(o.from[0]-r.left-(z.left-r.left+z.width/2))/m+R[i][0]*.12,(o.from[1]-r.top-(z.top-r.top+z.height*.47))/m+R[i][1]*.07,0,.9,1]);snap=true}to=Sh;t0=o.at==null?performance.now():o.at;dur=o.dur||1100;paint()};
 const frame=now=>{const dt=Math.min(.05,(now-last)/1000||.016);last=now;const T=RM?1:now/1000,k=RM?9:(now-t0)/dur,w=cv.offsetWidth,h=cv.offsetHeight,dp=Math.min(LV?1:slow?1:1.5,devicePixelRatio||1);if(w!==W||h!==H||DP!==dp){W=w;H=h;DP=dp;cv.width=W*DP;cv.height=H*DP;has=false}
  const c=cv.getBoundingClientRect(),r=rectOf(zone),tv={x:r.left-c.left+r.width/2,y:r.top-c.top+r.height*(to.crew||to.flat&&!to.base||scope&&look==='bord'?.5:.47),s:(scope&&look==='bord'?.3:.335)*Math.min(r.width,r.height*1.12)*(to.flat&&!to.still?.95:1),base:to.base?1:0},f=!has||RM||snap||k>1.6?1:1-Math.exp(-dt*7);snap=false;for(const q in tv)view[q]=q==='base'?near(view[q],tv[q],1-Math.exp(-dt*6)):near(view[q],tv[q],f);
@@ -179,14 +179,16 @@ const frame=now=>{const dt=Math.min(.05,(now-last)/1000||.016);last=now;const T=
   if(COL[col]!==fs)g.fillStyle=g.strokeStyle=fs=COL[col];g.globalAlpha=al>1?1:al;if(fly&&has&&!RM&&look!=='retro'&&i&1){const dx=px-sx[i],dy=py-sy[i],l=Math.abs(dx)+Math.abs(dy);if(l>4&&l<400){g.lineWidth=s*.7;g.globalAlpha=al*.5;g.beginPath();g.moveTo(px-dx*1.5,py-dy*1.5);g.lineTo(px,py);g.stroke();g.globalAlpha=al>1?1:al}}
   if(LV>1&&al<.4&&i&1){sx[i]=px;sy[i]=py;continue}bx[NP]=px-s/2;by[NP]=py-s/2;bs[NP]=look==='retro'?Math.max(2,s*1.05):s;ba[NP]=LV>1&&al<.4?al*1.5:al>1?1:al;bc[NP++]=col;sx[i]=px;sy[i]=py}
  let la=-1;const dA=a=>{a=Math.round(a*24)/24;if(a!==la)g.globalAlpha=la=a};if(look==='neon'){const o=1.2+(fly?Math.sin(clamp(k,0,1)*3.1416)*7:0);g.fillStyle=col2;for(let i=0;i<NP;i++)if(!bc[i]){dA(ba[i]*.55);g.fillRect(bx[i]+o,by[i]+o*.5,bs[i],bs[i])}}
+ if(opt.edge){g.fillStyle='#000';for(let i=0;i<NP;i++){dA(ba[i]*.5);g.fillRect(bx[i]-1,by[i]-1,bs[i]+2,bs[i]+2)}}
  let lc=-1,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<NP;i++){if(bc[i]!==lc){lc=bc[i];g.fillStyle=COL[lc]}dA(ba[i]);const x=bx[i],y=by[i];g.fillRect(x,y,bs[i],bs[i]);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  {const m=Sc*1.9+20;dirty=[Math.max(0,Math.min(x0,Xc-m)-30),Math.max(0,Math.min(y0,Yc-m)-30),Math.min(W,Math.max(x1,Xc+m)+30),Math.min(H,Math.max(y1,Yc+m)+30)];dirty[2]=Math.max(0,dirty[2]-dirty[0]);dirty[3]=Math.max(0,dirty[3]-dirty[1]);if(fly)dirty=[0,0,W,H]}
  g.globalAlpha=1;if(look==='retro'){if(!F.pt||F.pd!==DP){const c=document.createElement('canvas');c.width=1;c.height=Math.round(3*DP);const x=c.getContext('2d');x.fillRect(0,0,1,DP);F.pt=g.createPattern(c,'repeat');F.pd=DP}g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.globalAlpha=.6;g.fillStyle=F.pt;g.fillRect(dirty[0]*DP|0,dirty[1]*DP|0,dirty[2]*DP|0,dirty[3]*DP|0);g.globalAlpha=1;g.globalCompositeOperation='source-over'}has=true}
-const tick=n=>{raf=0;if(!to||!zone)return;const d=n-last;if(d<(!opt.zone&&TOP?90:slow?31:0)){kick();return}
+let tm=0,sg=null;const eco=()=>performance.now()-t0<dur*1.7?31:opt.eco;
+const tick=n=>{raf=0;if(!to||!zone)return;const d=n-last;if(opt.eco){if(!cv.offsetWidth){kick();return}if(to.sig&&n-t0>dur*1.7){const s=to.sig();if(s===sg){kick();return}sg=s}else sg=null}if(d<(!opt.zone&&TOP?90:slow?31:0)){kick();return}
  const e=n-prev;prev=n;if(!slow&&e<250&&!(TOP&&!opt.zone)){lag+=(e-lag)*.06;if(lag>21&&++cnt>25&&LV<2){LV++;cnt=0;lag=17}else if(lag<=21)cnt=0}
  frame(n);if(!RM)kick();else if(n-t0<200)kick()};
-const kick=()=>{if(raf||!to||document.hidden||!seen||!cv.isConnected)return;raf=requestAnimationFrame(tick)};
-const me={go,paint,kick,zone(z){zone=z},get view(){return view},redo(ms){from=cur.map(p=>[...p]);t0=performance.now();dur=ms||520;kick()},stop(){if(mineTop){mineTop=0;TOP--}to=null;cancelAnimationFrame(raf);raf=0;ALL.delete(me);if(W)g.clearRect(0,0,W,H)},blank(){cur.forEach(p=>p[3]=0);has=false}};
+const kick=()=>{if(raf||tm||!to||document.hidden||!seen||!cv.isConnected)return;if(opt.eco){tm=setTimeout(()=>{tm=0;if(to)raf=requestAnimationFrame(tick)},eco());return}raf=requestAnimationFrame(tick)};
+const me={go,paint,kick,zone(z){zone=z},get view(){return view},redo(ms){from=cur.map(p=>[...p]);t0=performance.now();dur=ms||520;kick()},stop(){if(mineTop){mineTop=0;TOP--}to=null;cancelAnimationFrame(raf);clearTimeout(tm);raf=tm=0;ALL.delete(me);if(W)g.clearRect(0,0,W,H)},blank(){cur.forEach(p=>p[3]=0);has=false}};
 if(!opt.zone&&window.IntersectionObserver)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;if(!cv.isConnected)ALL.delete(me);kick()}).observe(cv);
 if(window.ResizeObserver)new ResizeObserver(()=>{if(cv.isConnected)kick()}).observe(cv);
 ALL.add(me);return me};

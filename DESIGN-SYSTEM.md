@@ -252,3 +252,4 @@ Prototype validé « CU en points ». Tout passe par `cu-points.js` (`window.CUP
 - `CUPts.engine(canvas, { n })` : nombre de points au choix (11 200 pour le globe, 3 100 pour la boussole).
 - La Map garde une seule scène : globe, pictogramme, photo et nom sont des formes de la même scène.
 - Boussole de l'overlay (`#cuGuide`) : sa boîte est la zone découpée dans la fenêtre de l'appli, la garder petite.
+- **En jeu, le jeu passe avant** : `CUPts.engine(canvas, { eco:50, edge:true })` redessine 20 fois par seconde au plus, et seulement si `sig()` de la forme change. Pas de `filter` CSS sur ce qui bouge (il doublait le coût) : contour par `edge` et `text-shadow`. Mesuré le 29/12/2026 : 14 % d'un cœur en virage, contre 50 % avant.

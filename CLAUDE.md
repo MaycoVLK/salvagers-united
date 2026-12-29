@@ -85,7 +85,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 ## Carrières, succès, cadres
 - Quatre carrières (vendeur, coursier, jobber, explorateur), rangs à 5, 15 et 25. Icônes : `cu-career.js` **et** `cu-custom.js` (mêmes formes) ; médailles : `cu-medal.js`.
 - **Explorateur** (`sql/2026-12-29-explorateur.sql`) : rang = lieux notés sur la Map, un par coin d'environ 2 km (`explorer_stats`, `CUKit.explorer`) ; 14 succès (`e_*`) attribués par la base (`explorer_eval`, déclencheurs). Public : le nombre et les succès, **jamais un nom de lieu ni une position**.
-- **Cadres jobber et explorateur** = scènes peintes de `cu-scenes.js` (décor peint une fois, puis ce qui bouge), chargé à la demande par `cu-achv.js` avec sa propre version `SCENES_V` (à incrémenter). Un nouveau cadre doit être une vraie scène complète, dans la famille de « Caverne luminescente » et « Vue sur la ville » : jamais un motif seul sur fond vide.
+- **Cadres jobber et explorateur, et sept cadres vendeur / coursier** (`fifteen`, `hearts`, `ammo`, `coins`, `shield`, `trail`, `crates`, refaits le 29/12/2026) = scènes peintes de `cu-scenes.js` (décor peint une fois, puis ce qui bouge), chargé à la demande par `cu-achv.js` avec sa propre version `SCENES_V` (à incrémenter). Un nouveau cadre doit être une vraie scène complète, dans la famille de « Caverne luminescente » et « Vue sur la ville » : jamais un motif seul sur fond vide.
 
 ## Secourisme
 - Un SOS est un job `category = 'rescue'` (`cu-rescue.js` partagé site + overlay, `sql/2026-12-21-secourisme.sql`) : 1 secouriste, 1 SOS à la fois, fermé après 15 min sans réponse.

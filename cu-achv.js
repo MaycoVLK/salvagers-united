@@ -194,7 +194,7 @@
     { key:'island', nameKey:'frameIsland', unlock:{ each:'e_suns' } },
     { key:'outpost', nameKey:'frameOutpost', unlock:{ each:'e_town' } }
   ];
-  var SCENE_KEYS = NEW_FRAMES.map(function(f){ return f.key; });
+  var SCENE_KEYS = NEW_FRAMES.map(function(f){ return f.key; }).concat('fifteen', 'hearts', 'ammo', 'coins', 'shield', 'trail', 'crates');   // les sept derniers : déclarés et débloqués dans cu-app.js
   function installFrames(){
     try{ NEW_FRAMES.forEach(function(f){ if(!SHOP_FRAMES.some(function(x){ return x.key === f.key; })) SHOP_FRAMES.push(f); }); }catch(e){ return; }
     var oMet = window.unlockRuleMet, oTxt = window.unlockRuleText, oApply = window.applyShopFrame, oFor = window.framesForReward;
@@ -224,7 +224,7 @@
   }
 
   /* scènes animées (canvas) : une seule boucle pour toutes, 40 images par seconde au plus, en pause hors écran et onglet caché. Les décors viennent de cu-scenes.js, chargé une fois, à la demande. */
-  var SCENES_V = 1, scenes = new Set(), raf = null, last = 0, asked = false;
+  var SCENES_V = 2, scenes = new Set(), raf = null, last = 0, asked = false;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   var io = window.IntersectionObserver ? new IntersectionObserver(function(es){ es.forEach(function(e){ var s = e.target.__cuScene; if(s) s.vis = e.isIntersecting; }); if(reduce) still(); kick(); }) : null;
   function still(){ if(window.CUScenes) scenes.forEach(function(s){ if(s.vis && !s.bg && sizeScene(s) !== false) window.CUScenes.draw(s, 0); }); }   // mouvement réduit : le décor, immobile

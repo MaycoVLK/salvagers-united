@@ -18,7 +18,7 @@
 
   var TXT = {
     fr:{
-      seller:'Vendeur', courier:'Coursier', jobber:'Jobber',
+      seller:'Vendeur', courier:'Coursier', jobber:'Jobber', explorer:'Explorateur',
       unit:{ seller:'ventes', courier:'livraisons', jobber:'missions' },
       earned:'aUEC gagnés', next:'encore {n} pour {r}', max:'Rang maximum',
       off:{ seller:'Pas encore de shop', courier:'Pas encore coursier', jobber:'Aucune mission' },
@@ -34,7 +34,7 @@
       emptyV:{ listings:'Rien en vente pour le moment.', blueprints:'Aucun blueprint proposé.', requests:'Aucun objet recherché.' }
     },
     en:{
-      seller:'Seller', courier:'Courier', jobber:'Jobber',
+      seller:'Seller', courier:'Courier', jobber:'Jobber', explorer:'Explorer',
       unit:{ seller:'sales', courier:'deliveries', jobber:'missions' },
       earned:'aUEC earned', next:'{n} more for {r}', max:'Top rank',
       off:{ seller:'No shop yet', courier:'Not a courier yet', jobber:'No mission yet' },
@@ -107,11 +107,13 @@
       var isCourier = c.prof && (c.prof.is_courier || c.prof.role === 'admin');
       var extra = await Promise.all([
         safe(function(){ return c.shop ? fetchSellerShopStats(id) : null; }),
-        safe(function(){ return isCourier ? fetchCourierCareerStats(id) : null; })
+        safe(function(){ return isCourier ? fetchCourierCareerStats(id) : null; }),
+        safe(function(){ return window.CUKit && window.CUKit.explorer ? window.CUKit.explorer(id) : 0; })
       ]);
       if(extra[0]){ c.stats.sales = extra[0].salesCount || 0; c.stats.sellEarned = extra[0].totalEarned || 0; }
       c.stats.deliveries = extra[1] ? (extra[1].deliveries || 0) : 0;
       c.stats.delivEarned = extra[1] ? (extra[1].totalEarned || 0) : 0;
+      c.stats.places = extra[2] || 0;
       c.stats.ready = true;
       if(window.CUAch){
         c.ach = await window.CUAch.load(id, true); var n = 0;
@@ -143,7 +145,8 @@
     var data = {
       seller:{ on:!!c.shop, n:s.sales, earned:s.sellEarned },
       courier:{ on:!!(p.is_courier || p.role === 'admin'), n:s.deliveries, earned:s.delivEarned },
-      jobber:{ on:(s.jobs || 0) > 0 || own || !!me(), n:s.jobs, earned:s.jobsEarned }
+      jobber:{ on:(s.jobs || 0) > 0 || own || !!me(), n:s.jobs, earned:s.jobsEarned },
+      explorer:{ on:(s.places || 0) > 0, n:s.places }
     };
     return window.CUCareer ? window.CUCareer.html(data, { own:own, lang:L(), fmt:fmt }) : '';
   }
@@ -151,7 +154,7 @@
   // insignes de rang (à la Discord) : seulement les carrières commencées
   function badges(c){
     var K = window.CUCareer, s = c.stats || {}; if(!K || !s.ready) return '';
-    var h = [['seller', s.sales], ['courier', s.deliveries], ['jobber', s.jobs]].filter(function(x){ return x[1] > 0; }).map(function(x){
+    var h = [['seller', s.sales], ['courier', s.deliveries], ['jobber', s.jobs], ['explorer', s.places]].filter(function(x){ return x[1] > 0; }).map(function(x){
       var r = K.of(x[0], x[1]), n = T()[x[0]] + ' · ' + K.label(r.key, L());
       return '<span class="cu-ph-bdg c-' + x[0] + '" role="img" title="' + esc(n) + '" aria-label="' + esc(n) + '">' + K.svg(x[0], r.tier) + '</span>';
     }).join('');
@@ -221,7 +224,7 @@
 
   /* ------------------------------------------------------------------ corps de la page : shop (onglets) + vitrine de succès
      Le shop garde ses grilles d'origine (index.html) : on les range dans des onglets au lieu de trois
-     longues sections empilées, et les succès des 3 carrières passent dans une colonne compacte. */
+     longues sections empilées, et les succès des 4 carrières passent dans une colonne compacte. */
   var TABS = [['listings', 'sw-listings'], ['blueprints', 'sw-blueprints'], ['requests', 'sw-requests']];
   var tab = 'listings', tcCareer = 'all';
   try{ tab = localStorage.getItem('cu-co-tab') || 'listings'; }catch(e){}
@@ -318,7 +321,7 @@
         else if(a === 'back'){ try{ viewingProfileId = null; }catch(err){} routeApp(); }
         else if(a === 'cta'){
           var k = b.getAttribute('data-v');
-          if(k === 'jobber') window.CU.go('jobs'); else if(k === 'seller') openSellerShopEdit(); else openSettings();
+          if(k === 'jobber') window.CU.go('jobs'); else if(k === 'explorer'){ window.CU.go('org'); if(window.CUOrg) window.CUOrg.open('map'); } else if(k === 'seller') openSellerShopEdit(); else openSettings();
         }
       }catch(err){ console.error(err); }
     });

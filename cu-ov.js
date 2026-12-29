@@ -46,7 +46,7 @@ var TX = {
     errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.' },
     upd:{ b:'Mise à jour', t:'Nouvelle version disponible : un clic l\'installe, tu restes sur le même écran', set:'Recharger l\'overlay' },
     s:{ look:'Style, sur le site et ici', fmt:'Format', fmts:[['large', 'Grand'], ['compact', 'Compact']], op:'Opacité', mini:'Mon état, en jeu', snd:'Sons', jobs:'Alerte nouveaux jobs', lang:'Langue', on:'Oui', off:'Non', logout:'Se déconnecter', test:'Tester une alerte', keys:'Raccourcis' },
-    car:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } },
+    car:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur', explorer:'Explorateur', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', scout:'Éclaireur', pathfinder:'Pisteur', cartographer:'Cartographe', pioneer:'Pionnier', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } },
     elev:'Star Citizen tourne en administrateur : Windows bloque alors Alt+M et Alt+J pour l\'overlay. Alt+F6 marche toujours. Pour tout retrouver, lance le jeu normalement (sans les droits administrateur).',
     notif:{ org_request:['Organisation', 'Un joueur veut entrer dans ton organisation.'], org_in:['Bienvenue', 'Tu fais maintenant partie d\'une organisation.'], seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
       client_resource_offer:['Nouvelle offre', 'Un vendeur propose ton objet recherché.'], seller_resource_offer:['Ton offre a évolué', 'Du nouveau sur un objet recherché.'],
@@ -64,7 +64,7 @@ var TX = {
     errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.' },
     upd:{ b:'Update', t:'New version available: one click installs it, you stay on the same screen', set:'Reload the overlay' },
     s:{ look:'Style, on the site and here', fmt:'Format', fmts:[['large', 'Large'], ['compact', 'Compact']], op:'Opacity', mini:'My status, in game', snd:'Sounds', jobs:'New job alerts', lang:'Language', on:'On', off:'Off', logout:'Sign out', test:'Test an alert', keys:'Shortcuts' },
-    car:{ jobber:'Jobber', courier:'Courier', seller:'Seller', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } },
+    car:{ jobber:'Jobber', courier:'Courier', seller:'Seller', explorer:'Explorer', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', scout:'Scout', pathfinder:'Pathfinder', cartographer:'Cartographer', pioneer:'Pioneer', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } },
     elev:'Star Citizen is running as administrator: Windows blocks Alt+M and Alt+J for the overlay. Alt+F6 still works. To get everything back, start the game normally (without administrator rights).',
     notif:{ org_request:['Organization', 'A player wants to join your organization.'], org_in:['Welcome', 'You\'re now part of an organization.'], seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
       client_resource_offer:['New offer', 'A seller offers your wanted item.'], seller_resource_offer:['Your offer changed', 'News about a wanted item.'],
@@ -394,10 +394,10 @@ function subscribePresence(){
 
 /* ------------------------------------------------------------------ succès et rangs : annoncés même en jeu */
 var ACH_LBL = { fr:{ courier:{jawas_food:"Jawa's food", first_delivery:"Première livraison", five_deliveries:"5 livraisons", veteran:"Coursier fiable", lightning:"Rapide comme l'éclair", this_is_the_way:"This is the way", trunk_contents:"What is that in your trunk, sir?", dangerous_deliveries:"Dangerous Deliveries", raising_army:"Are you raising an army?", paperwork:"Do you have the paperwork for that?", pyrolowda:"Pyrolowda", keegabelta:"Keegabelta", stantawalla:"Stantawalla", special_delivery:"Special Delivery"}, seller:{jawas_food:"Jawa's food", first_sale:"Première vente", first_courier_sale:"Première vente via coursier", five_sales:"5 ventes effectuées", pockets_full:"You had all that in your pockets?!", good_fences:"Good fences make good neighbors", crafter_confirmed:"Crafter confirmed", not_stolen:"It wasn't stolen, I swear !", couldnt_be_bothered:"I couldn't be bothered", your_wish:"Your wish is my command", crafterrrrr:"Crafterrrrr", made_with_love:"Made with love", better_than_wikelo:"Better than Wikelo", masta_thanks:"Masta Thanks"} }, en:{ courier:{jawas_food:"Jawa's food", first_delivery:"First delivery", five_deliveries:"5 deliveries", veteran:"Reliable courier", lightning:"Lightning fast", this_is_the_way:"This is the way", trunk_contents:"What is that in your trunk, sir?", dangerous_deliveries:"Dangerous Deliveries", raising_army:"Are you raising an army?", paperwork:"Do you have the paperwork for that?", pyrolowda:"Pyrolowda", keegabelta:"Keegabelta", stantawalla:"Stantawalla", special_delivery:"Special Delivery"}, seller:{jawas_food:"Jawa's food", first_sale:"First sale", first_courier_sale:"First sale via courier", five_sales:"5 sales made", pockets_full:"You had all that in your pockets?!", good_fences:"Good fences make good neighbors", crafter_confirmed:"Crafter confirmed", not_stolen:"It wasn't stolen, I swear !", couldnt_be_bothered:"I couldn't be bothered", your_wish:"Your wish is my command", crafterrrrr:"Crafterrrrr", made_with_love:"Made with love", better_than_wikelo:"Better than Wikelo", masta_thanks:"Masta Thanks"} } };
-var RK = { jobber:['freelancer','mercenary','veteran','legend'], courier:['rookie','junior','senior','master'], seller:['novice','trader','merchant','tycoon'] };
+var RK = { jobber:['freelancer','mercenary','veteran','legend'], courier:['rookie','junior','senior','master'], seller:['novice','trader','merchant','tycoon'], explorer:['scout','pathfinder','cartographer','pioneer'] };
 var carBusy = false;
 function rankAt(n){ return n >= 25 ? 3 : n >= 15 ? 2 : n >= 5 ? 1 : 0; }
-function achTxt(c, k, w){ if(c === 'jobber'){ try{ return window.CUAch.careers.jobber[w](k); }catch(e){} } return w === 'name' ? (ACH_LBL[CFG.lang === 'en' ? 'en' : 'fr'][c] || {})[k] || k : ''; }
+function achTxt(c, k, w){ if(c === 'jobber' || c === 'explorer'){ try{ return window.CUAch.careers[c][w](k); }catch(e){} } return w === 'name' ? (ACH_LBL[CFG.lang === 'en' ? 'en' : 'fr'][c] || {})[k] || k : ''; }
 async function loadCareer(){
   var id = me(); if(!id || carBusy) return; carBusy = true;
   try{
@@ -408,12 +408,13 @@ async function loadCareer(){
       safe(sb.from('marketplace_inquiries').select('id', { count:'exact', head:true }).eq('seller_id', id).eq('status', 'completed').is('order_id', null)),
       safe(sb.from('job_achievements').select('key').eq('user_id', id)), safe(sb.from('courier_achievements').select('key').eq('courier_id', id)), safe(sb.from('seller_achievements').select('key').eq('seller_id', id))]);
     if(q.some(function(r){ return !r || r.error; })) return;
-    var js = q[0].data || {}, n = { jobber:(js.validated || 0) + (js.completed || 0), courier:q[1].count || 0, seller:(q[2].count || 0) + (q[3].count || 0) }, x = t().car, key = 'cuo-car:' + id, prev = null, cur = { a:[], r:{} };
-    ['jobber', 'courier', 'seller'].forEach(function(c, i){ (q[4 + i].data || []).forEach(function(r){ cur.a.push(c + ':' + r.key); }); cur.r[c] = rankAt(n[c]); });
+    q.push(await safe(sb.from('explorer_achievements').select('key').eq('user_id', id)) || {}); var places = window.CUKit && window.CUKit.explorer ? await window.CUKit.explorer(id, true) : 0;
+    var js = q[0].data || {}, n = { jobber:(js.validated || 0) + (js.completed || 0), courier:q[1].count || 0, seller:(q[2].count || 0) + (q[3].count || 0), explorer:places }, x = t().car, key = 'cuo-car:' + id, prev = null, cur = { a:[], r:{} };
+    ['jobber', 'courier', 'seller', 'explorer'].forEach(function(c, i){ (q[4 + i].data || []).forEach(function(r){ cur.a.push(c + ':' + r.key); }); cur.r[c] = rankAt(n[c]); });
     try{ prev = JSON.parse(lsGet(key, 'null')); }catch(e){}
     lsSet(key, JSON.stringify(cur)); if(!prev) return;   // première fois sur cet appareil : on mémorise sans annoncer tout l'historique
     var say = cur.a.filter(function(k){ return prev.a.indexOf(k) === -1; }).slice(0, 4).map(function(ck){ var c = ck.split(':')[0], k = ck.split(':')[1]; return { medal:window.CUMedal ? CUMedal.svg(c, k) : '', k:x.newAch + ' · ' + x[c], title:achTxt(c, k, 'name'), text:achTxt(c, k, 'desc') }; });
-    ['jobber', 'courier', 'seller'].forEach(function(c){ if(prev.r && cur.r[c] > (prev.r[c] || 0)) say.push({ k:x.newRank + ' · ' + x[c], title:x.rk[RK[c][cur.r[c]]] }); });
+    ['jobber', 'courier', 'seller', 'explorer'].forEach(function(c){ if(prev.r && cur.r[c] > (prev.r[c] || 0)) say.push({ k:x.newRank + ' · ' + x[c], title:x.rk[RK[c][cur.r[c]]] }); });
     say.forEach(function(o, i){ setTimeout(function(){ show(Object.assign({ kind:'ach', icon:'trophy', ms:14000, sound:'ach', action:function(){ go('company'); } }, o)); }, 400 + i * 1200); });
   }catch(e){ console.warn('career', e); }finally{ carBusy = false; }
 }
@@ -611,6 +612,7 @@ var TSTEPS = [
   { s:['@.cu-orgp .og-br', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', tab:'qg', k:'brief' },
   { s:['@.cu-orgp [data-cu-map]', '@.cu-orgp', '#stage'], go:'org', tab:'map', k:'map' },
   { s:['@.sp-cohost .cu-ph', '#stage'], go:'company', k:'profile' },
+  { s:['@.cu-tc-g[data-g="explorer"]', '@.sp-ach', '#stage'], go:'company', cotab:'ach', k:'explorer' },
   { s:['@.sp-trade', '#stage'], go:'trade', k:'sell' }, { s:['@.spx.scr', '@#cuRefPage', '#stage'], go:'refinery', k:'refinery' },
   { s:['@.cu-mp-pop'], go:'radio', k:'music' }, { s:['@.cu-mp-pop .cu-mp-mk', '@.cu-mp-pop'], go:'radio', k:'myradio' },
   { s:['@.cu-arc-grid'], go:'arcade', k:'arcade' }, { s:['@.cu-arc-gc.is-chess'], go:'arcade', k:'chess' },
@@ -629,6 +631,7 @@ var TOUR = {
       ['L\'ordre du jour', 'Ce que ton chef ou tes officiers ont prévu, en tête du QG et sur ton dashboard. Un titre, un mot, une photo.'],
       ['La Map', 'Les bons coins de ton organisation. Choisis un lieu, tape /showlocation une fois dans le chat, et suis le ruban jusqu\'à sa photo.'],
       ['Ton profil', 'Ta bannière et son cadre animé, tes chiffres, tes annonces et tes succès. Les autres joueurs voient la même page.'],
+      ['Explorateur', 'Les lieux que tu notes font monter ton rang. 14 succès à trouver : ceux marqués d\'un losange donnent un cadre animé.'],
       ['Commerce', 'Trois routes calculées depuis ta position. Celle que tu prends reste affichée en jeu, overlay replié.'],
       ['Raffinerie', 'Le minerai, le lieu, le temps restant. Le compte à rebours reste à l\'écran et une alerte te prévient.'],
       ['La radio de bord', 'Les stations créées par les joueurs. La musique continue quand tu retournes en jeu.'],
@@ -656,6 +659,7 @@ var TOUR = {
       ['The order of the day', 'What your leader or officers have planned, at the top of the HQ and on your dashboard. A title, a few words, a photo.'],
       ['The Map', 'Your organization\'s best spots. Pick a place, type /showlocation once in the chat, and follow the ribbon to its photo.'],
       ['Your profile', 'Your banner and its animated frame, your numbers, your listings and achievements. Other players see the same page.'],
+      ['Explorer', 'The places you save raise your rank. 14 achievements to find: the ones with a diamond unlock an animated frame.'],
       ['Trade', 'Three routes computed from your location. The one you take stays on screen in game, overlay folded.'],
       ['Refinery', 'The ore, the place, the time left. The countdown stays on screen and an alert tells you when it\'s ready.'],
       ['The onboard radio', 'Stations made by players. The music keeps playing when you go back to the game.'],
@@ -722,13 +726,13 @@ function tourGo(i){
   if(tourTab(st, seq)) return;
   tourRender(); tourPlace();
 }
-/* l'onglet de l'organisation est « cliqué » lui aussi (l'organisation peut finir de se charger après la page) */
+/* l'onglet de l'organisation ou de la boutique est « cliqué » lui aussi (la page peut finir de se charger après) */
 function tourTab(st, seq, n){
-  var w = ew(), tab = st.tab && ready && w && w.document.querySelector('.cu-orgp [data-ogt="' + st.tab + '"]');
-  if(st.tab && !tab && (n || 0) < 6) setTimeout(function(){ if(seq === tourSeq && tourOn) tourTab(st, seq, (n || 0) + 1); }, 400);
-  if(!tab || tab.getAttribute('aria-pressed') === 'true') return false;
-  tourTap = ['@.cu-orgp [data-ogt="' + st.tab + '"]']; tourRender(); tourPlace();
-  var open = function(){ if(seq !== tourSeq || !tourOn) return; tourTap = null; try{ w.CUOrg.open(st.tab); }catch(e){} setTimeout(function(){ if(seq === tourSeq) tourPlace(); }, 350); };
+  var w = ew(), k = st.cotab || st.tab, q = st.cotab ? '[data-cotab="' + k + '"]' : '.cu-orgp [data-ogt="' + k + '"]', tab = k && ready && w && w.document.querySelector(q);
+  if(k && !tab && (n || 0) < 6) setTimeout(function(){ if(seq === tourSeq && tourOn) tourTab(st, seq, (n || 0) + 1); }, 400);
+  if(!tab || tab.getAttribute('aria-pressed') === 'true' || tab.getAttribute('aria-selected') === 'true') return false;
+  tourTap = ['@' + q]; tourRender(); tourPlace();
+  var open = function(){ if(seq !== tourSeq || !tourOn) return; tourTap = null; try{ (st.cotab ? w.CUSp.coTab : w.CUOrg.open)(k); }catch(e){} setTimeout(function(){ if(seq !== tourSeq) return; var x = st.cotab && w.document.querySelector('.cu-tc-g[data-g="explorer"]'); if(x) x.scrollIntoView({ block:'center' }); setTimeout(function(){ if(seq === tourSeq) tourPlace(); }, x ? 120 : 0); }, 380); };
   if(w.CUKit && w.CUKit.tap) setTimeout(function(){ if(seq === tourSeq && tourOn) w.CUKit.tap(tab).then(open, open); }, 420); else open();
   return true;
 }

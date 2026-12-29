@@ -264,7 +264,7 @@ w.CUZone = function(X){
   async function save(){
     var t = T(), n = String(D.n || '').trim(), er = el.querySelector('.og-err'), me0 = D; if(busy) return; if(n.length < 3){ er.textContent = t.need; er.hidden = false; return; } if(D.ph.some(function(x){ return x.busy; })) return;
     busy = true; var b = el.querySelector('[data-zn=save]'), lab = b.textContent, old = D.id && get(D.id), o = { n:n, poly:rd(D.poly), ph:[] }, r, c; b.disabled = true; b.textContent = t.busy;
-    try{ for(var i = 0; i < D.ph.length; i++) o.ph.push(await X.send(D.ph[i])); r = await X.rpc('org_plot_save', { p_zone:Z.id, p_plot:o }); if(r.error) throw r.error; }
+    try{ for(var i = 0; i < D.ph.length; i++) o.ph.push(await X.send(D.ph[i])); r = await X.rpc('org_plot_save', { p_zone:Z.id, p_plot:o }); if(r.error) throw r.error; try{ d.dispatchEvent(new Event('cu:places')); }catch(e){} }
     catch(e){ busy = false; console.warn('org plot', e); X.toast(X.errMsg(e), true); if(b.isConnected){ b.disabled = false; b.textContent = lab; } X.reload(); return; }
     busy = false; if(old){ X.wipe((old.ph || []).filter(function(u){ return o.ph.indexOf(u) === -1; })); Object.assign(old, o); } else { var u = Z.plots.map(col), k = 0; while(u.indexOf(k) !== -1 && k < 7) k++; Z.plots.push(Object.assign(o, { id:r.data, uid:X.me(), by:X.name(), c:k })); }
     X.saved(Z); X.reload(); if(D !== me0 || !el || !el.isConnected) return; c = mid(o.poly); D = null; M = 'view'; pick = -1; fit(); plan(); head(); panel(); wave = { x:c[0], y:c[1], t:performance.now() / 1000 }; X.E().redo(900); X.toast(fill(t.savedP, { n:n }));

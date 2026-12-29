@@ -294,7 +294,7 @@ body.sp-on.sp-own .wrap > footer{ margin-top:40px; }
 .spx .sp-jrow{ height:auto !important; min-height:76px; grid-template-columns:70px 44px minmax(0, 1fr) 150px 170px !important; padding-top:10px; padding-bottom:10px; }
 .spx .sp-jd{ padding:24px; display:flex; flex-direction:column; gap:16px; position:sticky; top:92px; }
 /* entreprise */
-.spx .sp-ranks{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; }
+.spx .sp-ranks{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:20px; } @media (max-width:1700px){ .spx .sp-ranks{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 .spx .sp-ach{ color:var(--ink2); }
 
 /* ---------- en-tête de quai des autres écrans ---------- */

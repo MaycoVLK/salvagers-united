@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-29-explorateur', at:'2026-12-29',
+    fr:{ t:'Nouvelle carrière : explorateur', s:'Chaque lieu que tu notes sur la Map te fait grimper, d\'Éclaireur à Pionnier. 14 succès à trouver, et six cadres animés à gagner : bivouac, aurore, lac souterrain, épave, avant-poste et trois soleils. Les cinq cadres des jobs sont redessinés aussi.' },
+    en:{ t:'New career: explorer', s:'Every place you save on the Map moves you up, from Scout to Pioneer. 14 achievements to find, and six animated frames to win: bivouac, aurora, underground lake, derelict, outpost and three suns. The five job frames have been redrawn too.' },
+    site:['explorer'], overlay:['explorer'] },
   { id:'2026-12-29-map', at:'2026-12-29',
     fr:{ t:'La Map de ton organisation', s:'Un bon coin à garder ? Note-le avec sa photo vue du dessus, ses ressources et ses accès : toute ton organisation le retrouve. Chacun peut y prendre sa parcelle, et l\'overlay t\'y emmène en vol, jusqu\'à la photo du lieu.' },
     en:{ t:'Your organization\'s Map', s:'Found a spot worth keeping? Save it with a photo from above, its resources and its access: your whole organization finds it again. Everyone can claim a plot there, and the overlay flies you to it, right up to the photo of the place.' },

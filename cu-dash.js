@@ -70,7 +70,7 @@
   // nouveau rang : la médaille en points, une fois (la première lecture sur cet appareil sert de repère). L'overlay a ses propres alertes.
   function rankUp(uid, o){
     if(!window.CUCareer || document.documentElement.classList.contains('cu-ovengine')) return;
-    var n = { jobber:o.jobs, courier:o.deliveries, seller:o.sales }, k = 'cu-ranks:' + uid, old = null, now = {}, up = null; Object.keys(n).forEach(function(c){ now[c] = window.CUCareer.of(c, n[c]).tier; });
+    var n = { jobber:o.jobs, courier:o.deliveries, seller:o.sales, explorer:o.places || 0 }, k = 'cu-ranks:' + uid, old = null, now = {}, up = null; Object.keys(n).forEach(function(c){ now[c] = window.CUCareer.of(c, n[c]).tier; });
     try{ old = JSON.parse(localStorage.getItem(k)); }catch(e){} var save = function(){ try{ localStorage.setItem(k, JSON.stringify(now)); }catch(e){} };
     if(!old){ save(); return; } Object.keys(now).forEach(function(c){ if(now[c] > (old[c] || 1)) up = c; }); if(!up){ save(); return; }
     var P = window.CUPts; if(!P || P.busy() || document.hidden || (window.CUStart && window.CUStart.due()) || document.querySelector('.cu-tv, .cu-jmodal, .cu-rs, .cu-dlg, .modal-overlay:not([hidden])')){ C.careerAt = Date.now() - 270000; return; }   // pas le moment : on réessaie bientôt
@@ -84,6 +84,7 @@
     if(st){ out.jobs = (st.validated || 0) + (st.completed || 0); out.jobsEarned = st.earned || 0; }
     if(out.courier){ try{ var c = await fetchCourierCareerStats(uid); if(c){ out.deliveries = c.deliveries || 0; out.delivEarned = c.totalEarned || 0; } }catch(e){} }
     try{ var sh = await sb.from('marketplace_shops').select('id').eq('id', uid).maybeSingle(); if(sh && sh.data){ out.shop = true; var ss = await fetchSellerShopStats(uid); if(ss){ out.sales = ss.salesCount || 0; out.sellEarned = ss.totalEarned || 0; } } }catch(e){}
+    try{ out.places = await window.CUKit.explorer(uid); }catch(e){ out.places = 0; }
     C.career = out; C.careerAt = Date.now(); rankUp(uid, out);
   }
   async function refreshData(force){
@@ -178,7 +179,8 @@
     var cards = c && window.CUCareer ? window.CUCareer.html({
       seller:{ on:c.shop, n:c.sales, earned:c.sellEarned },
       courier:{ on:c.courier, n:c.deliveries, earned:c.delivEarned },
-      jobber:{ on:true, n:c.jobs, earned:c.jobsEarned }
+      jobber:{ on:true, n:c.jobs, earned:c.jobsEarned },
+      explorer:{ on:c.places > 0, n:c.places }
     }, { own:true, lang:L(), fmt:fmt, cta:'data-dk' }) : '';
     return '<section class="cu-dk-t cu-dk-car" style="--i:3"><header><h3>' + esc(t.career) + '</h3><button type="button" class="mk-link" data-dk="company">' + esc(t.careerGo) + '</button></header>' +
       (cards ? '<div class="cu-ph-careers">' + cards + '</div>' : '<p class="cu-dk-sub">…</p>') + '</section>';
@@ -273,7 +275,7 @@
       else if(a === 'order'){ var c = d.querySelector('#clientCurrentOrders [data-order-id="' + id + '"], #clientCurrentOrders [data-id="' + id + '"]') || $('cuD-cur'); if(c) c.scrollIntoView({ behavior:'smooth', block:'start' }); }
       else if(a === 'newEvent'){ if(window.CUJobs) window.CUJobs.form('event'); }
       else if(a === 'company') window.CU.go('company');
-      else if(a === 'cta'){ var k = b.getAttribute('data-v'); if(k === 'courier'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('courier'); }catch(err){} }, 300); } else if(k === 'jobber') window.CU.go('jobs'); else window.CU.go('company'); }
+      else if(a === 'cta'){ var k = b.getAttribute('data-v'); if(k === 'courier'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('courier'); }catch(err){} }, 300); } else if(k === 'jobber') window.CU.go('jobs'); else if(k === 'explorer'){ window.CU.go('org'); if(window.CUOrg) window.CUOrg.open('map'); } else window.CU.go('company'); }
       else if(a === 'market') window.CU.go('market');
       else if(a === 'rfAck'){ if(window.CURefinery) window.CURefinery.ack(b.getAttribute('data-id')); }
       else if(a === 'rf' || a === 'q-refinery'){ if(window.CURefinery) window.CURefinery.open(); }

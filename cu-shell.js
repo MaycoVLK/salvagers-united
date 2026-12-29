@@ -42,7 +42,7 @@
           { k:'jobs', t:'Jobs', h:'Publie ou décroche un contrat', s:['Primes, escortes, taxi, minage, salvage, events','Accepte, joue : l\'organisateur valide ta mission','Récompense en aUEC, réglée en jeu'], c:'Voir le tableau' },
           { k:'crew', t:'Crew', h:'Monte ton équipage maintenant', s:['« Ma dispo » : crewman, coursier ou les deux','Tu apparais sur le site, l\'overlay et Discord','Ta dispo se coupe toute seule à la fin'], c:'Voir qui est dispo' },
           { k:'deliver', t:'Livraisons', h:'Deviens coursier', s:['Accepte des commandes près de toi','Achète et transporte la marchandise','Touche ta commission et monte en rang'], c:'Devenir coursier' },
-          { k:'career', t:'Carrières', h:'Progresse et débloque', s:['Rangs jobber, coursier et vendeur','Succès vérifiés par le site, jamais déclarés à la main','Cadres animés à afficher sur ta bannière'], c:'Voir les carrières' }
+          { k:'career', t:'Carrières', h:'Progresse et débloque', s:['Rangs jobber, coursier, vendeur et explorateur','Succès vérifiés par le site, jamais déclarés à la main','Cadres animés à afficher sur ta bannière'], c:'Voir les carrières' }
         ],
         liveK:'02', liveT:'En ce moment dans le \'verse', liveS:'Les contrats ouverts et les joueurs prêts à embarquer, en direct.',
         jobsT:'Derniers jobs ouverts', jobsAll:'Tout le tableau', jobsNone:'Aucun job ouvert pour le moment. Sois le premier à en publier un.', reward:'aUEC', anySys:'Tous systèmes', seats:'places',
@@ -50,8 +50,8 @@
         crewTx:'Coche « Ma dispo » (crewman, coursier ou les deux) : tu apparais ici, dans l\'overlay en jeu et dans le salon Discord.',
         cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', other:'Autre' }, pirate:'Pirate',
         roleN:{ pilot:'Pilote', gunner:'Tourelle', engineer:'Ingénieur', medic:'Médecin', fighter:'Chasseur', fps:'FPS', cargo:'Cargo', mining:'Minage', salvage:'Salvage' },
-        rankK:'03', rankT:'Trois carrières, un seul profil', rankS:'Chaque mission, chaque livraison et chaque vente compte. Les rangs et les succès débloquent des cadres animés pour ta bannière.',
-        trackC:'Carrière coursier', trackS:'Carrière vendeur', trackJ:'Carrière jobber', unitC:'livraisons', unitS:'ventes', unitJ:'missions',
+        rankK:'03', rankT:'Quatre carrières, un seul profil', rankS:'Chaque mission, chaque livraison, chaque vente et chaque lieu noté compte. Les rangs et les succès débloquent des cadres animés pour ta bannière.',
+        trackC:'Carrière coursier', trackS:'Carrière vendeur', trackJ:'Carrière jobber', trackE:'Carrière explorateur', unitE:'lieux notés', unitC:'livraisons', unitS:'ventes', unitJ:'missions',
         freshK:'04', freshT:'Et aussi : le marché', freshS:'Du matériel crafté et des blueprints vendus par des joueurs. Récupère-les en jeu, ou fais-les livrer par un coursier.', freshAll:'Voir le marché',
         faqK:'05', faqT:'Questions fréquentes',
         faq:[
@@ -91,7 +91,7 @@
           { k:'jobs', t:'Jobs', h:'Post or take a contract', s:['Bounties, escorts, taxi, mining, salvage, events','Accept, play: the host approves your mission','Reward in aUEC, settled in game'], c:'Open the board' },
           { k:'crew', t:'Crew', h:'Build your crew right now', s:['“My availability”: crewman, courier or both','You show up on the site, the overlay and Discord','It turns itself off at the end'], c:'See who\'s available' },
           { k:'deliver', t:'Deliveries', h:'Become a courier', s:['Accept orders near you','Buy and haul the cargo','Earn your commission and rank up'], c:'Become a courier' },
-          { k:'career', t:'Careers', h:'Progress and unlock', s:['Jobber, courier and seller ranks','Achievements checked by the site, never self-reported','Animated frames for your banner'], c:'See the careers' }
+          { k:'career', t:'Careers', h:'Progress and unlock', s:['Jobber, courier, seller and explorer ranks','Achievements checked by the site, never self-reported','Animated frames for your banner'], c:'See the careers' }
         ],
         liveK:'02', liveT:'Right now in the \'verse', liveS:'Open contracts and players ready to board, live.',
         jobsT:'Latest open jobs', jobsAll:'Whole board', jobsNone:'No open job right now. Be the first to post one.', reward:'aUEC', anySys:'Any system', seats:'seats',
@@ -99,8 +99,8 @@
         crewTx:'Hit “My availability” (crewman, courier or both): you show up here, in the in-game overlay and in the Discord channel.',
         cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', other:'Other' }, pirate:'Pirate',
         roleN:{ pilot:'Pilot', gunner:'Gunner', engineer:'Engineer', medic:'Medic', fighter:'Fighter', fps:'FPS', cargo:'Cargo', mining:'Mining', salvage:'Salvage' },
-        rankK:'03', rankT:'Three careers, one profile', rankS:'Every mission, delivery and sale counts. Ranks and achievements unlock animated frames for your banner.',
-        trackC:'Courier career', trackS:'Seller career', trackJ:'Jobber career', unitC:'deliveries', unitS:'sales', unitJ:'missions',
+        rankK:'03', rankT:'Four careers, one profile', rankS:'Every mission, delivery, sale and saved place counts. Ranks and achievements unlock animated frames for your banner.',
+        trackC:'Courier career', trackS:'Seller career', trackJ:'Jobber career', trackE:'Explorer career', unitE:'places saved', unitC:'deliveries', unitS:'sales', unitJ:'missions',
         freshK:'04', freshT:'Also: the market', freshS:'Crafted gear and blueprints sold by players. Pick them up in game, or have a courier deliver them.', freshAll:'Open the market',
         faqK:'05', faqT:'FAQ',
         faq:[
@@ -675,7 +675,7 @@
       '</div></section>' +
 
     '<section class="cu-l-sec" id="cuLCareers">' + secHead(L.rankK, L.rankT, L.rankS) +
-      '<div class="cu-tracks cu-tracks-3">' + trackHtml(L.trackJ, L.unitJ, ['freelancer','mercenary','veteran','legend'], 'jobber') + trackHtml(L.trackC, L.unitC, ['rookie','junior','senior','master'], 'courier') + trackHtml(L.trackS, L.unitS, ['novice','trader','merchant','tycoon'], 'seller') + '</div></section>' +
+      '<div class="cu-tracks">' + trackHtml(L.trackJ, L.unitJ, ['freelancer','mercenary','veteran','legend'], 'jobber') + trackHtml(L.trackC, L.unitC, ['rookie','junior','senior','master'], 'courier') + trackHtml(L.trackS, L.unitS, ['novice','trader','merchant','tycoon'], 'seller') + trackHtml(L.trackE, L.unitE, ['scout','pathfinder','cartographer','pioneer'], 'explorer') + '</div></section>' +
 
     '<section class="cu-l-sec cu-l-minor">' + secHead(L.freshK, L.freshT, L.freshS, '<button type="button" class="mk-link" data-l="market">' + esc(L.freshAll) + ' ›</button>') +
       '<div class="marketplace-grid cu-l-fresh" id="cuLFresh"></div></section>' +

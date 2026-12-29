@@ -1,9 +1,11 @@
 /* =====================================================================
-   COURIERS UNITED · Succès (vitrine commune aux 3 carrières) + succès JOBBER
+   COURIERS UNITED · Succès (vitrine commune aux 4 carrières) + succès JOBBER et EXPLORATEUR
    - Les succès vendeur et coursier existent déjà (index.html) : on les relit tels quels.
    - Les succès jobber sont calculés côté serveur (sql/2026-11-30-jobber-achievements.sql) :
      ce fichier se contente de les afficher, de prévenir quand un nouveau tombe,
      et d'ajouter leurs récompenses (cadres animés pour la page entreprise).
+   - Les succès explorateur aussi (sql/2026-12-29-explorateur.sql), à partir de la Map des organisations.
+   - Les scènes des cadres jobber et explorateur sont dans cu-scenes.js, chargé au premier cadre affiché.
    API : window.CUAch = { careers, load(uid), mine(), trophyHtml(sets, opts), openDetail(sets, career, key) }
    ===================================================================== */
 (function(){
@@ -52,23 +54,60 @@
       j_patron:['Patron', 'Pay out a total of 1,000,000 aUEC in rewards through your jobs.']
     }
   };
+  /* ------------------------------------------------------------------ succès explorateur */
+  var EXP_ICONS = window.CUMedal ? CUMedal.icons('explorer') : {};
+  var EXP_KEYS = ['e_first','e_camp','e_lazy','e_photo','e_full','e_ten','e_worlds','e_suns','e_cave','e_wreck','e_pole','e_tox','e_home','e_town'];
+  var EXP_TXT = {
+    fr:{
+      e_first:['Premiers pas', 'Noter ton premier lieu sur la Map de ton organisation.'],
+      e_camp:['Feu de camp', 'Marquer ton premier campement.'],
+      e_lazy:['La flemme', 'Noter un lieu sans la moindre photo. On te croit sur parole.'],
+      e_photo:['Paparazzi', 'Mettre 5 photos sur un même lieu.'],
+      e_full:['Rien ne t\'échappe', 'Répondre à toutes les questions sur un lieu : air, météo, sol, ressources…'],
+      e_ten:['Hors des sentiers battus', 'Noter 10 lieux différents.'],
+      e_worlds:['Globe-trotteur', 'Noter des lieux sur 5 astres différents.'],
+      e_suns:['Trois soleils', 'Noter un lieu dans Stanton, dans Pyro et dans Nyx.'],
+      e_cave:['Spéléologue', 'Noter 3 grottes.'],
+      e_wreck:['Pilleur d\'épaves', 'Noter ta première épave.'],
+      e_pole:['Perdre le nord', 'Noter un lieu tout près d\'un pôle (75° de latitude ou plus).'],
+      e_tox:['Retiens ton souffle', 'Noter un lieu où l\'air est toxique.'],
+      e_home:['Chez moi', 'Prendre ta première parcelle.'],
+      e_town:['Bourgmestre', 'Voir 3 autres joueurs s\'installer sur un lieu que tu as noté.']
+    },
+    en:{
+      e_first:['First steps', 'Save your first place on your organization\'s Map.'],
+      e_camp:['Campfire', 'Mark your first camp.'],
+      e_lazy:['Pics or it didn\'t happen', 'Save a place without a single photo. We\'ll take your word for it.'],
+      e_photo:['Paparazzi', 'Put 5 photos on a single place.'],
+      e_full:['Nothing gets past you', 'Answer every question about a place: air, weather, ground, resources…'],
+      e_ten:['Off the beaten track', 'Save 10 different places.'],
+      e_worlds:['Globetrotter', 'Save places on 5 different worlds.'],
+      e_suns:['Three suns', 'Save a place in Stanton, in Pyro and in Nyx.'],
+      e_cave:['Caver', 'Save 3 caves.'],
+      e_wreck:['Wreck raider', 'Save your first wreck.'],
+      e_pole:['Lost the north', 'Save a place right next to a pole (75° of latitude or more).'],
+      e_tox:['Hold your breath', 'Save a place where the air is toxic.'],
+      e_home:['Home sweet home', 'Claim your first plot.'],
+      e_town:['Town founder', 'See 3 other players settle on a place you saved.']
+    }
+  };
   var UI = {
-    fr:{ title:'Succès', sub:'Débloqués en vendant, livrant et réussissant des missions sur le site.', seller:'Vendeur', courier:'Coursier', jobber:'Jobber', all:'Tous',
+    fr:{ title:'Succès', sub:'Débloqués en vendant, livrant, réussissant des missions et explorant.', seller:'Vendeur', courier:'Coursier', jobber:'Jobber', explorer:'Explorateur', all:'Tous',
       unlocked:'Débloqué', locked:'À débloquer', reward:'Récompense', frame:'Cadre', details:'Tout voir', close:'Fermer', filterAll:'Tous statuts', filterOn:'Débloqués', filterOff:'À débloquer',
-      last:'Derniers débloqués', none:'Aucun succès pour l\'instant.', jRank:'Rang jobber : ', jAch:'Succès jobber : ', of:'sur',
-      frameReticle:'Viseur', frameConvoy:'Convoi', frameFormation:'Escadrille', frameBlackflag:'Pavillon noir', frameRadar:'Radar' },
-    en:{ title:'Achievements', sub:'Unlocked by selling, delivering and completing missions on the site.', seller:'Seller', courier:'Courier', jobber:'Jobber', all:'All',
+      last:'Derniers débloqués', none:'Aucun succès pour l\'instant.', jRank:'Rang jobber : ', jAch:'Succès jobber : ', eAch:'Succès explorateur : ', of:'sur',
+      frameReticle:'Viseur', frameConvoy:'Convoi', frameFormation:'Escadrille', frameBlackflag:'Pavillon noir', frameRadar:'Radar', frameCamp:'Bivouac', frameAurora:'Aurore', frameGrotto:'Lac souterrain', frameDerelict:'Épave', frameOutpost:'Avant-poste', frameIsland:'Trois soleils' },
+    en:{ title:'Achievements', sub:'Unlocked by selling, delivering, completing missions and exploring.', seller:'Seller', courier:'Courier', jobber:'Jobber', explorer:'Explorer', all:'All',
       unlocked:'Unlocked', locked:'Locked', reward:'Reward', frame:'Frame', details:'See all', close:'Close', filterAll:'Any status', filterOn:'Unlocked', filterOff:'Locked',
-      last:'Latest unlocked', none:'No achievement yet.', jRank:'Jobber rank: ', jAch:'Jobber achievement: ', of:'of',
-      frameReticle:'Reticle', frameConvoy:'Convoy', frameFormation:'Squadron', frameBlackflag:'Black flag', frameRadar:'Radar' }
+      last:'Latest unlocked', none:'No achievement yet.', jRank:'Jobber rank: ', jAch:'Jobber achievement: ', eAch:'Explorer achievement: ', of:'of',
+      frameReticle:'Reticle', frameConvoy:'Convoy', frameFormation:'Squadron', frameBlackflag:'Black flag', frameRadar:'Radar', frameCamp:'Bivouac', frameAurora:'Aurora', frameGrotto:'Underground lake', frameDerelict:'Derelict', frameOutpost:'Outpost', frameIsland:'Three suns' }
   };
   function U(){ return UI[lang()]; }
   // les noms de cadres passent par T (le sélecteur de cadres d'index.html lit d[f.nameKey])
   function installTexts(){
-    try{ ['fr','en'].forEach(function(l){ var u = UI[l]; Object.assign(T[l], { frameReticle:u.frameReticle, frameConvoy:u.frameConvoy, frameFormation:u.frameFormation, frameBlackflag:u.frameBlackflag, frameRadar:u.frameRadar, unlockJAch:u.jAch, unlockJRank:u.jRank }); }); }catch(e){}
+    try{ ['fr','en'].forEach(function(l){ var u = UI[l]; NEW_FRAMES.forEach(function(f){ T[l][f.nameKey] = u[f.nameKey]; }); Object.assign(T[l], { unlockJAch:u.jAch, unlockJRank:u.jRank }); }); }catch(e){}
   }
 
-  /* ------------------------------------------------------------------ les 3 carrières, une seule description */
+  /* ------------------------------------------------------------------ les 4 carrières, une seule description */
   var careers = {
     seller:{ keys:function(){ try{ return SELLER_ACHIEVEMENTS.map(function(a){ return a.key; }); }catch(e){ return []; } },
       icon:function(k){ try{ return SELLER_ACHV_ICONS[k] || ''; }catch(e){ return ''; } },
@@ -84,7 +123,12 @@
       icon:function(k){ return JOB_ICONS[k] || ''; },
       name:function(k){ return (JOB_TXT[lang()][k] || [k])[0]; },
       desc:function(k){ return (JOB_TXT[lang()][k] || ['', ''])[1]; },
-      reward:function(k){ return frames(function(u){ return u.jach === k; }); } }
+      reward:function(k){ return frames(function(u){ return u.jach === k; }); } },
+    explorer:{ keys:function(){ return EXP_KEYS.slice(); },
+      icon:function(k){ return EXP_ICONS[k] || ''; },
+      name:function(k){ return (EXP_TXT[lang()][k] || [k])[0]; },
+      desc:function(k){ return (EXP_TXT[lang()][k] || ['', ''])[1]; },
+      reward:function(k){ return frames(function(u){ return u.each === k; }); } }
   };
   function frames(test){ try{ return SHOP_FRAMES.filter(function(f){ return f.unlock && test(f.unlock); }); }catch(e){ return []; } }
   function frameName(f){ var t = TT(); return t[f.nameKey] || f.key; }
@@ -92,243 +136,132 @@
   /* ------------------------------------------------------------------ données */
   var cache = {};
   function load(uid, force){
-    if(!uid) return Promise.resolve({ seller:new Set(), courier:new Set(), jobber:new Set(), at:{} });
+    if(!uid) return Promise.resolve({ seller:new Set(), courier:new Set(), jobber:new Set(), explorer:new Set(), at:{} });
     var c = cache[uid];
     if(c && !force && Date.now() - c.t < 60000) return c.p;
     var p = Promise.all([
       safe(sb.from('seller_achievements').select('key').eq('seller_id', uid)),
       safe(sb.from('courier_achievements').select('key').eq('courier_id', uid)),
-      safe(sb.from('job_achievements').select('key,unlocked_at').eq('user_id', uid))
+      safe(sb.from('job_achievements').select('key,unlocked_at').eq('user_id', uid)),
+      safe(sb.from('explorer_achievements').select('key').eq('user_id', uid))
     ]).then(function(r){
-      var out = { seller:new Set(), courier:new Set(), jobber:new Set(), at:{} };
+      var out = { seller:new Set(), courier:new Set(), jobber:new Set(), explorer:new Set(), at:{} };
       ((r[0] && r[0].data) || []).forEach(function(x){ out.seller.add(x.key); });
       ((r[1] && r[1].data) || []).forEach(function(x){ out.courier.add(x.key); });
       ((r[2] && r[2].data) || []).forEach(function(x){ out.jobber.add(x.key); out.at['jobber:' + x.key] = x.unlocked_at; });
+      ((r[3] && r[3].data) || []).forEach(function(x){ out.explorer.add(x.key); });
       return out;
     });
     cache[uid] = { t:Date.now(), p:p };
     return p;
   }
 
-  /* ------------------------------------------------------------------ mes succès jobber : récompenses + annonce des nouveaux */
-  var JA = new Set(), jobsDone = 0, mineReady = false;
+  /* ------------------------------------------------------------------ mes succès jobber et explorateur : récompenses + annonce des nouveaux */
+  var JA = new Set(), EA = new Set(), jobsDone = 0, mineReady = false;
   function seenKey(uid){ return 'cu-jach-seen-' + uid; }
   async function refreshMine(sync){
-    var uid = me(); if(!uid){ JA = new Set(); jobsDone = 0; return; }
+    var uid = me(); if(!uid){ JA = new Set(); EA = new Set(); jobsDone = 0; return; }
     if(sync) await safe(sb.rpc('job_ach_sync'));   // filet de sécurité : les triggers font déjà le travail
     var r = await Promise.all([ load(uid, true), safe((window.CUKit && window.CUKit.jobStats ? window.CUKit.jobStats(uid) : sb.rpc('job_stats', { p_user:uid }))) ]);
-    JA = r[0].jobber;
+    JA = r[0].jobber; EA = r[0].explorer;
     var js = (r[1] && r[1].data) || {}; jobsDone = (js.validated || 0) + (js.completed || 0);
     mineReady = true;
     announce(uid, r[0]);
   }
   function announce(uid, sets){
-    var seen = null; try{ seen = JSON.parse(localStorage.getItem(seenKey(uid)) || 'null'); }catch(e){}
-    var keys = Array.from(sets.jobber);
-    if(seen){
-      keys.filter(function(k){ return seen.indexOf(k) === -1; }).forEach(function(k, i){
-        setTimeout(function(){
-          try{ toastAch('jobber', k, careers.jobber.name(k)); }catch(e){}
-          try{ var el = d.querySelector('.cu-tc-tile[data-c="jobber"][data-k="' + k + '"]'); pixelBurst(el || d.body, 20); }catch(e){}
-        }, 500 + i * 900);
-      });
-    }
+    var seen = null, i = 0; try{ seen = JSON.parse(localStorage.getItem(seenKey(uid)) || 'null'); }catch(e){}
+    var keys = Array.from(sets.jobber).concat(Array.from(sets.explorer));
+    if(seen) keys.filter(function(k){ return seen.indexOf(k) === -1; }).forEach(function(k){ var c = k[0] === 'e' ? 'explorer' : 'jobber';
+      setTimeout(function(){
+        try{ toastAch(c, k, careers[c].name(k)); }catch(e){}
+        try{ var el = d.querySelector('.cu-tc-tile[data-c="' + c + '"][data-k="' + k + '"]'); pixelBurst(el || d.body, 20); }catch(e){}
+      }, 500 + i++ * 900);
+    });
     try{ localStorage.setItem(seenKey(uid), JSON.stringify(keys)); }catch(e){}
   }
 
-  /* ------------------------------------------------------------------ cadres-récompenses jobber */
+  /* ------------------------------------------------------------------ cadres-récompenses jobber et explorateur (scènes : cu-scenes.js) */
   var NEW_FRAMES = [
     { key:'radar', nameKey:'frameRadar', unlock:{ jrank:'mercenary', jobs:5 } },
     { key:'reticle', nameKey:'frameReticle', unlock:{ jach:'j_bounty' } },
     { key:'convoy', nameKey:'frameConvoy', unlock:{ jach:'j_escort' } },
     { key:'blackflag', nameKey:'frameBlackflag', unlock:{ jach:'j_pirate' } },
-    { key:'formation', nameKey:'frameFormation', unlock:{ jach:'j_admiral' } }
+    { key:'formation', nameKey:'frameFormation', unlock:{ jach:'j_admiral' } },
+    { key:'camp', nameKey:'frameCamp', unlock:{ each:'e_camp' } },
+    { key:'derelict', nameKey:'frameDerelict', unlock:{ each:'e_wreck' } },
+    { key:'aurora', nameKey:'frameAurora', unlock:{ each:'e_pole' } },
+    { key:'grotto', nameKey:'frameGrotto', unlock:{ each:'e_cave' } },
+    { key:'island', nameKey:'frameIsland', unlock:{ each:'e_suns' } },
+    { key:'outpost', nameKey:'frameOutpost', unlock:{ each:'e_town' } }
   ];
-  var JOB_FRAME_KEYS = NEW_FRAMES.map(function(f){ return f.key; });
+  var SCENE_KEYS = NEW_FRAMES.map(function(f){ return f.key; });
   function installFrames(){
     try{ NEW_FRAMES.forEach(function(f){ if(!SHOP_FRAMES.some(function(x){ return x.key === f.key; })) SHOP_FRAMES.push(f); }); }catch(e){ return; }
     var oMet = window.unlockRuleMet, oTxt = window.unlockRuleText, oApply = window.applyShopFrame, oFor = window.framesForReward;
     if(typeof oMet === 'function') window.unlockRuleMet = function(rule){
-      if(rule && (rule.jach || rule.jrank)){
+      if(rule && (rule.jach || rule.jrank || rule.each)){
         try{ if(shopUnlockCtx && shopUnlockCtx.admin) return true; }catch(e){}
         if(rule.jach) return JA.has(rule.jach);
+        if(rule.each) return EA.has(rule.each);
         return jobsDone >= (rule.jobs || 0);
       }
       return oMet.apply(this, arguments);
     };
     if(typeof oTxt === 'function') window.unlockRuleText = function(rule){
       if(rule && rule.jach) return U().jAch + careers.jobber.name(rule.jach);
+      if(rule && rule.each) return U().eAch + careers.explorer.name(rule.each);
       if(rule && rule.jrank) return U().jRank + (window.CURanks ? window.CURanks.label(rule.jrank) : rule.jrank);
       return oTxt.apply(this, arguments);
     };
     if(typeof oFor === 'function') window.framesForReward = function(kind, key){
-      if(kind === 'jach') return frames(function(u){ return u.jach === key; });
+      if(kind === 'jach' || kind === 'each') return frames(function(u){ return u[kind] === key; });
       return oFor.apply(this, arguments);
     };
     if(typeof oApply === 'function') window.applyShopFrame = function(host, key){
-      if(JOB_FRAME_KEYS.indexOf(key) === -1) return oApply.apply(this, arguments);
+      if(SCENE_KEYS.indexOf(key) === -1) return oApply.apply(this, arguments);
       return buildFrame(host, key, oApply);
     };
   }
 
-  /* scènes animées (canvas) : une seule boucle pour toutes, en pause hors écran et onglet caché */
-  var scenes = new Set(), raf = null, last = 0;
+  /* scènes animées (canvas) : une seule boucle pour toutes, 40 images par seconde au plus, en pause hors écran et onglet caché. Les décors viennent de cu-scenes.js, chargé une fois, à la demande. */
+  var SCENES_V = 1, scenes = new Set(), raf = null, last = 0, asked = false;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var io = window.IntersectionObserver ? new IntersectionObserver(function(es){ es.forEach(function(e){ var s = e.target.__cuScene; if(s) s.vis = e.isIntersecting; }); kick(); }) : null;
+  var io = window.IntersectionObserver ? new IntersectionObserver(function(es){ es.forEach(function(e){ var s = e.target.__cuScene; if(s) s.vis = e.isIntersecting; }); if(reduce) still(); kick(); }) : null;
+  function still(){ if(window.CUScenes) scenes.forEach(function(s){ if(s.vis && !s.bg && sizeScene(s) !== false) window.CUScenes.draw(s, 0); }); }   // mouvement réduit : le décor, immobile
+  function need(){ if(window.CUScenes){ if(reduce) still(); kick(); return; } if(asked) return; asked = true; var s = d.createElement('script'); s.src = '/cu-scenes.js?v=' + SCENES_V; s.onload = function(){ if(reduce) still(); kick(); }; s.onerror = function(){ asked = false; s.remove(); }; d.head.appendChild(s); }
   function buildFrame(host, key, oApply){
     if(!host) return;
     var layer = host.querySelector(':scope > .shop-frame-layer');
-    if(layer && layer.className === 'shop-frame-layer frame-' + key && layer.dataset.built) return;
+    if(layer && layer.className === 'shop-frame-layer is-scene frame-' + key && layer.dataset.built) return;
     oApply(host, 'none');                        // nettoie l'éventuel cadre précédent
-    layer = d.createElement('div'); layer.className = 'shop-frame-layer frame-' + key; layer.dataset.built = '1'; host.appendChild(layer);
+    layer = d.createElement('div'); layer.className = 'shop-frame-layer is-scene frame-' + key; layer.dataset.built = '1'; host.appendChild(layer);
     var back = d.createElement('div'); back.className = 'shop-frame-extra shop-frame-back';
     host.insertBefore(back, layer); if(getComputedStyle(host).isolation !== 'isolate') host.style.isolation = 'isolate';
     var cv = d.createElement('canvas'); cv.style.cssText = 'position:absolute; inset:0; width:100%; height:100%;'; back.appendChild(cv);
-    var sc = { key:key, cv:cv, host:host, layer:layer, ctx:cv.getContext('2d'), W:0, H:0, t:Math.random() * 10, vis:true, st:{}, col:'#ffa43a', colAge:99 };
-    cv.__cuScene = sc; scenes.add(sc); if(io) io.observe(cv);
-    sizeScene(sc); draw(sc, 0);
-    kick();
+    var sc = { key:key, cv:cv, host:host, ctx:cv.getContext('2d'), W:0, H:0, t:Math.random() * 10, vis:!io, col:'#ffa43a', colAge:99 };
+    cv.__cuScene = sc; scenes.add(sc); if(io) io.observe(cv); need();
   }
   function sizeScene(sc){
-    var r = sc.host.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    var W = Math.max(60, Math.round(r.width)), H = Math.max(40, Math.round(r.height));
-    if(W === sc.W && H === sc.H) return;
-    sc.W = W; sc.H = H; sc.cv.width = Math.round(W * dpr); sc.cv.height = Math.round(H * dpr);
-    sc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); sc.st = {};
+    var W = sc.host.clientWidth, H = sc.host.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if(W < 8 || H < 8) return false;   // écran masqué : on attend
+    if(++sc.colAge > 40){ sc.colAge = 0; sc.col = (getComputedStyle(sc.host).getPropertyValue('--accent') || '').trim() || '#ffa43a'; }
+    if(W === sc.W && H === sc.H && dpr === sc.dpr) return;
+    sc.W = W; sc.H = H; sc.dpr = dpr; sc.cv.width = Math.round(W * dpr); sc.cv.height = Math.round(H * dpr); sc.bg = null;
   }
-  function kick(){ if(!raf && !reduce && scenes.size){ last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function kick(){ if(!raf && !reduce && scenes.size && window.CUScenes){ last = performance.now(); raf = requestAnimationFrame(tick); } }
   function tick(now){
-    raf = null;
-    var dt = Math.min(.05, (now - last) / 1000); last = now;
-    var any = false;
+    raf = null; var dt = (now - last) / 1000; if(dt < .021){ raf = requestAnimationFrame(tick); return; } last = now; dt = Math.min(.05, dt);
+    var any = false, fresh = 0;
     scenes.forEach(function(sc){
       if(!sc.cv.isConnected){ scenes.delete(sc); if(io) io.unobserve(sc.cv); return; }
-      if(!sc.vis || d.hidden) return;
-      any = true; sizeScene(sc); sc.t += dt; draw(sc, dt);
+      if(!sc.vis || d.hidden) return; any = true; if(sizeScene(sc) === false || !sc.bg && fresh++ > 1) return;   // deux décors peints au plus par image : une page pleine de cadres s'ouvre sans à-coup
+      sc.t += dt; window.CUScenes.draw(sc, dt);
     });
     if(any && scenes.size) raf = requestAnimationFrame(tick);
   }
   d.addEventListener('visibilitychange', function(){ if(!d.hidden) kick(); });
-  function rnd(a, b){ return a + Math.random() * (b - a); }
-
-  // pixel art : '#' = plein, '+' = clair, '-' = sombre
-  var BMP = {
-    fighter:['..##....','.####...','########','.####...','..##....'],
-    hauler:['....######....','..##########..','##############','##############','..##########..','....######....'],
-    skull:['..######..','.########.','##..##..##','##..##..##','##########','.###..###.','..######..','..#.##.#..'],
-    bones:['##......##','.##....##.','...####...','.##....##.','##......##']
-  };
-  function bmp(ctx, rows, x, y, p, flip){
-    var w = rows[0].length, h = rows.length;
-    for(var j = 0; j < h; j++) for(var i = 0; i < w; i++){
-      var ch = rows[j][flip ? w - 1 - i : i]; if(ch === '.') continue;
-      ctx.fillRect(Math.round(x + (i - w / 2) * p), Math.round(y + (j - h / 2) * p), p, p);
-    }
-  }
-  function draw(sc, dt){
-    var c = sc.ctx, W = sc.W, H = sc.H, t = sc.t, st = sc.st;
-    if(++sc.colAge > 60){ sc.col = (getComputedStyle(sc.host).getPropertyValue('--accent') || '#ffa43a').trim() || '#ffa43a'; sc.colAge = 0; }
-    var col = sc.col, p = Math.max(2, Math.round(Math.min(W, H) / 70));
-    c.clearRect(0, 0, W, H); c.fillStyle = col; c.strokeStyle = col; c.globalAlpha = 1; c.shadowBlur = 0; c.shadowColor = col;
-
-    if(sc.key === 'radar'){
-      // radar dans le coin bas-droit : anneaux, balayage avec traînée, échos qui s'allument au passage
-      var R = Math.min(W * .42, H * .9), cx = W - p * 6, cy = H - p * 4;
-      if(!st.blips){ st.blips = []; for(var i = 0; i < 7; i++) st.blips.push({ a:rnd(Math.PI, 1.5 * Math.PI), r:rnd(.25, .95), lit:0 }); }
-      c.lineWidth = 1; c.globalAlpha = .22;
-      for(var k = 1; k <= 4; k++){ c.beginPath(); c.arc(cx, cy, R * k / 4, Math.PI, 1.5 * Math.PI); c.stroke(); }
-      c.beginPath(); c.moveTo(cx - R, cy); c.lineTo(cx, cy); c.lineTo(cx, cy - R); c.stroke();
-      var a = Math.PI + ((t * .9) % (Math.PI / 2 + .6));   // balayage du quart de cercle, avec une pause
-      if(a <= 1.5 * Math.PI){
-        for(var s = 0; s < 18; s++){ var aa = a - s * .03; if(aa < Math.PI) break; c.globalAlpha = .28 * (1 - s / 18); c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, aa - .03, aa); c.closePath(); c.fill(); }
-        c.globalAlpha = .75; c.lineWidth = Math.max(1, p * .6); c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.stroke();
-      }
-      st.blips.forEach(function(b){
-        if(a <= 1.5 * Math.PI && Math.abs(a - b.a) < .05) b.lit = 1;
-        b.lit = Math.max(0, b.lit - dt * .45);
-        if(b.lit <= 0 && Math.random() < dt * .05){ b.a = rnd(Math.PI, 1.5 * Math.PI); b.r = rnd(.25, .95); }
-        if(b.lit > 0){ c.globalAlpha = .9 * b.lit; c.shadowBlur = 8; c.fillRect(Math.round(cx + Math.cos(b.a) * R * b.r - p), Math.round(cy + Math.sin(b.a) * R * b.r - p), p * 2, p * 2); c.shadowBlur = 0; }
-      });
-    }
-
-    else if(sc.key === 'reticle'){
-      // un viseur glisse d'une cible à l'autre, se verrouille, la cible clignote puis disparaît
-      var rr = Math.max(14, Math.min(W, H) * .16), mg = rr * 1.5 + p * 2;
-      var pick = function(){ st.tx = rnd(Math.max(mg, W * .5), Math.max(mg + 1, W - mg)); st.ty = rnd(Math.min(mg, H / 2), Math.max(Math.min(mg, H / 2) + 1, H - mg)); };
-      if(!st.ph){ st.x = W * .7; st.y = H * .5; st.ph = 'move'; st.k = 0; pick(); }
-      st.k += dt;
-      if(st.ph === 'move'){ var e = Math.min(1, st.k / 1.6); var ease = e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
-        st.cx = st.x + (st.tx - st.x) * ease; st.cy = st.y + (st.ty - st.y) * ease; if(e >= 1){ st.ph = 'lock'; st.k = 0; st.x = st.tx; st.y = st.ty; } }
-      else if(st.ph === 'lock'){ st.cx = st.x; st.cy = st.y; if(st.k > 1.4){ st.ph = 'move'; st.k = 0; pick(); } }
-      var lockK = st.ph === 'lock' ? Math.min(1, st.k / .25) : 0;
-      // cible
-      var blink = st.ph === 'lock' ? (Math.floor(st.k * 8) % 2 ? .9 : .3) : .45;
-      c.globalAlpha = st.ph === 'lock' && st.k > 1.1 ? 0 : blink; c.fillRect(Math.round((st.ph === 'move' ? st.tx : st.x) - p), Math.round((st.ph === 'move' ? st.ty : st.y) - p), p * 2, p * 2);
-      // viseur
-      var X = st.cx, Y = st.cy; c.globalAlpha = .6; c.lineWidth = Math.max(1, p * .5);
-      c.beginPath(); c.arc(X, Y, rr * .55, 0, 6.283); c.stroke();
-      c.fillRect(Math.round(X - rr), Math.round(Y), Math.round(rr * .35), Math.max(1, p * .5)); c.fillRect(Math.round(X + rr * .65), Math.round(Y), Math.round(rr * .35), Math.max(1, p * .5));
-      c.fillRect(Math.round(X), Math.round(Y - rr), Math.max(1, p * .5), Math.round(rr * .35)); c.fillRect(Math.round(X), Math.round(Y + rr * .65), Math.max(1, p * .5), Math.round(rr * .35));
-      // crochets d'angle qui se resserrent au verrouillage
-      var bx = rr * (1.35 - .45 * lockK), bl = rr * .4; c.globalAlpha = .45 + .5 * lockK; if(lockK) { c.shadowBlur = 10 * lockK; }
-      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ var x0 = X + q[0] * bx, y0 = Y + q[1] * bx;
-        c.fillRect(Math.round(Math.min(x0, x0 - q[0] * bl)), Math.round(y0 - (q[1] > 0 ? p : 0)), Math.round(bl), p);
-        c.fillRect(Math.round(x0 - (q[0] > 0 ? p : 0)), Math.round(Math.min(y0, y0 - q[1] * bl)), p, Math.round(bl)); });
-      c.shadowBlur = 0;
-      if(lockK >= 1){ c.globalAlpha = .7; c.font = '600 ' + Math.max(9, p * 4) + 'px "CU Mono", monospace'; c.fillText('LOCK', Math.round(X + bx + p * 2), Math.round(Y - bx + p * 4)); }
-    }
-
-    else if(sc.key === 'convoy'){
-      // un cargo traverse lentement, escorté par deux chasseurs qui tissent autour de lui
-      var per = 14, u = (t % per) / per, hx = -W * .15 + u * W * 1.3, hy = H * .58 + Math.sin(t * .6) * p * 2;
-      if(!st.trail) st.trail = [];
-      var es = [[-1, 0], [1, 2.1]].map(function(o){ return { x:hx + Math.cos(t * 1.3 + o[1]) * p * 14, y:hy + o[0] * p * 9 + Math.sin(t * 2.1 + o[1]) * p * 3 }; });
-      if(Math.random() < .9){ st.trail.push({ x:hx - p * 7, y:hy + rnd(-p, p), a:.5, s:p }); es.forEach(function(f){ st.trail.push({ x:f.x - p * 4, y:f.y, a:.45, s:Math.max(1, p * .7) }); }); }
-      st.trail = st.trail.filter(function(q){ q.a -= dt * .55; q.x -= dt * p * 6; return q.a > 0; });
-      st.trail.forEach(function(q){ c.globalAlpha = q.a * .6; c.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); });
-      c.globalAlpha = .55; bmp(c, BMP.hauler, hx, hy, p);
-      c.globalAlpha = .8; es.forEach(function(f){ bmp(c, BMP.fighter, f.x, f.y, Math.max(1, Math.round(p * .75))); });
-    }
-
-    else if(sc.key === 'formation'){
-      // escadrille en V qui traverse en diagonale, toutes les quelques secondes
-      if(!st.waves) st.waves = [];
-      st.next = (st.next == null ? .2 : st.next) - dt;
-      if(st.next <= 0){ st.waves.push({ k:0, y0:rnd(H * .45, H * .95), sp:rnd(.11, .15) }); st.next = rnd(4.5, 7); }
-      st.waves = st.waves.filter(function(w){ w.k += dt * w.sp; return w.k < 1.25; });
-      var q = Math.max(1, Math.round(p * .8));
-      st.waves.forEach(function(w){
-        var lx = -W * .1 + w.k * W * 1.2, ly = w.y0 - w.k * H * .55;
-        [[0,0],[-1,1],[1,1],[-2,2],[2,2]].forEach(function(o){
-          var x = lx - Math.abs(o[1]) * q * 11, y = ly + o[0] * q * 8;
-          c.globalAlpha = .18; for(var i = 1; i < 6; i++) c.fillRect(Math.round(x - i * q * 4), Math.round(y + i * q * 1.8), q, q);
-          c.globalAlpha = .75; bmp(c, BMP.fighter, x, y, q);
-        });
-      });
-    }
-
-    else if(sc.key === 'blackflag'){
-      // drapeau pirate qui flotte à droite, braises qui montent
-      var fw = Math.min(W * .22, H * 1.1), fh = fw * .62, px = W - fw - p * 8, py = H * .5 - fh / 2;
-      c.globalAlpha = .6; c.fillRect(Math.round(px - p), Math.round(py - p * 2), p, Math.round(H - py + p * 2));
-      var cols = 24, cw = fw / cols, wave = function(i){ return Math.sin(t * 3 - i * .45) * (i / cols) * p * 2.2; };
-      c.globalAlpha = .38; c.beginPath(); c.moveTo(px, py);
-      for(var i2 = 1; i2 <= cols; i2++) c.lineTo(px + i2 * cw, py + wave(i2));
-      for(var i3 = cols; i3 >= 0; i3--) c.lineTo(px + i3 * cw, py + fh + wave(i3));
-      c.closePath(); c.fill();
-      c.globalAlpha = .12; for(var i4 = 2; i4 < cols; i4 += 4){ var sh = Math.cos(t * 3 - i4 * .45); if(sh > 0) c.fillRect(Math.round(px + i4 * cw), Math.round(py + wave(i4)), Math.ceil(cw * 2), Math.round(fh)); }
-      var sp = Math.max(1, Math.round(fw / 26)), mx = px + fw * .5, wob = Math.sin(t * 3 - 12 * .45) * .5 * p * 2.2;
-      c.globalAlpha = .95; c.save(); c.globalCompositeOperation = 'destination-out'; bmp(c, BMP.skull, mx, py + fh * .4 + wob, sp); bmp(c, BMP.bones, mx, py + fh * .4 + wob + sp * 8, sp); c.restore();
-      if(!st.emb) st.emb = [];
-      if(Math.random() < dt * 6) st.emb.push({ x:rnd(W * .35, W), y:H + 4, v:rnd(10, 26), a:rnd(.3, .7) });
-      st.emb = st.emb.filter(function(m){ m.y -= m.v * dt; m.x += Math.sin(t * 2 + m.y * .05) * dt * 6; m.a -= dt * .12; return m.a > 0 && m.y > -4; });
-      st.emb.forEach(function(m){ c.globalAlpha = m.a; c.fillRect(Math.round(m.x), Math.round(m.y), Math.max(1, p * .6), Math.max(1, p * .6)); });
-    }
-    c.globalAlpha = 1;
-  }
 
   /* ------------------------------------------------------------------ vitrine de succès (page entreprise) */
-  var ORDER = ['seller','courier','jobber'];
+  var ORDER = ['seller','courier','jobber','explorer'];
   function count(sets, k){ var keys = careers[k].keys(); return { n:keys.filter(function(x){ return sets[k].has(x); }).length, of:keys.length }; }
   function tile(career, k, on){
     var c = careers[career], rw = c.reward(k).length;
@@ -431,7 +364,8 @@
     // nouvelle notification « jobs » (validation, fin d'event…) : on relit ses succès
     var oSnd = window.playNotifSound;
     if(typeof oSnd === 'function') window.playNotifSound = function(cat){ var r = oSnd.apply(this, arguments); if(cat === 'jobs') setTimeout(function(){ refreshMine(false); }, 1500); return r; };
+    d.addEventListener('cu:places', function(){ setTimeout(function(){ refreshMine(false); }, 1200); });   // un lieu ou une parcelle vient d'être enregistré
   }
-  window.CUAch = { careers:careers, load:load, trophyHtml:trophyHtml, openDetail:openDetail, refreshMine:refreshMine, JOB_KEYS:JOB_KEYS };
+  window.CUAch = { careers:careers, load:load, trophyHtml:trophyHtml, openDetail:openDetail, refreshMine:refreshMine, JOB_KEYS:JOB_KEYS, SCENE_KEYS:SCENE_KEYS };
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();

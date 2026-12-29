@@ -38,3 +38,6 @@ Puis :
       go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/CouriersUnitedOverlay.exe .
 
 Avant chaque nouvelle version : changer `version` dans main.go et dans app.rc / app.manifest.
+
+## Position (0.5.11)
+`cuOverlay.loc(true)` écoute le presse-papiers ; `cu:pos` reçoit `{ v:[x, y, z], t:ms }` quand le jeu y met la ligne de `/showlocation`. Tout autre texte est ignoré. La page coupe l'écoute dès qu'elle n'en a plus besoin. `teleShip` ajoute `hd` (cap, -1 = inconnu) et `vs` (vitesse verticale).

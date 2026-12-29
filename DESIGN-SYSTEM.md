@@ -244,3 +244,11 @@ Prototype validé « CU en points ». Tout passe par `cu-points.js` (`window.CUP
   - Les logos en WebP sont convertis par `api/_og/logo.js` (resvg ne lit pas ce format). Il ne va chercher que nos propres images Supabase.
   - Après un changement de dessin, incrémenter le `v=` des adresses d'image : Discord les garde en mémoire.
 - **Appli installée depuis le navigateur** : `manifest.webmanifest`, icônes dans `icons/` et `apple-touch-icon.png`. La couleur de la fenêtre suit le style du joueur (`bar()` dans `cu-look.js`).
+
+## Tiroir latéral partagé (29/12/2026)
+`CUSp.sheet(html, { cls, label, still, click(e), close() })` ouvre le tiroir des annonces avec un autre contenu : visuel `.sp-dk-vis` (avec `.sp-drx`), corps `.sp-dk-body`, sections `.sp-dk-sec` / `.sp-dk-k`, pied `.sp-drfoot.sp-dk-foot`. `still:true` met à jour sur place sans rejouer l'arrivée ; `sheet(null)` ferme. Échap, le voile et la croix ferment déjà. Toute fiche à consulter depuis une liste ou une carte passe par lui.
+
+## Map et boussole (29/12/2026)
+- `CUPts.engine(canvas, { n })` : nombre de points au choix (11 200 pour le globe, 3 100 pour la boussole).
+- La Map garde une seule scène : globe, pictogramme, photo et nom sont des formes de la même scène.
+- Boussole de l'overlay (`#cuGuide`) : sa boîte est la zone découpée dans la fenêtre de l'appli, la garder petite.

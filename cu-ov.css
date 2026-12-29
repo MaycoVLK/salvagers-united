@@ -165,3 +165,4 @@ html.live :is(#nts, #ovStack, .cu-rf-stack){ display:none; }
 .cu-arr dl{ margin:14px 0 0; display:grid; grid-template-columns:repeat(3, auto); justify-content:start; gap:12px 28px; } .cu-arr dl > div{ animation:cuArrIn .4s calc(.8s + var(--i) * .12s) cubic-bezier(.2, .9, .2, 1) both; } .cu-arr dt{ font:500 13px/1.3 var(--f-body); color:var(--text-2, var(--muted)); } .cu-arr dd{ margin:2px 0 0; font:700 19px/1.2 var(--f-hud); color:var(--accent); } .cu-arr .is-bad dd{ color:var(--danger); }
 .cu-arr p{ margin:12px 0 0; font:500 14px/1.45 var(--f-body); color:var(--text-2, var(--muted)); } @keyframes cuArrIn{ from{ opacity:0; transform:translateY(8px); } } .cu-gl-st .cu-gl-env{ display:block; }
 @media (prefers-reduced-motion:reduce){ .cu-arr-b, .cu-arr dl > div{ animation:none; } }
+.ov-ib.is-gd{ color:var(--kon, #06130c); background:var(--accent); } .ov-ib.is-gd[hidden]{ display:none; }

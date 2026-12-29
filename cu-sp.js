@@ -661,7 +661,7 @@
   function openDrawer(id){
     var e = null; try{ e = listingDetailIndex[id]; }catch(x){}
     if(!e || !drawer) return false;
-    DR = { id:id, e:e, kind:e.type === 'blueprint' ? 'bp' : 'item', qty:1, opt:null };
+    SH = SHf = null; DR = { id:id, e:e, kind:e.type === 'blueprint' ? 'bp' : 'item', qty:1, opt:null };
     if(DR.kind === 'bp') DR.opt = e.data.price_turnkey ? 'turnkey' : 'mats';
     DR0opt = DR.opt;
     paintDrawer(true);
@@ -669,7 +669,18 @@
     setTimeout(function(){ var x = drawer.querySelector('.sp-drx'); if(x) try{ x.focus({ preventScroll:true }); }catch(er){} }, 60);
     return true;
   }
-  function closeDrawer(){ if(!drawer || drawer.hidden) return; drawer.hidden = true; d.body.classList.remove('sp-dr-open'); DR = null; }
+  function closeDrawer(){ if(!drawer || drawer.hidden) return; drawer.hidden = true; d.body.classList.remove('sp-dr-open'); DR = null; var h = SH, f = SHf; SH = SHf = null; if(h && h.close) h.close(); if(f && f.isConnected) try{ f.focus({ preventScroll:true }); }catch(e){} }
+  /* le même tiroir pour un autre contenu (fiche d'un lieu, cu-map.js) : html = visuel + .sp-dk-body + .sp-dk-foot ; null = fermer.
+     o : cls, label, still (mise à jour sur place, sans rejouer l'arrivée), click(e), close() */
+  var SH = null, SHf = null;
+  function sheet(html, o){
+    if(html == null){ if(SH) closeDrawer(); return null; } if(!drawer) return null;
+    var was = o.still && SH ? drawer.querySelector('.sp-dk-body') : null, y = was ? was.scrollTop : 0; if(!SH) SHf = d.activeElement;
+    DR = null; SH = o; drawer.innerHTML = '<div class="veil" data-act="drClose"></div><aside class="drawer sp-dk ' + (o.cls || '') + '" role="dialog" aria-modal="true" aria-label="' + esc(o.label || '') + '">' + html + '</aside>';
+    if(was){ drawer.querySelector('.drawer').style.animation = 'none'; drawer.querySelector('.veil').style.animation = 'none'; drawer.querySelector('.sp-dk-body').scrollTop = y; }
+    else setTimeout(function(){ var x = SH === o && drawer.querySelector('.sp-drx'); if(x) try{ x.focus({ preventScroll:true }); }catch(e){} }, 60);
+    drawer.hidden = false; d.body.classList.add('sp-dr-open'); return drawer;
+  }
   function drTotal(){
     var x = DR.e.data;
     if(DR.kind === 'bp') return (DR.opt === 'turnkey' ? x.price_turnkey : x.price_client_mats) || 0;
@@ -735,6 +746,7 @@
   }
   var DR0opt = 'turnkey';
   function onDrawer(e){
+    if(SH){ if(SH.click) SH.click(e); return; }
     if(!DR) return;
     var o = e.target.closest('[data-dropt]'); if(o){ DR.opt = o.getAttribute('data-dropt'); DR0opt = DR.opt; paintDrawer(false); return; }
     var q = e.target.closest('[data-drq]'); if(q){ DR.qty = Math.max(1, Math.min(DR.e.data.quantity || 1, DR.qty + (+q.getAttribute('data-drq')))); drPaintTotal(); return; }
@@ -1019,5 +1031,5 @@
   // onglets de Jobs (Tableau / Livraisons / Mes jobs) changés depuis la page historique : on reprend la main sur « Tableau »
   d.addEventListener('cu:nav', function(){ if(built){ lastHtml = ''; soon(); } });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
-  w.CUSp = { pills:pills, coHost:function(){ return S.scr === 'co' ? coHostEl : null; }, coTab:function(k){ S.coTab = k; soon(); }, render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
+  w.CUSp = { pills:pills, sheet:sheet, coHost:function(){ return S.scr === 'co' ? coHostEl : null; }, coTab:function(k){ S.coTab = k; soon(); }, render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
 })();

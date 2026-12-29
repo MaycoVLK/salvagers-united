@@ -694,4 +694,4 @@ html[data-look="bord"] .spx .hz-holo{ aspect-ratio:1; width:43%; right:2%; borde
 html[data-look="bord"] .spx .hz-holo::after{ content:""; position:absolute; inset:-8%; z-index:2; border-radius:50%; background:linear-gradient(118deg, rgba(255,255,255,.08), transparent 34%), url('/looks/bord2/scope.webp') 0 0 / 100% 100%; }
 @media (max-width:899.98px){ html[data-look="bord"] .spx .sp-hz .og-bd.og-bd .og-cv.og-cv{ height:84px; align-self:center; -webkit-mask:none; mask:none; } }
 @media (max-width:899.98px){ html[data-look="bord"] .spx .hz-holo{ width:min(52vw, 216px); right:auto; top:18px; } html[data-look="bord"] .spx .hz-st{ padding-top:min(66vw, 278px); } }
-@media (prefers-reduced-motion:reduce){ html[data-look] .spx .hz-tx > *, 
+@media (prefers-reduced-motion:reduce){ html[data-look] .spx .hz-tx > *, html[data-look] .spx .hz-holo{ animation:none !important; transition:none !important; } }

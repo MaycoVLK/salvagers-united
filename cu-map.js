@@ -1,0 +1,412 @@
+/* =====================================================================
+   COURIERS UNITED · Map des lieux d'une organisation (prototype validé le 29/12/2026)
+   Onglet « Map » de la page Organisation (cu-org.js). Tout ce qui bouge passe par UNE seule scène de points (CUPts.engine) :
+   le globe, le pictogramme du type, la photo, le nom, puis de nouveau le globe avec le nouveau repère.
+     CUMap.load(org, fini) → lit les lieux (org_places) ; CUMap.on(org) → l'onglet est-il ouvert à cette organisation ?
+     CUMap.mount(hôte, org) → pose l'écran (la scène est gardée d'un rendu à l'autre)
+     CUMap.latest(n) → derniers lieux, pour le QG · CUMap.open(id) → un lieu précis
+   La fiche d'un lieu est le tiroir des annonces (CUSp.sheet). Positions et astres : cu-worlds.js. Guidage en jeu : cu-guide.js (overlay).
+   Le relief des globes est dessiné, pas copié du jeu. Rien ne vient du jeu tout seul : le joueur tape /showlocation et choisit d'enregistrer.
+   SQL : sql/2026-12-29-lieux-organisation.sql (qui décide des organisations ouvertes ; ONLY évite seulement un appel aux autres)
+   ===================================================================== */
+(function(){
+'use strict';
+var w = window, d = document;
+var ONLY = ['a8d4fae5-3d2a-4e4d-af88-62d2e1a537ff'];   // Salvagers united seulement, pour l'instant (à retirer à l'ouverture à tous)
+var G = w.CUWorlds, OV = d.documentElement.classList.contains('cu-ovengine');
+var RM = matchMedia('(prefers-reduced-motion:reduce)').matches, D2 = Math.PI / 180;
+
+/* ------------------------------------------------------------------ textes */
+var TX = {
+  fr:{ add:'Noter un lieu', all:'Tous', camp:'Notre camp', n:'{n} lieu(x)', back:'Tous les lieux', by:'Noté par {n}', go:'M\'y emmener', scout:'Organiser un repérage', scoutT:'Repérage : {n}', scoutD:'On va voir {n} ensemble. Position : {c}', copy:'Copier', copied:'Position copiée', copiedC:'Commande copiée', more:'Plus d\'actions', edit:'Modifier', del:'Supprimer', close:'Fermer', fresh:'Derniers lieux notés', facts:'Sur place', posH:'Position', critH:'Comme camp', approx:'Position à 2 km près : refais-la depuis l\'overlay, sur place.', dayIn:'Jour dans {t}', nightIn:'Nuit dans {t}', err:{ map_full:'La map est pleine : 300 lieux au maximum.', map_slow:'Doucement : 30 lieux par heure au maximum.', map_name:'Donne-lui un nom d\'au moins 3 lettres', map_photo:'Une photo n\'est pas passée. Retire-la et réessaie.', org_not_allowed:'Tu ne peux pas modifier ce lieu.' }, errG:'Ça n\'est pas passé. Rien n\'est perdu, réessaie.', sending:'Envoi…', retry:'Réessayer', sent:'C\'est dans ton overlay. Retourne en jeu.', noOv:'Ton overlay n\'est pas ouvert', noOvS:'Le guidage s\'affiche par-dessus le jeu. Lance l\'overlay, puis reclique ici.', getOv:'Voir l\'overlay', stopG:'Arrêter le guidage', calling:'On prévient ton overlay…', delQ:'Supprimer {n} de la map ?', deleted:'{n} n\'est plus sur la map', priv:'Toi seul', none:'Aucun lieu ici pour l\'instant.', prevW:'Monde précédent', nextW:'Monde suivant', globe:'Globe de {n}. Glisse pour le faire tourner.', photo:'Photo {n}', prevP:'Photo précédente', nextP:'Photo suivante',
+    day:'Jour', night:'Nuit', vote:'Voter', voted:'Voté', voteB:'Voter pour ce camp', votedB:'Tu as voté pour ce camp', votes:'{n} vote(s)', crit:['Terrain','Ressources','Défense','Accès','Vue'],
+    s:{ pos:'Position', kind:'Type', out:'Conditions', land:'Accès', res:'Ressources', camp:'Camp', pics:'Photos', name:'Nom' },
+    q:{ pos:'Où es-<span>tu</span> ?', kind:'Qu\'as-tu <span>trouvé</span> ?', out:'Comment c\'est, <span>dehors</span> ?', land:'Comment on <span>s\'y pose</span> ?', res:'Qu\'est-ce qu\'on y <span>trouve</span> ?', camp:'Ça ferait un bon <span>camp</span> ?', pics:'Montre-<span>nous</span>', name:'Son <span>nom</span> ?' },
+    p1:'En jeu, sur place, tape cette commande dans le chat, puis colle ici tout de suite : la planète tourne.', p1o:'Retourne en jeu et tape cette commande dans le chat, sur place. L\'overlay attrape ta position tout seul et revient ici.', wait:'J\'attends ta position…', gogame:'Retourner en jeu', near2:'Depuis le site : à 2 km près. Depuis l\'overlay : quelques mètres.', space:'Tu es dans l\'espace, trop loin du sol. Pose-toi d\'abord.', p2:'Colle-la ici', pPh:'Coordinates: x:… y:… z:…',  lat:'Latitude', lon:'Longitude', alt:'Altitude',
+    next:'Continuer', skip:'Passer', quit:'Quitter', quitQ:'Quitter sans enregistrer ce lieu ?', save:'Enregistrer le lieu', saveE:'Enregistrer', saved:'{n} est sur la map', savedE:'{n} est à jour',
+    drop:'Dépose tes photos ici', dropS:'ou clique pour les choisir. 5 au maximum.', left:'encore {n}', cover:'Couverture', mkCover:'Mettre en couverture', rm:'Retirer', wt:'{a} au lieu de {b}', full:'5 photos maximum', zip:'On l\'allège…',
+    nameL:'Nom du lieu', namePh:'Plateau d\'Ambre', noteL:'Ce qu\'il faut savoir', notePh:'Par où arriver, quoi éviter, quoi emporter…', who:'Qui le voit ?', wOrg:'{n}', wMe:'Moi seulement', need:'Donne-lui un nom d\'au moins 3 lettres', det:'{n} détails sur {m}', near:'Le plus proche à côté', nearPh:'Station, avant-poste, ville…', W:'O', S:'S', N:'N', E:'E' },
+  en:{ add:'Save a place', all:'All', camp:'Our camp', n:'{n} place(s)', back:'All places', by:'Saved by {n}', go:'Take me there', scout:'Plan a scouting trip', scoutT:'Scouting: {n}', scoutD:'Let\'s check out {n} together. Position: {c}', copy:'Copy', copied:'Position copied', copiedC:'Command copied', more:'More actions', edit:'Edit', del:'Delete', close:'Close', fresh:'Latest places', facts:'On site', posH:'Position', critH:'As a camp', approx:'Position within 2 km: redo it from the overlay, on site.', dayIn:'Day in {t}', nightIn:'Night in {t}', err:{ map_full:'The map is full: 300 places at most.', map_slow:'Easy: 30 places an hour at most.', map_name:'Give it a name of 3 letters or more', map_photo:'A photo did not go through. Remove it and try again.', org_not_allowed:'You can\'t change this place.' }, errG:'It did not go through. Nothing is lost, try again.', sending:'Sending…', retry:'Try again', sent:'It\'s in your overlay. Back to the game.', noOv:'Your overlay isn\'t open', noOvS:'Guidance shows on top of the game. Start the overlay, then click here again.', getOv:'See the overlay', stopG:'Stop guidance', calling:'Calling your overlay…', delQ:'Remove {n} from the map?', deleted:'{n} is off the map', priv:'Only you', none:'No places here yet.', prevW:'Previous world', nextW:'Next world', globe:'Globe of {n}. Drag to spin it.', photo:'Photo {n}', prevP:'Previous photo', nextP:'Next photo',
+    day:'Day', night:'Night', vote:'Vote', voted:'Voted', voteB:'Vote for this camp', votedB:'You voted for this camp', votes:'{n} vote(s)', crit:['Terrain','Resources','Defence','Access','View'],
+    s:{ pos:'Position', kind:'Type', out:'Conditions', land:'Access', res:'Resources', camp:'Camp', pics:'Photos', name:'Name' },
+    q:{ pos:'Where are <span>you</span>?', kind:'What did you <span>find</span>?', out:'What\'s it like <span>outside</span>?', land:'How do you <span>land</span>?', res:'What can you <span>find</span> there?', camp:'Would it make a good <span>camp</span>?', pics:'Show <span>us</span>', name:'What\'s its <span>name</span>?' },
+    p1:'In game, on site, type this command in the chat, then paste here right away: the planet spins.', p1o:'Go back to the game and type this command in the chat, on site. The overlay catches your position by itself and comes back here.', wait:'Waiting for your position…', gogame:'Back to the game', near2:'From the site: within 2 km. From the overlay: a few metres.', space:'You\'re in space, too far from the ground. Land first.', p2:'Paste it here', pPh:'Coordinates: x:… y:… z:…',  lat:'Latitude', lon:'Longitude', alt:'Altitude',
+    next:'Continue', skip:'Skip', quit:'Quit', quitQ:'Quit without saving this place?', save:'Save this place', saveE:'Save', saved:'{n} is on the map', savedE:'{n} is up to date',
+    drop:'Drop your photos here', dropS:'or click to pick them. 5 at most.', left:'{n} left', cover:'Cover', mkCover:'Use as cover', rm:'Remove', wt:'{a} instead of {b}', full:'5 photos at most', zip:'Making it lighter…',
+    nameL:'Place name', namePh:'Amber Plateau', noteL:'Good to know', notePh:'Which way in, what to avoid, what to bring…', who:'Who can see it?', wOrg:'{n}', wMe:'Only me', need:'Give it a name of 3 letters or more', det:'{n} of {m} details', near:'Closest place nearby', nearPh:'Station, outpost, city…', W:'W', S:'S', N:'N', E:'E' }
+};
+function L(){ try{ return w.CU && w.CU.lang() === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
+function T(){ return TX[L()]; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]; }); }
+function fill(s, o){ return String(s).replace(/\{(\w+)\}/g, function(m, k){ return o[k] == null ? '' : o[k]; }); }
+function pl(s, n){ return String(s).replace('{n}', n).replace(/\((s|x)\)/g, n > 1 ? '$1' : ''); }
+function svg(p, c){ return '<svg viewBox="0 0 24 24" class="og-g' + (c ? ' ' + c : '') + '" aria-hidden="true"><path d="' + p + '"/></svg>'; }
+function toast(m, bad){ try{ toastShow(m, bad); }catch(e){} }
+function ask(q, o){ return w.cuConfirm ? w.cuConfirm(q, o) : Promise.resolve(true); }
+function num(n, k){ return n.toLocaleString(L() === 'en' ? 'en-GB' : 'fr-FR', { maximumFractionDigits:k || 0, minimumFractionDigits:k || 0 }); }
+function kb(n){ return n < 1048576 ? num(Math.max(1, n / 1024)) + (L() === 'en' ? ' KB' : ' Ko') : num(n / 1048576, 1) + (L() === 'en' ? ' MB' : ' Mo'); }
+
+/* ------------------------------------------------------------------ mots du lieu */
+var IC = { plus:'M12 4v16M4 12h16', sun:'M12 7.5a4.5 4.5 0 1 1-.1 0M12 1.5V4M12 20v2.500M1.500 12H4M20 12h2.500M4.500 4.500l1.800 1.800M17.700 17.700l1.800 1.800M19.500 4.500l-1.800 1.800M4.500 19.500l1.800-1.800', moon:'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z', copy:'M8 8h12v12H8zM16 8V4H4v12h4', prev:'M15 4l-8 8 8 8', next:'M9 4l8 8-8 8', x:'M5 5l14 14M19 5L5 19', dots:'M5 12h.01M12 12h.01M19 12h.01', star:'M12 3l2.700 5.900 6.300.8-4.700 4.300 1.300 6.300L12 17.100 6.400 20.300l1.300-6.300L3 9.700l6.300-.8z', pic:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.500 9h.01', go:'M12 2l6 19-6-4-6 4z', lock:'M5 11h14v9H5zM8 11V7a4 4 0 0 1 8 0v4', flag:'M5 21V4h13l-3 4 3 4H5' };
+var K = G.kinds;
+// questions : clé, icône, libellé, réponses [clé, fr, en] ; m = plusieurs réponses
+var Q = {
+  out:[ { k:'air', p:'M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7a2.500 2.500 0 1 1-2.500 2.500', fr:'L\'air', en:'Air', o:[['ok','Respirable','Breathable'],['helm','Casque obligatoire','Helmet needed'],['tox','Toxique','Toxic']] },
+    { k:'temp', p:'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8', fr:'Température', en:'Temperature', o:[['ice','Glacial','Freezing'],['cold','Froid','Cold'],['mild','Doux','Mild'],['hot','Chaud','Hot'],['burn','Brûlant','Scorching']] },
+    { k:'sky', p:'M7 17a4.500 4.500 0 1 1 1-8.900A5.500 5.500 0 0 1 18.500 10 3.600 3.600 0 0 1 18 17zM9 20.500h.01M13 20.500h.01M17 20.500h.01', fr:'Météo', en:'Weather', o:[['calm','Calme','Calm'],['wind','Vent','Windy'],['fog','Brume','Foggy'],['storm','Tempêtes','Stormy']] },
+    { k:'risk', p:'M12 3l8 4v6c0 4-3.500 6.800-8 8-4.500-1.200-8-4-8-8V7zM12 8v5M12 16.500v.1', fr:'On y croise', en:'You\'ll meet', o:[['none','Personne','Nobody'],['fauna','Des créatures','Creatures'],['npc','Des hostiles','Hostiles'],['pvp','Des joueurs','Players']], m:1 } ],
+  land:[ { k:'ground', p:'M2 19h20M3 15l5-5 4 3 4-6 5 8', fr:'Le sol', en:'Ground', o:[['flat','Plat','Flat'],['slope','En pente','Sloped'],['rough','Accidenté','Rough']] },
+    { k:'ship', p:'M12 2l3 9 7 5v2l-7-1-1 4h-4l-1-4-7 1v-2l7-5z', fr:'Plus gros vaisseau', en:'Largest ship', o:[['s','Petit','Small'],['m','Moyen','Medium'],['l','Grand','Large'],['xl','Capital','Capital']] },
+    { k:'car', p:'M3 16v-4l3-5h11l4 5v4zM7 16a2 2 0 1 0 .1 0M17 16a2 2 0 1 0 .1 0', fr:'En véhicule', en:'By vehicle', o:[['yes','Ça passe','Works'],['hard','Difficile','Tricky'],['no','À pied seulement','On foot only']] },
+    { k:'cover', p:'M12 3a5 5 0 0 0-5 5c0 5 5 12 5 12s5-7 5-12a5 5 0 0 0-5-5zM4 21L20 5', fr:'Vu du ciel', en:'From the sky', o:[['open','À découvert','In the open'],['some','Un peu d\'abri','Some cover'],['hid','Bien caché','Well hidden']] } ],
+  res:[ { k:'loot', p:'M12 3l6 6-6 12L6 9zM6 9h12', fr:'À ramasser', en:'To collect', m:1, o:[['hand','Minerai à la main','Hand mining'],['roc','Minerai au ROC','ROC mining'],['ship','Minerai au vaisseau','Ship mining'],['gas','Gaz','Gas'],['plant','Plantes','Plants'],['box','Caisses','Crates'],['scrap','Ferraille','Scrap']] },
+    { k:'water', p:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z', fr:'De l\'eau', en:'Water', o:[['yes','Sur place','On site'],['near','Pas loin','Nearby'],['no','Non','None']] },
+    { k:'near', p:'M4 21V10l8-6 8 6v11M2 21h20', fr:'near', en:'near', txt:1 } ]
+};
+var ALLQ = [].concat(Q.out, Q.land, Q.res);
+function word(q, v){ var i = L() === 'en' ? 2 : 1; return q.txt ? v : [].concat(v).map(function(x){ var o = q.o.filter(function(y){ return y[0] === x; })[0]; return o ? o[i] : ''; }).filter(Boolean).join(', '); }
+function has(v){ return Array.isArray(v) ? v.length > 0 : !!v; }
+
+/* ------------------------------------------------------------------ astres et lieux */
+var W = G.list, P = [], loadT = 0, loadId = null;
+function world(id){ return G.get(id) || G.get('nyxi'); }
+function me(){ try{ return session && session.user ? session.user.id : null; }catch(e){ return null; } }
+function rpc(n, a){ return Promise.resolve(sb.rpc(n, a || {})).then(function(r){ return r || {}; }, function(e){ return { error:e }; }); }
+function errMsg(e){ var m = (e && e.message) || '', t = T(), k = Object.keys(t.err).filter(function(x){ return m.indexOf(x) !== -1; })[0]; return k ? t.err[k] : t.errG; }
+function load(o, cb){
+  if(!o || ONLY.indexOf(o.id) === -1){ loadId = null; P = []; return Promise.resolve(); }
+  loadT = Date.now(); var t0 = Date.now();
+  return rpc('org_places').then(function(r){
+    if(r.error || !r.data){ if(r.error && !/PGRST202|42883/.test(r.error.code || '')) console.warn('org places', r.error); return; }
+    var was = loadId, d1 = r.data; loadId = o.id; if(d1.now) G.skew(Math.round(d1.now - (t0 + Date.now()) / 2)); S.my = d1.my || 0; var sig = JSON.stringify(d1.places); if(sig === load.sig && was === loadId) return; load.sig = sig;
+    P = (d1.places || []).filter(function(p){ return K[p.k] && G.get(p.w); }); if(cb) cb();
+    if(el && el.isConnected && S.v !== 'add' && was === loadId && !busy){ sync(); panel(false); head(); if(S.sel) get(S.sel) ? sheet(S.sel, true) : closeSheet(); }
+  });
+}
+function src(x){ return typeof x === 'string' ? x : x.url; }
+function small(x){ return String(x).replace(/\.(webp|jpg|png)$/, '-s.$1'); }   // vignette envoyée à côté de chaque photo
+function vec(la, lo){ var a = la * D2, b = lo * D2; return [Math.sin(b) * Math.cos(a), -Math.sin(a), Math.cos(b) * Math.cos(a)]; }
+function posTxt(p){ var t = T(); return num(Math.abs(p.la), 4) + '° ' + (p.la < 0 ? t.S : t.N) + '   ' + num(Math.abs(p.lo), 4) + '° ' + (p.lo < 0 ? t.W : t.E); }
+function hour(p){ return G.hour(p); } function isDay(p){ return G.sun(p).day; }
+function hourTxt(p){ var h = hour(p); return ('0' + Math.floor(h)).slice(-2) + ':' + ('0' + Math.floor(h % 1 * 60)).slice(-2); }
+function sunTxt(p){ var s = G.sun(p), t = T(); if(s.m == null) return ''; return fill(s.day ? t.nightIn : t.dayIn, { t:s.m > 59 ? Math.floor(s.m / 60) + ' h ' + ('0' + s.m % 60).slice(-2) : s.m + ' min' }); }
+/* ------------------------------------------------------------------ formes en points */
+var NG = 9200, NR = 300, NM = 11200, NF = 5900, g0 = Math.PI * (3 - Math.sqrt(5)), QZ = Array.from({ length:NM }, function(_, i){ var x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); });
+var RZ = QZ.map(function(q, i){ var u = QZ[(i * 7 + 13) % NM] * 2 - 1, a = q * 6.283, s = Math.sqrt(1 - u * u); return [s * Math.cos(a), u, s * Math.sin(a)]; });
+// relief : bosses larges, puis crêtes ; les crêtes sont plus claires et plus hautes
+var ORD = (function(){ var a = Array.from({ length:NG }, function(_, i){ return i; }); for(var i = NG - 1; i > 0; i--){ var j = Math.floor(QZ[i] * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; })();
+// relief : bruit en plusieurs tailles, crêtes et quelques cratères ; les crêtes sont plus claires et plus hautes
+function hash(x, y, z, s){ var n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + s * 53.3) * 43758.5453; return n - Math.floor(n); }
+function vn(x, y, z, s){ var a = Math.floor(x), b = Math.floor(y), c = Math.floor(z), u = x - a, v = y - b, k = z - c; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); k *= k * (3 - 2 * k); var m = function(p, q, t){ return p + (q - p) * t; }, h = function(i, j, l){ return hash(a + i, b + j, c + l, s); }; return m(m(m(h(0,0,0), h(1,0,0), u), m(h(0,1,0), h(1,1,0), u), v), m(m(h(0,0,1), h(1,0,1), u), m(h(0,1,1), h(1,1,1), u), v), k); }
+function ground(o){ if(o.g) return o.g; var s = o.seed, sea = ((s * 13) % 1) * .2 - .1, cr = Array.from({ length:16 }, function(_, i){ var r = RZ[Math.floor(i * 331 + s * 97) % NM]; return [r[0], r[1], r[2], .07 + .15 * Math.pow(QZ[(i * 57 + Math.floor(s * 31)) % NM], 2)]; });
+  function f(x, y, z){ var c = vn(x * 1.7 + 9, y * 1.7, z * 1.7, s), r = 1 - Math.abs(2 * vn(x * 3.1, y * 3.1 + 5, z * 3.1, s) - 1), q = 1 - Math.abs(2 * vn(x * 6.7, y * 6.7, z * 6.7 + 3, s) - 1), t = vn(x * 13, y * 13, z * 13, s), h = c * .55 + r * r * .5 + q * q * .22 + t * .14 - .42;
+    cr.forEach(function(k){ var e = Math.hypot(x - k[0], y - k[1], z - k[2]) / k[3]; if(e < 1.35) h += e < .82 ? -.34 * (1 - e * e) : .62 * Math.exp(-Math.pow((e - 1) / .11, 2)); }); return h; }
+  return o.g = Array.from({ length:NG }, function(_, k){ var i = ORD[k], y = 1 - 2 * (i + .5) / NG, r = Math.sqrt(1 - y * y), t = i * g0, x = Math.cos(t) * r, z = -Math.sin(t) * r, h = Math.max(0, Math.min(1, f(x, y, z) + sea)); return [x, y, z, h, Math.pow(h, 1.5)]; }); }
+var GR = 1.0, C = { mas:1, lens:1, pit:0, ry:.3, rx:-.15, ty:null, tx:0, z:1, tz:1, w:G.get('nyxi'), list:[], sel:0, hov:0, neu:null, wave:null, spin:1, hold:false, grow:{} };
+function rot(p){ var a = p[0] * C.cy + p[2] * C.sy, z = -p[0] * C.sy + p[2] * C.cy; return [a, p[1] * C.cx - z * C.sx, p[1] * C.sx + z * C.cx]; }
+C.tick = function(t, dt, now){
+  var k = 1 - Math.exp(-dt * 4.5); if(RM) k = 1;
+  if(C.ty != null){ C.ry += (C.ty - C.ry) * k; C.rx += (C.tx - C.rx) * k; } else if(!C.hold && C.spin && !RM) C.ry += dt * .05; C.z += (C.tz - C.z) * k;
+  C.cy = Math.cos(C.ry); C.sy = Math.sin(C.ry); C.cx = Math.cos(C.rx); C.sx = Math.sin(C.rx); C.sun = vec(6, G.noon(C.w, G.now())); C.gd = ground(C.w); C.R = GR * C.z * (C.bord ? .86 : 1);
+  C.mk = C.list.map(function(p){ var b = vec(p.la, p.lo), v = rot(b), g = C.grow[p.id]; g = g == null ? 1 : Math.max(0, Math.min(1, (now - g) / 700)); return { p:p, b:b, v:v, on:p.id === C.sel || p.id === C.hov, g:1 - Math.pow(1 - g, 3) }; });
+  if(C.neu) C.mk.push({ p:C.neu, b:vec(C.neu.la, C.neu.lo), v:rot(vec(C.neu.la, C.neu.lo)), on:true, g:1, neu:1 });
+  C.per = C.mk.length ? Math.floor((NM - NG - NR) / C.mk.length) : 0;
+  if(C.wave){ C.wt = (now - C.wave.t) / 1000; if(C.wt > 3.4) C.wave = null; else C.wv = vec(C.wave.la, C.wave.lo); }
+  place();
+};
+C.dyn = function(i, o, t){
+  o[4] = 0; var R = C.R;
+  if(i < NG){
+    var p = C.gd[i], v = rot(p), h = p[3], hh = p[4], e = R * (1 + h * .045), li = p[0] * C.sun[0] + p[1] * C.sun[1] + p[2] * C.sun[2], k = Math.max(0, Math.min(1, (li + .1) * 5)), a = (.5 + .5 * k) * (.27 + hh * 1.2), b = 0;
+    if(C.wave){ var c = p[0] * C.wv[0] + p[1] * C.wv[1] + p[2] * C.wv[2], q = Math.acos(c > 1 ? 1 : c < -1 ? -1 : c), f = q - C.wt * 1.25; b = f > .0 ? 0 : Math.exp(-f * f * 60) * Math.exp(-C.wt * .7); e *= 1 + b * .14; a += b; }
+    o[0] = v[0] * e; o[1] = v[1] * e; o[2] = -v[2] * e; o[3] = v[2] > -.04 ? Math.min(1, a) * Math.min(1, (v[2] + .04) * 5) : k * .05; o[4] = b > .3 || (h > .8 && k > .4) ? 1 : 0; o[5] = (.0058 + hh * .0098) + b * .006; return;
+  }
+  i -= NG;
+  if(i < NR){ var u = i / NR * 6.2832; o[0] = Math.cos(u) * R * 1.095; o[1] = Math.sin(u) * R * 1.095; o[2] = 0; o[3] = i % 13 === 0 ? .8 : .22; o[5] = i % 13 === 0 ? .013 : .008; return; }
+  i -= NR; var n = C.per ? Math.floor(i / C.per) : 1e9, m = C.mk[n]; if(!m){ o[3] = 0; return; }
+  // un repère : sa tige plantée dans le sol, son losange, et l'onde de celui qui est choisi
+  var j = i % C.per, H = (m.on ? .24 : .13) * m.g, vv = m.v, S = 26, top = R * (1.02 + H), vis = vv[2] > .02 ? Math.min(1, vv[2] * 6) : 0; o[4] = m.on ? 1 : 0;
+  if(j < S){ var l = R * (1.01 + H * j / S); o[0] = vv[0] * l; o[1] = vv[1] * l; o[2] = -vv[2] * l; o[3] = vis * (.35 + .65 * j / S); o[5] = .010; return; }
+  j -= S; var DN = Math.min(144, C.per - S);
+  if(j < DN){ var s = (m.on ? .072 : .044) * m.g, a1 = (j % 12) / 5.5 - 1, a2 = Math.floor(j / 12) / 5.5 - 1, x = (a1 + a2) / 2, y = (a1 - a2) / 2, core = Math.max(Math.abs(a1), Math.abs(a2)); if(a2 > 1.01 || (m.on && core > .5 && core < .9)){ o[3] = 0; return; } o[0] = vv[0] * top + x * s; o[1] = vv[1] * top + y * s * 1.25; o[2] = -vv[2] * top; o[3] = vis; o[5] = m.on ? .0135 : .0095; return; }
+  j -= DN; if(!m.on || !vis){ o[3] = 0; return; }
+  var ph = ((t * .55 + (j % 2) * .5) % 1), an = QZ[j + 40] * 6.2832, rr = .03 + ph * (m.neu ? .26 : .17), b0 = m.b, ax = Math.hypot(b0[0], b0[2]) || 1, e1 = [b0[2] / ax, 0, -b0[0] / ax], e2 = [b0[1] * e1[2], b0[2] * e1[0] - b0[0] * e1[2], -b0[1] * e1[0]], cs = Math.cos(an) * rr, sn = Math.sin(an) * rr, wv = rot([b0[0] + e1[0] * cs + e2[0] * sn, b0[1] + e1[1] * cs + e2[1] * sn, b0[2] + e1[2] * cs + e2[2] * sn]);
+  o[0] = wv[0] * R * 1.03; o[1] = wv[1] * R * 1.03; o[2] = -wv[2] * R * 1.03; o[3] = (1 - ph) * vis; o[5] = .011;
+};
+function aim(p, z){ var b = -p.lo * D2; while(b - C.ry > Math.PI) b -= 2 * Math.PI; while(b - C.ry < -Math.PI) b += 2 * Math.PI; C.ty = b; C.tx = Math.max(-1.1, Math.min(1.1, -p.la * D2 * .86)); C.tz = z || 1; }
+function free(){ C.ty = null; C.tz = 1; }
+
+/* un dessin à plat (pictogramme, photo, nom), et autour l'anneau des détails remplis */
+function flat(o, z, ring){ return { mas:1, lens:1, flat:1, still:1, pit:0, pal:o && !o.mono && o.pal || [], dyn:function(i, p, t){
+  var B = this.bord ? .8 : 1, NL = ring ? 4700 : NF; p[2] = 0; if(i >= NF){ p[0] = RZ[i][0] * .3; p[1] = RZ[i][1] * .3; p[3] = 0; return; }
+  if(i < NL){ if(!o){ p[3] = 0; return; } var l = o.L[i % o.L.length]; p[0] = l[0] * z * B; p[1] = l[1] * z * B; p[4] = o.mono ? o.mono - 1 : l[2]; p[3] = o.bg === 'photo' ? l[3] : l[3] === 1 ? 1 : l[3] * .9; p[5] = o.q * z * B * (o.bg === 'photo' ? .95 : .8); return; }
+  i -= NL; var n = ring[1], k = i % n, u = Math.floor(i / n) / Math.floor((NF - NL) / n); if(u >= 1){ p[3] = 0; return; }
+  var a = (k + .1 + u * .8) / n * 6.2832 - 1.5708, on = k < ring[0], r = (1.36 + (i % 3) * .018) * B; p[0] = Math.cos(a) * r; p[1] = Math.sin(a) * r; p[4] = on ? 1 : 0; p[3] = on ? 1 : .2; p[5] = .013;
+} }; }
+var seed = { mas:1, lens:1, flat:1, still:1, dyn:function(i, o, t){ var r = RZ[i], k = .05 + .05 * QZ[i]; o[0] = r[0] * k; o[1] = r[1] * k; o[2] = 0; o[3] = .9; o[4] = i & 1; o[5] = .016; } };
+function paper(W0, H0, f){ var c = d.createElement('canvas'); c.width = W0; c.height = H0; f(c.getContext('2d')); return c; }
+var memo = {};
+function glyph(k, mono){ var id = k + (mono || 1); return memo[id] || (memo[id] = Object.assign(w.CUPts.shape.cloud(paper(420, 420, function(g){ g.scale(17.5, 17.5); g.lineWidth = 1.7; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.stroke(new Path2D(K[k].p)); })), { mono:mono || 1, pal:[] })); }
+function lettering(s){ s = String(s || '').trim().toUpperCase(); if(!s) return null; var f = getComputedStyle(el.querySelector('.ds-fn-q') || el).fontFamily, ws = s.split(/\s+/), ls = [''], M = Math.max(9, Math.ceil(s.length / 3) + 1); ws.forEach(function(x){ var a = ls[ls.length - 1]; if(a && (a + ' ' + x).length > M && ls.length < 3) ls.push(x); else ls[ls.length - 1] = a ? a + ' ' + x : x; });
+  var o = w.CUPts.shape.cloud(paper(900, 900, function(g){ g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 100px ' + f; var m = Math.max.apply(0, ls.map(function(l){ return g.measureText(l).width; })), z = Math.min(230, 100 * 860 / m, 760 / ls.length); g.font = '800 ' + z + 'px ' + f; ls.forEach(function(l, i){ g.fillText(l, 450, 450 + (i - (ls.length - 1) / 2) * z * 1.02); }); })); return o && Object.assign(o, { mono:2, pal:[] }); }
+function loadPic(u){ return new Promise(function(ok, no){ var i = new Image(); if(!/^(blob|data):/.test(u)){ i.crossOrigin = 'anonymous'; u += (u.indexOf('?') === -1 ? '?' : '&') + 'pts=1'; } i.onload = function(){ ok(i); }; i.onerror = no; i.src = u; }); }
+
+/* ------------------------------------------------------------------ écran */
+var S = { v:'list', f:'all', w:'nyxi', sel:0, my:0, ph:0, D:null, at:null, edit:0 }, el = null, host = null, cv = null, E = null, fn = null, org = null, tags = {}, busy = false;
+function staff(){ return org && org.role !== 'member'; }
+function can(p){ return p.uid === me() || staff(); }
+function here(){ return P.filter(function(p){ return p.w === S.w && (S.f !== 'camp' || p.k === 'camp'); }); }
+function get(id){ return P.filter(function(p){ return p.id === id; })[0]; }
+function thumb(p){ return p.ph && p.ph[0] ? '<span class="pm-th"><img src="' + esc(small(p.ph[0])) + '" data-o="' + esc(p.ph[0]) + '" alt="" loading="lazy" decoding="async"></span>' : '<span class="pm-th">' + svg(K[p.k].p) + '</span>'; }
+function pips(n, big){ var h = ''; for(var i = 1; i < 6; i++) h += '<i' + (i <= n ? ' class="f"' : '') + '></i>'; return '<span class="pm-pips' + (big ? ' is-b' : '') + '">' + h + '</span>'; }
+function clock(p){ var y = isDay(p); return '<span class="pm-hr mono' + (y ? '' : ' n') + '" title="' + esc(y ? T().day : T().night) + '">' + svg(y ? IC.sun : IC.moon) + hourTxt(p) + '</span>'; }
+
+function listHtml(){
+  var t = T(), l = here(), camps = P.filter(function(p){ return p.k === 'camp' && p.vis === 'org' && p.w === S.w; }).sort(function(a, b){ return b.v - a.v; }).slice(0, 3), max = Math.max.apply(0, camps.map(function(p){ return p.v; }).concat(0)), i;
+  return '<div class="pm-hd"><div class="seg" role="group"><span class="pill"></span><button type="button" aria-pressed="' + (S.f === 'all') + '" data-pm="f:all">' + esc(t.all) + '</button><button type="button" aria-pressed="' + (S.f === 'camp') + '" data-pm="f:camp">' + esc(t.camp) + '</button></div></div>' +
+    (S.f === 'camp' && camps.length ? '<div class="pm-cmp pm-sc" style="--n:' + camps.length + '"><span></span>' + camps.map(function(p){ return '<button type="button" class="pm-cd" data-pm="open:' + p.id + '" data-hov="' + p.id + '">' + thumb(p) + '<b>' + esc(p.n) + '</b><span class="cd' + (p.v === max ? ' a' : '') + '">' + p.v + '</span></button>'; }).join('') +
+        t.crit.map(function(c, i){ return '<small>' + esc(c) + '</small>' + camps.map(function(p){ return pips(p.c ? p.c[i] : 0); }).join(''); }).join('') +
+        '<span></span>' + camps.map(function(p){ return '<button type="button" class="btn ' + (S.my === p.id ? 'p' : 's') + ' sm" data-pm="vote:' + p.id + '">' + esc(S.my === p.id ? t.voted : t.vote) + '</button>'; }).join('') + '</div>'
+      : '<div class="pm-sc">' + (l.length ? l.map(function(p, i){ return '<button type="button" class="pm-row" style="--i:' + i + '" data-pm="open:' + p.id + '" data-hov="' + p.id + '">' + thumb(p) + '<span class="og-n"><b>' + esc(p.n) + '</b><small>' + esc(K[p.k][L()]) + (p.vis === 'me' ? ' · ' + esc(t.priv) : ' · ' + esc(p.by)) + '</small></span>' + clock(p) + '</button>'; }).join('') : '<p class="pm-no">' + esc(t.none) + '</p>') + '</div>') +
+    '<div class="pm-ft"><button type="button" class="btn p" data-pm="add">' + svg(IC.plus) + esc(t.add) + '</button></div>';
+}
+/* la fiche : le tiroir des annonces et des jobs, sur le côté de l'écran */
+function sheet(id, still){
+  var p = get(id); if(!p || !w.CUSp || !w.CUSp.sheet) return; var t = T(), ph = p.ph || [];
+  function sec(k, h){ return '<section class="sp-dk-sec"><h4 class="sp-dk-k">' + esc(k) + '</h4>' + h + '</section>'; }
+  var facts = ALLQ.filter(function(q){ return p.a && has(p.a[q.k]); }).map(function(q){ return '<li>' + svg(q.p) + '<span><small>' + esc(q.txt ? t.near : q[L()]) + '</small><b>' + esc(word(q, p.a[q.k])) + '</b></span></li>'; }).join('');
+  var h = '<div class="sp-dk-vis pm-vis' + (ph.length ? ' has-img' : '') + '">' + (ph.length ? '<div class="pm-car" tabindex="0">' + ph.map(function(x, i){ return '<img src="' + esc(x) + '" alt="' + esc(p.n + ', ' + pl(t.photo, i + 1)) + '" draggable="false">'; }).join('') + '</div>' + (ph.length > 1 ? '<button type="button" class="pm-ar" data-pm="ph:-1" aria-label="' + esc(t.prevP) + '">' + svg(IC.prev) + '</button><button type="button" class="pm-ar is-n" data-pm="ph:1" aria-label="' + esc(t.nextP) + '">' + svg(IC.next) + '</button><span class="pm-dot">' + ph.map(function(x, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</span>' : '') : svg(K[p.k].p, 'pm-big')) +
+      '<button type="button" class="ib sp-drx" aria-label="' + esc(t.close) + '" data-act="drClose">✕</button></div>' +
+    '<div class="scroll sp-dk-body"><header class="sp-dk-head"><div class="sp-dk-tags"><span class="sp-dk-tag">' + svg(K[p.k].p) + esc(K[p.k][L()]) + '</span><span class="sp-dk-tag">' + esc(world(p.w).n) + '</span>' + (p.vis === 'me' ? '<span class="sp-dk-tag">' + svg(IC.lock) + esc(t.priv) + '</span>' : '') + '</div>' +
+      '<h2 class="cd">' + esc(p.n) + '</h2><p class="pm-by"><span>' + esc(fill(t.by, { n:p.by })) + '</span>' + clock(p) + '<small>' + esc(sunTxt(p)) + '</small></p></header>' +
+      (p.note ? '<p class="sp-dk-desc">' + esc(p.note) + '</p>' : '') +
+      sec(t.posH, '<button type="button" class="pm-co mono" data-pm="copy" title="' + esc(t.copy) + '"><span>' + esc(posTxt(p)) + '</span>' + svg(IC.copy) + '</button>' + (p.a && p.a.approx ? '<p class="pm-ap">' + esc(t.approx) + '</p>' : '')) +
+      (facts ? sec(t.facts, '<ul class="pm-fa">' + facts + '</ul>') : '') +
+      (p.k === 'camp' ? sec(t.critH, (p.c ? '<div class="pm-cr">' + t.crit.map(function(c, i){ return p.c[i] ? '<small>' + esc(c) + '</small>' + pips(p.c[i]) : ''; }).join('') + '</div>' : '') + (p.vis === 'me' ? '' : '<button type="button" class="btn s pm-vo' + (S.my === p.id ? ' is-in' : '') + '" data-pm="vote:' + p.id + '">' + esc(S.my === p.id ? t.votedB : t.voteB) + '<em class="mono">' + (p.v || 0) + '</em></button>')) : '') +
+      (can(p) ? '<div class="pm-own"><button type="button" class="btn s sm" data-pm="edit">' + esc(t.edit) + '</button><button type="button" class="btn s sm sp-del" data-pm="del">' + esc(t.del) + '</button></div>' : '') + '</div>' +
+    '<div class="sp-drfoot sp-dk-foot pm-foot">' + (gd0() && gd0().on() === p.id ? '<button type="button" class="btn p" data-pm="unguide">' + esc(t.stopG) + '</button>' : '<button type="button" class="btn p" data-pm="guide">' + svg(IC.go) + esc(t.go) + '</button>') + '<button type="button" class="btn s" data-pm="scout">' + svg(IC.flag) + esc(t.scout) + '</button></div>';
+  var box = w.CUSp.sheet(h, { cls:'pm pm-dk', label:p.n, still:still, click:click, close:function(){ if(S.v === 'add') return; S.sel = C.sel = 0; free(); } });
+  var c = box.querySelector('.pm-car'); if(c) c.addEventListener('scroll', function(){ var k = Math.round(c.scrollLeft / c.clientWidth); [].forEach.call(box.querySelectorAll('.pm-dot i'), function(x, i){ x.className = i === k ? 'on' : ''; }); }, { passive:true });
+}
+function closeSheet(){ if(w.CUSp && w.CUSp.sheet) w.CUSp.sheet(null); }
+function mapHtml(){
+  var t = T(), o = world(S.w);
+  return '<div class="pm-map"><div class="pm-st plate"><div class="pm-cv"></div><div class="pm-tags"></div>' +
+    '<div class="pm-w"><div><h2 class="cd">' + esc(o.n) + '</h2><small>' + esc(o.s) + ' · ' + esc(pl(t.n, P.filter(function(p){ return p.w === S.w; }).length)) + '</small></div>' + (worlds().length < 2 ? '' : '<button type="button" class="pm-wb" data-pm="w:-1" aria-label="' + esc(t.prevW) + '">' + svg(IC.prev) + '</button><button type="button" class="pm-wb" data-pm="w:1" aria-label="' + esc(t.nextW) + '">' + svg(IC.next) + '</button>') + '</div></div>' +
+    '<aside class="pm-pa plate">' + '</aside></div>';
+}
+function panel(anim){ var a = el.querySelector('.pm-pa'); if(!a) return; a.innerHTML = listHtml(); a.classList.toggle('is-in', anim !== false); if(anim !== false){ a.style.animation = 'none'; void a.offsetWidth; a.style.animation = ''; }
+  if(w.CUSp && w.CUSp.pills) w.CUSp.pills(a); }
+function sync(){ C.w = world(S.w); C.list = S.v === 'add' ? [] : here(); C.sel = S.sel; C.spin = 1; C.neu = null; drawTags(); }
+/* étiquettes des repères : de vrais boutons, posés sur le globe à chaque image */
+function head(){ var h = el && el.querySelector('.pm-w'); if(!h) return; var o = world(S.w); h.querySelector('h2').textContent = o.n; h.querySelector('small').textContent = o.s + ' · ' + pl(T().n, P.filter(function(p){ return p.w === o.id; }).length); }
+function drawTags(){ var b = el && el.querySelector('.pm-tags'); tags = {}; if(!b) return; b.innerHTML = C.list.map(function(p){ return '<button type="button" class="pm-tag" data-pm="open:' + p.id + '" data-hov="' + p.id + '">' + svg(K[p.k].p) + '<b>' + esc(p.n) + '</b></button>'; }).join(''); [].forEach.call(b.children, function(x){ tags[x.getAttribute('data-hov')] = { e:x, w:x.offsetWidth }; }); }
+function place(){
+  if(!E || S.v === 'add') return; var v = E.view, st = cv.offsetWidth, ht = cv.offsetHeight, bx = [], ready = performance.now() > (C.show || 0);
+  C.mk.slice().sort(function(a, b){ return b.on - a.on || b.v[2] - a.v[2]; }).forEach(function(m){
+    var g = tags[m.p.id]; if(!g) return; if(!g.w) g.w = g.e.offsetWidth; var H = (m.on ? .24 : .13) * m.g, r = C.R * (1.02 + H), z = -m.v[2] * r, pp = 3.6 / Math.max(.9, 3.6 + z), x = v.x + m.v[0] * r * v.s * pp, y = v.y + m.v[1] * r * v.s * pp, gap = m.on ? 34 : 18, left = m.v[0] < -.2, X = left && x - gap - g.w > 4 || x + gap + g.w > st - 4 ? x - gap - g.w : x + gap, Y = y - 16;
+    var ok = ready && m.v[2] > .1 && m.g > .6 && X > 4 && X + g.w < st - 4 && Y > 74 && Y < ht - 20 && !bx.some(function(b){ return b[0] < X + g.w + 6 && b[0] + b[2] + 6 > X && Math.abs(b[1] - Y) < 34; });
+    if(ok) bx.push([X, Y, g.w]); g.e.style.transform = 'translate(' + X.toFixed(1) + 'px,' + Y.toFixed(1) + 'px)'; if(g.ok !== ok){ g.ok = ok; g.e.classList.toggle('on', ok); } if(g.s !== m.on){ g.s = m.on; g.e.classList.toggle('is-sel', m.on); }
+  });
+}
+function scene(){ if(cv) return; cv = d.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); E = w.CUPts.engine(cv, { n:NM }); E.blank(); w.addEventListener('cu-look', function(){ requestAnimationFrame(function(){ if(cv.isConnected){ E.paint(); measure(); } }); });
+  var dr = null, mv = 0;
+  cv.addEventListener('pointerdown', function(e){ dr = [e.clientX, e.clientY]; mv = 0; C.hold = true; C.ty = null; try{ cv.setPointerCapture(e.pointerId); }catch(x){} });
+  cv.addEventListener('pointermove', function(e){ if(!dr) return; var a = e.clientX - dr[0], b = e.clientY - dr[1]; mv += Math.abs(a) + Math.abs(b); C.ry += a * .0055 / C.z; C.rx = Math.max(-1.3, Math.min(1.3, C.rx - b * .0055 / C.z)); dr = [e.clientX, e.clientY]; });
+  ['pointerup', 'pointercancel'].forEach(function(n){ cv.addEventListener(n, function(){ dr = null; C.hold = false; }); });
+}
+function measure(){ Object.keys(tags).forEach(function(k){ tags[k].w = tags[k].e.offsetWidth; }); }
+function showMap(dur){ S.v = S.v === 'add' ? 'list' : S.v; el.classList.remove('is-fun'); host.closest('.og-scr').classList.remove('is-fun'); fn = null; el.innerHTML = mapHtml(); el.querySelector('.pm-cv').appendChild(cv); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', fill(T().globe, { n:world(S.w).n })); cv.classList.add('is-grab'); sync(); panel(); C.show = performance.now() + (dur || 900); if(w.CUSp && w.CUSp.pills) w.CUSp.pills(el); }
+function open(id){ var p = get(id); if(!p) return; if(S.v === 'add') return; if(p.w !== S.w) goWorld(p.w); S.sel = C.sel = id; C.hov = 0; aim(p, 1.07); sheet(id); }
+// les flèches font le tour des astres où il y a un lieu (Nyx I toujours)
+function worlds(){ var u = {}; u.nyxi = 1; u[S.w] = 1; P.forEach(function(p){ u[p.w] = 1; }); return W.filter(function(o){ return u[o.id]; }).map(function(o){ return o.id; }); }
+function goWorld(id){ var mb = el.querySelector('.is-born'); if(mb) mb.classList.remove('is-born'); S.w = id; free(); sync(); C.show = performance.now() + 650; if(!E.view.s) return; E.redo(760); head(); panel(); }
+
+/* ------------------------------------------------------------------ funnel « Noter un lieu » */
+function steps(){ var ks = ['pos', 'kind', 'out', 'land', 'res'].concat(S.D.k === 'camp' ? ['camp'] : [], 'pics', 'name'); return ks.map(function(k){ return { key:k, label:{ fr:TX.fr.s[k], en:TX.en.s[k] } }; }); }
+function idx(k){ return steps().map(function(s){ return s.key; }).indexOf(k) + 1; }
+function done(){ return ALLQ.filter(function(q){ return has(S.D.a[q.k]); }).length; }
+function add(p){
+  S.edit = p ? p.id : 0; S.D = p ? { w:p.w, la:p.la, lo:p.lo, al:p.al, k:p.k, a:JSON.parse(JSON.stringify(p.a || {})), c:(p.c || [0,0,0,0,0]).slice(), ph:p.ph.map(function(x){ return { url:x, a:0, b:0 }; }), n:p.n, note:p.note, vis:p.vis } : { a:{}, c:[0,0,0,0,0], ph:[], n:'', note:'', vis:'org' };
+  closeSheet(); S.v = 'add'; S.sel = 0; C.list = []; C.sel = C.hov = 0; C.neu = null; free(); tags = {};
+  host.closest('.og-scr').classList.add('is-fun'); el.classList.add('is-fun'); el.innerHTML = '<div class="pm-fn"></div>'; cv.classList.remove('is-grab'); cv.removeAttribute('role');
+  var box = el.firstChild, side = d.createElement('div'); side.className = 'pm-side'; side.innerHTML = '<div class="pm-cv"></div><div class="pm-real" aria-hidden="true"></div><p class="pm-cap"></p>'; side.firstChild.appendChild(cv);
+  fn = null; fn = w.CUFunnel.create(box, { lang:L, cls:'og-fn', steps:steps(), render:function(k, body, f){ fn = f; step(k, body); } }); box.appendChild(side); E.paint();
+  if(p){ ['pos', 'kind', 'out', 'land', 'res', 'camp', 'pics'].forEach(sum); fn.go('name'); }
+  try{ w.scrollTo({ top:0 }); }catch(e){}
+}
+function cap(h){ var c = el.querySelector('.pm-cap'); if(c) c.innerHTML = h || ''; }
+function real(url){ var r = el.querySelector('.pm-real'); if(!r) return; clearTimeout(real.t); r.classList.remove('on'); cv.classList.remove('is-off'); if(url) real.t = setTimeout(function(){ r.style.backgroundImage = 'url("' + url + '")'; r.classList.add('on'); cv.classList.add('is-off'); }, RM ? 0 : 1500); }
+// ce que la scène montre à chaque étape
+function show(k, o){
+  var D = S.D; real(null); o = o || {};
+  if(k === 'pos'){ C.w = world(D.w || S.w); C.neu = D.w ? D : null; if(D.w) aim(D, 1.12); else free(); E.go(C, { dur:o.dur || 950 }); cap(D.w ? '' : ''); }
+  else if(k === 'kind') E.go(flat(glyph(o.k || D.k || 'camp'), 1.55), { dur:o.dur || 850 });
+  else if(k === 'out' || k === 'land' || k === 'res' || k === 'camp'){ E.go(flat(glyph(D.k), 1.35, [done(), ALLQ.length]), { dur:o.dur || 850 }); cap('<b class="mono">' + fill(T().det, { n:'<i>' + done() + '</i>', m:ALLQ.length }) + '</b>'); }
+  else if(k === 'pics'){ cap(''); var x = D.ph[o.i || 0]; if(!x) E.go(flat(glyph(D.k), 1.35, [done(), ALLQ.length]), { dur:700 }); else photo(x); }
+  else if(k === 'name'){ cap(''); var z = lettering(D.n); if(z) E.go(flat(z, 2.75), { dur:o.dur || 900, from:o.from }); else E.go(flat(glyph(D.k), 1.55), { dur:800 }); }
+}
+function photo(x){ loadPic(x.url).then(function(im){ if(S.v !== 'add' || fn.at() !== 'pics') return; var c = w.CUPts.shape.cloud(paper(640, 360, function(g){ var k = Math.max(640 / im.naturalWidth, 360 / im.naturalHeight), a = im.naturalWidth * k, b = im.naturalHeight * k; g.drawImage(im, (640 - a) / 2, (360 - b) / 2, a, b); })); if(c){ E.go(flat(c, 2.9), { dur:1000 }); real(x.url); } }, function(){}); }
+function acts(first, lab){ var t = T(); return '<div class="og-acts og-go"><button type="button" class="btn p" data-pm="next"' + (first ? ' disabled' : '') + '>' + esc(lab || t.next) + '</button>' + (S.edit && lab !== t.saveE ? '<button type="button" class="btn s" data-pm="save">' + esc(t.saveE) + '</button>' : '') + '<button type="button" class="btn s pm-q" data-pm="quit">' + esc(t.quit) + '</button></div>'; }
+function sum(k){ var D = S.D, t = T(), v = ''; if(k === 'pos') v = D.w ? world(D.w).n : ''; if(k === 'kind') v = D.k ? K[D.k][L()] : ''; if(Q[k]) v = Q[k].filter(function(q){ return has(D.a[q.k]); }).map(function(q){ return word(q, D.a[q.k]); })[0] || ''; if(k === 'camp') v = D.c.some(Boolean) ? num(D.c.reduce(function(a, b){ return a + b; }, 0) / D.c.filter(Boolean).length, 1) + ' / 5' : ''; if(k === 'pics') v = D.ph.length ? D.ph.length + ' / 5' : ''; if(k === 'name') v = D.n; fn.set(k, v); }
+// dans l'overlay (0.5.11+), l'appli attrape la position au moment où le jeu la copie, avec l'heure exacte
+function catcher(){ try{ var g = OV && w.parent !== w && w.parent.CUGuide; return g && g.can() ? g : null; }catch(e){ return null; } }
+function unlisten(){ var g = catcher(); if(g) g.listen(null); }
+// sur le site, on ne connaît que l'heure du collage : le joueur a tapé la commande juste avant de revenir sur la page
+var back0 = 0; w.addEventListener('focus', function(){ back0 = Date.now(); });
+function pasteLag(){ var s = (Date.now() - back0) / 1000; return back0 && s < 90 ? s + 2 : 3; }
+function step(k, body){
+  if(k !== 'pos') unlisten();
+  var t = T(), D = S.D, H = w.CUFunnel.head;
+  if(k === 'pos'){
+    var live = catcher();
+    body.innerHTML = H(1, t.q.pos) + '<p class="og-lead">' + esc(live ? t.p1o : t.p1) + '</p><button type="button" class="pm-cmd mono" data-pm="cmd">/showlocation' + svg(IC.copy) + '</button>' +
+      (live ? '<p class="pm-wait' + (D.w ? ' off' : '') + '"><i></i>' + esc(t.wait) + '</p>' : '<label class="og-fld pm-paste"><input name="pos" autocomplete="off" spellcheck="false" aria-label="' + esc(t.p2) + '" placeholder="' + esc(t.pPh) + '" value="' + esc(D.raw || '') + '"></label>') + '<p class="og-err" role="alert" hidden></p>' +
+      '<dl class="pm-ll' + (D.w ? ' on' : '') + '"><div><dt>' + esc(t.lat) + '</dt><dd class="mono" data-n="la"></dd></div><div><dt>' + esc(t.lon) + '</dt><dd class="mono" data-n="lo"></dd></div><div><dt>' + esc(t.alt) + '</dt><dd class="mono" data-n="al"></dd></div></dl>' +
+      acts(!D.w).replace('</div>', live && !D.w ? '<button type="button" class="btn s" data-pm="game">' + esc(t.gogame) + '</button></div>' : '</div>') + (live ? '' : '<p class="og-hint pm-near">' + esc(t.near2) + '</p>');
+    if(D.w) counts(body, D, true);
+    if(live) live.listen(function(q){ if(S.v !== 'add' || !fn || fn.at() !== 'pos') return; setPos(q.v, q.t + G.skew(), 0, fn.el.querySelector('.ds-fn-step')); });
+    else { var i = body.querySelector('input'); i.addEventListener('input', function(){ var v = G.read(i.value); if(!v){ setPos(null, 0, 0, body); return; } D.raw = i.value; setPos(v, G.now() - 1000 * Math.min(90, pasteLag()), 1, body); }); if(!S.edit) setTimeout(function(){ try{ i.focus({ preventScroll:true }); }catch(e){} }, 80); }
+    show('pos');
+  } else if(k === 'kind'){
+    body.innerHTML = H(2, t.q.kind) + '<div class="pm-ks">' + Object.keys(K).map(function(x, i){ return '<button type="button" class="og-cho pm-k' + (D.k === x ? ' on' : '') + '" style="--i:' + i + '" data-pm="kind:' + x + '" data-k="' + x + '">' + svg(K[x].p) + '<b class="cd">' + esc(K[x][L()]) + '</b></button>'; }).join('') + '</div>' + (D.k ? acts() : '<div class="og-acts"><button type="button" class="btn s pm-q" data-pm="quit">' + esc(t.quit) + '</button></div>');
+    var last = D.k || 'camp', tm; [].forEach.call(body.querySelectorAll('[data-k]'), function(b){ ['pointerenter', 'focus'].forEach(function(n){ b.addEventListener(n, function(){ clearTimeout(tm); var x = b.getAttribute('data-k'); tm = setTimeout(function(){ if(x !== last && fn.at() === 'kind'){ last = x; show('kind', { k:x, dur:620 }); } }, 90); }); }); });
+    show('kind');
+  } else if(Q[k]){
+    body.innerHTML = H(idx(k), t.q[k]) + '<div class="pm-qs">' + Q[k].map(function(q, i){ return q.txt ? '<div class="pm-qr" style="--i:' + i + '"><span class="pm-ql">' + svg(q.p) + esc(t.near) + '</span><label class="og-fld"><input name="near" maxlength="40" autocomplete="off" aria-label="' + esc(t.near) + '" placeholder="' + esc(t.nearPh) + '" value="' + esc(D.a.near || '') + '"></label></div>'
+      : '<div class="pm-qr" style="--i:' + i + '" role="group" aria-label="' + esc(q[L()]) + '"><span class="pm-ql">' + svg(q.p) + esc(q[L()]) + '</span><div class="pm-os">' + q.o.map(function(o){ var on = q.m ? (D.a[q.k] || []).indexOf(o[0]) !== -1 : D.a[q.k] === o[0]; return '<button type="button" class="pm-o" aria-pressed="' + on + '" data-pm="a:' + q.k + ':' + o[0] + '">' + esc(o[L() === 'en' ? 2 : 1]) + '</button>'; }).join('') + '</div></div>'; }).join('') + '</div>' + acts(false, any(k) ? t.next : t.skip);
+    var ne = body.querySelector('[name=near]'); if(ne) ne.addEventListener('input', function(){ D.a.near = ne.value.trim(); ring(); });
+    show(k);
+  } else if(k === 'camp'){
+    body.innerHTML = H(idx(k), t.q.camp) + '<div class="pm-qs">' + t.crit.map(function(c, i){ return '<div class="pm-qr" style="--i:' + i + '" role="group" aria-label="' + esc(c) + '"><span class="pm-ql">' + esc(c) + '</span><div class="pm-rate">' + [1,2,3,4,5].map(function(n){ return '<button type="button" aria-label="' + esc(c) + ' ' + n + ' / 5" class="' + (n <= D.c[i] ? 'f' : '') + '" data-pm="c:' + i + ':' + n + '"><i></i></button>'; }).join('') + '</div></div>'; }).join('') + '</div>' + acts(false, D.c.some(Boolean) ? t.next : t.skip);
+    show(k);
+  } else if(k === 'pics'){ body.innerHTML = H(idx(k), t.q.pics) + '<div class="pm-pics"></div>' + acts(false, D.ph.length ? t.next : t.skip); pics(); show(k);
+    body.addEventListener('dragover', function(e){ e.preventDefault(); body.classList.add('is-over'); }); body.addEventListener('dragleave', function(){ body.classList.remove('is-over'); }); body.addEventListener('drop', function(e){ e.preventDefault(); body.classList.remove('is-over'); take(e.dataTransfer.files); });
+  } else if(k === 'name'){
+    body.innerHTML = H(idx(k), t.q.name) + '<label class="og-fld is-big"><input name="n" maxlength="28" autocomplete="off" aria-label="' + esc(t.nameL) + '" placeholder="' + esc(t.namePh) + '" value="' + esc(D.n) + '"></label><p class="og-err" role="alert" hidden></p>' +
+      '<label class="og-fld is-area"><textarea name="a" rows="3" maxlength="300" aria-label="' + esc(t.noteL) + '" placeholder="' + esc(t.notePh) + '">' + esc(D.note) + '</textarea><span class="mono"></span></label>' +
+      '<div class="pm-who" role="group" aria-label="' + esc(t.who) + '"><span class="pm-ql">' + esc(t.who) + '</span><div class="pm-os">' + [['org', fill(t.wOrg, { n:org.name })], ['me', t.wMe]].map(function(x){ return '<button type="button" class="pm-o" aria-pressed="' + (D.vis === x[0]) + '" data-pm="vis:' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="og-acts og-go"><button type="button" class="btn p" data-pm="save">' + esc(S.edit ? t.saveE : t.save) + '</button><button type="button" class="btn s pm-q" data-pm="quit">' + esc(t.quit) + '</button></div>';
+    var ni = body.querySelector('input'), ta = body.querySelector('textarea'), ct = body.querySelector('.is-area .mono'), tn; (ta.oninput = function(){ D.note = ta.value; ct.textContent = 300 - ta.value.length; })();
+    ni.addEventListener('input', function(){ D.n = ni.value; body.querySelector('.og-err').hidden = true; clearTimeout(tn); tn = setTimeout(function(){ if(S.v === 'add' && fn.at() === 'name') show('name', { dur:620 }); }, 260); });
+    ni.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); ta.focus(); } }); setTimeout(function(){ try{ ni.focus({ preventScroll:true }); }catch(e){} }, 80); show('name');
+  }
+}
+function any(k){ return Q[k].some(function(q){ return has(S.D.a[q.k]); }); }
+function ring(){ var k = fn.at(); show(k, { dur:520 }); var b = el.querySelector('.og-go [data-pm=next]'); if(b) b.textContent = (k === 'camp' ? S.D.c.some(Boolean) : any(k)) ? T().next : T().skip; }
+function counts(body, p, now){ var t = T(), f = { la:function(v){ return num(Math.abs(v), 4) + '° ' + (p.la < 0 ? t.S : t.N); }, lo:function(v){ return num(Math.abs(v), 4) + '° ' + (p.lo < 0 ? t.W : t.E); }, al:function(v){ return num(v) + ' m'; } }, t0 = performance.now(); (function go(n){ var k = now || RM ? 1 : Math.min(1, (n - t0) / 900), e = 1 - Math.pow(1 - k, 3); ['la', 'lo', 'al'].forEach(function(x){ var q = body.querySelector('[data-n="' + x + '"]'); if(q) q.textContent = f[x](p[x] * e); }); if(k < 1) requestAnimationFrame(go); })(t0); }
+function setPos(v, at, approx, body){
+  var r = v && G.locate(v, at), er = body.querySelector('.og-err'), bt = body.querySelector('[data-pm=next]'), D = S.D, wt = body.querySelector('.pm-wait'); er.hidden = true;
+  if(!r || r.space){ if(r){ er.textContent = T().space; er.hidden = false; } bt.disabled = true; body.querySelector('.pm-ll').classList.remove('on'); if(D.w){ D.w = null; show('pos'); } return; }
+  var ch = r.w !== C.w.id; D.w = r.w; D.la = r.la; D.lo = r.lo; D.al = r.al; if(approx) D.a.approx = 1; else delete D.a.approx; if(wt) wt.classList.add('off'); var gb = body.querySelector('[data-pm=game]'); if(gb) gb.remove();
+  body.querySelector('.pm-ll').classList.add('on'); counts(body, D); bt.disabled = false; C.w = world(r.w); C.neu = D; C.wave = { la:r.la, lo:r.lo, t:performance.now() + 350 }; aim(D, 1.12); if(ch) E.redo(760); cap('<b class="cd">' + esc(C.w.n) + '</b>'); sum('pos');
+}
+/* photos : réduites et passées en WebP avant l'envoi (cu-img.js), le poids affiché est le vrai */
+function pics(){
+  var t = T(), D = S.D, b = el.querySelector('.pm-pics'); if(!b) return; var n = D.ph.length, A = 0, B = 0; D.ph.forEach(function(x){ A += x.a; B += x.b; });
+  b.innerHTML = (n < 5 ? '<label class="og-drop pm-drop' + (n ? ' is-s' : '') + '">' + svg(IC.pic) + '<b class="cd">' + esc(n ? pl(t.left, 5 - n) : t.drop) + '</b>' + (n ? '' : '<small>' + esc(t.dropS) + '</small>') + '<input type="file" accept="image/*" multiple></label>' : '') +
+    D.ph.map(function(x, i){ var nw = !x.seen; x.seen = 1; return '<figure class="pm-f' + (nw ? ' is-new' : '') + (x.busy ? ' is-busy' : '') + (i ? '' : ' is-cv') + '" style="--i:' + i + '"><button type="button" class="pm-fi" data-pm="look:' + i + '" aria-label="' + esc(pl(t.photo, i + 1)) + '"><img src="' + esc(x.url) + '" alt=""></button>' + (i ? '<button type="button" class="pm-fb" data-pm="cover:' + i + '" title="' + esc(t.mkCover) + '" aria-label="' + esc(t.mkCover) + '">' + svg(IC.star) + '</button>' : '<span class="pm-fc">' + esc(t.cover) + '</span>') + '<button type="button" class="pm-fb is-x" data-pm="rm:' + i + '" title="' + esc(t.rm) + '" aria-label="' + esc(t.rm) + '">' + svg(IC.x) + '</button><figcaption class="mono">' + (x.busy ? esc(t.zip) : x.b ? '<s>' + kb(x.a) + '</s> ' + kb(x.b) : '') + '</figcaption></figure>'; }).join('') +
+    (B && !D.ph.some(function(x){ return x.busy; }) ? '<p class="pm-wt">' + fill(esc(t.wt), { a:'<b>' + kb(B) + '</b>', b:kb(A) }) + '</p>' : '');
+  var f = b.querySelector('input'); if(f) f.addEventListener('change', function(){ take(f.files); }); var nx = el.querySelector('.og-go [data-pm=next]'); if(nx) nx.textContent = n ? t.next : t.skip; sum('pics');
+}
+async function take(files){
+  var D = S.D, l = [].filter.call(files || [], function(f){ return /^image\//.test(f.type || ''); }), r = 5 - D.ph.length; if(l.length > r) toast(T().full, true); l = l.slice(0, r); if(!l.length) return;
+  var x = l.map(function(f){ return { url:URL.createObjectURL(f), a:f.size, b:0, busy:true, f:f }; }), i0 = D.ph.length; D.ph = D.ph.concat(x); pics(); show('pics', { i:i0 });
+  for(var i = 0; i < x.length; i++){
+    try{
+      var im = await loadPic(x[i].url), full = await fit(im, 1600, .8), th = await fit(im, 240, .7); if(!full || !th) throw 0;
+      x[i].file = full; x[i].th = th; x[i].b = full.size + th.size; (function(u){ setTimeout(function(){ URL.revokeObjectURL(u); }, 8000); })(x[i].url); x[i].url = URL.createObjectURL(full);
+    }catch(e){ var k = D.ph.indexOf(x[i]); if(k !== -1) D.ph.splice(k, 1); toast(T().err.map_photo, true); }
+    x[i].busy = false; x[i].f = null; if(S.v === 'add' && fn.at() === 'pics') pics();
+  }
+}
+// toujours ré-encodée (WebP), même un petit fichier : les données cachées d'une photo (lieu, appareil) ne partent pas
+function fit(im, max, q){ var a = im.naturalWidth, b = im.naturalHeight, k = Math.min(1, max / Math.max(a, b)), W1 = Math.max(1, Math.round(a * k)), H1 = Math.max(1, Math.round(b * k)); return w.CUImg.fromCanvas(paper(W1, H1, function(g){ g.fillStyle = '#0d1210'; g.fillRect(0, 0, W1, H1); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W1, H1); }), 'lieu', { q:q }); }
+async function send(x){
+  if(!x.file) return x.url; var ext = x.file.name.split('.').pop(), base = me() + '/places/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), B = sb.storage.from('marketplace-photos'), o = { cacheControl:'31536000' };
+  var r = await Promise.all([B.upload(base + '.' + ext, x.file, o), B.upload(base + '-s.' + ext, x.th, o)]), e = r[0].error || r[1].error; if(e) throw e;
+  x.sent = B.getPublicUrl(base + '.' + ext).data.publicUrl; x.file = x.th = null; return x.url = x.sent;
+}
+function wipe(urls){ var l = []; urls.forEach(function(u){ var m = String(u).match(/\/marketplace-photos\/([^?]+)$/); if(m && m[1].indexOf(me() + '/places/') === 0) l.push(m[1], small(m[1])); }); if(l.length) try{ sb.storage.from('marketplace-photos').remove(l).then(function(){}, function(){}); }catch(e){} }
+/* enregistrement : le nom se ramasse en un grain, le grain devient le globe, et le repère sort du sol */
+async function save(btn){
+  var D = S.D, t = T(), n = String(D.n || '').trim().replace(/\s+/g, ' ');
+  if(busy) return; if(!D.w || !D.k){ fn.go(!D.w ? 'pos' : 'kind'); return; }
+  if(n.length < 3){ if(fn.at() !== 'name') fn.go('name'); var er = el.querySelector('.og-err'); er.textContent = t.need; er.hidden = false; el.querySelector('[name=n]').focus(); return; }
+  if(D.ph.some(function(x){ return x.busy; })){ toast(t.zip); return; }
+  // les points se ramassent pendant l'envoi ; ils n'éclatent en globe que si c'est vraiment enregistré
+  var ed = S.edit, was = ed && get(ed), t0 = performance.now(), lab = btn ? btn.textContent : ''; busy = true; if(btn){ btn.disabled = true; btn.textContent = t.sending; } real(null); cap(''); E.go(seed, { dur:900 });
+  var o = { w:D.w, k:D.k, n:n, la:D.la, lo:D.lo, al:D.al, note:D.note.trim(), a:D.a, c:D.k === 'camp' && D.c.some(Boolean) ? D.c.slice() : null, vis:D.vis }, r;
+  try{ o.ph = []; for(var i = 0; i < D.ph.length; i++) o.ph.push(await send(D.ph[i])); r = await rpc('org_place_save', { p_place:o, p_id:ed || null }); if(r.error) throw r.error; }
+  catch(x){ busy = false; console.warn('org place', x); toast(errMsg(x), true); if(btn && btn.isConnected){ btn.disabled = false; btn.textContent = lab; } if(S.v === 'add') show(fn.at()); return; }
+  var id = r.data; if(was){ wipe((was.ph || []).filter(function(u){ return o.ph.indexOf(u) === -1; })); Object.assign(was, o); } else P.unshift(Object.assign(o, { id:id, uid:me(), by:name0(), at:new Date().toISOString(), v:0 })); load.sig = '';
+  await new Promise(function(q){ setTimeout(q, Math.max(0, 900 - (performance.now() - t0))); }); busy = false; o = get(id);
+  if(S.v !== 'add' || !el.isConnected){ S.v = 'list'; S.D = null; S.edit = 0; toast(fill(t.saved, { n:n })); return; }
+  el.querySelector('.pm-fn').classList.add('is-out');
+  setTimeout(function(){
+    S.D = null; S.edit = 0; S.v = 'list'; S.sel = 0; S.f = 'all'; S.w = o.w; showMap(1900); el.querySelector('.pm-map').classList.add('is-born'); C.sel = id; C.ry = -o.lo * D2 - 1.1; C.rx = -.1; C.z = .9; aim(o, 1.07); C.grow[id] = performance.now() + 1250;
+    try{ w.scrollTo({ top:0 }); }catch(e){}
+    setTimeout(function(){ if(S.v !== 'add') E.go(C, { dur:1250 }); }, RM ? 0 : 120); setTimeout(function(){ C.wave = { la:o.la, lo:o.lo, t:performance.now() }; toast(fill(ed ? t.savedE : t.saved, { n:n })); try{ d.dispatchEvent(new Event('cu:places')); }catch(e){} }, RM ? 0 : 1350);
+    setTimeout(function(){ var mb = el.querySelector('.is-born'); if(mb) mb.classList.remove('is-born'); }, 3200); setTimeout(function(){ if(C.sel === id && !S.sel){ C.sel = 0; } }, 9000);
+  }, RM ? 0 : 300);
+}
+function name0(){ try{ return profile.rsi_handle || profile.discord_username || ''; }catch(e){ return ''; } }
+async function quit(){ var D = S.D; if(busy || (D.w || D.k) && !await ask(T().quitQ, { danger:true })) return; var id = S.edit; unlisten(); wipe(D.ph.filter(function(x){ return x.sent; }).map(function(x){ return x.sent; })); S.D = null; S.edit = 0; S.v = 'list'; showMap(); real.t && clearTimeout(real.t); cv.classList.remove('is-off'); E.go(C, { dur:1000 }); if(id) open(id); }
+
+/* ------------------------------------------------------------------ gestes */
+function vote(id){
+  var a = get(S.my), p = get(id), was = S.my, on = was !== id; if(!p) return; if(a) a.v--; S.my = on ? id : 0; if(on){ p.v++; C.wave = { la:p.la, lo:p.lo, t:performance.now() }; } panel(false); if(S.sel) sheet(S.sel, true); load.sig = '';
+  rpc('org_place_vote', { p_id:on ? id : null }).then(function(r){ if(!r.error) return; toast(errMsg(r.error), true); load(org); });
+}
+async function remove(p){
+  if(!await ask(fill(T().delQ, { n:p.n }), { danger:true })) return; var r = await rpc('org_place_del', { p_id:p.id }); if(r.error){ toast(errMsg(r.error), true); return; }
+  wipe(p.ph || []); P.splice(P.indexOf(p), 1); if(S.my === p.id) S.my = 0; load.sig = ''; toast(fill(T().deleted, { n:p.n })); closeSheet(); sync(); head(); panel(false); if(E) E.redo(500); try{ d.dispatchEvent(new Event('cu:places')); }catch(e){}
+}
+function click(e){
+  var b = e.target.closest('[data-pm]'); if(!b) return; var q = b.getAttribute('data-pm').split(':'), a = q[0], t = T(), D = S.D, p = get(S.sel);
+  if(a === 'edit') add(p); else if(a === 'del') remove(p); else if(a === 'game'){ var gg = catcher(); if(gg) gg.game(); }
+  else if(a === 'f'){ S.f = q[1]; sync(); panel(); if(S.f === 'camp' && C.list[0]){ C.ty = -.08; C.tx = -.25; C.tz = 1; } else free(); }
+  else if(a === 'open') open(q[1]); else if(a === 'add') add(); else if(a === 'vote') vote(q[1]);
+  else if(a === 'w'){ var ws = worlds(); goWorld(ws[(ws.indexOf(S.w) + +q[1] + ws.length) % ws.length]); }
+  else if(a === 'ph'){ var c = b.parentNode.querySelector('.pm-car'); c.scrollTo({ left:(Math.round(c.scrollLeft / c.clientWidth) + +q[1] + p.ph.length) % p.ph.length * c.clientWidth, behavior:RM ? 'auto' : 'smooth' }); }
+  else if(a === 'copy') copy(posTxt(p), t.copied); else if(a === 'cmd') copy('/showlocation', t.copiedC);
+  else if(a === 'guide') guide(p, b); else if(a === 'unguide'){ gd0().stop(); sheet(S.sel, true); } else if(a === 'getov'){ closeSheet(); w.CU.go('overlay'); }
+  else if(a === 'scout'){ closeSheet(); w.CUJobs.form('event', { org:true, title:fill(t.scoutT, { n:p.n }), sys:world(p.w).s, loc:world(p.w).n + ' · ' + p.n, desc:fill(t.scoutD, { n:p.n, c:posTxt(p) }) }); }
+  else if(a === 'next'){ sum(fn.at()); fn.next(); } else if(a === 'quit') quit(); else if(a === 'save') save(b);
+  else if(a === 'kind'){ var ch = D.k !== q[1]; D.k = q[1]; if(ch) fn.steps(steps()); [].forEach.call(el.querySelectorAll('.pm-k'), function(y){ y.classList.toggle('on', y === b); }); sum('kind'); setTimeout(function(){ if(fn && fn.at() === 'kind') fn.next(); }, RM ? 0 : 240); }
+  else if(a === 'a'){ var qu = ALLQ.filter(function(y){ return y.k === q[1]; })[0], on; if(qu.m){ var l = D.a[q[1]] || (D.a[q[1]] = []), j = l.indexOf(q[2]); on = j < 0; if(on){ if(q[1] === 'risk') l = D.a.risk = q[2] === 'none' ? [] : l.filter(function(y){ return y !== 'none'; }); l.push(q[2]); } else l.splice(j, 1); [].forEach.call(b.parentNode.children, function(y){ y.setAttribute('aria-pressed', String(l.indexOf(y.getAttribute('data-pm').split(':')[2]) !== -1)); }); } else { on = D.a[q[1]] !== q[2]; D.a[q[1]] = on ? q[2] : ''; [].forEach.call(b.parentNode.children, function(y){ y.setAttribute('aria-pressed', String(on && y === b)); }); } ring(); sum(fn.at()); }
+  else if(a === 'c'){ D.c[+q[1]] = D.c[+q[1]] === +q[2] ? 0 : +q[2]; [].forEach.call(b.parentNode.children, function(y, n){ y.className = n < D.c[+q[1]] ? 'f' : ''; }); ring(); sum('camp'); }
+  else if(a === 'look') show('pics', { i:+q[1] }); else if(a === 'cover'){ D.ph.unshift(D.ph.splice(+q[1], 1)[0]); pics(); show('pics'); } else if(a === 'rm'){ var gone = D.ph.splice(+q[1], 1)[0]; if(gone.sent) wipe([gone.sent]); pics(); show('pics'); }
+  else if(a === 'vis'){ D.vis = q[1]; [].forEach.call(b.parentNode.children, function(y){ y.setAttribute('aria-pressed', String(y === b)); }); }
+}
+function copy(s, m){ try{ navigator.clipboard.writeText(s).then(function(){ toast(m); }, function(){ toast(s); }); }catch(e){ toast(s); } }
+function hover(e){ if(S.v === 'add' || S.sel) return; var b = e.target.closest && e.target.closest('[data-hov]'), id = b ? b.getAttribute('data-hov') : 0; if(id === C.hov) return; C.hov = id; if(S.v === 'list' && b && b.closest('.pm-pa')){ var p = get(id); if(p) aim(p, 1); } else if(S.v === 'list' && !id && S.f === 'all') free(); }
+
+/* ------------------------------------------------------------------ « M'y emmener » : l'overlay s'en charge (cu-guide.js)
+   Depuis l'overlay : tout de suite. Depuis le site : on fait signe à l'overlay du même joueur (il ne reçoit que l'identifiant du lieu). */
+function gd0(){ try{ return OV && w.parent !== w && w.parent.CUGuide || null; }catch(e){ return null; } }
+function guide(p, btn){
+  var t = T(), g = gd0();
+  if(g){ closeSheet(); g.start(JSON.parse(JSON.stringify(p))); return; }
+  if(btn.disabled) return; btn.disabled = true; var h = btn.innerHTML; btn.textContent = t.calling; var done = false, c = sb.channel('cu-overlay-' + me());
+  function end(ok){ if(done) return; done = true; clearTimeout(tm); try{ sb.removeChannel(c); }catch(e){} if(btn.isConnected){ btn.disabled = false; btn.innerHTML = h; } if(ok){ toast(t.sent); return; } var f = btn.closest('.pm-foot'); if(f && !f.querySelector('.pm-nov')) f.insertAdjacentHTML('afterbegin', '<div class="pm-nov" role="status"><b>' + esc(t.noOv) + '</b><span>' + esc(t.noOvS) + '</span><button type="button" class="btn s sm" data-pm="getov">' + esc(t.getOv) + '</button></div>'); }
+  var tm = setTimeout(function(){ end(false); }, 4500);
+  c.on('broadcast', { event:'go-ok' }, function(){ end(true); }).subscribe(function(st){ if(st === 'SUBSCRIBED') c.send({ type:'broadcast', event:'go', payload:{ id:p.id } }); });
+}
+
+/* ------------------------------------------------------------------ branchement */
+function mount(h, o){
+  org = o; host = h; scene();
+  if(!el){ el = d.createElement('div'); el.className = 'pm'; el.addEventListener('click', click); el.addEventListener('pointerover', hover); el.addEventListener('focusin', hover); el.addEventListener('pointerleave', hover); }
+  h.appendChild(el); if(S.v === 'add' && S.D && el.firstChild && S.lang === L()){ h.closest('.og-scr').classList.add('is-fun'); E.kick(); return; }
+  var first = !E.view.s; if(Date.now() - loadT > 20000) load(o); if(S.v === 'add'){ var at = fn && fn.at(); add0(at); S.lang = L(); return; }
+  S.lang = L(); showMap(first ? 1500 : 400); E.go(C, { dur:first ? 1500 : 500 });
+}
+function add0(at){ var D = S.D, id = S.edit; add(); S.D = D; S.edit = id; fn.steps(steps()); steps().forEach(function(s){ sum(s.key); }); fn.go(at || 'pos'); }
+w.CUMap = { on:function(o){ return !!o && loadId === o.id; }, load:load, mount:mount, busy:function(){ return S.v === 'add'; },
+  open:function(id){ var n = 0; (function go(){ if(el && el.isConnected && E.view.s && get(id)) open(id); else if(++n < 40) setTimeout(go, 60); })(); },
+  latest:function(n){ var t = T(), l = P.filter(function(p){ return p.vis === 'org'; }).slice(0, n || 3); return l.length ? { t:t.fresh, html:l.map(function(p){ return '<button type="button" class="pm-lt" data-place="' + p.id + '">' + thumb(p) + '<span class="og-n"><b>' + esc(p.n) + '</b><small>' + esc(K[p.k][L()] + ' · ' + world(p.w).n) + '</small></span></button>'; }).join('') } : null; }
+};
+// vignette absente : la photo entière prend sa place
+d.addEventListener('error', function(e){ var x = e.target; if(x && x.tagName === 'IMG' && x.hasAttribute && x.hasAttribute('data-o')){ var u = x.getAttribute('data-o'); x.removeAttribute('data-o'); x.src = u; } }, true);
+})();

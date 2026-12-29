@@ -11,7 +11,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var C = null, H = null, st = 'off', loc = [], shown = '', sig = '', hide = false, LOW = 25;
+  var C = null, H = null, st = 'off', loc = [], shown = '', quick = false, sig = '', hide = false, LOW = 25;
   try{ hide = localStorage.getItem('cuo-uec') === '0'; }catch(e){}
   var TX = {
     fr:{ hp:'Santé', o2:'Oxygène', hg:'Nourriture', th:'Eau', tc:'Temp.', hr:'Cœur', uec:'Solde', cs:'CrimeStat', hull:'Coque', sh:'Boucliers', h2:'Hydrogène', qf:'Quantum', spd:'Vitesse', alt:'Alt.',
@@ -105,7 +105,7 @@
     }
     if(M){ mini(M, 'hull', v.hull); mini(M, 'sh', v.sh); mini(M, 'h2', v.h2); mini(M, 'qe', v.qs === 4 ? 100 : -1, false, [v.qd, eta(v.qe)].filter(Boolean).join(' · ') || '…'); }
   }
-  function rate(){ if(C && C.api && C.api.tele && C.api.tele.hud) try{ C.api.tele.hud(shown === 'deck' ? 250 : shown === 'mini' ? 1000 : 0); }catch(e){} }
+  function rate(){ if(C && C.api && C.api.tele && C.api.tele.hud) try{ C.api.tele.hud(shown === 'deck' || quick ? 250 : shown === 'mini' ? 1000 : 0); }catch(e){} }
   function onTele(m){
     if(!m) return;
     if(m.state){ st = m.state; if(st !== 'on'){ H = null; loc = []; } }
@@ -122,6 +122,7 @@
       });
       paint(); rate();
     },
+    fast:function(v){ if(quick === v) return; quick = v; rate(); },   // guidage en cours (cu-guide.js) : le cap doit suivre
     show:function(v){ if(shown === v) return; shown = v; rate(); if(v) paint(); }, paint:paint, mode:function(){ return C ? mode() : 'web'; }
   };
 })();

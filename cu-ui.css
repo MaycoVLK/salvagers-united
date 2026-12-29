@@ -3087,3 +3087,14 @@ body.cu-deck-on.cu-deck-noact #cuD-cur{ display:none !important; }
 .cu-od{ display:inline-block; width:11px; height:11px; margin-right:10px; background:var(--og-c); transform:rotate(45deg) translate(-1px, -1px); }
 html .spx .sp-jcard.is-org{ --a:var(--og-a); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--og-c) 55%, transparent); }
 .cu-nt.is-org{ --k:var(--og-a); border-left:5px solid var(--og-c); } .cu-nt-k .cu-olock{ height:18px; font-size:10px; }
+
+/* =====================================================================
+   CARTE JOUEUR au survol d'un pseudo (cu-peek.js) : le cadre animé d'abord, le reste en retrait
+   ===================================================================== */
+.cu-pk{ position:fixed; z-index:100000; box-sizing:border-box; width:380px; overflow:hidden; pointer-events:none; color:var(--text); background:var(--panel, #14110e); border:1px solid color-mix(in srgb, var(--accent) 55%, transparent); box-shadow:0 26px 70px rgb(0 0 0 / .6); animation:cuPk .2s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes cuPk{ from{ opacity:0; transform:translateY(6px); } }
+.cu-ph-cover.pk-cv{ height:176px; } .cu-pk.is-low .pk-cv{ height:84px; } .pk-b{ position:relative; display:grid; grid-template-columns:72px minmax(0, 1fr); gap:2px 16px; padding:12px 18px 16px; }
+.pk-lg{ position:relative; z-index:2; grid-row:1 / span 2; width:72px; height:72px; margin-top:-40px; display:grid; place-items:center; overflow:hidden; background:var(--panel, #14110e); border:2px solid var(--accent); font:800 30px/1 var(--f-hud); color:var(--accent); } .pk-lg img{ width:100%; height:100%; object-fit:cover; display:block; }
+.pk-n{ font:700 21px/1.15 var(--f-hud); color:var(--text); overflow-wrap:anywhere; } .pk-h{ font:500 14.5px/1.35 var(--f-body); color:var(--text-2, var(--muted)); overflow-wrap:anywhere; }
+.pk-fr{ grid-column:1 / -1; margin:12px 0 0; padding-top:12px; border-top:1px solid var(--line, var(--line-2)); display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 14px; font:500 14.5px/1.35 var(--f-body); color:var(--text-2, var(--muted)); } .pk-fr b{ font-weight:600; color:var(--text); }
+@media (prefers-reduced-motion:reduce){ .cu-pk{ animation:none; } }

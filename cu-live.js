@@ -83,7 +83,7 @@
     var p = H.p || {}, v = H.v;
     if(face === 'p'){
       if(D){
-        txt(D, 'name', p.n || t.noname); txt(D, 'loc', [p.mv === 2 ? t.eva : '', where() || t.space, p.arm ? t.arm : ''].filter(Boolean).join(' · '));
+        txt(D, 'name', p.n || t.noname); txt(D, 'loc', [p.mv === 2 ? t.eva : '', where() || t.space, p.arm ? t.arm : '', window.CUArrive ? window.CUArrive.air() : ''].filter(Boolean).join(' · '));
         ['hp', 'o2', 'hg', 'th'].forEach(function(k){ gauge(D, k, p[k]); });
         txt(D, 'hr', p.hr || '—'); txt(D, 'tc', p.tc < 0 ? '—' : (p.tc / 10).toFixed(1).replace('.', L === 'en' ? '.' : ',')); D.querySelector('[data-v="tc"]').classList.toggle('is-low', p.tc >= 0 && (p.tc < 350 || p.tc > 390));
         txt(D, 'uec', hide ? '•••' : num(p.uec));

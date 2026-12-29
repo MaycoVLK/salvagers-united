@@ -14,12 +14,12 @@
     fr:{ t:'Relie l\'overlay <span>au jeu</span>', t2:'Ton overlay est <span>relié</span>', s:'Ton personnage et ton vaisseau s\'affichent en direct, et l\'overlay te propose d\'appeler les secours quand tu tombes.', close:'Fermer', set:'Lien avec le jeu', open:'Relier', see:'Voir',
       s1:'Ouvre les options du jeu', s1p:'Options', s1q:'Comms, FOIP, VR & Head Tracking', s2:'Active la télémétrie, tout en bas', s3:'Copie ton code, colle-le ici', s3b:'Un clic sur la ligne « Passphrase » du jeu le copie.',
       ph:'Colle ton code', go:'Relier', yes:'Yes', st:{ off:'Pas encore relié', wait:'Code enregistré. En attente du jeu…', waitS:'Lance Star Citizen et vérifie que Game Telemetry est sur Yes.', bad:'Ce code n\'est pas le bon', badS:'Recopie-le depuis le jeu, puis colle-le à nouveau.', on:'Overlay relié au jeu', onS:'Tout est prêt. Si tu tombes, on s\'en occupe.' },
-      here:'Tu es ici', cut:'Couper le lien', cutOk:'Lien coupé. Le code est effacé de ton PC.', priv:'Lecture seule, et rien ne quitte ton PC. Ton code est chiffré par Windows. Projet de fans, ni approuvé ni soutenu par RSI ou Cloud Imperium Games.',
+      here:'Tu es ici', again:'Revoir l\'arrivée', cut:'Couper le lien', cutOk:'Lien coupé. Le code est effacé de ton PC.', priv:'Lecture seule, et rien ne quitte ton PC. Ton code est chiffré par Windows. Projet de fans, ni approuvé ni soutenu par RSI ou Cloud Imperium Games.',
       old:'Mets l\'appli à jour', oldS:'Le lien avec le jeu demande la version 0.5.9 de l\'overlay. Le Microsoft Store l\'installe tout seul, ou tout de suite d\'ici.', store:'Ouvrir le Store', more:'Confidentialité et contact' },
     en:{ t:'Link the overlay <span>to the game</span>', t2:'Your overlay is <span>linked</span>', s:'Your character and your ship show up live, and the overlay offers to call for a rescue when you go down.', close:'Close', set:'Game link', open:'Link', see:'View',
       s1:'Open the game options', s1p:'Options', s1q:'Comms, FOIP, VR & Head Tracking', s2:'Turn on telemetry, at the very bottom', s3:'Copy your code, paste it here', s3b:'One click on the "Passphrase" line in the game copies it.',
       ph:'Paste your code', go:'Link', yes:'Yes', st:{ off:'Not linked yet', wait:'Code saved. Waiting for the game…', waitS:'Start Star Citizen and check that Game Telemetry is set to Yes.', bad:'That code isn\'t right', badS:'Copy it again from the game, then paste it here.', on:'Overlay linked to the game', onS:'All set. If you go down, we\'ve got you.' },
-      here:'You are here', cut:'Unlink', cutOk:'Unlinked. The code is erased from your PC.', priv:'Read-only, and nothing leaves your PC. Your code is encrypted by Windows. Fan project, neither endorsed nor supported by RSI or Cloud Imperium Games.',
+      here:'You are here', again:'Replay the arrival', cut:'Unlink', cutOk:'Unlinked. The code is erased from your PC.', priv:'Read-only, and nothing leaves your PC. Your code is encrypted by Windows. Fan project, neither endorsed nor supported by RSI or Cloud Imperium Games.',
       old:'Update the app', oldS:'The game link needs version 0.5.9 of the overlay. Microsoft Store installs it on its own, or right now from here.', store:'Open the Store', more:'Privacy and contact' }
   };
   function T(){ return TX[C && C.lang() === 'en' ? 'en' : 'fr']; }
@@ -37,9 +37,9 @@
     return '<div class="setl"><span>' + esc(t.set) + '</span><button type="button" class="cu-gl-chip is-' + st + '" data-a="gamelink"><i></i>' + esc(on ? t.see : t.open) + '</button></div>';
   }
   function status(t){
-    var s = t.st;
+    var s = t.st, A = window.CUArrive;
     return '<div class="cu-gl-st is-' + st + '" role="status"><i></i><div><b>' + esc(s[st]) + '</b>' + (s[st + 'S'] ? '<small>' + esc(s[st + 'S']) + '</small>' : '') + '</div>' +
-      (st === 'on' && loc.length ? '<p><small>' + esc(t.here) + '</small><span>' + loc.slice(-3).map(esc).join(' <em>›</em> ') + '</span></p>' : '') + '</div>';
+      (st === 'on' && loc.length ? '<p><small>' + esc(t.here) + '</small><span>' + loc.slice(-3).map(esc).join(' <em>›</em> ') + '</span>' + (A && A.air() ? '<span class="cu-gl-env">' + esc(A.air()) + '</span>' : '') + (A && A.can() && A.known() ? '<button type="button" class="cu-gl-a" data-gl="arr">' + esc(t.again) + '</button>' : '') + '</p>' : '') + '</div>';
   }
   function html(t){
     if(!can()) return '<h2 class="cu-rs-q">' + esc(t.old) + '</h2><p class="cu-rs-lead">' + esc(t.oldS) + '</p><div class="cu-rs-acts"><button type="button" class="cu-rs-btn is-p" data-gl="store">' + esc(t.store) + '</button></div>';
@@ -66,7 +66,7 @@
     root.innerHTML = '<div class="cu-rs-bg" aria-hidden="true"></div><header class="cu-rs-top"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M8 11l-2.5 2.5a3.5 3.5 0 0 0 5 5L13 16M16 13l2.5-2.5a3.5 3.5 0 0 0-5-5L11 8"/></svg>' + esc(T().set) + '</span><button type="button" class="cu-rs-x" data-gl="x" aria-label="' + esc(T().close) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><div class="cu-rs-body in"></div>';
     root.addEventListener('click', function(e){
       e.stopPropagation(); var b = e.target.closest('[data-gl]'); if(!b) return; var a = b.getAttribute('data-gl');
-      if(a === 'x') close(); else if(a === 'store') C.open(STORE); else if(a === 'priv') C.open(location.origin + '/privacy.html#telemetry' + (C.lang() === 'en' ? '' : '-fr'));
+      if(a === 'x') close(); else if(a === 'arr') window.CUArrive.again(); else if(a === 'store') C.open(STORE); else if(a === 'priv') C.open(location.origin + '/privacy.html#telemetry' + (C.lang() === 'en' ? '' : '-fr'));
       else if(a === 'cut'){ C.api.tele.set(''); C.toast(T().cutOk); }
     });
     root.addEventListener('submit', function(e){ e.preventDefault(); e.stopPropagation(); var i = root.querySelector('.cu-gl-in input'), v = i.value.trim(); if(!v){ i.focus(); return; } i.value = ''; tried = true; C.api.tele.set(v); });

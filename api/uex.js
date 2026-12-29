@@ -3,6 +3,7 @@
 //   /api/uex?q=places               → lieux où le joueur peut se trouver (stations, villes, avant-postes) (allégé)
 //   /api/uex?q=refineries           → les raffineries, avec le rendement (bonus / malus %) de chaque ressource (parcours « Raffinerie »)
 //   /api/uex?q=vehicles             → vaisseaux avec une soute (nom, SCU, photo UEX) pour « Achat-revente »
+//   /api/uex?q=sites                → stations, villes et avant-postes : plus grand hangar, autoload, amarrage, services (cu-arrive.js, overlay)
 //   /api/uex?q=trade&from=75        → routes d'achat-revente au départ du lieu du joueur (UEX commodities_routes, allégé) ;
 //        le client choisit la quantité (soute, budget, stock au départ, demande à l'arrivée) et classe les routes
 //   /api/uex?q=multi&from=75        → routes multi-arrêts : tout ce qui s'achète dans l'orbite du joueur et les 2 orbites voisines,
@@ -175,6 +176,27 @@ const SCU_FIX = { 'galaxy': 720 };
 async function pool(items, n, fn) { const out = []; for (let i = 0; i < items.length; i += n) out.push(...await Promise.all(items.slice(i, i + n).map(fn))); return out; }
 const sysOfGw = n => { const m = /^(.+?) Gateway/i.exec(n || ''); return m ? m[1].trim() : ''; };   // « Pyro Gateway (Stanton system) » → Pyro
 
+// --- lieux où l'on se pose. Trois réponses de UEX (stations, villes, avant-postes), complétées par les terminaux du lieu.
+// UEX laisse des cases vides (hangars des stations de Lagrange, amarrage) : 0 veut dire « non renseigné », jamais « non ».
+// La liste entière part à l'overlay, qui y cherche le lieu tout seul : on ne sait jamais où se trouve un joueur.
+const PADS = ['XS', 'S', 'M', 'L', 'XL'];
+function sitesOf(groups, terms) {
+  const live = x => +x.is_available_live && !+x.is_decommissioned && x.name, by = {};
+  groups.forEach(([k, rows]) => rows.filter(live).forEach(x => {
+    const pads = String(x.pad_types || '').toUpperCase().split(/[^A-Z]+/).filter(p => PADS.includes(p)).sort((a, b) => PADS.indexOf(b) - PADS.indexOf(a));
+    const f = n => +x['has_' + n] ? 1 : 0;
+    by[k + x.id] = { n: x.name, nk: x.nickname || '', k, sys: x.star_system_name || '', pad: pads[0] || '', al: 0, dk: f('docking_port'), fe: f('freight_elevator'), rf: f('refuel'), rp: f('repair'), md: f('clinic'), ry: f('refinery'), cs: 0 };
+  }));
+  terms.forEach(t => {
+    if (!+t.is_available_live || +t.is_player_owned) return;
+    const s = by['station' + t.id_space_station] || by['city' + t.id_city] || by['outpost' + t.id_outpost]; if (!s) return;
+    const or = (k, ...n) => { if (n.some(q => +t[q])) s[k] = 1; };
+    or('al', 'is_auto_load'); or('dk', 'has_docking_port'); or('fe', 'has_freight_elevator'); or('rf', 'is_refuel'); or('rp', 'is_repair'); or('md', 'is_medical'); or('ry', 'is_refinery');
+    if (t.type === 'commodity') s.cs = Math.max(s.cs, +t.max_container_size || 0);
+  });
+  return Object.values(by).sort((a, b) => a.sys.localeCompare(b.sys) || a.n.localeCompare(b.n));
+}
+
 module.exports = async (req, res) => {
   const q = String(req.query.q || '');
   try {
@@ -185,6 +207,10 @@ module.exports = async (req, res) => {
         .map(v => ({ id: +v.id, n: v.name, m: v.company_name || '', scu: SCU_FIX[String(v.name || '').trim().toLowerCase()] || +v.scu, ph: v.url_photo || '', pad: v.pad_type || '' }))
         .sort((a, b) => a.scu - b.scu || a.n.localeCompare(b.n));
       return send(res, 200, { ok: true, data: list }, 'public, s-maxage=86400, stale-while-revalidate=604800');
+    }
+    if (q === 'sites') {
+      const [st, ci, ou, terms] = await Promise.all([uex('space_stations'), uex('cities'), uex('outposts'), terminals()]);
+      return send(res, 200, { ok: true, data: sitesOf([['station', st], ['city', ci], ['outpost', ou]], terms) }, 'public, s-maxage=86400, stale-while-revalidate=604800');
     }
     if (q === 'hop') {
       const from = parseInt(req.query.from, 10);

@@ -97,6 +97,22 @@ const liteP=M=>once('l'+M,()=>wire(lite(),M));
 const mini=M=>once('mi'+M,()=>{if(M<40){const o=[];'.###.,#####,#...#,#####,.###.'.split(',').forEach((l,y)=>[...l].forEach((t,x)=>t==='#'&&o.push([(x-2)*.34,(y-2)*.32,1])));o.sq=.36;return Array.from({length:M},(_,i)=>o[i%o.length]).concat()}
  const v=Array.from({length:24},(_,k)=>{const t=k*.2618;return[.64*Math.sign(Math.cos(t))*Math.abs(Math.cos(t))**.7,.27*Math.sign(Math.sin(t))*Math.abs(Math.sin(t))**.7-.06,0]}),c=Array.from({length:30},(_,k)=>{const a=k*.2094;return[.95*Math.cos(a),Math.min(.72,.95*Math.sin(a)),0]}),p=wire([...loop(c),...loop(v),[[-.66,.9,0],[.66,.9,0]],[[-.66,.9,0],[-.66,.74,0]],[[.66,.9,0],[.66,.74,0]],[[0,-.95,0],[0,-.36,0]]],M);return p});
 const budget=n=>n<=5?620:n<=8?480:n<=14?420:Math.max(24,Math.floor(NM/n)),AW=1.24;
+/* l'arrivée quelque part (overlay, cu-arrive.js) : un astre avec son relief à lui, une station, une ville, un avant-poste.
+   air : 1 respirable, 0 non (le halo passe au rouge), sinon inconnu */
+const orb=(name,small,air)=>once('orb'+name+small,()=>{let s=7;for(const c of name)s=(s*31+c.charCodeAt(0))%2147483647||7;const r=()=>(s=(s*16807)%2147483647)/2147483647,dir=()=>{const u=r()*2-1,a=r()*6.283,k=Math.sqrt(1-u*u);return[k*Math.cos(a),u,k*Math.sin(a)]};
+ const W=Array.from({length:6},()=>[...dir(),1.6+r()*3.2,r()*6.283]),K=Array.from({length:small?13:4},()=>[...dir(),.1+r()*r()*(small?.34:.22)]),SN=NM-760,P=[];let g=0;
+ while(P.length<SN&&g++<2e5){const p=dir();let h=0;for(const w of W)h+=Math.sin((p[0]*w[0]+p[1]*w[1]+p[2]*w[2])*w[3]*2+w[4]);let q=h>.6?1:h>-.3?.5:.16,rr=1;for(const c of K){const d=Math.acos(Math.min(1,p[0]*c[0]+p[1]*c[1]+p[2]*c[2]))/c[3];if(d<.82){q=.07;rr=.985}else if(d<1.12){q=1.6;rr=1.012}}if(r()<q)P.push([p[0]*rr,p[1]*rr,p[2]*rr,h>.6?1:.62])}
+ while(P.length<SN)P.push([...dir(),.4]);return P});
+const towers=(L,y=.55)=>L.flatMap(([x,z,w,h,d,t])=>box(x,y-h/2,z,w,h/2,d,t||1));
+const DISC=(r,y,n=40,x=0,z=0)=>Array.from({length:n},(_,k)=>[x+r*Math.cos(k*6.2832/n),y,z+r*Math.sin(k*6.2832/n)]);
+OBJ.station=()=>shuffle(wire([...loop(DISC(1.02,-.05,56)),...loop(DISC(1.02,.07,56)),...loop(DISC(.86,-.05,48)),...loop(DISC(.86,.07,48)),...[0,1,2,3,4,5].flatMap(k=>{const a=k*1.0472,c=Math.cos(a),s=Math.sin(a);return[[[.2*c,-.04,.2*s],[.86*c,-.04,.86*s]],[[.2*c,.06,.2*s],[.86*c,.06,.86*s]],...box(1.13*c,.01,1.13*s,.09,.07,.09)]}),
+ ...[-.72,-.5,-.2,.2,.42,.7].flatMap((y,i)=>loop(DISC([.07,.2,.24,.24,.16,.09][i],y,18))),...[0,1,2,3,4,5].flatMap(k=>{const a=k*1.0472,c=Math.cos(a),s=Math.sin(a),q=[[.07,-.72],[.2,-.5],[.24,-.2],[.24,.2],[.16,.42],[.09,.7]];return q.slice(1).map((e,i)=>[[q[i][0]*c,q[i][1],q[i][0]*s],[e[0]*c,e[1],e[0]*s]])}),[[0,-.72,0],[0,-1.05,0]],[[0,.7,0],[0,.95,0]]]));
+OBJ.city=()=>shuffle(wire([...loop(DISC(1.12,.56,56)),...towers([[0,0,.17,1.35,.17,.7],[-.42,.12,.14,.95,.14,.85],[.4,-.14,.15,1.05,.13,.8],[-.2,-.46,.12,.72,.14],[.24,.44,.16,.6,.12],[-.74,-.2,.13,.5,.13],[.76,.22,.12,.44,.14],[.62,-.56,.12,.36,.12],[-.56,.6,.14,.34,.11]])]));
+OBJ.outpost=()=>shuffle(wire([...loop(DISC(1.12,.56,56)),...loop(DISC(.34,.55,28,.56,.3)),...loop(DISC(.27,.55,24,.56,.3)),...towers([[-.42,0,.34,.3,.24,.86],[-.42,0,.2,.46,.14],[.1,-.5,.22,.24,.2,.86],[-.1,.58,.13,.3,.13]]),...[.06,.13,.19,.23].flatMap((r,i)=>loop(DISC(r,-.42-i*.055,16,-.42,0))),[[-.42,.1,0],[-.42,-.42,0]],[[.1,.3,-.5],[.1,-.5,-.5]]]));
+const arrive=(kind,name='',air)=>{if(kind!=='planet'&&kind!=='moon'){const f=solo(kind),d=f.dyn;f.dyn=(i,o,T)=>{const p=obj(kind)[i],a=T*.32+.5,x=Math.cos(a),n=Math.sin(a);o[0]=p[0]*x+p[2]*n;o[1]=p[1];o[2]=-p[0]*n+p[2]*x;o[3]=clamp(.85-o[2]*.35,.3,1);o[4]=0};f.pit=-.34;f.base=0;f.obj=0;return f}
+ const small=kind==='moon'?1:0,P=orb(name,small),SN=P.length,z=small?.86:1;return{mas:1,bz:1,base:0,pit:0,lens:0,dyn:(i,o,T)=>{const a=T*.2;
+  if(i<SN){const p=P[i],x=Math.cos(a),n=Math.sin(a),X=p[0]*x+p[2]*n,Z=-p[0]*n+p[2]*x,ti=.32,c=Math.cos(ti),q=Math.sin(ti);o[0]=(X*c-p[1]*q)*z;o[1]=(X*q+p[1]*c)*z;o[2]=Z*z;const li=clamp(.62-X*.55-p[1]*.35,.12,1);o[3]=Z>.1?0:p[3]*clamp(li*1.25,.16,1);o[4]=0;return}
+  const u=(i-SN)/(NM-SN)*6.2832+T*.05,w=(1.11+.035*Q[i])*z;o[0]=Math.cos(u)*w;o[1]=Math.sin(u)*w;o[2]=0;o[3]=air==null?.22:.3+.45*Math.max(0,Math.sin(u*2-T*1.4));o[4]=air===0?2:air?1:0}}};
 const layout=(n,w,h)=>{let B=null;for(let r=1;r<=n;r++){const c=Math.ceil(n/r),f=Math.min(h/(r*1.14-.14),w/(c*AW),h*.8);if(!B||f>B.f+.5)B={r,f}}const o=[],cw=B.f*AW,rh=B.f*1.14,q=Math.floor(n/B.r),x=n%B.r;for(let i=0;i<B.r;i++){const c=q+(i>=B.r-x?1:0);for(let j=0;j<c;j++)o.push([(j-(c-1)/2)*cw,(i-(B.r-1)/2)*rh])}return{f:B.f,r:B.r,o}};
 const crewed=(n,taken,me=-1,base=0)=>{const M=budget(n),d3=M>=480,H=M,C={n,M,me,taken,base,crew:1,join:new Float64Array(n).fill(-1e9),last:-1,lt:-1e9,m:Array.from({length:n},()=>[0,0,1,0,1,0]),w:0,h:0};for(let i=taken;i<n;i++)C.join[i]=0;
  C.add=s=>{C.join[s]=C.lt=performance.now();C.last=s;C.taken++};
@@ -235,5 +251,5 @@ const orgLogo=async(src,svg)=>{if(src)try{return await loadLogo(src)}catch(e){co
 tagEl('cu-orgpts',(e,c)=>{const E=engine(c),src=e.getAttribute('src')||'',k='o'+src+e.getAttribute('k');E.blank();orgLogo(src,src?'':e.getAttribute('glyph')||'').then(o=>{if(!e.isConnected)return;if(!o){/* logo illisible par le canvas : l'image elle-même, jamais un vide */if(src){const i=new Image;i.alt='';i.src=src;e.appendChild(i);e.setAttribute('data-ok','img')}return}e.setAttribute('data-ok',src&&!o.mono?'logo':'glyph');E.go(badge(o),known[k]?{at:-1e9}:{dur:1200});known[k]=1});return E});
 
 window.CUPts={scene:()=>sceneShape(...lastScene),engine,layer:PL.mk,play,begin,end,fail,micro,hello,logo:orgLogo,busy:()=>!!cur,reduced:RM,quality:()=>LV,wait,vis,
- shape:{mascot,solo,crewed,hull,trio,guide,badge,beacon,dust,none,puff,frame4,cloud}};
+ shape:{mascot,solo,crewed,hull,trio,guide,badge,beacon,arrive,dust,none,puff,frame4,cloud}};
 })();

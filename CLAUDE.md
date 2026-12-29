@@ -60,12 +60,14 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Vercel Hobby : **12 fonctions `/api` maximum**, on en a 11 (récap hebdo Discord retiré le 24/12/2026). Au-delà, regrouper dans une fonction existante.
 
 ## Overlay Windows (`overlay-win/`)
-- App Go + WebView2. Version actuelle 0.5.9. Pas de droits administrateur (exigence du Microsoft Store).
+- App Go + WebView2. Version publiée 0.5.9 ; 0.5.10 en test (air et température autour du joueur, identifiants de lieux). Pas de droits administrateur (exigence du Microsoft Store).
 - Publiée sur le Microsoft Store : ID `9P38WKDVHFBH`, fiche https://apps.microsoft.com/detail/9P38WKDVHFBH
 - Paquet MSIX : `overlay-win/msix/pack.ps1` (ou `Fabriquer-le-paquet.bat`), à lancer sur le PC de Victor.
 - Le `.exe` de secours est dans `download/`.
 - **La page de l'overlay** (`overlay.html`, `cu-ov.js`, `cu-ov.css`, `cu-live.js`) : une fenêtre avec LE SITE dedans (iframe `/?overlay=1`), jamais une copie de ses écrans. L'overlay n'ajoute que la barre d'état en direct, le SOS, les réglages, la pastille et les alertes. Une nouveauté du site y est donc d'office ; la vérifier aussi en « grand » et en « compact » (540-640 px, mise en page téléphone agrandie de 12 %). Radio, SOS et lien avec le jeu vivent dans la page de l'overlay (ils continuent quand le site est déchargé).
 - Télémétrie officielle du jeu (`telemetry.go`, `cu-gamelink.js`, `cu-live.js`) : lecture seule. **Ne jamais envoyer, enregistrer ni pré-remplir** ce qui vient du jeu (lieu, état du joueur, vaisseau) : affichage local seulement : conditions développeur de CIG. Le joueur choisit lui-même ce qu'il partage.
+
+- **Arrivée quelque part** (`cu-arrive.js`, 0.5.10+) : carte de 12 s en nuage de points (`CUPts.shape.arrive`) avec l'air, la température, le hangar, l'autoload. La liste entière des lieux (`/api/uex?q=sites`) est cherchée sur le PC : **ne jamais envoyer le lieu du joueur**. Air et températures des astres : table `ASTRES` du fichier, à revoir quand CIG change un astre. UEX ne distingue pas « non » de « non renseigné » : on n'affiche que les « oui ». Inactif tant que l'appli n'annonce pas `tele.env`. Pas encore de nouveauté, de visite ni de FAQ : à faire quand Victor aura validé en jeu.
 
 ## Secourisme
 - Un SOS est un job `category = 'rescue'` (`cu-rescue.js` partagé site + overlay, `sql/2026-12-21-secourisme.sql`) : 1 secouriste, 1 SOS à la fois, fermé après 15 min sans réponse.

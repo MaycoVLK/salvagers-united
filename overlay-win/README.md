@@ -14,7 +14,7 @@ Raccourcis : Alt+F6 (ouvrir / fermer), Alt+M (messagerie), Alt+J (prendre le der
 ## Télémétrie du jeu (facultatif ; 0.5.8 : secourisme, 0.5.9 : état en direct)
 
 `telemetry.go` lit le service officiel de Star Citizen 5.0 (`127.0.0.1:2942`, gRPC) : événements « à terre / mort / réapparu »
-nom du lieu, et état du personnage ou du vaisseau (`teleHud`), envoyé à la page au rythme qu'elle demande (`tele.hud(ms)`, 0 = rien). `telemetry_windows.go` chiffre le code du joueur (DPAPI) et transmet à la page (`cu:tele`).
+nom et identifiant du lieu, air et température autour du joueur (`teleEnv`, 0.5.10), et état du personnage ou du vaisseau (`teleHud`), envoyé à la page au rythme qu'elle demande (`tele.hud(ms)`, 0 = rien). `telemetry_windows.go` chiffre le code du joueur (DPAPI) et transmet à la page (`cu:tele`).
 Règles de CIG (`LICENSES/LicenseRef-StarCitizen-Developer-Terms.txt` du SDK) : lecture seule, aucune donnée hors du PC,
 aucune action automatique, gratuit. Les schémas peuvent changer à chaque patch : comparer `types.proto` aux numéros de `parseFrame`.
 

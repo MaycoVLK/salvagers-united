@@ -5,9 +5,10 @@
      CUMap.load(org, fini) → lit les lieux (org_places) ; CUMap.on(org) → l'onglet est-il ouvert à cette organisation ?
      CUMap.mount(hôte, org) → pose l'écran (la scène est gardée d'un rendu à l'autre)
      CUMap.latest(n) → derniers lieux, pour le QG · CUMap.open(id) → un lieu précis
+   Un lieu = son dessin (cu-zone.js, première étape du parcours) + ses caractéristiques. Un seul parcours, « Noter un lieu », pour tous les membres.
    La fiche d'un lieu est le tiroir des annonces (CUSp.sheet). Positions et astres : cu-worlds.js. Guidage en jeu : cu-guide.js (overlay).
    Le relief des globes est dessiné, pas copié du jeu. Rien ne vient du jeu tout seul : le joueur tape /showlocation et choisit d'enregistrer.
-   SQL : sql/2026-12-29-lieux-organisation.sql (qui décide des organisations ouvertes ; ONLY évite seulement un appel aux autres)
+   SQL : sql/2026-12-29-lieux-organisation.sql, puis -zones-parcelles, -zones-image et -lieux-fusion (qui décide des organisations ouvertes ; ONLY évite seulement un appel aux autres)
    ===================================================================== */
 (function(){
 'use strict';
@@ -18,20 +19,18 @@ var RM = matchMedia('(prefers-reduced-motion:reduce)').matches, D2 = Math.PI / 1
 
 /* ------------------------------------------------------------------ textes */
 var TX = {
-  fr:{ add:'Noter un lieu', zone:'Tracer une zone', all:'Tous', camp:'Notre camp', n:'{n} lieu(x)', back:'Tous les lieux', by:'Noté par {n}', go:'M\'y emmener', scout:'Organiser un repérage', scoutT:'Repérage : {n}', scoutD:'On va voir {n} ensemble. Position : {c}', copy:'Copier', copied:'Position copiée', copiedC:'Commande copiée', more:'Plus d\'actions', edit:'Modifier', del:'Supprimer', close:'Fermer', fresh:'Derniers lieux notés', facts:'Sur place', posH:'Position', critH:'Comme camp', approx:'Position à 2 km près : refais-la depuis l\'overlay, sur place.', dayIn:'Jour dans {t}', nightIn:'Nuit dans {t}', err:{ zone_full:'20 zones au maximum.', zone_shape:'Ce contour n\'est pas valable. Redessine-le.', zone_plots:'Une parcelle sort de ce nouveau contour.', plot_out:'Ta parcelle dépasse de la zone.', plot_over:'Quelqu\'un vient de prendre cette place. Décale ta parcelle.', plot_big:'Ta parcelle est trop grande.', map_full:'La map est pleine : 300 lieux au maximum.', map_slow:'Doucement : 30 lieux par heure au maximum.', map_name:'Donne-lui un nom d\'au moins 3 lettres', map_photo:'Une photo n\'est pas passée. Retire-la et réessaie.', org_not_allowed:'Tu ne peux pas modifier ce lieu.' }, errG:'Ça n\'est pas passé. Rien n\'est perdu, réessaie.', sending:'Envoi…', retry:'Réessayer', sent:'C\'est dans ton overlay. Retourne en jeu.', noOv:'Ton overlay n\'est pas ouvert', noOvS:'Le guidage s\'affiche par-dessus le jeu. Lance l\'overlay, puis reclique ici.', getOv:'Voir l\'overlay', stopG:'Arrêter le guidage', calling:'On prévient ton overlay…', delQ:'Supprimer {n} de la map ?', deleted:'{n} n\'est plus sur la map', priv:'Toi seul', none:'Aucun lieu ici pour l\'instant.', prevW:'Monde précédent', nextW:'Monde suivant', globe:'Globe de {n}. Glisse pour le faire tourner.', photo:'Photo {n}', prevP:'Photo précédente', nextP:'Photo suivante',
+  fr:{ plan:'Ouvrir le plan', planN:'Ouvrir le plan · {n} parcelle(s)', planS:'Dessiné', psz:'Taille d\'une parcelle', delK:'Supprimer {n} et {k} parcelle(s) ?', add:'Noter un lieu', all:'Tous', camp:'Notre camp', n:'{n} lieu(x)', back:'Tous les lieux', by:'Noté par {n}', go:'M\'y emmener', scout:'Organiser un repérage', scoutT:'Repérage : {n}', scoutD:'On va voir {n} ensemble. Position : {c}', copy:'Copier', copied:'Position copiée', copiedC:'Commande copiée', more:'Plus d\'actions', edit:'Modifier', del:'Supprimer', close:'Fermer', fresh:'Derniers lieux notés', facts:'Sur place', posH:'Position', critH:'Comme camp', approx:'Position à 2 km près : refais-la depuis l\'overlay, sur place.', dayIn:'Jour dans {t}', nightIn:'Nuit dans {t}', err:{ zone_shape:'Ce contour n\'est pas valable. Redessine-le.', zone_plots:'Une parcelle sort de ce nouveau contour.', plot_out:'Ta parcelle dépasse de la zone.', plot_over:'Quelqu\'un vient de prendre cette place. Décale ta parcelle.', plot_big:'Ta parcelle est trop grande.', map_full:'La map est pleine : 300 lieux au maximum.', map_slow:'Doucement : 30 lieux par heure au maximum.', map_name:'Donne-lui un nom d\'au moins 3 lettres', map_photo:'Une photo n\'est pas passée. Retire-la et réessaie.', org_not_allowed:'Tu ne peux pas modifier ce lieu.' }, errG:'Ça n\'est pas passé. Rien n\'est perdu, réessaie.', sending:'Envoi…', retry:'Réessayer', sent:'C\'est dans ton overlay. Retourne en jeu.', noOv:'Ton overlay n\'est pas ouvert', noOvS:'Le guidage s\'affiche par-dessus le jeu. Lance l\'overlay, puis reclique ici.', getOv:'Voir l\'overlay', stopG:'Arrêter le guidage', calling:'On prévient ton overlay…', delQ:'Supprimer {n} de la map ?', deleted:'{n} n\'est plus sur la map', priv:'Toi seul', none:'Aucun lieu ici pour l\'instant.', prevW:'Monde précédent', nextW:'Monde suivant', globe:'Globe de {n}. Glisse pour le faire tourner.', photo:'Photo {n}', prevP:'Photo précédente', nextP:'Photo suivante',
     day:'Jour', night:'Nuit', vote:'Voter', voted:'Voté', voteB:'Voter pour ce camp', votedB:'Tu as voté pour ce camp', votes:'{n} vote(s)', crit:['Terrain','Ressources','Défense','Accès','Vue'],
-    s:{ pos:'Position', kind:'Type', out:'Conditions', land:'Accès', res:'Ressources', camp:'Camp', pics:'Photos', name:'Nom' },
-    q:{ pos:'Où es-<span>tu</span> ?', kind:'Qu\'as-tu <span>trouvé</span> ?', out:'Comment c\'est, <span>dehors</span> ?', land:'Comment on <span>s\'y pose</span> ?', res:'Qu\'est-ce qu\'on y <span>trouve</span> ?', camp:'Ça ferait un bon <span>camp</span> ?', pics:'Montre-<span>nous</span>', name:'Son <span>nom</span> ?' },
-    p1:'En jeu, sur place, tape cette commande dans le chat, puis colle ici tout de suite : la planète tourne.', p1o:'Retourne en jeu et tape cette commande dans le chat, sur place. L\'overlay attrape ta position tout seul et revient ici.', wait:'J\'attends ta position…', gogame:'Retourner en jeu', near2:'Depuis le site : à 2 km près. Depuis l\'overlay : quelques mètres.', space:'Tu es dans l\'espace, trop loin du sol. Pose-toi d\'abord.', p2:'Colle-la ici', pPh:'Coordinates: x:… y:… z:…',  lat:'Latitude', lon:'Longitude', alt:'Altitude',
-    next:'Continuer', skip:'Passer', quit:'Quitter', quitQ:'Quitter sans enregistrer ce lieu ?', save:'Enregistrer le lieu', saveE:'Enregistrer', saved:'{n} est sur la map', savedE:'{n} est à jour',
+    s:{ plan:'Plan', kind:'Type', out:'Conditions', land:'Accès', res:'Ressources', camp:'Camp', pics:'Photos', name:'Nom' },
+    q:{ kind:'Qu\'as-tu <span>trouvé</span> ?', out:'Comment c\'est, <span>dehors</span> ?', land:'Comment on <span>s\'y pose</span> ?', res:'Qu\'est-ce qu\'on y <span>trouve</span> ?', camp:'Ça ferait un bon <span>camp</span> ?', pics:'Montre-<span>nous</span>', name:'Son <span>nom</span> ?' },
+         next:'Continuer', skip:'Passer', quit:'Quitter', quitQ:'Quitter sans enregistrer ce lieu ?', save:'Enregistrer le lieu', saveE:'Enregistrer', saved:'{n} est sur la map', savedE:'{n} est à jour',
     drop:'Dépose tes photos ici', dropS:'ou clique pour les choisir. 5 au maximum.', left:'encore {n}', cover:'Couverture', mkCover:'Mettre en couverture', rm:'Retirer', wt:'{a} au lieu de {b}', full:'5 photos maximum', full3:'3 photos maximum', zip:'On l\'allège…',
     nameL:'Nom du lieu', namePh:'Plateau d\'Ambre', noteL:'Ce qu\'il faut savoir', notePh:'Par où arriver, quoi éviter, quoi emporter…', who:'Qui le voit ?', wOrg:'{n}', wMe:'Moi seulement', need:'Donne-lui un nom d\'au moins 3 lettres', det:'{n} détails sur {m}', near:'Le plus proche à côté', nearPh:'Station, avant-poste, ville…', W:'O', S:'S', N:'N', E:'E' },
-  en:{ add:'Save a place', zone:'Draw a zone', all:'All', camp:'Our camp', n:'{n} place(s)', back:'All places', by:'Saved by {n}', go:'Take me there', scout:'Plan a scouting trip', scoutT:'Scouting: {n}', scoutD:'Let\'s check out {n} together. Position: {c}', copy:'Copy', copied:'Position copied', copiedC:'Command copied', more:'More actions', edit:'Edit', del:'Delete', close:'Close', fresh:'Latest places', facts:'On site', posH:'Position', critH:'As a camp', approx:'Position within 2 km: redo it from the overlay, on site.', dayIn:'Day in {t}', nightIn:'Night in {t}', err:{ zone_full:'20 zones at most.', zone_shape:'This outline isn\'t valid. Draw it again.', zone_plots:'A plot falls outside this new outline.', plot_out:'Your plot goes outside the zone.', plot_over:'Someone just took this spot. Move your plot.', plot_big:'Your plot is too big.', map_full:'The map is full: 300 places at most.', map_slow:'Easy: 30 places an hour at most.', map_name:'Give it a name of 3 letters or more', map_photo:'A photo did not go through. Remove it and try again.', org_not_allowed:'You can\'t change this place.' }, errG:'It did not go through. Nothing is lost, try again.', sending:'Sending…', retry:'Try again', sent:'It\'s in your overlay. Back to the game.', noOv:'Your overlay isn\'t open', noOvS:'Guidance shows on top of the game. Start the overlay, then click here again.', getOv:'See the overlay', stopG:'Stop guidance', calling:'Calling your overlay…', delQ:'Remove {n} from the map?', deleted:'{n} is off the map', priv:'Only you', none:'No places here yet.', prevW:'Previous world', nextW:'Next world', globe:'Globe of {n}. Drag to spin it.', photo:'Photo {n}', prevP:'Previous photo', nextP:'Next photo',
+  en:{ plan:'Open the plan', planN:'Open the plan · {n} plot(s)', planS:'Drawn', psz:'Plot size', delK:'Remove {n} and {k} plot(s)?', add:'Save a place', all:'All', camp:'Our camp', n:'{n} place(s)', back:'All places', by:'Saved by {n}', go:'Take me there', scout:'Plan a scouting trip', scoutT:'Scouting: {n}', scoutD:'Let\'s check out {n} together. Position: {c}', copy:'Copy', copied:'Position copied', copiedC:'Command copied', more:'More actions', edit:'Edit', del:'Delete', close:'Close', fresh:'Latest places', facts:'On site', posH:'Position', critH:'As a camp', approx:'Position within 2 km: redo it from the overlay, on site.', dayIn:'Day in {t}', nightIn:'Night in {t}', err:{ zone_shape:'This outline isn\'t valid. Draw it again.', zone_plots:'A plot falls outside this new outline.', plot_out:'Your plot goes outside the zone.', plot_over:'Someone just took this spot. Move your plot.', plot_big:'Your plot is too big.', map_full:'The map is full: 300 places at most.', map_slow:'Easy: 30 places an hour at most.', map_name:'Give it a name of 3 letters or more', map_photo:'A photo did not go through. Remove it and try again.', org_not_allowed:'You can\'t change this place.' }, errG:'It did not go through. Nothing is lost, try again.', sending:'Sending…', retry:'Try again', sent:'It\'s in your overlay. Back to the game.', noOv:'Your overlay isn\'t open', noOvS:'Guidance shows on top of the game. Start the overlay, then click here again.', getOv:'See the overlay', stopG:'Stop guidance', calling:'Calling your overlay…', delQ:'Remove {n} from the map?', deleted:'{n} is off the map', priv:'Only you', none:'No places here yet.', prevW:'Previous world', nextW:'Next world', globe:'Globe of {n}. Drag to spin it.', photo:'Photo {n}', prevP:'Previous photo', nextP:'Next photo',
     day:'Day', night:'Night', vote:'Vote', voted:'Voted', voteB:'Vote for this camp', votedB:'You voted for this camp', votes:'{n} vote(s)', crit:['Terrain','Resources','Defence','Access','View'],
-    s:{ pos:'Position', kind:'Type', out:'Conditions', land:'Access', res:'Resources', camp:'Camp', pics:'Photos', name:'Name' },
-    q:{ pos:'Where are <span>you</span>?', kind:'What did you <span>find</span>?', out:'What\'s it like <span>outside</span>?', land:'How do you <span>land</span>?', res:'What can you <span>find</span> there?', camp:'Would it make a good <span>camp</span>?', pics:'Show <span>us</span>', name:'What\'s its <span>name</span>?' },
-    p1:'In game, on site, type this command in the chat, then paste here right away: the planet spins.', p1o:'Go back to the game and type this command in the chat, on site. The overlay catches your position by itself and comes back here.', wait:'Waiting for your position…', gogame:'Back to the game', near2:'From the site: within 2 km. From the overlay: a few metres.', space:'You\'re in space, too far from the ground. Land first.', p2:'Paste it here', pPh:'Coordinates: x:… y:… z:…',  lat:'Latitude', lon:'Longitude', alt:'Altitude',
-    next:'Continue', skip:'Skip', quit:'Quit', quitQ:'Quit without saving this place?', save:'Save this place', saveE:'Save', saved:'{n} is on the map', savedE:'{n} is up to date',
+    s:{ plan:'Plan', kind:'Type', out:'Conditions', land:'Access', res:'Resources', camp:'Camp', pics:'Photos', name:'Name' },
+    q:{ kind:'What did you <span>find</span>?', out:'What\'s it like <span>outside</span>?', land:'How do you <span>land</span>?', res:'What can you <span>find</span> there?', camp:'Would it make a good <span>camp</span>?', pics:'Show <span>us</span>', name:'What\'s its <span>name</span>?' },
+         next:'Continue', skip:'Skip', quit:'Quit', quitQ:'Quit without saving this place?', save:'Save this place', saveE:'Save', saved:'{n} is on the map', savedE:'{n} is up to date',
     drop:'Drop your photos here', dropS:'or click to pick them. 5 at most.', left:'{n} left', cover:'Cover', mkCover:'Use as cover', rm:'Remove', wt:'{a} instead of {b}', full:'5 photos at most', full3:'3 photos at most', zip:'Making it lighter…',
     nameL:'Place name', namePh:'Amber Plateau', noteL:'Good to know', notePh:'Which way in, what to avoid, what to bring…', who:'Who can see it?', wOrg:'{n}', wMe:'Only me', need:'Give it a name of 3 letters or more', det:'{n} of {m} details', near:'Closest place nearby', nearPh:'Station, outpost, city…', W:'W', S:'S', N:'N', E:'E' }
 };
@@ -68,7 +67,7 @@ function word(q, v){ var i = L() === 'en' ? 2 : 1; return q.txt ? v : [].concat(
 function has(v){ return Array.isArray(v) ? v.length > 0 : !!v; }
 
 /* ------------------------------------------------------------------ astres et lieux */
-var W = G.list, P = [], loadT = 0, loadId = null, zok = false;   // zok : le SQL des zones est en place
+var W = G.list, P = [], loadT = 0, loadId = null;
 function world(id){ return G.get(id) || G.get('nyxi'); }
 function me(){ try{ return session && session.user ? session.user.id : null; }catch(e){ return null; } }
 function rpc(n, a){ return Promise.resolve(sb.rpc(n, a || {})).then(function(r){ return r || {}; }, function(e){ return { error:e }; }); }
@@ -76,16 +75,16 @@ function errMsg(e){ var m = (e && e.message) || '', t = T(), k = Object.keys(t.e
 function load(o, cb){
   if(!o || ONLY.indexOf(o.id) === -1){ loadId = null; P = []; return Promise.resolve(); }
   loadT = Date.now(); var t0 = Date.now();
-  return Promise.all([rpc('org_places'), rpc('org_zones')]).then(function(rr){ var r = rr[0], zs = !rr[1].error && Array.isArray(rr[1].data) ? rr[1].data : null; zok = !!zs;
+  return Promise.all([rpc('org_places'), rpc('org_zones')]).then(function(rr){ var r = rr[0], zs = !rr[1].error && Array.isArray(rr[1].data) ? rr[1].data : null;
     if(r.error || !r.data){ if(r.error && !/PGRST202|42883/.test(r.error.code || '')) console.warn('org places', r.error); return; }
     var was = loadId, d1 = r.data; loadId = o.id; if(d1.now) G.skew(Math.round(d1.now - (t0 + Date.now()) / 2)); S.my = d1.my || 0; var sig = JSON.stringify([d1.places, zs]); if(sig === load.sig && was === loadId) return; load.sig = sig;
-    P = (d1.places || []).filter(function(p){ return K[p.k] && G.get(p.w); }).concat((zs || []).filter(function(z){ return G.get(z.w); }).map(pseudo)).sort(function(a, b){ return a.at < b.at ? 1 : -1; }); if(cb) cb();
-    if(zon && zone().id()) zone().refresh((get(zone().id()) || {}).zone);
+    P = (d1.places || []).filter(function(p){ return K[p.k] && G.get(p.w); }); var by = {}; (zs || []).forEach(function(z){ by[z.pid] = z; }); P.forEach(function(p){ p.zone = by[p.id] || null; if(p.zone) p.zone.n = p.n; }); if(cb) cb();
+    if(zon) zone().refresh((P.filter(function(p){ return p.zone && p.zone.id === zone().id(); })[0] || {}).zone);
     if(el && el.isConnected && S.v !== 'add' && was === loadId && !busy){ sync(); panel(false); head(); if(S.sel) get(S.sel) ? sheet(S.sel, true) : closeSheet(); }
   });
 }
-// une zone est aussi un repère du globe
-function pseudo(z){ return { id:z.id, w:z.w, la:z.la, lo:z.lo, al:z.al, k:'zone', n:z.n, note:'', a:{}, c:null, ph:[], vis:'org', at:z.at, uid:z.uid, by:z.by, v:0, zone:z }; }
+// les images d'un lieu : ses photos du sol, puis la vue du dessus
+function shots(p){ return (p.ph || []).concat(p.zone && p.zone.img ? [p.zone.img] : []); }
 function src(x){ return typeof x === 'string' ? x : x.url; }
 function small(x){ return String(x).replace(/\.(webp|jpg|png)$/, '-s.$1'); }   // vignette envoyée à côté de chaque photo
 function vec(la, lo){ var a = la * D2, b = lo * D2; return [Math.sin(b) * Math.cos(a), -Math.sin(a), Math.cos(b) * Math.cos(a)]; }
@@ -160,7 +159,7 @@ function staff(){ return org && org.role !== 'member'; }
 function can(p){ return p.uid === me() || staff(); }
 function here(){ return P.filter(function(p){ return p.w === S.w && (S.f !== 'camp' || p.k === 'camp'); }); }
 function get(id){ return P.filter(function(p){ return p.id === id; })[0]; }
-function thumb(p){ return p.ph && p.ph[0] ? '<span class="pm-th"><img src="' + esc(small(p.ph[0])) + '" data-o="' + esc(p.ph[0]) + '" alt="" loading="lazy" decoding="async"></span>' : '<span class="pm-th">' + svg(K[p.k].p) + '</span>'; }
+function thumb(p){ var u = shots(p)[0]; return u ? '<span class="pm-th"><img src="' + esc(small(u)) + '" data-o="' + esc(u) + '" alt="" loading="lazy" decoding="async"></span>' : '<span class="pm-th">' + svg(K[p.k].p) + '</span>'; }
 function pips(n, big){ var h = ''; for(var i = 1; i < 6; i++) h += '<i' + (i <= n ? ' class="f"' : '') + '></i>'; return '<span class="pm-pips' + (big ? ' is-b' : '') + '">' + h + '</span>'; }
 function clock(p){ var y = isDay(p); return '<span class="pm-hr mono' + (y ? '' : ' n') + '" title="' + esc(y ? T().day : T().night) + '">' + svg(y ? IC.sun : IC.moon) + hourTxt(p) + '</span>'; }
 
@@ -171,14 +170,14 @@ function listHtml(){
         t.crit.map(function(c, i){ return '<small>' + esc(c) + '</small>' + camps.map(function(p){ return pips(p.c ? p.c[i] : 0); }).join(''); }).join('') +
         '<span></span>' + camps.map(function(p){ return '<button type="button" class="btn ' + (S.my === p.id ? 'p' : 's') + ' sm" data-pm="vote:' + p.id + '">' + esc(S.my === p.id ? t.voted : t.vote) + '</button>'; }).join('') + '</div>'
       : '<div class="pm-sc">' + (l.length ? l.map(function(p, i){ return '<button type="button" class="pm-row" style="--i:' + i + '" data-pm="open:' + p.id + '" data-hov="' + p.id + '">' + thumb(p) + '<span class="og-n"><b>' + esc(p.n) + '</b><small>' + esc(K[p.k][L()]) + (p.vis === 'me' ? ' · ' + esc(t.priv) : ' · ' + esc(p.by)) + '</small></span>' + clock(p) + '</button>'; }).join('') : '<p class="pm-no">' + esc(t.none) + '</p>') + '</div>') +
-    '<div class="pm-ft"><button type="button" class="btn p" data-pm="add">' + svg(IC.plus) + esc(t.add) + '</button>' + (zok && staff() ? '<button type="button" class="btn s" data-pm="zone">' + svg(K.zone.p) + esc(t.zone) + '</button>' : '') + '</div>';
+    '<div class="pm-ft"><button type="button" class="btn p" data-pm="add">' + svg(IC.plus) + esc(t.add) + '</button>' + '</div>';
 }
 /* la fiche : le tiroir des annonces et des jobs, sur le côté de l'écran */
 function sheet(id, still){
-  var p = get(id); if(!p || !w.CUSp || !w.CUSp.sheet) return; var t = T(), ph = p.ph || [];
+  var p = get(id); if(!p || !w.CUSp || !w.CUSp.sheet) return; var t = T(), ph = shots(p), np = p.zone ? p.zone.plots.length : 0;
   function sec(k, h){ return '<section class="sp-dk-sec"><h4 class="sp-dk-k">' + esc(k) + '</h4>' + h + '</section>'; }
   var facts = ALLQ.filter(function(q){ return p.a && has(p.a[q.k]); }).map(function(q){ return '<li>' + svg(q.p) + '<span><small>' + esc(q.txt ? t.near : q[L()]) + '</small><b>' + esc(word(q, p.a[q.k])) + '</b></span></li>'; }).join('');
-  var h = '<div class="sp-dk-vis pm-vis' + (ph.length ? ' has-img' : '') + '">' + (ph.length ? '<div class="pm-car" tabindex="0">' + ph.map(function(x, i){ return '<img src="' + esc(x) + '" alt="' + esc(p.n + ', ' + pl(t.photo, i + 1)) + '" draggable="false">'; }).join('') + '</div>' + (ph.length > 1 ? '<button type="button" class="pm-ar" data-pm="ph:-1" aria-label="' + esc(t.prevP) + '">' + svg(IC.prev) + '</button><button type="button" class="pm-ar is-n" data-pm="ph:1" aria-label="' + esc(t.nextP) + '">' + svg(IC.next) + '</button><span class="pm-dot">' + ph.map(function(x, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</span>' : '') : svg(K[p.k].p, 'pm-big')) +
+  var h = '<div class="sp-dk-vis pm-vis' + (ph.length ? ' has-img' : '') + '">' + (ph.length ? '<div class="pm-car" tabindex="0">' + ph.map(function(x, i){ return '<img src="' + esc(x) + '" alt="' + esc(p.n + ', ' + pl(t.photo, i + 1)) + '" draggable="false">'; }).join('') + '</div>' + (ph.length > 1 ? '<button type="button" class="pm-ar" data-pm="ph:-1" aria-label="' + esc(t.prevP) + '">' + svg(IC.prev) + '</button><button type="button" class="pm-ar is-n" data-pm="ph:1" aria-label="' + esc(t.nextP) + '">' + svg(IC.next) + '</button><span class="pm-dot">' + ph.map(function(x, i){ return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</span>' : '') : p.zone ? w.CUZone.fig(p.zone.poly) : svg(K[p.k].p, 'pm-big')) +
       '<button type="button" class="ib sp-drx" aria-label="' + esc(t.close) + '" data-act="drClose">✕</button></div>' +
     '<div class="scroll sp-dk-body"><header class="sp-dk-head"><div class="sp-dk-tags"><span class="sp-dk-tag">' + svg(K[p.k].p) + esc(K[p.k][L()]) + '</span><span class="sp-dk-tag">' + esc(world(p.w).n) + '</span>' + (p.vis === 'me' ? '<span class="sp-dk-tag">' + svg(IC.lock) + esc(t.priv) + '</span>' : '') + '</div>' +
       '<h2 class="cd">' + esc(p.n) + '</h2><p class="pm-by"><span>' + esc(fill(t.by, { n:p.by })) + '</span>' + clock(p) + '<small>' + esc(sunTxt(p)) + '</small></p></header>' +
@@ -186,9 +185,9 @@ function sheet(id, still){
       sec(t.posH, '<button type="button" class="pm-co mono" data-pm="copy" title="' + esc(t.copy) + '"><span>' + esc(posTxt(p)) + '</span>' + svg(IC.copy) + '</button>' + (p.a && p.a.approx ? '<p class="pm-ap">' + esc(t.approx) + '</p>' : '')) +
       (facts ? sec(t.facts, '<ul class="pm-fa">' + facts + '</ul>') : '') +
       (p.k === 'camp' ? sec(t.critH, (p.c ? '<div class="pm-cr">' + t.crit.map(function(c, i){ return p.c[i] ? '<small>' + esc(c) + '</small>' + pips(p.c[i]) : ''; }).join('') + '</div>' : '') + (p.vis === 'me' ? '' : '<button type="button" class="btn s pm-vo' + (S.my === p.id ? ' is-in' : '') + '" data-pm="vote:' + p.id + '">' + esc(S.my === p.id ? t.votedB : t.voteB) + '<em class="mono">' + (p.v || 0) + '</em></button>')) : '') +
-      (can(p) ? '<div class="pm-own"><button type="button" class="btn s sm" data-pm="edit">' + esc(t.edit) + '</button><button type="button" class="btn s sm sp-del" data-pm="del">' + esc(t.del) + '</button></div>' : '') + '</div>' +
-    '<div class="sp-drfoot sp-dk-foot pm-foot">' + (gd0() && gd0().on() === p.id ? '<button type="button" class="btn p" data-pm="unguide">' + esc(t.stopG) + '</button>' : '<button type="button" class="btn p" data-pm="guide">' + svg(IC.go) + esc(t.go) + '</button>') + '<button type="button" class="btn s" data-pm="scout">' + svg(IC.flag) + esc(t.scout) + '</button></div>';
-  var box = w.CUSp.sheet(h, { cls:'pm pm-dk', label:p.n, still:still, click:click, close:function(){ if(S.v === 'add') return; S.sel = C.sel = 0; free(); } });
+      '<div class="pm-own"><button type="button" class="btn s sm" data-pm="scout">' + svg(IC.flag) + esc(t.scout) + '</button>' + (can(p) ? '<button type="button" class="btn s sm" data-pm="edit">' + esc(t.edit) + '</button><button type="button" class="btn s sm sp-del" data-pm="del">' + esc(t.del) + '</button>' : '') + '</div>' + '</div>' +
+    '<div class="sp-drfoot sp-dk-foot pm-foot">' + (gd0() && gd0().on() === p.id ? '<button type="button" class="btn p" data-pm="unguide">' + esc(t.stopG) + '</button>' : '<button type="button" class="btn p" data-pm="guide">' + svg(IC.go) + esc(t.go) + '</button>') + (p.zone && !zon ? '<button type="button" class="btn s" data-pm="plan">' + svg(K.zone.p) + esc(np ? pl(t.planN, np) : t.plan) + '</button>' : '') + '</div>';
+  var box = w.CUSp.sheet(h, { cls:'pm pm-dk', label:p.n, still:still, click:click, close:function(){ if(zon) S.sel = 0; if(S.v === 'add') return; S.sel = C.sel = 0; free(); } });
   var c = box.querySelector('.pm-car'); if(c) c.addEventListener('scroll', function(){ var k = Math.round(c.scrollLeft / c.clientWidth); [].forEach.call(box.querySelectorAll('.pm-dot i'), function(x, i){ x.className = i === k ? 'on' : ''; }); }, { passive:true });
 }
 function closeSheet(){ if(w.CUSp && w.CUSp.sheet) w.CUSp.sheet(null); }
@@ -223,43 +222,48 @@ function showMap(dur){ S.v = S.v === 'add' ? 'list' : S.v; el.classList.remove('
 /* zones et parcelles (cu-zone.js) : la même scène, un autre plan */
 var ZN = null, zon = false;
 function zone(){ return ZN || (ZN = w.CUZone({ esc:esc, svg:svg, IC:IC, L:L, G:G, toast:toast, ask:ask, copy:copy, rpc:rpc, errMsg:errMsg, cv:cv, me:me, staff:staff, name:name0, take:take, send:send, wipe:wipe, catcher:catcher, unlisten:unlisten, unguide:function(){ gd0().stop(); },
-  E:function(){ return E; }, el:function(){ return el; }, world:function(){ return S.w; }, guide:guide, guiding:function(){ return gd0() && gd0().on(); }, say:function(m, bad){ var g = catcher(); if(g) g.say(m, bad); else toast(m, bad); },
-  places:function(){ return P.filter(function(p){ return p.k !== 'zone' && p.w === S.w && !(p.a && p.a.approx); }).slice(0, 12); }, reload:function(){ load(org); },
-  back:function(){ zon = false; S.v = 'list'; showMap(); E.go(C, { dur:1200 }); }, gone:function(z){ P = P.filter(function(p){ return p.id !== z.id; }); },
-  saved:function(z){ var q = get(z.id); if(q){ q.n = z.n; q.zone = z; } else { P.unshift(pseudo(z)); S.w = z.w; } load.sig = ''; } })); }
-function enter(z){ closeSheet(); zon = true; S.v = 'add'; S.sel = 0; tags = {}; if(z) zone().open(JSON.parse(JSON.stringify(z))); else zone().create(); }
-function open(id){ var p = get(id); if(!p) return; if(p.k === 'zone' && !zon){ if(p.w !== S.w){ S.w = p.w; } enter(p.zone); return; } if(S.v === 'add') return; if(p.w !== S.w) goWorld(p.w); S.sel = C.sel = id; C.hov = 0; aim(p, 1.07); sheet(id); }
+  E:function(){ return E; }, el:function(){ return el; }, world:function(){ return S.w; }, guide:function(p, b){ guide(p || zon, b); }, guiding:function(){ return gd0() && gd0().on(); }, say:function(m, bad){ var g = catcher(); if(g) g.say(m, bad); else toast(m, bad); },
+  places:function(){ return P.filter(function(p){ return p.w === S.w && !(p.a && p.a.approx); }).slice(0, 12); }, pasted:function(){ return G.now() - 1000 * Math.min(90, pasteLag()); }, quit:quit, drawn:drawn, editing:function(){ return !!S.edit; }, info:function(id){ S.sel = id; sheet(id); }, reload:function(){ load(org); },
+  back:function(){ zon = false; S.v = 'list'; showMap(); E.go(C, { dur:1200 }); },
+  saved:function(z){ var q = get(z.pid); if(q) q.zone = z; load.sig = ''; } })); }
+// le plan d'un lieu : zon = ce lieu tant que le plan est ouvert
+function enter(p){ closeSheet(); if(p.w !== S.w) S.w = p.w; zon = p; S.v = 'add'; S.sel = 0; tags = {}; zone().open(JSON.parse(JSON.stringify(p.zone))); }
+function out(){ if(!zon) return; zone().leave(); zon = false; S.v = 'list'; }
+function open(id){ var p = get(id); if(!p || S.v === 'add') return; if(p.w !== S.w) goWorld(p.w); S.sel = C.sel = id; C.hov = 0; aim(p, 1.07); sheet(id); }
 // les flèches font le tour des astres où il y a un lieu (Nyx I toujours)
 function worlds(){ var u = {}; u.nyxi = 1; u[S.w] = 1; P.forEach(function(p){ u[p.w] = 1; }); return W.filter(function(o){ return u[o.id]; }).map(function(o){ return o.id; }); }
 function goWorld(id){ var mb = el.querySelector('.is-born'); if(mb) mb.classList.remove('is-born'); S.w = id; free(); sync(); C.show = performance.now() + 650; if(!E.view.s) return; E.redo(760); head(); panel(); }
 
 /* ------------------------------------------------------------------ funnel « Noter un lieu » */
-function steps(){ var ks = ['pos', 'kind', 'out', 'land', 'res'].concat(S.D.k === 'camp' ? ['camp'] : [], 'pics', 'name'); return ks.map(function(k){ return { key:k, label:{ fr:TX.fr.s[k], en:TX.en.s[k] } }; }); }
+function steps(){ var ks = ['plan', 'kind', 'out', 'land', 'res'].concat(S.D.k === 'camp' ? ['camp'] : [], 'pics', 'name'); return ks.map(function(k){ return { key:k, label:{ fr:TX.fr.s[k], en:TX.en.s[k] } }; }); }
 function idx(k){ return steps().map(function(s){ return s.key; }).indexOf(k) + 1; }
 function done(){ return ALLQ.filter(function(q){ return has(S.D.a[q.k]); }).length; }
 function add(p){
-  S.edit = p ? p.id : 0; S.D = p ? { w:p.w, la:p.la, lo:p.lo, al:p.al, k:p.k, a:JSON.parse(JSON.stringify(p.a || {})), c:(p.c || [0,0,0,0,0]).slice(), ph:p.ph.map(function(x){ return { url:x, a:0, b:0 }; }), n:p.n, note:p.note, vis:p.vis } : { a:{}, c:[0,0,0,0,0], ph:[], n:'', note:'', vis:'org' };
+  out(); S.edit = p ? p.id : 0; S.D = p ? { w:p.w, la:p.la, lo:p.lo, al:p.al, k:p.k, a:JSON.parse(JSON.stringify(p.a || {})), c:(p.c || [0,0,0,0,0]).slice(), ph:p.ph.map(function(x){ return { url:x, a:0, b:0 }; }), n:p.n, note:p.note, vis:p.vis, z:zone().draft(p.zone && JSON.parse(JSON.stringify(p.zone))) } : { z:zone().draft(), a:{}, c:[0,0,0,0,0], ph:[], n:'', note:'', vis:'org' };
   closeSheet(); S.v = 'add'; S.sel = 0; C.list = []; C.sel = C.hov = 0; C.neu = null; free(); tags = {};
   host.closest('.og-scr').classList.add('is-fun'); el.classList.add('is-fun'); el.innerHTML = '<div class="pm-fn"></div>'; cv.classList.remove('is-grab'); cv.removeAttribute('role');
-  var box = el.firstChild, side = d.createElement('div'); side.className = 'pm-side'; side.innerHTML = '<div class="pm-cv"></div><div class="pm-real" aria-hidden="true"></div><p class="pm-cap"></p>'; side.firstChild.appendChild(cv);
-  fn = null; fn = w.CUFunnel.create(box, { lang:L, cls:'og-fn', steps:steps(), render:function(k, body, f){ fn = f; step(k, body); } }); box.appendChild(side); E.paint();
-  if(p){ ['pos', 'kind', 'out', 'land', 'res', 'camp', 'pics'].forEach(sum); fn.go('name'); }
+  var box = el.firstChild, side = d.createElement('div'); side.className = 'pm-side'; bare(side);
+  fn = null; fn = w.CUFunnel.create(box, { lang:L, cls:'og-fn', steps:steps(), render:function(k, body, f){ fn = f; if(side.parentNode !== box) box.appendChild(side); step(k, body); } }); E.paint();
+  if(p){ ['plan', 'kind', 'out', 'land', 'res', 'camp', 'pics'].forEach(sum); fn.go('name'); }
   try{ w.scrollTo({ top:0 }); }catch(e){}
 }
+// la scène du parcours (type, photo, nom), à la place du plan quand on quitte la première étape
+function bare(side){ side.innerHTML = '<div class="pm-cv"></div><div class="pm-real" aria-hidden="true"></div><p class="pm-cap"></p>'; side.firstChild.appendChild(cv); }
+// le plan est fini : on retient où est le lieu, et on passe aux caractéristiques
+function drawn(now){ var D = S.D, a = zone().where(D.z); if(a){ D.w = a.w; D.la = a.la; D.lo = a.lo; D.al = a.al; if(a.approx) D.a.approx = 1; else delete D.a.approx; } sum('plan'); if(!now){ fn.next(); return; } fn.go('name'); save(el.querySelector('[data-pm=save]')); }
 function cap(h){ var c = el.querySelector('.pm-cap'); if(c) c.innerHTML = h || ''; }
 function real(url){ var r = el.querySelector('.pm-real'); if(!r) return; clearTimeout(real.t); r.classList.remove('on'); cv.classList.remove('is-off'); if(url) real.t = setTimeout(function(){ r.style.backgroundImage = 'url("' + url + '")'; r.classList.add('on'); cv.classList.add('is-off'); }, RM ? 0 : 1500); }
 // ce que la scène montre à chaque étape
 function show(k, o){
   var D = S.D; real(null); o = o || {};
-  if(k === 'pos'){ C.w = world(D.w || S.w); C.neu = D.w ? D : null; if(D.w) aim(D, 1.12); else free(); E.go(C, { dur:o.dur || 950 }); cap(D.w ? '' : ''); }
-  else if(k === 'kind') E.go(flat(glyph(o.k || D.k || 'camp'), 1.55), { dur:o.dur || 850 });
+  if(k === 'kind') E.go(flat(glyph(o.k || D.k || 'camp'), 1.55), { dur:o.dur || 850 });
   else if(k === 'out' || k === 'land' || k === 'res' || k === 'camp'){ E.go(flat(glyph(D.k), 1.35, [done(), ALLQ.length]), { dur:o.dur || 850 }); cap('<b class="mono">' + fill(T().det, { n:'<i>' + done() + '</i>', m:ALLQ.length }) + '</b>'); }
   else if(k === 'pics'){ cap(''); var x = D.ph[o.i || 0]; if(!x) E.go(flat(glyph(D.k), 1.35, [done(), ALLQ.length]), { dur:700 }); else photo(x); }
   else if(k === 'name'){ cap(''); var z = lettering(D.n); if(z) E.go(flat(z, 2.75), { dur:o.dur || 900, from:o.from }); else E.go(flat(glyph(D.k), 1.55), { dur:800 }); }
 }
 function photo(x){ loadPic(x.url).then(function(im){ if(S.v !== 'add' || fn.at() !== 'pics') return; var c = w.CUPts.shape.cloud(paper(640, 360, function(g){ var k = Math.max(640 / im.naturalWidth, 360 / im.naturalHeight), a = im.naturalWidth * k, b = im.naturalHeight * k; g.drawImage(im, (640 - a) / 2, (360 - b) / 2, a, b); })); if(c){ E.go(flat(c, 2.9), { dur:1000 }); real(x.url); } }, function(){}); }
 function acts(first, lab){ var t = T(); return '<div class="og-acts og-go"><button type="button" class="btn p" data-pm="next"' + (first ? ' disabled' : '') + '>' + esc(lab || t.next) + '</button>' + (S.edit && lab !== t.saveE ? '<button type="button" class="btn s" data-pm="save">' + esc(t.saveE) + '</button>' : '') + '<button type="button" class="btn s pm-q" data-pm="quit">' + esc(t.quit) + '</button></div>'; }
-function sum(k){ var D = S.D, t = T(), v = ''; if(k === 'pos') v = D.w ? world(D.w).n : ''; if(k === 'kind') v = D.k ? K[D.k][L()] : ''; if(Q[k]) v = Q[k].filter(function(q){ return has(D.a[q.k]); }).map(function(q){ return word(q, D.a[q.k]); })[0] || ''; if(k === 'camp') v = D.c.some(Boolean) ? num(D.c.reduce(function(a, b){ return a + b; }, 0) / D.c.filter(Boolean).length, 1) + ' / 5' : ''; if(k === 'pics') v = D.ph.length ? D.ph.length + ' / 5' : ''; if(k === 'name') v = D.n; fn.set(k, v); }
+function sum(k){ var D = S.D, t = T(), v = ''; if(k === 'plan') v = D.z.ok ? T().planS : ''; if(k === 'kind') v = D.k ? K[D.k][L()] : ''; if(Q[k]) v = Q[k].filter(function(q){ return has(D.a[q.k]); }).map(function(q){ return word(q, D.a[q.k]); })[0] || ''; if(k === 'camp') v = D.c.some(Boolean) ? num(D.c.reduce(function(a, b){ return a + b; }, 0) / D.c.filter(Boolean).length, 1) + ' / 5' : ''; if(k === 'pics') v = D.ph.length ? D.ph.length + ' / 5' : ''; if(k === 'name') v = D.n; fn.set(k, v); }
 // dans l'overlay (0.5.11+), l'appli attrape la position au moment où le jeu la copie, avec l'heure exacte
 function catcher(){ try{ var g = OV && w.parent !== w && w.parent.CUGuide; return g && g.can() ? g : null; }catch(e){ return null; } }
 function unlisten(){ var g = catcher(); if(g) g.listen(null); }
@@ -267,18 +271,9 @@ function unlisten(){ var g = catcher(); if(g) g.listen(null); }
 var back0 = 0; w.addEventListener('focus', function(){ back0 = Date.now(); });
 function pasteLag(){ var s = (Date.now() - back0) / 1000; return back0 && s < 90 ? s + 2 : 3; }
 function step(k, body){
-  if(k !== 'pos') unlisten();
-  var t = T(), D = S.D, H = w.CUFunnel.head;
-  if(k === 'pos'){
-    var live = catcher();
-    body.innerHTML = H(1, t.q.pos) + '<p class="og-lead">' + esc(live ? t.p1o : t.p1) + '</p><button type="button" class="pm-cmd mono" data-pm="cmd">/showlocation' + svg(IC.copy) + '</button>' +
-      (live ? '<p class="pm-wait' + (D.w ? ' off' : '') + '"><i></i>' + esc(t.wait) + '</p>' : '<label class="og-fld pm-paste"><input name="pos" autocomplete="off" spellcheck="false" aria-label="' + esc(t.p2) + '" placeholder="' + esc(t.pPh) + '" value="' + esc(D.raw || '') + '"></label>') + '<p class="og-err" role="alert" hidden></p>' +
-      '<dl class="pm-ll' + (D.w ? ' on' : '') + '"><div><dt>' + esc(t.lat) + '</dt><dd class="mono" data-n="la"></dd></div><div><dt>' + esc(t.lon) + '</dt><dd class="mono" data-n="lo"></dd></div><div><dt>' + esc(t.alt) + '</dt><dd class="mono" data-n="al"></dd></div></dl>' +
-      acts(!D.w).replace('</div>', live && !D.w ? '<button type="button" class="btn s" data-pm="game">' + esc(t.gogame) + '</button></div>' : '</div>') + (live ? '' : '<p class="og-hint pm-near">' + esc(t.near2) + '</p>');
-    if(D.w) counts(body, D, true);
-    if(live) live.listen(function(q){ if(S.v !== 'add' || !fn || fn.at() !== 'pos') return; setPos(q.v, q.t + G.skew(), 0, fn.el.querySelector('.ds-fn-step')); });
-    else { var i = body.querySelector('input'); i.addEventListener('input', function(){ var v = G.read(i.value); if(!v){ setPos(null, 0, 0, body); return; } D.raw = i.value; setPos(v, G.now() - 1000 * Math.min(90, pasteLag()), 1, body); }); if(!S.edit) setTimeout(function(){ try{ i.focus({ preventScroll:true }); }catch(e){} }, 80); }
-    show('pos');
+  var t = T(), D = S.D, H = w.CUFunnel.head, side = el.querySelector('.pm-side');
+  if(k !== 'plan' && !side.querySelector('.pm-real')){ zone().hide(); bare(side); E.paint(); }
+  if(k === 'plan'){ real(null); clearTimeout(real.t); zone().draw(D.z, side, body);
   } else if(k === 'kind'){
     body.innerHTML = H(2, t.q.kind) + '<div class="pm-ks">' + Object.keys(K).filter(function(x){ return x !== 'zone'; }).map(function(x, i){ return '<button type="button" class="og-cho pm-k' + (D.k === x ? ' on' : '') + '" style="--i:' + i + '" data-pm="kind:' + x + '" data-k="' + x + '">' + svg(K[x].p) + '<b class="cd">' + esc(K[x][L()]) + '</b></button>'; }).join('') + '</div>' + (D.k ? acts() : '<div class="og-acts"><button type="button" class="btn s pm-q" data-pm="quit">' + esc(t.quit) + '</button></div>');
     var last = D.k || 'camp', tm; [].forEach.call(body.querySelectorAll('[data-k]'), function(b){ ['pointerenter', 'focus'].forEach(function(n){ b.addEventListener(n, function(){ clearTimeout(tm); var x = b.getAttribute('data-k'); tm = setTimeout(function(){ if(x !== last && fn.at() === 'kind'){ last = x; show('kind', { k:x, dur:620 }); } }, 90); }); }); });
@@ -297,6 +292,7 @@ function step(k, body){
     body.innerHTML = H(idx(k), t.q.name) + '<label class="og-fld is-big"><input name="n" maxlength="28" autocomplete="off" aria-label="' + esc(t.nameL) + '" placeholder="' + esc(t.namePh) + '" value="' + esc(D.n) + '"></label><p class="og-err" role="alert" hidden></p>' +
       '<label class="og-fld is-area"><textarea name="a" rows="3" maxlength="300" aria-label="' + esc(t.noteL) + '" placeholder="' + esc(t.notePh) + '">' + esc(D.note) + '</textarea><span class="mono"></span></label>' +
       '<div class="pm-who" role="group" aria-label="' + esc(t.who) + '"><span class="pm-ql">' + esc(t.who) + '</span><div class="pm-os">' + [['org', fill(t.wOrg, { n:org.name })], ['me', t.wMe]].map(function(x){ return '<button type="button" class="pm-o" aria-pressed="' + (D.vis === x[0]) + '" data-pm="vis:' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="pm-who" role="group" aria-label="' + esc(t.psz) + '"><span class="pm-ql">' + esc(t.psz) + '</span><div class="pm-os">' + [100, 200, 300].map(function(n){ return '<button type="button" class="pm-o" aria-pressed="' + (D.z.size === n) + '" data-pm="psz:' + n + '">' + n + ' × ' + n + ' m</button>'; }).join('') + '</div></div>' +
       '<div class="og-acts og-go"><button type="button" class="btn p" data-pm="save">' + esc(S.edit ? t.saveE : t.save) + '</button><button type="button" class="btn s pm-q" data-pm="quit">' + esc(t.quit) + '</button></div>';
     var ni = body.querySelector('input'), ta = body.querySelector('textarea'), ct = body.querySelector('.is-area .mono'), tn; (ta.oninput = function(){ D.note = ta.value; ct.textContent = 300 - ta.value.length; })();
     ni.addEventListener('input', function(){ D.n = ni.value; body.querySelector('.og-err').hidden = true; clearTimeout(tn); tn = setTimeout(function(){ if(S.v === 'add' && fn.at() === 'name') show('name', { dur:620 }); }, 260); });
@@ -305,13 +301,6 @@ function step(k, body){
 }
 function any(k){ return Q[k].some(function(q){ return has(S.D.a[q.k]); }); }
 function ring(){ var k = fn.at(); show(k, { dur:520 }); var b = el.querySelector('.og-go [data-pm=next]'); if(b) b.textContent = (k === 'camp' ? S.D.c.some(Boolean) : any(k)) ? T().next : T().skip; }
-function counts(body, p, now){ var t = T(), f = { la:function(v){ return num(Math.abs(v), 4) + '° ' + (p.la < 0 ? t.S : t.N); }, lo:function(v){ return num(Math.abs(v), 4) + '° ' + (p.lo < 0 ? t.W : t.E); }, al:function(v){ return num(v) + ' m'; } }, t0 = performance.now(); (function go(n){ var k = now || RM ? 1 : Math.min(1, (n - t0) / 900), e = 1 - Math.pow(1 - k, 3); ['la', 'lo', 'al'].forEach(function(x){ var q = body.querySelector('[data-n="' + x + '"]'); if(q) q.textContent = f[x](p[x] * e); }); if(k < 1) requestAnimationFrame(go); })(t0); }
-function setPos(v, at, approx, body){
-  var r = v && G.locate(v, at), er = body.querySelector('.og-err'), bt = body.querySelector('[data-pm=next]'), D = S.D, wt = body.querySelector('.pm-wait'); er.hidden = true;
-  if(!r || r.space){ if(r){ er.textContent = T().space; er.hidden = false; } bt.disabled = true; body.querySelector('.pm-ll').classList.remove('on'); if(D.w){ D.w = null; show('pos'); } return; }
-  var ch = r.w !== C.w.id; D.w = r.w; D.la = r.la; D.lo = r.lo; D.al = r.al; if(approx) D.a.approx = 1; else delete D.a.approx; if(wt) wt.classList.add('off'); var gb = body.querySelector('[data-pm=game]'); if(gb) gb.remove();
-  body.querySelector('.pm-ll').classList.add('on'); counts(body, D); bt.disabled = false; C.w = world(r.w); C.neu = D; C.wave = { la:r.la, lo:r.lo, t:performance.now() + 350 }; aim(D, 1.12); if(ch) E.redo(760); cap('<b class="cd">' + esc(C.w.n) + '</b>'); sum('pos');
-}
 /* photos : réduites et passées en WebP avant l'envoi (cu-img.js), le poids affiché est le vrai */
 function pics(){
   var t = T(), D = S.D, b = el.querySelector('.pm-pics'); if(!b) return; var n = D.ph.length, A = 0, B = 0; D.ph.forEach(function(x){ A += x.a; B += x.b; });
@@ -342,15 +331,16 @@ function wipe(urls){ var l = []; urls.forEach(function(u){ var m = String(u).mat
 /* enregistrement : le nom se ramasse en un grain, le grain devient le globe, et le repère sort du sol */
 async function save(btn){
   var D = S.D, t = T(), n = String(D.n || '').trim().replace(/\s+/g, ' ');
-  if(busy) return; if(!D.w || !D.k){ fn.go(!D.w ? 'pos' : 'kind'); return; }
+  if(busy) return; if(!D.w || !D.z.ok || !D.k){ fn.go(!D.w || !D.z.ok ? 'plan' : 'kind'); return; }
   if(n.length < 3){ if(fn.at() !== 'name') fn.go('name'); var er = el.querySelector('.og-err'); er.textContent = t.need; er.hidden = false; el.querySelector('[name=n]').focus(); return; }
   if(D.ph.some(function(x){ return x.busy; })){ toast(t.zip); return; }
   // les points se ramassent pendant l'envoi ; ils n'éclatent en globe que si c'est vraiment enregistré
   var ed = S.edit, was = ed && get(ed), t0 = performance.now(), lab = btn ? btn.textContent : ''; busy = true; if(btn){ btn.disabled = true; btn.textContent = t.sending; } real(null); cap(''); E.go(seed, { dur:900 });
-  var o = { w:D.w, k:D.k, n:n, la:D.la, lo:D.lo, al:D.al, note:D.note.trim(), a:D.a, c:D.k === 'camp' && D.c.some(Boolean) ? D.c.slice() : null, vis:D.vis }, r;
-  try{ o.ph = []; for(var i = 0; i < D.ph.length; i++) o.ph.push(await send(D.ph[i])); r = await rpc('org_place_save', { p_place:o, p_id:ed || null }); if(r.error) throw r.error; }
+  var o = { w:D.w, k:D.k, n:n, la:D.la, lo:D.lo, al:D.al, note:D.note.trim(), a:D.a, c:D.k === 'camp' && D.c.some(Boolean) ? D.c.slice() : null, vis:D.vis }, r, oz = was && was.zone && was.zone.img, z;
+  try{ o.ph = []; for(var i = 0; i < D.ph.length; i++) o.ph.push(await send(D.ph[i])); z = await zone().data(D.z); r = await rpc('org_spot_save', { p_place:o, p_zone:z, p_id:ed || null }); if(r.error) throw r.error; }
   catch(x){ busy = false; console.warn('org place', x); toast(errMsg(x), true); if(btn && btn.isConnected){ btn.disabled = false; btn.textContent = lab; } if(S.v === 'add') show(fn.at()); return; }
-  var id = r.data; if(was){ wipe((was.ph || []).filter(function(u){ return o.ph.indexOf(u) === -1; })); Object.assign(was, o); } else P.unshift(Object.assign(o, { id:id, uid:me(), by:name0(), at:new Date().toISOString(), v:0 })); load.sig = '';
+  var id = r.data; if(was) wipe((was.ph || []).filter(function(u){ return o.ph.indexOf(u) === -1; })); if(oz && 'img' in z && z.img !== oz) wipe([oz]); load.sig = ''; await load(org);
+  if(!get(id)) P.unshift(Object.assign(o, { id:id, uid:me(), by:name0(), at:new Date().toISOString(), v:0, zone:null })); load.sig = '';   // relu en base ; à défaut, ce qu'on vient d'envoyer
   await new Promise(function(q){ setTimeout(q, Math.max(0, 900 - (performance.now() - t0))); }); busy = false; o = get(id);
   if(S.v !== 'add' || !el.isConnected){ S.v = 'list'; S.D = null; S.edit = 0; toast(fill(t.saved, { n:n })); return; }
   el.querySelector('.pm-fn').classList.add('is-out');
@@ -362,7 +352,7 @@ async function save(btn){
   }, RM ? 0 : 300);
 }
 function name0(){ try{ return profile.rsi_handle || profile.discord_username || ''; }catch(e){ return ''; } }
-async function quit(){ var D = S.D; if(busy || (D.w || D.k) && !await ask(T().quitQ, { danger:true })) return; var id = S.edit; unlisten(); wipe(D.ph.filter(function(x){ return x.sent; }).map(function(x){ return x.sent; })); S.D = null; S.edit = 0; S.v = 'list'; showMap(); real.t && clearTimeout(real.t); cv.classList.remove('is-off'); E.go(C, { dur:1000 }); if(id) open(id); }
+async function quit(){ var D = S.D; if(busy || (D.w || D.k || D.z.im) && !await ask(T().quitQ, { danger:true })) return; var id = S.edit; zone().hide(); unlisten(); zone().drop(D.z); wipe(D.ph.filter(function(x){ return x.sent; }).map(function(x){ return x.sent; })); S.D = null; S.edit = 0; S.v = 'list'; showMap(); real.t && clearTimeout(real.t); cv.classList.remove('is-off'); E.go(C, { dur:1000 }); if(id) open(id); }
 
 /* ------------------------------------------------------------------ gestes */
 function vote(id){
@@ -370,24 +360,25 @@ function vote(id){
   rpc('org_place_vote', { p_id:on ? id : null }).then(function(r){ if(!r.error) return; toast(errMsg(r.error), true); load(org); });
 }
 async function remove(p){
-  if(!await ask(fill(T().delQ, { n:p.n }), { danger:true })) return; var r = await rpc('org_place_del', { p_id:p.id }); if(r.error){ toast(errMsg(r.error), true); return; }
-  wipe(p.ph || []); P.splice(P.indexOf(p), 1); if(S.my === p.id) S.my = 0; load.sig = ''; toast(fill(T().deleted, { n:p.n })); closeSheet(); sync(); head(); panel(false); if(E) E.redo(500); try{ d.dispatchEvent(new Event('cu:places')); }catch(e){}
+  var np = p.zone ? p.zone.plots.length : 0; if(!await ask(np ? fill(pl(T().delK.replace('{n}', '{m}').replace('{k}', '{n}'), np), { m:p.n }) : fill(T().delQ, { n:p.n }), { danger:true })) return; var r = await rpc('org_place_del', { p_id:p.id }); if(r.error){ toast(errMsg(r.error), true); return; }
+  wipe(shots(p)); P = P.filter(function(x){ return x.id !== p.id; }); if(zon){ closeSheet(); out(); showMap(); E.go(C, { dur:1000 }); } if(S.my === p.id) S.my = 0; load.sig = ''; toast(fill(T().deleted, { n:p.n })); closeSheet(); sync(); head(); panel(false); if(E) E.redo(500); try{ d.dispatchEvent(new Event('cu:places')); }catch(e){}
 }
-function click(e){ if(zon){ zone().click(e); return; }
-  var b = e.target.closest('[data-pm]'); if(!b) return; var q = b.getAttribute('data-pm').split(':'), a = q[0], t = T(), D = S.D, p = get(S.sel);
-  if(a === 'edit') add(p); else if(a === 'del') remove(p); else if(a === 'game'){ var gg = catcher(); if(gg) gg.game(); }
+function click(e){
+  var b = e.target.closest('[data-pm]'); if(!b){ if(ZN) zone().click(e); return; } var q = b.getAttribute('data-pm').split(':'), a = q[0], t = T(), D = S.D, p = get(S.sel);
+  if(a === 'edit') add(p); else if(a === 'del') remove(p); else if(a === 'plan') enter(p);
   else if(a === 'f'){ S.f = q[1]; sync(); panel(); if(S.f === 'camp' && C.list[0]){ C.ty = -.08; C.tx = -.25; C.tz = 1; } else free(); }
-  else if(a === 'open') open(q[1]); else if(a === 'add') add(); else if(a === 'zone') enter(); else if(a === 'vote') vote(q[1]);
+  else if(a === 'open') open(q[1]); else if(a === 'add') add(); else if(a === 'vote') vote(q[1]);
   else if(a === 'w'){ var ws = worlds(); goWorld(ws[(ws.indexOf(S.w) + +q[1] + ws.length) % ws.length]); }
-  else if(a === 'ph'){ var c = b.parentNode.querySelector('.pm-car'); c.scrollTo({ left:(Math.round(c.scrollLeft / c.clientWidth) + +q[1] + p.ph.length) % p.ph.length * c.clientWidth, behavior:RM ? 'auto' : 'smooth' }); }
-  else if(a === 'copy') copy(posTxt(p), t.copied); else if(a === 'cmd') copy('/showlocation', t.copiedC);
+  else if(a === 'ph'){ var c = b.parentNode.querySelector('.pm-car'); var cn = c.children.length; c.scrollTo({ left:(Math.round(c.scrollLeft / c.clientWidth) + +q[1] + cn) % cn * c.clientWidth, behavior:RM ? 'auto' : 'smooth' }); }
+  else if(a === 'copy') copy(posTxt(p), t.copied);
   else if(a === 'guide') guide(p, b); else if(a === 'unguide'){ gd0().stop(); sheet(S.sel, true); } else if(a === 'getov'){ closeSheet(); w.CU.go('overlay'); }
-  else if(a === 'scout'){ closeSheet(); w.CUJobs.form('event', { org:true, title:fill(t.scoutT, { n:p.n }), sys:world(p.w).s, loc:world(p.w).n + ' · ' + p.n, desc:fill(t.scoutD, { n:p.n, c:posTxt(p) }) }); }
+  else if(a === 'scout'){ closeSheet(); if(zon){ out(); showMap(); } w.CUJobs.form('event', { org:true, title:fill(t.scoutT, { n:p.n }), sys:world(p.w).s, loc:world(p.w).n + ' · ' + p.n, desc:fill(t.scoutD, { n:p.n, c:posTxt(p) }) }); }
   else if(a === 'next'){ sum(fn.at()); fn.next(); } else if(a === 'quit') quit(); else if(a === 'save') save(b);
   else if(a === 'kind'){ var ch = D.k !== q[1]; D.k = q[1]; if(ch) fn.steps(steps()); [].forEach.call(el.querySelectorAll('.pm-k'), function(y){ y.classList.toggle('on', y === b); }); sum('kind'); setTimeout(function(){ if(fn && fn.at() === 'kind') fn.next(); }, RM ? 0 : 240); }
   else if(a === 'a'){ var qu = ALLQ.filter(function(y){ return y.k === q[1]; })[0], on; if(qu.m){ var l = D.a[q[1]] || (D.a[q[1]] = []), j = l.indexOf(q[2]); on = j < 0; if(on){ if(q[1] === 'risk') l = D.a.risk = q[2] === 'none' ? [] : l.filter(function(y){ return y !== 'none'; }); l.push(q[2]); } else l.splice(j, 1); [].forEach.call(b.parentNode.children, function(y){ y.setAttribute('aria-pressed', String(l.indexOf(y.getAttribute('data-pm').split(':')[2]) !== -1)); }); } else { on = D.a[q[1]] !== q[2]; D.a[q[1]] = on ? q[2] : ''; [].forEach.call(b.parentNode.children, function(y){ y.setAttribute('aria-pressed', String(on && y === b)); }); } ring(); sum(fn.at()); }
   else if(a === 'c'){ D.c[+q[1]] = D.c[+q[1]] === +q[2] ? 0 : +q[2]; [].forEach.call(b.parentNode.children, function(y, n){ y.className = n < D.c[+q[1]] ? 'f' : ''; }); ring(); sum('camp'); }
   else if(a === 'look') show('pics', { i:+q[1] }); else if(a === 'cover'){ D.ph.unshift(D.ph.splice(+q[1], 1)[0]); pics(); show('pics'); } else if(a === 'rm'){ var gone = D.ph.splice(+q[1], 1)[0]; if(gone.sent) wipe([gone.sent]); pics(); show('pics'); }
+  else if(a === 'psz'){ D.z.size = +q[1]; [].forEach.call(b.parentNode.children, function(y){ y.setAttribute('aria-pressed', String(y === b)); }); }
   else if(a === 'vis'){ D.vis = q[1]; [].forEach.call(b.parentNode.children, function(y){ y.setAttribute('aria-pressed', String(y === b)); }); }
 }
 function copy(s, m){ try{ navigator.clipboard.writeText(s).then(function(){ toast(m); }, function(){ toast(s); }); }catch(e){ toast(s); } }
@@ -408,12 +399,12 @@ function guide(p, btn){
 /* ------------------------------------------------------------------ branchement */
 function mount(h, o){
   org = o; host = h; scene();
-  if(!el){ el = d.createElement('div'); el.className = 'pm'; el.addEventListener('click', click); el.addEventListener('keydown', function(e){ if(zon) zone().key(e); }); el.addEventListener('pointerover', hover); el.addEventListener('focusin', hover); el.addEventListener('pointerleave', hover); }
+  if(!el){ el = d.createElement('div'); el.className = 'pm'; el.addEventListener('click', click); el.addEventListener('keydown', function(e){ if(ZN) zone().key(e); }); el.addEventListener('pointerover', hover); el.addEventListener('focusin', hover); el.addEventListener('pointerleave', hover); }
   h.appendChild(el); if(zon && el.firstChild){ if(S.lang !== L()){ S.lang = L(); zone().repaint(); } E.kick(); return; } if(S.v === 'add' && S.D && el.firstChild && S.lang === L()){ h.closest('.og-scr').classList.add('is-fun'); E.kick(); return; }
   var first = !E.view.s; if(Date.now() - loadT > 20000) load(o); if(S.v === 'add'){ var at = fn && fn.at(); add0(at); S.lang = L(); return; }
   S.lang = L(); showMap(first ? 1500 : 400); E.go(C, { dur:first ? 1500 : 500 });
 }
-function add0(at){ var D = S.D, id = S.edit; add(); S.D = D; S.edit = id; fn.steps(steps()); steps().forEach(function(s){ sum(s.key); }); fn.go(at || 'pos'); }
+function add0(at){ var D = S.D, id = S.edit; add(); S.D = D; S.edit = id; fn.steps(steps()); steps().forEach(function(s){ sum(s.key); }); fn.go(at || 'plan'); }
 w.CUMap = { on:function(o){ return !!o && loadId === o.id; }, load:load, mount:mount, busy:function(){ return S.v === 'add'; },
   open:function(id){ var n = 0; (function go(){ if(el && el.isConnected && E.view.s && get(id)) open(id); else if(++n < 40) setTimeout(go, 60); })(); },
   latest:function(n){ var t = T(), l = P.filter(function(p){ return p.vis === 'org'; }).slice(0, n || 3); return l.length ? { t:t.fresh, html:l.map(function(p){ return '<button type="button" class="pm-lt" data-place="' + p.id + '">' + thumb(p) + '<span class="og-n"><b>' + esc(p.n) + '</b><small>' + esc(K[p.k][L()] + ' · ' + world(p.w).n) + '</small></span></button>'; }).join('') } : null; }

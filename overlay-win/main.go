@@ -28,7 +28,7 @@ import (
 )
 
 const (
-	version = "0.5.12"
+	version = "0.5.13"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -188,7 +188,7 @@ const bridge = `(function(){
     ready:function(){ send({ t:'ready' }); }, retry:function(){ send({ t:'retry' }); }, quit:function(){ send({ t:'quit' }); },
     info:function(){ return Promise.resolve({ version:"` + version + `" }); },
     loc:function(v){ send({ t:'loc', v:!!v }); },   // position : ne lit que la ligne copiée par /showlocation, et seulement quand la page le demande (0.5.11)
-    tele:{ env:true, nav:true, set:function(code){ send({ t:'tele', u:String(code || '') }); }, ask:function(){ send({ t:'teleAsk' }); }, hud:function(ms){ send({ t:'teleHud', d:+ms || 0 }); } },   // télémétrie du jeu : la page donne le code, elle ne peut pas le relire
+    tele:{ env:true, nav:true, odo:true, set:function(code){ send({ t:'tele', u:String(code || '') }); }, ask:function(){ send({ t:'teleAsk' }); }, hud:function(ms){ send({ t:'teleHud', d:+ms || 0 }); } },   // télémétrie du jeu : la page donne le code, elle ne peut pas le relire
     on:function(c, f){ (L[c] = L[c] || []).push(f); }
   };
 })();`

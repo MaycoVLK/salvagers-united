@@ -8,12 +8,11 @@
    Un lieu = son dessin (cu-zone.js, première étape du parcours) + ses caractéristiques. Un seul parcours, « Noter un lieu », pour tous les membres.
    La fiche d'un lieu est le tiroir des annonces (CUSp.sheet). Positions et astres : cu-worlds.js. Guidage en jeu : cu-guide.js (overlay).
    Le relief des globes est dessiné, pas copié du jeu. Rien ne vient du jeu tout seul : le joueur tape /showlocation et choisit d'enregistrer.
-   SQL : sql/2026-12-29-lieux-organisation.sql, puis -zones-parcelles, -zones-image et -lieux-fusion (qui décide des organisations ouvertes ; ONLY évite seulement un appel aux autres)
+   SQL : sql/2026-12-29-lieux-organisation.sql, puis -zones-parcelles, -zones-image, -lieux-fusion et -map-pour-tous
    ===================================================================== */
 (function(){
 'use strict';
 var w = window, d = document;
-var ONLY = ['a8d4fae5-3d2a-4e4d-af88-62d2e1a537ff'];   // Salvagers united seulement, pour l'instant (à retirer à l'ouverture à tous)
 var G = w.CUWorlds, OV = d.documentElement.classList.contains('cu-ovengine');
 var RM = matchMedia('(prefers-reduced-motion:reduce)').matches, D2 = Math.PI / 180;
 
@@ -73,11 +72,11 @@ function me(){ try{ return session && session.user ? session.user.id : null; }ca
 function rpc(n, a){ return Promise.resolve(sb.rpc(n, a || {})).then(function(r){ return r || {}; }, function(e){ return { error:e }; }); }
 function errMsg(e){ var m = (e && e.message) || '', t = T(), k = Object.keys(t.err).filter(function(x){ return m.indexOf(x) !== -1; })[0]; return k ? t.err[k] : t.errG; }
 function load(o, cb){
-  if(!o || ONLY.indexOf(o.id) === -1){ loadId = null; P = []; return Promise.resolve(); }
+  if(!o){ loadId = null; P = []; return Promise.resolve(); }
   loadT = Date.now(); var t0 = Date.now();
   return Promise.all([rpc('org_places'), rpc('org_zones')]).then(function(rr){ var r = rr[0], zs = !rr[1].error && Array.isArray(rr[1].data) ? rr[1].data : null;
     if(r.error || !r.data){ if(r.error && !/PGRST202|42883/.test(r.error.code || '')) console.warn('org places', r.error); return; }
-    var was = loadId, d1 = r.data; loadId = o.id; if(d1.now) G.skew(Math.round(d1.now - (t0 + Date.now()) / 2)); S.my = d1.my || 0; var sig = JSON.stringify([d1.places, zs]); if(sig === load.sig && was === loadId) return; load.sig = sig;
+    var was = loadId, d1 = r.data; loadId = o.id; if(d1.now) G.skew(Math.round(d1.now - (t0 + Date.now()) / 2), Date.now() - t0); S.my = d1.my || 0; var sig = JSON.stringify([d1.places, zs]); if(sig === load.sig && was === loadId) return; load.sig = sig;
     P = (d1.places || []).filter(function(p){ return K[p.k] && G.get(p.w); }); var by = {}; (zs || []).forEach(function(z){ by[z.pid] = z; }); P.forEach(function(p){ p.zone = by[p.id] || null; if(p.zone) p.zone.n = p.n; }); if(cb) cb();
     if(zon) zone().refresh((P.filter(function(p){ return p.zone && p.zone.id === zone().id(); })[0] || {}).zone);
     if(el && el.isConnected && S.v !== 'add' && was === loadId && !busy){ sync(); panel(false); head(); if(S.sel) get(S.sel) ? sheet(S.sel, true) : closeSheet(); }
@@ -273,7 +272,7 @@ function pasteLag(){ var s = (Date.now() - back0) / 1000; return back0 && s < 90
 function step(k, body){
   var t = T(), D = S.D, H = w.CUFunnel.head, side = el.querySelector('.pm-side');
   if(k !== 'plan' && !side.querySelector('.pm-real')){ zone().hide(); bare(side); E.paint(); }
-  if(k === 'plan'){ real(null); clearTimeout(real.t); zone().draw(D.z, side, body);
+  if(k === 'plan'){ G.sync(function(){ return rpc('cu_now').then(function(r){ return +r.data; }); }); real(null); clearTimeout(real.t); zone().draw(D.z, side, body);
   } else if(k === 'kind'){
     body.innerHTML = H(2, t.q.kind) + '<div class="pm-ks">' + Object.keys(K).filter(function(x){ return x !== 'zone'; }).map(function(x, i){ return '<button type="button" class="og-cho pm-k' + (D.k === x ? ' on' : '') + '" style="--i:' + i + '" data-pm="kind:' + x + '" data-k="' + x + '">' + svg(K[x].p) + '<b class="cd">' + esc(K[x][L()]) + '</b></button>'; }).join('') + '</div>' + (D.k ? acts() : '<div class="og-acts"><button type="button" class="btn s pm-q" data-pm="quit">' + esc(t.quit) + '</button></div>');
     var last = D.k || 'camp', tm; [].forEach.call(body.querySelectorAll('[data-k]'), function(b){ ['pointerenter', 'focus'].forEach(function(n){ b.addEventListener(n, function(){ clearTimeout(tm); var x = b.getAttribute('data-k'); tm = setTimeout(function(){ if(x !== last && fn.at() === 'kind'){ last = x; show('kind', { k:x, dur:620 }); } }, 90); }); }); });

@@ -76,6 +76,7 @@
   function sun(p, t){ var o = by[p.w], h = hour(p, t), day = h >= 6 && h < 18; return { day:day, m:o.p ? Math.max(1, Math.round((day ? 18 - h : mod(6 - h, 24)) / 24 * o.p * 60)) : null }; }
   // types de lieux : nom et pictogramme, pour la Map du site et le guidage de l'overlay
   var KINDS = {
+    zone:{ fr:'Zone', en:'Zone', p:'M4 8l7-5 9 4 1 9-8 5-9-4zM9 10h6v5H9z' },
     camp:{ fr:'Camp', en:'Camp', p:'M2 20h20M12 5L4 20M12 5l8 15M12 5l2-2M12 5l-2-2M12 13l-3 7M12 13l3 7' }, cave:{ fr:'Grotte', en:'Cave', p:'M2 20h20M4 20c0-10 4-15 8-15s8 5 8 15M9 20c0-5 1-7 3-7s3 2 3 7' },
     ore:{ fr:'Gisement', en:'Deposit', p:'M12 3l6 6-6 12L6 9zM6 9h12M12 3v18' }, wreck:{ fr:'Épave', en:'Wreck', p:'M3 17l7-3 2-7 3 6 6 1-5 4H8zM3 21h18' },
     post:{ fr:'Avant-poste', en:'Outpost', p:'M4 21V10l8-6 8 6v11M2 21h20M10 21v-6h4v6' }, land:{ fr:'Zone de pose', en:'Landing spot', p:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M12 8v8M8.500 12.500L12 16l3.500-3.500' },

@@ -18,21 +18,21 @@ var RM = matchMedia('(prefers-reduced-motion:reduce)').matches, D2 = Math.PI / 1
 
 /* ------------------------------------------------------------------ textes */
 var TX = {
-  fr:{ add:'Noter un lieu', all:'Tous', camp:'Notre camp', n:'{n} lieu(x)', back:'Tous les lieux', by:'Noté par {n}', go:'M\'y emmener', scout:'Organiser un repérage', scoutT:'Repérage : {n}', scoutD:'On va voir {n} ensemble. Position : {c}', copy:'Copier', copied:'Position copiée', copiedC:'Commande copiée', more:'Plus d\'actions', edit:'Modifier', del:'Supprimer', close:'Fermer', fresh:'Derniers lieux notés', facts:'Sur place', posH:'Position', critH:'Comme camp', approx:'Position à 2 km près : refais-la depuis l\'overlay, sur place.', dayIn:'Jour dans {t}', nightIn:'Nuit dans {t}', err:{ map_full:'La map est pleine : 300 lieux au maximum.', map_slow:'Doucement : 30 lieux par heure au maximum.', map_name:'Donne-lui un nom d\'au moins 3 lettres', map_photo:'Une photo n\'est pas passée. Retire-la et réessaie.', org_not_allowed:'Tu ne peux pas modifier ce lieu.' }, errG:'Ça n\'est pas passé. Rien n\'est perdu, réessaie.', sending:'Envoi…', retry:'Réessayer', sent:'C\'est dans ton overlay. Retourne en jeu.', noOv:'Ton overlay n\'est pas ouvert', noOvS:'Le guidage s\'affiche par-dessus le jeu. Lance l\'overlay, puis reclique ici.', getOv:'Voir l\'overlay', stopG:'Arrêter le guidage', calling:'On prévient ton overlay…', delQ:'Supprimer {n} de la map ?', deleted:'{n} n\'est plus sur la map', priv:'Toi seul', none:'Aucun lieu ici pour l\'instant.', prevW:'Monde précédent', nextW:'Monde suivant', globe:'Globe de {n}. Glisse pour le faire tourner.', photo:'Photo {n}', prevP:'Photo précédente', nextP:'Photo suivante',
+  fr:{ add:'Noter un lieu', zone:'Tracer une zone', all:'Tous', camp:'Notre camp', n:'{n} lieu(x)', back:'Tous les lieux', by:'Noté par {n}', go:'M\'y emmener', scout:'Organiser un repérage', scoutT:'Repérage : {n}', scoutD:'On va voir {n} ensemble. Position : {c}', copy:'Copier', copied:'Position copiée', copiedC:'Commande copiée', more:'Plus d\'actions', edit:'Modifier', del:'Supprimer', close:'Fermer', fresh:'Derniers lieux notés', facts:'Sur place', posH:'Position', critH:'Comme camp', approx:'Position à 2 km près : refais-la depuis l\'overlay, sur place.', dayIn:'Jour dans {t}', nightIn:'Nuit dans {t}', err:{ zone_full:'20 zones au maximum.', zone_shape:'Ce contour n\'est pas valable. Redessine-le.', zone_plots:'Une parcelle sort de ce nouveau contour.', plot_out:'Ta parcelle dépasse de la zone.', plot_over:'Quelqu\'un vient de prendre cette place. Décale ta parcelle.', plot_big:'Ta parcelle est trop grande.', map_full:'La map est pleine : 300 lieux au maximum.', map_slow:'Doucement : 30 lieux par heure au maximum.', map_name:'Donne-lui un nom d\'au moins 3 lettres', map_photo:'Une photo n\'est pas passée. Retire-la et réessaie.', org_not_allowed:'Tu ne peux pas modifier ce lieu.' }, errG:'Ça n\'est pas passé. Rien n\'est perdu, réessaie.', sending:'Envoi…', retry:'Réessayer', sent:'C\'est dans ton overlay. Retourne en jeu.', noOv:'Ton overlay n\'est pas ouvert', noOvS:'Le guidage s\'affiche par-dessus le jeu. Lance l\'overlay, puis reclique ici.', getOv:'Voir l\'overlay', stopG:'Arrêter le guidage', calling:'On prévient ton overlay…', delQ:'Supprimer {n} de la map ?', deleted:'{n} n\'est plus sur la map', priv:'Toi seul', none:'Aucun lieu ici pour l\'instant.', prevW:'Monde précédent', nextW:'Monde suivant', globe:'Globe de {n}. Glisse pour le faire tourner.', photo:'Photo {n}', prevP:'Photo précédente', nextP:'Photo suivante',
     day:'Jour', night:'Nuit', vote:'Voter', voted:'Voté', voteB:'Voter pour ce camp', votedB:'Tu as voté pour ce camp', votes:'{n} vote(s)', crit:['Terrain','Ressources','Défense','Accès','Vue'],
     s:{ pos:'Position', kind:'Type', out:'Conditions', land:'Accès', res:'Ressources', camp:'Camp', pics:'Photos', name:'Nom' },
     q:{ pos:'Où es-<span>tu</span> ?', kind:'Qu\'as-tu <span>trouvé</span> ?', out:'Comment c\'est, <span>dehors</span> ?', land:'Comment on <span>s\'y pose</span> ?', res:'Qu\'est-ce qu\'on y <span>trouve</span> ?', camp:'Ça ferait un bon <span>camp</span> ?', pics:'Montre-<span>nous</span>', name:'Son <span>nom</span> ?' },
     p1:'En jeu, sur place, tape cette commande dans le chat, puis colle ici tout de suite : la planète tourne.', p1o:'Retourne en jeu et tape cette commande dans le chat, sur place. L\'overlay attrape ta position tout seul et revient ici.', wait:'J\'attends ta position…', gogame:'Retourner en jeu', near2:'Depuis le site : à 2 km près. Depuis l\'overlay : quelques mètres.', space:'Tu es dans l\'espace, trop loin du sol. Pose-toi d\'abord.', p2:'Colle-la ici', pPh:'Coordinates: x:… y:… z:…',  lat:'Latitude', lon:'Longitude', alt:'Altitude',
     next:'Continuer', skip:'Passer', quit:'Quitter', quitQ:'Quitter sans enregistrer ce lieu ?', save:'Enregistrer le lieu', saveE:'Enregistrer', saved:'{n} est sur la map', savedE:'{n} est à jour',
-    drop:'Dépose tes photos ici', dropS:'ou clique pour les choisir. 5 au maximum.', left:'encore {n}', cover:'Couverture', mkCover:'Mettre en couverture', rm:'Retirer', wt:'{a} au lieu de {b}', full:'5 photos maximum', zip:'On l\'allège…',
+    drop:'Dépose tes photos ici', dropS:'ou clique pour les choisir. 5 au maximum.', left:'encore {n}', cover:'Couverture', mkCover:'Mettre en couverture', rm:'Retirer', wt:'{a} au lieu de {b}', full:'5 photos maximum', full3:'3 photos maximum', zip:'On l\'allège…',
     nameL:'Nom du lieu', namePh:'Plateau d\'Ambre', noteL:'Ce qu\'il faut savoir', notePh:'Par où arriver, quoi éviter, quoi emporter…', who:'Qui le voit ?', wOrg:'{n}', wMe:'Moi seulement', need:'Donne-lui un nom d\'au moins 3 lettres', det:'{n} détails sur {m}', near:'Le plus proche à côté', nearPh:'Station, avant-poste, ville…', W:'O', S:'S', N:'N', E:'E' },
-  en:{ add:'Save a place', all:'All', camp:'Our camp', n:'{n} place(s)', back:'All places', by:'Saved by {n}', go:'Take me there', scout:'Plan a scouting trip', scoutT:'Scouting: {n}', scoutD:'Let\'s check out {n} together. Position: {c}', copy:'Copy', copied:'Position copied', copiedC:'Command copied', more:'More actions', edit:'Edit', del:'Delete', close:'Close', fresh:'Latest places', facts:'On site', posH:'Position', critH:'As a camp', approx:'Position within 2 km: redo it from the overlay, on site.', dayIn:'Day in {t}', nightIn:'Night in {t}', err:{ map_full:'The map is full: 300 places at most.', map_slow:'Easy: 30 places an hour at most.', map_name:'Give it a name of 3 letters or more', map_photo:'A photo did not go through. Remove it and try again.', org_not_allowed:'You can\'t change this place.' }, errG:'It did not go through. Nothing is lost, try again.', sending:'Sending…', retry:'Try again', sent:'It\'s in your overlay. Back to the game.', noOv:'Your overlay isn\'t open', noOvS:'Guidance shows on top of the game. Start the overlay, then click here again.', getOv:'See the overlay', stopG:'Stop guidance', calling:'Calling your overlay…', delQ:'Remove {n} from the map?', deleted:'{n} is off the map', priv:'Only you', none:'No places here yet.', prevW:'Previous world', nextW:'Next world', globe:'Globe of {n}. Drag to spin it.', photo:'Photo {n}', prevP:'Previous photo', nextP:'Next photo',
+  en:{ add:'Save a place', zone:'Draw a zone', all:'All', camp:'Our camp', n:'{n} place(s)', back:'All places', by:'Saved by {n}', go:'Take me there', scout:'Plan a scouting trip', scoutT:'Scouting: {n}', scoutD:'Let\'s check out {n} together. Position: {c}', copy:'Copy', copied:'Position copied', copiedC:'Command copied', more:'More actions', edit:'Edit', del:'Delete', close:'Close', fresh:'Latest places', facts:'On site', posH:'Position', critH:'As a camp', approx:'Position within 2 km: redo it from the overlay, on site.', dayIn:'Day in {t}', nightIn:'Night in {t}', err:{ zone_full:'20 zones at most.', zone_shape:'This outline isn\'t valid. Draw it again.', zone_plots:'A plot falls outside this new outline.', plot_out:'Your plot goes outside the zone.', plot_over:'Someone just took this spot. Move your plot.', plot_big:'Your plot is too big.', map_full:'The map is full: 300 places at most.', map_slow:'Easy: 30 places an hour at most.', map_name:'Give it a name of 3 letters or more', map_photo:'A photo did not go through. Remove it and try again.', org_not_allowed:'You can\'t change this place.' }, errG:'It did not go through. Nothing is lost, try again.', sending:'Sending…', retry:'Try again', sent:'It\'s in your overlay. Back to the game.', noOv:'Your overlay isn\'t open', noOvS:'Guidance shows on top of the game. Start the overlay, then click here again.', getOv:'See the overlay', stopG:'Stop guidance', calling:'Calling your overlay…', delQ:'Remove {n} from the map?', deleted:'{n} is off the map', priv:'Only you', none:'No places here yet.', prevW:'Previous world', nextW:'Next world', globe:'Globe of {n}. Drag to spin it.', photo:'Photo {n}', prevP:'Previous photo', nextP:'Next photo',
     day:'Day', night:'Night', vote:'Vote', voted:'Voted', voteB:'Vote for this camp', votedB:'You voted for this camp', votes:'{n} vote(s)', crit:['Terrain','Resources','Defence','Access','View'],
     s:{ pos:'Position', kind:'Type', out:'Conditions', land:'Access', res:'Resources', camp:'Camp', pics:'Photos', name:'Name' },
     q:{ pos:'Where are <span>you</span>?', kind:'What did you <span>find</span>?', out:'What\'s it like <span>outside</span>?', land:'How do you <span>land</span>?', res:'What can you <span>find</span> there?', camp:'Would it make a good <span>camp</span>?', pics:'Show <span>us</span>', name:'What\'s its <span>name</span>?' },
     p1:'In game, on site, type this command in the chat, then paste here right away: the planet spins.', p1o:'Go back to the game and type this command in the chat, on site. The overlay catches your position by itself and comes back here.', wait:'Waiting for your position…', gogame:'Back to the game', near2:'From the site: within 2 km. From the overlay: a few metres.', space:'You\'re in space, too far from the ground. Land first.', p2:'Paste it here', pPh:'Coordinates: x:… y:… z:…',  lat:'Latitude', lon:'Longitude', alt:'Altitude',
     next:'Continue', skip:'Skip', quit:'Quit', quitQ:'Quit without saving this place?', save:'Save this place', saveE:'Save', saved:'{n} is on the map', savedE:'{n} is up to date',
-    drop:'Drop your photos here', dropS:'or click to pick them. 5 at most.', left:'{n} left', cover:'Cover', mkCover:'Use as cover', rm:'Remove', wt:'{a} instead of {b}', full:'5 photos at most', zip:'Making it lighter…',
+    drop:'Drop your photos here', dropS:'or click to pick them. 5 at most.', left:'{n} left', cover:'Cover', mkCover:'Use as cover', rm:'Remove', wt:'{a} instead of {b}', full:'5 photos at most', full3:'3 photos at most', zip:'Making it lighter…',
     nameL:'Place name', namePh:'Amber Plateau', noteL:'Good to know', notePh:'Which way in, what to avoid, what to bring…', who:'Who can see it?', wOrg:'{n}', wMe:'Only me', need:'Give it a name of 3 letters or more', det:'{n} of {m} details', near:'Closest place nearby', nearPh:'Station, outpost, city…', W:'W', S:'S', N:'N', E:'E' }
 };
 function L(){ try{ return w.CU && w.CU.lang() === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
@@ -68,7 +68,7 @@ function word(q, v){ var i = L() === 'en' ? 2 : 1; return q.txt ? v : [].concat(
 function has(v){ return Array.isArray(v) ? v.length > 0 : !!v; }
 
 /* ------------------------------------------------------------------ astres et lieux */
-var W = G.list, P = [], loadT = 0, loadId = null;
+var W = G.list, P = [], loadT = 0, loadId = null, zok = false;   // zok : le SQL des zones est en place
 function world(id){ return G.get(id) || G.get('nyxi'); }
 function me(){ try{ return session && session.user ? session.user.id : null; }catch(e){ return null; } }
 function rpc(n, a){ return Promise.resolve(sb.rpc(n, a || {})).then(function(r){ return r || {}; }, function(e){ return { error:e }; }); }
@@ -76,13 +76,16 @@ function errMsg(e){ var m = (e && e.message) || '', t = T(), k = Object.keys(t.e
 function load(o, cb){
   if(!o || ONLY.indexOf(o.id) === -1){ loadId = null; P = []; return Promise.resolve(); }
   loadT = Date.now(); var t0 = Date.now();
-  return rpc('org_places').then(function(r){
+  return Promise.all([rpc('org_places'), rpc('org_zones')]).then(function(rr){ var r = rr[0], zs = !rr[1].error && Array.isArray(rr[1].data) ? rr[1].data : null; zok = !!zs;
     if(r.error || !r.data){ if(r.error && !/PGRST202|42883/.test(r.error.code || '')) console.warn('org places', r.error); return; }
-    var was = loadId, d1 = r.data; loadId = o.id; if(d1.now) G.skew(Math.round(d1.now - (t0 + Date.now()) / 2)); S.my = d1.my || 0; var sig = JSON.stringify(d1.places); if(sig === load.sig && was === loadId) return; load.sig = sig;
-    P = (d1.places || []).filter(function(p){ return K[p.k] && G.get(p.w); }); if(cb) cb();
+    var was = loadId, d1 = r.data; loadId = o.id; if(d1.now) G.skew(Math.round(d1.now - (t0 + Date.now()) / 2)); S.my = d1.my || 0; var sig = JSON.stringify([d1.places, zs]); if(sig === load.sig && was === loadId) return; load.sig = sig;
+    P = (d1.places || []).filter(function(p){ return K[p.k] && G.get(p.w); }).concat((zs || []).filter(function(z){ return G.get(z.w); }).map(pseudo)).sort(function(a, b){ return a.at < b.at ? 1 : -1; }); if(cb) cb();
+    if(zon && zone().id()) zone().refresh((get(zone().id()) || {}).zone);
     if(el && el.isConnected && S.v !== 'add' && was === loadId && !busy){ sync(); panel(false); head(); if(S.sel) get(S.sel) ? sheet(S.sel, true) : closeSheet(); }
   });
 }
+// une zone est aussi un repère du globe
+function pseudo(z){ return { id:z.id, w:z.w, la:z.la, lo:z.lo, al:z.al, k:'zone', n:z.n, note:'', a:{}, c:null, ph:[], vis:'org', at:z.at, uid:z.uid, by:z.by, v:0, zone:z }; }
 function src(x){ return typeof x === 'string' ? x : x.url; }
 function small(x){ return String(x).replace(/\.(webp|jpg|png)$/, '-s.$1'); }   // vignette envoyée à côté de chaque photo
 function vec(la, lo){ var a = la * D2, b = lo * D2; return [Math.sin(b) * Math.cos(a), -Math.sin(a), Math.cos(b) * Math.cos(a)]; }
@@ -168,7 +171,7 @@ function listHtml(){
         t.crit.map(function(c, i){ return '<small>' + esc(c) + '</small>' + camps.map(function(p){ return pips(p.c ? p.c[i] : 0); }).join(''); }).join('') +
         '<span></span>' + camps.map(function(p){ return '<button type="button" class="btn ' + (S.my === p.id ? 'p' : 's') + ' sm" data-pm="vote:' + p.id + '">' + esc(S.my === p.id ? t.voted : t.vote) + '</button>'; }).join('') + '</div>'
       : '<div class="pm-sc">' + (l.length ? l.map(function(p, i){ return '<button type="button" class="pm-row" style="--i:' + i + '" data-pm="open:' + p.id + '" data-hov="' + p.id + '">' + thumb(p) + '<span class="og-n"><b>' + esc(p.n) + '</b><small>' + esc(K[p.k][L()]) + (p.vis === 'me' ? ' · ' + esc(t.priv) : ' · ' + esc(p.by)) + '</small></span>' + clock(p) + '</button>'; }).join('') : '<p class="pm-no">' + esc(t.none) + '</p>') + '</div>') +
-    '<div class="pm-ft"><button type="button" class="btn p" data-pm="add">' + svg(IC.plus) + esc(t.add) + '</button></div>';
+    '<div class="pm-ft"><button type="button" class="btn p" data-pm="add">' + svg(IC.plus) + esc(t.add) + '</button>' + (zok && staff() ? '<button type="button" class="btn s" data-pm="zone">' + svg(K.zone.p) + esc(t.zone) + '</button>' : '') + '</div>';
 }
 /* la fiche : le tiroir des annonces et des jobs, sur le côté de l'écran */
 function sheet(id, still){
@@ -217,7 +220,15 @@ function scene(){ if(cv) return; cv = d.createElement('canvas'); cv.setAttribute
 }
 function measure(){ Object.keys(tags).forEach(function(k){ tags[k].w = tags[k].e.offsetWidth; }); }
 function showMap(dur){ S.v = S.v === 'add' ? 'list' : S.v; el.classList.remove('is-fun'); host.closest('.og-scr').classList.remove('is-fun'); fn = null; el.innerHTML = mapHtml(); el.querySelector('.pm-cv').appendChild(cv); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', fill(T().globe, { n:world(S.w).n })); cv.classList.add('is-grab'); sync(); panel(); C.show = performance.now() + (dur || 900); if(w.CUSp && w.CUSp.pills) w.CUSp.pills(el); }
-function open(id){ var p = get(id); if(!p) return; if(S.v === 'add') return; if(p.w !== S.w) goWorld(p.w); S.sel = C.sel = id; C.hov = 0; aim(p, 1.07); sheet(id); }
+/* zones et parcelles (cu-zone.js) : la même scène, un autre plan */
+var ZN = null, zon = false;
+function zone(){ return ZN || (ZN = w.CUZone({ esc:esc, svg:svg, IC:IC, L:L, G:G, toast:toast, ask:ask, copy:copy, rpc:rpc, errMsg:errMsg, cv:cv, me:me, staff:staff, name:name0, take:take, send:send, wipe:wipe, catcher:catcher, unlisten:unlisten, unguide:function(){ gd0().stop(); },
+  E:function(){ return E; }, el:function(){ return el; }, world:function(){ return S.w; }, guide:guide, guiding:function(){ return gd0() && gd0().on(); }, say:function(m, bad){ var g = catcher(); if(g) g.say(m, bad); else toast(m, bad); },
+  places:function(){ return P.filter(function(p){ return p.k !== 'zone' && p.w === S.w && !(p.a && p.a.approx); }).slice(0, 12); }, reload:function(){ load(org); },
+  back:function(){ zon = false; S.v = 'list'; showMap(); E.go(C, { dur:1200 }); }, gone:function(z){ P = P.filter(function(p){ return p.id !== z.id; }); },
+  saved:function(z){ var q = get(z.id); if(q){ q.n = z.n; q.zone = z; } else { P.unshift(pseudo(z)); S.w = z.w; } load.sig = ''; } })); }
+function enter(z){ closeSheet(); zon = true; S.v = 'add'; S.sel = 0; tags = {}; if(z) zone().open(JSON.parse(JSON.stringify(z))); else zone().create(); }
+function open(id){ var p = get(id); if(!p) return; if(p.k === 'zone' && !zon){ if(p.w !== S.w){ S.w = p.w; } enter(p.zone); return; } if(S.v === 'add') return; if(p.w !== S.w) goWorld(p.w); S.sel = C.sel = id; C.hov = 0; aim(p, 1.07); sheet(id); }
 // les flèches font le tour des astres où il y a un lieu (Nyx I toujours)
 function worlds(){ var u = {}; u.nyxi = 1; u[S.w] = 1; P.forEach(function(p){ u[p.w] = 1; }); return W.filter(function(o){ return u[o.id]; }).map(function(o){ return o.id; }); }
 function goWorld(id){ var mb = el.querySelector('.is-born'); if(mb) mb.classList.remove('is-born'); S.w = id; free(); sync(); C.show = performance.now() + 650; if(!E.view.s) return; E.redo(760); head(); panel(); }
@@ -269,7 +280,7 @@ function step(k, body){
     else { var i = body.querySelector('input'); i.addEventListener('input', function(){ var v = G.read(i.value); if(!v){ setPos(null, 0, 0, body); return; } D.raw = i.value; setPos(v, G.now() - 1000 * Math.min(90, pasteLag()), 1, body); }); if(!S.edit) setTimeout(function(){ try{ i.focus({ preventScroll:true }); }catch(e){} }, 80); }
     show('pos');
   } else if(k === 'kind'){
-    body.innerHTML = H(2, t.q.kind) + '<div class="pm-ks">' + Object.keys(K).map(function(x, i){ return '<button type="button" class="og-cho pm-k' + (D.k === x ? ' on' : '') + '" style="--i:' + i + '" data-pm="kind:' + x + '" data-k="' + x + '">' + svg(K[x].p) + '<b class="cd">' + esc(K[x][L()]) + '</b></button>'; }).join('') + '</div>' + (D.k ? acts() : '<div class="og-acts"><button type="button" class="btn s pm-q" data-pm="quit">' + esc(t.quit) + '</button></div>');
+    body.innerHTML = H(2, t.q.kind) + '<div class="pm-ks">' + Object.keys(K).filter(function(x){ return x !== 'zone'; }).map(function(x, i){ return '<button type="button" class="og-cho pm-k' + (D.k === x ? ' on' : '') + '" style="--i:' + i + '" data-pm="kind:' + x + '" data-k="' + x + '">' + svg(K[x].p) + '<b class="cd">' + esc(K[x][L()]) + '</b></button>'; }).join('') + '</div>' + (D.k ? acts() : '<div class="og-acts"><button type="button" class="btn s pm-q" data-pm="quit">' + esc(t.quit) + '</button></div>');
     var last = D.k || 'camp', tm; [].forEach.call(body.querySelectorAll('[data-k]'), function(b){ ['pointerenter', 'focus'].forEach(function(n){ b.addEventListener(n, function(){ clearTimeout(tm); var x = b.getAttribute('data-k'); tm = setTimeout(function(){ if(x !== last && fn.at() === 'kind'){ last = x; show('kind', { k:x, dur:620 }); } }, 90); }); }); });
     show('kind');
   } else if(Q[k]){
@@ -309,15 +320,15 @@ function pics(){
     (B && !D.ph.some(function(x){ return x.busy; }) ? '<p class="pm-wt">' + fill(esc(t.wt), { a:'<b>' + kb(B) + '</b>', b:kb(A) }) + '</p>' : '');
   var f = b.querySelector('input'); if(f) f.addEventListener('change', function(){ take(f.files); }); var nx = el.querySelector('.og-go [data-pm=next]'); if(nx) nx.textContent = n ? t.next : t.skip; sum('pics');
 }
-async function take(files){
-  var D = S.D, l = [].filter.call(files || [], function(f){ return /^image\//.test(f.type || ''); }), r = 5 - D.ph.length; if(l.length > r) toast(T().full, true); l = l.slice(0, r); if(!l.length) return;
-  var x = l.map(function(f){ return { url:URL.createObjectURL(f), a:f.size, b:0, busy:true, f:f }; }), i0 = D.ph.length; D.ph = D.ph.concat(x); pics(); show('pics', { i:i0 });
+async function take(files, list, max, done){
+  var D = list ? { ph:list } : S.D, l = [].filter.call(files || [], function(f){ return /^image\//.test(f.type || ''); }), r = (max || 5) - D.ph.length; if(l.length > r) toast(max ? T().full3 : T().full, true); l = l.slice(0, r); if(!l.length) return;
+  var x = l.map(function(f){ return { url:URL.createObjectURL(f), a:f.size, b:0, busy:true, f:f }; }), i0 = D.ph.length; [].push.apply(D.ph, x); if(done) done(); else { pics(); show('pics', { i:i0 }); }
   for(var i = 0; i < x.length; i++){
     try{
       var im = await loadPic(x[i].url), full = await fit(im, 1600, .8), th = await fit(im, 240, .7); if(!full || !th) throw 0;
       x[i].file = full; x[i].th = th; x[i].b = full.size + th.size; (function(u){ setTimeout(function(){ URL.revokeObjectURL(u); }, 8000); })(x[i].url); x[i].url = URL.createObjectURL(full);
     }catch(e){ var k = D.ph.indexOf(x[i]); if(k !== -1) D.ph.splice(k, 1); toast(T().err.map_photo, true); }
-    x[i].busy = false; x[i].f = null; if(S.v === 'add' && fn.at() === 'pics') pics();
+    x[i].busy = false; x[i].f = null; if(done) done(); else if(S.v === 'add' && fn.at() === 'pics') pics();
   }
 }
 // toujours ré-encodée (WebP), même un petit fichier : les données cachées d'une photo (lieu, appareil) ne partent pas
@@ -362,11 +373,11 @@ async function remove(p){
   if(!await ask(fill(T().delQ, { n:p.n }), { danger:true })) return; var r = await rpc('org_place_del', { p_id:p.id }); if(r.error){ toast(errMsg(r.error), true); return; }
   wipe(p.ph || []); P.splice(P.indexOf(p), 1); if(S.my === p.id) S.my = 0; load.sig = ''; toast(fill(T().deleted, { n:p.n })); closeSheet(); sync(); head(); panel(false); if(E) E.redo(500); try{ d.dispatchEvent(new Event('cu:places')); }catch(e){}
 }
-function click(e){
+function click(e){ if(zon){ zone().click(e); return; }
   var b = e.target.closest('[data-pm]'); if(!b) return; var q = b.getAttribute('data-pm').split(':'), a = q[0], t = T(), D = S.D, p = get(S.sel);
   if(a === 'edit') add(p); else if(a === 'del') remove(p); else if(a === 'game'){ var gg = catcher(); if(gg) gg.game(); }
   else if(a === 'f'){ S.f = q[1]; sync(); panel(); if(S.f === 'camp' && C.list[0]){ C.ty = -.08; C.tx = -.25; C.tz = 1; } else free(); }
-  else if(a === 'open') open(q[1]); else if(a === 'add') add(); else if(a === 'vote') vote(q[1]);
+  else if(a === 'open') open(q[1]); else if(a === 'add') add(); else if(a === 'zone') enter(); else if(a === 'vote') vote(q[1]);
   else if(a === 'w'){ var ws = worlds(); goWorld(ws[(ws.indexOf(S.w) + +q[1] + ws.length) % ws.length]); }
   else if(a === 'ph'){ var c = b.parentNode.querySelector('.pm-car'); c.scrollTo({ left:(Math.round(c.scrollLeft / c.clientWidth) + +q[1] + p.ph.length) % p.ph.length * c.clientWidth, behavior:RM ? 'auto' : 'smooth' }); }
   else if(a === 'copy') copy(posTxt(p), t.copied); else if(a === 'cmd') copy('/showlocation', t.copiedC);
@@ -380,7 +391,7 @@ function click(e){
   else if(a === 'vis'){ D.vis = q[1]; [].forEach.call(b.parentNode.children, function(y){ y.setAttribute('aria-pressed', String(y === b)); }); }
 }
 function copy(s, m){ try{ navigator.clipboard.writeText(s).then(function(){ toast(m); }, function(){ toast(s); }); }catch(e){ toast(s); } }
-function hover(e){ if(S.v === 'add' || S.sel) return; var b = e.target.closest && e.target.closest('[data-hov]'), id = b ? b.getAttribute('data-hov') : 0; if(id === C.hov) return; C.hov = id; if(S.v === 'list' && b && b.closest('.pm-pa')){ var p = get(id); if(p) aim(p, 1); } else if(S.v === 'list' && !id && S.f === 'all') free(); }
+function hover(e){ if(zon){ zone().over(e); return; } if(S.v === 'add' || S.sel) return; var b = e.target.closest && e.target.closest('[data-hov]'), id = b ? b.getAttribute('data-hov') : 0; if(id === C.hov) return; C.hov = id; if(S.v === 'list' && b && b.closest('.pm-pa')){ var p = get(id); if(p) aim(p, 1); } else if(S.v === 'list' && !id && S.f === 'all') free(); }
 
 /* ------------------------------------------------------------------ « M'y emmener » : l'overlay s'en charge (cu-guide.js)
    Depuis l'overlay : tout de suite. Depuis le site : on fait signe à l'overlay du même joueur (il ne reçoit que l'identifiant du lieu). */
@@ -389,7 +400,7 @@ function guide(p, btn){
   var t = T(), g = gd0();
   if(g){ closeSheet(); g.start(JSON.parse(JSON.stringify(p))); return; }
   if(btn.disabled) return; btn.disabled = true; var h = btn.innerHTML; btn.textContent = t.calling; var done = false, c = sb.channel('cu-overlay-' + me());
-  function end(ok){ if(done) return; done = true; clearTimeout(tm); try{ sb.removeChannel(c); }catch(e){} if(btn.isConnected){ btn.disabled = false; btn.innerHTML = h; } if(ok){ toast(t.sent); return; } var f = btn.closest('.pm-foot'); if(f && !f.querySelector('.pm-nov')) f.insertAdjacentHTML('afterbegin', '<div class="pm-nov" role="status"><b>' + esc(t.noOv) + '</b><span>' + esc(t.noOvS) + '</span><button type="button" class="btn s sm" data-pm="getov">' + esc(t.getOv) + '</button></div>'); }
+  function end(ok){ if(done) return; done = true; clearTimeout(tm); try{ sb.removeChannel(c); }catch(e){} if(btn.isConnected){ btn.disabled = false; btn.innerHTML = h; } if(ok){ toast(t.sent); return; } var f = btn.closest('.pm-foot'); if(!f) toast(t.noOv, true); else if(!f.querySelector('.pm-nov')) f.insertAdjacentHTML('afterbegin', '<div class="pm-nov" role="status"><b>' + esc(t.noOv) + '</b><span>' + esc(t.noOvS) + '</span><button type="button" class="btn s sm" data-pm="getov">' + esc(t.getOv) + '</button></div>'); }
   var tm = setTimeout(function(){ end(false); }, 4500);
   c.on('broadcast', { event:'go-ok' }, function(){ end(true); }).subscribe(function(st){ if(st === 'SUBSCRIBED') c.send({ type:'broadcast', event:'go', payload:{ id:p.id } }); });
 }
@@ -397,8 +408,8 @@ function guide(p, btn){
 /* ------------------------------------------------------------------ branchement */
 function mount(h, o){
   org = o; host = h; scene();
-  if(!el){ el = d.createElement('div'); el.className = 'pm'; el.addEventListener('click', click); el.addEventListener('pointerover', hover); el.addEventListener('focusin', hover); el.addEventListener('pointerleave', hover); }
-  h.appendChild(el); if(S.v === 'add' && S.D && el.firstChild && S.lang === L()){ h.closest('.og-scr').classList.add('is-fun'); E.kick(); return; }
+  if(!el){ el = d.createElement('div'); el.className = 'pm'; el.addEventListener('click', click); el.addEventListener('keydown', function(e){ if(zon) zone().key(e); }); el.addEventListener('pointerover', hover); el.addEventListener('focusin', hover); el.addEventListener('pointerleave', hover); }
+  h.appendChild(el); if(zon && el.firstChild){ if(S.lang !== L()){ S.lang = L(); zone().repaint(); } E.kick(); return; } if(S.v === 'add' && S.D && el.firstChild && S.lang === L()){ h.closest('.og-scr').classList.add('is-fun'); E.kick(); return; }
   var first = !E.view.s; if(Date.now() - loadT > 20000) load(o); if(S.v === 'add'){ var at = fn && fn.at(); add0(at); S.lang = L(); return; }
   S.lang = L(); showMap(first ? 1500 : 400); E.go(C, { dur:first ? 1500 : 500 });
 }

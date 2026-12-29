@@ -105,6 +105,24 @@
     var n = p.name || '?';
     return '<span class="cu-rk-av' + (big ? ' big' : '') + '">' + (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" loading="lazy">' : esc(n.charAt(0).toUpperCase())) + '</span>';
   }
+  // les trois premiers sur leur bannière : une seule lecture pour les trois, gardée 5 minutes
+  var SH = {};
+  window.CURankShops = function(id){ delete SH[id]; };   // je viens de changer de cadre
+  function dress(box){
+    var pods = [].slice.call(box.querySelectorAll('.cu-rk-pod[data-v]')), ids = pods.map(function(p){ return p.getAttribute('data-v'); });
+    var need = ids.filter(function(i){ return !SH[i] || Date.now() - SH[i].at > 3e5; });
+    if(need.length) Promise.resolve(sb.from('marketplace_shops').select('id,theme_color,texture,frame').in('id', need)).then(function(r){
+      if(!r || r.error) return; need.forEach(function(i){ SH[i] = { at:Date.now(), s:null }; }); r.data.forEach(function(s){ SH[s.id] = { at:Date.now(), s:s }; }); paint();
+    }).catch(function(){});
+    if(window.CUFrames) window.CUFrames.load().then(paint);
+    paint();
+    function paint(){ pods.forEach(function(p){
+      if(!p.isConnected) return; var c = SH[p.getAttribute('data-v')], s = c && c.s, f = s && s.frame && s.frame !== 'none' ? s.frame : null, l = p.querySelector('.f'), F = window.CUFrames;
+      var cv = p.querySelector('.cu-ph-cover'); if(s && /^#[0-9a-f]{3,8}$/i.test(s.theme_color || '')) cv.style.setProperty('--accent', s.theme_color); p.classList.toggle('has-f', !!f);
+      if(window.CUProfile) window.CUProfile.cover(cv, s && s.texture || 'none', f || 'none');
+      l.innerHTML = f && F ? '<span>' + esc(F.name(f)) + '</span>' + (F.short(f) ? '<em>' + esc(F.short(f)) + '</em>' : '') : ''; if(f && F && F.text(f)) l.title = F.text(f); else l.removeAttribute('title');
+    }); }
+  }
   function renderPeople(){
     var t = T(), box = d.getElementById('cuRkList'); if(!box) return;
     var cur = S.data[S.kind + ':' + S.per], v = cur && cur.v;
@@ -117,8 +135,8 @@
     var podium = [top[1], top[0], top[2]].map(function(p, i){
       if(!p) return '<div class="cu-rk-pod empty p' + [2, 1, 3][i] + '"><span class="cu-rk-av big">·</span><div class="cu-rk-step"><b>' + [2, 1, 3][i] + '</b></div></div>';
       return '<button type="button" class="cu-rk-pod p' + p.rank + (p.id === mine ? ' is-me' : '') + '" data-rk="who" data-v="' + esc(p.id) + '" style="--i:' + i + '">' +
-        (p.rank === 1 ? '<i class="cu-rk-crown" aria-hidden="true"></i>' : '') + avatar(p, true) +
-        '<span class="n">' + esc(p.name) + '</span><span class="v"><b>' + p.n + '</b> ' + esc(p.n > 1 ? unit : u1) + '</span>' +
+        (p.rank === 1 ? '<i class="cu-rk-crown" aria-hidden="true"></i>' : '') + '<div class="cu-ph-cover cu-rk-cv shop-texture-host"><div class="shop-texture-layer"></div></div>' + avatar(p, true) +
+        '<span class="n">' + esc(p.name) + '</span><span class="v"><b>' + p.n + '</b> ' + esc(p.n > 1 ? unit : u1) + '</span><span class="f"></span>' +
         '<div class="cu-rk-step"><b>' + p.rank + '</b></div></button>';
     }).join('');
     var rows = top.slice(3).map(function(p, i){
@@ -128,6 +146,7 @@
     var inTop = top.some(function(p){ return p.id === mine; });
     var meRow = mine && v.me && !inTop ? '<div class="cu-rk-row is-me is-sticky"><span class="r">' + v.me.rank + '</span><span class="cu-rk-av">★</span><span class="n">' + esc(t.meRow) + '</span><span class="g"></span><span class="v"><b>' + v.me.n + '</b> ' + esc(v.me.n > 1 ? unit : u1) + '</span></div>' : '';
     box.innerHTML = '<div class="cu-rk-podium">' + podium + '</div>' + (rows || meRow ? '<div class="cu-rk-rows">' + rows + meRow + '</div>' : '');
+    dress(box);
   }
   function renderMe(){
     var t = T(), box = d.getElementById('cuRkMe'); if(!box) return;

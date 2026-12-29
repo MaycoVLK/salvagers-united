@@ -25,6 +25,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 
 - **Nuage de points = signature de CU** (`cu-points.js`, `CUPts`, voir `DESIGN-SYSTEM.md`) : toute animation d'action, d'équipage, de logo ou de visite passe par là, dans les quatre styles. Pas de mascotte mignonne, pas d'yeux dans la visière, pas de silhouettes humaines. Les vidéos gardent ce style aussi.
 - **Carte d'un joueur au survol** (`cu-peek.js`, souris seulement) : bannière, cadre animé et comment il se gagne, partout où un pseudo mène à un shop. Un nouvel écran avec des pseudos : mettre `data-peek="<id>"` sur le lien, rien d'autre.
+- **Cadre gagné et rareté** (`cu-frames.js`, `sql/2026-12-29-cadres.sql`) : `frame_base()` ne renvoie que des nombres et mes propres compteurs ; les règles restent dans `SHOP_FRAMES` (`count()` et `mine()` suivent `unlockRuleMet`, sans le passe-droit admin : une nouvelle sorte de règle s'ajoute aux deux endroits). Le moment « Le porter » s'ouvre une fois par cadre, sur le site seulement, quand rien d'autre n'est ouvert. Le podium du classement montre les bannières (`dress()`, `cu-rank.js`).
 - **Première connexion** : `cu-start.js` (pseudo, vaisseau de la liste de Commerce, nom du vaisseau, envies, organisation : question posée aux joueurs de moins de 14 jours sans organisation ni invitation ; un chef voit ce que CU fait pour elle), `profiles.start_done_at` (`sql/2026-12-28-premiere-connexion.sql`).
 
 ## Chaque nouvelle fonctionnalité (pas les correctifs)

@@ -186,7 +186,7 @@ const frame=now=>{const dt=Math.min(.05,(now-last)/1000||.016);last=now;const T=
 let tm=0,sg=null;const eco=()=>performance.now()-t0<dur*1.7?31:opt.eco;
 const tick=n=>{raf=0;if(!to||!zone)return;const d=n-last;if(opt.eco){if(!cv.offsetWidth){kick();return}if(to.sig&&n-t0>dur*1.7){const s=to.sig();if(s===sg){kick();return}sg=s}else sg=null}if(d<(!opt.zone&&TOP?90:slow?31:0)){kick();return}
  const e=n-prev;prev=n;if(!slow&&e<250&&!(TOP&&!opt.zone)){lag+=(e-lag)*.06;if(lag>21&&++cnt>25&&LV<2){LV++;cnt=0;lag=17}else if(lag<=21)cnt=0}
- frame(n);if(!RM)kick();else if(n-t0<200)kick()};
+ frame(n);if(!RM||opt.eco)kick();else if(n-t0<200)kick()};
 const kick=()=>{if(raf||tm||!to||document.hidden||!seen||!cv.isConnected)return;if(opt.eco){tm=setTimeout(()=>{tm=0;if(to)raf=requestAnimationFrame(tick)},eco());return}raf=requestAnimationFrame(tick)};
 const me={go,paint,kick,zone(z){zone=z},get view(){return view},redo(ms){from=cur.map(p=>[...p]);t0=performance.now();dur=ms||520;kick()},stop(){if(mineTop){mineTop=0;TOP--}to=null;cancelAnimationFrame(raf);clearTimeout(tm);raf=tm=0;ALL.delete(me);if(W)g.clearRect(0,0,W,H)},blank(){cur.forEach(p=>p[3]=0);has=false}};
 if(!opt.zone&&window.IntersectionObserver)new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;if(!cv.isConnected)ALL.delete(me);kick()}).observe(cv);

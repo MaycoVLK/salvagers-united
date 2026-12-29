@@ -16,8 +16,8 @@
 'use strict';
 var w = window, d = document, G = w.CUWorlds, C = null, S = null, H = null, linked = false, wait = null, M = null, bg = 0, box = null, X = null, raf = 0, last = 0, was = 0, FOV = 120, NEAR = 400;   // NEAR : à cette distance (m), le lieu est validé
 var TX = {
-  fr:{ ask:'Tape /showlocation dans le chat', askS:'Le jeu copie ta position, la boussole démarre.', near:'Encore {d}', left:'Tourne à gauche', right:'Tourne à droite', re:'/showlocation pour recaler', err:'à {d} près', foot:'Direction {c}, cap {n}°', footS:'Avance un peu et retape /showlocation : tu sauras où tourner.', veh:'Ce véhicule', ahead:'Tout droit', sit:'Le jeu ne donne pas le cap ici : /showlocation pour recaler', noHd:'{v} ne donne pas son cap : avance et retape /showlocation', noLk:'L\'overlay n\'est pas relié au jeu : Réglages, Lien avec le jeu', other:'C\'est sur {w}', otherS:'Va sur {w}, puis retape /showlocation.', there:'Tu y es', about:'C\'est par ici', aboutS:'Position notée à 2 km près : cherche autour.', close:'Tu y es presque', last:'{n}, à {d} direction {c}', down:'C\'est en dessous : descends', up:'C\'est au-dessus : monte', stop:'Arrêter le guidage', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SO','O','NO'], long:['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'], old:'Mets l\'appli à jour pour être guidé jusqu\'aux lieux.', gone:'Ce lieu n\'est plus sur la map.', bad:'Le lieu n\'a pas pu être chargé. Réessaie.' },
-  en:{ ask:'Type /showlocation in the chat', askS:'The game copies your position, the compass starts.', near:'{d} to go', left:'Turn left', right:'Turn right', re:'/showlocation to correct', err:'within {d}', foot:'Heading {c}, {n}°', footS:'Move a little and type /showlocation again: you\'ll know which way to turn.', veh:'This vehicle', ahead:'Straight ahead', sit:'The game gives no heading here: /showlocation to update', noHd:'{v} doesn\'t share its heading: move and type /showlocation again', noLk:'The overlay isn\'t linked to the game: Settings, Game link', other:'It\'s on {w}', otherS:'Go to {w}, then type /showlocation again.', there:'You\'re there', about:'It\'s around here', aboutS:'Position saved within 2 km: look around.', close:'Almost there', last:'{n}, {d} to the {c}', down:'It\'s below you: descend', up:'It\'s above you: climb', stop:'Stop guidance', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SW','W','NW'], long:['north','north-east','east','south-east','south','south-west','west','north-west'], old:'Update the app to be guided to places.', gone:'This place is no longer on the map.', bad:'The place could not be loaded. Try again.' }
+  fr:{ ask:'Tape /showlocation dans le chat', askS:'Le jeu copie ta position, la boussole démarre.', near:'Encore {d}', left:'Tourne à gauche', right:'Tourne à droite', re:'/showlocation pour recaler', err:'à {d} près', foot:'Direction {c}, cap {n}°', footS:'Avance un peu et retape /showlocation : tu sauras où tourner.', veh:'Ce véhicule', ahead:'Tout droit', sit:'Le jeu ne donne pas le cap ici : /showlocation pour recaler', guess:'Estimé sur ton allure : /showlocation pour recaler', val:'/showlocation pour valider', noHd:'{v} ne donne pas son cap : avance et retape /showlocation', noLk:'L\'overlay n\'est pas relié au jeu : Réglages, Lien avec le jeu', other:'C\'est sur {w}', otherS:'Va sur {w}, puis retape /showlocation.', there:'Tu y es', about:'C\'est par ici', aboutS:'Position notée à 2 km près : cherche autour.', close:'Tu y es presque', last:'{n}, à {d} direction {c}', down:'C\'est en dessous : descends', up:'C\'est au-dessus : monte', stop:'Arrêter le guidage', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SO','O','NO'], long:['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'], old:'Mets l\'appli à jour pour être guidé jusqu\'aux lieux.', gone:'Ce lieu n\'est plus sur la map.', bad:'Le lieu n\'a pas pu être chargé. Réessaie.' },
+  en:{ ask:'Type /showlocation in the chat', askS:'The game copies your position, the compass starts.', near:'{d} to go', left:'Turn left', right:'Turn right', re:'/showlocation to correct', err:'within {d}', foot:'Heading {c}, {n}°', footS:'Move a little and type /showlocation again: you\'ll know which way to turn.', veh:'This vehicle', ahead:'Straight ahead', sit:'The game gives no heading here: /showlocation to update', guess:'Estimated from your pace: /showlocation to correct', val:'/showlocation to confirm', noHd:'{v} doesn\'t share its heading: move and type /showlocation again', noLk:'The overlay isn\'t linked to the game: Settings, Game link', other:'It\'s on {w}', otherS:'Go to {w}, then type /showlocation again.', there:'You\'re there', about:'It\'s around here', aboutS:'Position saved within 2 km: look around.', close:'Almost there', last:'{n}, {d} to the {c}', down:'It\'s below you: descend', up:'It\'s above you: climb', stop:'Stop guidance', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SW','W','NW'], long:['north','north-east','east','south-east','south','south-west','west','north-west'], old:'Update the app to be guided to places.', gone:'This place is no longer on the map.', bad:'The place could not be loaded. Try again.' }
 };
 function T(){ return TX[C && C.lang() === 'en' ? 'en' : 'fr']; }
 function fill(s, o){ return s.replace(/\{(\w)\}/g, function(m, k){ return o[k]; }); }
@@ -25,8 +25,8 @@ function dist(m){ var L = C.lang() === 'en' ? 'en-GB' : 'fr-FR'; return m < 1000
 function off(a, b){ return ((a - b + 540) % 360) - 180; }
 function can(){ return !!(C && C.api && C.api.loc); }
 // distance réelle, altitude comprise : passer 2 km au-dessus d'un camp, ce n'est pas y être
-function gap(){ var x = G.path(S.fix, S.p); x.z = ship() ? (S.fix.al || 0) - (S.p.al || 0) : 0; x.d = Math.sqrt(x.m * x.m + x.z * x.z); return x; }
-function reached(x){ return !S.done && x.d < (S.p.a && S.p.a.approx ? 2500 : NEAR); }
+function gap(){ var x = G.path(S.est || S.fix, S.p); x.est = !!S.est; x.z = ship() ? (S.fix.al || 0) - (S.p.al || 0) : 0; x.d = Math.sqrt(x.m * x.m + x.z * x.z); return x; }
+function reached(x){ return !S.done && !x.est && x.d < (S.p.a && S.p.a.approx ? 2500 : NEAR); }
 // aux commandes, avec un cap. Un véhicule au sol qui ne donne pas le sien annonce 0 en permanence : on n'y croit qu'après l'avoir vu changer
 var turn = '';
 function ship(){ var v = linked && H && H.v; if(!v || !(v.hd >= 0)) return null; if(v.t > 1){ if(v.hd !== 0) turn = v.n; if(turn !== v.n) return null; } return v; }
@@ -42,8 +42,8 @@ function onPos(m){
   if(!S) return; if(!S.p){ S.first = m; return; }
   if(p.space || p.w !== S.p.w){ S.st = 'other'; S.fix = null; S.foot = null; arm(); draw(true); return; }
   // à pied : deux positions de suite donnent la direction de la marche
-  var o = S.raw; S.foot = null; if(o && o.foot && !ship() && m.t - o.t < (seated() ? 9e5 : 18e4) && o.p.w === p.w){ var q = G.path(o.p, p); if(q.m > 12 && q.m < (seated() ? 3e4 : 1500)) S.foot = { hd:q.brg, t:Date.now() }; }
-  S.raw = { p:p, t:m.t, foot:!ship() }; S.fix = p; S.err = 15; S.t0 = Date.now(); S.live = !!ship(); M = null;
+  var o = S.raw; S.foot = null; if(o && o.foot && !ship() && m.t - o.t < (seated() ? 9e5 : 18e4) && o.p.w === p.w){ var q = G.path(o.p, p); if(q.m > 12 && q.m < (seated() ? 3e4 : 1500)) S.foot = { hd:q.brg, t:Date.now(), v:q.m / Math.max(1, (m.t - o.t) / 1000), at:m.t }; }
+  S.raw = { p:p, t:m.t, foot:!ship() }; S.fix = p; S.est = null; S.err = 15; S.t0 = Date.now(); S.live = !!ship(); M = null;
   var x = gap(); if(reached(x)){ arrive(x); return; } if(S.done && x.d < 60){ stop(); return; }
   var neu = S.st !== 'fly'; S.st = 'fly'; arm(); if(neu) X.go(tape, { from:[innerWidth / 2, box.getBoundingClientRect().top + 60], dur:1100 }); else X.redo(420); draw(true);
 }
@@ -54,6 +54,9 @@ function drift(dt, o){
   var z = v.vs || 0, h = v.land && !(v.t > 1) ? 0 : Math.sqrt(Math.max(0, v.spd * v.spd - z * z)); o.v = h; if(h < 1 && Math.abs(z) < 1) return;
   o.fix = G.move(o.fix, v.hd, h * dt); o.fix.al = Math.max(0, (o.fix.al || 0) + z * dt); o.err += h * dt * .06;
 }
+// véhicule au sol : le jeu ne dit rien. On prolonge la route des deux dernières positions, à la même allure, deux minutes au plus.
+// C'est une supposition : affichée avec « ≈ », elle ne valide jamais un lieu.
+function guess(){ if(ship()){ S.est = null; return; } var f = S.foot, k = f && (Date.now() - f.at) / 1000; if(!f || !seated() || f.v < 2 || k > 120) return; S.est = G.move(S.fix, f.hd, f.v * k); }
 // entre deux guidages : la position continue d'être suivie, une fois par seconde, tant qu'elle vaut quelque chose
 function watch(){ clearInterval(bg); var l = performance.now(); bg = setInterval(function(){ if(S){ clearInterval(bg); return; } var n = performance.now(), dt = Math.min(3, (n - l) / 1000); l = n; if(M) drift(dt, M); if(!M || !M.fix || !linked || M.err > 5000 || Date.now() - M.t > 36e5){ M = null; clearInterval(bg); } }, 1000); }
 function head(){ var v = ship(); if(v) return v.hd; if(S.foot && Date.now() - S.foot.t < (seated() ? 6e5 : 18e4)) return S.foot.hd; return null; }
@@ -84,12 +87,12 @@ function draw(now){
   if(box.__l !== C.lang()){ box.__l = C.lang(); box.querySelector('.gd-l').innerHTML = t.card.map(function(c){ return '<b>' + c + '</b>'; }).join(''); box.querySelector('.gd-x').setAttribute('aria-label', t.stop); box.querySelector('.gd-x').title = t.stop; }
   put('.gd-n', st === 'in' ? '' : p.n);
   if(st === 'fly' && S.fix){
-    var x = gap(); if(reached(x)){ arrive(x); return; } if(S.done && x.d < 60){ stop(); return; }   // la position estimée suffit : pas besoin de retaper la commande pour valider
+    var x = gap(); if(reached(x)){ arrive(x); return; } if(S.done && !x.est && x.d < 60){ stop(); return; }   // la position estimée suffit : pas besoin de retaper la commande pour valider
     var over = x.m < NEAR && Math.abs(x.z) >= NEAR, h = head(), ap = p.a && p.a.approx ? 2000 : 0, er = S.err + ap, fly = !!ship(), low = S.err > Math.max(500, x.d * .3); S.brg = x.brg;
-    put('.gd-d', x.d < er && !over && !fly && !S.done ? t.close : dist(x.d));
+    put('.gd-d', x.d < er && !over && !fly && !S.done && !x.est ? t.close : (x.est ? '≈ ' : '') + dist(x.d));
     var a = h == null ? null : off(x.brg, h), al = a != null && Math.abs(a) < 12, v = ship() ? S.v : 0, eta = v > 5 ? x.d / v : 0;
-    put('.gd-t', over ? (x.z > 0 ? t.down : t.up) : a == null ? fill(t.foot, { c:t.long[Math.round(x.brg / 45) % 8], n:Math.round(x.brg) % 360 }) : al ? [eta ? (eta > 90 ? Math.round(eta / 60) + ' ' + t.min : Math.round(eta) + ' ' + t.sec) : '', S.err > 60 ? fill(t.err, { d:dist(er) }) : ''].filter(Boolean).join(' · ') || t.ahead : (a < 0 ? '‹  ' + t.left : t.right + '  ›'));
-    if(seated() && h != null) put('.gd-n', t.sit); else if(low) put('.gd-n', p.n + ' · ' + t.re);   // une seule commande au départ : en vol, recaler est proposé en petit, jamais exigé
+    put('.gd-t', x.est && x.d < NEAR ? t.val : over ? (x.z > 0 ? t.down : t.up) : a == null ? fill(t.foot, { c:t.long[Math.round(x.brg / 45) % 8], n:Math.round(x.brg) % 360 }) : al ? [eta ? (eta > 90 ? Math.round(eta / 60) + ' ' + t.min : Math.round(eta) + ' ' + t.sec) : '', S.err > 60 ? fill(t.err, { d:dist(er) }) : ''].filter(Boolean).join(' · ') || t.ahead : (a < 0 ? '‹  ' + t.left : t.right + '  ›'));
+    if(seated() && h != null) put('.gd-n', x.est ? t.guess : t.sit); else if(low) put('.gd-n', p.n + ' · ' + t.re);   // une seule commande au départ : en vol, recaler est proposé en petit, jamais exigé
     if(a == null) put('.gd-n', !linked ? t.noLk : H && H.v ? fill(t.noHd, { v:H.v.n || t.veh }) : seated() ? t.sit : t.footS);   // on dit pourquoi la bande ne tourne pas
     box.className = 'is-fly' + (al ? ' is-al' : '') + (h == null ? ' is-foot' : '');
     return;
@@ -100,7 +103,7 @@ function draw(now){
 }
 function loop(n){
   if(!S) return; n = performance.now(); var dt = Math.min(1, (n - last) / 1000); last = n; if(!S.fix && M) drift(dt, M); if(S.st !== 'fly'){ if(S.st === 'in') drift(dt, S); return; }
-  drift(dt, S); if(!S || S.st !== 'fly') return; var h = head(); if(h == null) S.h = null; else S.h = S.h == null ? h : (S.h + off(h, S.h) * Math.min(1, dt * 7) + 360) % 360;
+  drift(dt, S); if(S) guess(); if(!S || S.st !== 'fly') return; var h = head(); if(h == null) S.h = null; else S.h = S.h == null ? h : (S.h + off(h, S.h) * Math.min(1, dt * 7) + 360) % 360;
   var hk = S.h == null ? null : Math.round(S.h * 10); if(hk !== S.hk){ S.hk = hk;
   var u = box.querySelector('.gd-z').offsetWidth / FOV; [].forEach.call(box.querySelectorAll('.gd-l b'), function(b, i){ var a = S.h == null ? 999 : off(i * 45, S.h), on = Math.abs(a) < FOV / 2 - 4; b.style.opacity = on ? 1 - Math.pow(Math.abs(a) / (FOV / 2), 3) : 0; if(on) b.style.transform = 'translate(-50%, 0) translateX(' + (a * u).toFixed(1) + 'px)'; }); }
   if(n - was > 200){ was = n; draw(); }

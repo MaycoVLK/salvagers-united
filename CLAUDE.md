@@ -74,7 +74,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
   - **Les astres tournent** (700 m/s à l'équateur de Nyx I) : une position ne vaut rien sans l'heure exacte. L'appli 0.5.11 note l'heure de la copie ; collée sur le site, la position est à 2 km près (`a.approx`). Après un patch de CIG, relancer `node outils/test-worlds.js` et vérifier un lieu connu.
   - Le presse-papiers n'est écouté que si la page le demande (guidage, ou étape « Où es-tu ? ») et seule la ligne du jeu est lue. La position du joueur ne quitte pas le PC ; seul un lieu qu'il enregistre lui-même part en base.
   - Boussole : **une seule commande au départ** (demande de Victor). Ne jamais remplacer la direction par « retape /showlocation » ; la position reste suivie entre deux guidages ; le lieu est validé à 400 m (`NEAR`), puis la boussole revient pour les derniers mètres.
-  - Véhicules au sol : le jeu n'envoie **aucune** donnée de véhicule (vitesse, cap), bug côté CIG, ticket https://github.com/cig-oss/starcitizen-sdk/issues/21. Rien à corriger dans l'appli ; la boussole le dit et se recale à chaque /showlocation.
+  - Véhicules au sol : le jeu n'envoie **aucune** donnée de véhicule (vitesse, cap), bug côté CIG, ticket https://github.com/cig-oss/starcitizen-sdk/issues/21. Rien à corriger dans l'appli ; la boussole le dit et se recale à chaque /showlocation ; entre deux, `guess()` prolonge la route à la même allure (affichée « ≈ », 2 min au plus, ne valide jamais un lieu).
   - Site → overlay : canal temps réel `cu-overlay-<joueur>`, événements `go` (identifiant du lieu) et `go-ok`.
   - Pas encore de nouveauté, de visite ni de FAQ : à faire à l'ouverture à tous.
 

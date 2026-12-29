@@ -16,8 +16,8 @@
 'use strict';
 var w = window, d = document, G = w.CUWorlds, C = null, S = null, H = null, linked = false, wait = null, M = null, bg = 0, box = null, X = null, raf = 0, last = 0, was = 0, FOV = 120, NEAR = 400;   // NEAR : à cette distance (m), le lieu est validé
 var TX = {
-  fr:{ ask:'Tape /showlocation dans le chat', askS:'Le jeu copie ta position, la boussole démarre.', near:'Encore {d}', left:'Tourne à gauche', right:'Tourne à droite', re:'/showlocation pour recaler', err:'à {d} près', foot:'Direction {c}, cap {n}°', footS:'Marche un peu et retape /showlocation : tu sauras où tourner.', other:'C\'est sur {w}', otherS:'Va sur {w}, puis retape /showlocation.', there:'Tu y es', about:'C\'est par ici', aboutS:'Position notée à 2 km près : cherche autour.', close:'Tu y es presque', last:'{n}, à {d} direction {c}', down:'C\'est en dessous : descends', up:'C\'est au-dessus : monte', stop:'Arrêter le guidage', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SO','O','NO'], long:['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'], old:'Mets l\'appli à jour pour être guidé jusqu\'aux lieux.', gone:'Ce lieu n\'est plus sur la map.', bad:'Le lieu n\'a pas pu être chargé. Réessaie.' },
-  en:{ ask:'Type /showlocation in the chat', askS:'The game copies your position, the compass starts.', near:'{d} to go', left:'Turn left', right:'Turn right', re:'/showlocation to correct', err:'within {d}', foot:'Heading {c}, {n}°', footS:'Walk a little and type /showlocation again: you\'ll know which way to turn.', other:'It\'s on {w}', otherS:'Go to {w}, then type /showlocation again.', there:'You\'re there', about:'It\'s around here', aboutS:'Position saved within 2 km: look around.', close:'Almost there', last:'{n}, {d} to the {c}', down:'It\'s below you: descend', up:'It\'s above you: climb', stop:'Stop guidance', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SW','W','NW'], long:['north','north-east','east','south-east','south','south-west','west','north-west'], old:'Update the app to be guided to places.', gone:'This place is no longer on the map.', bad:'The place could not be loaded. Try again.' }
+  fr:{ ask:'Tape /showlocation dans le chat', askS:'Le jeu copie ta position, la boussole démarre.', near:'Encore {d}', left:'Tourne à gauche', right:'Tourne à droite', re:'/showlocation pour recaler', err:'à {d} près', foot:'Direction {c}, cap {n}°', footS:'Avance un peu et retape /showlocation : tu sauras où tourner.', other:'C\'est sur {w}', otherS:'Va sur {w}, puis retape /showlocation.', there:'Tu y es', about:'C\'est par ici', aboutS:'Position notée à 2 km près : cherche autour.', close:'Tu y es presque', last:'{n}, à {d} direction {c}', down:'C\'est en dessous : descends', up:'C\'est au-dessus : monte', stop:'Arrêter le guidage', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SO','O','NO'], long:['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'], old:'Mets l\'appli à jour pour être guidé jusqu\'aux lieux.', gone:'Ce lieu n\'est plus sur la map.', bad:'Le lieu n\'a pas pu être chargé. Réessaie.' },
+  en:{ ask:'Type /showlocation in the chat', askS:'The game copies your position, the compass starts.', near:'{d} to go', left:'Turn left', right:'Turn right', re:'/showlocation to correct', err:'within {d}', foot:'Heading {c}, {n}°', footS:'Move a little and type /showlocation again: you\'ll know which way to turn.', other:'It\'s on {w}', otherS:'Go to {w}, then type /showlocation again.', there:'You\'re there', about:'It\'s around here', aboutS:'Position saved within 2 km: look around.', close:'Almost there', last:'{n}, {d} to the {c}', down:'It\'s below you: descend', up:'It\'s above you: climb', stop:'Stop guidance', eta:'{t}', min:'min', sec:'s', card:['N','NE','E','SE','S','SW','W','NW'], long:['north','north-east','east','south-east','south','south-west','west','north-west'], old:'Update the app to be guided to places.', gone:'This place is no longer on the map.', bad:'The place could not be loaded. Try again.' }
 };
 function T(){ return TX[C && C.lang() === 'en' ? 'en' : 'fr']; }
 function fill(s, o){ return s.replace(/\{(\w)\}/g, function(m, k){ return o[k]; }); }
@@ -27,7 +27,9 @@ function can(){ return !!(C && C.api && C.api.loc); }
 // distance réelle, altitude comprise : passer 2 km au-dessus d'un camp, ce n'est pas y être
 function gap(){ var x = G.path(S.fix, S.p); x.z = ship() ? (S.fix.al || 0) - (S.p.al || 0) : 0; x.d = Math.sqrt(x.m * x.m + x.z * x.z); return x; }
 function reached(x){ return !S.done && x.d < (S.p.a && S.p.a.approx ? 2500 : NEAR); }
-function ship(){ return linked && H && H.v && H.v.hd >= 0 ? H.v : null; }
+// aux commandes, avec un cap. Un véhicule au sol qui ne donne pas le sien annonce 0 en permanence : on n'y croit qu'après l'avoir vu changer
+var turn = '';
+function ship(){ var v = linked && H && H.v; if(!v || !(v.hd >= 0)) return null; if(v.t > 1){ if(v.hd !== 0) turn = v.n; if(turn !== v.n) return null; } return v; }
 function arm(){ if(can()) try{ C.api.loc(!!(S || wait)); }catch(e){} if(w.CULive && w.CULive.fast) w.CULive.fast(!!S && S.st === 'fly'); }
 
 /* ---------- une position vient d'arriver ---------- */
@@ -47,7 +49,7 @@ function onPos(m){
 function drift(dt, o){
   if(!o.fix) return; var v = ship(); if(!v){ if(o.live) o.err += dt * 3; return; }
   o.live = true; if(v.qs === 4){ o.fix = null; if(o === S && S.st === 'fly'){ S.st = 'ask'; arm(); draw(true); } return; }   // saut quantique : la position estimée ne vaut plus rien
-  var z = v.vs || 0, h = v.land ? 0 : Math.sqrt(Math.max(0, v.spd * v.spd - z * z)); o.v = h; if(h < 1 && Math.abs(z) < 1) return;
+  var z = v.vs || 0, h = v.land && !(v.t > 1) ? 0 : Math.sqrt(Math.max(0, v.spd * v.spd - z * z)); o.v = h; if(h < 1 && Math.abs(z) < 1) return;
   o.fix = G.move(o.fix, v.hd, h * dt); o.fix.al = Math.max(0, (o.fix.al || 0) + z * dt); o.err += h * dt * .06;
 }
 // entre deux guidages : la position continue d'être suivie, une fois par seconde, tant qu'elle vaut quelque chose

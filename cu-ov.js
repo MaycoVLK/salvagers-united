@@ -24,7 +24,8 @@ var API = window.cuOverlay || null;
 var d = document, root = d.documentElement, $ = function(id){ return d.getElementById(id); };
 if(API) root.classList.add('app');
 if(API && API.native) root.classList.add('native');
-if(API && (!API.native || String(API.version || '0') >= '0.5.2')) root.classList.add('glass');   // transparence : app native à partir de la 0.5.2
+function since(v){ var a = String(API && API.version || '0').split('.'), b = v.split('.'); for(var i = 0; i < 3; i++){ var x = (+a[i] || 0) - (+b[i] || 0); if(x) return x > 0; } return true; }   // 0.5.10 vient après 0.5.9 : on compare des nombres, pas du texte
+if(API && (!API.native || since('0.5.2'))) root.classList.add('glass');   // transparence : app native à partir de la 0.5.2
 
 function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v === null ? def : v; }catch(e){ return def; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -111,7 +112,7 @@ function holds(j, tk){ return !!tk && tk.status !== 'abandoned' && !(tk.status =
 var live = false, lastRects = '';
 function pushRects(){
   if(!API || !API.rects) return; var out = [];
-  [].forEach.call(d.querySelectorAll(live ? '#con, #swoosh .z, #ovTour .tcard, .cu-dlg-box' : '#dock, #ovRoute:not([hidden]), #ovStack .cu-mp-pill:not([hidden]), #nts > .cu-nt, .cu-notice'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
+  [].forEach.call(d.querySelectorAll(live ? '#con, #swoosh .z, #ovTour .tcard, .cu-dlg-box' : '#dock, #ovRoute:not([hidden]), #ovStack .cu-mp-pill:not([hidden]), #cuGuide, #nts > .cu-nt, .cu-notice'), function(el){ var r = el.getBoundingClientRect(); if(r.width > 0 && r.height > 0) out.push([Math.floor(r.left), Math.floor(r.top), Math.ceil(r.width), Math.ceil(r.height)]); });
   var sig = JSON.stringify(out); if(sig !== lastRects){ lastRects = sig; try{ API.rects(out); }catch(e){} }
 }
 if(API && API.rects) setInterval(pushRects, 150);
@@ -265,7 +266,8 @@ function ew(){ try{ return engine.contentWindow; }catch(e){ return null; } }
 function loaded(){ var s = engine.getAttribute('src'); return !!s && s !== 'about:blank'; }
 function load(){ if(loaded() || !me()) return; ready = false; boot(true); engine.src = location.origin + '/?overlay=1'; }
 function keepPage(){ var w = ew(); if(ready && w) try{ var p = w.CU.current(); if(p && p !== 'landing'){ page = p; lsSet('cuo-page', p); } }catch(e){} }
-function unload(){ if(!loaded()) return; keepPage(); ready = false; queue = []; engine.src = 'about:blank'; }
+function unload(){ if(!loaded()) return; if(window.CUGuide && window.CUGuide.waiting()){ idleT = setTimeout(unload, 120000); return; }   // le parcours « Noter un lieu » attend la position : il reste ouvert
+  keepPage(); ready = false; queue = []; engine.src = 'about:blank'; }
 function site(fn){ var w = ew(); if(ready && w){ try{ fn(w); }catch(e){ console.warn(e); } } else { queue.push(fn); load(); } }
 function boot(on){
   var b = $('boot'); clearTimeout(bootT); b.classList.toggle('on', on); b.classList.remove('slow');
@@ -324,6 +326,9 @@ function subscribe(){
   if(!me()) return;
   var c = chan = sb.channel('cu-overlay-' + me())
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'notifications', filter:'user_id=eq.' + me() }, function(p){ if(p && p.new) onNotif(p.new); })
+    .on('broadcast', { event:'go' }, function(m){   // « M'y emmener » cliqué sur le site : seul l'identifiant du lieu arrive
+      var id = m && m.payload && m.payload.id; if(c !== chan || !window.CUGuide || !/^[0-9a-f-]{36}$/i.test(id || '')) return;
+      try{ c.send({ type:'broadcast', event:'go-ok', payload:{} }); }catch(e){} window.CUGuide.start(id); })
     .subscribe(function(st){
       // un ancien canal qu'on vient de fermer nous-mêmes envoie « CLOSED » : l'ignorer, sinon on se réabonne en boucle
       // (et chaque réabonnement relançait syncMsgs : ~1 600 requêtes / heure pour un seul overlay)
@@ -506,6 +511,7 @@ d.addEventListener('click', function(e){
   var b = e.target.closest('[data-a]'); if(!b) return;
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
   if(a === 'login') login();
+  else if(a === 'unguide') window.CUGuide.stop();
   else if(a === 'sos') window.CURescue && window.CURescue.open();
   else if(a === 'gamelink'){ toggleSet(false); window.CUGameLink.open(); }
   else if(a === 'fmt') setFmt(v || (CFG.fmt === 'large' ? 'compact' : 'large'), !!v);
@@ -812,6 +818,9 @@ if(window.CURefinery) window.CURefinery.init({ sb:sb, lang:function(){ return CF
 var STORE = 'https://apps.microsoft.com/detail/9P38WKDVHFBH?mode=direct';
 if(window.CULive) window.CULive.init({ api:API, lang:function(){ return CFG.lang; }, deck:$('deck'), mini:$('mini'), link:function(){ window.CUGameLink.open(); }, store:function(){ openExternal(STORE); } });
 if(window.CUArrive) window.CUArrive.init({ api:API, lang:function(){ return CFG.lang; }, box:function(){ return live && $('ovToasts') || $('nts'); }, on:function(){ return CFG.arr; }, sound:function(){ play('arr'); }, changed:function(){ if(window.CULive) window.CULive.paint(); if(window.CUGameLink) window.CUGameLink.repaint(); } });
+if(window.CUGuide) window.CUGuide.init({ api:API, sb:sb, lang:function(){ return CFG.lang; }, box:d.body, fold:function(){ if(live) release(); }, unfold:openTerminal, toast:toast, sound:function(){ play('arr'); },
+  old:function(m){ show({ kind:'alert', k:t().upd.b, title:m, ms:15000, inLive:true, buttons:[{ label:'Microsoft Store', primary:true, fn:function(){ openExternal(STORE); } }] }); }, changed:function(){ paintGuide(); pushRects(); } });
+function paintGuide(){ var b = $('bGd'), on = window.CUGuide && window.CUGuide.on(); b.hidden = !on; b.title = (CFG.lang === 'en' ? 'Stop guidance' : 'Arrêter le guidage') + (on ? ' : ' + window.CUGuide.name() : ''); b.setAttribute('aria-label', b.title); }
 if(window.CUGameLink) window.CUGameLink.init({ api:API, lang:function(){ return CFG.lang; }, host:function(){ return $('stage'); }, open:openExternal, toast:toast,
   event:function(ev, loc){ if(me()) window.CURescue.game(ev, loc); }, place:function(loc){ if(modules.done) window.CURescue.place(loc); }, changed:function(){ if(!$('setp').hidden) paintSet(); renderDock(); } });
 var started;
@@ -828,7 +837,7 @@ sigNow().then(function(s){ sig0 = s; });
 async function checkUpd(){
   if(updReady || Date.now() - updAt < 60000) return; updAt = Date.now();
   var s = await sigNow(); if(s === null || sig0 === null || s === sig0) return;
-  if(!live && !(window.CUMusic && window.CUMusic.playing())){ updateNow(); return; }
+  if(!live && !(window.CUMusic && window.CUMusic.playing()) && !(window.CUGuide && (window.CUGuide.on() || window.CUGuide.waiting()))){ updateNow(); return; }
   updReady = true; paintBar(); if(!$('setp').hidden) paintSet();
 }
 setInterval(checkUpd, 5 * 60000);

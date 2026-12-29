@@ -135,6 +135,23 @@ func TestEnv(t *testing.T) {
 	}
 }
 
+// cap et vitesse verticale (0.5.11) : un cap plein nord n'est pas transmis (proto3), il doit valoir 0 et non « inconnu »
+func TestHeading(t *testing.T) {
+	ship := func(in ...byte) *teleShip {
+		fl := append([]byte{0x1a, byte(len(in))}, in...)
+		return parseShip(append([]byte{0x42, byte(len(fl))}, fl...))
+	}
+	if s := ship(0x45, 0, 0, 0x20, 0xc1, 0x55, 0, 0, 0x87, 0x43); s.Head != 270 || s.Climb != -10 {
+		t.Fatalf("lu : %+v", s)
+	}
+	if s := ship(0x0d, 0, 0, 0x80, 0x3f); s.Head != 0 || s.Speed != 1 {
+		t.Fatalf("nord : %+v", s)
+	}
+	if s := parseShip(nil); s.Head != -1 {
+		t.Fatalf("absent : %+v", s)
+	}
+}
+
 func TestGarbage(t *testing.T) {
 	for _, b := range [][]byte{nil, {0xff}, {0x32, 0xff, 0xff, 0xff, 0xff, 0x0f}, {0x2a, 0x05, 0x0a}, {0x32, 0x03, 0x12, 0x01, 0x32}} {
 		parseFrame(b)

@@ -68,23 +68,25 @@ type telePers struct {
 	Armis  bool   `json:"arm,omitempty"`
 }
 type teleShip struct {
-	Name    string `json:"n"`
-	Maker   string `json:"m,omitempty"`
-	Type    int    `json:"t"` // 1 vaisseau, 2 sol, 3 gravlev, 4 bateau
-	Hull    int    `json:"hull"`
-	Shield  int    `json:"sh"`
-	Faces   []int  `json:"shf,omitempty"`
-	Speed   int    `json:"spd"`
-	H2      int    `json:"h2"`
-	Quantum int    `json:"qf"`
-	Alt     int    `json:"alt"`
-	Mode    int    `json:"mode"` // 1 NAV, 2 SCM, 3 furtif
-	Gear    int    `json:"gear"` // 1 rentré, 2 sort, 3 sorti, 4 rentre
-	Landed  bool   `json:"land,omitempty"`
-	QState  int    `json:"qs"` // 3 calibrage, 4 en saut, 5 refroidissement
-	QDest   string `json:"qd,omitempty"`
-	QEta    int    `json:"qe"`
-	QCal    int    `json:"qc"`
+	Name    string  `json:"n"`
+	Maker   string  `json:"m,omitempty"`
+	Type    int     `json:"t"` // 1 vaisseau, 2 sol, 3 gravlev, 4 bateau
+	Hull    int     `json:"hull"`
+	Shield  int     `json:"sh"`
+	Faces   []int   `json:"shf,omitempty"`
+	Speed   int     `json:"spd"`
+	H2      int     `json:"h2"`
+	Quantum int     `json:"qf"`
+	Alt     int     `json:"alt"`
+	Head    float64 `json:"hd"`   // cap au compas, 0 à 360 (0.5.11) ; -1 = inconnu
+	Climb   int     `json:"vs"`   // vitesse verticale, m/s
+	Mode    int     `json:"mode"` // 1 NAV, 2 SCM, 3 furtif
+	Gear    int     `json:"gear"` // 1 rentré, 2 sort, 3 sorti, 4 rentre
+	Landed  bool    `json:"land,omitempty"`
+	QState  int     `json:"qs"` // 3 calibrage, 4 en saut, 5 refroidissement
+	QDest   string  `json:"qd,omitempty"`
+	QEta    int     `json:"qe"`
+	QCal    int     `json:"qc"`
 }
 
 var errTeleAuth = errors.New("code refusé")
@@ -532,7 +534,7 @@ func parseActor(b []byte) (*telePers, []string, []string, *teleEnv) {
 }
 
 func parseShip(b []byte) *teleShip {
-	s := &teleShip{Hull: -1, Shield: -1, H2: -1, Quantum: -1, Alt: -1, QEta: -1, QCal: -1}
+	s := &teleShip{Hull: -1, Shield: -1, H2: -1, Quantum: -1, Alt: -1, Head: -1, QEta: -1, QCal: -1}
 	pbEach(b, func(k int, x pbVal) {
 		switch k {
 		case 1:
@@ -553,7 +555,8 @@ func parseShip(b []byte) *teleShip {
 						}
 					})
 				case 3: // instruments
-					s.H2 = 0 // proto3 : un réservoir vide n'est pas transmis
+					s.H2 = 0 // proto3 : un réservoir vide n'est pas transmis, ni un cap plein nord
+					s.Head = 0
 					pbEach(x.sub, func(k int, x pbVal) {
 						switch k {
 						case 1:
@@ -564,6 +567,10 @@ func parseShip(b []byte) *teleShip {
 							s.Quantum = pct(x.f)
 						case 6:
 							s.Alt = max(0, round(x.f))
+						case 8:
+							s.Climb = round(x.f)
+						case 10:
+							s.Head = math.Round(x.f*10) / 10
 						}
 					})
 				}

@@ -60,7 +60,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Vercel Hobby : **12 fonctions `/api` maximum**, on en a 11 (récap hebdo Discord retiré le 24/12/2026). Au-delà, regrouper dans une fonction existante.
 
 ## Overlay Windows (`overlay-win/`)
-- App Go + WebView2. Version publiée 0.5.9 ; 0.5.10 en test (air et température autour du joueur, identifiants de lieux). Pas de droits administrateur (exigence du Microsoft Store).
+- App Go + WebView2. Version publiée 0.5.9 ; 0.5.10 (air et température autour du joueur, identifiants de lieux) et 0.5.11 (position après /showlocation, cap et vitesse verticale) en test. Pas de droits administrateur (exigence du Microsoft Store).
 - Publiée sur le Microsoft Store : ID `9P38WKDVHFBH`, fiche https://apps.microsoft.com/detail/9P38WKDVHFBH
 - Paquet MSIX : `overlay-win/msix/pack.ps1` (ou `Fabriquer-le-paquet.bat`), à lancer sur le PC de Victor.
 - Le `.exe` de secours est dans `download/`.
@@ -68,6 +68,13 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Télémétrie officielle du jeu (`telemetry.go`, `cu-gamelink.js`, `cu-live.js`) : lecture seule. **Ne jamais envoyer, enregistrer ni pré-remplir** ce qui vient du jeu (lieu, état du joueur, vaisseau) : affichage local seulement : conditions développeur de CIG. Le joueur choisit lui-même ce qu'il partage.
 
 - **Arrivée quelque part** (`cu-arrive.js`, 0.5.10+) : carte de 12 s en nuage de points (`CUPts.shape.arrive`) avec l'air, la température, le hangar, l'autoload. La liste entière des lieux (`/api/uex?q=sites`) est cherchée sur le PC : **ne jamais envoyer le lieu du joueur**. Air et températures des astres : table `ASTRES` du fichier, à revoir quand CIG change un astre. UEX ne distingue pas « non » de « non renseigné » : on n'affiche que les « oui ». Inactif tant que l'appli n'annonce pas `tele.env`. Pas encore de nouveauté, de visite ni de FAQ : à faire quand Victor aura validé en jeu.
+
+- **Map des lieux** (onglet de la page Organisation, en test avec Salvagers united seulement) : `cu-map.js` (écran, parcours « Noter un lieu », fiche dans le tiroir partagé `CUSp.sheet`), `cu-worlds.js` (astres, conversion /showlocation → latitude / longitude, heure locale, types de lieux), `cu-guide.js` (boussole dans l'overlay), `sql/2026-12-29-lieux-organisation.sql` (tables fermées, fonctions `org_place*`).
+  - Ouvrir à une autre organisation : `cu_private.org_map` en base **et** `ONLY` dans `cu-map.js`.
+  - **Les astres tournent** (700 m/s à l'équateur de Nyx I) : une position ne vaut rien sans l'heure exacte. L'appli 0.5.11 note l'heure de la copie ; collée sur le site, la position est à 2 km près (`a.approx`). Après un patch de CIG, relancer `node outils/test-worlds.js` et vérifier un lieu connu.
+  - Le presse-papiers n'est écouté que si la page le demande (guidage, ou étape « Où es-tu ? ») et seule la ligne du jeu est lue. La position du joueur ne quitte pas le PC ; seul un lieu qu'il enregistre lui-même part en base.
+  - Site → overlay : canal temps réel `cu-overlay-<joueur>`, événements `go` (identifiant du lieu) et `go-ok`.
+  - Pas encore de nouveauté, de visite ni de FAQ : à faire à l'ouverture à tous.
 
 ## Secourisme
 - Un SOS est un job `category = 'rescue'` (`cu-rescue.js` partagé site + overlay, `sql/2026-12-21-secourisme.sql`) : 1 secouriste, 1 SOS à la fois, fermé après 15 min sans réponse.

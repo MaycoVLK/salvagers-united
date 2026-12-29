@@ -28,7 +28,7 @@ import (
 )
 
 const (
-	version = "0.5.10"
+	version = "0.5.11"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -67,12 +67,20 @@ var (
 	pIsWindow                 = user32.NewProc("IsWindow")
 	pSetFocus                 = user32.NewProc("SetFocus")
 	pRegisterHotKey           = user32.NewProc("RegisterHotKey")
+	pAddClipboardListener     = user32.NewProc("AddClipboardFormatListener")
+	pRemoveClipboardListener  = user32.NewProc("RemoveClipboardFormatListener")
+	pOpenClipboard            = user32.NewProc("OpenClipboard")
+	pCloseClipboard           = user32.NewProc("CloseClipboard")
+	pGetClipboardData         = user32.NewProc("GetClipboardData")
 	pCreateRectRgn            = gdi32.NewProc("CreateRectRgn")
 	pCombineRgn               = gdi32.NewProc("CombineRgn")
 	pDeleteObject             = gdi32.NewProc("DeleteObject")
 	pShellExecuteW            = shell32.NewProc("ShellExecuteW")
 	pCreateMutexW             = kernel32.NewProc("CreateMutexW")
 	pGetCurrentThreadId       = kernel32.NewProc("GetCurrentThreadId")
+	pGlobalLock               = kernel32.NewProc("GlobalLock")
+	pGlobalUnlock             = kernel32.NewProc("GlobalUnlock")
+	pGlobalSize               = kernel32.NewProc("GlobalSize")
 )
 
 const (
@@ -109,6 +117,7 @@ const (
 	msgLogin    = wmApp + 7
 	msgElev     = wmApp + 8
 	msgTele     = wmApp + 9
+	wmClipboard = 0x031D
 	wmHotkey    = 0x0312
 	modAlt      = 0x0001
 	modNoRepeat = 0x4000
@@ -178,7 +187,8 @@ const bridge = `(function(){
     open:function(u){ send({ t:'open', u:String(u) }); }, login:function(u){ send({ t:'login', u:String(u) }); },
     ready:function(){ send({ t:'ready' }); }, retry:function(){ send({ t:'retry' }); }, quit:function(){ send({ t:'quit' }); },
     info:function(){ return Promise.resolve({ version:"` + version + `" }); },
-    tele:{ env:true, set:function(code){ send({ t:'tele', u:String(code || '') }); }, ask:function(){ send({ t:'teleAsk' }); }, hud:function(ms){ send({ t:'teleHud', d:+ms || 0 }); } },   // télémétrie du jeu : la page donne le code, elle ne peut pas le relire
+    loc:function(v){ send({ t:'loc', v:!!v }); },   // position : ne lit que la ligne copiée par /showlocation, et seulement quand la page le demande (0.5.11)
+    tele:{ env:true, nav:true, set:function(code){ send({ t:'tele', u:String(code || '') }); }, ask:function(){ send({ t:'teleAsk' }); }, hud:function(ms){ send({ t:'teleHud', d:+ms || 0 }); } },   // télémétrie du jeu : la page donne le code, elle ne peut pas le relire
     on:function(c, f){ (L[c] = L[c] || []).push(f); }
   };
 })();`
@@ -232,6 +242,8 @@ func onMessage(raw string) {
 		if !loginMode && len(m.U) <= 200 {
 			setTeleCode(strings.TrimSpace(m.U))
 		}
+	case "loc":
+		watchClipboard(m.V && !loginMode)
 	case "teleHud":
 		if tele != nil {
 			tele.setEvery(int(m.D))
@@ -455,6 +467,9 @@ func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 		if wp == 1 {
 			pPostMessageW.Call(hwnd, msgPanel, 0, 0)
 		}
+		return 0
+	case wmClipboard:
+		readPosition()
 		return 0
 	case msgTele:
 		flushTele()

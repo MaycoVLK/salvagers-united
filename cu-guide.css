@@ -1,0 +1,16 @@
+/* =====================================================================
+   COURIERS UNITED · Guidage vers un lieu, par-dessus le jeu (cu-guide.js). Couleurs du style en cours.
+   La boîte est aussi la zone découpée dans la fenêtre de l'appli : elle reste la plus petite possible.
+   ===================================================================== */
+#cuGuide{ position:fixed; left:50%; top:clamp(70px, 9vh, 130px); z-index:8; width:min(680px, 60vw); transform:translateX(-50%); color:#fff; font-family:var(--f-body); }
+html.live #cuGuide{ display:none; }
+.gd-p{ position:relative; display:grid; justify-items:center; align-content:start; gap:2px; padding:148px 40px 18px; text-align:center; background:radial-gradient(closest-side, rgba(5, 6, 9, .78), rgba(5, 6, 9, .5) 62%, transparent); text-shadow:0 1px 8px #000; }
+.gd-p > canvas{ position:absolute; inset:0; width:100%; height:100%; color:var(--accent); pointer-events:none; } .gd-z{ position:absolute; left:24px; right:24px; top:0; height:112px; }
+html[data-look="bord"] .gd-p > canvas{ color:var(--l-a); }
+.gd-l{ position:absolute; left:50%; top:10px; } .gd-l b{ position:absolute; font-family:var(--f-hud); font-weight:700; font-size:18px; line-height:1; opacity:0; } #cuGuide:not(.is-fly) .gd-l{ display:none; }
+.gd-d{ position:relative; font-family:var(--f-hud); font-weight:700; font-size:38px; line-height:1.08; font-variant-numeric:tabular-nums; } .gd-t{ position:relative; font-size:18px; font-weight:600; line-height:1.35; white-space:pre-wrap; } .gd-n{ position:relative; font-size:15px; opacity:.86; }
+.gd-p > [hidden]{ display:none; }
+.is-hot .gd-t{ padding:3px 12px; color:var(--kon, #14100a); background:var(--accent); text-shadow:none; } html[data-look="bord"] .is-hot .gd-t{ color:#1d1e1a; background:var(--l-a); }
+#cuGuide:is(.is-ask, .is-foot) .gd-p{ padding-top:112px; } #cuGuide.is-ask .gd-d{ font-size:30px; } #cuGuide.is-in .gd-d{ font-size:44px; } #cuGuide.is-pic .gd-p{ padding-top:272px; } #cuGuide.is-pic .gd-z{ height:264px; } .gd-i{ position:absolute; left:50%; top:9px; width:436px; height:245px; transform:translateX(-50%); background:center/cover no-repeat; opacity:0; transition:opacity .8s; } .gd-i.on{ opacity:1; } .gd-p > canvas{ transition:opacity .8s; } .gd-i.on ~ canvas{ opacity:0; }
+.gd-x{ all:unset; box-sizing:border-box; position:absolute; right:3%; bottom:14px; display:grid; place-items:center; width:40px; height:40px; cursor:pointer; opacity:.7; } .gd-x:hover, .gd-x:focus-visible{ opacity:1; background:rgba(8, 9, 12, .8); } .gd-x svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; }
+@media (prefers-reduced-motion:reduce){ #cuGuide *{ animation:none !important; transition:none !important; } }

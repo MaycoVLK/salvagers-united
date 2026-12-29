@@ -190,7 +190,7 @@
         '<span class="cu-mp-si"><span class="cu-mp-sk">' + esc(mi ? mi.k : x.mkK) + '</span><b>' + esc(mi ? x.mine : x.mk) + '</b><small>' + esc(mi ? mi.s : x.mkS) + '</small></span>' +
         '<span class="cu-mp-sg" aria-hidden="true">' + IC.go + '</span></button></li>' : '';
     // une seule liste : stations officielles puis radios des joueurs, sans distinction ; « Crée ta radio » en dernier
-    var empty = !STATIONS.length ? '<li class="cu-mp-empty">' + esc(!LOADED ? x.load : x.none + (mk ? ' ' + x.none2 : '')) + '</li>' : '';
+    var empty = !STATIONS.length ? '<li class="cu-mp-empty">' + (window.CUDots ? CUDots.icon(LOADED ? '<path d="M4 9h16v11H4z"/><path d="M7 9l10-5"/><circle cx="9" cy="14.5" r="2.6"/><path d="M14.500 13h3M14.500 16h3"/>' : 'scan') : '') + esc(!LOADED ? x.load : x.none + (mk ? ' ' + x.none2 : '')) + '</li>' : '';
     return '<div class="cu-mp-sh"><b>' + esc(x.pick) + '</b><span>' + (STATIONS.length ? esc(nst(x, STATIONS.length)) : '') + '</span></div>' +
       '<ul class="cu-mp-sts">' + empty + STATIONS.map(card).join('') + mkc + '</ul>';
   }

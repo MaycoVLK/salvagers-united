@@ -547,7 +547,7 @@
         empty.addEventListener('click', function(e){ if(e.target.closest('button')){ try{ openCreateOrder(); }catch(err){} } });
       }
       var et = T().dash;
-      var eh = '<span class="cu-empty-ic"></span><div><b>' + esc(et.none[0]) + '</b><p>' + esc(et.none[1]) + '</p></div><button type="button" class="btn-secondary">+ ' + esc(T().newOrder) + '</button>';
+      var eh = '<cu-pt class="cu-empty-ic" k="crate" live></cu-pt><div><b>' + esc(et.none[0]) + '</b><p>' + esc(et.none[1]) + '</p></div><button type="button" class="btn-secondary">+ ' + esc(T().newOrder) + '</button>';
       if(empty.__h !== eh){ empty.innerHTML = eh; empty.__h = eh; }
       empty.hidden = !(xp && !active);
     }
@@ -603,33 +603,6 @@
   }
 
   /* ------------------------------------------------------------------ page d'accueil visiteurs */
-  function mapSvg(){
-    // Carte schématique (pas à l'échelle) : trois systèmes, routes de saut, un cargo en transit.
-    var anim = reduced ? '' :
-      '<circle r="3.2" class="cu-ship"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path="M120 250 Q260 150 400 110 Q520 80 600 230"/></circle>' +
-      '<circle r="2.4" class="cu-ship b"><animateMotion dur="13s" begin="-4s" repeatCount="indefinite" path="M600 230 Q470 330 300 320"/></circle>';
-    function sys(x, y, name, c, r){
-      return '<g class="cu-sys" style="--s:' + c + '" transform="translate(' + x + ' ' + y + ')">' +
-        '<circle class="o3" r="' + (r + 46) + '"/><circle class="o2" r="' + (r + 28) + '"/><circle class="o1" r="' + (r + 14) + '"/>' +
-        '<circle class="star" r="' + r + '"/>' +
-        '<text y="' + (r + 66) + '">' + name + '</text></g>';
-    }
-    return '<svg class="cu-map" viewBox="0 0 720 420" role="img" aria-label="Stanton, Pyro, Nyx">' +
-      '<defs><pattern id="cuGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" class="g"/></pattern>' +
-      '<radialGradient id="cuFade"><stop offset="55%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/></radialGradient>' +
-      '<mask id="cuMask"><rect width="720" height="420" fill="url(#cuFade)"/></mask></defs>' +
-      '<rect width="720" height="420" fill="url(#cuGrid)" mask="url(#cuMask)"/>' +
-      '<g class="cu-axes"><path d="M360 18V402M18 210H702"/><circle cx="360" cy="210" r="170"/><circle cx="360" cy="210" r="96"/></g>' +
-      (reduced ? '' : '<g class="cu-sweep"><path d="M360 210 L360 40 A170 170 0 0 1 507 125 Z"/></g>') +
-      '<path class="cu-route" d="M120 250 Q260 150 400 110 Q520 80 600 230"/>' +
-      '<path class="cu-route b" d="M600 230 Q470 330 300 320"/>' +
-      sys(120, 250, 'STANTON', 'var(--sys-stanton)', 9) +
-      sys(600, 230, 'PYRO', 'var(--sys-pyro)', 8) +
-      sys(300, 320, 'NYX', 'var(--sys-nyx)', 7) +
-      anim +
-      '<g class="cu-hud-t"><text x="22" y="34">NAV // SYS-MAP</text><text x="698" y="34" text-anchor="end">3 SYS</text><text x="22" y="404">LAT 00.00</text><text x="698" y="404" text-anchor="end">ROUTES OK</text></g>' +
-      '</svg>';
-  }
   function trackHtml(title, unit, ranks, kind){
     var th = [0, 5, 15, 25];
     return '<div class="cu-track c-' + kind + '"><div class="cu-track-h"><span>' + esc(title) + '</span><em>' + esc(unit) + '</em></div><ol>' +
@@ -652,13 +625,13 @@
         '<p class="cu-l-fine">' + esc(L.fine) + '</p>' +
         '<dl class="cu-l-stats"><div><dt id="cuStJ">—</dt><dd>' + esc(L.st[0]) + '</dd></div><div><dt id="cuStC" class="ok">—</dt><dd>' + esc(L.st[1]) + '</dd></div><div><dt>3</dt><dd>' + esc(L.st[2]) + '</dd></div></dl>' +
       '</div>' +
-      '<figure class="cu-l-map">' + mapSvg() + '<figcaption>' + esc(L.mapCap) + '</figcaption></figure>' +
+      '<div class="cu-l-stars" role="img" aria-label="' + esc(L.mapCap) + '"></div>' +
     '</section>' +
     '<section class="cu-l-sec cu-l-act"><div class="cu-act-slot" data-act="landing"></div></section>' +
 
     '<section class="cu-l-sec">' + secHead(L.waysK, L.waysT, L.waysS) +
       '<div class="cu-roles cu-roles-4">' + L.roles.map(function(r){
-        return '<article class="cu-role" data-r="' + r.k + '"><div class="cu-role-top"><span class="cu-role-ic">' + svg(r.k) + '</span><span class="cu-role-t">' + esc(r.t) + '</span></div>' +
+        return '<article class="cu-role" data-r="' + r.k + '"><div class="cu-role-top"><span class="cu-role-ic">' + (window.CUDots ? CUDots.icon(svg(r.k)) : svg(r.k)) + '</span><span class="cu-role-t">' + esc(r.t) + '</span></div>' +
           '<h3>' + esc(r.h) + '</h3><ol>' + r.s.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
           '<button type="button" class="btn-secondary" data-l="' + r.k + '">' + esc(r.c) + ' ›</button></article>';
       }).join('') + '</div></section>' +
@@ -701,6 +674,8 @@
       (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + (extra || '') + '</header>';
   }
 
+  // la carte des étoiles de l'accueil (cu-star-map.js, chargé après ce fichier)
+  function stars(el, n){ var b = el.querySelector('.cu-l-stars'); if(!b || b.firstChild) return; if(window.CUStars){ window.CUStars.atlas(b, { tour:true }); return; } if((n || 0) < 60) setTimeout(function(){ stars(el, (n || 0) + 1); }, 100); }
   var landingLang = null, landingData = false;
   function ensureLanding(){
     var el = $('cuLanding');
@@ -721,7 +696,7 @@
         else if(a === 'deliver' || a === 'login'){ try{ loginDiscord(); }catch(err){} }
       });
     }
-    if(landingLang !== lang()){ el.innerHTML = landingHtml(); landingLang = lang(); landingData = false; }
+    if(landingLang !== lang()){ el.innerHTML = landingHtml(); landingLang = lang(); landingData = false; stars(el); }
     if(!landingData){ landingData = true; loadLandingData(); }
     return el;
   }
@@ -822,6 +797,7 @@
   function msgDecor(){
     var p = $('messagesPanel'); if(!p) return;
     p.setAttribute('data-empty', lang() === 'en' ? 'Pick a conversation' : 'Choisis une conversation');
+    if(!p.querySelector('.pt-msg')){ var pm = d.createElement('cu-pt'); pm.className = 'pt-msg'; pm.setAttribute('k', 'bubble'); pm.setAttribute('live', ''); p.appendChild(pm); }
     if(!p.querySelector('.cu-msg-x')){
       var x = d.createElement('button'); x.type = 'button'; x.className = 'modal-close cu-msg-x'; x.setAttribute('aria-label', 'Fermer'); x.textContent = '✕';
       x.addEventListener('click', function(e){ e.stopPropagation(); try{ closeMessagesPanel(); }catch(err){} });

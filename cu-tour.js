@@ -268,6 +268,7 @@
         try{ var rt = tp.getBoundingClientRect(); if(rt.top < 0 || rt.bottom > w.innerHeight) tp.scrollIntoView({ block:'center' }); }catch(e){}
         if(s.noClick){ target = find(s.sel) || tp; }
         else target = tp;
+        if(!running || !card){ busy = false; return; }
         renderCard(s); place(); card.classList.remove('out'); points(s);
         var mine = i; await wait(reduced ? 0 : 520);
         if(!running || i !== mine){ busy = false; return; }
@@ -282,10 +283,12 @@
     }
     if(s.sel){
       for(var k = 0; k < 25 && !target; k++){ target = find(k < 14 && s.sel.length > 1 ? s.sel.slice(0, -1) : s.sel); if(!target) await wait(100); }
+      if(!running || !card){ busy = false; return; }   // visite refermée pendant l'attente
       if(!target){ busy = false; var nx = i + (dir || 1); if(nx > STEPS.length - 1){ finish(); return; } return show(Math.max(1, nx), dir); }   // élément absent (téléphone, droits…) : étape sautée
       try{ var r0 = target.getBoundingClientRect(); if(r0.top < 0 || r0.bottom > w.innerHeight) target.scrollIntoView({ block:'center', behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
     }
     await wait(reduced ? 0 : 180);
+    if(!running || !card){ busy = false; return; }
     renderCard(s); place();
     requestAnimationFrame(function(){ if(!card) return; card.classList.remove('out'); place(); });
     points(s);

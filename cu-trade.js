@@ -198,6 +198,17 @@
     function later(ms, fn){ timers.push(setTimeout(fn, ms)); }
     function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 
+    /* ----- la carte des étoiles : on y choisit son lieu, puis elle cherche les routes (cu-star-map.js) ----- */
+    var atlas = null;
+    function atlasAt(mode){
+      if(!mode || !window.CUStars){ if(atlas){ atlas.stop(); atlas = null; } return; }
+      var pl = placeBy(S.from), root = host;
+      if(!atlas || !atlas.el.isConnected){ var b = document.createElement('div'); b.setAttribute('role', 'group'); b.setAttribute('aria-label', L().from.replace(/<[^>]+>/g, '')); root.appendChild(b);
+        atlas = window.CUStars.atlas(b, { places:placeList(), at:pl, pick:function(n){ var q = root.querySelector('[data-fn-q]'); if(!q || S.demo) return; q.value = n; S.q = n; var bd = q.closest('.ds-fn-step'); if(bd) paintPlaces(bd); } }); }
+      root.classList.toggle('st-scan', mode === 'scan'); atlas.scan(mode === 'scan'); if(pl) atlas.show(pl.sys, pl.ctx);
+    }
+    el.addEventListener('pointerover', function(e){ if(!atlas || curKey !== 'from') return; var r = e.target.closest('.ds-fn-row[data-fn-pick]'), p = r && placeBy(+r.getAttribute('data-fn-pick')); if(p) atlas.show(p.sys, p.ctx); });
+
     /* ----- rendu d'une étape ----- */
     var curKey = '';
     function render(key, body, fn){
@@ -205,6 +216,7 @@
       paintHot();
       var t = L(), n = f.list.map(function(s){ return s.key; }).indexOf(key) + 1;
       summary();
+      atlasAt(key === 'from' ? 'side' : key === 'routes' ? 'scan' : '');
       if(key === 'what'){
         body.innerHTML = F().head(n, t.what) + F().choices([{ k:'trade', ic:IC.trade, t:t.trade, s:t.tradeS }, { k:'sell', ic:IC.sell, t:t.sell, s:t.sellS }]);
       }
@@ -233,7 +245,7 @@
     function placeRow(p, i0){ return { k:p.id, t:p.n, s:[p.sys, p.ctx].filter(Boolean).join(' · '), dot:SYS_COL[p.sys], side:i0 === 0 && S.rFrom[0] === p.id ? L().here : '', on:p.id === S.from }; }
     function paintPlaces(body){
       var t = L(), box = body.querySelector('[data-list]'), q = S.q.trim(), list = placeList();
-      if(q){ var m = filter(list, q, function(p){ return p.n + ' ' + p.sys + ' ' + (p.ctx || ''); }, 8); box.innerHTML = m.length ? F().rows(m.map(function(p){ return placeRow(p, 1); })) : '<p class="ds-fn-empty">' + esc(t.none) + '</p>'; return; }
+      if(q){ var m = filter(list, q, function(p){ return p.n + ' ' + p.sys + ' ' + (p.ctx || ''); }, 14); box.innerHTML = m.length ? F().rows(m.map(function(p){ return placeRow(p, 1); })) : '<p class="ds-fn-empty">' + esc(t.none) + '</p>'; return; }
       var rec = S.demo ? [] : S.rFrom.map(placeBy).filter(Boolean), pop = POP_PLACES.map(function(n){ return list.filter(function(p){ return p.n === n; })[0]; }).filter(function(p){ return p && rec.indexOf(p) < 0; });
       if(S.demo) pop = list;
       else if(pop.length < 6) pop = pop.concat(list.filter(function(p){ return pop.indexOf(p) < 0 && rec.indexOf(p) < 0; }).slice(0, 8 - pop.length));
@@ -251,7 +263,7 @@
     var token = 0;
     function routes(body){
       var t = L(), my = ++token, t0 = Date.now();
-      body.innerHTML = F().scan('<span data-scan>' + esc(t.scanS) + '</span>');
+      body.innerHTML = atlas ? '<p class="st-say" role="status"><span data-scan>' + esc(t.scanS) + '</span></p>' : F().scan('<span data-scan>' + esc(t.scanS) + '</span>');
       var cnt = body.querySelector('[data-scan]'), target = 120 + Math.round(Math.random() * 140), k0 = performance.now();
       (function tick(now){ if(my !== token || !cnt.isConnected) return; var p = Math.min(1, (now - k0) / 1300); cnt.innerHTML = esc(t.scanT).replace('{n}', '<b>' + Math.round(target * p) + '</b>'); if(p < 1) requestAnimationFrame(tick); })(k0);
       var job = S.demo ? Promise.resolve(S.mode === 'sell' ? null : DEMO.trade)
@@ -266,9 +278,9 @@
           ]).then(function(a){ a[0].multi = a[1]; return a[0]; });
       job.then(function(j){
         var wait = Math.max(0, 1400 - (Date.now() - t0));
-        later(wait, function(){ if(my !== token || f.at() !== 'routes') return; S.mode === 'sell' ? paintSell(body, j) : paintTrade(body, j); });
+        later(wait, function(){ if(my !== token || f.at() !== 'routes') return; atlasAt(''); S.mode === 'sell' ? paintSell(body, j) : paintTrade(body, j); });
       }).catch(function(){
-        later(Math.max(0, 900 - (Date.now() - t0)), function(){ if(my !== token) return; body.innerHTML = '<p class="ds-fn-msg is-err">' + esc(t.err) + '</p><div class="ds-fn-more"><button type="button" data-retry>' + esc(t.retry) + '</button></div>'; });
+        later(Math.max(0, 900 - (Date.now() - t0)), function(){ if(my !== token) return; atlasAt(''); body.innerHTML = '<p class="ds-fn-msg is-err">' + esc(t.err) + '</p><div class="ds-fn-more"><button type="button" data-retry>' + esc(t.retry) + '</button></div>'; });
       });
     }
     function path(a, b, via){
@@ -416,7 +428,7 @@
       clearTimers();
       var mode = S.demo ? '' : (opts.start || '');
       if(mode){ S.mode = mode; }
-      f = F().create(host, { lang:lang, steps:stepsFor(mode ? S.mode : ''), render:render });
+      f = F().create(host, { lang:lang, steps:stepsFor(mode ? S.mode : ''), render:render, pts:{ res:'ingot', qty:'crate' } });
       if(mode){ summary(); f.go(1); }
       paintNow();
     }

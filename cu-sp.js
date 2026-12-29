@@ -43,7 +43,7 @@
       cour:{ k:'Course client', s:{ accepted:'Achat', purchased:'Acheté', in_transit:'En vol', ready:'Remise' } },
       ord:{ k:'Commande', s:{ pending:'En attente', accepted:'Coursier trouvé', purchased:'Achetée', in_transit:'En vol', ready:'Prête' }, s1:'Commandée', s2:'Coursier', s3:'Remise', go:'Suivre' },
       reqS:'Dans ta messagerie', unreadN:'{n} demande(s) non lue(s)', from:'de {n}',
-      prof:'Profil et réglages', createS:'Créer', radio:'Radio', radioS:'Choisis ta station', radioOn:'EN DIRECT', arcade:'Arcade', arcadeS:'3 JEUX', off:'Hors service', menu:'Mon menu', online:'en ligne', act:'Activité de la semaine',
+      prof:'Profil et réglages', createS:'Créer', radio:'Radio', radioS:'Choisis ta station', radioOn:'EN DIRECT', arcade:'Arcade', arcadeS:'3 JEUX', off:'Hors service', menu:'Mon menu', act:'Activité de la semaine',
       hold:'Maintiens…',
       dr:{ lot:'LOT', unit:'l\'unité', lotP:'le lot', qty:'Quantité', offer:'Ton prix', offerPh:'Prix proposé (facultatif)', msg:'Message', msgPh:'Un mot pour le vendeur (facultatif)', total:'Total', send:'Maintenir · envoyer la demande', own:'C\'est ton annonce.', edit:'Modifier', del:'Supprimer', login:'Se connecter pour acheter', shop:'Voir le shop', stock:'en stock', opt:'Option', mats:'Ressources nécessaires', desc:'Description', none:'Pas de description.', deliv:'Un coursier peut te l\'apporter dans Stanton, Pyro ou Nyx.', how:'Comment ça se passe', seller:'Vendeur', price:'Prix', your:'Ta demande' },
       foot:{ tag:'Livraisons et marché entre joueurs · Stanton · Pyro · Nyx', pay:'Paiement à la remise · risques inclus dans la commission', terms:'Conditions', privacy:'Confidentialité', contact:'Contact', faq:'FAQ', overlay:'Overlay en jeu', discord:'Rejoindre le Discord', legal:'Projet communautaire non officiel, non affilié à CIG. Star Citizen® et Cloud Imperium® sont des marques de Cloud Imperium Rights LLC.', uex:'Données d\'items : UEX Corp · prix indicatifs' },
@@ -72,7 +72,7 @@
       ord:{ k:'Order', s:{ pending:'Waiting', accepted:'Courier found', purchased:'Bought', in_transit:'In flight', ready:'Ready' }, s1:'Ordered', s2:'Courier', s3:'Handover', go:'Track' },
       reqS:'In your messages', unreadN:'{n} unread request(s)', from:'from {n}',
       prof:'Profile & settings', createS:'Create',
-      radio:'Radio', radioS:'Pick your station', radioOn:'ON AIR', arcade:'Arcade', arcadeS:'3 GAMES', off:'Off duty', menu:'My menu', online:'online', act:'This week\'s activity',
+      radio:'Radio', radioS:'Pick your station', radioOn:'ON AIR', arcade:'Arcade', arcadeS:'3 GAMES', off:'Off duty', menu:'My menu', act:'This week\'s activity',
       hold:'Hold…',
       dr:{ lot:'LOT', unit:'per unit', lotP:'for the lot', qty:'Quantity', offer:'Your price', offerPh:'Offer (optional)', msg:'Message', msgPh:'A word for the seller (optional)', total:'Total', send:'Hold · send the request', own:'This is your listing.', edit:'Edit', del:'Delete', login:'Sign in to buy', shop:'View the shop', stock:'in stock', opt:'Option', mats:'Materials needed', desc:'Description', none:'No description.', deliv:'A courier can bring it to you in Stanton, Pyro or Nyx.', how:'How it works', seller:'Seller', price:'Price', your:'Your request' },
       foot:{ tag:'Player deliveries and market · Stanton · Pyro · Nyx', pay:'Payment on delivery · risk included in the commission', terms:'Terms', privacy:'Privacy', contact:'Contact', faq:'FAQ', overlay:'In-game overlay', discord:'Join the Discord', legal:'Unofficial community project, not affiliated with CIG. Star Citizen® and Cloud Imperium® are trademarks of Cloud Imperium Rights LLC.', uex:'Item data: UEX Corp · indicative prices' },
@@ -513,7 +513,7 @@
         '<div style="display:flex;flex-direction:column;gap:8px;margin-top:18px">' + (S.mkSeg === 1 ? '<button type="button" class="btn p sm" data-act="want">' + esc(t.mk.want) + '</button>' : '<button type="button" class="btn p sm" data-act="sell">' + esc(t.mk.sell) + '</button><button type="button" class="btn s sm" data-act="want">' + esc(t.mk.want) + '</button>') + '</div>' +
       '</aside><div style="display:flex;flex-direction:column;gap:18px;min-width:0">' +
         '<label class="srch">' + pic('search', 18) + '<input type="search" data-mkq placeholder="' + esc(t.mk.search) + '" value="' + esc(S.mkQ) + '" autocomplete="off"></label>' +
-        (list.length ? '<div class="sp-crates">' + list.slice(0, 120).map(function(x){ return crate(x, dt.sellers); }).join('') + '</div>' : '<div class="plate" style="padding:40px;color:var(--mute)">' + esc(t.mk.none) + '</div>') +
+        (list.length ? '<div class="sp-crates">' + list.slice(0, 120).map(function(x){ return crate(x, dt.sellers); }).join('') + '</div>' : '<div class="plate">' + CUDots.empty({ k:['crate', 'find', 'plan'][S.mkSeg || 0] || 'crate', t:t.mk.none }) + '</div>') +
       '</div></div></div>';
     return html;
   }
@@ -645,12 +645,13 @@
     } else if(tab === 'ach'){
       html += '<div class="plate sp-ach" style="padding:22px">' + (w.CUAch && c.ach ? safe(function(){ return w.CUAch.trophyHtml(c.ach, { own:own, lang:L(), career:S.coAch || 'all' }); }) : '<span class="k">…</span>') + '</div>';
     } else if(!rows) html += '<div class="sp-crates sp-crates5">' + '<span class="crate sp-sk"><span class="vis"></span><span class="bod"></span></span>'.repeat(4) + '</div>';
-    else if(own && c.shop === null) html += coEmpty(t.noShop, t.noShopS, '<button type="button" class="btn p" data-act="custom">' + esc(t.openShop) + '</button>');
-    else if(!rows.length) html += own ? coEmpty(t.empty[tab][0], t.empty[tab][1], '<button type="button" class="btn p" data-act="coadd:' + tab + '">+ ' + esc(t.add[tab]) + '</button>') : coEmpty(t.emptyV, '', '');
+    else if(own && c.shop === null) html += coEmpty(t.noShop, t.noShopS, '<button type="button" class="btn p" data-act="custom">' + esc(t.openShop) + '</button>', 'crate');
+    else if(!rows.length) html += own ? coEmpty(t.empty[tab][0], t.empty[tab][1], '<button type="button" class="btn p" data-act="coadd:' + tab + '">+ ' + esc(t.add[tab]) + '</button>', CK[tab]) : coEmpty(t.emptyV, '', '', CK[tab]);
     else html += '<div class="sp-crates sp-crates5">' + rows.map(function(x){ return crate(x, null, tab === 'blueprints' ? 'bp' : tab === 'requests' ? 'want' : 'item'); }).join('') + '</div>';
     return html + '</div>';
   }
-  function coEmpty(a, b, btn){ return '<div class="plate sp-coempty"><div class="cd">' + esc(a) + '</div>' + (b ? '<p>' + esc(b) + '</p>' : '') + btn + '</div>'; }
+  var CK = { stock:'tag', listings:'tag', bps:'plan', blueprints:'plan', wants:'find', wanted:'find', resources:'find', requests:'find' };
+  function coEmpty(a, b, btn, k){ return '<div class="plate">' + CUDots.empty({ k:k || 'tag', t:a, s:b, btn:btn }) + '</div>'; }
   function safe(fn){ try{ return fn() || ''; }catch(e){ console.error(e); return ''; } }
 
 
@@ -765,7 +766,7 @@
   function paintTtl(){
     if(!ttl) return;
     var k = cur(), title = titleOf();
-    var html = k === 'jobs' ? ttlHtml(numOf(k), T().nav.jobs, esc(T().jb.k), guest() ? '' : sosBtn() + '<button type="button" class="btn p" data-act="postJob">' + esc(T().jb.post) + ' ' + ARR + '</button>') : ttlHtml(numOf(k), title, esc(subOf(k)), '');
+    var html = k === 'landing' ? '' : k === 'jobs' ? ttlHtml(numOf(k), T().nav.jobs, esc(T().jb.k), guest() ? '' : sosBtn() + '<button type="button" class="btn p" data-act="postJob">' + esc(T().jb.post) + ' ' + ARR + '</button>') : ttlHtml(numOf(k), title, esc(subOf(k)), '');
     if(ttl.__h !== html){ ttl.innerHTML = html; ttl.__h = html; }
   }
 

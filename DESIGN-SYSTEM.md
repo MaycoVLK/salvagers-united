@@ -253,3 +253,19 @@ Prototype validé « CU en points ». Tout passe par `cu-points.js` (`window.CUP
 - La Map garde une seule scène : globe, pictogramme, photo et nom sont des formes de la même scène.
 - Boussole de l'overlay (`#cuGuide`) : sa boîte est la zone découpée dans la fenêtre de l'appli, la garder petite.
 - **En jeu, le jeu passe avant** : la bande de la boussole est dessinée une seule fois, en points, puis glissée par `transform` (60 images/s, la carte graphique fait le travail). Le cap est prolongé entre deux envois du jeu (`live()`), jamais affiché par à-coups. La scène de points (`eco`, `edge`, `sig()`) ne sert qu'à l'attente et à l'arrivée. Pas de `filter` CSS sur ce qui bouge.
+
+## Briques « nuage de points » (`cu-pts-kit.js`, `cu-pts-kit.css`, `cu-star-map.js`)
+| Brique | Pour | Écriture |
+|---|---|---|
+| Icône en points | choix d'un parcours, rôle, petite page vide | `CUDots.icon(svg)` ou `<cu-pt><svg…></svg></cu-pt>` |
+| Objet en volume | page vide, bloc vide | `<cu-pt k="crate" live>` : crate rock ingot route job tag plan find coins medal bubble wing ship station city outpost |
+| Astre | un lieu | `<cu-pt k="astre:Hurston">` |
+| Radar | recherche, chargement | `CUDots.scan()` ou `<cu-pt k="scan">` |
+| Page vide | un objet, une phrase, une action | `CUDots.empty({ k, t, s, btn })` |
+| Compagnon | objet qui se transforme à chaque étape, à droite (1240 px et plus) | `CUFunnel.create(…, { pts:{ étape:'objet' } })` |
+| Carte des étoiles | route, choix d'un lieu, visite de l'accueil | `CUStars.scene(canvas)`, `CUStars.atlas(boîte, { places, at, pick, tour })` |
+
+- Une seule horloge pour toutes les icônes ; immobiles au repos, vivantes au survol et au clavier (sauf `live`). Mouvement réduit : image fixe.
+- Le SVG reste dans la page tant que les points ne sont pas dessinés : rien ne manque si le script ne charge pas.
+- Les couleurs viennent du style du joueur (`--accent`, `--ink`, `--danger` pour Pyro, `--info` pour Nyx) : aucune en dur.
+- Dans la carte de Trade, `--rt-inset-r / -t / -b` disent ce qui recouvre la carte ; la route se cadre dans le reste.

@@ -24,6 +24,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Textes toujours en **FR et EN**.
 
 - **Nuage de points = signature de CU** (`cu-points.js`, `CUPts`, voir `DESIGN-SYSTEM.md`) : toute animation d'action, d'équipage, de logo ou de visite passe par là, dans les quatre styles. Pas de mascotte mignonne, pas d'yeux dans la visière, pas de silhouettes humaines. Les vidéos gardent ce style aussi.
+- **Briques en points** (`cu-pts-kit.js`, `window.CUDots`, `<cu-pt k="crate">` ou `<cu-pt><svg…></cu-pt>`) : icône de choix, page vide, radar de recherche, compagnon d'un parcours (`pts:{ étape:'objet' }` dans `CUFunnel.create`). **Carte des étoiles** (`cu-star-map.js`, `window.CUStars`) : route de Trade, choix d'un lieu, accueil, film de l'overlay. Une page vide ou un nouveau parcours réutilise ces briques, jamais un nouveau dessin. Dans Matériel de bord, une scène en points est toujours sur un écran sombre, jamais sur la tôle claire.
 - **Carte d'un joueur au survol** (`cu-peek.js`, souris seulement) : bannière, cadre animé et comment il se gagne, partout où un pseudo mène à un shop. Un nouvel écran avec des pseudos : mettre `data-peek="<id>"` sur le lien, rien d'autre.
 - **Cadre gagné et rareté** (`cu-frames.js`, `window.CUFrameInfo` ; `window.CUFrames` appartient à `cu-custom.js` : toujours chercher un nom global dans tout le dépôt avant de le prendre, `sql/2026-12-29-cadres.sql`) : `frame_base()` ne renvoie que des nombres et mes propres compteurs ; les règles restent dans `SHOP_FRAMES` (`count()` et `mine()` suivent `unlockRuleMet`, sans le passe-droit admin : une nouvelle sorte de règle s'ajoute aux deux endroits). Le moment « Le porter » s'ouvre une fois par cadre, sur le site seulement, quand rien d'autre n'est ouvert. 
 - **Page Classement** (`cu-rank.js`, classes `.lr-*`, refaite le 29/12/2026) : un seul tableau (jobbers, coursiers, shops), une seule barre de réglages. Le premier en grand, les deux suivants empilés, tous les bords alignés ; égalité en tête = trois cartes égales. Le cadre animé n'est **jamais recouvert** : le joueur est écrit sous sa bannière. Un cadre sans décor (`THIN`, `cu-frames.js`) laisse voir le logo flouté derrière. L'annuaire « Tous les shops » reprend la même carte.
@@ -37,6 +38,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 
 ## Cache
 - Chaque fichier modifié voit son `?v=N` incrémenté dans `index.html` et `overlay.html` (et dans `cu-look.js` pour `cu-holo.js` et `cu-neon.js`, dans `cu-neon.js` pour `cu-city.js`). **Obligatoire** : avec `?v=`, un fichier est gardé un an par le navigateur (`vercel.json`).
+- **Livrer sans prévenir les joueurs** (seulement si Victor le demande) : dans `index.html`, garder le numéro et ajouter une lettre (`cu-funnel.js?v=6b`, puis `6c`) : la carte « Nouvelle version » ne compare que les chiffres. Un nouveau fichier prend deux tirets (`cu-pts-kit.js`). Ne pas toucher `overlay.html` (toute modification y annonce une mise à jour) ni `cu-news.js`. Le numéro suivant reprend à la livraison normale.
 - Les jeux de l'arcade sont chargés par `cu-arcade.js` avec sa propre version `V`.
 
 ## Sécurité

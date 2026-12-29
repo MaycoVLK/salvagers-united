@@ -285,7 +285,7 @@
     return briefHtml() + '<div class="og-qg">' +
       '<section class="plate hot og-next"><span class="k">' + esc(t.next1) + '</span>' + (nx ?
         '<div class="og-nt"><div><h2 class="cd">' + esc(nx.title) + '</h2><div class="og-nl"><span class="mono og-when">' + esc(when(nx.starts_at)) + '</span><span class="og-where">' + esc(where(nx)) + '</span></div></div>' + cdHtml(nx.starts_at) + '</div>' + '<div class="og-nb">' + crewHtml(nx) + cta(nx, true) + '</div>'
-        : '<h2 class="cd">' + esc(t.none) + '</h2><p class="og-lead">' + esc(t.noneS) + '</p><div><button type="button" class="btn p" data-og="plan">' + esc(t.plan) + '</button></div>') + '</section>' +
+        : '<cu-pt class="og-npt" k="ship" live></cu-pt><h2 class="cd">' + esc(t.none) + '</h2><p class="og-lead">' + esc(t.noneS) + '</p><div><button type="button" class="btn p" data-og="plan">' + esc(t.plan) + '</button></div>') + '</section>' +
       '<section class="plate og-side og-ons"><div class="og-hd"><b class="cd">' + esc(t.online) + '</b><span class="mono"><b>' + on.length + '</b>/' + S.D.members.length + '</span></div><div class="og-onl">' +
         on.slice(0, 14).map(function(m){ return '<button type="button" class="og-prof" data-og="prof" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name) + '" title="' + esc(m.name) + '">' + av(m) + '<span>' + esc(m.name) + '</span></button>'; }).join('') + (on.length > 14 ? '<span class="mono">+' + (on.length - 14) + '</span>' : '') + '</div></section></div>' +
       weekHtml(open) + placesHtml() + (later ? '<div class="og-qg"><div class="og-col">' + later + '</div><div class="og-col">' + fd + th + '</div></div>' : fd && th ? '<div class="og-qg">' + fd + '<div class="og-col">' + th + '</div></div>' : fd + th);

@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-29-carte-joueur', at:'2026-12-29',
+    fr:{ t:'Les cadres animés sortent des boutiques', s:'Passe la souris sur le pseudo d\'un joueur : sa bannière et son cadre animé s\'affichent, avec ce qu\'il faut faire pour gagner le même. Dans la liste des joueurs en ligne, au Market, dans les jobs. Le tien aussi se voit partout maintenant.' },
+    en:{ t:'Animated frames, out in the open', s:'Hover over a player\'s name: their banner and animated frame show up, with what it takes to earn the same one. In the online list, on the Market, in jobs. Yours now shows everywhere too.' },
+    site:['online'], overlay:[] },
   { id:'2026-12-29-explorateur', at:'2026-12-29',
     fr:{ t:'Nouvelle carrière : explorateur', s:'Chaque lieu que tu notes sur la Map te fait grimper, d\'Éclaireur à Pionnier. 14 succès à trouver, et six cadres animés à gagner : bivouac, aurore, lac souterrain, épave, avant-poste et trois soleils. Les cinq cadres des jobs sont redessinés aussi.' },
     en:{ t:'New career: explorer', s:'Every place you save on the Map moves you up, from Scout to Pioneer. 14 achievements to find, and six animated frames to win: bivouac, aurora, underground lake, derelict, outpost and three suns. The five job frames have been redrawn too.' },

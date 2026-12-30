@@ -67,7 +67,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Vercel Hobby : **12 fonctions `/api` maximum**, on en a 12 depuis le relief de la Map (récap hebdo Discord retiré le 24/12/2026). Au-delà, regrouper dans une fonction existante.
 
 ## Overlay Windows (`overlay-win/`)
-- App Go + WebView2. Version publiée 0.5.9 ; **0.5.13 à publier sur le Store** (air et température autour du joueur, position après /showlocation, cap 20 fois par seconde et chemin parcouru pendant un guidage). Pas de droits administrateur (exigence du Microsoft Store).
+- App Go + WebView2. Version publiée 0.5.9 ; **0.5.14 à publier sur le Store** (priorité pendant un guidage : `boost_windows.go`, le ruban gelait en vue cockpit quand le jeu saturait le PC ; air et température autour du joueur, position après /showlocation, cap 20 fois par seconde et chemin parcouru pendant un guidage). Pas de droits administrateur (exigence du Microsoft Store).
 - Publiée sur le Microsoft Store : ID `9P38WKDVHFBH`, fiche https://apps.microsoft.com/detail/9P38WKDVHFBH
 - Paquet MSIX : `overlay-win/msix/pack.ps1` (ou `Fabriquer-le-paquet.bat`), à lancer sur le PC de Victor.
 - Le `.exe` de secours est dans `download/`.

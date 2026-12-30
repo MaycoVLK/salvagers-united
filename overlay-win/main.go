@@ -28,7 +28,7 @@ import (
 )
 
 const (
-	version = "0.5.13"
+	version = "0.5.14"
 	site    = "https://www.couriers-united.space"
 	page    = site + "/overlay.html"
 )
@@ -117,6 +117,7 @@ const (
 	msgLogin    = wmApp + 7
 	msgElev     = wmApp + 8
 	msgTele     = wmApp + 9
+	msgBoost    = wmApp + 10
 	wmClipboard = 0x031D
 	wmHotkey    = 0x0312
 	modAlt      = 0x0001
@@ -247,6 +248,7 @@ func onMessage(raw string) {
 	case "teleHud":
 		if tele != nil {
 			tele.setEvery(int(m.D))
+			setBoost(m.D > 0 && m.D <= 50 && !loginMode) // guidage en cours
 		}
 	case "teleAsk":
 		if tele != nil {
@@ -474,6 +476,9 @@ func wndProc(h uintptr, msg uint32, wp, lp uintptr) uintptr {
 	case msgTele:
 		flushTele()
 		return 0
+	case msgBoost:
+		flushBoost()
+		return 0
 	case msgElev:
 		emit("cu:elev")
 		return 0
@@ -633,6 +638,8 @@ func main() {
 	pSetWindowRgn.Call(hwnd, empty, 0)
 	pShowWindow.Call(hwnd, swShowNoActive)
 
+	// WebView2 croit parfois la fenêtre cachée par le jeu en plein écran, et cesse alors de la dessiner (0.5.14)
+	os.Setenv("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding")
 	view = edge.NewChromium()
 	view.DataPath = dataPath
 	view.MessageCallback = onMessage

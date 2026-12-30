@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-30-relief', at:'2026-12-30',
+    fr:{ t:'La Map a son onglet', s:'Nyx, Pyro et Stanton en vrai relief, 26 planètes et lunes. Clique n\'importe où, ou colle ton /showlocation : la caméra plonge et le sol apparaît en 3D. Choisis ton point, « M\'y guider », et l\'overlay t\'y emmène. Garde tes lieux pour toi, ou partage-les avec ton organisation.' },
+    en:{ t:'The Map has its own tab', s:'Nyx, Pyro and Stanton in true relief, 26 planets and moons. Click anywhere, or paste your /showlocation: the camera dives and the ground appears in 3D. Pick your spot, "Guide me there", and the overlay takes you. Keep your places to yourself, or share them with your organization.' },
+    site:['map'], overlay:['map'] },
   { id:'2026-12-29-cadres', at:'2026-12-29',
     fr:{ t:'Les cadres animés sortent des boutiques', s:'Survole le pseudo d\'un joueur : son cadre s\'affiche, avec la façon de le gagner et le nombre de joueurs qui l\'ont. Les trois premiers du classement posent sur leur bannière. Et quand tu gagnes un cadre, tu le portes en un clic.' },
     en:{ t:'Animated frames, out in the open', s:'Hover over a player\'s name: their frame shows up, with how to earn it and how many players have it. The top three of the rankings stand on their banner. And when you earn a frame, you wear it in one click.' },
@@ -26,7 +30,7 @@ window.CU_NEWS = [
   { id:'2026-12-29-map', at:'2026-12-29',
     fr:{ t:'La Map de ton organisation', s:'Un bon coin à garder ? Note-le avec sa photo vue du dessus, ses ressources et ses accès : toute ton organisation le retrouve. Chacun peut y prendre sa parcelle, et l\'overlay t\'y emmène en vol, jusqu\'à la photo du lieu.' },
     en:{ t:'Your organization\'s Map', s:'Found a spot worth keeping? Save it with a photo from above, its resources and its access: your whole organization finds it again. Everyone can claim a plot there, and the overlay flies you to it, right up to the photo of the place.' },
-    site:['orgmap'], overlay:['map'] },
+    site:['map'], overlay:['map'] },
   { id:'2026-12-29-arrivee', at:'2026-12-29',
     fr:{ t:'Tu arrives quelque part ? L\'overlay te dit où', s:'L\'air est-il respirable, quelle température, quel hangar au maximum, y a-t-il l\'autoload : la réponse s\'affiche en jeu au moment où tu arrives. Il faut la dernière version de l\'appli, sur le Microsoft Store.' },
     en:{ t:'Arriving somewhere? The overlay tells you where', s:'Is the air breathable, how hot is it, what is the largest hangar, is there autoload: the answer shows in game as you arrive. It needs the latest version of the app, on Microsoft Store.' },

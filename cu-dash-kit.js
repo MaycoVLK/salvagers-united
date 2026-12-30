@@ -140,7 +140,7 @@
   function onClick(e){
     var b = e.target.closest('[data-dc]'); if(!b) return; var a = b.getAttribute('data-dc'), x = b.getAttribute('data-v'), v = C.v; e.stopPropagation(); if(!v) return;
     if(a === 'tab'){ if(x === C.k) return; C.k = x; ls('cu-dash-car', x); paint(v); }
-    else if(a === 'go'){ if(C.k === 'jobber') w.CU.go('jobs'); else if(C.k === 'courier'){ if(w.CUJobs && w.CUJobs.courier) w.CUJobs.courier(); } else if(C.k === 'seller'){ try{ openSellerCreateOption('listing'); }catch(er){} } else if(w.CUOrg) w.CUOrg.open('map'); }
+    else if(a === 'go'){ if(C.k === 'jobber') w.CU.go('jobs'); else if(C.k === 'courier'){ if(w.CUJobs && w.CUJobs.courier) w.CUJobs.courier(); } else if(C.k === 'seller'){ try{ openSellerCreateOption('listing'); }catch(er){} } else w.CU.go('map'); }
     else if(a === 'ach' || a === 'all') w.CUAch.openDetail(v.ach, C.k, x || undefined);
     else if(a === 'frame'){ var k = b.getAttribute('data-a'); if(k) w.CUAch.openDetail(v.ach, C.k, k); else w.CU.go('company'); }
   }

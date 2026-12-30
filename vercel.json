@@ -166,6 +166,9 @@
     },
     "api/uex.js": {
       "maxDuration": 30
+    },
+    "api/relief.js": {
+      "maxDuration": 30
     }
   },
   "images": {

@@ -321,7 +321,7 @@
         else if(a === 'back'){ try{ viewingProfileId = null; }catch(err){} routeApp(); }
         else if(a === 'cta'){
           var k = b.getAttribute('data-v');
-          if(k === 'jobber') window.CU.go('jobs'); else if(k === 'explorer'){ window.CU.go('org'); if(window.CUOrg) window.CUOrg.open('map'); } else if(k === 'seller') openSellerShopEdit(); else openSettings();
+          if(k === 'jobber') window.CU.go('jobs'); else if(k === 'explorer')window.CU.go('map'); else if(k === 'seller') openSellerShopEdit(); else openSettings();
         }
       }catch(err){ console.error(err); }
     });

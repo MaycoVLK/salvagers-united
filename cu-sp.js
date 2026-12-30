@@ -33,7 +33,7 @@
   /* ------------------------------------------------------------------ textes */
   var TX = {
     fr:{
-      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', company:'Ma boutique', org:'Organisation', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Échecs', landing:'Accueil', more:'Plus' },
+      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', map:'Map', company:'Ma boutique', org:'Organisation', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Échecs', landing:'Accueil', more:'Plus' },
       quai:'QUAI', cmd:'Où vas-tu ? Un objet, un joueur, une action…', create:'+ Créer', msg:'Messagerie', pirate:'Mode pirate', login:'Se connecter',
       roles:{ admin:'Admin', courier:'Coursier', seller:'Vendeur', client:'Pilote' }, online:'en ligne', settings:'Profil et réglages',
       // pont
@@ -62,7 +62,7 @@
       sub:{ refinery:'Un timer par minerai déposé', rank:'Les meilleurs de la semaine', admin:'Activité, demandes et réglages', faq:'Questions fréquentes', ingame:'L\'overlay en jeu', arcade:'Hors service', create:'Que veux-tu créer ?', detail:'Fiche', profile:'Dossier pilote', shop:'Shop', dir:'Annuaire des shops', form:'Formulaire', landing:'Bienvenue à bord' }
     },
     en:{
-      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', company:'My shop', org:'Organization', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Chess', landing:'Home', more:'More' },
+      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', map:'Map', company:'My shop', org:'Organization', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Chess', landing:'Home', more:'More' },
       quai:'BAY', cmd:'Where to? An item, a player, an action…', create:'+ Create', msg:'Messages', pirate:'Pirate mode', login:'Sign in',
       roles:{ admin:'Admin', courier:'Courier', seller:'Seller', client:'Pilot' }, online:'online', settings:'Profile and settings',
       arr:'Arrival in', start:'Departure in', live:'Ongoing', since:'Started', follow:'Follow live', see:'View', open:'Open',
@@ -126,14 +126,14 @@
   var nav, navMain, navFoot, radioBox, foot, drawer, top, main, ttl, tabbar, moreEl, tradeHost = null, tradeMounted = null, built = false;
 
   /* ------------------------------------------------------------------ navigation : clés, numéros, écran actif */
-  var NAV = ['orders', 'market', 'jobs', 'trade', 'refinery', 'company', 'org', 'rank', 'admin'];
+  var NAV = ['orders', 'market', 'jobs', 'trade', 'refinery', 'map', 'company', 'org', 'rank', 'admin'];
   function views(){ try{ return availableViews(); }catch(e){ return ['client']; } }
   function navKeys(){
     var vs = views();
     return NAV.filter(function(k){
       if(k === 'admin') return !guest() && vs.indexOf('admin') !== -1;
       if(k === 'refinery') return !!w.CURefinery;
-      if(k === 'org') return !guest() && !!(w.CUOrg && w.CUOrg.ready());   // onglet absent tant que le SQL des organisations n'est pas lancé
+      if(k === 'map' || k === 'org') return !guest() && !!(w.CUOrg && w.CUOrg.ready());   // onglet absent tant que le SQL des organisations n'est pas lancé
       if(k === 'orders' || k === 'company') return !guest();
       return true;
     });

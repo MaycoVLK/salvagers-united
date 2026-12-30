@@ -21,7 +21,7 @@
       qTheme:'Donne-lui ses <span>couleurs</span>', thNone:'Sans thème', thS:'Tout le site change en direct, logo compris : c\'est ton aperçu. Seuls tes membres auront ce thème, dans le choix du style.', thEx:'Op minage Nyx I', thT:'Thème de l\'organisation', thNew:'Créer le thème', thNewS:'Vos couleurs et votre logo sur tout le site.', mTheme:'Thème', hexL:'code couleur', qGlyph:'Choisis son <span>emblème</span>', logo:'Importer mon logo', logoX:'Retirer le logo', qDoor:'Qui peut <span>entrer</span> ?', save:'Enregistré.',
       door:{ invite:['Sur invitation', 'Avec ton lien, et rien d\'autre.'], request:['Sur demande', 'Tu acceptes ou tu refuses.'], open:['Porte ouverte', 'Tout le monde peut entrer.'] },
       done:'est en ligne.', doneS:'Colle ce lien sur ton Discord : un clic, et ils sont dedans.', copy:'Copier', copied:'Lien d\'invitation copié.', enter:'Entrer', invite:'Inviter', more:'Options de l\'organisation',
-      tabs:{ qg:'QG', map:'Map', mem:'Membres', dis:'Discord', all:'Annuaire' },
+      tabs:{ qg:'QG', mem:'Membres', dis:'Discord', all:'Annuaire' },
       br:'Ordre du jour', brNew:'Quel est le programme ?', brNewS:'Un titre, un mot, une photo : tes membres le voient ici et sur leur dashboard.', brGo:'Écrire l\'ordre du jour', brT:'Titre', brB:'Le message : objectif, rendez-vous, consignes…', brPh:'Ajouter une photo', brPhS:'Clique, ou dépose-la ici.', brDrag:'Glisse la photo pour la cadrer', brCh:'Changer', brRm:'Retirer la photo', brPub:'Publier', brDel:'Retirer l\'ordre du jour', brDelQ:'Retirer l\'ordre du jour ? Il disparaît du QG et du dashboard de tes membres.', brOk:'Ordre du jour publié.', brOff:'Ordre du jour retiré.', brNeed:'Il lui faut un titre.', brMod:'Modifier', brOpen:'Ouvrir le QG', wk:'La semaine', wkAdd:'Organiser une sortie le {d}', later:'Plus tard, ou quand tu veux', free:'Place libre', din:'Départ dans', dgo:'C\'est parti', next1:'Prochaine sortie', none:'Rien de prévu', noneS:'Lance la première sortie : seuls tes membres la verront.', plan:'Organiser une sortie', post:'+ Poster un job', come:'Je viens', seat:'Choisir ma place', inIt:'Tu en es', manage:'Gérer', see:'Voir', full:'Complet', jobs:'Jobs réservés', feed:'Dans l\'organisation', online:'En ligne', noOnline:'Personne pour l\'instant.',
       fJob:'a posté {t}', fJoin:'a rejoint l\'organisation', now:'à l\'instant', m:'min', h:'h', j:'j', today:'Aujourd\'hui', tomorrow:'Demain', anyw:'Partout',
       role:{ owner:'Chef', officer:'Officier', member:'Membre' }, wants:'veut entrer', wantsS:'{n} mission(s) terminée(s) sur CU', yes:'Accepter', no:'Refuser', roleH:'Clique sur un rôle pour le changer.', you:'toi',
@@ -41,7 +41,7 @@
       qTheme:'Give it its <span>colours</span>', thNone:'No theme', thS:'The whole site changes live, logo included: that\'s your preview. Only your members will get this theme, in the style picker.', thEx:'Mining op Nyx I', thT:'Organization theme', thNew:'Create the theme', thNewS:'Your colours and logo across the whole site.', mTheme:'Theme', hexL:'colour code', qGlyph:'Pick its <span>emblem</span>', logo:'Upload my logo', logoX:'Remove the logo', qDoor:'Who can <span>get in</span>?', save:'Saved.',
       door:{ invite:['By invite', 'With your link, nothing else.'], request:['On request', 'You accept or decline.'], open:['Open door', 'Anyone can get in.'] },
       done:'is online.', doneS:'Drop this link in your Discord: one click and they\'re in.', copy:'Copy', copied:'Invite link copied.', enter:'Enter', invite:'Invite', more:'Organization options',
-      tabs:{ qg:'HQ', map:'Map', mem:'Members', dis:'Discord', all:'Directory' },
+      tabs:{ qg:'HQ', mem:'Members', dis:'Discord', all:'Directory' },
       br:'Order of the day', brNew:'What\'s the plan?', brNewS:'A title, a few words, a photo: your members see it here and on their dashboard.', brGo:'Write the order of the day', brT:'Title', brB:'The message: goal, meeting point, instructions…', brPh:'Add a photo', brPhS:'Click, or drop it here.', brDrag:'Drag the photo to frame it', brCh:'Change', brRm:'Remove the photo', brPub:'Publish', brDel:'Remove the order of the day', brDelQ:'Remove the order of the day? It disappears from the HQ and from your members\' dashboard.', brOk:'Order of the day published.', brOff:'Order of the day removed.', brNeed:'It needs a title.', brMod:'Edit', brOpen:'Open the HQ', wk:'The week', wkAdd:'Plan an outing on {d}', later:'Later, or whenever', free:'Free seat', din:'Leaves in', dgo:'It\'s on', next1:'Next outing', none:'Nothing planned', noneS:'Set up the first outing: only your members will see it.', plan:'Plan an outing', post:'+ Post a job', come:'I\'m in', seat:'Pick my seat', inIt:'You\'re in', manage:'Manage', see:'View', full:'Full', jobs:'Reserved jobs', feed:'In the organization', online:'Online', noOnline:'Nobody right now.',
       fJob:'posted {t}', fJoin:'joined the organization', now:'just now', m:'min', h:'h', j:'d', today:'Today', tomorrow:'Tomorrow', anyw:'Anywhere',
       role:{ owner:'Leader', officer:'Officer', member:'Member' }, wants:'wants to join', wantsS:'{n} mission(s) completed on CU', yes:'Accept', no:'Decline', roleH:'Click a role to change it.', you:'you',
@@ -232,7 +232,7 @@
     var inBr = S.B ? !S.B.cover : S.bk && staff();
     return '<header class="og-h' + (S.tab === 'qg' && !inBr && !S.be ? ' has-pts' : '') + '">' + (S.tab === 'qg' && !inBr && !S.be ? pts(o, 'h', 'og-pts') : emblem(o)) + '<div class="og-ht"><h1 class="cd">' + esc(o.name) + '</h1><div class="og-meta"><span>' + esc(pl(t.mem, S.D.members.length)) + '</span><span><i class="og-on"></i>' + n + ' ' + esc(t.on) + '</span>' + badge(o) + '</div>' + (S.tab === 'qg' ? about(o) : '') + '</div>' +
       '<div class="og-ha' + (staff() ? '' : ' is-1') + '">' + (staff() ? '<button type="button" class="btn s" data-og="copy">' + esc(t.invite) + '</button>' : '') + '<button type="button" class="btn s og-more" data-og="menu" aria-haspopup="menu" aria-label="' + esc(t.more) + '">' + svg(IC.dots) + '</button></div></header>' +
-      '<div class="seg og-tabs" role="group"><span class="pill"></span>' + ['qg'].concat(maps() ? ['map'] : [], 'mem', staff() ? ['dis'] : [], 'all').map(function(k){ var c = k === 'mem' && staff() ? S.D.requests.length : 0;
+      '<div class="seg og-tabs" role="group"><span class="pill"></span>' + ['qg'].concat('mem', staff() ? ['dis'] : [], 'all').map(function(k){ var c = k === 'mem' && staff() ? S.D.requests.length : 0;
         return '<button type="button" aria-pressed="' + (S.tab === k) + '" data-ogt="' + k + '">' + esc(t.tabs[k]) + (c ? '<em>' + c + '</em>' : '') + '</button>'; }).join('') + '</div>';
   }
   function cta(j, big){
@@ -426,14 +426,12 @@
     if(!shown()) return;
     if(S.scr === 'make'){ if(last !== 'fn') funnel(); return; }
     var h = S.scr === 'card' ? cardHtml() : guest() || !S.ok ? '' : S.scr === 'done' && org() ? doneHtml()
-      : org() ? '<section class="og-scr">' + headHtml() + (S.tab === 'map' && maps() ? '<div data-cu-map></div>' : S.tab === 'mem' ? memHtml() : S.tab === 'dis' && staff() ? disHtml() : S.tab === 'all' ? dirHtml() : qgHtml()) + '</section>' : homeHtml();
-    var mp = S.tab === 'map' && last && last !== 'fn' && S.pk === key() && el.querySelector('[data-cu-map]');   // la Map garde sa scène : seul l'en-tête bouge
-    if(mp && h !== last && h.indexOf('data-cu-map') !== -1){ var tp = d.createElement('div'); tp.innerHTML = h; el.querySelector('.og-h').replaceWith(tp.querySelector('.og-h')); last = h; return; }
+      : org() ? '<section class="og-scr">' + headHtml() + (S.tab === 'mem' ? memHtml() : S.tab === 'dis' && staff() ? disHtml() : S.tab === 'all' ? dirHtml() : qgHtml()) + '</section>' : homeHtml();
     if(h === last || (S.be && last && S.pk === key() && el.querySelector('.og-br.is-ed'))) return;
     // une mise à jour en arrière-plan ne vide pas un champ en cours de saisie
     var a = d.activeElement; if(a && a.tagName === 'INPUT' && el.contains(a) && a.value && last) return;
     var still = !!last && S.pk === key(); S.pk = key(); last = h;
-    el.innerHTML = h; if(still){ var s = el.firstElementChild; if(s) s.classList.add('is-still'); } wireBrief(); var mh = el.querySelector('[data-cu-map]'); if(mh) w.CUMap.mount(mh, org());
+    el.innerHTML = h; if(still){ var s = el.firstElementChild; if(s) s.classList.add('is-still'); } wireBrief();
     if(w.CUSp && w.CUSp.pills) { w.CUSp.pills(el); var sg = el.querySelector('.og-tabs'); if(RO) RO.disconnect(); if(sg && w.ResizeObserver){ RO = RO || new w.ResizeObserver(function(){ w.CUSp.pills(el); }); RO.observe(sg); } }
     if(w.CU) d.dispatchEvent(new Event('cu:nav'));
   }
@@ -567,7 +565,7 @@
     el = d.createElement('div'); el.id = 'cuOrgPage'; el.className = 'cu-page cu-orgp spx'; el.hidden = true; anchor.parentNode.insertBefore(el, anchor);
     el.addEventListener('click', function(e){
       var j = e.target.closest('[data-job]'); if(j){ var id = j.getAttribute('data-job'); w.CU.go('jobs'); setTimeout(function(){ w.CUJobs.open(id); }, 60); return; }
-      var pl = e.target.closest('[data-place]'); if(pl && maps()){ S.tab = 'map'; paint(); try{ w.scrollTo({ top:0 }); }catch(x){} w.CUMap.open(pl.getAttribute('data-place')); return; }
+      var pl = e.target.closest('[data-place]'); if(pl && maps()){ w.CUMap.open(pl.getAttribute('data-place')); return; }
       var tb = e.target.closest('[data-ogt]'); if(tb){ S.tab = tb.getAttribute('data-ogt'); S.move = false; paint(); if(S.tab === 'dis' && !(S.D.discord)) loadBot(); if(S.tab === 'all') loadList(); return; }
       var b = e.target.closest('[data-og]'); if(b) act(b);
     });

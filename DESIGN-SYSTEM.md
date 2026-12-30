@@ -249,7 +249,8 @@ Prototype validé « CU en points ». Tout passe par `cu-points.js` (`window.CUP
 
 ## Map et boussole (29/12/2026)
 - `CUPts.engine(canvas, { n })` : nombre de points au choix (11 200 pour le globe, 3 100 pour la boussole).
-- La Map garde une seule scène : globe, pictogramme, photo et nom sont des formes de la même scène.
+- La Map garde une seule scène : globe, pictogramme, photo et nom sont des formes de la même scène. Depuis le 30/12/2026, le globe et l'île sont dessinés par `cu-terre.js` (WebGL 2) ; la scène de points sert au parcours, et de secours sans WebGL 2.
+- **Relief** (`.pm-map.is-tr`) : la scène prend toute la place, l'habillage (`.tr-*`) se pose dessus. Couleurs lues par `T.paint()` : accent (`color` du canvas), fond (`--kd`), une seule encre pour Rétro (`--kw`). Au repos : 24 images/s, 12 par-dessus le jeu.
 - Boussole de l'overlay (`#cuGuide`) : sa boîte est la zone découpée dans la fenêtre de l'appli, la garder petite.
 - **En jeu, le jeu passe avant** : la bande de la boussole est dessinée une seule fois, en points, puis glissée par `transform` (60 images/s, la carte graphique fait le travail). Le cap est prolongé entre deux envois du jeu (`live()`), jamais affiché par à-coups. La scène de points (`eco`, `edge`, `sig()`) ne sert qu'à l'attente et à l'arrivée. Pas de `filter` CSS sur ce qui bouge.
 

@@ -11,7 +11,7 @@
 (function(){
   'use strict';
   var w = window, d = document, PI2 = 6.283185, SQ = .62;
-  var RAD = { crusader:36, hurston:28, microtech:27, arccorp:23, 'pyro i':13, monox:19, bloom:22, 'pyro iv':14, 'pyro v':34, terminus:23, 'nyx i':22, 'nyx ii':27, 'nyx iii':34, delamar:12 }, GAS = { crusader:1, 'pyro v':1, 'nyx iii':1 };
+  var RAD = { crusader:21, hurston:15, microtech:15, arccorp:13, 'pyro i':7, monox:11, bloom:12, 'pyro iv':8, 'pyro v':20, terminus:13, 'nyx i':11, 'nyx ii':14, 'nyx iii':20, delamar:7 }, MOONR = 36, SUN = 14, GAS = { crusader:1, 'pyro v':1, 'nyx iii':1 };
   /* LES POSITIONS, une seule fois pour tout le site : [distance au soleil, angle en degrés (0 = droite, 90 = bas)].
      Relevées sur les cartes que Victor a données le 30/12/2026 (Star Map Stanton et Pyro, carte du jeu pour Nyx).
      pl : astres (3e valeur : l'astre autour duquel il tourne) · l : points de Lagrange qui ont une station (angle seulement s'il s'écarte de la règle) · g : portails · st : stations
@@ -20,7 +20,7 @@
     Nyx:{ pl:{ 'Nyx I':[90, 30], 'Nyx II':[128, -111], 'Delamar':[178, 130], 'Nyx III':[370, 140] }, l:{}, g:{ Pyro:[234, -121], Stanton:[268, 120] },
       st:{ "People's Service Station Alpha":[432, 162], "People's Service Station Lambda":[432, -26], "People's Service Station Theta":[436, 32], "People's Service Station Delta":[434, 97], 'Transit Point Glaciem Alpha':[180, 205], 'Transit Point Glaciem Bravo':[180, 50], 'Transit Point Glaciem Charlie':[180, -51],
         'QV Breaker Station BRK-320':[428, 234], 'QV Breaker Station BRK-546':[428, -71], 'QV Breaker Station BRK-204':[430, 200], 'QV Breaker Station BRK-127':[434, 10], 'QV Breaker Station BRK-425':[436, 55] } },
-    Pyro:{ pl:{ 'Pyro I':[120, 163], 'Monox':[173, 55], 'Bloom':[227, 205], 'Pyro V':[296, 95], 'Pyro IV':[362, 87, 'pyro v'], 'Terminus':[370, 225] }, l:{ monox:{ 4:0 }, bloom:{ 1:0, 3:0 }, 'pyro v':{ 2:0, 4:15, 5:170 }, terminus:{ 3:40, 4:155, 5:-65 } }, g:{ Stanton:[322, -50], Nyx:[317, 134] }, st:{} },
+    Pyro:{ pl:{ 'Pyro I':[120, 163], 'Monox':[173, 55], 'Bloom':[227, 205], 'Pyro V':[296, 95], 'Pyro IV':[340, 89, 'pyro v'], 'Terminus':[370, 225] }, l:{ monox:{ 4:0 }, bloom:{ 1:0, 3:0 }, 'pyro v':{ 2:0, 4:15, 5:170 }, terminus:{ 3:40, 4:155, 5:-65 } }, g:{ Stanton:[322, -50], Nyx:[317, 134] }, st:{} },
     Stanton:{ pl:{ 'Hurston':[133, 0], 'Crusader':[229, 173], 'ArcCorp':[300, 50], 'MicroTech':[370, -59] }, l:{ hurston:{ 1:0, 2:0, 3:0, 4:0, 5:0 }, crusader:{ 1:0, 4:0, 5:0 }, arccorp:{ 1:0, 2:0, 3:0, 4:0, 5:0 }, microtech:{ 1:0, 2:0, 3:0, 4:0, 5:0 } }, g:{ Nyx:[404, 201], Pyro:[292, 83], Terra:[382, 6] }, st:{} }
   };
   // les lunes autour de leur planète : angle, et 2e cercle pour les plus lointaines
@@ -34,7 +34,7 @@
     var M = MAP[sys]; if(!M) return null; name = String(name || ''); var m = /^(.*?)\s+Lagrange Point (\d)/i.exec(name), g = /^(\w+) Gateway/i.exec(name), q, k;
     var fam = (m ? m[1] : name).replace(/^Pyro II$/, 'Monox').replace(/^Pyro III$/, 'Bloom').replace(/^Pyro VI$/, 'Terminus').toLowerCase();
     if(g) return M.g[g[1]] || null;
-    if(m){ q = pl(sys, fam); if(!q) return null; k = +m[2]; var o = M.l[fam] && M.l[fam][k], R = size(fam) + 28; return k === 1 ? [q[0] - R, q[1]] : k === 2 ? [q[0] + R, q[1]] : [q[0], o || q[1] + (k === 3 ? 180 : k === 4 ? -60 : 60)]; }
+    if(m){ q = pl(sys, fam); if(!q) return null; k = +m[2]; var o = M.l[fam] && M.l[fam][k], R = size(fam) + 24; return k === 1 ? [q[0] - R, q[1]] : k === 2 ? [q[0] + R, q[1]] : [q[0], o || q[1] + (k === 3 ? 180 : k === 4 ? -60 : 60)]; }
     q = pl(sys, fam); if(q) return q; k = Object.keys(M.st).filter(function(x){ return x.toLowerCase() === fam; })[0]; return k ? M.st[k] : null;
   }
   function planets(sys){ var o = {}, P = (MAP[sys] || { pl:{} }).pl; Object.keys(P).forEach(function(n){ o[n.toLowerCase()] = { n:n, r:P[n][0], a:P[n][1], on:P[n][2] }; }); return o; }
@@ -44,7 +44,7 @@
     var l = Math.hypot(B[0] - A[0], B[1] - A[1]) * .3, un = function(p, c){ var x = p[0] - c[0], y = p[1] - c[1], k = Math.hypot(x, y) || 1; return [p[0] + x / k * l, p[1] + y / k * l]; }, a = un(A, ca), b = un(B, cb), P = [];
     for(var i = 0; i <= 24; i++){ var u = i / 24, v = 1 - u; P.push([0, 1].map(function(j){ return v * v * v * A[j] + 3 * v * v * u * a[j] + 3 * v * u * u * b[j] + u * u * u * B[j]; })); } return P;
   }
-  function size(n){ return RAD[String(n || '').toLowerCase()] || 20; }
+  function size(n){ return RAD[String(n || '').toLowerCase()] || 12; }
   function ez(e){ e = e < 0 ? 0 : e > 1 ? 1 : e; return e < .5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2; }
   function cl(v, a, b){ return v < a ? a : v > b ? b : v; }
   function gen(name){ var s = 7; for(var i = 0; i < name.length; i++) s = (s * 31 + name.charCodeAt(i)) % 2147483647 || 7; return function(){ return (s = s * 16807 % 2147483647) / 2147483647; }; }
@@ -109,20 +109,20 @@
         for(i = 0; i < S.belt.length; i++){ u = S.belt[i]; a = u[0] + T * .012 + (1 - e0) * 2; put(tone, X + Math.cos(a) * u[1] * s * e0, Y + Math.sin(a) * u[1] * SQ * s * e0, cl(1.5 * Math.sqrt(s), 1, 2) * tn, (u[2] * .62 + glow(ang(a)) * .6) * e0); }
         if(sw >= 0) for(i = 0; i < 420; i++){ q = RAND[i] * .9; rr = Math.sqrt(RAND[i + 420]) * 420; put(i % 5 ? tone : 1, X + Math.cos(sw - q) * rr * s, Y + Math.sin(sw - q) * rr * SQ * s, 1.3 * tn, Math.pow(1 - q / .9, 2) * .75 * e0); }
         // soleil : une boule de lumière et sa couronne
-        var SR = 19 * s, sp = sphere('soleil' + S.n, 700), sn = Math.round(cl(SR * SR * 1.4, 60, 700)); for(i = 0; i < sn; i++){ p = sp[i]; a = T * .25; x = p[0] * Math.cos(a) + p[2] * Math.sin(a); var z = -p[0] * Math.sin(a) + p[2] * Math.cos(a); if(z > 0) continue; put(i % 3 ? 1 : tone, X + x * SR * e0, Y + p[1] * SR * e0, cl(SR / 12, 1.1, 2.2) * tn, (.5 - z * .55) * e0); }
+        var SR = Math.max(6, SUN * s), sp = sphere('soleil' + S.n, 700), sn = Math.round(cl(SR * SR * 1.4, 60, 700)); for(i = 0; i < sn; i++){ p = sp[i]; a = T * .25; x = p[0] * Math.cos(a) + p[2] * Math.sin(a); var z = -p[0] * Math.sin(a) + p[2] * Math.cos(a); if(z > 0) continue; put(i % 3 ? 1 : tone, X + x * SR * e0, Y + p[1] * SR * e0, cl(SR / 12, 1.1, 2.2) * tn, (.5 - z * .55) * e0); }
         for(i = 0; i < 170; i++){ q = (RAND[i] + T * (.1 + RAND[i + 200] * .12)) % 1; a = RAND[i + 400] * PI2; rr = SR * (1.02 + q * 1.35); put(tone, X + Math.cos(a) * rr * e0, Y + Math.sin(a) * rr * e0, 1.3 * tn, (1 - q) * .6 * e0); }
         S.pl.forEach(function(P, pi){
           var e = ez(bk * 1.35 - .12 - pi * .09), isH = hot && hot === P.k, tw = (1 - e) * 1.4;
           // orbite : des points qui défilent, plus vifs dans le sillage de l'astre
-          if(P.on){ var O = S.pl.filter(function(q){ return q.k === P.on; })[0]; if(O) for(i = 0; i < 44; i++){ a = i / 44 * PI2 + T * .05; put(tone, sx(O.x + Math.cos(a) * 58), sy(O.y + Math.sin(a) * 58 * .8), 1.1 * tn, .22 * e); } }
+          if(P.on){ var O = S.pl.filter(function(q){ return q.k === P.on; })[0]; if(O) for(i = 0; i < 44; i++){ a = i / 44 * PI2 + T * .05; put(tone, sx(O.x + Math.cos(a) * MOONR), sy(O.y + Math.sin(a) * MOONR * .8), 1.1 * tn, .22 * e); } }
           else { var n = Math.round(cl(P.r * s * .8, 60, 380)), of = T * .05 * 120 / P.r; for(i = 0; i < n; i++){ a = i / n * PI2 + of; q = ang(P.a + tw - a); put(tone, X + Math.cos(a) * P.r * s, Y + Math.sin(a) * P.r * SQ * s, 1.25 * tn, (.13 + (isH ? .3 : 0) + .62 * Math.exp(-q * 1.7) + glow(ang(a)) * .55) * e); } }
-          a = P.a + tw; x = X + Math.cos(a) * P.r * s; y = Y + Math.sin(a) * P.r * SQ * s; var R = P.R * s * (.3 + .7 * e); if(x < -R * 2 || x > W + R * 2 || y < -R * 2 || y > H + R * 2) return;
+          a = P.a + tw; x = X + Math.cos(a) * P.r * s; y = Y + Math.sin(a) * P.r * SQ * s; var R = Math.max(3.6, P.R * s) * (.3 + .7 * e); if(x < -R * 2 || x > W + R * 2 || y < -R * 2 || y > H + R * 2) return;
           ball(P, x, y, R, X - x, Y - y, e, T, tone, isH, tn);
           if(sw >= 0 && glow(ang(P.a)) > .55 || isH) for(i = 0; i < 64; i++){ a = i / 64 * PI2; q = (T * .8) % 1; rr = R * 1.22 + q * 13; put(1, x + Math.cos(a) * rr, y + Math.sin(a) * rr, 1.6 * tn, (1 - q) * .9); }
         });
       });
       var e1 = ez(bk * 1.3 - .5); if(e1 > 0){
-        Wd.moons.forEach(function(m){ ball(m, sx(m.x), sy(m.y), m.R * s, -(m.x - m.ox), -(m.y - m.oy) - 20, e1, T, m.tone || 0, false, tn); for(i = 0; i < 40; i++){ a = i / 40 * PI2; put(m.tone || 0, sx(m.ox + Math.cos(a) * m.or), sy(m.oy + Math.sin(a) * m.or * .8), 1 * tn, .16 * e1); } });
+        Wd.moons.forEach(function(m){ ball(m, sx(m.x), sy(m.y), Math.max(2.4, m.R * s), -(m.x - m.ox), -(m.y - m.oy) - 20, e1 * (m.dim || 1), T, m.tone || 0, false, tn); for(i = 0; i < 40; i++){ a = i / 40 * PI2; put(m.tone || 0, sx(m.ox + Math.cos(a) * m.or), sy(m.oy + Math.sin(a) * m.or * .8), 1 * tn, .16 * e1 * (m.dim || 1)); } });
         Wd.lps.forEach(function(p){ x = sx(p[0]); y = sy(p[1]); q = 2.6; [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function(o){ put(0, x + o[0] * q, y + o[1] * q, 1.4 * tn, .5 * e1); }); });
         Wd.gates.forEach(function(G){ x = sx(G.x); y = sy(G.y); var R = (G.key ? 21 : 11) * cl(s, .75, 1.6), n = G.key ? 74 : 36, an = G.key ? (G.a || 0) : .35, fl = G.key ? .42 : .55; for(i = 0; i < n; i++){ a = i / n * PI2 + T * .3; var ex = Math.cos(a) * R * fl, ey = Math.sin(a) * R, ca = Math.cos(an), sa = Math.sin(an); put(3, x + ex * ca - ey * sa, y + ex * sa + ey * ca, (G.key ? 1.9 : 1.4) * tn, (G.key ? .95 : .55) * e1); }
           if(G.key) for(i = 0; i < 110; i++){ q = (RAND[i] + T * .3) % 1; a = RAND[i + 300] * PI2 + q * 4; rr = R * (1 - q) * .92; ex = Math.cos(a) * rr * fl; ey = Math.sin(a) * rr; put(i % 4 ? 3 : 1, x + ex * Math.cos(an) - ey * Math.sin(an), y + ex * Math.sin(an) + ey * Math.cos(an), 1.3 * tn, q * .85 * e1); } });
@@ -136,7 +136,7 @@
           if(lit && i % 2){ var nn = p[2] + 1.57, w2 = Math.sin(u * px / 17 - T * 3) * 4.2; put(0, x + Math.cos(nn) * w2, y + Math.sin(nn) * w2, 1.5 * tn, .75 * e1); } }
         // le vaisseau : il trace la route, puis la reparcourt tant qu'on la regarde
         if(es >= 1 && !doneAt) doneAt = now; if(es < 1) doneAt = 0; u = es < 1 ? es : RM ? 1 : ((now - doneAt) / 1000 / cl(px / 95, 5, 14)) % 1; p = at(rt, u); if(es >= 1 && rm < 1) p = at(rt, 1);
-        if(rm > .5){ x = sx(p[0]); y = sy(p[1]); var Hl = hull(), ca = Math.cos(p[2]), sa = Math.sin(p[2]), sc = 13 * cl(Math.sqrt(s), .85, 1.35), fd = es >= 1 ? Math.min(1, u * 12, (1 - u) * 12) : 1; for(i = 0; i < Hl.length; i++){ var h = Hl[i], f = -h[2], si2 = h[0] * .8 + h[1] * .45; put(1, x + (f * ca - si2 * sa) * sc, y + (f * sa + si2 * ca) * sc, 1.35 * tn, .95 * e1 * fd); }
+        if(rm > .5){ x = sx(p[0]); y = sy(p[1]); var Hl = hull(), ca = Math.cos(p[2]), sa = Math.sin(p[2]), sc = 10 * (Wd.ship || 1) * cl(Math.sqrt(s), .85, 1.35), fd = es >= 1 ? Math.min(1, u * 12, (1 - u) * 12) : 1; for(i = 0; i < Hl.length; i++){ var h = Hl[i], f = -h[2], si2 = h[0] * .8 + h[1] * .45; put(1, x + (f * ca - si2 * sa) * sc, y + (f * sa + si2 * ca) * sc, 1.35 * tn, .95 * e1 * fd); }
           for(i = 0; i < 26; i++){ q = (RAND[i] + T * 2) % 1; put(0, x - ca * sc * (1.1 + q * 2.2) + (RAND[i + 60] - .5) * 5 * sa, y - sa * sc * (1.1 + q * 2.2) - (RAND[i + 60] - .5) * 5 * ca, 1.6 * tn, (1 - q) * .9 * fd * e1); } }
       }
       // tout est peint d'un coup, une couleur après l'autre
@@ -195,5 +195,5 @@
   }
   /* petite route de démonstration (film de l'overlay) : lieu a → lieu b de Stanton */
   function demo(cv){ var W = plain(), A = scene(cv), S; W.sys = W.sys.filter(function(x){ return x.n === 'Stanton'; }); S = W.sys[0]; A.world(W); return { at:function(a, b, v){ var p = S.pl[a], q = S.pl[b], P = [], dx = q.x - p.x, dy = q.y - p.y; for(var i = 0; i <= 24; i++){ var u = i / 24, mx = (p.x + q.x) / 2 - dy * .22, my = (p.y + q.y) / 2 + dx * .22; P.push([(1 - u) * (1 - u) * p.x + 2 * (1 - u) * u * mx + u * u * q.x, (1 - u) * (1 - u) * p.y + 2 * (1 - u) * u * my + u * u * q.y]); } var r = cv.offsetHeight / Math.max(1, cv.offsetWidth), wd = Math.max(880, 600 / r); A.view({ x:S.cx - wd / 2, y:S.cy - wd * r / 2, w:wd, h:wd * r }); A.route(P); A.prog(v); }, stop:A.stop }; }
-  w.CUStars = { demo:demo, world:world, scene:scene, atlas:atlas, size:size, sphere:sphere, ORDER:ORDER, MAP:MAP, planets:planets, spot:spot, tube:tube, moon:function(n){ return MOON[String(n || '').toLowerCase()] || null; } };
+  w.CUStars = { demo:demo, world:world, scene:scene, atlas:atlas, size:size, moonR:MOONR, sphere:sphere, ORDER:ORDER, MAP:MAP, planets:planets, spot:spot, tube:tube, moon:function(n){ return MOON[String(n || '').toLowerCase()] || null; } };
 })();

@@ -17,14 +17,14 @@
   /* ------------------------------------------------------------------ textes */
   var TXT = {
     fr:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Accueil', market:'Market', orders:'Le pont', company:'Ma boutique', org:'Organisation', courier:'Coursier', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', create:'Créer', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
+      nav:{ radio:'Radio', arcade:'Échecs', landing:'Accueil', market:'Market', orders:'Le pont', company:'Ma boutique', org:'Organisation', courier:'Coursier', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', create:'Créer', seller:'Mon shop', admin:'Gestion', faq:'FAQ', ingame:'Overlay', rank:'Classement', more:'Plus' },
       co:{ k:'Ma boutique', shop:'Shop', courier:'Livraisons', profile:'Profil', lead:'Ton shop, tes livraisons et ton dossier pilote, au même endroit.' },
       extra:{ profile:'Mon profil', pilot:'Profil pilote', shops:'Shops' },
       dash:{ cur:['Commandes en cours','Le suivi en direct de tes livraisons.'], again:['Commander à nouveau','Tes dernières livraisons, en un clic.'],
              fresh:['Nouveautés du marché','Les dernières annonces publiées par des joueurs.'], hist:['Historique','Toutes tes commandes livrées ou annulées.'],
              all:'Tout le marché', full:'Historique complet', show:'Afficher', hide:'Masquer',
              none:['Aucune commande en cours','Le prochain cargo n\'attend que toi.'] },
-      navSec:'Navigation', online:'en ligne', local:'heure locale', off:'Hors service', radio:'Radio', arcade:'Arcade', radioOn:'À l\'antenne', arcadeS:'3 jeux', arcadeM:'Échecs', login:'Se connecter',
+      navSec:'Navigation', online:'en ligne', local:'heure locale', off:'Hors service', radio:'Radio', arcade:'Échecs', radioOn:'À l\'antenne', login:'Se connecter',
       hello:['Bonne nuit','Bonjour','Bon après-midi','Bonsoir'], term:'Terminal client · en ligne',
       newOrder:'Nouvelle commande', wanted:'Chercher un objet',
       none:'Aucune commande en cours. Le marché t\'attend.', one:'<b>1 commande</b> en cours', many:'<b>{n} commandes</b> en cours',
@@ -66,14 +66,14 @@
       }
     },
     en:{
-      nav:{ radio:'Radio', arcade:'Arcade', landing:'Home', market:'Market', orders:'Bridge', company:'My shop', org:'Organization', courier:'Courier', jobs:'Jobs', trade:'Trade', refinery:'Refinery', create:'Create', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
+      nav:{ radio:'Radio', arcade:'Chess', landing:'Home', market:'Market', orders:'Bridge', company:'My shop', org:'Organization', courier:'Courier', jobs:'Jobs', trade:'Trade', refinery:'Refinery', create:'Create', seller:'My shop', admin:'Manage', faq:'FAQ', ingame:'Overlay', rank:'Leaderboard', more:'More' },
       co:{ k:'My shop', shop:'Shop', courier:'Deliveries', profile:'Profile', lead:'Your shop, your deliveries and your pilot file, in one place.' },
       extra:{ profile:'My profile', pilot:'Pilot profile', shops:'Shops' },
       dash:{ cur:['Orders in progress','Live tracking of your deliveries.'], again:['Order again','Your latest deliveries, one click away.'],
              fresh:['Fresh on the market','The latest listings posted by players.'], hist:['History','All your delivered or cancelled orders.'],
              all:'Whole market', full:'Full history', show:'Show', hide:'Hide',
              none:['No order in progress','The next cargo is waiting for you.'] },
-      navSec:'Navigation', online:'online', local:'local time', off:'Off duty', radio:'Radio', arcade:'Arcade', radioOn:'On air', arcadeS:'3 games', arcadeM:'Chess', login:'Sign in',
+      navSec:'Navigation', online:'online', local:'local time', off:'Off duty', radio:'Radio', arcade:'Chess', radioOn:'On air', login:'Sign in',
       hello:['Good night','Good morning','Good afternoon','Good evening'], term:'Client terminal · online',
       newOrder:'New order', wanted:'Find an item',
       none:'No order in progress. The market is waiting.', one:'<b>1 order</b> in progress', many:'<b>{n} orders</b> in progress',
@@ -146,7 +146,7 @@
     profile:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/>',
     radio:'<rect x="3.5" y="8" width="17" height="11.5"/><path d="M7 8 16 3.5"/><circle cx="15.5" cy="13.75" r="2.6"/><path d="M7 12h3M7 15.5h3"/>',
     refinery:'<path d="M5 21V10l4 3V9l4 3V7l6 4v10z"/><path d="M15 4c0-1.2 1-2 2-2M19 5c0-1 .6-1.6 1.4-1.8"/><path d="M8 17h2M13 17h2"/>',
-    arcade:'<path d="M7 9h10a4 4 0 0 1 4 4v1.5a3 3 0 0 1-5.4 1.8L14.5 15h-5l-1.1 1.3A3 3 0 0 1 3 14.5V13a4 4 0 0 1 4-4z"/><path d="M8 11.5v3M6.5 13h3"/><path d="M15.5 12.5h.01M17.5 14h.01"/>'
+    arcade:'<path d="M8 20h9M9.5 17h6.5c.5-6-1.5-9.5-5-11l-1-2-1 2.5c-2 1.200-3.5 3-4 5l2 1.5 3-1c-.5 2-1.5 3-1.5 5z"/>'
   };
   var ITEMS = ['landing','orders','market','jobs','trade','refinery','company','org','rank','admin','faq','ingame','more'];
   var MOBILE_MORE = ['trade','refinery','org','rank','admin','faq','ingame'];
@@ -186,7 +186,7 @@
     html += '<div class="cu-nav-sp"></div>' +
       '<div class="cu-rail-sec cu-off-sec" data-t="off"></div>' +
       '<button type="button" class="cu-nav-btn cu-off-b" data-k="radio" data-mp-panel><span class="cu-ic">' + svg('radio') + '</span><span class="cu-nav-l"></span><span class="cu-off-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>' +
-      '<button type="button" class="cu-nav-btn cu-off-b" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span class="cu-nav-l"></span><small class="cu-off-s" data-t="arcadeS"></small></button>' +
+      '<button type="button" class="cu-nav-btn cu-off-b" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span class="cu-nav-l"></span></button>' +
       '<div class="cu-rail-foot">' +
         '<div class="cu-st"><i></i><b id="cuOnline">0</b><span data-t="online"></span></div>' +
         '<div class="cu-st cu-clock"><span id="cuClock">--:--</span><span data-t="local"></span></div>' +
@@ -777,8 +777,7 @@
     var on = window.CUMusic && window.CUMusic.playing();
     html += '<div class="cu-more-sec">' + esc(t.off) + '</div>' +
       '<button type="button" class="cu-more-it" data-k="radio" data-mp-panel><span class="cu-ic">' + svg('radio') + '</span><span>' + esc(t.radio) + '</span>' + (on ? '<small class="cu-more-on">' + esc(t.radioOn) + '</small>' : '') + '</button>' +
-      // arcade : sur téléphone / tablette, on y va pour les échecs (les jeux d'action restent sur ordinateur)
-      (CUSTOM.arcade && window.CUArcade ? '<button type="button" class="cu-more-it' + (activeKey() === 'arcade' ? ' on' : '') + '" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span>' + esc(t.arcade) + '</span><small>' + esc(window.CUArcade.desktop() ? t.arcadeS : t.arcadeM) + '</small></button>' : '');
+      (CUSTOM.arcade && window.CUArcade ? '<button type="button" class="cu-more-it' + (activeKey() === 'arcade' ? ' on' : '') + '" data-k="arcade"><span class="cu-ic">' + svg('arcade') + '</span><span>' + esc(t.arcade) + '</span></button>' : '');
     m.innerHTML = html + '</div>';
     m.hidden = false;
   }

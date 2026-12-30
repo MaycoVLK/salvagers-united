@@ -426,7 +426,7 @@
     var m = d.createElement('div'); m.className = 'cu-jmodal'; m.id = 'cuJobModal';
     m.innerHTML = '<div class="cu-jmodal-card ' + (cls || '') + '" role="dialog" aria-modal="true"><button type="button" class="modal-close" data-j="x" aria-label="Fermer">✕</button>' + html + '</div>';
     d.body.appendChild(m);
-    m.addEventListener('click', function(e){ if(e.target === m) closeModal(); });
+    m.addEventListener('click', function(e){ if(e.target === m && !m.querySelector('.cu-jf')) closeModal(); });   // un clic à côté ferme une fiche, jamais une création en cours
     m.addEventListener('click', onClick);
     d.body.classList.add('cu-modal-open');
     return m;

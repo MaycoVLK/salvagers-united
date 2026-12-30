@@ -105,6 +105,30 @@
   w.addEventListener('cu-look', function(){ requestAnimationFrame(function(){ ALL.forEach(function(e){ e.pen = pen(e.el); e.still = 0; }); go(); }); });
   if(!customElements.get('cu-pt')) customElements.define('cu-pt', class extends HTMLElement { connectedCallback(){ var t = this; if(t.__pt){ ALL.add(t.__pt); go(); return; } t.querySelectorAll('canvas').forEach(function(c){ c.remove(); }); requestAnimationFrame(function(){ if(t.isConnected && !t.__pt) t.__pt = new Dot(t); }); } });
 
+  /* une scène libre en points : loop(canvas, dessin) ; dessin(o) reçoit o = { W, H, T, dt, put(couleur, x, y, taille, opacité), still }
+     couleurs : 0 le style, 1 l'encre, 2 danger, 3 info, 4 ok. S'arrête hors écran et onglet caché ; image fixe en mouvement réduit. */
+  function loop(cv, fn){
+    var g = cv.getContext('2d'), B = [[], [], [], [], []], pn = null, COL = [], id = 0, seen = false, dead = false, t0 = 0, last2 = 0, io, ro;
+    var o = { W:0, H:0, T:0, dt:0, still:RM, put:function(c, x, y, s, a){ if(a > .03) B[c].push(x, y, s, a > 1 ? 1 : a); } };
+    function draw(now){
+      var W = cv.offsetWidth, H = cv.offsetHeight, D = Math.min(w.CUDots.slow ? 1 : 1.5, w.devicePixelRatio || 1), i, c; if(!W || !H) return;
+      if(cv.width !== Math.round(W * D) || cv.height !== Math.round(H * D)){ cv.width = Math.round(W * D); cv.height = Math.round(H * D); }
+      if(!pn){ pn = pen(cv); var cs = getComputedStyle(cv), v = function(n, f){ return cs.getPropertyValue(n).trim() || f; }; COL = [pn.a, pn.ink, v('--danger', '#ff5a48'), v('--info', pn.a2), v('--ok', '#39d98a')]; }
+      if(!t0) t0 = now; o.dt = Math.min(.05, (now - (last2 || now)) / 1000); last2 = now; o.T = RM ? 5 : (now - t0) / 1000; o.W = W; o.H = H; for(c = 0; c < 5; c++) B[c].length = 0;
+      fn(o); g.setTransform(D, 0, 0, D, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H);
+      if(pn.look === 'neon'){ g.fillStyle = pn.a2; for(c = 0; c < 2; c++) for(i = 0; i < B[c].length; i += 4){ g.globalAlpha = B[c][i + 3] * .4; g.fillRect(B[c][i] - B[c][i + 2] / 2 + 1.3, B[c][i + 1] - B[c][i + 2] / 2 + .7, B[c][i + 2], B[c][i + 2]); } }
+      for(c = 0; c < 5; c++){ var b = B[c], la = -1; g.fillStyle = COL[c]; for(i = 0; i < b.length; i += 4){ var al = Math.round(b[i + 3] * 16) / 16; if(al !== la) g.globalAlpha = la = al; g.fillRect(b[i] - b[i + 2] / 2, b[i + 1] - b[i + 2] / 2, b[i + 2], b[i + 2]); } }
+      if(pn.look === 'retro') lines(g, W, H, D); g.globalAlpha = 1;
+    }
+    function kick(){ if(!id && !dead && seen && !d.hidden) id = requestAnimationFrame(tk); }
+    function tk(now){ id = 0; if(dead) return; if(!cv.isConnected){ stop(); return; } if(now - last2 >= (w.CUDots.slow ? 31 : 14)) draw(now); if(!RM) kick(); }
+    function re(){ pn = null; requestAnimationFrame(kick); } function vis(){ last2 = 0; kick(); }
+    function stop(){ dead = true; cancelAnimationFrame(id); if(io) io.disconnect(); if(ro) ro.disconnect(); w.removeEventListener('cu-look', re); d.removeEventListener('visibilitychange', vis); }
+    w.addEventListener('cu-look', re); d.addEventListener('visibilitychange', vis);
+    if(w.IntersectionObserver) (io = new IntersectionObserver(function(e){ seen = e[e.length - 1].isIntersecting; last2 = 0; kick(); })).observe(cv); else seen = true; if(w.ResizeObserver) (ro = new ResizeObserver(kick)).observe(cv); kick();
+    return { stop:stop, kick:kick, reset:function(){ t0 = 0; } };
+  }
+
   /* ---------- le HTML prêt à poser ---------- */
   function icon(x, att){ x = String(x || 'crate'); return x.charAt(0) === '<' ? '<cu-pt' + (att ? ' ' + att : '') + '>' + (/^<svg/.test(x) ? x : '<svg viewBox="0 0 24 24" aria-hidden="true">' + x + '</svg>') + '</cu-pt>' : '<cu-pt k="' + esc(x) + '"' + (att ? ' ' + att : '') + '></cu-pt>'; }
   function empty(o){ return '<div class="pt-empty' + (o.cls ? ' ' + esc(o.cls) : '') + '" data-pt-host>' + icon(o.svg || o.k, 'live') + (o.t ? '<b>' + esc(o.t) + '</b>' : '') + (o.s ? '<p>' + esc(o.s) + '</p>' : '') + (o.btn || '') + '</div>'; }
@@ -115,5 +139,5 @@
     if(s.k !== k){ s.k = k; s.el.classList.toggle('is-off', !k); if(k){ var f = k === 'emblem' ? P.shape.mascot({ free:1 }) : P.shape.solo(k); f.lens = 1; s.E.go(f, { dur:1100 }); } }
     return s;
   }
-  w.CUDots = { icon:icon, empty:empty, side:side, pen:pen, lines:lines, scan:function(){ return '<cu-pt k="scan" class="pt-scan"></cu-pt>'; }, reduced:RM, slow:OVL };
+  w.CUDots = { icon:icon, empty:empty, loop:loop, side:side, pen:pen, lines:lines, scan:function(){ return '<cu-pt k="scan" class="pt-scan"></cu-pt>'; }, reduced:RM, slow:OVL };
 })();

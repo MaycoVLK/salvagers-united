@@ -593,149 +593,15 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
    ===================================================================== */
 .cu-arc{ gap:var(--s6) !important; padding-top:8px; }
 .cu-arc-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:var(--s6); flex-wrap:wrap; padding-bottom:var(--s5); border-bottom:1px solid var(--line); }
-.cu-arc-hc{ max-width:640px; }
-.cu-arc-h1{ margin:12px 0 8px; font-family:var(--f-hud); font-weight:700; font-size:clamp(1.7rem, 1.2rem + 1.4vw, 2.4rem); letter-spacing:.06em; text-transform:uppercase; line-height:1.05; color:var(--text); }
-.cu-arc-h1 span{ color:var(--accent); }
-.cu-arc-hc p{ margin:0; color:var(--text-2); font-size:var(--fs-sm, .92rem); max-width:56ch; }
 
 @keyframes cuArcIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
-.cu-arc-vis{ all:unset; box-sizing:border-box; position:relative; display:block; aspect-ratio:32 / 15; cursor:pointer; overflow:hidden; border-bottom:1px solid var(--line);
-  background:radial-gradient(120% 90% at 70% 40%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%), var(--bg); }
-.cu-arc-vis:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
-.cu-arc-vis svg{ position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:var(--accent); stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
-.cu-arc-play{ position:absolute; right:12px; bottom:12px; display:grid; place-items:center; width:38px; height:38px; background:var(--accent); color:var(--on-accent); font-size:.8rem;
-  clip-path:polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); opacity:0; transform:translateY(6px); transition:opacity .2s var(--ease), transform .2s var(--ease); }
-.cu-arc-gc:hover .cu-arc-play, .cu-arc-vis:focus-visible .cu-arc-play{ opacity:1; transform:none; }
 .cu-arc-role{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
-.cu-arc-go{ align-self:flex-start; }
 
 /* Soute et Embuscade dans Pyro : mêmes matières que les jeux (dégradés du thème, lueurs, coques ombrées) */
-.cu-arc-vis .s-scene, .cu-arc-vis .p-scene{ stroke-width:1; }
-.cu-arc-vis .k-stars circle{ fill:var(--text-2); stroke:none; opacity:.55; }
-.cu-arc-vis .s-pl .at{ fill:none; stroke:color-mix(in srgb, var(--accent) 60%, transparent); stroke-width:2; filter:drop-shadow(0 0 4px var(--accent)); }
-.cu-arc-vis .s-st{ stroke:color-mix(in srgb, var(--accent) 45%, transparent); fill:color-mix(in srgb, var(--accent) 8%, var(--bg)); }
-.cu-arc-vis .s-st .bl{ fill:var(--danger, #ff5a4f); stroke:none; animation:cuArcBlink 1.4s steps(1) infinite; }
-.cu-arc-vis .s-chev{ stroke:color-mix(in srgb, var(--accent) 35%, transparent); animation:cuArcChev 1.4s linear infinite; }
-.cu-arc-vis .s-ship *, .cu-arc-vis .p-iron *{ vector-effect:non-scaling-stroke; }
-.cu-arc-vis .s-ship .h, .cu-arc-vis .p-iron .h{ fill:url(#sHull); stroke:var(--accent); stroke-width:1.4; }
-.cu-arc-vis .p-iron .h{ fill:url(#pHull); }
-.cu-arc-vis .s-ship .ln, .cu-arc-vis .p-iron .ln{ stroke:var(--line-2); }
-.cu-arc-vis .s-ship .bay{ fill:var(--bg); stroke:var(--ok); }
-.cu-arc-vis .s-ship .bg{ stroke:color-mix(in srgb, var(--ok) 30%, transparent); }
-.cu-arc-vis .s-ship .sl, .cu-arc-vis .p-iron .sl{ fill:var(--bg2); stroke:color-mix(in srgb, var(--accent) 70%, transparent); }
-.cu-arc-vis .s-ship .door{ fill:var(--bg); stroke:none; }
-.cu-arc-vis .s-ship .dr{ stroke:var(--ok); stroke-dasharray:6 6; animation:cuArcDash 1.2s linear infinite; }
-.cu-arc-vis .s-ship .hz, .cu-arc-vis .p-iron .hz{ stroke:var(--warn, #ffc94a); stroke-width:1.4; }
-.cu-arc-vis .s-ship .gl, .cu-arc-vis .p-iron .gl{ fill:color-mix(in srgb, var(--info, #5ec8ff) 70%, transparent); stroke:none; }
-.cu-arc-vis .s-ship .eng, .cu-arc-vis .p-iron .eng{ fill:color-mix(in srgb, var(--accent) 55%, transparent); stroke:none; }
-.cu-arc-vis .s-eng, .cu-arc-vis .p-eng, .cu-arc-vis .p-fg, .cu-arc-vis .p-thr{ stroke:none; animation:cuArcFlick .12s steps(2) infinite alternate; }
-.cu-arc-vis .s-bayg{ stroke:none; opacity:.35; animation:cuArcBay 3s var(--ease) infinite; }
-.cu-arc-vis .s-nav{ stroke:none; animation:cuArcBlink 1.4s steps(1) infinite; } .cu-arc-vis .s-nav.g{ animation-delay:.7s; }
-.cu-arc-vis .s-beam .cone{ stroke:none; }
-.cu-arc-vis .s-beam .hx{ stroke:color-mix(in srgb, var(--info, #5ec8ff) 85%, transparent); stroke-width:.9; stroke-dasharray:5 3; animation:cuArcDash .5s linear infinite reverse; }
-.cu-arc-vis .s-beam .h2{ animation-duration:.7s; }
-.cu-arc-vis .s-beam .core{ stroke:rgba(255,255,255,.6); stroke-width:.8; }
-.cu-arc-vis .s-beam, .cu-arc-vis .s-emit, .cu-arc-vis .s-held{ animation:cuArcHum .18s ease-in-out infinite alternate; stroke:none; }
-.cu-arc-vis .s-tur{ fill:var(--bg2); stroke:var(--info, #5ec8ff); stroke-width:1.2; }
-.cu-arc-vis .s-cr rect{ stroke:none; } .cu-arc-vis .s-cr .ol{ fill:none; stroke:var(--accent); stroke-width:1; } .cu-arc-vis .s-cr .ol.w{ stroke:var(--warn, #ffc94a); }
-.cu-arc-vis .s-cr .cc{ fill:color-mix(in srgb, var(--accent) 55%, var(--bg2)); } .cu-arc-vis .s-cr .rb{ stroke:color-mix(in srgb, var(--accent) 55%, transparent); stroke-width:.8; }
-.cu-arc-vis .s-cr text{ fill:var(--text); stroke:none; font:600 7px var(--f-mono, monospace); text-anchor:middle; }
-.cu-arc-vis .s-cr.held .ol{ stroke:var(--info, #5ec8ff); stroke-width:1.4; }
-.cu-arc-vis .s-cr.held, .cu-arc-vis .s-held{ transform-box:fill-box; transform-origin:center; }
-.cu-arc-vis .s-cr.c2{ animation:cuArcDrift2 7s ease-in-out infinite; } .cu-arc-vis .s-cr.c3{ animation:cuArcDrift2 9s ease-in-out infinite reverse; } .cu-arc-vis .s-cr.c4{ animation:cuArcDrift2 6s ease-in-out infinite; }
-.cu-arc-vis .s-rock polygon{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 16%, var(--bg)); stroke:var(--danger, #ff5a4f); }
-.cu-arc-vis .s-rock .ring{ fill:none; stroke:var(--danger, #ff5a4f); stroke-dasharray:3 3; opacity:.7; animation:cuArcDash 1.6s linear infinite; }
-.cu-arc-vis .s-del .rg{ fill:none; stroke:var(--ok); stroke-width:1.4; transform-box:fill-box; transform-origin:center; animation:cuArcBoom 3s var(--ease) infinite; }
-.cu-arc-vis .s-del text{ fill:var(--ok); stroke:none; font:700 9px var(--f-hud, sans-serif); filter:drop-shadow(0 0 3px var(--ok)); animation:cuArcFloat 3s var(--ease) infinite; }
-.cu-arc-vis .p-cor{ stroke:none; animation:cuArcHum 2.4s ease-in-out infinite alternate; } .cu-arc-vis .p-sun{ stroke:none; }
-.cu-arc-vis .p-pl circle{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 5%, var(--bg)); stroke:none; }
-.cu-arc-vis .p-pl .rim{ stroke:var(--accent); stroke-width:1.6; filter:drop-shadow(0 0 4px var(--accent)); }
-.cu-arc-vis .p-rk{ fill:url(#pRk); stroke:color-mix(in srgb, var(--accent) 30%, transparent); } .cu-arc-vis .p-rk.far{ opacity:.6; animation:cuArcDrift2 9s ease-in-out infinite; }
-.cu-arc-vis .p-shd{ fill:color-mix(in srgb, var(--ok) 6%, transparent); stroke:color-mix(in srgb, var(--ok) 70%, transparent); stroke-width:1.2; filter:drop-shadow(0 0 4px var(--ok)); animation:cuArcHum 1.6s ease-in-out infinite alternate; }
-.cu-arc-vis .p-hor{ stroke:var(--accent); stroke-width:.9; } .cu-arc-vis .p-hor polygon{ fill:color-mix(in srgb, var(--accent) 12%, var(--bg2)); } .cu-arc-vis .p-hor .fu{ fill:url(#pHor); }
-.cu-arc-vis .p-hor .cp, .cu-arc-vis .p-foe .cp{ fill:color-mix(in srgb, var(--info, #5ec8ff) 70%, transparent); stroke:none; }
-.cu-arc-vis .p-bolt{ stroke:var(--warn, #ffc94a); stroke-width:2.4; filter:drop-shadow(0 0 3px var(--warn, #ffc94a)); animation:cuArcShot .9s linear infinite; } .cu-arc-vis .p-bolt.b2{ animation-delay:.45s; }
-.cu-arc-vis .p-foe polygon{ fill:url(#pFoe); stroke:var(--danger, #ff5a4f); stroke-width:1.2; vector-effect:non-scaling-stroke; }
-.cu-arc-vis .p-foe.f1, .cu-arc-vis .p-fg.f1{ animation:cuArcBob 2.2s ease-in-out infinite; } .cu-arc-vis .p-foe.f2, .cu-arc-vis .p-fg.f2{ animation:cuArcBob 2.8s ease-in-out infinite reverse; } .cu-arc-vis .p-foe.f3, .cu-arc-vis .p-fg.f3{ animation:cuArcBob 3.2s ease-in-out infinite; }
-.cu-arc-vis .p-eb{ stroke:none; animation:cuArcShotL 1.3s linear infinite; } .cu-arc-vis .p-eb.e2{ animation-delay:.6s; }
-.cu-arc-vis .p-boom{ transform-box:fill-box; transform-origin:center; animation:cuArcBoom2 2s var(--ease) infinite; stroke:none; }
-.cu-arc-vis .p-boom .ring{ fill:none; stroke:var(--warn, #ffc94a); stroke-width:1.2; } .cu-arc-vis .p-boom .sp{ stroke:var(--warn, #ffc94a); stroke-width:1.2; }
-.cu-arc-vis .p-pw{ animation:cuArcBob 1.8s ease-in-out infinite; } .cu-arc-vis .p-pw circle{ stroke:none; opacity:.6; }
-.cu-arc-vis .p-pw polygon{ fill:color-mix(in srgb, var(--ok) 18%, transparent); stroke:var(--ok); } .cu-arc-vis .p-pw path{ stroke:var(--ok); }
-@keyframes cuArcBlink{ 0%{ opacity:1; } 12%, 100%{ opacity:.15; } }
-@keyframes cuArcChev{ 50%{ translate:0 2px; } }
-@keyframes cuArcFlick{ from{ opacity:.75; } to{ opacity:1; } }
-@keyframes cuArcHum{ from{ opacity:.82; } to{ opacity:1; } }
-@keyframes cuArcBay{ 0%, 60%{ opacity:.3; } 70%{ opacity:.95; } 100%{ opacity:.3; } }
-@keyframes cuArcDrift2{ 50%{ translate:-6px 5px; } }
-@keyframes cuArcFloat{ 0%, 62%{ translate:0 4px; opacity:0; } 70%{ opacity:1; } 100%{ translate:0 -8px; opacity:0; } }
-@keyframes cuArcShotL{ from{ translate:0 0; opacity:1; } to{ translate:-80px 0; opacity:0; } }
-@keyframes cuArcBob{ 50%{ translate:0 -5px; } }
 /* Assaut au sol : même scène que le jeu (dégradés aux couleurs du thème, char aux formes du jeu, éclairage) */
-.cu-arc-vis .a-scene{ stroke-width:1; }
-.cu-arc-vis .a-stars circle{ fill:var(--text-2); stroke:none; opacity:.6; }
-.cu-arc-vis .a-pl .rg, .cu-arc-vis .a-pl .rgf{ fill:none; stroke:color-mix(in srgb, var(--accent) 45%, transparent); stroke-width:3; }
-.cu-arc-vis .a-pl .rgf{ stroke-width:3.5; }
-.cu-arc-vis .a-r1{ fill:color-mix(in srgb, var(--accent) 12%, var(--bg)); stroke:color-mix(in srgb, var(--accent) 28%, transparent); }
-.cu-arc-vis .a-r2{ fill:color-mix(in srgb, var(--accent) 7%, var(--bg)); stroke:color-mix(in srgb, var(--accent) 42%, transparent); }
-.cu-arc-vis .a-gnd{ fill:color-mix(in srgb, var(--accent) 8%, var(--bg)); stroke:none; }
-.cu-arc-vis .a-gl{ stroke:var(--accent); stroke-width:1.2; filter:drop-shadow(0 0 3px var(--accent)); }
-.cu-arc-vis .a-tank *{ vector-effect:non-scaling-stroke; }
-.cu-arc-vis .a-tank .sh{ fill:rgba(0,0,0,.5); stroke:none; }
-.cu-arc-vis .a-tank .trk{ fill:var(--bg); stroke:color-mix(in srgb, var(--accent) 70%, transparent); stroke-width:2.2; stroke-dasharray:2 2; animation:cuArcTrk .6s linear infinite; }
-.cu-arc-vis .a-tank .whl circle{ fill:color-mix(in srgb, var(--accent) 10%, var(--bg2)); stroke:color-mix(in srgb, var(--accent) 80%, transparent); }
-.cu-arc-vis .a-tank .whl .h{ fill:color-mix(in srgb, var(--accent) 35%, var(--bg2)); stroke:none; }
-.cu-arc-vis .a-tank .f{ fill:url(#aHull); stroke:var(--accent); }
-.cu-arc-vis .a-tank .f2{ fill:color-mix(in srgb, var(--info, #5ec8ff) 18%, var(--bg2)); stroke:var(--info, #5ec8ff); }
-.cu-arc-vis .a-tank .e{ fill:none; stroke:color-mix(in srgb, var(--accent) 100%, #fff 25%); stroke-width:1.6; }
-.cu-arc-vis .a-tank .pl{ stroke:rgba(0,0,0,.6); }
-.cu-arc-vis .a-tank .gl, .cu-arc-vis .a-ftr .gl{ fill:var(--info, #5ec8ff); stroke:none; }
-.cu-arc-vis .a-tank .aa{ stroke:var(--info, #5ec8ff); stroke-width:1.8; }
-.cu-arc-vis .a-tank .ant{ stroke:var(--text-2); }
-.cu-arc-vis .a-gun{ animation:cuArcRecoil 2.2s var(--ease) infinite; }
-.cu-arc-vis .a-ftr polygon{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 22%, var(--bg2)); stroke:var(--danger, #ff5a4f); vector-effect:non-scaling-stroke; }
-.cu-arc-vis .a-ftr{ animation:cuArcFtr 5s linear infinite; } .cu-arc-vis .a-ftr.f2{ animation-duration:6.5s; animation-delay:-2s; }
-.cu-arc-vis .a-inf path, .cu-arc-vis .a-inf circle{ stroke:var(--danger, #ff5a4f); stroke-width:2; vector-effect:non-scaling-stroke; }
-.cu-arc-vis .a-inf .b{ fill:color-mix(in srgb, var(--danger, #ff5a4f) 22%, var(--bg2)); stroke-width:1; }
-.cu-arc-vis .a-inf .v{ fill:var(--danger, #ff5a4f); stroke:none; }
-.cu-arc-vis .a-inf .w{ stroke:var(--text-2); }
-.cu-arc-vis .a-shell{ stroke:var(--warn, #ffc94a); stroke-width:2.5; filter:drop-shadow(0 0 3px var(--warn, #ffc94a)); animation:cuArcShell 2.2s linear infinite; }
-.cu-arc-vis .a-boom{ transform-box:fill-box; transform-origin:center; animation:cuArcBoom2 2.2s var(--ease) infinite; }
-.cu-arc-vis .a-boom .ring{ fill:none; stroke:var(--warn, #ffc94a); stroke-width:1.2; }
-.cu-arc-vis .a-flak{ transform-box:fill-box; transform-origin:center; animation:cuArcBoom 1.1s var(--ease) infinite; } .cu-arc-vis .a-flak.k2{ animation-delay:.5s; }
-.cu-arc-vis .a-hl{ opacity:.55; stroke:none; }
-@keyframes cuArcTrk{ to{ stroke-dashoffset:-8; } }
-@keyframes cuArcRecoil{ 0%, 4%{ transform:translateX(0); } 6%{ transform:translateX(-4px); } 20%, 100%{ transform:translateX(0); } }
-@keyframes cuArcShell{ 0%, 5%{ transform:translate(0, 0); opacity:0; } 6%{ opacity:1; } 18%{ transform:translate(30px, 24px); opacity:1; } 19%, 100%{ transform:translate(30px, 24px); opacity:0; } }
-@keyframes cuArcBoom2{ 0%, 18%{ transform:scale(.1); opacity:0; } 22%{ transform:scale(1); opacity:1; } 55%{ transform:scale(1.35); opacity:0; } 100%{ opacity:0; } }
-@keyframes cuArcFtr{ from{ translate:40px 0; } to{ translate:-140px 6px; } }
-@keyframes cuArcShot{ from{ transform:translateX(0); opacity:1; } to{ transform:translateX(90px); opacity:0; } }
-@keyframes cuArcBoom{ 0%,55%{ transform:scale(.2); opacity:0; } 70%{ opacity:1; } 100%{ transform:scale(1.3); opacity:0; } }
-@keyframes cuArcDash{ to{ stroke-dashoffset:-18; } }
-@media (prefers-reduced-motion:reduce){ .cu-arc-vis *, .cu-arc-gc{ animation:none !important; } }
+@media (prefers-reduced-motion:reduce){ .cu-arc-gc{ animation:none !important; } }
 
-/* classement */
-.cu-arc-board{ border:1px solid var(--line); background:color-mix(in srgb, var(--bg2) 70%, transparent); padding:var(--s5); }
-.cu-arc-bh{ display:flex; align-items:flex-end; justify-content:space-between; gap:var(--s4); flex-wrap:wrap; margin-bottom:var(--s4); }
-.cu-arc-bh h2{ margin:0; font-family:var(--f-hud); font-size:.9rem; letter-spacing:.16em; text-transform:uppercase; color:var(--text); }
-.cu-arc-bh h2::before{ content:""; display:inline-block; width:7px; height:7px; margin-right:10px; background:var(--accent); vertical-align:1px; }
-.cu-arc-bh p{ margin:6px 0 0; color:var(--muted); font-size:.84rem; }
-.cu-arc-segs{ display:flex; gap:8px; flex-wrap:wrap; }   /* deux sélecteurs du DS (.lb-seg) : jeu + période */
-.cu-arc-seg{ order:0 !important; }
-.cu-arc-rows{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
-.cu-arc-row{ position:relative; display:grid; grid-template-columns:34px 30px minmax(0,1fr) auto; align-items:center; gap:10px; padding:6px 12px 6px 8px; border:1px solid var(--line); overflow:hidden;
-  animation:cuArcIn .35s var(--ease) both; animation-delay:calc(var(--i, 0) * 35ms); }
-.cu-arc-row .bar{ position:absolute; left:0; bottom:0; height:2px; width:var(--w, 0); background:var(--line-2); }
-.cu-arc-row.r1 .bar{ background:var(--accent); } .cu-arc-row.r1 .r{ color:var(--accent); }
-.cu-arc-row .r{ font-family:var(--f-mono); font-size:.8rem; color:var(--muted); text-align:center; }
-.cu-arc-row .av{ display:grid; place-items:center; width:30px; height:30px; overflow:hidden; border:1px solid var(--line-2); font-family:var(--f-hud); font-size:.8rem; color:var(--accent); }
-.cu-arc-row .av img{ width:100%; height:100%; object-fit:cover; }
-.cu-arc-row .n{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); font-size:.9rem; }
-.cu-arc-row .n em{ font-style:normal; font-family:var(--f-mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ok); margin-left:6px; }
-.cu-arc-row .s{ font-family:var(--f-mono); font-size:.9rem; color:var(--text); }
-.cu-arc-row.is-me{ border-color:color-mix(in srgb, var(--ok) 45%, var(--line)); background:color-mix(in srgb, var(--ok) 6%, transparent); }
-.cu-arc-row.is-sticky{ margin-top:8px; border-style:dashed; }
-.cu-arc-tot{ margin:10px 0 0; font-family:var(--f-mono); font-size:.7rem; color:var(--muted); text-align:right; }
+/* classement */   /* deux sélecteurs du DS (.lb-seg) : jeu + période */
 .cu-arc-empty{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:0; padding:18px; border:1px dashed var(--line-2); color:var(--text-2); font-size:.9rem; }
 .cu-arc-empty p{ margin:0; }
 .cu-arc-load{ display:flex; gap:10px; justify-content:center; padding:30px 0; }
@@ -743,92 +609,34 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-arc-load i:nth-child(2){ animation-delay:.2s; } .cu-arc-load i:nth-child(3){ animation-delay:.4s; }
 
 /* partie en cours */
-.cu-arc-run{ display:flex; flex-direction:column; gap:10px; animation:cuArcIn .35s var(--ease) both; }
 .cu-arc-bar{ display:flex; align-items:center; gap:10px; min-height:44px; padding:0 0 10px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
 .cu-arc-bk{ all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 10px; border:1px solid var(--line-2); font-family:var(--f-hud); font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--text-2); }
 .cu-arc-bk:hover{ border-color:var(--accent); color:var(--text); } .cu-arc-bk:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .cu-arc-name{ font-family:var(--f-hud); font-size:.95rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text); }
 .cu-arc-hud{ display:flex; gap:6px; margin-left:auto; flex-wrap:wrap; }
-.cu-arc-hi{ display:flex; flex-direction:column; min-width:70px; padding:3px 10px; border:1px solid var(--line); background:var(--bg2); }
-.cu-arc-hi small{ font-family:var(--f-mono); font-size:.58rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
-.cu-arc-hi b{ font-family:var(--f-mono); font-size:.92rem; font-weight:600; color:var(--text); font-variant-numeric:tabular-nums; }
-.cu-arc-hi.is-accent b{ color:var(--accent); } .cu-arc-hi.is-bad b{ color:var(--danger, #ff5a4f); } .cu-arc-hi.is-ok b{ color:var(--ok); }
 .cu-arc-ib{ all:unset; cursor:pointer; display:grid; place-items:center; width:36px; height:36px; border:1px solid var(--line-2); color:var(--text-2); }
 .cu-arc-ib svg{ width:16px; height:16px; } .cu-arc-ib:hover{ border-color:var(--accent); color:var(--text); } .cu-arc-ib:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .cu-arc-stage{ position:relative; display:flex; justify-content:center; min-height:var(--ch, 300px); }
-.cu-arc-cv{ display:block; border:1px solid var(--line-2); background:var(--bg); touch-action:none; cursor:none; outline:none; box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 30px 80px rgba(0,0,0,.45); }
-.cu-arc-cv:focus-visible{ border-color:var(--accent); }
-.cu-arc-scr{ position:absolute; inset:0; display:grid; place-items:center; padding:16px; background:color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter:blur(3px); z-index:2; }
-.cu-arc-scr[hidden]{ display:none; }
 .cu-arc-card-s{ position:relative; width:min(520px, 100%); max-height:100%; overflow:auto; box-sizing:border-box; padding:22px 24px; border:1px solid var(--line-2); background:var(--pop-bg, var(--panel));
   clip-path:polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); display:flex; flex-direction:column; gap:10px; animation:cuArcIn .3s var(--ease) both; }
 .cu-arc-card-s::before{ content:""; position:absolute; left:0; top:0; width:64px; height:2px; background:var(--accent); box-shadow:var(--glow); }
 .cu-arc-card-s h2{ margin:0; font-family:var(--f-hud); font-size:1.5rem; letter-spacing:.06em; text-transform:uppercase; color:var(--text); }
 .cu-arc-card-s p{ margin:0; color:var(--text-2); font-size:.9rem; line-height:1.5; }
-.cu-arc-ctl{ display:grid; grid-template-columns:auto 1fr; gap:6px 12px; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
-.cu-arc-ctl small{ grid-column:1 / -1; font-family:var(--f-mono); font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
-.cu-arc-ctl > div{ display:contents; }
-.cu-arc-ctl kbd{ font-family:var(--f-mono); font-size:.72rem; color:var(--accent); border:1px solid var(--line-2); padding:2px 7px; background:var(--bg2); justify-self:start; }
-.cu-arc-ctl span{ font-size:.86rem; color:var(--text-2); align-self:center; }
-.cu-arc-mini{ display:flex; align-items:baseline; gap:10px; font-family:var(--f-mono); } .cu-arc-mini small{ font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); } .cu-arc-mini b{ color:var(--text); }
 .cu-arc-card-s .btn-primary{ align-self:flex-start; }
-.cu-arc-keys{ font-style:normal; font-family:var(--f-mono); font-size:.66rem; color:var(--muted); }
 .cu-arc-acts{ display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; }
-.cu-arc-rec{ align-self:flex-start; padding:3px 10px; background:var(--ok); color:var(--kon, #06140c); font-family:var(--f-hud); font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
-.cu-arc-big{ display:flex; align-items:baseline; gap:10px; }
-.cu-arc-big b{ font-family:var(--f-hud); font-size:3rem; line-height:1; color:var(--accent); text-shadow:var(--glow); font-variant-numeric:tabular-nums; }
-.cu-arc-big small{ font-family:var(--f-mono); font-size:.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:.12em; }
-.cu-arc-stats{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:1px; margin:0; background:var(--line); border:1px solid var(--line); }
-.cu-arc-stats > div{ background:var(--bg2); padding:8px 10px; }
-.cu-arc-stats > div:last-child:nth-child(odd){ grid-column:1 / -1; }
-.cu-arc-stats dt{ font-family:var(--f-mono); font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-.cu-arc-stats dd{ margin:2px 0 0; font-family:var(--f-mono); font-size:.92rem; color:var(--text); }
-.cu-arc-rk{ min-height:1.2em; font-family:var(--f-mono); font-size:.78rem !important; color:var(--ok) !important; }
 
-@media (prefers-reduced-motion:reduce){ .cu-arc-row, .cu-arc-run, .cu-arc-card-s{ animation:none; } }
+@media (prefers-reduced-motion:reduce){ .cu-arc-card-s{ animation:none; } }
 
 /* Arcade · boutons des bornes */
-.cu-arc-btns{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
 
 /* Arcade · sur téléphone : message à la place des bornes */
-.cu-arc-desk{ display:flex; align-items:center; gap:16px; padding:18px 20px; border:1px dashed var(--line-2); background:color-mix(in srgb, var(--accent) 4%, transparent); }
-.cu-arc-desk b{ display:block; font-family:var(--f-hud); font-size:.9rem; letter-spacing:.12em; text-transform:uppercase; color:var(--text); }
-.cu-arc-desk p{ margin:4px 0 0; color:var(--text-2); font-size:.9rem; }
-.cu-arc-desk-ic{ width:42px; height:42px; flex:none; display:grid; place-items:center; border:1px solid var(--line-2); color:var(--accent); }
-.cu-arc-desk-ic svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.6; }
 
 /* Arcade · duel : champ de la fenêtre « Défier » (fenêtre = .cu-dlg du DS), salle, compte à rebours, verdict */
 .cu-arc-who{ display:flex; flex-direction:column; gap:6px; margin:4px 0 6px; }
 .cu-arc-who > span{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .cu-arc-who input{ width:100%; box-sizing:border-box; }
-.cu-arc-room{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:4px; }
-.cu-arc-room li{ display:flex; align-items:center; gap:10px; padding:8px 12px; border:1px solid var(--line); background:var(--bg2); }
-.cu-arc-room b{ flex:1; color:var(--text); font-weight:600; } .cu-arc-room span{ font-family:var(--f-mono); font-size:.72rem; color:var(--muted); }
-.cu-arc-dot{ width:8px; height:8px; border-radius:50%; background:var(--muted); flex:none; animation:cuLed 1.2s ease-in-out infinite; }
-.cu-arc-dot.is-on{ background:var(--ok); box-shadow:0 0 8px var(--ok); animation:none; }
 /* équipage : 4 postes colorés (pilote, AA, tourelle lourde, AA arrière), état de la liaison, bonus d'équipage */
-.cu-arc-crew .cu-arc-seat{ position:relative; padding-left:16px; }
-.cu-arc-crew .cu-arc-seat::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--c, var(--accent)); }
-.cu-arc-crew .cu-arc-seat-r{ width:128px; flex:none; font-family:var(--f-hud); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--c, var(--accent)); }
-.cu-arc-crew .cu-arc-seat-r small{ display:block; font-family:var(--f-mono); font-size:.6rem; letter-spacing:.04em; text-transform:none; color:var(--faint); }
-.cu-arc-crew .cu-arc-seat em{ font-style:normal; font-family:var(--f-mono); font-size:.64rem; color:var(--muted); }
-.cu-arc-mult{ margin:10px 0 0; font-family:var(--f-mono); font-size:.74rem; color:var(--accent); }
-.cu-arc-crewn{ margin:2px 0 8px; font-family:var(--f-mono); font-size:.76rem; color:var(--text-2); text-align:center; }
-.cu-arc-csz:not([hidden]){ display:inline-flex; }
-.cu-arc-count{ display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
-.cu-arc-count small{ font-family:var(--f-mono); font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; color:var(--text-2); }
-.cu-arc-count b{ font-family:var(--f-hud); font-size:6rem; line-height:1; color:var(--accent); text-shadow:var(--glow); animation:cuArcPop .9s var(--ease) both; }
-.cu-arc-count span{ font-size:.9rem; color:var(--muted); }
-@keyframes cuArcPop{ from{ transform:scale(1.5); opacity:0; } 30%{ transform:scale(1); opacity:1; } to{ opacity:.6; } }
 .cu-arc-verdict{ font-size:2.2rem !important; } .cu-arc-verdict.is-win{ color:var(--ok) !important; } .cu-arc-verdict.is-lose{ color:var(--danger, #ff5a4f) !important; }
-.cu-arc-vs{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; }
-.cu-arc-vs > div{ padding:10px 12px; border:1px solid var(--line); background:var(--bg2); min-width:0; }
-.cu-arc-vs > div.is-top{ border-color:var(--accent); }
-.cu-arc-vs small{ display:block; font-family:var(--f-mono); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.cu-arc-vs b{ font-family:var(--f-hud); font-size:1.8rem; color:var(--text); font-variant-numeric:tabular-nums; } .cu-arc-vs .is-top b{ color:var(--accent); }
-.cu-arc-vs em{ font-style:normal; font-family:var(--f-mono); color:var(--muted); text-transform:uppercase; }
-.cu-arc-rk.is-muted{ color:var(--muted) !important; }
-@media (prefers-reduced-motion:reduce){ .cu-arc-count b, .cu-arc-dot{ animation:none; } }
 
 /* messagerie : défi Arcade */
 .cu-duel .cu-jmsg-ic svg{ fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
@@ -841,20 +649,6 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
    ===================================================================== */
 .cu-arc-kn{ fill:currentColor; stroke:none; width:14px; height:14px; }
 /* aperçu vectoriel de la borne */
-.cu-arc-vis .c-scene{ stroke-width:1; }
-.cu-arc-vis .c-frame{ fill:var(--kon, #1b1c1f); stroke:var(--line-2); }
-.cu-arc-vis .c-edge{ fill:var(--kon, #0b0c0e); stroke:none; }
-.cu-arc-vis .c-sq path{ stroke:none; } .cu-arc-vis .c-sq .l{ fill:#b7a37f; } .cu-arc-vis .c-sq .d{ fill:var(--kon, #151617); }
-.cu-arc-vis .c-line{ fill:none; stroke:var(--accent); stroke-width:1.2; filter:drop-shadow(0 0 3px var(--accent)); }
-.cu-arc-vis .c-cor{ fill:none; stroke:var(--accent); stroke-width:2.4; stroke-linecap:square; filter:drop-shadow(0 0 4px var(--accent)); }
-.cu-arc-vis .c-logo{ font-family:var(--f-hud); font-weight:700; font-size:10px; letter-spacing:3px; fill:#cbb790; stroke:none; }
-.cu-arc-vis .c-hl{ fill:var(--accent); stroke:none; opacity:.3; } .cu-arc-vis .c-hl.c-to{ opacity:.42; }
-.cu-arc-vis .c-chk{ fill:var(--danger, #ff5a4f); stroke:none; opacity:.4; animation:cuChsChk 1.2s ease-in-out infinite; }
-.cu-arc-vis .c-pc path, .cu-arc-vis .c-pc circle{ vector-effect:non-scaling-stroke; stroke-width:.9; }
-.cu-arc-vis .c-pc.w path, .cu-arc-vis .c-pc.w circle{ fill:#e4d3ad; stroke:color-mix(in srgb, var(--accent) 80%, var(--kon, #000)); }
-.cu-arc-vis .c-pc.b path, .cu-arc-vis .c-pc.b circle{ fill:#2b2e34; stroke:var(--accent); }
-.cu-arc-vis .c-hop{ animation:cuChsHop 3.2s var(--ease) infinite; filter:drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 60%, transparent)); }
-.cu-arc-vis .c-dust{ fill:none; stroke:var(--accent); stroke-width:1.2; opacity:0; transform-box:fill-box; transform-origin:center; animation:cuChsDust 3.2s ease-out infinite; }
 @keyframes cuChsHop{ 0%, 55%{ translate:0 0; } 64%{ translate:0 -12px; } 72%, 100%{ translate:0 0; } }
 @keyframes cuChsDust{ 0%, 70%{ opacity:0; transform:scale(.4); } 73%{ opacity:.9; } 92%, 100%{ opacity:0; transform:scale(1.8); } }
 @keyframes cuChsChk{ 50%{ opacity:.15; } }
@@ -970,7 +764,7 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
   .cu-chs-mv, .cu-chs-hint, .cu-chs-offer{ grid-column:1 / -1; }
   .cu-chs-pl.is-me{ grid-row:1; grid-column:2; } .cu-chs-pl.is-opp{ grid-row:1; grid-column:1; }
 }
-@media (prefers-reduced-motion:reduce){ .cu-arc-vis .c-hop, .cu-arc-vis .c-dust, .cu-arc-vis .c-chk, .cu-chs, .cu-chs-card, .cu-chs-boot i{ animation:none !important; } }
+@media (prefers-reduced-motion:reduce){ .cu-chs, .cu-chs-card, .cu-chs-boot i{ animation:none !important; } }
 .cu-chs-pill.is-turn .ds-live, .cu-chs-turn.is-me .ds-live{ background:var(--accent); box-shadow:0 0 9px var(--accent); }
 .cu-chs-card::after{ content:""; position:absolute; right:0; top:0; width:17px; height:1px; background:var(--line-2); transform:rotate(45deg); transform-origin:right top; }
 .cu-chs-card.is-turn::after{ background:var(--accent); }
@@ -983,30 +777,9 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
    ===================================================================== */
 .cu-arc{ container:arc / inline-size; }
 .cu-arc-head{ align-items:center; }
-.cu-arc-hc p{ max-width:60ch; }
-.cu-arc-strip{ grid-template-columns:repeat(3, minmax(0, 1fr)); min-width:min(100%, 520px); flex:0 1 560px; background:color-mix(in srgb, var(--panel) 85%, transparent); clip-path:var(--clip-sm); }
-.cu-arc-strip > div{ padding:14px 18px; }
-.cu-arc-strip dt{ font-size:1.35rem; }
-.cu-arc-sec{ display:flex; flex-direction:column; gap:var(--s4); }
-.cu-arc-sech{ display:flex; align-items:baseline; gap:var(--s4); flex-wrap:wrap; }
-.cu-arc-sech p{ margin:0; color:var(--muted); font-size:.84rem; }
-.cu-arc-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--s4); }
 /* borne : tuile du DS sans marge intérieure (le visuel va jusqu'aux bords) */
 .cu-arc-gc.ds-tile{ padding:0; animation:cuArcIn .5s var(--ease) both; animation-delay:calc(var(--i, 0) * 70ms); }
 .cu-arc-gc.ds-tile:hover{ transform:translateY(-2px); }
-.cu-arc-gc .cu-arc-vis{ border-bottom:1px solid var(--line); }
-.cu-arc-gc .cu-arc-vis svg{ transition:transform .6s var(--ease); }
-.cu-arc-gc:hover .cu-arc-vis svg{ transform:scale(1.035); }
-.cu-arc-vis::after{ content:""; position:absolute; inset:auto 0 0 0; height:42%; background:linear-gradient(to top, color-mix(in srgb, var(--bg) 70%, transparent), transparent); pointer-events:none; }
-.cu-arc-vtags{ position:absolute; left:12px; top:12px; display:flex; gap:6px; z-index:1; }
-.cu-arc-vdur{ position:absolute; right:12px; top:12px; z-index:1; }
-.cu-arc-vis .ds-tag svg{ position:static; inset:auto; width:12px; height:12px; margin-right:5px; stroke-width:2; }
-.cu-arc-vtags .cu-arc-sw{ fill:none; stroke:currentColor; }
-.cu-arc-vtags .cu-arc-kn{ fill:currentColor; stroke:none; }
-.cu-arc-play{ z-index:1; }
-.cu-arc-gb{ display:flex; flex-direction:column; gap:10px; padding:var(--s4) var(--s5) var(--s5); flex:1; min-width:0; }
-.cu-arc-gt{ margin:0; font-family:var(--f-hud); font-size:1.15rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--text); }
-.cu-arc-gb > p{ margin:0; color:var(--text-2); font-size:.88rem; line-height:1.5; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 /* statistiques : libellé à gauche, valeur à droite ; le nom se coupe, jamais le score */
 .cu-arc-st{ display:flex; flex-direction:column; margin:auto 0 0; border-top:1px solid var(--line); }
 .cu-arc-st > div{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); min-width:0; }
@@ -1015,44 +788,18 @@ body > .cu-mp-pill{ position:fixed; left:16px; bottom:calc(16px + env(safe-area-
 .cu-arc-st dd .n{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-2); min-width:0; }
 .cu-arc-st dd b{ flex:none; color:var(--accent); font-weight:600; }
 .cu-arc-st dd small{ color:var(--ok); }
-.cu-arc-go{ width:100%; justify-content:center; margin-top:4px; }
 /* échecs : tuile large, aperçu à gauche, tes parties à droite */
 .cu-arc-gc.is-chess{ display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); }
-.cu-arc-gc.is-chess .cu-arc-vis{ aspect-ratio:auto; min-height:260px; border-bottom:0; border-right:1px solid var(--line); }
 .cu-arc-gc.is-chess.has-turn{ border-color:color-mix(in srgb, var(--accent) 55%, var(--line)) !important; }
-.cu-arc-sub{ font-family:var(--f-mono); font-size:.66rem; letter-spacing:.14em; color:var(--muted); margin-left:6px; vertical-align:2px; font-weight:500; }
-.cu-arc-cg{ display:flex; flex-direction:column; gap:6px; min-height:60px; }
-.cu-arc-cg .cu-arc-load{ padding:16px 0; }
-.cu-arc-cgn{ margin:0; padding:12px 14px; border:1px dashed var(--line-2); color:var(--muted); font-size:.84rem; }
-.cu-arc-cgl{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; }
-.cu-arc-cgl li{ animation:cuArcIn .35s var(--ease) both; animation-delay:calc(var(--i, 0) * 50ms); }
-.cu-arc-cgl button{ all:unset; box-sizing:border-box; cursor:pointer; width:100%; display:grid; grid-template-columns:28px minmax(0, 1fr) auto auto; align-items:center; gap:10px; padding:7px 10px;
-  border:1px solid var(--line); background:color-mix(in srgb, var(--bg2) 80%, transparent); transition:border-color .2s var(--ease), background .2s var(--ease); }
-.cu-arc-cgl button:hover{ border-color:var(--line-2); background:color-mix(in srgb, var(--accent) 5%, var(--bg2)); }
-.cu-arc-cgl button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-.cu-arc-cgl .av{ display:grid; place-items:center; width:28px; height:28px; overflow:hidden; border:1px solid var(--line-2); font-family:var(--f-hud); font-size:.78rem; color:var(--accent); background:var(--bg); }
-.cu-arc-cgl .av img{ width:100%; height:100%; object-fit:cover; }
-.cu-arc-cgl b{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; font-size:.9rem; color:var(--text); }
-.cu-arc-cgo{ font-family:var(--f-hud); font-size:.68rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-.cu-arc-cgl button:hover .cu-arc-cgo{ color:var(--accent); }
-.cu-arc-cgm{ align-self:flex-start; font-size:.78rem; }
-.cu-arc-btns{ display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; }
-.cu-arc-gc.is-chess .cu-arc-gb{ gap:12px; }
-.cu-arc-gc.is-chess .cu-arc-gb > p{ -webkit-line-clamp:2; }
 /* classement : titre du DS */
-.cu-arc-bh h2.ds-h::before{ margin-right:0; vertical-align:0; }
 /* place disponible (site, overlay élargi) */
 /* 3 bornes de front tant que possible (jamais une borne orpheline sur une 2e ligne), puis une colonne de bornes horizontales */
-@container arc (max-width: 980px){ .cu-arc-st > div{ flex-direction:column; align-items:flex-start; gap:3px; } .cu-arc-st dd{ max-width:100%; white-space:nowrap; } .cu-arc-gb{ padding:var(--s3) var(--s4) var(--s4); } .cu-arc-gt{ font-size:1rem; } .cu-arc-gb > p{ font-size:.84rem; } .cu-arc-vdur{ display:none; }
-  .cu-arc-strip{ flex-basis:100%; } }
+@container arc (max-width: 980px){ .cu-arc-st > div{ flex-direction:column; align-items:flex-start; gap:3px; } .cu-arc-st dd{ max-width:100%; white-space:nowrap; } }
 @container arc (max-width: 720px){
-  .cu-arc-grid{ grid-template-columns:1fr; }
   .cu-arc-gc.ds-tile:not(.is-chess){ display:grid; grid-template-columns:minmax(0, 42%) minmax(0, 1fr); }
-  .cu-arc-gc:not(.is-chess) .cu-arc-vis{ aspect-ratio:auto; min-height:100%; border-bottom:0; border-right:1px solid var(--line); }
-  .cu-arc-gc.is-chess{ grid-template-columns:1fr; } .cu-arc-gc.is-chess .cu-arc-vis{ min-height:0; aspect-ratio:32 / 13; border-right:0; border-bottom:1px solid var(--line); }
-  .cu-arc-strip > div{ padding:10px 12px; } .cu-arc-strip dt{ font-size:1.05rem; } }
-@container arc (max-width: 480px){ .cu-arc-gc.ds-tile:not(.is-chess){ display:flex; } .cu-arc-gc:not(.is-chess) .cu-arc-vis{ aspect-ratio:32 / 15; min-height:0; border-right:0; border-bottom:1px solid var(--line); } }
-@media (prefers-reduced-motion:reduce){ .cu-arc-gc.ds-tile, .cu-arc-cgl li{ animation:none; } .cu-arc-gc.ds-tile:hover, .cu-arc-gc:hover .cu-arc-vis svg{ transform:none; } }
+  .cu-arc-gc.is-chess{ grid-template-columns:1fr; } }
+@container arc (max-width: 480px){ .cu-arc-gc.ds-tile:not(.is-chess){ display:flex; } }
+@media (prefers-reduced-motion:reduce){ .cu-arc-gc.ds-tile{ animation:none; } .cu-arc-gc.ds-tile:hover{ transform:none; } }
 
 /* échecs sur téléphone : barre sur deux lignes si besoin, plateau carré, gestes tactiles sans défilement parasite */
 .cu-chs-bar{ flex-wrap:wrap; row-gap:8px; }

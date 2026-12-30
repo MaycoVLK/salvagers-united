@@ -295,7 +295,7 @@
 
   /* ------------------------------------------------------------------ carte : un schéma par système (côte à côte pour un voyage) */
   // les positions viennent toutes de CUStars.MAP (cu-star-map.js), dans l'ordre Nyx, Pyro, Stanton
-  var CY = 330, SQ = 0.62, GAP = 1250, VGAP = 800;   // centre vertical, aplatissement (vue de trois quarts), écart entre deux systèmes (côte à côte / l'un sous l'autre)
+  var CY = 330, SQ = 0.62, GAP = 1040, VGAP = 720;   // centre vertical, aplatissement (vue de trois quarts), écart entre deux systèmes (côte à côte / l'un sous l'autre)
   function P(cx, r, deg, cy){ var a = deg * Math.PI / 180; return [cx + Math.cos(a) * r, (cy == null ? CY : cy) + Math.sin(a) * r * SQ]; }
   // vert : carte haute (téléphone, à côté de la feuille de route) → les systèmes l'un sous l'autre, dans le sens où leurs portails se font face
   function layout(G, vert){
@@ -318,7 +318,7 @@
     Object.keys(G.terms).forEach(function(id){ var t = G.terms[id]; if(t.mo){ var a = out.moons[t.orb] = out.moons[t.orb] || []; if(a.indexOf(t.mo) < 0) a.push(t.mo); } });
     return out;
   }
-  function rad(n){ return w.CUStars ? w.CUStars.size(family(n)) : 18; }
+  function rad(n){ return w.CUStars ? w.CUStars.size(family(n)) : 12; }
   // position d'un terminal : sur sa planète / lune, ou au point de Lagrange / à la station
   function termPos(G, Lo, T){
     var p = Lo.pos[T.orb]; if(!p){ var s0 = Lo.sys.filter(function(x){ return x.n === T.sys; })[0]; return [s0 ? s0.cx : 500, s0 ? s0.cy : CY]; }
@@ -332,13 +332,13 @@
     var W = w.CUStars.world(Lo.sys), tone = {}; W.sys.forEach(function(S){ tone[S.n] = S.tone; });
     Object.keys(G.orbits).forEach(function(id){ var nm = G.orbits[id], p = Lo.pos[id]; if(!p) return; var sy = G._sys(+id);
       if(/gateway/i.test(nm)){ var key = Lo.sys.length > 1 && (+id === G.gwH || +id === G.gwT), S = Lo.sys.filter(function(x){ return x.n === sy; })[0]; W.gates.push({ x:p[0], y:p[1], key:key, c:[S.cx, S.cy], a:Math.atan2(p[1] - S.cy, p[0] - S.cx) }); }
-      else if(Lo.planets[id]) (Lo.moons[id] || []).forEach(function(m, i){ var q = moonPos(Lo, id, i); W.moons.push({ x:q[0], y:q[1], ox:p[0], oy:p[1], or:q[2], R:9, P:w.CUStars.sphere(m.toLowerCase(), 420), spin:i, tone:tone[sy] }); });
+      else if(Lo.planets[id]) (Lo.moons[id] || []).forEach(function(m, i){ var q = moonPos(Lo, id, i); W.moons.push({ x:q[0], y:q[1], ox:p[0], oy:p[1], or:q[2], R:4.5, P:w.CUStars.sphere(m.toLowerCase(), 420), spin:i, tone:tone[sy] }); });
       else W.lps.push(p);
     });
     return W;
   }
   // une lune autour de sa planète : à sa vraie place, sinon réparties en cercle
-  function moonAt(m, i, n){ var q = w.CUStars.moon(m) || [i * (360 / Math.max(n, 1)) - 70, 1], a = q[0] * Math.PI / 180; return [Math.cos(a) * 58 * q[1], Math.sin(a) * 58 * .8 * q[1], 58 * q[1]]; }
+  function moonAt(m, i, n){ var q = w.CUStars.moon(m) || [i * (360 / Math.max(n, 1)) - 70, 1], a = q[0] * Math.PI / 180; return [Math.cos(a) * w.CUStars.moonR * q[1], Math.sin(a) * w.CUStars.moonR * .8 * q[1], w.CUStars.moonR * q[1]]; }
   function moonPos(Lo, id, i){ var p = Lo.pos[id], q = moonAt(Lo.moons[id][i], i, Lo.moons[id].length); return [p[0] + q[0], p[1] + q[1], q[2]]; }
 
   /* ------------------------------------------------------------------ route en cours : de quoi la redessiner ailleurs (dashboard)
@@ -483,7 +483,7 @@
       if(Lo.sys.length > 1) Lo.sys.forEach(function(S){ Object.keys(S.planets).forEach(function(k){ var q = P(S.cx, S.planets[k].r, S.planets[k].a, S.cy); xs.push(q[0]); ys.push(q[1]); }); });
       // toujours assez large pour reconnaître où l'on est : le soleil et la route
       Lo.sys.forEach(function(S){ if(r.stops.some(function(s){ return s.t.sys === S.n; })){ xs.push(S.cx - 60, S.cx + 60); ys.push(S.cy - 50, S.cy + 60); } });
-      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), s = Math.min((vw - mg * 2) / Math.max(x1 - x0, 60), (vh - (two && pxW < 520 ? 70 : 150)) / Math.max(y1 - y0, 60), 2.1); s = Math.max(s, pxW / maxW());
+      var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), s = Math.min((vw - mg * 2) / Math.max(x1 - x0, 60), (vh - (two && pxW < 520 ? 70 : 150)) / Math.max(y1 - y0, 60), 1.7); s = Math.max(s, pxW / maxW());
       Z = { w:pxW / s, h:pxH / s, x:(x0 + x1) / 2 - vw / 2 / s, y:(y0 + y1) / 2 - (I.t + vh / 2) / s };
     }
     function maxW(){ var W = Lo ? Lo.x1 - Lo.x0 : 1520, H = Lo ? Lo.y1 - Lo.y0 : 980; return Math.max(W, H / AR) * 1.35; }

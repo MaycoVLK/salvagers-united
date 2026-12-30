@@ -2,7 +2,8 @@
    COURIERS UNITED · Dashboard : une scène, puis des lignes (prototype validé le 26/12/2026)
      1. la scène montre une chose à la fois : la mission en cours, sinon une proposition (hologramme : cu-points.js) ;
      2. la frise donne les autres choix, « Autre chose » en propose d'autres ;
-     3. dessous, des lignes sans cadre : ce qui attend le joueur, ses commandes, son organisation.
+     3. dessous : ce qui attend le joueur à côté de l'overlay (tant qu'il ne l'a pas), sa carrière et ses prochaines récompenses (cu-dash-kit.js),
+        ses commandes, son organisation.
    Pseudo, vaisseau et envies sont demandés à la première connexion (cu-start.js) ; ici on lit seulement les envies (cu-want).
    Mission, tâches et commandes viennent de cu-sp.js (api). Le reste est lu ici, au plus une fois toutes les 5 minutes.
    Rien ici ne vient du jeu (télémétrie) : la route part du lieu que le joueur a choisi lui-même dans Commerce.
@@ -181,7 +182,9 @@
       (more ? '<button type="button" class="hz-re" data-hz="other"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.5L3 10M3 4v6h6M4 13a8 8 0 0 0 14.5 3.5L21 14M21 20v-6h-6"/></svg>' + esc(t.other) + '</button>' : ''));
     [].forEach.call(el.fr.children, function(b, i){ if(b.classList.contains('hz-re')) return; b.setAttribute('aria-current', i === cur); });
   }
-  function line(x){ return '<button type="button" class="hz-ln' + (x.kin ? ' is-org" style="' + x.kin.css : '') + '" data-act="' + esc(x.act) + '"><span class="hz-wh' + (x.hot ? ' is-hot' : '') + '">' + esc(x.wh) + '</span><span class="hz-t"><b>' + (x.kin ? '<i class="cu-od" aria-hidden="true"></i>' : '') + esc(x.b) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span><span class="hz-go">' + esc(x.go) + '</span></button>'; }
+  function line(x){ return '<button type="button" class="hz-ln' + (x.hot ? ' is-hot' : '') + (x.kin ? ' is-org" style="' + x.kin.css : '') + '" data-act="' + esc(x.act) + '"><cu-pt k="' + icon(x) + '"></cu-pt><span class="hz-t"><b>' + (x.kin ? '<i class="cu-od" aria-hidden="true"></i>' : '') + esc(x.b) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span><span class="hz-rt"><span class="hz-go">' + esc(x.go) + '</span>' + (x.wh && x.wh !== '!' ? '<span class="hz-wh' + (x.hot ? ' is-hot' : '') + '">' + esc(x.wh) + '</span>' : '') + '</span></button>'; }
+  // le pictogramme en points dit de quoi il s'agit, sans lire
+  function icon(x){ var a = x.act || ''; return /^msg/.test(a) ? 'bubble' : /^(job|join)/.test(a) ? 'job' : /^hz:item/.test(a) ? 'tag' : a === 'go:refinery' ? 'ingot' : a === 'go:company' ? 'medal' : /trade|route/.test(a) ? 'route' : /order|courier/.test(a) ? 'crate' : /org/.test(a) ? 'wing' : 'plan'; }
   function list(){
     var t = T(), m = A.mission(), nx = A.next(), deps = A.departures().filter(function(x){ return !(m && x.act === m.act); }), work = !!m || deps.some(function(x){ return !/^msg/.test(x.act); });
     var L = deps.map(function(x){ return { wh:x.wh || '', hot:x.hot, b:x.t + (x.n > 1 ? ' (' + x.n + ')' : ''), s:x.s, go:/^msg/.test(x.act) ? t.rep : t.see, act:x.act, kin:x.kin }; });
@@ -210,7 +213,7 @@
         return box(t.findT, L.map(function(x){ return '<div class="hz-ln is-o" style="' + (x.color ? w.CULook.tint(x.color) : '') + '">' + O.emblem(x, 'is-s') + '<button type="button" class="hz-t" data-act="hz:org:see:' + esc(x.id) + '"><b>' + esc(x.name) + '</b><small>' + esc([many(t.mem1, x.count || 1), (x.about || '').replace(/\s+/g, ' ')].filter(Boolean).join(' · ')) + '</small></button><button type="button" class="hz-go" data-act="hz:org:join:' + esc(x.id) + '">' + esc(x.door === 'open' ? t.join : t.ask) + '</button></div>'; }).join('') + row([act('hz:org:all', t.dir), go('ask', t.back)]));
       } }[S.org]();
     put(el.og, h);
-    function box(a, b){ return '<section class="hz-bl hz-or"><h2>' + esc(a) + '</h2>' + b + '</section>'; }
+    function box(a, b){ return '<section class="hz-bl hz-or"><cu-pt k="wing" live></cu-pt><h2>' + esc(a) + '</h2>' + b + '</section>'; }
     function row(a){ return '<div class="hz-row">' + a.join('') + '</div>'; }
     function go(k, x){ return '<button type="button" class="hz-lnk" data-hz="org" data-v="' + k + '">' + esc(x) + '</button>'; }
     function act(k, x){ return '<button type="button" class="hz-lnk" data-act="' + k + '">' + esc(x) + '</button>'; }
@@ -218,7 +221,7 @@
   function render(){
     if(!host || host.hidden || !A.me()) return;
     load();
-    stage(); list(); orga();
+    stage(); list(); orga(); if(w.CUDash){ w.CUDash.overlay(el.ov); w.CUDash.career(el.ca); }
   }
   function tick(){ if(!host || host.hidden) return; [].forEach.call(host.querySelectorAll('[data-hz-cd]'), function(n){ var x = +n.getAttribute('data-hz-cd') - Date.now(), s = cdTxt(n.hasAttribute('data-up') ? -x : x); if(n.textContent !== s) n.textContent = s; }); }
 
@@ -247,8 +250,8 @@
   }
   function mount(h, api){
     if(host) return; host = h; A = api;
-    h.innerHTML = '<section class="hz-st"><div class="hz-holo" aria-hidden="true"><canvas></canvas></div><div class="hz-tx"></div></section><div class="hz-fr"></div><div></div><section class="hz-bl hz-ord sp-legacy-orders" hidden><h2></h2><div data-sp-slot="orders"></div></section><div></div>';
-    var c = h.children; el = { st:c[0], cv:c[0].querySelector('canvas'), tx:c[0].children[1], fr:c[1], ls:c[2], or:c[3], oh:c[3].children[0], og:c[4] };
+    h.innerHTML = '<section class="hz-st"><div class="hz-holo" aria-hidden="true"><canvas></canvas></div><div class="hz-tx"></div></section><div class="hz-fr"></div><div class="hz-gr"><div class="hz-ls"></div><div hidden></div></div><section hidden></section><section class="hz-bl hz-ord sp-legacy-orders" hidden><h2></h2><div data-sp-slot="orders"></div></section><div></div>';
+    var c = h.children; el = { st:c[0], cv:c[0].querySelector('canvas'), tx:c[0].children[1], fr:c[1], ls:c[2].children[0], ov:c[2].children[1], ca:c[3], or:c[4], oh:c[4].children[0], og:c[5] };
     h.addEventListener('click', onClick);
     h.addEventListener('keydown', function(e){
       if(e.target.closest('.hz-fr') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')){ pick(e.key === 'ArrowRight' ? 1 : -1); var b = el.fr.querySelector('[aria-current="true"]'); if(b) b.focus(); }
@@ -261,5 +264,5 @@
     w.addEventListener('cu-sell-route', render);
     setInterval(tick, 1000);
   }
-  w.CUPont = { orgMsg:function(){ return (TX[(w.CU && w.CU.lang() === 'en') ? 'en' : 'fr']).o.msg; }, mount:mount, render:render, act:act, stale:function(){ S.at = 0; } };
+  w.CUPont = { orgMsg:function(){ return (TX[(w.CU && w.CU.lang() === 'en') ? 'en' : 'fr']).o.msg; }, mount:mount, render:render, act:act, stale:function(){ S.at = 0; if(w.CUDash) w.CUDash.stale(); } };
 })();

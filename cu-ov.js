@@ -40,7 +40,7 @@ var TX = {
     nothing:'Rien en cours', signIn:'Se connecter', yes:'Oui', no:'Non', min:'min', h:'h', d:'j', started:'en cours', inT:'dans {t}', see:'Voir', take:'Prendre', perPlayer:'/ joueur', anywhere:'Partout', reply:'Répondre', sent:'Message envoyé',
     newJob:'Nouveau job', msgFrom:'Message de {n}', jobRecv:'Job accepté', upv:'t\'a envoyé un upvote ▲', craft:'Demande de craft', newVersion:'Overlay mis à jour', okAccept:'Job pris. L\'auteur est prévenu.', err:'Erreur',
     loginT:'Tes jobs, tes messages, <span>sans quitter le jeu</span>', loginX:'Connecte-toi avec le même compte Discord que sur le site. Une fenêtre s\'ouvre, tu valides, c\'est tout.', loginB:'Se connecter avec Discord',
-    quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], inv:{ crew:'Invitation d\'équipage', chess:'Défi aux échecs', duel:'Défi Arcade', capp:'Candidature coursier', ok:'Candidature coursier acceptée', ko:'Candidature coursier refusée' },
+    quick:['J\'arrive', '5 min', 'Je suis au hangar', 'Bien reçu o7'], inv:{ crew:'Invitation d\'équipage', chess:'Défi aux échecs', duel:'Ancien défi', capp:'Candidature coursier', ok:'Candidature coursier acceptée', ko:'Candidature coursier refusée' },
     chess:['Échecs', 'Du nouveau dans une partie', 'C\'est peut-être à toi de jouer.', 'Ouvrir la partie'],
     cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', rescue:'Secourisme', other:'Autre' },
     errs:{ own_job:'C\'est ton propre job.', job_not_open:'Ce job n\'est plus ouvert.', already_taken:'Tu as déjà pris ce job.', job_full:'Plus de place.' },
@@ -58,7 +58,7 @@ var TX = {
     nothing:'Nothing in progress', signIn:'Sign in', yes:'Yes', no:'No', min:'min', h:'h', d:'d', started:'live', inT:'in {t}', see:'View', take:'Take', perPlayer:'/ player', anywhere:'Anywhere', reply:'Reply', sent:'Message sent',
     newJob:'New job', msgFrom:'Message from {n}', jobRecv:'Job accepted', upv:'sent you an upvote ▲', craft:'Craft request', newVersion:'Overlay updated', okAccept:'Job taken. The poster has been notified.', err:'Error',
     loginT:'Your jobs, your messages, <span>without leaving the game</span>', loginX:'Sign in with the same Discord account as on the website. A window opens, you confirm, that\'s it.', loginB:'Sign in with Discord',
-    quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], inv:{ crew:'Crew invite', chess:'Chess challenge', duel:'Arcade challenge', capp:'Courier application', ok:'Courier application accepted', ko:'Courier application declined' },
+    quick:['On my way', '5 min', 'I\'m at the hangar', 'Copy that o7'], inv:{ crew:'Crew invite', chess:'Chess challenge', duel:'Old challenge', capp:'Courier application', ok:'Courier application accepted', ko:'Courier application declined' },
     chess:['Chess', 'News in one of your games', 'It may be your move.', 'Open the game'],
     cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', rescue:'Rescue', other:'Other' },
     errs:{ own_job:'This is your own job.', job_not_open:'This job is no longer open.', already_taken:'You already took this job.', job_full:'No seat left.' },
@@ -615,7 +615,7 @@ var TSTEPS = [
   { s:['@.cu-tc-g[data-g="explorer"]', '@.sp-ach', '#stage'], go:'company', cotab:'ach', k:'explorer' },
   { s:['@.sp-trade', '#stage'], go:'trade', k:'sell' }, { s:['@.spx.scr', '@#cuRefPage', '#stage'], go:'refinery', k:'refinery' },
   { s:['@.cu-mp-pop'], go:'radio', k:'music' }, { s:['@.cu-mp-pop .cu-mp-mk', '@.cu-mp-pop'], go:'radio', k:'myradio' },
-  { s:['@.cu-arc-grid'], go:'arcade', k:'arcade' }, { s:['@.cu-arc-gc.is-chess'], go:'arcade', k:'chess' },
+  { s:['@#cuArcPage', '#stage'], go:'arcade', k:'chess' },
   { s:['@.messages-btn'], go:'orders' }, { s:['#bSos'], k:'sos' }, { s:['#bSet'], k:'link' }, { s:['#ovLook'], k:'look' }, { s:['#bFmt'], k:'fmt' }, { keys:true }, { s:['#bClose'] }
 ];
 var TOUR = {
@@ -636,7 +636,6 @@ var TOUR = {
       ['Raffinerie', 'Le minerai, le lieu, le temps restant. Le compte à rebours reste à l\'écran et une alerte te prévient.'],
       ['La radio de bord', 'Les stations créées par les joueurs. La musique continue quand tu retournes en jeu.'],
       ['Crée ta radio', 'Ta pochette et jusqu\'à 10 morceaux. Un admin l\'écoute, puis elle passe à l\'antenne.'],
-      ['L\'arcade', 'De quoi passer les longs trajets, en solo, en duel ou en équipage.'],
       ['Échecs Drake', 'En 1 contre 1 et en différé : chacun joue à son rythme.'],
       ['Tes messages', 'Toutes tes conversations sont ici. En jeu, un message arrive en alerte et tu réponds en un clic.'],
       ['SOS', 'À terre ? Tu dis où tu es et combien tu offres. Le premier pilote qui accepte vient te relever.'],
@@ -664,7 +663,6 @@ var TOUR = {
       ['Refinery', 'The ore, the place, the time left. The countdown stays on screen and an alert tells you when it\'s ready.'],
       ['The onboard radio', 'Stations made by players. The music keeps playing when you go back to the game.'],
       ['Create your radio', 'Your cover and up to 10 tracks. An admin listens to it, then it goes on air.'],
-      ['The arcade', 'Something for the long trips, solo, head-to-head or as a crew.'],
       ['Drake chess', '1 vs 1 by correspondence: everyone plays at their own pace.'],
       ['Your messages', 'All your conversations are here. In game, a message comes as an alert and you answer in one click.'],
       ['SOS', 'Down? Say where you are and how much you offer. The first pilot to accept comes to get you.'],
@@ -741,7 +739,6 @@ function tourMedia(st){
   var w = ew(), sell = st.k === 'sell'; if(window.CUMusic) window.CUMusic.preview(st.k === 'music');
   if(tourDemo !== sell && ready && w && w.CUTrade && (!sell || w.CU.current() === 'trade')){ tourDemo = sell; try{ w.CUTrade.demo(sell); }catch(e){} }
   var arr = d.querySelector('.cu-arr'); if(st.k === 'arrive'){ if(!arr && window.CUArrive && window.CUArrive.can()) window.CUArrive.show({ b:'microtech', bn:'microTech', path:['Stanton', 'microTech'] }); } else if(arr && tourArr) arr.click(); tourArr = st.k === 'arrive';
-  if(st.k === 'arcade' || st.k === 'chess') try{ w.document.querySelector(st.k === 'chess' ? '.cu-arc-gc.is-chess' : '.cu-arc-grid').scrollIntoView({ block:'center' }); }catch(e){}
   if(st.k === 'myradio' && w) try{ var b = w.document.querySelector('.cu-mp-pop [data-mp="back"]'); if(b) b.click(); var m = w.document.querySelector('.cu-mp-pop .cu-mp-mk'); if(m) m.scrollIntoView({ block:'nearest' }); }catch(e){}
 }
 /* le cadre, le fil et l'emblème en nuage de points, comme la visite du site (cu-points.js) */

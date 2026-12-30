@@ -33,7 +33,7 @@
   /* ------------------------------------------------------------------ textes */
   var TX = {
     fr:{
-      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', company:'Ma boutique', org:'Organisation', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Accueil', more:'Plus' },
+      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', company:'Ma boutique', org:'Organisation', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Échecs', landing:'Accueil', more:'Plus' },
       quai:'QUAI', cmd:'Où vas-tu ? Un objet, un joueur, une action…', create:'+ Créer', msg:'Messagerie', pirate:'Mode pirate', login:'Se connecter',
       roles:{ admin:'Admin', courier:'Coursier', seller:'Vendeur', client:'Pilote' }, online:'en ligne', settings:'Profil et réglages',
       // pont
@@ -43,7 +43,7 @@
       cour:{ k:'Course client', s:{ accepted:'Achat', purchased:'Acheté', in_transit:'En vol', ready:'Remise' } },
       ord:{ k:'Commande', s:{ pending:'En attente', accepted:'Coursier trouvé', purchased:'Achetée', in_transit:'En vol', ready:'Prête' }, s1:'Commandée', s2:'Coursier', s3:'Remise', go:'Suivre' },
       reqS:'Dans ta messagerie', unreadN:'{n} demande(s) non lue(s)', from:'de {n}',
-      prof:'Profil et réglages', createS:'Créer', radio:'Radio', radioS:'Choisis ta station', radioOn:'EN DIRECT', arcade:'Arcade', arcadeS:'3 JEUX', off:'Hors service', menu:'Mon menu', act:'Activité de la semaine',
+      prof:'Profil et réglages', createS:'Créer', radio:'Radio', radioS:'Choisis ta station', radioOn:'EN DIRECT', arcade:'Échecs', off:'Hors service', menu:'Mon menu', act:'Activité de la semaine',
       hold:'Maintiens…',
       dr:{ lot:'LOT', unit:'l\'unité', lotP:'le lot', qty:'Quantité', offer:'Ton prix', offerPh:'Prix proposé (facultatif)', msg:'Message', msgPh:'Un mot pour le vendeur (facultatif)', total:'Total', send:'Maintenir · envoyer la demande', own:'C\'est ton annonce.', edit:'Modifier', del:'Supprimer', login:'Se connecter pour acheter', shop:'Voir le shop', stock:'en stock', opt:'Option', mats:'Ressources nécessaires', desc:'Description', none:'Pas de description.', deliv:'Un coursier peut te l\'apporter dans Stanton, Pyro ou Nyx.', how:'Comment ça se passe', seller:'Vendeur', price:'Prix', your:'Ta demande' },
       foot:{ tag:'Livraisons et marché entre joueurs · Stanton · Pyro · Nyx', pay:'Paiement à la remise · risques inclus dans la commission', terms:'Conditions', privacy:'Confidentialité', contact:'Contact', faq:'FAQ', overlay:'Overlay en jeu', discord:'Rejoindre le Discord', legal:'Projet communautaire non officiel, non affilié à CIG. Star Citizen® et Cloud Imperium® sont des marques de Cloud Imperium Rights LLC.', uex:'Données d\'items : UEX Corp · prix indicatifs' },
@@ -62,7 +62,7 @@
       sub:{ refinery:'Un timer par minerai déposé', rank:'Les meilleurs de la semaine', admin:'Activité, demandes et réglages', faq:'Questions fréquentes', ingame:'L\'overlay en jeu', arcade:'Hors service', create:'Que veux-tu créer ?', detail:'Fiche', profile:'Dossier pilote', shop:'Shop', dir:'Annuaire des shops', form:'Formulaire', landing:'Bienvenue à bord' }
     },
     en:{
-      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', company:'My shop', org:'Organization', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Arcade', landing:'Home', more:'More' },
+      nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', company:'My shop', org:'Organization', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Chess', landing:'Home', more:'More' },
       quai:'BAY', cmd:'Where to? An item, a player, an action…', create:'+ Create', msg:'Messages', pirate:'Pirate mode', login:'Sign in',
       roles:{ admin:'Admin', courier:'Courier', seller:'Seller', client:'Pilot' }, online:'online', settings:'Profile and settings',
       arr:'Arrival in', start:'Departure in', live:'Ongoing', since:'Started', follow:'Follow live', see:'View', open:'Open',
@@ -72,7 +72,7 @@
       ord:{ k:'Order', s:{ pending:'Waiting', accepted:'Courier found', purchased:'Bought', in_transit:'In flight', ready:'Ready' }, s1:'Ordered', s2:'Courier', s3:'Handover', go:'Track' },
       reqS:'In your messages', unreadN:'{n} unread request(s)', from:'from {n}',
       prof:'Profile & settings', createS:'Create',
-      radio:'Radio', radioS:'Pick your station', radioOn:'ON AIR', arcade:'Arcade', arcadeS:'3 GAMES', off:'Off duty', menu:'My menu', act:'This week\'s activity',
+      radio:'Radio', radioS:'Pick your station', radioOn:'ON AIR', arcade:'Chess', off:'Off duty', menu:'My menu', act:'This week\'s activity',
       hold:'Hold…',
       dr:{ lot:'LOT', unit:'per unit', lotP:'for the lot', qty:'Quantity', offer:'Your price', offerPh:'Offer (optional)', msg:'Message', msgPh:'A word for the seller (optional)', total:'Total', send:'Hold · send the request', own:'This is your listing.', edit:'Edit', del:'Delete', login:'Sign in to buy', shop:'View the shop', stock:'in stock', opt:'Option', mats:'Materials needed', desc:'Description', none:'No description.', deliv:'A courier can bring it to you in Stanton, Pyro or Nyx.', how:'How it works', seller:'Seller', price:'Price', your:'Your request' },
       foot:{ tag:'Player deliveries and market · Stanton · Pyro · Nyx', pay:'Payment on delivery · risk included in the commission', terms:'Terms', privacy:'Privacy', contact:'Contact', faq:'FAQ', overlay:'In-game overlay', discord:'Join the Discord', legal:'Unofficial community project, not affiliated with CIG. Star Citizen® and Cloud Imperium® are trademarks of Cloud Imperium Rights LLC.', uex:'Item data: UEX Corp · indicative prices' },
@@ -101,7 +101,7 @@
     bounty:'M24 6A18 18 0 1 1 23.9 6Z M24 14A10 10 0 1 1 23.9 14Z M24 2V12 M24 36V46 M2 24H12 M36 24H46', home:'M6 22L24 8L42 22V42H6Z M18 42V28H30V42',
     trade:'M6 16H40 M32 8L40 16L32 24 M42 32H8 M16 24L8 32L16 40', event:'M8 12H40V40H8Z M8 20H40 M16 6V14 M32 6V14 M17 30L22 35L31 26',
     pin:'M24 42C24 42 11 29 11 19A13 13 0 0 1 37 19C37 29 24 42 24 42Z M24 14A5 5 0 1 1 23.9 14Z', check:'M9 25L19 35L39 13',
-    taxi:'M24 6L38 40L24 32L10 40Z', radio:'M7 18H41V40H7Z M14 18L33 8 M30 24A5 5 0 1 1 29.9 24Z M13 25H20 M13 32H20', arcade:'M14 17H34A8 8 0 0 1 42 25V30A6 6 0 0 1 31 33L29 30H19L17 33A6 6 0 0 1 6 30V25A8 8 0 0 1 14 17Z M15 21V29 M11 25H19 M31 24H33 M35 28H37', msg:'M6 8H42V34H18L8 42V34H6Z', refinery:'M17 6H31 M21 6V19L10 41H38L27 19V6 M15 31H33', search:'M20 8A12 12 0 1 1 19.9 8Z M29 29L42 42', more:'M10 24H12 M23 24H25 M36 24H38', bp:'M8 8H40V40H8Z M8 18H40 M18 18V40 M24 26H34 M24 32H32'
+    taxi:'M24 6L38 40L24 32L10 40Z', radio:'M7 18H41V40H7Z M14 18L33 8 M30 24A5 5 0 1 1 29.9 24Z M13 25H20 M13 32H20', arcade:'M14 41H36 M17 35H33C34 22 30 14 23 11L20.500 6L18.500 12C14 15 11 19 10 23.500L14.500 27L21 24.500C20 29 17 31 17 35Z M20 17.500V18.500', msg:'M6 8H42V34H18L8 42V34H6Z', refinery:'M17 6H31 M21 6V19L10 41H38L27 19V6 M15 31H33', search:'M20 8A12 12 0 1 1 19.9 8Z M29 29L42 42', more:'M10 24H12 M23 24H25 M36 24H38', bp:'M8 8H40V40H8Z M8 18H40 M18 18V40 M24 26H34 M24 32H32'
   };
   function pic(k, size, style){ return '<svg class="pic" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 48 48" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '><path d="' + (IC[k] || k) + '"></path></svg>'; }
   var JOB_IC = { event:'event', bounty:'bounty', crew:'crew', taxi:'taxi', escort:'escort', cargo:'cargo', mining:'ore', salvage:'craft', rescue:'rescue', other:'gate' };
@@ -216,7 +216,7 @@
     if(!playing) playing = d.body.classList.contains('cu-mp-playing') || !!d.querySelector('.cu-mp-pill.is-on');
     var f = '<span class="sp-nav-w" aria-hidden="true"></span><div class="sp-off"><span class="k sp-offk">' + esc(t.off) + '</span>' +
       (w.CUMusic ? '<button type="button" class="navi sm" data-go="radio">' + pic(IC.radio, 18) + '<span class="l">' + esc(t.radio) + '</span><span class="sp-offs' + (playing ? ' on' : '') + '">' + (playing ? '<i class="sp-eq"><b></b><b></b><b></b></i>' + esc(t.radioOn) : '') + '</span></button>' : '') +
-      (arcadeOn() ? '<button type="button" class="navi sm' + (k === 'arcade' ? ' on' : '') + '" data-go="arcade">' + pic(IC.arcade, 18) + '<span class="l">' + esc(t.arcade) + '</span><span class="sp-offs">' + esc(t.arcadeS) + '</span></button>' : '') +
+      (arcadeOn() ? '<button type="button" class="navi sm' + (k === 'arcade' ? ' on' : '') + '" data-go="arcade">' + pic(IC.arcade, 18) + '<span class="l">' + esc(t.arcade) + '</span></button>' : '') +
       '</div><div class="sp-pilot">';
     if(!guest() && (hot() || inPirateJob())) f += '<button type="button" class="tog sp-pir" role="switch" aria-checked="' + hot() + '" data-go="pirate"><span class="sw"><i></i></span><span>' + esc(t.pirate) + '</span></button>';
     if(guest()) f += '<button type="button" class="btn p sm" data-go="me" style="width:100%">' + esc(t.login) + '</button>';

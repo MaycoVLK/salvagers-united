@@ -140,7 +140,7 @@ html[data-look="bord"] .pm-map.is-tr .tr-mire b:not(#_#_#_#_){ color:#efeadb; ba
 /* qui voit ce lieu : deux cartes, à la fin du parcours (joueurs dans une organisation) */
 .pm-wh{ margin:28px 0 8px; } .pm-wh > div{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; max-width:780px; margin-top:14px; } .cu-orgp .pm-wh .og-cho:not(#_){ flex-direction:row; align-items:center; gap:16px; min-height:88px; padding:16px 18px; border:0; } .pm-wh .og-cho > span:last-child{ min-width:0; } .pm-wh .og-cho b{ display:block; font-weight:700; font-size:18px; line-height:1.2; overflow-wrap:anywhere; } .pm .pm-wh small{ display:block; margin-top:3px; font-size:14.500px; line-height:1.3; color:var(--ink2); } .cu-orgp .pm-wh .og-cho[aria-pressed="true"]{ box-shadow:inset 0 0 0 2px var(--a); background:color-mix(in srgb, var(--a) 14%, transparent); } .pm-lk{ display:grid; place-items:center; flex:none; width:42px; height:42px; color:var(--a); } .cu-orgp .pm-lk .og-g{ width:26px; height:26px; }
 @media (max-width:560px){ .pm-wh > div{ grid-template-columns:minmax(0, 1fr); } }
-.is-tr .pm-w::before, .is-tr .tr-nom::before{ content:""; position:absolute; z-index:-1; inset:-60px -110px -50px -80px; background:radial-gradient(closest-side, rgb(var(--kd, 8 9 11) / .8), rgb(var(--kd, 8 9 11) / .5) 55%, transparent); pointer-events:none; } .is-tr .tr-nom::before{ right:auto; width:min(720px, 100%); } .is-tr .pm-w small{ color:var(--ink2); }
+.is-tr .pm-w::before, .is-tr .tr-nom::before{ content:''; position:absolute; z-index:-1; left:calc(-1 * clamp(16px, 3vw, 44px)); top:calc(-1 * clamp(76px, 11vh, 108px)); width:min(720px, 100vw); height:340px; background:radial-gradient(farthest-side at 0 0, rgb(var(--kd, 8 9 11) / .86), rgb(var(--kd, 8 9 11) / .5) 50%, transparent); }
 html:not([data-look="bord"]) .spx .is-tr .pm-pa.plate{ background:rgb(var(--kd, 12 13 16)); clip-path:var(--clip); } .spx .is-tr .pm-w .pm-wb:not(#_){ background:rgb(var(--kd, 8 9 11) / .84); } .is-tr .pm-w{ gap:6px; }
 html[data-look="bord"] .pm-map.is-tr :is(.pm-w, .tr-nom) h2:not(#_#_#_#_), html[data-look="bord"] .pm .pm-topt small:not(#_#_#_#_), html[data-look="bord"] .pm .pm-topt .og-g:not(#_#_#_#_){ color:#ffa02e !important; } html[data-look="bord"] .is-tr .pm-w::before{ content:none; }
 
@@ -160,3 +160,8 @@ html[data-look="bord"] .pm-map.is-tr :is(.tc-q, .tc-a > span):not(#_#_#_#_){ col
 /* la Map prend toute la largeur de l'écran, au-delà de la colonne du site ; le nombre de pixels dessinés, lui, est plafonné (cu-terre.js, cu-ciel.js) */
 @media (min-width:900px){ #cuMapPage:has(.pm-map.is-tr){ margin-inline:min(0px, calc((100% - (100vw - var(--rail-w) - 58px)) / 2)); } }
 @media (min-width:900px) and (max-width:1199.98px){ #cuMapPage:has(.pm-map.is-tr){ margin-inline:0; } }
+/* le paysage remplit l'écran : ce qui se lit par-dessus a son propre fond (jetons du style) */
+.is-ile .pm-st :is(.tr-top, .tr-bas, .tr-hd) .btn.s:not(#_#_#_, [aria-expanded="true"]){ background-color:rgb(var(--kd, 15 16 19) / .9) !important; }
+html[data-look="bord"] .is-ile .pm-st :is(.tr-top, .tr-bas, .tr-hd) .btn.s:not(#_#_#_#_){ background-color:revert-layer; }
+.tr-nom::before{ content:''; position:absolute; z-index:-1; left:-60px; top:-130px; width:min(760px, 100vw); height:360px; background:radial-gradient(closest-side, rgb(var(--kd, 8 9 11) / .78), rgb(var(--kd, 8 9 11) / .5) 45%, transparent); }
+.pm .tr-pin.is-to{ padding:7px 12px 8px; background:rgb(var(--kd, 8 9 11) / .86); text-shadow:none; }

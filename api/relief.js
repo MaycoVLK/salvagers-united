@@ -1,12 +1,13 @@
 // /api/relief?w=nyxi&la=-70.84&lo=72.02 : le relief autour d'un point d'un astre, pour la Map (cu-terre.js).
 // Réponse : « CUZ1 », longueur de l'en-tête (uint32), en-tête JSON { la, lo, h (demi-côté, m), n, land : 0 mer, 1 île entière, 2 continent, sec : 1 sur un astre sans eau }, puis n × n différences d'altitude (int16) : altitude = b + somme / u.
+// Avec &l=1 : la suite du paysage en plus léger, jusqu'à l'horizon (15 km autour au moins). L'en-tête gagne loin : { h, n, b, u } et les n × n différences suivent les premières.
 // Rien n'est enregistré. La page n'envoie jamais la position d'un joueur en jeu : seulement un lieu de la Map, ou un point qu'il colle ou clique lui-même pour le voir, arrondi à 350 m.
 // Données : deux fichiers privés du bucket R2, au nom imprévisible, « nyxi-… » et « stanton-pyro-… », à la racine ou dans « relief/ » (jamais dans le dépôt). Réglages : ceux de api/_r2.js.
 const zlib = require('zlib');
 const R2 = require('./_r2.js');
 const M = require('./_relief.js');
 
-const ASTRES = Object.fromEntries('hurston arial aberdeen magda ita cellin daymar yela lyria wala microtech calliope clio euterpe pyroi monox bloom pyroiv ignis vatra adir fairo fuego vuur terminus'.split(' ').map(k => [k, 'stanton-pyro']).concat([['nyxi', 'nyxi']])), N = 768, paquets = {}, moteurs = {};
+const ASTRES = Object.fromEntries('hurston arial aberdeen magda ita cellin daymar yela lyria wala microtech calliope clio euterpe pyroi monox bloom pyroiv ignis vatra adir fairo fuego vuur terminus'.split(' ').map(k => [k, 'stanton-pyro']).concat([['nyxi', 'nyxi']])), N = 768, NL = 384, paquets = {}, moteurs = {};
 async function r2(path, qs, range) {
   const e = R2.env(), host = `${e.account}.r2.cloudflarestorage.com`, p = `/${e.bucket}${path}`;
   const r = await fetch(`https://${host}${p}${qs ? '?' + qs : ''}`, { headers: { ...R2.signHeaders({ method: 'GET', host, path: p, qs, id: e.id, secret: e.secret }), ...(range ? { Range: range } : {}) } });
@@ -30,8 +31,9 @@ module.exports = async (req, res) => {
   if (!process.env.RELIEF_DIR && !R2.ready()) return no(503, 'storage_not_configured');
   try {
     const m = await moteur(w), z = await m.zone(la, lo), h = await m.carre(z.la, z.lo, z.h, N);
-    const k = M.pack(h, N, z.sec), t = Buffer.from(JSON.stringify({ la: +z.la.toFixed(5), lo: +z.lo.toFixed(5), h: Math.round(z.h * 10) / 10, n: N, land: z.land, ...(z.sec ? { sec: 1 } : {}), b: k.b, u: k.u })), pad = Buffer.alloc((4 - t.length % 4) % 4, 32), l = Buffer.alloc(4); l.writeUInt32LE(t.length + pad.length);
-    const b = zlib.gzipSync(Buffer.concat([Buffer.from('CUZ1'), l, t, pad, k.d]), { level: 7 });
+    let far = null; if (q.l === '1') { const H = Math.max(15000, z.h * 1.8), f = M.pack(await m.carre(z.la, z.lo, H, NL), NL, z.sec); far = { d: f.d, e: { h: H, n: NL, b: f.b, u: f.u } }; }
+    const k = M.pack(h, N, z.sec), t = Buffer.from(JSON.stringify({ la: +z.la.toFixed(5), lo: +z.lo.toFixed(5), h: Math.round(z.h * 10) / 10, n: N, land: z.land, ...(z.sec ? { sec: 1 } : {}), b: k.b, u: k.u, ...(far ? { loin: far.e } : {}) })), pad = Buffer.alloc((4 - t.length % 4) % 4, 32), l = Buffer.alloc(4); l.writeUInt32LE(t.length + pad.length);
+    const b = zlib.gzipSync(Buffer.concat([Buffer.from('CUZ1'), l, t, pad, k.d, ...(far ? [far.d] : [])]), { level: 7 });
     res.setHeader('Content-Type', 'application/octet-stream'); res.setHeader('Content-Encoding', 'gzip'); res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000, immutable'); res.status(200).send(b);
   } catch (e) { console.error('relief', e && e.message); no(502, e && e.message === 'relief_missing' ? 'relief_missing' : 'relief'); }
 };

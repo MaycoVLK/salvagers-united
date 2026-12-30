@@ -509,7 +509,7 @@ function classique(v, at, approx){ add(null, { z:zone().draft(), a:{}, c:[0,0,0,
 function creuse(g){ if(S.v !== 'list') return; if(!RELIEF[S.w]){ toast(fill(T().noR, { n:world(S.w).n })); return; } closeSheet(); plonge(g.la, g.lo, { pt:1, add:S.cap }); }
 async function plonge(la, lo, o){
   var n = ++trn, t = T(); if(!TR) return; if(!$q('.is-tr')) showMap(); S.v = 'ile'; if(!large()) S.all = false; $q('.pm-map').classList.remove('is-cap'); $q('.pm-map').classList.add('is-ile'); capter(false); pinsHtml(); ['.tr-top', '.tr-nom', '.tr-bas'].forEach(function(c){ vis(c, false); }); S.sel = o.p ? o.p.id : 0; C.hov = 0; ici = { me:o.me || null, p:o.p || null, add:o.add }; tete(); mark();
-  var z; try{ z = await TR.dive(w.CUTerre.zone(S.w, la, lo).then(function(q){ if(o.pt && !q.land){ var e = new Error('mer'); e.mer = 1; throw e; } return q; }), la, lo, { me:o.me && function(){ return TR.loc(la, lo); } }); }
+  var z; try{ z = await TR.dive(w.CUTerre.zone(S.w, la, lo, !OV).then(function(q){ if(o.pt && !q.land){ var e = new Error('mer'); e.mer = 1; throw e; } return q; }), la, lo, { me:o.me && function(){ return TR.loc(la, lo); } }); }
   catch(e){ if(!e.mer) console.warn('relief', e); if(n !== trn) return; ici = null; S.v = 'list'; $q('.pm-map').classList.remove('is-ile'); sync(); TR.free(); toast(e.mer ? t.sea : t.noRel, true); if(o.p) sheet(o.p.id); return; }
   if(!z || n !== trn || S.v !== 'ile' || !el.isConnected) return; vis('.tr-top', true); modes(); var q = TR.loc(la, lo), s = z.land === 2 ? null : TR.sec(q.x, q.y); ileSync(true);
   if(s && !z.so) await cote(s.x, s.y, n); else { nom(); $q('.tr-nom dl').hidden = true; vis('.tr-nom', true); bas(); }
@@ -543,7 +543,8 @@ function bas(){
   b.innerHTML = h; vis('.tr-bas', true);
 }
 function tape(q){
-  if(S.v !== 'ile' || !ici) return; closeSheet(); if(q.z <= 0 && !TR.zone.so){ if(!TR.iso) toast(T().wet); return; }
+  if(S.v !== 'ile' || !ici) return; closeSheet(); if(q.eau || q.z <= 0 && !TR.zone.so){ if(!TR.iso) toast(T().wet); return; }
+  if(TR.zone.land !== 2 && TR.loin(q)){ var g = TR.geo(q.x, q.y); plonge(g.la, g.lo, { pt:1, add:ici.add }); return; }   // une île voisine : on y va
   if(TR.zone.land !== 2 && (!TR.iso || !TR.iso.has(q.x, q.y))){ cote(q.x, q.y); return; } ici.lot = lotAt(q) || null; TR.hot = ici.lot ? ici.lots.indexOf(ici.lot) + 1 : 0; TR.to = q; var a = el.querySelector('.tr-pin.is-to'); if(a) a.innerHTML = '<b>' + num(TR.alt(q.x, q.y)) + ' m</b>' + esc(T().altK); bas();
 }
 function sortir(){ trn++; ici = null; S.v = 'list'; S.sel = 0; TR.to = null; $q('.pm-map').classList.remove('is-ile', 'is-vol'); ['.tr-top', '.tr-nom', '.tr-bas', '.tr-vol', '.tr-ok'].forEach(function(c){ vis(c, false); }); TR.rise(); pinsHtml(); sync(); head(); panel(); }
@@ -559,6 +560,8 @@ function atterri(ok){ var n = trn; vis('.tr-vol', false); $q('.pm-map').classLis
 function loin(R, c0, k0, a){ var g = TR.geo(a[0], a[1]), dl = ((g.lo - c0.lo + 540) % 360) - 180; return [dl * D2 * R * Math.cos(c0.la * D2), (g.la - c0.la) * D2 * R]; }
 function contour(o){ var z = TR && TR.iso; if(!z || !TR.zone) return null; var R = G.get(o.w).r, f = function(l){ return l.map(function(a){ return loin(R, o, 0, a); }); }, l = f(TR.poly(76)); if(l.length < 3 || l.some(function(a){ return Math.abs(a[0]) > 9900 || Math.abs(a[1]) > 9900; })) return null; return { land:l, lakes:z.r.slice(1).filter(function(r){ return r.l !== 0 && r.length > 11; }).slice(0, 8).map(function(r){ return f(TR.poly(24, r)); }).filter(function(r){ return r.length > 2; }) }; }
 function garder(){
+  // un point pris dans le paysage autour : on s'y recentre d'abord, le plan se dessine toujours sur la partie nette
+  if(TR.to && TR.loin(TR.to)){ var g0 = TR.geo(TR.to.x, TR.to.y); plonge(g0.la, g0.lo, { pt:1, add:ici.add }).then(function(){ if(S.v === 'ile' && ici && TR.to && !TR.loin(TR.to)) garder(); }); return; }
   var m = ici.me, z = TR.zone, c = TR.geo(0, 0), o = { w:S.w, la:c.la, lo:c.lo, al:0 }, at = m ? { w:m.w, la:m.la, lo:m.lo, al:m.al, approx:m.approx } : null, k = TR.iso && contour(o), D = { an:[], size:300, rel:1, o:o, at:at, lk:[], ok:true };
   if(k){ D.m = 'fix'; D.pts = k.land; D.lk = k.lakes; } else { var q = TR.to || (m ? TR.loc(m.la, m.lo) : { x:0, y:0 }), h = 250; D.m = 'sq'; D.c = loin(G.get(o.w).r, o, 0, [q.x, q.y]); D.rad = h; D.pts = [[-h, -h], [h, -h], [h, h], [-h, h]].map(function(a){ return [D.c[0] + a[0], D.c[1] + a[1]]; }); }
   if(!at && TR.to){ var g = TR.geo(TR.to.x, TR.to.y); D.at = { w:o.w, la:g.la, lo:g.lo, al:Math.round(TR.alt(TR.to.x, TR.to.y)), approx:0 }; } D._rel = TR.photo(o.la, o.lo); var pre = { z:D, a:{}, c:[0,0,0,0,0], ph:[], n:'', note:'', vis:vis0(), go:k ? 'kind' : 'plan' }, a = zone().where(D); if(a){ pre.w = a.w; pre.la = a.la; pre.lo = a.lo; pre.al = a.al; if(a.approx) pre.a.approx = 1; }

@@ -39,7 +39,7 @@ function seated(){ return !!(linked && H && !H.v && H.p && H.p.mv === 3); }
 // retard réglé sur leur rythme réel, et on compense ce retard avec la vitesse de virage lissée. Simulé sur huit cadences : 2 à 4 fois moins d'à-coups.
 var K = { q:[], dec:null, vu:0, g:[], d:90, h:null, w:0 }, M = { t:0, n:0, c:0, v:0, f:0, s:'' };   // M : mesure affichée à la demande (réglage visible des admins)
 function sample(){
-  var v = ship(), n = performance.now(); M.n++; if(!(H && H.v)) M.v++;
+  var v = ship(), n = performance.now(); M.n++; if(S && S.st === 'fly') trou('gj', n); if(!(H && H.v)) M.v++;
   if(v){
     var ms = H.v.ot, t = n; if(ms){ var e = n - ms; K.dec = K.dec == null || Math.abs(e - K.dec) > 2000 ? e : Math.min(K.dec + .05, e); t = ms + K.dec; }
     var b = K.q[K.q.length - 1];
@@ -130,8 +130,14 @@ function draw(){
   show(act, [(x.est ? '≈ ' : '') + dist(x.d), eta ? (eta > 90 ? Math.round(eta / 60) + ' ' + t.min : Math.max(1, Math.round(eta)) + ' ' + t.sec) : '', er > Math.max(150, x.d * .1) ? fill(t.err, { d:dist(er) }) : ''].filter(Boolean).join('  ·  '),
     x.est ? (x.d < 400 ? t.val : t.guess) : C.mesure && C.mesure() && M.s ? M.s : a != null ? p.n : !linked ? t.noLk : H && H.v || seated() ? fill(t.noHd, { v:H && H.v && H.v.n || t.veh }) : t.walk, 'is-fly' + (S.al ? ' is-al' : ''));
 }
-// « jeu » : états reçus par seconde · « cap » : changements de cap · « sans vaisseau » : états où le jeu oublie le vaisseau · « image » : ce que l'overlay affiche
-function mesure(n){ M.f++; var s = (n - M.t) / 1000; if(s < 2) return; M.s = s > 4 ? '' : 'jeu ' + Math.round(M.n / s) + '/s · cap ' + Math.round(M.c / s) + '/s · sans vaisseau ' + Math.round(M.v / Math.max(1, M.n) * 100) + ' % · image ' + Math.round(M.f / s) + '/s'; M.t = n; M.n = M.c = M.v = M.f = 0; }
+// « jeu » : états reçus par seconde · « cap » : changements de cap · « image » : ce que l'overlay affiche. Entre parenthèses, le plus long trou des 30 dernières
+// secondes : on peut donc le lire après un gel. Trou d'image sans trou du jeu = l'overlay n'est plus dessiné ; les deux à la fois = le PC est saturé.
+function trou(k, n){ if(M[k + 'L'] && n - M[k + 'L'] > (M[k] || 0)){ M[k] = n - M[k + 'L']; M[k + 'A'] = n; } else if(n - (M[k + 'A'] || 0) > 30000){ M[k] = 0; M[k + 'A'] = n; } M[k + 'L'] = n; }
+function mesure(n){
+  M.f++; trou('gi', n); var s = (n - M.t) / 1000, q = function(k){ return M[k] > 250 ? ' (trou ' + (M[k] / 1000).toFixed(1) + ' s)' : ''; }; if(s < 2) return;
+  if(M.t) M.s = 'jeu ' + Math.round(M.n / s) + '/s' + q('gj') + ' · cap ' + Math.round(M.c / s) + '/s · image ' + Math.round(M.f / s) + '/s' + q('gi') + (B ? ' · priorité ' + B.n + '/' + B.gpu : ' · sans priorité'); M.t = n; M.n = M.c = M.v = M.f = 0;
+}
+var B = null;   // appli 0.5.14 : processus passés en priorité, et priorité obtenue sur la carte graphique
 function loop(n){
   if(!S) return; raf = requestAnimationFrame(loop); if(!S.p) return; var dt = Math.min(1, (n - last) / 1000); if(dt < .004) return; last = n;
   if(S.st === 'in'){ var k = (n - S.in) / 1300, o = cl((n - S.in - S.hold) / 450, 0, 1); if(k < 1.1 || o > 0) shutter(cl(k, 0, 1), o); box.style.opacity = 1 - o; if(o >= 1) stop(); return; }
@@ -153,7 +159,7 @@ function arrive(){
 function zoned(l, id){ var o = null; (Array.isArray(l) ? l : []).forEach(function(z){ if(!G.get(z.w)) return; (z.plots || []).forEach(function(p){ if(p.id !== id) return; var x = 0, y = 0, R = G.get(z.w).r; p.poly.forEach(function(q){ x += q[0] / p.poly.length; y += q[1] / p.poly.length; }); o = { id:p.id, n:p.n, w:z.w, la:z.la + y / R / RAD, lo:z.lo + x / R / RAD / Math.cos(z.la * RAD), al:z.al, k:'zone', a:{}, ph:p.ph || [], zone:{ la:z.la, lo:z.lo, poly:p.poly } }; }); }); return o; }
 function start(p){
   if(!can() || !(C.api.tele && C.api.tele.odo)){ C.old(T().old); return; }
-  build(); var id = typeof p === 'string' ? p : p.id, me = S = { id:id, st:'ask', p:null, fix:null, err:0, h:null, ang:null, al:false, sync:true }; pic = null; box.style.opacity = 1; size(HF); last = was = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); arm();
+  build(); M = { t:0, n:0, c:0, v:0, f:0, s:'' }; var id = typeof p === 'string' ? p : p.id, me = S = { id:id, st:'ask', p:null, fix:null, err:0, h:null, ang:null, al:false, sync:true }; pic = null; box.style.opacity = 1; size(HF); last = was = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); arm();
   // l'heure du serveur est mesurée pendant que le joueur tape sa commande ; au pire, on ne l'attend pas plus de trois secondes
   function ready(){ if(S !== me || !S.sync) return; S.sync = false; if(S.p && S.first){ var f = S.first; S.first = null; onPos(f); } }
   G.sync(function(){ return C.sb.rpc('cu_now').then(function(r){ return +r.data; }); }).then(ready, ready); setTimeout(ready, 3000);
@@ -166,7 +172,7 @@ function stop(){ if(!S) return; S = null; pic = null; cancelAnimationFrame(raf);
 
 var vt = 0;   // dernier état avec un vaisseau : un état isolé sans lui ne fait pas disparaître le ruban
 w.CUGuide = {
-  init:function(o){ C = o; if(!C.api) return; C.api.on('cu:pos', onPos); C.api.on('cu:tele', function(m){ if(!m) return; if(m.state){ linked = m.state === 'on'; if(!linked){ H = null; K.q = []; } } if(m.hud){ var h0 = H; H = m.hud; sample(); if(H.v) vt = performance.now(); else if(h0 && h0.v && performance.now() - vt < 700) H = Object.assign({}, H, { v:h0.v }); } }); w.addEventListener('cu-look', function(){ if(box) requestAnimationFrame(function(){ if(box){ ink(); drawn = 0; S.key = ''; } }); }); },
+  init:function(o){ C = o; if(!C.api) return; C.api.on('cu:pos', onPos); C.api.on('cu:boost', function(m){ B = m && m.on ? m : null; }); C.api.on('cu:tele', function(m){ if(!m) return; if(m.state){ linked = m.state === 'on'; if(!linked){ H = null; K.q = []; } } if(m.hud){ var h0 = H; H = m.hud; sample(); if(H.v) vt = performance.now(); else if(h0 && h0.v && performance.now() - vt < 700) H = Object.assign({}, H, { v:h0.v }); } }); w.addEventListener('cu-look', function(){ if(box) requestAnimationFrame(function(){ if(box){ ink(); drawn = 0; S.key = ''; } }); }); },
   start:start, stop:stop, on:function(){ return S ? S.id : null; }, can:can, listen:function(f){ wait = f || null; arm(); }, say:function(m, bad){ C.toast(m, bad); if(!bad && C.tick) C.tick(); }, waiting:function(){ return !!wait; }, game:function(){ C.fold(); }, name:function(){ return S && S.p ? S.p.n : ''; }, _:function(){ return S; }
 };
 })();

@@ -44,3 +44,6 @@ Avant chaque nouvelle version : changer `version` dans main.go et dans app.rc / 
 
 ## Chemin parcouru (0.5.13)
 `odometer.go` additionne la route du vaisseau à chaque trame du jeu. Envoyé seulement au rythme rapide (guidage) : `o` = [est, nord, longueur, dérive] en mètres, `ot` = heure du PC (ms), `af` = altitude exacte. La page ne lit que des différences. Rien n'est enregistré ni envoyé hors du PC.
+
+## Priorité pendant un guidage (0.5.14)
+`boost_windows.go` : tant que la page demande le rythme rapide (guidage), l'appli et ses processus WebView2 passent « au-dessus de la normale » (processeur et carte graphique), sans bridage d'énergie. Tout revient à la normale à la fin. La page reçoit `cu:boost` = `{ on, n (processus réglés), gpu (4 haute, 3 au-dessus, 0 refusée) }`, affiché par « Mesures du GPS ». `CalculateNativeWinOcclusion` est coupé : WebView2 croyait parfois la fenêtre cachée par le jeu.

@@ -44,7 +44,9 @@
           ['Comment créer mon organisation ?', '« Organisation », puis « Créer mon organisation ». À la fin, tu reçois un lien : colle-le sur ton Discord, un clic et tes membres sont dedans.', ['Mon organisation', 'org']],
           ['Comment réserver une sortie à mes membres ?', 'Crée-la comme d\'habitude, et réponds « ton organisation » à la dernière question. Il manque du monde ? « Ouvrir à tous » sur sa fiche.'],
           ['Nos jobs peuvent-ils arriver sur notre Discord ?', 'Oui, onglet « Discord » : invite le bot et colle le lien du salon. Vos jobs réservés n\'arrivent que chez vous.'],
-          ['À quoi sert la Map ?', 'À garder les bons coins de ton organisation. En jeu, tape /showlocation, ajoute une photo et un nom : seuls tes membres le voient.'],
+          ['À quoi sert la Map ?', 'À garder les bons coins de ton organisation. En jeu, tape /showlocation, colle-le dans la Map et donne un nom au lieu : seuls tes membres le voient.'],
+          ['Le relief de la Map est-il le vrai ?', 'Oui, sur Nyx I : CU le calcule à partir des données du jeu. Ton île se détoure toute seule, sans capture. Les autres astres passent encore par une photo ou un carré. C\'est une carte de fans, pas un outil officiel.'],
+          ['Ma position est-elle gardée ?', 'Non. Ton /showlocation est lu sur ton PC. CU demande seulement le relief du coin, arrondi, et n\'enregistre rien. Un lieu n\'est gardé que si tu choisis de le noter.'],
           ['Que peuvent faire les officiers ?', 'Inviter, accepter, exclure, écrire l\'ordre du jour et régler le Discord. Le chef garde le thème, les officiers et la suppression.']
         ]],
         ['overlay', 'station', 'Overlay en jeu', [
@@ -52,7 +54,7 @@
           ['Est-ce que ça touche au jeu ?', 'Non. C\'est une fenêtre à part, comme Discord : elle ne modifie rien et ne lit pas la mémoire du jeu.'],
           ['Je ne le vois pas en jeu', 'Passe Star Citizen en Fenêtré ou en Plein écran fenêtré, puis appuie sur Alt+F6.'],
           ['Comment voir mon état en direct ?', 'Bouton « Relier » dans l\'overlay. Dans le jeu, Options › Comms, FOIP, VR & Head Tracking, tout en bas : Game Telemetry sur Yes, puis copie la Passphrase. Rien n\'est envoyé ni gardé.'],
-          ['Comment me faire guider vers un lieu ?', 'Ouvre-le dans la Map, « M\'y emmener », puis tape /showlocation dans le chat du jeu. Un ruban te montre où tourner.']
+          ['Comment me faire guider vers un lieu ?', 'Ouvre-le dans la Map, « M\'y guider », puis tape /showlocation dans le chat du jeu. Un ruban te montre où tourner.']
         ]]
       ] },
     en:{ h:'Got a question?', ph:'Search: payment, SOS, banner…', tour:'Replay the guided tour', none:'Nothing on that.', noneS:'Ask on our Discord, we answer fast.', ask:'Ask on Discord', res:['1 answer', '{n} answers'], more:'Can\'t find it? Ask on Discord',
@@ -90,7 +92,9 @@
           ['How do I create my organization?', '"Organization", then "Create my organization". You end with a link: drop it on your Discord, one click and your members are in.', ['My organization', 'org']],
           ['How do I keep an outing for my members?', 'Create it as usual and answer "your organization" to the last question. Short on people? "Open to all" on its page.'],
           ['Can our jobs show up on our Discord?', 'Yes, "Discord" tab: invite the bot and paste the channel link. Your reserved jobs only go to your server.'],
-          ['What is the Map for?', 'Keeping your organization\'s good spots. In game, type /showlocation, add a photo and a name: only your members see it.'],
+          ['What is the Map for?', 'Keeping your organization\'s good spots. In game, type /showlocation, paste it into the Map and name the place: only your members see it.'],
+          ['Is the relief on the Map real?', 'Yes, on Nyx I: CU computes it from the game\'s data. Your island outlines itself, no screenshot needed. Other worlds still use a photo or a square. It\'s a fan-made map, not an official tool.'],
+          ['Is my position kept?', 'No. Your /showlocation is read on your PC. CU only asks for the relief of the area, rounded, and saves nothing. A place is kept only if you choose to save it.'],
           ['What can officers do?', 'Invite, accept, remove, write the order of the day and set up Discord. The leader keeps the theme, the officers and deletion.']
         ]],
         ['overlay', 'station', 'In-game overlay', [
@@ -98,7 +102,7 @@
           ['Does it touch the game?', 'No. It\'s a separate window, like Discord: it changes nothing and doesn\'t read the game\'s memory.'],
           ['I can\'t see it in game', 'Switch Star Citizen to Windowed or Borderless, then press Alt+F6.'],
           ['How do I see my live status?', '"Link" button in the overlay. In game, Options › Comms, FOIP, VR & Head Tracking, at the very bottom: Game Telemetry to Yes, then copy the Passphrase. Nothing is sent or kept.'],
-          ['How do I get guided to a place?', 'Open it on the Map, "Take me there", then type /showlocation in the game chat. A ribbon shows where to turn.']
+          ['How do I get guided to a place?', 'Open it on the Map, "Guide me there", then type /showlocation in the game chat. A ribbon shows where to turn.']
         ]]
       ] }
   };

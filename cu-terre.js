@@ -165,7 +165,7 @@ function cam(){if(vol){const v=vol,t=v.k,i=t*v.n,a=i|0,h=mix(v.h[Math.min(a,v.n)
  return{e,c:[ic.x,ic.y,ic.z],u:ic.pit>1.5?[-Math.sin(ic.yaw),Math.cos(ic.yaw),.001]:[0,0,1]}}
 
 /* ---------- dessin ---------- */
-function taille(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;const q=Math.min(devicePixelRatio||1,opt.ov?1:petit?2:1.75);if(w!==Wc||h!==HH||q!==dpr||cv.width!==Math.round(w*q)){Wc=w;HH=h;dpr=q;cv.width=Math.round(w*q);cv.height=Math.round(h*q)}return true}
+function taille(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;const q=Math.min(devicePixelRatio||1,opt.ov?1:petit?2:1.75,Math.max(opt.ov?.7:1,Math.sqrt((opt.ov?1.6e6:3.6e6)/(w*h))));if(w!==Wc||h!==HH||q!==dpr||cv.width!==Math.round(w*q)){Wc=w;HH=h;dpr=q;cv.width=Math.round(w*q);cv.height=Math.round(h*q)}return true}
 const pose=(m,p)=>{const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return[((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w*.5+.5)*W-ox,(.5-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w*.5)*HH,w]};
 const at=p=>P3?pose(P3,[p[0],p[1],p[2]*ZX+(p[3]||0)]):null;
 // un repère posé sur le globe : pixels, et s'il est de notre côté

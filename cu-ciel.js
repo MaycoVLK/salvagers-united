@@ -4,7 +4,7 @@
    les planètes de l'étoile vers l'extérieur ; les lunes sous leur planète. ArcCorp, Crusader et Pyro V servent de repères : on ne s'y pose pas.
    Une seule caméra du début à la fin ; à l'arrivée, la main passe au globe de cu-terre.js, posé exactement au même endroit.
      CUCiel.create({ terre, ov, L(), n(id) → nombre de lieux, ok(id) → on peut y aller ?, depart(id) : l'astre change, fini(id), etat(ouvert) }) → null sans WebGL 2
-       .el (à poser dans .pm-st) · .open(id, clavier) · .close() · .go(id) · .vers(id) → Promise : glisse d'un astre à l'autre · .step(id, ±1) · .on() · .busy() · .paint()
+       .el (à poser dans .pm-st) · .open(id, clavier) · .close() · .go(id) · .vers(id) → Promise : glisse d'un astre à l'autre · .on() · .busy() · .paint()
    Images : relief/<astre>.webp (de près) et relief/atlas.webp (toutes les vignettes), tirées du même calcul que les îles.
    ===================================================================== */
 (function(){
@@ -55,18 +55,18 @@ function create(o){
   function hasard(){ var s = 7; return function(){ return (s = s * 16807 % 2147483647) / 2147483647; }; }
   function nom(b, x, y, l, h, c){ var n = o.n(b.id), ok = o.ok(b.id), t = TX[lang]; return '<' + (ok ? 'button type="button" data-a="' + b.id + '"' : 'span') + ' class="tc-a ' + (b.k ? 'is-lu' : 'is-pl') + c + '" style="left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;width:' + l.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px"><span>' + esc(b.n) + (n ? '<em title="' + esc(t.n.replace('{n}', n).replace(/\((s|x)\)/g, n > 1 ? '$1' : '')) + '">' + PIN + n + '</em>' : '') + '</span></' + (ok ? 'button' : 'span') + '>'; }
   function range(){
-    W = el.clientWidth || 1; H = el.clientHeight || 1; dpr = Math.min(devicePixelRatio || 1, o.ov ? 1 : petit ? 2 : 1.75); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); lang = o.L(); el.querySelector('.tc-q').innerHTML = TX[lang].q; bx.setAttribute('aria-label', TX[lang].x);
+    W = el.clientWidth || 1; H = el.clientHeight || 1; dpr = Math.min(devicePixelRatio || 1, o.ov ? 1 : petit ? 2 : 1.75, Math.max(o.ov ? .7 : 1, Math.sqrt((o.ov ? 1.6e6 : 3.6e6) / (W * H)))); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); lang = o.L(); el.querySelector('.tc-q').innerHTML = TX[lang].q; bx.setAttribute('aria-label', TX[lang].x);
     var g = [], a = [], tel = W < 760, rnd = hasard(), h = '', e = [], y;
     function ray(b, k){ return b.r = (b.k ? .62 : 1) * k * 42 * Math.pow(b.R / 7.6e6, .24); }
     function cercle(l, cx, cy, r, n, s, al, q0, q1){ for(var i = 0; i < n; i++){ var u = mix(q0, q1, i / n) * 2 * PI; l.push(cx + Math.cos(u) * r, cy + Math.sin(u) * r, s, i / n, al, 1); } }
     function soleil(x, y, r, n){ for(var i = 0; i < n; i++){ var u = rnd() * 2 * PI, q = Math.sqrt(rnd()) * r; a.push(x + Math.cos(u) * q, y + Math.sin(u) * q, 2.2, rnd(), .9 * (1 - q / r * .7), 1); } }
     if(!tel){
-      var t0 = cl(H * .13, 78, 124), LH = (H - t0 - 14) / 3, k = cl(LH / 212, .66, 1.35), x0 = cl(W * .17, 170, 300), x1 = W - cl(W * .03, 20, 60);
+      var t0 = cl(H * .13, 78, 124), LH = (H - t0 - 14) / 3, k = cl(Math.min(LH / 212, W / 1060), .66, 2.1), tk = cl(k, 1, 1.5), x0 = cl(W * .17, 170, 300), x1 = W - cl(W * .03, 20, 60); el.style.setProperty('--tk', tk.toFixed(2));
       SYS.forEach(function(s, j){
-        var y0 = t0 + j * LH, cy = y0 + LH * .34, mw = Math.max(58, 62 * Math.min(k, 1.15)), fs = s[1], ws = fs.map(function(f){ return Math.max(124 * k, (f.length - 1) * mw); }), som = ws.reduce(function(p, q){ return p + q; }, 0), dispo = x1 - x0, z = Math.min(1, dispo / som), gap = Math.max(0, Math.min(120 * k, (dispo - som * z) / Math.max(1, fs.length - 1))), x = x0, sx = cl(W * .02, 14, 40) + 34 * k;
+        var y0 = t0 + j * LH, cy = y0 + LH * .34, mw = Math.max(58, 64 * k), fs = s[1], ws = fs.map(function(f){ return Math.max(124 * k, (f.length - 1) * mw); }), som = ws.reduce(function(p, q){ return p + q; }, 0), dispo = x1 - x0, z = Math.min(1, dispo / som), gap = Math.max(0, Math.min(230 * k, (dispo - som * z) / Math.max(1, fs.length - 1))), x = x0, sx = cl(W * .02, 14, 40) + 34 * k;
         soleil(sx, cy, 21 * k, 260); cercle(a, sx, cy, 27 * k, 44, 2.4, .7, 0, 1); if(j < 2) for(y = cy + 36 * k; y < cy + LH - 36 * k; y += 7) a.push(sx, y, 2.6, (y % 60) / 60, .6, 1); h += '<h3 class="cd" style="left:' + (sx + 38 * k).toFixed(0) + 'px;top:' + cy.toFixed(0) + 'px">' + s[0] + '</h3>';
-        fs.forEach(function(f, i){ var l = ws[i] * z, cx = x + l / 2, b = by[f[0]], ro = cx - sx, am = Math.asin(Math.min(1, LH * .5 / ro)), bw = Math.max(112 * k, 2 * b.r + 16), m2 = mw * z; ray(b, k); b.x = cx; b.y = cy; cercle(g, sx, cy, ro, Math.round(2 * am * ro / 8), 2.2, .42, -am / 2 / PI, am / 2 / PI); h += nom(b, cx - bw / 2, cy - b.r - 8, bw, 2 * b.r + 40, '');
-          f.slice(1).forEach(function(id, q, t){ var c = by[id]; ray(c, k); c.x = cx + (q - (t.length - 1) / 2) * m2; c.y = Math.min(cy + 42 * k + 34 + 16 * k, y0 + LH - 34); h += nom(c, c.x - m2 / 2, c.y - 20, m2, 56, ''); }); x += l + gap; });
+        fs.forEach(function(f, i){ var l = ws[i] * z, cx = x + l / 2, b = by[f[0]], ro = cx - sx, am = Math.asin(Math.min(1, LH * .5 / ro)), bw = Math.max(112 * k, 2 * b.r + 16), m2 = mw * z; ray(b, k); b.x = cx; b.y = cy; cercle(g, sx, cy, ro, Math.round(2 * am * ro / 8), 2.2, .42, -am / 2 / PI, am / 2 / PI); h += nom(b, cx - bw / 2, cy - b.r - 8, bw, 2 * b.r + 14 + 26 * tk, '');
+          f.slice(1).forEach(function(id, q, t){ var c = by[id]; ray(c, k); c.x = cx + (q - (t.length - 1) / 2) * m2; c.y = Math.min(cy + 42 * k + 34 * tk + 16 * k, y0 + LH - 14 - 20 * tk); h += nom(c, c.x - m2 / 2, c.y - 20 * tk, m2, 20 * tk + c.r + 8 + 18 * tk, ''); }); x += l + gap; });
       }); haut = H;
     } else {
       y = 84; SYS.forEach(function(s, j){ var sx = 34, y0 = y + 22, q; soleil(sx, y0, 13, 170); h += '<h3 class="cd" style="left:64px;top:' + y0 + 'px">' + s[0] + '</h3>'; y += 58;
@@ -112,18 +112,18 @@ function create(o){
   function open(id, clav){ if(ouvert || anim) return; if(!actif) entre(id); ouvert = true; o.etat(true); va(0, 1500); setTimeout(function(){ if(!ouvert) return; el.classList.add('is-on'); var x = dans.querySelector('[aria-current]'); if(x && clav) x.focus({ preventScroll:true }); }, RM ? 0 : 900); }
   function go(id){ if(!ouvert || anim && anim.b) return; vu = 0; el.classList.remove('is-on'); ouvert = false; if(id !== ici){ ici = id; pres(id); by[id].la = by[id].k ? 8 : 12; o.depart(id); } marque(); va(1, 1500, function(){ sort(function(){ o.etat(false); o.fini(id); }); }); }
   function vers(id){ return new Promise(function(ok){ if(ouvert || anim){ ok(false); return; } var de = o.ici(); if(de === id){ ok(true); return; } if(!actif) entre(de); box.scrollTop = 0; ici = id; pres(id); o.depart(id); o.etat(true, true); anim = { v:1, de:de, t:performance.now(), ms:RM ? 1 : 1500, f:function(){ m = 1; sort(function(){ o.etat(false); ok(true); }); } }; }); }
-  function step(id, s){ var l = B.filter(function(b){ return o.ok(b.id); }), i = l.indexOf(by[id]); return l[(i + s + l.length) % l.length].id; }
 
   /* ---------- gestes ---------- */
+  d.addEventListener('keydown', function(e){ if(e.key === 'Escape' && ouvert && el.isConnected && el.offsetParent){ e.stopPropagation(); e.preventDefault(); go(ici); } }, true);   // Échap, où que soit le focus
   el.addEventListener('wheel', function(e){ if(!ouvert || haut <= H) e.preventDefault(); }, { passive:false });   // la page ne défile pas pendant le voyage
   bx.addEventListener('click', function(e){ e.stopPropagation(); go(ici); });
   box.addEventListener('click', function(e){ var b = e.target.closest('[data-a]'); e.stopPropagation(); if(b) go(b.getAttribute('data-a')); });
   ['pointerover', 'focusin', 'pointerout'].forEach(function(t){ box.addEventListener(t, function(e){ var b = e.target.closest('[data-a]'); vu = t !== 'pointerout' && b ? b.getAttribute('data-a') : 0; }); });
   el.addEventListener('keydown', function(e){
-    if(!ouvert) return; if(e.key === 'Escape'){ e.stopPropagation(); e.preventDefault(); go(ici); return; } var v = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1] }[e.key]; if(!v) return; e.preventDefault(); e.stopPropagation();
+    if(!ouvert) return; var v = { ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1] }[e.key]; if(!v) return; e.preventDefault(); e.stopPropagation();
     var c = by[(e.target.getAttribute && e.target.getAttribute('data-a')) || ici], q = null, k = 1e9; B.forEach(function(b){ if(b === c || !o.ok(b.id)) return; var x = b.x - c.x, y = b.y - c.y, a = x * v[0] + y * v[1], p = Math.abs(x * v[1]) + Math.abs(y * v[0]); if(a > 4 && a + p * 2.2 < k){ k = a + p * 2.2; q = b; } }); if(q){ var x = dans.querySelector('[data-a="' + q.id + '"]'); if(x) x.focus(); }
   });
-  return { el:el, open:open, go:go, close:function(){ if(ouvert) go(ici); }, vers:vers, step:step, on:function(){ return ouvert; }, busy:function(){ return !!anim || ouvert; }, paint:function(){ ton = o.terre.tons(); if(actif) range(); }, _:function(){ return { m:m, ici:ici, actif:actif }; } };
+  return { el:el, open:open, go:go, close:function(){ if(ouvert) go(ici); }, vers:vers, on:function(){ return ouvert; }, busy:function(){ return !!anim || ouvert; }, paint:function(){ ton = o.terre.tons(); if(actif) range(); }, _:function(){ return { m:m, ici:ici, actif:actif }; } };
 }
 w.CUCiel = { create:create, parent:parent, atlas:ATLAS };
 })();

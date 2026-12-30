@@ -479,7 +479,7 @@ function trHtml(){
     '</div><aside class="pm-pa plate" id="pmList" aria-label="' + esc(t.regs) + '"></aside></div>';
 }
 function sous(o){ var p = CI && w.CUCiel.parent(o.id), n = P.filter(function(x){ return x.w === o.id; }).length; return [p ? fill(T().moon, { n:world(p).n }) : '', o.s, n ? pl(T().n, n) : ''].filter(Boolean).join(' · '); }
-function trHead(){ var t = T(), o = world(S.w); return '<div>' + (CI ? '<button type="button" class="tr-tt" data-pm="ciel" aria-label="' + esc(t.chgW) + '"><h2 class="cd">' + esc(o.n) + '</h2>' + svg(IC.down) + '</button>' : '<h2 class="cd">' + esc(o.n) + '</h2>') + '<small>' + esc(sous(o)) + '</small></div>' + (!CI && worlds().length < 2 ? '' : '<button type="button" class="pm-wb" data-pm="w:-1" aria-label="' + esc(t.prevW) + '">' + svg(IC.prev) + '</button><button type="button" class="pm-wb" data-pm="w:1" aria-label="' + esc(t.nextW) + '">' + svg(IC.next) + '</button>'); }
+function trHead(){ var t = T(), o = world(S.w); return '<div>' + (CI ? '<button type="button" class="tr-tt" data-pm="ciel" aria-label="' + esc(t.chgW) + '"><h2 class="cd">' + esc(o.n) + '</h2>' + svg(IC.down) + '</button>' : '<h2 class="cd">' + esc(o.n) + '</h2>') + '<small>' + esc(sous(o)) + '</small></div>' + (CI || worlds().length < 2 ? '' : '<button type="button" class="pm-wb" data-pm="w:-1" aria-label="' + esc(t.prevW) + '">' + svg(IC.prev) + '</button><button type="button" class="pm-wb" data-pm="w:1" aria-label="' + esc(t.nextW) + '">' + svg(IC.next) + '</button>'); }
 function $q(c){ return el && el.querySelector(c); }
 function vis(c, on){ var x = $q(c); if(x) x.classList.toggle('off', !on); }
 function trShow(){
@@ -565,7 +565,7 @@ function garder(){
   trn++; ici = null; add(null, pre);
 }
 function trClick(a, x, b){
-  if(a === 'ciel') CI.open(S.w, !!b && b.matches(':focus-visible')); else if(a === 'w' && CI) CI.vers(CI.step(S.w, +x)); else if(a === 'globe') sortir(); else if(a === 'tm'){ modes(x); TR.mode(x); } else if(a === 'gd') emmene(); else if(a === 'fiche') sheet(ici.p.id); else if(a === 'lots') enter(ici.p); else if(a === 'keep') garder(); else if(a === 'stopf') TR.stop();
+  if(a === 'ciel') CI.open(S.w, !!b && b.matches(':focus-visible')); else if(a === 'globe') sortir(); else if(a === 'tm'){ modes(x); TR.mode(x); } else if(a === 'gd') emmene(); else if(a === 'fiche') sheet(ici.p.id); else if(a === 'lots') enter(ici.p); else if(a === 'keep') garder(); else if(a === 'stopf') TR.stop();
   else if(a === 'cmd') copy('/showlocation', T().cmdOk); else if(a === 'all'){ S.all = !S.all; if(large()) try{ localStorage.setItem('cu-map-list', S.all ? '1' : '0'); }catch(e){} tete(); } else return false; return true;
 }
 function survol(e){ if(S.v !== 'list'){ C.hov = 0; return; } if(e.pointerType !== 'touch') TR.calm = !!(e.target.closest && e.target.closest('.pm-pa, .tr-hd, .tr-cmd, .pm-tag')); var b = e.target.closest && e.target.closest('[data-hov]'), id = b ? b.getAttribute('data-hov') : 0; if(b || e.target !== tcv) TR.hov = id; if(!b || b.classList.contains('pm-tag')) return; var p = get(id); if(p && p.w === S.w) ht = setTimeout(function(){ var n = TR && TR.nail(p.la, p.lo); if(S.v === 'list' && n && n.v < .35) TR.aim(p.la, p.lo, 3); }, 240); }

@@ -30,7 +30,7 @@ if(API && (!API.native || since('0.5.2'))) root.classList.add('glass');   // tra
 function lsGet(k, def){ try{ var v = localStorage.getItem(k); return v === null ? def : v; }catch(e){ return def; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 var CFG = { lang:lsGet('su-lang', (navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en'), fmt:lsGet('cuo-fmt', 'large') === 'compact' ? 'compact' : 'large',
-  op:(function(v){ return ['70', '85', '100'].indexOf(v) !== -1 ? v : '85'; })(lsGet('cuo-op', '85')), snd:lsGet('cuo-snd', '1') === '1', jobAlerts:lsGet('cuo-jobs', '1') === '1', mini:lsGet('cuo-mini', '1') === '1', arr:lsGet('cuo-arr', '1') === '1' };
+  op:(function(v){ return ['70', '85', '100'].indexOf(v) !== -1 ? v : '85'; })(lsGet('cuo-op', '85')), snd:lsGet('cuo-snd', '1') === '1', jobAlerts:lsGet('cuo-jobs', '1') === '1', mini:lsGet('cuo-mini', '1') === '1', arr:lsGet('cuo-arr', '1') === '1', gps:lsGet('cuo-gps', '0') === '1' };
 function applyCfg(){ root.setAttribute('data-fmt', CFG.fmt); root.setAttribute('data-op', CFG.op); root.lang = CFG.lang; }
 applyCfg();
 
@@ -447,7 +447,7 @@ function paintSet(){
   function line(l, ctl){ return '<div class="setl"><span>' + esc(l) + '</span>' + ctl + '</div>'; }
   $('setp').innerHTML = '<h2>' + esc(x.set) + '</h2>' + (API && window.CUGameLink ? window.CUGameLink.row() : '') + line(s.fmt, seg('fmt', CFG.fmt, s.fmts)) +
     (root.classList.contains('glass') ? line(s.op, seg('op', CFG.op, [['70', '70 %'], ['85', '85 %'], ['100', '100 %']])) : '') + (API ? line(s.mini, seg('mini', CFG.mini ? 1 : 0, yn)) : '') +
-    line(s.snd, seg('snd', CFG.snd ? 1 : 0, yn)) + line(s.jobs, seg('jobs', CFG.jobAlerts ? 1 : 0, yn)) + (window.CUArrive && window.CUArrive.can() ? line(CFG.lang === 'en' ? 'Arrivals' : 'Arrivée sur un lieu', seg('arr', CFG.arr ? 1 : 0, yn)) : '') + line(s.lang, seg('lang', CFG.lang, [['fr', 'FR'], ['en', 'EN']])) +
+    line(s.snd, seg('snd', CFG.snd ? 1 : 0, yn)) + line(s.jobs, seg('jobs', CFG.jobAlerts ? 1 : 0, yn)) + (API && S.prof && S.prof.role === 'admin' ? line(CFG.lang === 'en' ? 'GPS figures' : 'Mesures du GPS', seg('gps', CFG.gps ? 1 : 0, yn)) : '') + (window.CUArrive && window.CUArrive.can() ? line(CFG.lang === 'en' ? 'Arrivals' : 'Arrivée sur un lieu', seg('arr', CFG.arr ? 1 : 0, yn)) : '') + line(s.lang, seg('lang', CFG.lang, [['fr', 'FR'], ['en', 'EN']])) +
     '<h3>' + esc(s.look) + '</h3><div id="ovLook">' + CULook.picker(CFG.lang) + '</div>' +
     '<h3>' + esc(s.keys) + '</h3><dl>' + tx().keys.map(function(k){ return '<div><dt>' + k[0].split('+').map(function(p){ return '<kbd>' + esc(p) + '</kbd>'; }).join('') + '</dt><dd>' + esc(k[1]) + '</dd></div>'; }).join('') + '</dl>' +
     '<div class="ov-acts"><button type="button" class="ov-btn" data-a="tour">' + esc(tx().replay) + '</button><button type="button" class="ov-btn" data-a="test">' + esc(s.test) + '</button><button type="button" class="ov-btn' + (updReady ? ' is-p' : '') + '" data-a="update">' + esc(updReady ? x.upd.b : x.upd.set) + '</button>' + (me() ? '<button type="button" class="ov-btn is-q" data-a="logout">' + esc(s.logout) + '</button>' : '') + '</div>';
@@ -531,6 +531,7 @@ d.addEventListener('click', function(e){
   else if(a === 'mini'){ CFG.mini = v === '1'; lsSet('cuo-mini', v); paintSet(); liveShow(); }
   else if(a === 'snd'){ CFG.snd = v === '1'; lsSet('cuo-snd', v); paintSet(); if(CFG.snd) play('ok'); }
   else if(a === 'jobs'){ CFG.jobAlerts = v === '1'; lsSet('cuo-jobs', v); paintSet(); }
+  else if(a === 'gps'){ CFG.gps = v === '1'; lsSet('cuo-gps', v); paintSet(); }
   else if(a === 'arr'){ CFG.arr = v === '1'; lsSet('cuo-arr', v); paintSet(); }
   else if(a === 'lang') setLang(v, true);
   else if(a === 'test'){ release(); setTimeout(function(){ var j = S.jobs.find(function(z){ return z.status === 'open' && z.category !== 'rescue'; }); if(j) alertJob(j); else show({ kind:'comms', k:'Couriers United', title:'Test', text:'OK' }); }, 400); }
@@ -840,7 +841,7 @@ if(window.CURefinery) window.CURefinery.init({ sb:sb, lang:function(){ return CF
 var STORE = 'https://apps.microsoft.com/detail/9P38WKDVHFBH?mode=direct';
 if(window.CULive) window.CULive.init({ api:API, lang:function(){ return CFG.lang; }, deck:$('deck'), mini:$('mini'), link:function(){ window.CUGameLink.open(); }, store:function(){ openExternal(STORE); } });
 if(window.CUArrive) window.CUArrive.init({ api:API, lang:function(){ return CFG.lang; }, box:function(){ return live && $('ovToasts') || $('nts'); }, on:function(){ return CFG.arr; }, sound:function(){ play('arr'); }, changed:function(){ if(window.CULive) window.CULive.paint(); if(window.CUGameLink) window.CUGameLink.repaint(); } });
-if(window.CUGuide) window.CUGuide.init({ api:API, sb:sb, lang:function(){ return CFG.lang; }, box:d.body, fold:function(){ if(live) release(); }, unfold:openTerminal, toast:toast, sound:function(){ play('arr'); }, tick:function(){ play('comms'); },
+if(window.CUGuide) window.CUGuide.init({ api:API, sb:sb, mesure:function(){ return !!CFG.gps; }, lang:function(){ return CFG.lang; }, box:d.body, fold:function(){ if(live) release(); }, unfold:openTerminal, toast:toast, sound:function(){ play('arr'); }, tick:function(){ play('comms'); },
   old:function(m){ show({ kind:'alert', k:t().upd.b, title:m, ms:15000, inLive:true, buttons:[{ label:'Microsoft Store', primary:true, fn:function(){ openExternal(STORE); } }] }); }, changed:function(){ paintGuide(); pushRects(); } });
 function paintGuide(){ var b = $('bGd'), on = window.CUGuide && window.CUGuide.on(); b.hidden = !on; b.title = (CFG.lang === 'en' ? 'Stop guidance' : 'Arrêter le guidage') + (on ? ' : ' + window.CUGuide.name() : ''); b.setAttribute('aria-label', b.title); }
 if(window.CUGameLink) window.CUGameLink.init({ api:API, lang:function(){ return CFG.lang; }, host:function(){ return $('stage'); }, open:openExternal, toast:toast,

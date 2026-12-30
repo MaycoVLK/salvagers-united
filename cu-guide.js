@@ -34,15 +34,28 @@ function arm(){ if(can()) try{ C.api.loc(!!(S || wait)); }catch(e){} if(w.CULive
 var turn = '';
 function ship(){ var v = linked && H && H.v; if(!v || !(v.hd >= 0)) return null; if(v.t > 1){ if(v.hd !== 0) turn = v.n; if(turn !== v.n) return null; } return v; }
 function seated(){ return !!(linked && H && !H.v && H.p && H.p.mv === 3); }
-// le cap arrive jusqu'à 20 fois par seconde, l'écran en montre 60 : entre deux, on prolonge le virage en cours
-var hd = { v:null, w:0, t:0 };
+// Le cap arrive jusqu'à 20 fois par seconde, l'écran en montre 60. En vue cockpit il peut arriver par paquets, se répéter, ou manquer sur une trame :
+// on ne suit donc jamais la dernière valeur reçue. On garde les derniers caps datés (heure de l'appli, pas celle de la page), on les rejoue avec un court
+// retard réglé sur leur rythme réel, et on compense ce retard avec la vitesse de virage lissée. Simulé sur huit cadences : 2 à 4 fois moins d'à-coups.
+var K = { q:[], dec:null, vu:0, g:[], d:90, h:null, w:0 }, M = { t:0, n:0, c:0, v:0, f:0, s:'' };   // M : mesure affichée à la demande (réglage visible des admins)
 function sample(){
-  var v = ship(), n = performance.now(), dt; if(!v) hd.v = null;
-  else if(hd.v == null || (dt = (n - hd.t) / 1000) >= .02){ if(hd.v != null){ var w0 = off(v.hd, hd.v) / dt; hd.w = dt > .6 || Math.abs(w0) > 400 ? 0 : hd.w * .35 + w0 * .65; } hd.v = v.hd; hd.t = n; }
+  var v = ship(), n = performance.now(); M.n++; if(!(H && H.v)) M.v++;
+  if(v){
+    var ms = H.v.ot, t = n; if(ms){ var e = n - ms; K.dec = K.dec == null || Math.abs(e - K.dec) > 2000 ? e : Math.min(K.dec + .05, e); t = ms + K.dec; }
+    var b = K.q[K.q.length - 1];
+    if(!b || t - K.vu > 1200 || t < b.t - 1200){ K.q = [{ t:t, h:K.h == null ? v.hd : K.h + off(v.hd, K.h) }]; K.vu = t; K.w = 0; }
+    else if(t > b.t){ var a = off(v.hd, b.h); if(Math.abs(a) >= .05){ var iv = t - b.t; M.c++; if(iv > 450) K.q.push({ t:K.vu > b.t ? K.vu : t - 50, h:b.h }); else { K.g.push(iv); if(K.g.length > 10) K.g.shift(); } K.q.push({ t:t, h:b.h + a }); while(K.q.length > 24) K.q.shift(); } K.vu = t; }
+  } else if(H && H.v){ K.q = []; K.h = null; }   // un véhicule qui ne donne pas son cap
   if(H && H.v && H.v.o){ var q = { t:H.v.ot, e:H.v.o[0], n:H.v.o[1], p:H.v.o[2], s:H.v.o[3], al:H.v.af }; if(O.length && (q.t < O[O.length - 1].t || q.p < O[O.length - 1].p)) O = []; O.push(q); if(O.length > 160) O.shift(); }
   if(S && S.st === 'fly'){ if(H && H.v && H.v.qs === 4){ S.st = 'jump'; S.fix = S.od = null; arm(); draw(); } else follow(); }
 }
-function live(n){ return hd.v + hd.w * Math.min(.26, (n - hd.t) / 1000); }
+function capAt(t){ var q = K.q, i = q.length - 1; if(t >= q[i].t) return q[i].h; while(i > 0 && q[i - 1].t > t) i--; if(!i) return q[0].h; return q[i - 1].h + (q[i].h - q[i - 1].h) * (t - q[i - 1].t) / (q[i].t - q[i - 1].t); }
+function live(n, dt){
+  if(!K.q.length) return K.h = null; if(n - K.vu > 1200) return ship() ? K.h : (K.h = null);   // immobile, l'appli n'envoie plus rien : le cap reste
+  var but = K.g.length < 3 ? 90 : cl(Math.max.apply(null, K.g) * 1.05 + 15, 60, 430), l; K.d += cl(but - K.d, -dt * 150, dt * 150); l = Math.max(80, K.d);
+  var x = capAt(n - K.d), v = (x - capAt(n - K.d - l)) / l * 1000; K.w += (v - K.w) * (1 - Math.exp(-dt * 9)); var c = x + K.w * (K.d + 60) / 1000 * .8;
+  return K.h = K.h == null ? c : K.h + (c - K.h) * (1 - Math.exp(-dt * 13));
+}
 function head(){ var v = ship(); if(v) return v.hd; if(S.foot && Date.now() - S.foot.t < (seated() ? 6e5 : 18e4)) return S.foot.hd; return null; }
 
 /* ---------- la position : le dernier /showlocation, plus tout le chemin parcouru depuis ---------- */
@@ -115,14 +128,16 @@ function draw(){
   var x = gap(), a = S.ang, v = ship(), sp = v ? Math.sqrt(Math.max(0, v.spd * v.spd - (v.vs || 0) * (v.vs || 0))) : 0, eta = S.al && sp > 5 ? x.d / sp : 0, er = S.err + (ap ? 2000 : 0), over = x.m < 400 && Math.abs(x.z) > 400;
   var act = over ? (x.z > 0 ? t.down : t.up) : a == null ? fill(t.to, { c:t.long[Math.round(x.brg / 45) % 8] }) : S.al ? t.ahead : Math.abs(a) > 125 ? t.back : a < 0 ? t.left : t.right;
   show(act, [(x.est ? '≈ ' : '') + dist(x.d), eta ? (eta > 90 ? Math.round(eta / 60) + ' ' + t.min : Math.max(1, Math.round(eta)) + ' ' + t.sec) : '', er > Math.max(150, x.d * .1) ? fill(t.err, { d:dist(er) }) : ''].filter(Boolean).join('  ·  '),
-    x.est ? (x.d < 400 ? t.val : t.guess) : a != null ? p.n : !linked ? t.noLk : H && H.v || seated() ? fill(t.noHd, { v:H && H.v && H.v.n || t.veh }) : t.walk, 'is-fly' + (S.al ? ' is-al' : ''));
+    x.est ? (x.d < 400 ? t.val : t.guess) : C.mesure && C.mesure() && M.s ? M.s : a != null ? p.n : !linked ? t.noLk : H && H.v || seated() ? fill(t.noHd, { v:H && H.v && H.v.n || t.veh }) : t.walk, 'is-fly' + (S.al ? ' is-al' : ''));
 }
+// « jeu » : états reçus par seconde · « cap » : changements de cap · « sans vaisseau » : états où le jeu oublie le vaisseau · « image » : ce que l'overlay affiche
+function mesure(n){ M.f++; var s = (n - M.t) / 1000; if(s < 2) return; M.s = s > 4 ? '' : 'jeu ' + Math.round(M.n / s) + '/s · cap ' + Math.round(M.c / s) + '/s · sans vaisseau ' + Math.round(M.v / Math.max(1, M.n) * 100) + ' % · image ' + Math.round(M.f / s) + '/s'; M.t = n; M.n = M.c = M.v = M.f = 0; }
 function loop(n){
   if(!S) return; raf = requestAnimationFrame(loop); if(!S.p) return; var dt = Math.min(1, (n - last) / 1000); if(dt < .004) return; last = n;
   if(S.st === 'in'){ var k = (n - S.in) / 1300, o = cl((n - S.in - S.hold) / 450, 0, 1); if(k < 1.1 || o > 0) shutter(cl(k, 0, 1), o); box.style.opacity = 1 - o; if(o >= 1) stop(); return; }
   if(S.st === 'fly'){
     guess(); var x = gap(); if(reached(x)){ arrive(); return; }
-    var h = hd.v != null ? live(n) : head(); S.h = h == null ? null : S.h == null ? (h + 360) % 360 : (S.h + off(h, S.h) * (1 - Math.exp(-dt * 13)) + 360) % 360;
+    var h = live(n, dt); if(h == null) h = ship() ? null : head(); S.h = h == null ? null : ((h % 360) + 360) % 360; mesure(n);
     S.ang = S.h == null ? null : off(x.brg, S.h); var al = S.ang != null && Math.abs(S.ang) < (S.al ? 10 : 6); if(al !== S.al){ S.al = al; was = 0; } if(n - was > 200){ was = n; draw(); }
   }
   // à 60 images par seconde quand ça tourne, 30 sinon
@@ -149,8 +164,9 @@ function start(p){
 }
 function stop(){ if(!S) return; S = null; pic = null; cancelAnimationFrame(raf); if(box){ box.remove(); box = cv = g = null; } arm(); C.changed(); }
 
+var vt = 0;   // dernier état avec un vaisseau : un état isolé sans lui ne fait pas disparaître le ruban
 w.CUGuide = {
-  init:function(o){ C = o; if(!C.api) return; C.api.on('cu:pos', onPos); C.api.on('cu:tele', function(m){ if(!m) return; if(m.state){ linked = m.state === 'on'; if(!linked){ H = null; hd.v = null; } } if(m.hud){ H = m.hud; sample(); } }); w.addEventListener('cu-look', function(){ if(box) requestAnimationFrame(function(){ if(box){ ink(); drawn = 0; S.key = ''; } }); }); },
+  init:function(o){ C = o; if(!C.api) return; C.api.on('cu:pos', onPos); C.api.on('cu:tele', function(m){ if(!m) return; if(m.state){ linked = m.state === 'on'; if(!linked){ H = null; K.q = []; } } if(m.hud){ var h0 = H; H = m.hud; sample(); if(H.v) vt = performance.now(); else if(h0 && h0.v && performance.now() - vt < 700) H = Object.assign({}, H, { v:h0.v }); } }); w.addEventListener('cu-look', function(){ if(box) requestAnimationFrame(function(){ if(box){ ink(); drawn = 0; S.key = ''; } }); }); },
   start:start, stop:stop, on:function(){ return S ? S.id : null; }, can:can, listen:function(f){ wait = f || null; arm(); }, say:function(m, bad){ C.toast(m, bad); if(!bad && C.tick) C.tick(); }, waiting:function(){ return !!wait; }, game:function(){ C.fold(); }, name:function(){ return S && S.p ? S.p.n : ''; }, _:function(){ return S; }
 };
 })();

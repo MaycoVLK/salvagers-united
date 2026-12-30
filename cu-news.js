@@ -16,8 +16,8 @@
    ===================================================================== */
 window.CU_NEWS = [
   { id:'2026-12-30-relief', at:'2026-12-30',
-    fr:{ t:'Nyx I en relief', s:'La Map affiche la vraie planète. Colle ton /showlocation : la caméra plonge jusqu\'à toi, ton île apparaît en 3D et se détoure toute seule. Plus besoin de capture. Clique où tu veux aller, et survole la route.' },
-    en:{ t:'Nyx I in relief', s:'The Map now shows the real planet. Paste your /showlocation: the camera dives down to you, your island appears in 3D and outlines itself. No more screenshots. Click where you want to go, and fly over the route.' },
+    fr:{ t:'Nyx I en relief', s:'La Map affiche la vraie planète. Clique n\'importe où, ou colle ton /showlocation : la caméra plonge et l\'île apparaît en 3D, détourée toute seule. Choisis ton point, « M\'y guider », et l\'overlay t\'y emmène.' },
+    en:{ t:'Nyx I in relief', s:'The Map now shows the real planet. Click anywhere, or paste your /showlocation: the camera dives and the island appears in 3D, outlined by itself. Pick your spot, "Guide me there", and the overlay takes you.' },
     site:['orgmap'], overlay:['map'] },
   { id:'2026-12-29-cadres', at:'2026-12-29',
     fr:{ t:'Les cadres animés sortent des boutiques', s:'Survole le pseudo d\'un joueur : son cadre s\'affiche, avec la façon de le gagner et le nombre de joueurs qui l\'ont. Les trois premiers du classement posent sur leur bannière. Et quand tu gagnes un cadre, tu le portes en un clic.' },

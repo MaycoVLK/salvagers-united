@@ -324,6 +324,7 @@ var chan = null;
 function subscribe(){
   if(chan){ try{ sb.removeChannel(chan); }catch(e){} chan = null; }
   if(!me()) return;
+  subGo();
   var c = chan = sb.channel('cu-overlay-' + me())
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'notifications', filter:'user_id=eq.' + me() }, function(p){ if(p && p.new) onNotif(p.new); })
     .on('broadcast', { event:'go' }, function(m){   // « M'y emmener » cliqué sur le site : seul l'identifiant du lieu arrive
@@ -339,6 +340,16 @@ function subscribe(){
         clearTimeout(stableT); stableT = setTimeout(function(){ if(c === chan) resubN = 0; }, 60000); return; }
       if(st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED'){ clearTimeout(stableT); setOnline(false); if(resubN >= 2 && Date.now() - lastTokRef > 600000){ lastTokRef = Date.now(); sb.auth.refreshSession().catch(function(){}); } resubLater(); }
     });
+}
+// un point cliqué sur la carte du site : canal privé, seul le joueur peut y écrire et le lire (sql/2026-12-30-guidage-prive.sql)
+var goCh = null, goT = 0;
+function subGo(){
+  if(!window.CUGuide || !window.CUGuide.can() || (goCh && goCh.state === 'joined') || Date.now() - goT < 30000) return; goT = Date.now(); if(goCh) try{ sb.removeChannel(goCh); }catch(e){}
+  var c = goCh = sb.channel('cu-go-' + me(), { config:{ private:true } });
+  c.on('broadcast', { event:'go' }, function(m){
+    var p = m && m.payload && m.payload.pt; if(c !== goCh || !p || !window.CUWorlds.get(String(p.w)) || ![p.la, p.lo, p.al].every(function(x){ return typeof x === 'number' && isFinite(x); }) || Math.abs(p.la) > 90 || Math.abs(p.lo) > 360 || Math.abs(p.al) > 1e5) return;
+    try{ c.send({ type:'broadcast', event:'go-ok', payload:{} }); }catch(e){} window.CUGuide.start({ id:'pt', n:String(p.n || '').slice(0, 80), w:String(p.w), la:p.la, lo:p.lo, al:p.al, k:'land', a:{}, ph:[] }); })
+  .subscribe(function(st){ if(c !== goCh || st === 'SUBSCRIBED') return; goCh = null; try{ sb.removeChannel(c); }catch(e){} setTimeout(function(){ if(me() && !goCh) subGo(); }, 300000); });   // un seul essai toutes les cinq minutes : jamais de boucle
 }
 var resubT = null, resubN = 0, stableT = null, resubSync = 0, lastTokRef = 0;   // lastTokRef : jeton rafraîchi au plus une fois par 10 min pendant une coupure   // resubSync : au plus une synchro des messages par 30 s pendant les réabonnements
 function resubLater(){ if(resubT || !me()) return; resubN++; resubT = setTimeout(function(){ resubT = null; subscribe(); }, Math.min(60000, 2000 * resubN)); }
@@ -629,7 +640,7 @@ var TOUR = {
       ['Ton dashboard', 'Ta mission en cours, ou la meilleure idée du moment. Dessous, ce qui t\'attend.'],
       ['Ton organisation', 'La prochaine sortie, les jobs réservés aux tiens, qui est en ligne. Le tout sans quitter le jeu.'],
       ['L\'ordre du jour', 'Ce que ton chef ou tes officiers ont prévu, en tête du QG et sur ton dashboard. Un titre, un mot, une photo.'],
-      ['La Map', 'Nyx I en relief. Tape /showlocation dans le chat : ton île apparaît en 3D, détourée toute seule. Clique où aller, « M\'y guider », et suis le ruban.'],
+      ['La Map', 'Nyx I en relief. Clique sur la planète, ou tape /showlocation dans le chat : l\'île apparaît en 3D. Clique où aller, « M\'y guider », et suis le ruban.'],
       ['Ton profil', 'Ta bannière et son cadre animé, tes chiffres, tes annonces et tes succès. Les autres joueurs voient la même page.'],
       ['Explorateur', 'Les lieux que tu notes font monter ton rang. 14 succès à trouver : ceux marqués d\'un losange donnent un cadre animé.'],
       ['Commerce', 'Trois routes calculées depuis ta position. Celle que tu prends reste affichée en jeu, overlay replié.'],
@@ -656,7 +667,7 @@ var TOUR = {
       ['Your dashboard', 'Your current mission, or the best idea right now. Below, what\'s waiting for you.'],
       ['Your organization', 'The next outing, the jobs reserved for your own, who is online. All without leaving the game.'],
       ['The order of the day', 'What your leader or officers have planned, at the top of the HQ and on your dashboard. A title, a few words, a photo.'],
-      ['The Map', 'Nyx I in relief. Type /showlocation in the chat: your island appears in 3D, outlined by itself. Click where to go, "Guide me there", and follow the ribbon.'],
+      ['The Map', 'Nyx I in relief. Click the planet, or type /showlocation in the chat: the island appears in 3D. Click where to go, "Guide me there", and follow the ribbon.'],
       ['Your profile', 'Your banner and its animated frame, your numbers, your listings and achievements. Other players see the same page.'],
       ['Explorer', 'The places you save raise your rank. 14 achievements to find: the ones with a diamond unlock an animated frame.'],
       ['Trade', 'Three routes computed from your location. The one you take stays on screen in game, overlay folded.'],

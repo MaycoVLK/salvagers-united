@@ -1,6 +1,6 @@
 // /api/relief?w=nyxi&la=-70.84&lo=72.02 : le relief autour d'un point, pour la Map (cu-terre.js).
 // Réponse : « CUZ1 », longueur de l'en-tête (uint32), en-tête JSON { la, lo, h (demi-côté, m), n, land : 0 mer, 1 île entière, 2 continent }, puis n × n différences d'altitude (int16) : altitude = b + somme / u.
-// Rien n'est enregistré. La page n'envoie jamais la position d'un joueur en jeu : seulement un lieu de la Map, ou un point qu'il colle lui-même pour le voir, arrondi à 350 m.
+// Rien n'est enregistré. La page n'envoie jamais la position d'un joueur en jeu : seulement un lieu de la Map, ou un point qu'il colle ou clique lui-même pour le voir, arrondi à 350 m.
 // Données : un seul fichier privé du bucket R2, au nom imprévisible, préfixe « relief/ » (jamais dans le dépôt). Réglages : ceux de api/_r2.js.
 const zlib = require('zlib');
 const R2 = require('./_r2.js');

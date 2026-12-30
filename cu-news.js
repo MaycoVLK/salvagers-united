@@ -16,8 +16,8 @@
    ===================================================================== */
 window.CU_NEWS = [
   { id:'2026-12-30-relief', at:'2026-12-30',
-    fr:{ t:'La Map a son onglet', s:'Nyx I en vrai relief. Clique n\'importe où, ou colle ton /showlocation : la caméra plonge et l\'île apparaît en 3D, détourée toute seule. Choisis ton point, « M\'y guider », et l\'overlay t\'y emmène. Garde tes lieux pour toi, ou partage-les avec ton organisation.' },
-    en:{ t:'The Map has its own tab', s:'Nyx I in true relief. Click anywhere, or paste your /showlocation: the camera dives and the island appears in 3D, outlined by itself. Pick your spot, "Guide me there", and the overlay takes you. Keep your places to yourself, or share them with your organization.' },
+    fr:{ t:'La Map a son onglet', s:'Nyx, Pyro et Stanton en vrai relief, 26 planètes et lunes. Clique n\'importe où, ou colle ton /showlocation : la caméra plonge et le sol apparaît en 3D. Choisis ton point, « M\'y guider », et l\'overlay t\'y emmène. Garde tes lieux pour toi, ou partage-les avec ton organisation.' },
+    en:{ t:'The Map has its own tab', s:'Nyx, Pyro and Stanton in true relief, 26 planets and moons. Click anywhere, or paste your /showlocation: the camera dives and the ground appears in 3D. Pick your spot, "Guide me there", and the overlay takes you. Keep your places to yourself, or share them with your organization.' },
     site:['map'], overlay:['map'] },
   { id:'2026-12-29-cadres', at:'2026-12-29',
     fr:{ t:'Les cadres animés sortent des boutiques', s:'Survole le pseudo d\'un joueur : son cadre s\'affiche, avec la façon de le gagner et le nombre de joueurs qui l\'ont. Les trois premiers du classement posent sur leur bannière. Et quand tu gagnes un cadre, tu le portes en un clic.' },

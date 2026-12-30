@@ -46,6 +46,6 @@ html[data-look="bord"] :is(.sp-jempty, .cu-rk-empty) cu-emblem{ --text:var(--l-a
 @media (max-width:1099.98px){ html[data-look="bord"] body .ds-fn-choice-ic:not(#_) > cu-pt{ width:82%; height:82%; margin:0; } }
 html[data-look="bord"] .cu-trade-fn .st-say{ bottom:30px; }
 .st-p.is-up > span{ top:auto; bottom:calc(var(--r) + 9px); }
-.cu-l-stars.is-tour .st-p:not(#_), .cu-l-stars.is-tour .st-p:not(#_) > span{ color:var(--text); opacity:.92; }
+.cu-l-stars.is-tour .st-p:not(#_), .cu-l-stars.is-tour .st-p:not(#_) > span{ color:var(--text) !important; opacity:.92 !important; }
 /* téléphone : deux systèmes ont besoin de hauteur */
 @media (max-width:700px){ .cu-rt-map.is-two:not(#_){ aspect-ratio:3/4.4; height:auto; max-height:76vh; } }

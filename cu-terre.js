@@ -124,13 +124,13 @@ function detoure(o,x,y){const t0=performance.now(),H=o.H,ci=Math.round((x/o.h+1)
 
 
 /* ---------- état, caméras, transitions ---------- */
-let sc='globe',ile=null,zon=null,moi=null,but=null,vol=null,W=1,HH=1,dpr=1,P3=null,PG=null,EG=null,mode='3d',pins=[],par=null,nbK=0,auto=true,suit=0;
+let sc='globe',ile=null,zon=null,moi=null,but=null,vol=null,W=1,Wc=1,ox=0,oxT=0,HH=1,dpr=1,P3=null,PG=null,EG=null,mode='3d',pins=[],par=null,nbK=0,auto=true,suit=0;
 const gc={lo:20,la:-24,d:3.3,al:1,na:calme?1:0,pl:0},ic={x:0,y:0,z:0,yaw:.5,pit:.95,d:9e3,al:0,na:0,so:0,on:0,plan:0,bru:0,mur:0},cib=[0,0,-1];
 let tw=[];const va=(o,to,ms,e=ez,del=0)=>new Promise(r=>{const ks=Object.keys(to);tw=tw.filter(w=>w.o!==o||!w.ks.some(k=>ks.includes(k))||(w.r(),0));tw.push({o,ks,to,fr:null,t0:performance.now()+del,ms:calme?1:ms,e,r});reveil()});
 function anime(n){tw=tw.filter(w=>{if(n<w.t0)return 1;w.fr=w.fr||Object.fromEntries(w.ks.map(k=>[k,w.o[k]]));const t=Math.min(1,(n-w.t0)/w.ms),e=w.e(t);for(const k of w.ks)w.o[k]=mix(w.fr[k],w.to[k],e);if(t>=1){w.r();return 0}return 1})}
 const coupe=(o,ks)=>{tw=tw.filter(w=>w.o!==o||!w.ks.some(k=>ks.includes(k))||(w.r(),0))};
 const dirG=(la,lo)=>[Math.cos(la*D)*Math.cos(lo*D),Math.cos(la*D)*Math.sin(lo*D),Math.sin(la*D)],dors=ms=>new Promise(r=>setTimeout(r,calme?0:ms));
-let jeton=0;const vue=()=>Math.min(1.9,Math.max(1,1.3*HH/W));
+let jeton=0;const vue=()=>Math.min(1.9,Math.max(1,1.3*HH/(Wc-ox)));
 const pres=lo=>{gc.lo=((gc.lo-lo+540)%360+360)%360-180+lo};
 function aim(la,lo,d){auto=false;pres(lo);va(gc,{lo,la:cl(la,-88,88),d:d||2.6},900)}
 function free(){auto=true;if(sc==='globe')va(gc,{d:3.3},900)}
@@ -151,7 +151,7 @@ function clear(){if(zon){gl.deleteVertexArray(zon.mur);zon=null}ic.on=0;ic.mur=0
 function sec(x,y){const p=ile.pas;if(alt(ile,x,y)>0)return{x,y};for(let r=1;r<220;r++)for(let a=0;a<8+r;a++){const t=a/(8+r)*6.283,X=x+Math.cos(t)*r*p*2,Y=y+Math.sin(t)*r*p*2;if(Math.abs(X)<ile.h&&Math.abs(Y)<ile.h&&alt(ile,X,Y)>0)return{x:X,y:Y}}return null}
 // la côte la plus longue, ramenée à n points au plus : on retire toujours celui qui compte le moins (aire du triangle)
 function poly(n,ring){const r=ring||zon.r[0];if(!r)return[];const p=r.map(q=>[q[0],q[1]]),P=p.map((_,i)=>(i+p.length-1)%p.length),S=p.map((_,i)=>(i+1)%p.length),ar=i=>{const a=p[P[i]],b=p[i],c=p[S[i]];return Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))},A=p.map((_,i)=>ar(i)),v=p.map(()=>1);let m=p.length;while(m>n){let k=-1,b=1e18;for(let i=0;i<p.length;i++)if(v[i]&&A[i]<b){b=A[i];k=i}v[k]=0;m--;const a=P[k],c=S[k];S[a]=c;P[c]=a;A[a]=Math.max(b,ar(a));A[c]=Math.max(b,ar(c))}return p.filter((_,i)=>v[i])}
-function setMode(m){if(sc!=='ile')return;mode=m;m==='plan'?va(ic,{pit:Math.PI/2-.002,yaw:0,plan:1,x:W>800?-ile.h*.3:0,y:0,z:0,d:ile.h*2.75*vue()},1300):va(ic,{pit:.72,yaw:-.55,plan:0,x:0,y:0,z:0,d:ile.h*2.1*vue()},1300)}
+function setMode(m){if(sc!=='ile')return;mode=m;m==='plan'?va(ic,{pit:Math.PI/2-.002,yaw:0,plan:1,x:Wc-ox>800?-ile.h*.3:0,y:0,z:0,d:ile.h*2.75*vue()},1300):va(ic,{pit:.72,yaw:-.55,plan:0,x:0,y:0,z:0,d:ile.h*2.1*vue()},1300)}
 function plots(l){if(par){gl.deleteVertexArray(par);par=null}if(!l||!l.length||!ile)return;const P=[],C=[],I=[];let n=0;l.forEach((q,z)=>{const c=[1,3,5].map(i=>parseInt(q.c.slice(i,i+2),16)/255),p=q.poly,L=[];p.forEach((a,i)=>{const b=p[(i+1)%p.length],k=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12));for(let t=0;t<k;t++)L.push([mix(a[0],b[0],t/k),mix(a[1],b[1],t/k)])});L.push(L[0]);L.forEach((a,i)=>{const h=Math.max(0,alt(ile,a[0],a[1]));for(const k of[0,.06,1]){P.push(a[0],a[1],h,k);C.push(c[0],c[1],c[2],z+1)}if(i<L.length-1)for(const e of[0,1])I.push(n+e,n+e+1,n+e+3,n+e+3,n+e+1,n+e+4);n+=3})});nbK=I.length;par=vao([[new Float32Array(P),4],[new Float32Array(C),4]],new Uint32Array(I));reveil()}
 
 /* ---------- le survol : au-dessus de tout ce qui vient, puis lissé ---------- */
@@ -165,13 +165,13 @@ function cam(){if(vol){const v=vol,t=v.k,i=t*v.n,a=i|0,h=mix(v.h[Math.min(a,v.n)
  return{e,c:[ic.x,ic.y,ic.z],u:ic.pit>1.5?[-Math.sin(ic.yaw),Math.cos(ic.yaw),.001]:[0,0,1]}}
 
 /* ---------- dessin ---------- */
-function taille(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;const q=Math.min(devicePixelRatio||1,opt.ov?1:petit?2:1.75);if(w!==W||h!==HH||q!==dpr||cv.width!==Math.round(w*q)){W=w;HH=h;dpr=q;cv.width=Math.round(w*q);cv.height=Math.round(h*q)}return true}
-const pose=(m,p)=>{const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return[((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w*.5+.5)*W,(.5-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w*.5)*HH,w]};
+function taille(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;const q=Math.min(devicePixelRatio||1,opt.ov?1:petit?2:1.75);if(w!==Wc||h!==HH||q!==dpr||cv.width!==Math.round(w*q)){Wc=w;HH=h;dpr=q;cv.width=Math.round(w*q);cv.height=Math.round(h*q)}return true}
+const pose=(m,p)=>{const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return[((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w*.5+.5)*W-ox,(.5-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w*.5)*HH,w]};
 const at=p=>P3?pose(P3,[p[0],p[1],p[2]*ZX+(p[3]||0)]):null;
 // un repère posé sur le globe : pixels, et s'il est de notre côté
 function nail(la,lo){if(!PG)return null;const n=dirG(la,lo),q=n.map(x=>x*1.02),s=pose(PG,q),v=dot(n,nz(sub(EG,n)));return{x:s[0],y:s[1],v}}
 // le point du globe sous un pixel : latitude, longitude, ou null dans le vide
-function pique(p){if(!PG||!EG)return null;const z=nz(EG.map(x=>-x)),r=nz(cr(z,[0,0,1])),u=cr(r,z),t=Math.tan(FOV/2),X=(p[0]/W*2-1)*t*W/HH,Y=(1-p[1]/HH*2)*t,d=nz([0,1,2].map(i=>z[i]+r[i]*X+u[i]*Y)),b=dot(EG,d),c=dot(EG,EG)-1,k=b*b-c;if(k<0)return null;const s=-b-Math.sqrt(k),q=EG.map((e,i)=>e+d[i]*s);return{la:Math.asin(cl(q[2],-1,1))/D,lo:Math.atan2(q[1],q[0])/D}}
+function pique(p){if(!PG||!EG)return null;const z=nz(EG.map(x=>-x)),r=nz(cr(z,[0,0,1])),u=cr(r,z),t=Math.tan(FOV/2),X=((p[0]+ox)/W*2-1)*t*W/HH,Y=(1-p[1]/HH*2)*t,d=nz([0,1,2].map(i=>z[i]+r[i]*X+u[i]*Y)),b=dot(EG,d),c=dot(EG,EG)-1,k=b*b-c;if(k<0)return null;const s=-b-Math.sqrt(k),q=EG.map((e,i)=>e+d[i]*s);return{la:Math.asin(cl(q[2],-1,1))/D,lo:Math.atan2(q[1],q[0])/D}}
 const SO=nz([Math.cos(2.35),Math.sin(2.35),.62]);
 function sol(p,m,o){gl.useProgram(p.p);const u=p.u;gl.uniformMatrix4fv(u.m,false,m);[o.tH,o.tN,o.tQ].forEach((x,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.activeTexture(gl.TEXTURE0);gl.uniform1i(u.H,0);gl.uniform1i(u.N,1);gl.uniform1i(u.Q,2);gl.uniform1f(u.g,G);gl.uniform1f(u.hf,o.h);gl.uniform1f(u.zx,ZX);gl.uniform4fv(u.te,TE);return u}
 let raf=0,der=0,actif=0,mort=false;
@@ -179,9 +179,9 @@ function reveil(){actif=performance.now();if(!raf&&!mort)raf=requestAnimationFra
 function image(n){raf=0;if(mort)return;if(!cv.isConnected||document.hidden){return}raf=requestAnimationFrame(image);
  // au repos : 24 images par seconde (12 par-dessus le jeu) ; en mouvement : tout, ou 30 par-dessus le jeu
  const vif=tw.length||vol||glisse||n-actif<900,pas=vif?(opt.ov?31:0):sc==='globe'&&auto&&!opt.ov&&!calme?0:opt.ov?82:40;if(n-der<pas)return;const dt=Math.min(.1,(n-der)/1000);der=n;if(!taille())return;
- anime(n);const T=calme?0:n/1000;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(FT[0],FT[1],FT[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ anime(n);const T=calme?0:n/1000;{const e=oxT-ox;ox=Math.abs(e)<.6||calme?oxT:ox+e*Math.min(1,dt*6);W=Wc+ox}gl.viewport(Math.round(-ox*dpr),0,Math.round(W*dpr),cv.height);gl.clearColor(FT[0],FT[1],FT[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  const a=W/HH;if(sc==='globe'){suit+=((auto&&!glisse&&!calme&&!opt.ov&&!T_.calm&&!mire?1:0)-suit)*Math.min(1,dt*4);gc.lo-=2.1*dt*suit}
- PG=null;if(gc.al>.002){const d=gc.d*mix(1,Math.max(1,.86*HH/W+.2),sm(1.2,3,gc.d)),k=dirG(gc.la,gc.lo),e=k.map(x=>x*d),v=look(e,[0,0,0],[0,0,1]),m=mul(persp(FOV,a,.0008,14),v),t=Math.tan(FOV/2);PG=m;EG=e;
+ PG=null;if(gc.al>.002){const d=gc.d*mix(1,Math.max(1,.86*HH/(Wc-ox)+.2),sm(1.2,3,gc.d)),k=dirG(gc.la,gc.lo),e=k.map(x=>x*d),v=look(e,[0,0,0],[0,0,1]),m=mul(persp(FOV,a,.0008,14),v),t=Math.tan(FOV/2);PG=m;EG=e;
   gl.disable(gl.DEPTH_TEST);gl.useProgram(pBoule.p);let u=pBoule.u;gl.uniform4fv(u.te,TE);gl.uniform3fv(u.fo,FO);gl.uniform3fv(u.ac,AC);gl.uniform3fv(u.e,e);gl.uniform3f(u.X,v[0],v[4],v[8]);gl.uniform3f(u.Y,v[1],v[5],v[9]);gl.uniform3f(u.Z,v[2],v[6],v[10]);gl.uniform2f(u.k,t*a,t);gl.uniform1f(u.al,gc.al);gl.uniform1f(u.t,T);gl.uniform3fv(u.cib,cib);gl.uniform1f(u.pl,gc.pl);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   if(globeV){gl.useProgram(pGlobe.p);u=pGlobe.u;gl.uniform4fv(u.te,TE);gl.uniformMatrix4fv(u.m,false,m);gl.uniform3fv(u.e,e);gl.uniform1f(u.gros,gros);gl.uniform1f(u.dpr,dpr*Math.min(1.3,HH/760));gl.uniform1f(u.al,gc.al);gl.uniform1f(u.na,gc.na);gl.uniform1f(u.t,T);gl.bindVertexArray(globeV);gl.drawArrays(gl.POINTS,0,nbG)}}
  P3=null;if(ile&&ic.al>.002){const o=ile;
@@ -211,8 +211,8 @@ function photo(la0,lo0){const o=ile;if(!o||!o.tH)return null;const n=petit?1024:
 
 /* ---------- souris, doigts, clavier ---------- */
 let glisse=null,doigts=new Map,pince=0,bouge=0;
-const ici=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/(r.width||1),(e.clientY-r.top)*HH/(r.height||1)]};
-function vise(x,y){const c=cam(),z=nz(sub(c.c,c.e)),r=nz(cr(z,c.u)),u=cr(r,z),t=Math.tan(FOV/2),X=(x/W*2-1)*t*W/HH,Y=(1-y/HH*2)*t,d=nz([0,1,2].map(i=>z[i]+r[i]*X+u[i]*Y));let s=0;for(let i=0;i<1400;i++){const q=[c.e[0]+d[0]*s,c.e[1]+d[1]*s,c.e[2]+d[2]*s],dans=Math.abs(q[0])<ile.h&&Math.abs(q[1])<ile.h,h=dans?Math.max(0,alt(ile,q[0],q[1]))*ZX:0;if(q[2]<=h)return dans?{x:q[0],y:q[1],z:alt(ile,q[0],q[1])}:null;s+=Math.max(3,(q[2]-h)*.45);if(d[2]>0&&q[2]>3e3)break}return null}
+const ici=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*Wc/(r.width||1),(e.clientY-r.top)*HH/(r.height||1)]};
+function vise(x,y){const c=cam(),z=nz(sub(c.c,c.e)),r=nz(cr(z,c.u)),u=cr(r,z),t=Math.tan(FOV/2),X=((x+ox)/W*2-1)*t*W/HH,Y=(1-y/HH*2)*t,d=nz([0,1,2].map(i=>z[i]+r[i]*X+u[i]*Y));let s=0;for(let i=0;i<1400;i++){const q=[c.e[0]+d[0]*s,c.e[1]+d[1]*s,c.e[2]+d[2]*s],dans=Math.abs(q[0])<ile.h&&Math.abs(q[1])<ile.h,h=dans?Math.max(0,alt(ile,q[0],q[1]))*ZX:0;if(q[2]<=h)return dans?{x:q[0],y:q[1],z:alt(ile,q[0],q[1])}:null;s+=Math.max(3,(q[2]-h)*.45);if(d[2]>0&&q[2]>3e3)break}return null}
 let mire=null;const surPin=(p,R)=>{let b=null,k=R;for(const q of pins){const n=nail(q.la,q.lo);if(!n||n.v<.05)continue;const d=Math.hypot(n.x-p[0],n.y-p[1]);if(d<k){k=d;b=q.id}}return b};
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}const p=ici(e);doigts.set(e.pointerId,p);glisse={b:e.button||e.shiftKey?1:0};if(doigts.size===1)bouge=0;pince=0;mire=null;cv.classList.add('is-drag');reveil()});
 cv.addEventListener('pointermove',e=>{const p=ici(e);if(!doigts.has(e.pointerId)){if(sc==='globe'&&e.pointerType!=='touch'){const id=surPin(p,24)||0;if(id!==T_.hov){T_.hov=id;reveil()}cv.classList.toggle('is-on',!!id);mire=!id&&pique(p)?p:null}else cv.classList.toggle('is-on',sc==='ile');return}const av=doigts.get(e.pointerId),dx=p[0]-av[0],dy=p[1]-av[1];doigts.set(e.pointerId,p);bouge+=Math.abs(dx)+Math.abs(dy);if(vol||sc==='plonge'||bouge<5)return;reveil();
@@ -235,7 +235,7 @@ function geo(x,y){const d=Math.hypot(x,y)/RP,b=Math.atan2(x,y),p=ile.la*D,q=Math
 function paint(){const s=getComputedStyle(cv),rgb=x=>(String(x).match(/[\d.]+/g)||[]).slice(0,3).map(Number),c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});c.canvas.width=c.canvas.height=1;c.fillStyle=s.color;c.fillRect(0,0,1,1);AC=[...c.getImageData(0,0,1,1).data].slice(0,3).map(x=>x/255);
  const k=rgb(s.getPropertyValue('--kd')),w=rgb(s.getPropertyValue('--kw')),r=document.documentElement.getAttribute('data-look')==='retro';FO=(k.length===3?k:[8,9,11]).map(x=>x/255*.88);TE=r&&w.length===3?[...w.map(x=>x/255*1.05),1]:[1,1,1,0];const lu=(FO[0]*.35+FO[1]*.5+FO[2]*.15)*1.15;FT=TE[3]?TE.slice(0,3).map(x=>x*lu):FO;reveil()}
 const T_={hov:0,hot:0,calm:false,globe,pins:l=>{pins=l;reveil()},aim,free,dive,rise,trace,clear,sec,poly,mode:setMode,plots,fly,stop,recule,at,nail,loc,geo,alt:(x,y)=>alt(ile,x,y)+ile.so,photo,paint,kick:reveil,vise,
- view:()=>sc,get mire(){return sc==='globe'&&!glisse?mire:null},get sel(){return mode},get zone(){return ile},get iso(){return zon},get trip(){return vol&&{m:Math.max(0,vol.L*(1-vol.k)),brg:vol.brg/D,cap:(()=>{const k=cam();return Math.atan2(k.c[0]-k.e[0],k.c[1]-k.e[1])/D})()}},get ready(){return ic.so},set me(p){moiDe(p);reveil()},get me(){return moi},set to(p){but=p;reveil()},get to(){return but},size:()=>[W,HH],_:{gc,ic}};
+ view:()=>sc,get mire(){return sc==='globe'&&!glisse?mire:null},get sel(){return mode},get zone(){return ile},get iso(){return zon},get trip(){return vol&&{m:Math.max(0,vol.L*(1-vol.k)),brg:vol.brg/D,cap:(()=>{const k=cam();return Math.atan2(k.c[0]-k.e[0],k.c[1]-k.e[1])/D})()}},get ready(){return ic.so},set me(p){moiDe(p);reveil()},get me(){return moi},set to(p){but=p;reveil()},get to(){return but},cote:x=>{if(x!==oxT){oxT=x;reveil()}},size:()=>[Wc-ox,HH],_:{gc,ic}};
 paint();return T_}
 window.CUTerre={ok,zone,create};
 })();

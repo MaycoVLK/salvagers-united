@@ -275,7 +275,7 @@
       else if(a === 'order'){ var c = d.querySelector('#clientCurrentOrders [data-order-id="' + id + '"], #clientCurrentOrders [data-id="' + id + '"]') || $('cuD-cur'); if(c) c.scrollIntoView({ behavior:'smooth', block:'start' }); }
       else if(a === 'newEvent'){ if(window.CUJobs) window.CUJobs.form('event'); }
       else if(a === 'company') window.CU.go('company');
-      else if(a === 'cta'){ var k = b.getAttribute('data-v'); if(k === 'courier'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('courier'); }catch(err){} }, 300); } else if(k === 'jobber') window.CU.go('jobs'); else if(k === 'explorer'){ window.CU.go('org'); if(window.CUOrg) window.CUOrg.open('map'); } else window.CU.go('company'); }
+      else if(a === 'cta'){ var k = b.getAttribute('data-v'); if(k === 'courier'){ window.CU.go('jobs'); setTimeout(function(){ try{ window.CUJobs.setTab('courier'); }catch(err){} }, 300); } else if(k === 'jobber') window.CU.go('jobs'); else if(k === 'explorer')window.CU.go('map'); else window.CU.go('company'); }
       else if(a === 'market') window.CU.go('market');
       else if(a === 'rfAck'){ if(window.CURefinery) window.CURefinery.ack(b.getAttribute('data-id')); }
       else if(a === 'rf' || a === 'q-refinery'){ if(window.CURefinery) window.CURefinery.open(); }

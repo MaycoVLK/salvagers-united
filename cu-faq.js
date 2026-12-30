@@ -44,10 +44,13 @@
           ['Comment créer mon organisation ?', '« Organisation », puis « Créer mon organisation ». À la fin, tu reçois un lien : colle-le sur ton Discord, un clic et tes membres sont dedans.', ['Mon organisation', 'org']],
           ['Comment réserver une sortie à mes membres ?', 'Crée-la comme d\'habitude, et réponds « ton organisation » à la dernière question. Il manque du monde ? « Ouvrir à tous » sur sa fiche.'],
           ['Nos jobs peuvent-ils arriver sur notre Discord ?', 'Oui, onglet « Discord » : invite le bot et colle le lien du salon. Vos jobs réservés n\'arrivent que chez vous.'],
-          ['À quoi sert la Map ?', 'À garder les bons coins de ton organisation. En jeu, tape /showlocation, colle-le dans la Map et donne un nom au lieu : seuls tes membres le voient.'],
-          ['Le relief de la Map est-il le vrai ?', 'Oui, sur Nyx I : CU le calcule à partir des données du jeu. Ton île se détoure toute seule, sans capture. Les autres astres passent encore par une photo ou un carré. C\'est une carte de fans, pas un outil officiel.'],
-          ['Ma position est-elle gardée ?', 'Non. Ton /showlocation est lu sur ton PC. CU demande seulement le relief du coin, arrondi, et n\'enregistre rien. Un lieu n\'est gardé que si tu choisis de le noter.'],
           ['Que peuvent faire les officiers ?', 'Inviter, accepter, exclure, écrire l\'ordre du jour et régler le Discord. Le chef garde le thème, les officiers et la suppression.']
+        ]],
+        ['map', 'outpost', 'Map', [
+          ['À quoi sert la Map ?', 'À garder tes bons coins et à y retourner. Clique sur la planète ou colle ton /showlocation, note le lieu, et l\'overlay t\'y guide.', ['Ouvrir la Map', 'map']],
+          ['Qui voit mes lieux ?', 'Toi seul, ou tous les membres de ton organisation : tu choisis en l\'enregistrant. Un lieu perso te suit, même si tu changes d\'organisation.'],
+          ['Le relief est-il le vrai ?', 'Oui, sur Nyx I : CU le calcule à partir des données du jeu, c\'est une carte de fans, pas un outil officiel. Les autres astres passent encore par une photo ou un carré.'],
+          ['Ma position est-elle gardée ?', 'Non. Ton /showlocation est lu sur ton PC, et un lieu n\'est gardé que si tu choisis de le noter.']
         ]],
         ['overlay', 'station', 'Overlay en jeu', [
           ['C\'est quoi l\'overlay ?', 'Une petite app Windows gratuite qui pose le site par-dessus Star Citizen. Alt+F6 l\'ouvre et la range.', ['Voir l\'overlay', 'ingame']],
@@ -92,10 +95,13 @@
           ['How do I create my organization?', '"Organization", then "Create my organization". You end with a link: drop it on your Discord, one click and your members are in.', ['My organization', 'org']],
           ['How do I keep an outing for my members?', 'Create it as usual and answer "your organization" to the last question. Short on people? "Open to all" on its page.'],
           ['Can our jobs show up on our Discord?', 'Yes, "Discord" tab: invite the bot and paste the channel link. Your reserved jobs only go to your server.'],
-          ['What is the Map for?', 'Keeping your organization\'s good spots. In game, type /showlocation, paste it into the Map and name the place: only your members see it.'],
-          ['Is the relief on the Map real?', 'Yes, on Nyx I: CU computes it from the game\'s data. Your island outlines itself, no screenshot needed. Other worlds still use a photo or a square. It\'s a fan-made map, not an official tool.'],
-          ['Is my position kept?', 'No. Your /showlocation is read on your PC. CU only asks for the relief of the area, rounded, and saves nothing. A place is kept only if you choose to save it.'],
           ['What can officers do?', 'Invite, accept, remove, write the order of the day and set up Discord. The leader keeps the theme, the officers and deletion.']
+        ]],
+        ['map', 'outpost', 'Map', [
+          ['What is the Map for?', 'Keeping your good spots and getting back to them. Click the planet or paste your /showlocation, save the place, and the overlay guides you there.', ['Open the Map', 'map']],
+          ['Who can see my places?', 'Only you, or every member of your organization: you choose when you save it. A personal place follows you, even if you change organization.'],
+          ['Is the relief real?', 'Yes, on Nyx I: CU computes it from the game\'s data, it\'s a fan-made map, not an official tool. Other worlds still use a photo or a square.'],
+          ['Is my position kept?', 'No. Your /showlocation is read on your PC, and a place is kept only if you choose to save it.']
         ]],
         ['overlay', 'station', 'In-game overlay', [
           ['What is the overlay?', 'A small free Windows app that puts the site on top of Star Citizen. Alt+F6 opens it and puts it away.', ['See the overlay', 'ingame']],

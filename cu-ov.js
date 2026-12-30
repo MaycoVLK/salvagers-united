@@ -621,7 +621,7 @@ var TSTEPS = [
   {}, { s:['@.spx.sp-nav', '@.spx.sp-tabbar'], go:'orders' }, { s:['#deck'], k:'live' }, { s:['.cu-arr', '#deck'], k:'arrive' }, { s:['@.hz-st', '#stage'], go:'orders', k:'quick' },
   { s:['@.cu-orgp .og-duo', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', tab:'qg', k:'org' },
   { s:['@.cu-orgp .og-br', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', tab:'qg', k:'brief' },
-  { s:['@.cu-orgp [data-cu-map]', '@.cu-orgp', '#stage'], go:'org', tab:'map', k:'map' },
+  { s:['@#cuMapPage .pm-map', '#stage'], go:'map', k:'map' },
   { s:['@.sp-cohost .cu-ph', '#stage'], go:'company', k:'profile' },
   { s:['@.cu-tc-g[data-g="explorer"]', '@.sp-ach', '#stage'], go:'company', cotab:'ach', k:'explorer' },
   { s:['@.sp-trade', '#stage'], go:'trade', k:'sell' }, { s:['@.spx.scr', '@#cuRefPage', '#stage'], go:'refinery', k:'refinery' },

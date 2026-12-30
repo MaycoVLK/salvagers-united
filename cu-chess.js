@@ -1,5 +1,5 @@
 /* =====================================================================
-   COURIERS UNITED · Échecs « Drake Interplanetary » (window.CUChess) — chargé à la demande par cu-arcade.js
+   COURIERS UNITED · Échecs « Drake Interplanetary » (window.CUChess) — chargé à la demande par cu-arcade.js (page « Échecs »)
    Partie en différé entre deux joueurs : chacun joue quand il veut (minutes, heures, jours). La partie reste ouverte.
    - Données : une ligne par partie (table chess_games, liste des coups UCI) ; RPC chess_new / chess_move / chess_resign /
      chess_draw / chess_list (sql/2026-12-08-chess.sql). Aucune requête en boucle : le coup adverse arrive en direct par un
@@ -18,7 +18,7 @@
   var d = document, w = window;
   var RULES = function(){ return w.CUChessRules; };
   var TX = {
-    fr:{ title:'Échecs', sub:'Drake Interplanetary', back:'Arcade', hubL:'Des parties en différé contre les autres joueurs : joue ton coup quand tu veux, ton adversaire est prévenu et répond quand il peut, même des jours plus tard.',
+    fr:{ title:'Échecs', sub:'Drake Interplanetary', back:'Mes parties', hubL:'Des parties en différé contre les autres joueurs : joue ton coup quand tu veux, ton adversaire est prévenu et répond quand il peut, même des jours plus tard.',
       newG:'Nouvelle partie', mine:'Mes parties', live:'En cours', done:'Terminées', none:'Aucune partie en cours. Défie un joueur : il reçoit l\'invitation dans sa messagerie.',
       yourTurn:'À toi de jouer', theirTurn:'À {n} de jouer', waitAcc:'En attente de {n}', youWhite:'Tu as les blancs', youBlack:'Tu as les noirs', white:'Blancs', black:'Noirs',
       ago:'il y a {t}', now:'à l\'instant', mn:'min', h:'h', d:'j', moves:'{n} coups', move1:'1 coup', open:'Ouvrir', play:'Jouer',
@@ -39,7 +39,7 @@
       msgIn:'{n} te défie aux échecs', msgOut:'Tu as défié {n} aux échecs', msgS:'Arcade · Échecs Drake Interplanetary, en différé', prev:'Défi aux échecs', notifT:'Échecs', notifS:'{n} a joué. À toi !', notifG:'Du nouveau dans une partie d\'échecs.',
       winW:'Les blancs gagnent', winB:'Les noirs gagnent', test:'Partie de test', testS:'Admin : une partie contre toi-même, tu joues les deux couleurs (base, coups, fin de partie, sons, vues).', testN:'Partie de test (contre toi-même)',
       captured:'Prises', adv:'+{n}', turnN:'Coup {n}', capT:'Pièces prises', gameN:'Partie contre {n}', liveTag:'En direct' },
-    en:{ title:'Chess', sub:'Drake Interplanetary', back:'Arcade', hubL:'Correspondence games against other players: play your move whenever you like, your opponent is notified and answers when they can, even days later.',
+    en:{ title:'Chess', sub:'Drake Interplanetary', back:'My games', hubL:'Correspondence games against other players: play your move whenever you like, your opponent is notified and answers when they can, even days later.',
       newG:'New game', mine:'My games', live:'Ongoing', done:'Finished', none:'No game in progress. Challenge a player: they get the invite in their messages.',
       yourTurn:'Your move', theirTurn:'{n} to move', waitAcc:'Waiting for {n}', youWhite:'You play white', youBlack:'You play black', white:'White', black:'Black',
       ago:'{t} ago', now:'just now', mn:'min', h:'h', d:'d', moves:'{n} moves', move1:'1 move', open:'Open', play:'Play',
@@ -246,9 +246,9 @@
      ===================================================================== */
   var PAGE = null, G = null, B3 = null, VIEW = null;
   var KNIGHT_IC = '<svg viewBox="0 0 100 100" aria-hidden="true" class="cu-chs-ic"><path d="' + GL.n + GBASE + '"/></svg>';
-  function bar(title, right){
+  function bar(title, right, hub1){
     var t = T();
-    return '<div class="cu-arc-bar cu-chs-bar"><button type="button" class="cu-arc-bk" data-chs="back">‹ ' + esc(t.back) + '</button>' +
+    return '<div class="cu-arc-bar cu-chs-bar">' + (hub1 ? '' : '<button type="button" class="cu-arc-bk" data-chs="back">‹ ' + esc(t.back) + '</button>') +
       '<span class="cu-arc-name">' + title + '</span>' + (right || '') + '</div>';
   }
   async function hub(page){
@@ -256,7 +256,7 @@
     var t = T();
     PAGE.innerHTML = '<div class="cu-chs cu-chs-hub">' + bar(esc(t.title) + ' <span class="cu-chs-sub">' + esc(t.sub) + '</span>',
         '<div class="cu-arc-hud">' + (isAdmin() ? '<button type="button" class="btn-secondary btn-sm" data-chs="test" title="' + esc(t.testS) + '">' + esc(t.test) + '</button>' : '') +
-        '<button type="button" class="btn-primary btn-sm" data-chs="new">' + KNIGHT_IC + ' ' + esc(t.newG) + '</button></div>') +
+        '<button type="button" class="btn-primary btn-sm" data-chs="new">' + KNIGHT_IC + ' ' + esc(t.newG) + '</button></div>', true) +
       '<p class="cu-chs-lead">' + esc(t.hubL) + '</p><div class="cu-chs-lists" id="cuChsLists"><div class="cu-arc-load"><i></i><i></i><i></i></div></div></div>';
     bind();
     var l = await list(true); if(!PAGE || !PAGE.querySelector('#cuChsLists') || G) return;
@@ -268,7 +268,7 @@
     var act = l.filter(function(g){ return g.status === 'active'; }), fin = l.filter(function(g){ return g.status !== 'active'; });
     act.sort(function(a, b){ return (myTurn(b) ? 1 : 0) - (myTurn(a) ? 1 : 0) || new Date(b.updated_at) - new Date(a.updated_at); });
     box.innerHTML = '<section class="cu-chs-sec"><h2 class="cu-chs-h">' + esc(t.live) + ' <span>' + act.length + '</span></h2>' +
-        (act.length ? '<div class="cu-chs-grid">' + act.map(cardHtml).join('') + '</div>' : '<div class="cu-arc-empty"><p>' + esc(t.none) + '</p><button type="button" class="btn-secondary btn-sm" data-chs="new">' + esc(t.newG) + ' ›</button></div>') + '</section>' +
+        (act.length ? '<div class="cu-chs-grid">' + act.map(cardHtml).join('') + '</div>' : (w.CUDots ? w.CUDots.empty({ svg:KNIGHT_IC, t:t.none, btn:'<button type="button" class="btn-primary" data-chs="new">' + esc(t.newG) + '</button>' }) : '<p class="cu-arc-empty">' + esc(t.none) + '</p>')) + '</section>' +
       (fin.length ? '<section class="cu-chs-sec"><h2 class="cu-chs-h">' + esc(t.done) + ' <span>' + fin.length + '</span></h2><div class="cu-chs-grid is-done">' + fin.map(cardHtml).join('') + '</div></section>' : '');
     box.querySelectorAll('[data-mini]').forEach(function(el){
       var g = l.filter(function(x){ return x.id === el.getAttribute('data-mini'); })[0]; if(!g) return;
@@ -590,7 +590,7 @@
     PAGE.addEventListener('click', function(e){
       var b = e.target.closest && e.target.closest('[data-chs]'); if(!b || !PAGE.contains(b)) return;
       var a = b.getAttribute('data-chs');
-      if(a === 'back'){ e.stopPropagation(); if(G) hub(); else { stop(); if(w.CUArcade) w.CUArcade.lobby(true); } return; }
+      if(a === 'back'){ e.stopPropagation(); hub(); return; }
       if(a === 'hub'){ hub(); return; }
       if(a === 'test'){ var my = me(); if(my) challenge(my, T().testN, 'white'); return; }
       if(a === 'new'){ if(w.CUArcade && w.CUArcade.invite) w.CUArcade.invite('chess'); return; }

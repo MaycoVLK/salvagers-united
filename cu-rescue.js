@@ -271,7 +271,7 @@
     return '<h2 class="cu-rs-q">' + t.where + '</h2>' + (g || '<p class="cu-rs-lead">' + esc(t.whereS) + '</p>') +
       '<div class="cu-rs-sys" role="tablist">' + Object.keys(MAP).map(function(s){ return '<button type="button" role="tab" aria-selected="' + (F.sys === s) + '" data-rs="sys" data-v="' + s + '">' + s + '</button>'; }).join('') + '</div>' +
       '<div class="cu-rs-map n' + MAP[F.sys].length + '">' + MAP[F.sys].map(function(p, i){
-        return '<div class="cu-rs-pl" style="--i:' + i + '"><button type="button" class="cu-rs-p' + hereC(p[0]) + '" data-rs="body" data-v="' + esc(p[0]) + '"><i class="orb o' + (i % 6) + '" aria-hidden="true"></i><b>' + esc(p[0]) + '</b>' + hereT(p[0], t) + '</button>' +
+        return '<div class="cu-rs-pl" style="--i:' + i + '"><button type="button" class="cu-rs-p' + hereC(p[0]) + '" data-rs="body" data-v="' + esc(p[0]) + '">' + (w.CUStars && w.CUDots ? '<cu-pt class="cu-rs-orb" k="astre:' + esc(p[0]) + '"></cu-pt>' : '<i class="orb o' + (i % 6) + '" aria-hidden="true"></i>') + '<b>' + esc(p[0]) + '</b>' + hereT(p[0], t) + '</button>' +
           (p[1].length ? '<div class="cu-rs-mo">' + p[1].map(function(m){ return '<button type="button" class="' + hereC(m) + '" data-rs="body" data-v="' + esc(m) + '"><i aria-hidden="true"></i>' + esc(m) + hereT(m, t) + '</button>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div>' +
       '<button type="button" class="cu-rs-space" data-rs="body" data-v="">' + svg('<path d="M12 3l1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-1.8z"/>') + esc(t.space) + ' · ' + esc(F.sys) + '</button>';
   }

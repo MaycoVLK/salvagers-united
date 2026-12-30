@@ -676,28 +676,16 @@ body.cu-shell.cu-on-landing #view-client-dash{ display:none !important; }
 .cu-l-stats dd{ margin:4px 0 0; font-family:var(--f-hud); font-weight:600; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
 
 /* carte des systèmes */
-.cu-l-map{ margin:0; position:relative; border:1px solid var(--line); background:
-  linear-gradient(var(--accent),var(--accent)) top left / 16px 1px no-repeat, linear-gradient(var(--accent),var(--accent)) top left / 1px 16px no-repeat,
-  linear-gradient(var(--accent),var(--accent)) top right / 16px 1px no-repeat, linear-gradient(var(--accent),var(--accent)) top right / 1px 16px no-repeat,
-  linear-gradient(var(--accent),var(--accent)) bottom left / 16px 1px no-repeat, linear-gradient(var(--accent),var(--accent)) bottom left / 1px 16px no-repeat,
-  linear-gradient(var(--accent),var(--accent)) bottom right / 16px 1px no-repeat, linear-gradient(var(--accent),var(--accent)) bottom right / 1px 16px no-repeat,
-  radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%), var(--panel); background-origin:border-box; }
-.cu-l-map figcaption{ position:absolute; left:14px; bottom:-26px; font-family:var(--f-mono); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
 .cu-map{ display:block; width:100%; height:auto; color:var(--accent); }
 .cu-map .g{ fill:none; stroke:color-mix(in srgb, var(--accent) 14%, transparent); stroke-width:1; }
 .cu-map .cu-axes path, .cu-map .cu-axes circle{ fill:none; stroke:color-mix(in srgb, var(--accent) 22%, transparent); stroke-width:1; stroke-dasharray:2 6; }
-.cu-map .cu-sweep{ transform-origin:360px 210px; animation:cuSpin 7s linear infinite; }
-.cu-map .cu-sweep path{ fill:url(#cuSweepG); fill:color-mix(in srgb, var(--accent) 10%, transparent); }
 .cu-map .cu-route{ fill:none; stroke:var(--accent); stroke-width:1.6; stroke-dasharray:6 7; opacity:.8; animation:cuDash 1.6s linear infinite; }
 .cu-map .cu-route.b{ opacity:.5; animation-duration:2.4s; }
-.cu-map .cu-ship{ fill:#fff; filter:drop-shadow(0 0 5px var(--accent)); }
-.cu-map .cu-ship.b{ fill:var(--accent); }
 .cu-map .cu-sys .star{ fill:var(--s); filter:drop-shadow(0 0 10px var(--s)); }
 .cu-map .cu-sys .o1, .cu-map .cu-sys .o2, .cu-map .cu-sys .o3{ fill:none; stroke:color-mix(in srgb, var(--s) 55%, transparent); stroke-width:1; }
 .cu-map .cu-sys .o2{ stroke-dasharray:3 5; opacity:.7; }
 .cu-map .cu-sys .o3{ opacity:.3; animation:cuPulse 3.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
 .cu-map .cu-sys text{ fill:var(--text); font-family:var(--f-hud); font-weight:600; font-size:13px; letter-spacing:.24em; text-anchor:middle; }
-.cu-map .cu-hud-t text{ fill:color-mix(in srgb, var(--accent) 55%, transparent); font-family:var(--f-mono); font-size:11px; letter-spacing:.08em; }
 @keyframes cuSpin{ to{ transform:rotate(360deg); } }
 @keyframes cuDash{ to{ stroke-dashoffset:-26; } }
 @keyframes cuPulse{ 0%,100%{ opacity:.12; transform:scale(.9); } 50%{ opacity:.45; transform:scale(1.05); } }
@@ -805,7 +793,6 @@ body.cu-shell.cu-on-landing #view-client-dash{ display:none !important; }
 }
 @media (max-width:1100px){
   .cu-l-hero{ grid-template-columns:minmax(0,1fr); gap:36px; min-height:0; }
-  .cu-l-map{ max-width:640px; }
   .cu-roles{ grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:700px){

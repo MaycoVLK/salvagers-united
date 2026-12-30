@@ -315,7 +315,7 @@
       '<div class="lb-seg cu-jmode">' + ['all','legal','pirate'].map(function(m){ return '<button type="button" class="' + (S.mode === m ? 'on' : '') + '" data-j="mode" data-v="' + m + '">' + esc(t[m]) + '</button>'; }).join('') + '</div>' +
       '<select id="cuJobSys"><option value="">' + esc(t.anySys) + '</option>' + ['Stanton','Pyro','Nyx'].map(function(s){ return '<option' + (S.sys === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>';
     var grid = list.length ? '<div class="cu-jgrid">' + list.map(cardHtml).join('') + '</div>' :
-      '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(S.jobs.length ? t.emptyBoard : t.emptyBoardAll) + '</b></div>' + (S.jobs.length ? '' : '<button type="button" class="btn-secondary" data-j="new">' + esc(t.post) + '</button>') + '</div>' +
+      '<div class="cu-empty"><cu-pt class="cu-empty-ic" k="job" live></cu-pt><div><b>' + esc(S.jobs.length ? t.emptyBoard : t.emptyBoardAll) + '</b></div>' + (S.jobs.length ? '' : '<button type="button" class="btn-secondary" data-j="new">' + esc(t.post) + '</button>') + '</div>' +
       (S.cat || S.q || S.sys ? '' : '<div class="cu-act-slot" data-act="board"></div>');   // tableau vide : l'activité de la semaine montre que ça vit
     return boardStats() + tool + chips + grid;
   }
@@ -366,7 +366,7 @@
     var t = T(), m = t.mj, s = S.stats || {}, all = myItems();
     var todoN = all.filter(function(i){ return i.state === 'todo'; }).length, liveN = all.filter(function(i){ return i.state === 'live'; }).length;
     var head = statStrip([[m.sTodo, fmtN(todoN), todoN ? 'pirate' : ''], [m.sLive, fmtN(liveN)], [m.sDone, fmtN((s.validated || 0) + (s.completed || 0)), 'ok'], [m.sEarn, fmtN(s.earned || 0)]]);
-    if(!all.length) return head + '<div class="cu-mj-empty"><span class="cu-empty-ic"></span><div><b>' + esc(m.emptyT) + '</b><p>' + esc(m.emptyS) + '</p></div>' +
+    if(!all.length) return head + '<div class="cu-mj-empty"><cu-pt class="cu-empty-ic" k="job" live></cu-pt><div><b>' + esc(m.emptyT) + '</b><p>' + esc(m.emptyS) + '</p></div>' +
       '<div class="cu-mj-empty-a"><button type="button" class="btn-primary" data-j="new">' + esc(t.post) + '</button><button type="button" class="btn-secondary" data-j="tab" data-v="board">' + esc(m.browse) + ' ›</button></div></div>';
     var nH = all.filter(function(i){ return i.role !== 'take'; }).length, nT = all.length - nH;
     var seg = '<div class="cu-mj-bar"><div class="lb-seg cu-mj-seg" role="tablist">' + [['all', all.length], ['host', nH], ['take', nT]].map(function(o){
@@ -395,8 +395,8 @@
     var t = T(), guest = window.CU.isGuest();
     if(guest && S.tab !== 'board') S.tab = 'board';
     var body;
-    if(!S.ready) body = '<div class="cu-jloading"><span class="cu-empty-ic"></span></div>';
-    else if(S.missing) body = '<div class="cu-empty cu-setup"><span class="cu-empty-ic"></span><div><b>' + esc(t.setupT) + '</b><p>' + esc(t.setupS) + '</p></div></div>';
+    if(!S.ready) body = '<div class="cu-jloading"><cu-pt k="scan" class="pt-scan"></cu-pt></div>';
+    else if(S.missing) body = '<div class="cu-empty cu-setup"><cu-pt class="cu-empty-ic" k="job" live></cu-pt><div><b>' + esc(t.setupT) + '</b><p>' + esc(t.setupS) + '</p></div></div>';
     else body = S.tab === 'mine' ? mineHtml() : S.tab === 'courier' ? '<div class="cu-jcourier" id="cuJCourier"></div>' : boardHtml();
     // pas encore coursier : l'onglet présente le métier et la candidature (cu-courier.js)
     var noRole = !guest && !hasCourierRole();
@@ -426,7 +426,7 @@
     var m = d.createElement('div'); m.className = 'cu-jmodal'; m.id = 'cuJobModal';
     m.innerHTML = '<div class="cu-jmodal-card ' + (cls || '') + '" role="dialog" aria-modal="true"><button type="button" class="modal-close" data-j="x" aria-label="Fermer">✕</button>' + html + '</div>';
     d.body.appendChild(m);
-    m.addEventListener('click', function(e){ if(e.target === m) closeModal(); });
+    m.addEventListener('click', function(e){ if(e.target === m && !m.querySelector('.cu-jf')) closeModal(); });   // un clic à côté ferme une fiche, jamais une création en cours
     m.addEventListener('click', onClick);
     d.body.classList.add('cu-modal-open');
     return m;
@@ -972,7 +972,7 @@
     var head = '<header class="cu-sec-h"><span class="cu-sec-k"></span><div class="cu-sec-tt"><h2>' + esc(t.dashT) + '</h2><p>' + esc(t.dashS) + '</p></div><button type="button" class="mk-link" data-dj="1">' + esc(t.dashGo) + ' ›</button></header>';
     var body;
     if(!mine.length && !active.length){
-      body = '<div class="cu-empty"><span class="cu-empty-ic"></span><div><b>' + esc(t.dashNewT) + '</b><p>' + esc(t.dashNewS) + '</p></div><button type="button" class="btn-secondary" data-dj="1">' + esc(t.dashGo) + ' ›</button></div>';
+      body = '<div class="cu-empty"><cu-pt class="cu-empty-ic" k="job" live></cu-pt><div><b>' + esc(t.dashNewT) + '</b><p>' + esc(t.dashNewS) + '</p></div><button type="button" class="btn-secondary" data-dj="1">' + esc(t.dashGo) + ' ›</button></div>';
     } else {
       var pend = Object.keys(S.pendingByJob || {}).reduce(function(a, k){ return a + S.pendingByJob[k]; }, 0);
       body = statStrip([[t.stM.active, fmtN(active.length)], [t.stP.active, fmtN(mine.length)], [t.pending.replace('{n}', '').replace(/\(s\)/g, pend > 1 ? 's' : '').trim(), fmtN(pend), pend ? 'pirate' : ''], [t.stM.earned, fmtN(s.earned || 0)]]) +

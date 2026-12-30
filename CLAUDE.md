@@ -24,20 +24,24 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Textes toujours en **FR et EN**.
 
 - **Nuage de points = signature de CU** (`cu-points.js`, `CUPts`, voir `DESIGN-SYSTEM.md`) : toute animation d'action, d'équipage, de logo ou de visite passe par là, dans les quatre styles. Pas de mascotte mignonne, pas d'yeux dans la visière, pas de silhouettes humaines. Les vidéos gardent ce style aussi.
+- **Briques en points** (`cu-pts-kit.js`, `window.CUDots`, `<cu-pt k="crate">` ou `<cu-pt><svg…></cu-pt>`) : icône de choix, page vide, radar de recherche, compagnon d'un parcours (`pts:{ étape:'objet' }` dans `CUFunnel.create`). **Carte des étoiles** (`cu-star-map.js`, `window.CUStars`) : route de Trade, choix d'un lieu, accueil, film de l'overlay. **Positions des systèmes** : une seule table, `MAP` dans `cu-star-map.js` (astres, Lagrange, portails, stations, relevés sur les cartes données par Victor le 30/12/2026), ordre Nyx, Pyro, Stanton ; toute carte la lit (`CUStars.planets`, `.spot`, `.tube`), jamais une position écrite ailleurs. Une page vide ou un nouveau parcours réutilise ces briques, jamais un nouveau dessin. Dans Matériel de bord, une scène en points est toujours sur un écran sombre, jamais sur la tôle claire.
 - **Carte d'un joueur au survol** (`cu-peek.js`, souris seulement) : bannière, cadre animé et comment il se gagne, partout où un pseudo mène à un shop. Un nouvel écran avec des pseudos : mettre `data-peek="<id>"` sur le lien, rien d'autre.
 - **Cadre gagné et rareté** (`cu-frames.js`, `window.CUFrameInfo` ; `window.CUFrames` appartient à `cu-custom.js` : toujours chercher un nom global dans tout le dépôt avant de le prendre, `sql/2026-12-29-cadres.sql`) : `frame_base()` ne renvoie que des nombres et mes propres compteurs ; les règles restent dans `SHOP_FRAMES` (`count()` et `mine()` suivent `unlockRuleMet`, sans le passe-droit admin : une nouvelle sorte de règle s'ajoute aux deux endroits). Le moment « Le porter » s'ouvre une fois par cadre, sur le site seulement, quand rien d'autre n'est ouvert. 
+- **Dashboard** (`cu-pont.js` : le haut, « À voir », l'organisation ; `cu-dash-kit.js`, `window.CUDash` : la carrière et l'encart overlay). La carrière = 4 onglets, un voyage entre quatre mondes (rangs à 0, 5, 15, 25), le prochain cadre joué sur la bannière du joueur, les trois succès les plus proches. L'encart overlay ne s'affiche ni dans l'overlay, ni à qui l'a déjà.
+- **Parcours de création** : un clic à côté ne ferme jamais un formulaire commencé (croix, « Retour » ou Échap).
 - **Page Classement** (`cu-rank.js`, classes `.lr-*`, refaite le 29/12/2026) : un seul tableau (jobbers, coursiers, shops), une seule barre de réglages. Le premier en grand, les deux suivants empilés, tous les bords alignés ; égalité en tête = trois cartes égales. Le cadre animé n'est **jamais recouvert** : le joueur est écrit sous sa bannière. Un cadre sans décor (`THIN`, `cu-frames.js`) laisse voir le logo flouté derrière. L'annuaire « Tous les shops » reprend la même carte.
 - **Première connexion** : `cu-start.js` (pseudo, vaisseau de la liste de Commerce, nom du vaisseau, envies, organisation : question posée aux joueurs de moins de 14 jours sans organisation ni invitation ; un chef voit ce que CU fait pour elle), `profiles.start_done_at` (`sql/2026-12-28-premiere-connexion.sql`).
 
 ## Chaque nouvelle fonctionnalité (pas les correctifs)
 1. Une entrée en tête de `cu-news.js` (popup des nouveautés).
 2. Des étapes dans la visite guidée du site (`cu-tour.js`) et dans celle de l'overlay (`TSTEPS`/`TOUR`, `cu-ov.js`).
-3. Une mise à jour de la FAQ (`cu-faq.js`).
+3. La FAQ (`cu-faq.js`) seulement si le joueur ne peut pas deviner : **6 questions au plus par sujet, deux phrases par réponse** (demande de Victor, 30/12/2026). Une nouveauté complète ou remplace une réponse. `CUFaq.open('overlay')` ouvre un sujet.
 4. Dans les animations de nouveauté et les visites guidées, chaque clic est montré avec `CUKit.tap`.
 
 ## Cache
 - Chaque fichier modifié voit son `?v=N` incrémenté dans `index.html` et `overlay.html` (et dans `cu-look.js` pour `cu-holo.js` et `cu-neon.js`, dans `cu-neon.js` pour `cu-city.js`). **Obligatoire** : avec `?v=`, un fichier est gardé un an par le navigateur (`vercel.json`).
-- Les jeux de l'arcade sont chargés par `cu-arcade.js` avec sa propre version `V`.
+- **Livrer sans prévenir les joueurs** (seulement si Victor le demande) : dans `index.html`, garder le numéro et ajouter une lettre (`cu-funnel.js?v=6b`, puis `6c`) : la carte « Nouvelle version » ne compare que les chiffres. Un nouveau fichier prend deux tirets (`cu-pts-kit.js`). Ne pas toucher `overlay.html` (toute modification y annonce une mise à jour) ni `cu-news.js`. Le numéro suivant reprend à la livraison normale.
+- Les échecs (seul jeu gardé, les autres retirés le 30/12/2026) sont chargés par `cu-arcade.js` avec sa propre version `V`. La clé de page reste `arcade`.
 
 ## Sécurité
 - Les URL de webhook Discord et le token du bot vivent **uniquement en base**, jamais dans le code ni dans le dépôt. Ne jamais manipuler le token du bot.
@@ -89,6 +93,9 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - Quatre carrières (vendeur, coursier, jobber, explorateur), rangs à 5, 15 et 25. Icônes : `cu-career.js` **et** `cu-custom.js` (mêmes formes) ; médailles : `cu-medal.js`.
 - **Explorateur** (`sql/2026-12-29-explorateur.sql`) : rang = lieux notés sur la Map, un par coin d'environ 2 km (`explorer_stats`, `CUKit.explorer`) ; 14 succès (`e_*`) attribués par la base (`explorer_eval`, déclencheurs). Public : le nombre et les succès, **jamais un nom de lieu ni une position**.
 - **Cadres jobber et explorateur, et sept cadres vendeur / coursier** (`fifteen`, `hearts`, `ammo`, `coins`, `shield`, `trail`, `crates`, refaits le 29/12/2026) = scènes peintes de `cu-scenes.js` (décor peint une fois, puis ce qui bouge), chargé à la demande par `cu-achv.js` avec sa propre version `SCENES_V` (à incrémenter). Un nouveau cadre doit être une vraie scène complète, dans la famille de « Caverne luminescente » et « Vue sur la ville » : jamais un motif seul sur fond vide.
+
+## Candidature coursier
+- Une seule porte : `courier_apply()` (message de 40 caractères au moins et charte), par `CUCourier.apply()`. Le garde `cu_profiles_guard` refuse tout autre chemin (`sql/2026-12-30-candidature-coursier.sql`).
 
 ## Secourisme
 - Un SOS est un job `category = 'rescue'` (`cu-rescue.js` partagé site + overlay, `sql/2026-12-21-secourisme.sql`) : 1 secouriste, 1 SOS à la fois, fermé après 15 min sans réponse.

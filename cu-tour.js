@@ -42,7 +42,6 @@
         podium:['Le podium','Les trois premiers y sont sur leur bannière, avec leur cadre animé. Prends-leur la place : la tienne s\'y verra.'],
         music:['La radio de bord','En bas du menu, « Hors service » : les stations créées par les joueurs. Lance-en une pendant tes trajets quantum.'],
         myradio:['Crée ta radio','La radio, c\'est vous : ta station avec ta pochette et jusqu\'à 10 morceaux. Un admin l\'écoute, puis elle passe à l\'antenne pour tous.'],
-        arcade:['L\'arcade','Des jeux pour les trajets : Soute, Embuscade dans Pyro, Assaut au sol, et des échecs Drake en différé contre un autre joueur.'],
         chess:['Échecs Drake Interplanetary','Un échiquier en 3D aux couleurs de Drake, en 1 contre 1 et en différé : défie un joueur, puis jouez chacun à votre rythme.'],
         pilot:['Ton profil','Ton pseudo RSI, la langue, les sons, le style du site… et le bouton pour revoir cette visite.'],
         style:['Ton Couriers United à toi','Quatre styles : Terminal, Néon, Matériel de bord, Rétro. Chacun a ses couleurs, son fond et ses animations. L\'overlay suit ton choix.'],
@@ -77,7 +76,6 @@
         podium:['The podium','The top three stand on their banner, with their animated frame. Take their place and yours goes up there.'],
         music:['The onboard radio','At the bottom of the menu, "Off duty": stations made by players. Play one during your quantum jumps.'],
         myradio:['Create your radio','The radio is yours: your station with your cover and up to 10 tracks. An admin listens to it, then it goes on air for everyone.'],
-        arcade:['The arcade','Games for the trip: Cargo Hold, Pyro Ambush, Ground Assault, and Drake chess by correspondence against another player.'],
         chess:['Drake Interplanetary chess','A 3D chessboard in Drake colours, 1 vs 1 by correspondence: challenge a player, then you each play at your own pace.'],
         pilot:['Your profile','Your RSI handle, language, sounds, the site style… and the button to replay this tour.'],
         style:['Make Couriers United yours','Four styles: Terminal, Neon, Ship hardware, Retro. Each has its own colours, background and animations. The overlay follows your choice.'],
@@ -115,9 +113,7 @@
     { k:'music', news:true,    sel:['.cu-mp-pop:not([hidden])', '.sp-navf .navi[data-go="radio"]'], tap:['.sp-navf .navi[data-go="radio"]'],
       tapIf:function(){ return !(w.CUMusic && w.CUMusic.panelOpen && w.CUMusic.panelOpen()); }, afterTap:function(){ music(true); } },
     { k:'myradio', news:true,  sel:['.cu-mp-pop:not([hidden]) .cu-mp-mk', '.cu-mp-pop:not([hidden])'], prep:function(){ radioCard(); } },
-    { k:'arcade', news:true,   sel:['#cuArcPage:not([hidden]) .cu-arc-grid', '.sp-navf .navi[data-go="arcade"]'], tap:['.sp-navf .navi[data-go="arcade"]'],
-      tapIf:function(){ return !on('arcade'); }, afterTap:function(){ if(w.CUArcade && w.CUArcade.desktop()) go('arcade'); } },
-    { k:'chess', news:true,    sel:['#cuArcPage:not([hidden]) .cu-arc-gc.is-chess'], prep:function(){ var pg = d.getElementById('cuArcPage'); if(pg && !pg.hidden && pg.querySelector('.cu-chs') && w.CUArcade) w.CUArcade.lobby(); } },
+    { k:'chess', news:true,    sel:['#cuArcPage:not([hidden])', '.sp-navf .navi[data-go="arcade"]'], tap:['.sp-navf .navi[data-go="arcade"]'], tapIf:function(){ return !on('arcade'); }, afterTap:function(){ go('arcade'); } },
     { k:'pilot', news:true,    sel:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], prep:function(){ go('orders'); } },
     { k:'style', news:true,    sel:['#settingsPanel:not([hidden]) .cu-me-view.is-on', '#settingsPanel:not([hidden])'], tap:['.sp-navf .sp-me', '.spx.sp-top .sp-mav'], tapIf:function(){ return !stylesOpen(); }, afterTap:function(){ styles(true); } },
     { k:'explorer', news:true, sel:['.cu-tc-g[data-g="explorer"]', '.sp-cotabs', '.sp-cohost:not([hidden]) .cu-ph'], tap:nav('company'), tapIf:function(){ return !on('company'); }, afterTap:toExplorer, prep:function(){ if(on('company')) toExplorer(); }, wide:true },
@@ -268,6 +264,7 @@
         try{ var rt = tp.getBoundingClientRect(); if(rt.top < 0 || rt.bottom > w.innerHeight) tp.scrollIntoView({ block:'center' }); }catch(e){}
         if(s.noClick){ target = find(s.sel) || tp; }
         else target = tp;
+        if(!running || !card){ busy = false; return; }
         renderCard(s); place(); card.classList.remove('out'); points(s);
         var mine = i; await wait(reduced ? 0 : 520);
         if(!running || i !== mine){ busy = false; return; }
@@ -282,10 +279,12 @@
     }
     if(s.sel){
       for(var k = 0; k < 25 && !target; k++){ target = find(k < 14 && s.sel.length > 1 ? s.sel.slice(0, -1) : s.sel); if(!target) await wait(100); }
+      if(!running || !card){ busy = false; return; }   // visite refermée pendant l'attente
       if(!target){ busy = false; var nx = i + (dir || 1); if(nx > STEPS.length - 1){ finish(); return; } return show(Math.max(1, nx), dir); }   // élément absent (téléphone, droits…) : étape sautée
       try{ var r0 = target.getBoundingClientRect(); if(r0.top < 0 || r0.bottom > w.innerHeight) target.scrollIntoView({ block:'center', behavior:reduced ? 'auto' : 'smooth' }); }catch(e){}
     }
     await wait(reduced ? 0 : 180);
+    if(!running || !card){ busy = false; return; }
     renderCard(s); place();
     requestAnimationFrame(function(){ if(!card) return; card.classList.remove('out'); place(); });
     points(s);
@@ -308,7 +307,7 @@
     var p = prof(), a = w.CU_NEWS_PENDING(p && p.news_seen || null), b = null;
     try{ b = localStorage.getItem(NSK()); }catch(e){}
     var lb = w.CU_NEWS_PENDING(b);
-    var desk = !w.CUArcade || w.CUArcade.desktop();
+    var desk = w.innerWidth >= 900;
     return a.filter(function(x){ return lb.indexOf(x) >= 0 && (desk || !x.desktop); });   // nouveautés « ordinateur » (arcade) : pas proposées sur téléphone
   }
   function markNews(){

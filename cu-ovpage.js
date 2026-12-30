@@ -155,7 +155,7 @@
       var b = e.target.closest('[data-ovp]'); if(!b) return;
       var a = b.getAttribute('data-ovp');
       if(a === 'how'){ if(film){ film.seek(0); film.play(); } var fv = d.getElementById('cuOvFilm'); if(fv) fv.scrollIntoView({ behavior:'smooth', block:'center' }); }
-      else if(a === 'faq'){ window.CU.go('faq'); setTimeout(function(){ var s = d.getElementById('cuFaq-overlay'); if(s) window.scrollTo({ top:s.getBoundingClientRect().top + window.scrollY - 96, behavior:'smooth' }); }, 300); }
+      else if(a === 'faq') window.CUFaq.open('overlay');
     });
     window.CU.register('ingame', {
       el:function(){ return el; },

@@ -366,8 +366,6 @@ body.sp-on .ds-fn-row > span{ font-family:var(--f-mono) !important; font-size:12
 /* calcul */
 body.sp-on .ds-fn-scan p{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:30px !important; letter-spacing:0 !important; text-transform:uppercase; line-height:.95; color:var(--q-ink) !important; text-align:center; }
 body.sp-on .ds-fn-scan p b{ font-family:var(--f-hud) !important; font-weight:800 !important; color:var(--accent) !important; }
-body.sp-on .ds-fn-radar{ width:220px !important; height:220px !important; border-radius:50%; box-shadow:inset 0 0 0 1px var(--line-2); }
-body.sp-on .ds-fn-radar i{ border-color:rgb(var(--kw, 236 232 225) / .1) !important; }
 /* résultats */
 body.sp-on .ds-fn-bar{ margin:-8px 0 22px !important; gap:12px 22px !important; }
 body.sp-on .ds-fn-bar label{ font-family:var(--f-mono) !important; font-weight:500 !important; font-size:11px !important; letter-spacing:.16em !important; color:var(--muted); }
@@ -796,11 +794,9 @@ body.sp-on :is(.cu-rk-empty, .lb-empty) :is(b, strong, h4){ display:block; font-
 body.sp-on .cu-rf-note > i{ animation-name:sp-beacon !important; }
 /* performance · carte Trade plein écran : pas de filtre lumineux sur les tracés (re-rastérisés à chaque image), pas d'étoiles qui scintillent, voile en dégradé plutôt qu'en ombre floue de 260 px */
 body.sp-on .sp-trade .cu-rt-map svg *{ filter:none !important; }
-body.sp-on .sp-trade .cu-rt-stars .is-tw{ animation:none !important; }
 @media (min-width:1100px){
   body.sp-on.sp-tmap .sp-trade .cu-rt-map::after{ box-shadow:none !important; background:linear-gradient(90deg, transparent 45%, rgb(var(--kd, 7 8 10) / .92)), linear-gradient(180deg, rgb(var(--kd, 7 8 10) / .85), transparent 160px) !important; }
 }
-body.sp-on .sp-trade .cu-rt-route{ stroke-width:2.2px; }
 @media (min-width:1100px){
   /* carte et colonne sur des calques séparés : une animation dans la colonne ne force plus à repeindre la carte */
   body.sp-on.sp-tmap .sp-trade .cu-rt-map{ will-change:transform; }

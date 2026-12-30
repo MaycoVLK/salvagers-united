@@ -109,7 +109,7 @@
     function close(){ ov.remove(); d.body.classList.remove('cu-modal-open'); d.removeEventListener('keydown', onKey); }
     function onKey(e){ if(e.key === 'Escape') close(); }
     d.addEventListener('keydown', onKey);
-    ov.addEventListener('click', function(e){ if(e.target === ov || e.target.closest('[data-cp="close"]')) close(); });
+    ov.addEventListener('click', function(e){ if((e.target === ov && !ta.value.trim()) || e.target.closest('[data-cp="close"]')) close(); });
     f.addEventListener('submit', async function(e){
       e.preventDefault();
       var msg = ta.value.trim();
@@ -117,10 +117,6 @@
       if(!ok.checked){ toast(t.errCh, true); return; }
       send.disabled = true;
       var r = null; try{ r = await sb.rpc('courier_apply', { p_msg:msg, p_charter:true }); }catch(err){ r = { error:err }; }
-      if(r && r.error && /courier_apply|function|schema cache/i.test(r.error.message || '') && !/too_soon|already|charter|message_too/.test(r.error.message || '')){
-        // SQL pas encore lancé : ancienne candidature (sans message)
-        try{ await requestCourier(); r = null; }catch(err2){}
-      }
       if(r && r.error){
         var m = r.error.message || '';
         toast(/too_soon/.test(m) ? t.errSoon : /already_pending/.test(m) ? t.errPend : /message_too_short/.test(m) ? t.errShort : t.err + m, true);

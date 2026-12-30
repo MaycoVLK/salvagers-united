@@ -108,26 +108,26 @@ window.CU_NEWS = [
     en:{ t:'Create your own radio', s:'The radio is now 100% players. Create your station (cover, name, up to 10 tracks, your own music or Suno), an admin listens to it, then it goes on air for everyone, on the site and in the overlay.' },
     site:['myradio'], overlay:['myradio'] },
   { id:'2026-12-08-chess', at:'2026-12-08', desktop:true,
-    fr:{ t:'Échecs Drake Interplanetary', s:'Nouveau dans l\'arcade : un échiquier en 3D aux couleurs de Drake, avec une vue de dessus. Défie un joueur et jouez chacun à votre rythme : la partie reste ouverte des heures ou des jours, ton adversaire est prévenu à chaque coup.' },
-    en:{ t:'Drake Interplanetary chess', s:'New in the arcade: a 3D chessboard in Drake colours, with a top view. Challenge a player and you each play at your own pace: the game stays open for hours or days, and your opponent is notified on every move.' },
+    fr:{ t:'Échecs Drake Interplanetary', s:'Dans « Hors service » : un échiquier en 3D aux couleurs de Drake, avec une vue de dessus. Défie un joueur et jouez chacun à votre rythme : la partie reste ouverte des heures ou des jours, ton adversaire est prévenu à chaque coup.' },
+    en:{ t:'Drake Interplanetary chess', s:'In "Off duty": a 3D chessboard in Drake colours, with a top view. Challenge a player and you each play at your own pace: the game stays open for hours or days, and your opponent is notified on every move.' },
     site:['chess'], overlay:['chess'] },
   { id:'2026-12-08-ms-store', at:'2026-12-08', desktop:true,
     fr:{ t:'L\'overlay est sur le Microsoft Store', s:'Couriers United Overlay s\'installe maintenant depuis le Microsoft Store : app vérifiée par Microsoft, plus d\'avertissement Windows, et mises à jour automatiques. Lien direct dans la page Overlay du menu.' },
     en:{ t:'The overlay is on Microsoft Store', s:'Couriers United Overlay now installs from Microsoft Store: an app checked by Microsoft, no more Windows warning, and automatic updates. Direct link on the Overlay page in the menu.' },
     site:['overlay'], overlay:[] },
-  { id:'2026-12-07-arcade-fx', at:'2026-12-07', desktop:true,
+  { id:'2026-12-07-arcade-fx', gone:true, at:'2026-12-07', desktop:true,
     fr:{ t:'Soute et Pyro passent au niveau d\'Assaut au sol', s:'Nouveaux décors (géante gazeuse, naine rouge de Pyro, nébuleuses), éclairage, explosions et faisceau tracteur refaits. Et un vrai son pour les 3 jeux : canon, flak, réacteurs, faisceau qui monte en chauffe, placés à gauche ou à droite selon l\'action.' },
     en:{ t:'Cargo Hold and Pyro get the Ground Assault treatment', s:'New scenery (gas giant, Pyro\'s red dwarf, nebulae), rebuilt lighting, explosions and tractor beam. And real sound for all 3 games: cannon, flak, engines, a beam that whines as it heats up, panned left or right with the action.' },
     site:['arcade'], overlay:['arcade'] },
-  { id:'2026-12-07-assaut', at:'2026-12-07', desktop:true,
+  { id:'2026-12-07-assaut', gone:true, at:'2026-12-07', desktop:true,
     fr:{ t:'Assaut au sol, jusqu\'à 4 dans le même char', s:'Nouveau jeu dans l\'arcade : un char contre les Nine Tails, seul ou en équipage. Pilote, anti-aérien, tourelle lourde, AA arrière : invite tes amis, ils montent à bord même en pleine partie, et jouer ensemble rapporte gros. La radio tourne en fond.' },
     en:{ t:'Ground Assault, up to 4 in the same tank', s:'New arcade game: one tank against the Nine Tails, solo or as a crew. Driver, anti-air, heavy turret, rear AA: invite your friends, they climb aboard even mid-run, and playing together pays big. The radio plays in the background.' },
     site:['arcade'], overlay:['arcade'] },
-  { id:'2026-12-07-arcade-overlay', at:'2026-12-07', desktop:true,
+  { id:'2026-12-07-arcade-overlay', gone:true, at:'2026-12-07', desktop:true,
     fr:{ t:'L\'arcade arrive en jeu', s:'Soute et Embuscade dans Pyro se jouent maintenant dans le terminal, sans quitter Star Citizen (duels compris). Nouveau classement de tous les temps à côté de celui de la semaine, et 2 nouveaux titres sur la radio.' },
     en:{ t:'The arcade comes in game', s:'Cargo Hold and Pyro Ambush now play right in the terminal, without leaving Star Citizen (duels included). New all-time leaderboard next to the weekly one, and 2 new tracks on the radio.' },
     site:['arcade'], overlay:['arcade'] },
-  { id:'2026-12-06-arcade', at:'2026-12-06', desktop:true,
+  { id:'2026-12-06-arcade', gone:true, at:'2026-12-06', desktop:true,
     fr:{ t:'Arcade de bord', s:'2 mini-jeux pour les trajets quantum : Soute (en solo ou en duel contre un autre joueur) et Embuscade dans Pyro. Classement de la semaine. Rangée dans « Hors service », sur ordinateur.' },
     en:{ t:'Onboard arcade', s:'2 mini-games for quantum travel: Cargo Hold (solo or head-to-head against another player) and Pyro Ambush. Weekly leaderboard. Tucked in "Off duty", on desktop.' },
     site:['arcade'], overlay:[] },
@@ -141,6 +141,7 @@ window.CU_NEWS_PENDING = function(seen){
   var list = window.CU_NEWS || [], out = [], limit = Date.now() - 30 * 864e5;
   for(var i = 0; i < list.length; i++){
     if(list[i].id === seen) break;
+    if(list[i].gone) continue;   // annonçait une fonction retirée depuis
     if(new Date(list[i].at + 'T00:00:00Z').getTime() >= limit) out.push(list[i]);
   }
   return out;

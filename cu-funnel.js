@@ -5,7 +5,7 @@
 
    1) Parcours construit en JS
      var f = CUFunnel.create(el, { lang:function(){ return 'fr'|'en'; }, steps:[{ key, label:{ fr, en } }, …],
-                                   render:function(key, body, f){ … }, cls:'…' });
+                                   render:function(key, body, f){ … }, cls:'…', pts:{ étape:'rock' } });   pts : l'objet en points affiché à droite, étape par étape
      f.go(i | key) · f.next() · f.back() · f.set(key, résumé) (texte sous l'étape dans la barre) · f.steps(liste) (change la suite)
      f.at() → clé de l'étape affichée · f.el · f.destroy()
    2) Formulaire existant découpé en étapes (aperçu en direct conservé à côté)
@@ -16,7 +16,7 @@
      CUFunnel.choices([{ k, ic, t, s }]) → grandes cartes de choix (.ds-fn-choice)
      CUFunnel.media([{ k, img, t, s, on }]) → cartes photo (.ds-fn-mc), image allégée via CUFunnel.img(url, largeur)
      CUFunnel.rows([{ k, t, s, dot, side, tone:'up'|'down', on }]) → liste (.ds-fn-row ; tone colore le chiffre de droite)
-     CUFunnel.scan(texte)              → radar d'attente (.ds-fn-scan)
+     CUFunnel.scan(texte)              → radar d'attente en points (.ds-fn-scan, <cu-pt k="scan">)
      CUFunnel.count(el)                → fait défiler les nombres [data-fn-n] jusqu'à leur valeur
    ===================================================================== */
 (function(){
@@ -38,7 +38,7 @@
   function choices(list, cls){
     return '<div class="ds-fn-choices' + (cls ? ' ' + cls : '') + '">' + list.map(function(c, i){
       return '<button type="button" class="ds-fn-choice" data-fn-pick="' + esc(c.k) + '" style="--i:' + i + '">' +
-        '<span class="ds-fn-choice-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (c.ic || '') + '</svg></span>' +
+        '<span class="ds-fn-choice-ic">' + (window.CUDots ? CUDots.icon(c.ic || 'crate') : '<svg viewBox="0 0 24 24" aria-hidden="true">' + (c.ic || '') + '</svg>') + '</span>' +
         '<b>' + esc(c.t) + '</b><span>' + esc(c.s || '') + '</span><i class="ds-fn-go" aria-hidden="true">→</i></button>';
     }).join('') + '</div>';
   }
@@ -58,7 +58,7 @@
         '<i class="ds-fn-dot" aria-hidden="true"></i><b>' + esc(r.t) + '</b><span>' + esc(r.s || '') + '</span>' + (r.side ? '<em' + (r.tone ? ' class="is-' + esc(r.tone) + '"' : '') + '>' + esc(r.side) + '</em>' : '') + '<i class="ds-fn-go" aria-hidden="true">›</i></button>';
     }).join('') + '</div>';
   }
-  function scan(t){ return '<div class="ds-fn-scan" role="status"><div class="ds-fn-radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><p>' + t + '</p></div>'; }
+  function scan(t){ return '<div class="ds-fn-scan" role="status"><cu-pt k="scan" class="pt-scan"></cu-pt><p>' + t + '</p></div>'; }
   /* nombres qui défilent jusqu'à leur valeur (data-fn-n) */
   function count(root){
     var els = [].slice.call(root.querySelectorAll('[data-fn-n]')); if(!els.length) return;
@@ -99,6 +99,7 @@
       body.className = 'ds-fn-step ' + (f.dir < 0 ? 'is-back' : 'is-fwd'); body.setAttribute('data-step', s.key);
       stage.innerHTML = ''; stage.appendChild(body);
       o.render(s.key, body, f);
+      if(o.pts && window.CUDots) CUDots.side(el, o.pts[s.key] || '');   // le compagnon en points, dans la place libre à droite
       // étape suivante hors de l'écran (téléphone, longue liste) : on remonte en haut du parcours
       if(f.shown){ var r = el.getBoundingClientRect(); if(r.top < 0) try{ el.scrollIntoView({ behavior:reduced() ? 'auto' : 'smooth', block:'start' }); }catch(e){} }
       f.shown = true;

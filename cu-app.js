@@ -766,14 +766,6 @@ async function notifyAllCouriers(refId){
     }
   }catch(e){}
 }
-async function notifyAllAdmins(category, refId){
-  try{
-    const { data: admins } = await sb.from('profiles').select('id').eq('role', 'admin');
-    if(admins && admins.length){
-      await sb.from('notifications').insert(admins.map(a => ({ user_id:a.id, category, ref_id: refId||null })));
-    }
-  }catch(e){}
-}
 async function notifyAllUsersOfResourceRequest(refId, excludeUserId){
   try{
     const { data: users } = await sb.from('profiles').select('id');
@@ -8922,16 +8914,8 @@ function renderSellerRequestCard(){
   const box = $('sellerRequestCard'); if(!box) return;
   box.hidden = true; box.innerHTML = '';
 }
-async function requestCourier(){
-  if(!session) return;
-  const { error } = await sb.from('profiles').update({ courier_request: 'pending' }).eq('id', session.user.id);
-  if(error){ alert('Erreur : '+error.message); return; }
-  notifyAllAdmins('admin_courier_app', session.user.id);
-  await loadProfile();
-  renderCourierRequestCard();
-  renderCourierAd();
-  sweep();
-}
+// postuler passe toujours par le formulaire (message de motivation + charte, cu-courier.js) ; la base refuse une demande sans message
+function requestCourier(){ if(session && window.CUCourier) window.CUCourier.apply(); }
 // --- PUB "DEVENIR COURSIER" (bannière sur le dashboard client) ---
 function renderCourierAd(boxId){
   const box = $(boxId || 'courierAdCard'); if(!box || !profile) return;

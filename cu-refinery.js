@@ -356,7 +356,7 @@
 
     host.innerHTML = F().scan('');
     loadPlaces().then(loadOres).then(function(){
-      f = F().create(host, { lang:lang, steps:steps(), render:render });
+      f = F().create(host, { lang:lang, steps:steps(), render:render, pts:{ mat:'rock', where:'station', time:'ingot' } });
       board();
     });
     return { destroy:function(){ w.removeEventListener('cu-refinery', onChange); el.innerHTML = ''; }, go:function(k){ if(f) f.go(k); } };

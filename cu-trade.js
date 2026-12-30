@@ -139,9 +139,9 @@
   DEMO.trade.far = [{ from:DEMO.multi.from, sys:'Pyro', gwH:360, gwT:900,
     orbits:{ 4:'ArcCorp', 59:'Crusader', 116:'Hurston', 190:'MicroTech', 360:'Pyro Gateway (Stanton system)', 900:'Stanton Gateway (Pyro system)', 901:'Pyro I', 902:'Monox', 903:'Bloom', 904:'Pyro IV', 905:'Pyro V', 906:'Terminus' },
     osys:{ 4:'Stanton', 59:'Stanton', 116:'Stanton', 190:'Stanton', 360:'Stanton', 900:'Pyro', 901:'Pyro', 902:'Pyro', 903:'Pyro', 904:'Pyro', 905:'Pyro', 906:'Pyro' },
-    od:{ '4-360':30, '900-903':25, '900-905':40, '903-905':30, '900-906':55, '905-906':25 },
-    terms:{ 13:{ n:'Baijini Point', k:'station', sys:'Stanton', orb:4, pl:'ArcCorp', mo:'' }, 501:{ n:'Checkmate', k:'station', sys:'Pyro', orb:903, pl:'Bloom', mo:'' },
-      502:{ n:'Ruin Station', k:'station', sys:'Pyro', orb:906, pl:'Terminus', mo:'' }, 503:{ n:'Orbituary', k:'station', sys:'Pyro', orb:905, pl:'Pyro V', mo:'' } },
+    od:{ '4-360':30, '900-902':25, '900-903':40, '902-903':30, '900-906':55, '903-906':25 },
+    terms:{ 13:{ n:'Baijini Point', k:'station', sys:'Stanton', orb:4, pl:'ArcCorp', mo:'' }, 501:{ n:'Checkmate', k:'station', sys:'Pyro', orb:902, pl:'Monox', mo:'' },
+      502:{ n:'Ruin Station', k:'station', sys:'Pyro', orb:906, pl:'Terminus', mo:'' }, 503:{ n:'Orbituary', k:'station', sys:'Pyro', orb:903, pl:'Bloom', mo:'' } },
     coms:['Medical Supplies', 'Hephaestanite', 'Laranite', 'Scrap'],
     offers:[[13,502,0,1520,2990,2400,900,9000,96],[501,503,1,3100,6900,600,800,8000,122],[501,502,1,3100,6400,600,500,7000,106],[503,502,3,2400,4300,900,900,5000,79],[13,503,2,2800,4900,300,400,4000,75]] }];
   function demo(on){ demoOn = !!on; insts.forEach(function(f){ f(demoOn); }); }

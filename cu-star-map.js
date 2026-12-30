@@ -5,15 +5,45 @@
      CUStars.scene(canvas) → { world(W), view(Z), route(points | null), prog(0…1), hot(clé), scan(oui), redraw(), stop(), px(x, y) }
          Z = { x, y, w, h } : la partie de la carte visible, dans les unités de la carte.
      CUStars.atlas(boîte, { lang, places, at, pick(nom, système) }) → choisir un lieu (tour:true : la visite de la page d'accueil) : { show(système, planète), set(place), scan(oui), stop() }
-     CUStars.size(nom) → rayon d'un astre sur la carte.
+     CUStars.size(nom) → rayon d'un astre · .planets(système) · .spot(système, orbite UEX) → [distance, angle] · .moon(nom) · .tube(portail, centre, portail, centre)
    Schéma, pas une mesure : les distances viennent d'UEX, jamais du jeu (télémétrie). Couleurs et rendu : le style du joueur (CUDots.pen).
    ===================================================================== */
 (function(){
   'use strict';
   var w = window, d = document, PI2 = 6.283185, SQ = .62;
   var RAD = { crusader:36, hurston:28, microtech:27, arccorp:23, 'pyro i':13, monox:19, bloom:22, 'pyro iv':14, 'pyro v':34, terminus:23, 'nyx i':22, 'nyx ii':27, 'nyx iii':34, delamar:12 }, GAS = { crusader:1, 'pyro v':1, 'nyx iii':1 };
-  var ORDER = { Stanton:['Hurston', 'Crusader', 'ArcCorp', 'MicroTech'], Pyro:['Pyro I', 'Monox', 'Bloom', 'Pyro IV', 'Pyro V', 'Terminus'], Nyx:['Nyx I', 'Nyx II', 'Delamar', 'Nyx III'] }, ANG = [-150, -35, 35, 140, 205, 290];
-  var BELT = { Stanton:[.5, 1.5, 300], Nyx:[1.5, 2.6, 520] };   // ceintures : entre quelles orbites, combien de points
+  /* LES POSITIONS, une seule fois pour tout le site : [distance au soleil, angle en degrés (0 = droite, 90 = bas)].
+     Relevées sur les cartes que Victor a données le 30/12/2026 (Star Map Stanton et Pyro, carte du jeu pour Nyx).
+     pl : astres (3e valeur : l'astre autour duquel il tourne) · l : points de Lagrange qui ont une station (angle seulement s'il s'écarte de la règle) · g : portails · st : stations
+     L'ordre Nyx, Pyro, Stanton est celui des cartes, de gauche à droite : les portails se font face. */
+  var MAP = {
+    Nyx:{ pl:{ 'Nyx I':[90, 30], 'Nyx II':[128, -111], 'Delamar':[178, 130], 'Nyx III':[370, 140] }, l:{}, g:{ Pyro:[234, -121], Stanton:[268, 120] },
+      st:{ "People's Service Station Alpha":[432, 162], "People's Service Station Lambda":[432, -26], "People's Service Station Theta":[436, 32], "People's Service Station Delta":[434, 97], 'Transit Point Glaciem Alpha':[180, 205], 'Transit Point Glaciem Bravo':[180, 50], 'Transit Point Glaciem Charlie':[180, -51],
+        'QV Breaker Station BRK-320':[428, 234], 'QV Breaker Station BRK-546':[428, -71], 'QV Breaker Station BRK-204':[430, 200], 'QV Breaker Station BRK-127':[434, 10], 'QV Breaker Station BRK-425':[436, 55] } },
+    Pyro:{ pl:{ 'Pyro I':[120, 163], 'Monox':[173, 55], 'Bloom':[227, 205], 'Pyro V':[296, 95], 'Pyro IV':[362, 87, 'pyro v'], 'Terminus':[370, 225] }, l:{ monox:{ 4:0 }, bloom:{ 1:0, 3:0 }, 'pyro v':{ 2:0, 4:15, 5:170 }, terminus:{ 3:40, 4:155, 5:-65 } }, g:{ Stanton:[322, -50], Nyx:[317, 134] }, st:{} },
+    Stanton:{ pl:{ 'Hurston':[133, 0], 'Crusader':[229, 173], 'ArcCorp':[300, 50], 'MicroTech':[370, -59] }, l:{ hurston:{ 1:0, 2:0, 3:0, 4:0, 5:0 }, crusader:{ 1:0, 4:0, 5:0 }, arccorp:{ 1:0, 2:0, 3:0, 4:0, 5:0 }, microtech:{ 1:0, 2:0, 3:0, 4:0, 5:0 } }, g:{ Nyx:[404, 201], Pyro:[292, 83], Terra:[382, 6] }, st:{} }
+  };
+  // les lunes autour de leur planète : angle, et 2e cercle pour les plus lointaines
+  var MOON = { ita:[-100, 1.3], aberdeen:[-37, 1], arial:[37, 1], magda:[137, 1], yela:[-140, 1], daymar:[-60, 1], cellin:[140, 1], lyria:[-15, 1], wala:[-144, 1.3], calliope:[165, 1], clio:[23, 1], euterpe:[57, 1.3], vatra:[-73, 1], adir:[-19, 1], fuego:[25, 1], fairo:[125, 1], ignis:[165, 1], vuur:[-140, 1] };
+  var ORDER = {}; Object.keys(MAP).forEach(function(n){ ORDER[n] = Object.keys(MAP[n].pl); });
+  var UP = { 'nyx ii':1, 'pyro v':1, delamar:1, 'pyro i':1, bloom:1, terminus:1, microtech:1 };   // nom au-dessus de l'astre : la place est prise en dessous
+  var BELT = { Stanton:[265, 300], Nyx:[178, 520] };   // ceintures (Aaron Halo, Glaciem) : distance, combien de points
+  function pl(sys, n){ var P = MAP[sys] && MAP[sys].pl, k = P && Object.keys(P).filter(function(x){ return x.toLowerCase() === n; })[0]; return k ? P[k] : null; }
+  /* où se trouve une orbite d'UEX (« Bloom Lagrange Point 1 », « Pyro Gateway (Stanton system) », « Terminus »…) : [distance, angle] ou null */
+  function spot(sys, name){
+    var M = MAP[sys]; if(!M) return null; name = String(name || ''); var m = /^(.*?)\s+Lagrange Point (\d)/i.exec(name), g = /^(\w+) Gateway/i.exec(name), q, k;
+    var fam = (m ? m[1] : name).replace(/^Pyro II$/, 'Monox').replace(/^Pyro III$/, 'Bloom').replace(/^Pyro VI$/, 'Terminus').toLowerCase();
+    if(g) return M.g[g[1]] || null;
+    if(m){ q = pl(sys, fam); if(!q) return null; k = +m[2]; var o = M.l[fam] && M.l[fam][k], R = size(fam) + 28; return k === 1 ? [q[0] - R, q[1]] : k === 2 ? [q[0] + R, q[1]] : [q[0], o || q[1] + (k === 3 ? 180 : k === 4 ? -60 : 60)]; }
+    q = pl(sys, fam); if(q) return q; k = Object.keys(M.st).filter(function(x){ return x.toLowerCase() === fam; })[0]; return k ? M.st[k] : null;
+  }
+  function planets(sys){ var o = {}, P = (MAP[sys] || { pl:{} }).pl; Object.keys(P).forEach(function(n){ o[n.toLowerCase()] = { n:n, r:P[n][0], a:P[n][1], on:P[n][2] }; }); return o; }
+  function xy(S, q){ var a = q[1] * Math.PI / 180; return [S.cx + Math.cos(a) * q[0], S.cy + Math.sin(a) * q[0] * SQ]; }
+  /* le couloir entre deux portails : il part de chacun vers l'extérieur de son système */
+  function tube(A, ca, B, cb){
+    var l = Math.hypot(B[0] - A[0], B[1] - A[1]) * .3, un = function(p, c){ var x = p[0] - c[0], y = p[1] - c[1], k = Math.hypot(x, y) || 1; return [p[0] + x / k * l, p[1] + y / k * l]; }, a = un(A, ca), b = un(B, cb), P = [];
+    for(var i = 0; i <= 24; i++){ var u = i / 24, v = 1 - u; P.push([0, 1].map(function(j){ return v * v * v * A[j] + 3 * v * v * u * a[j] + 3 * v * u * u * b[j] + u * u * u * B[j]; })); } return P;
+  }
   function size(n){ return RAD[String(n || '').toLowerCase()] || 20; }
   function ez(e){ e = e < 0 ? 0 : e > 1 ? 1 : e; return e < .5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2; }
   function cl(v, a, b){ return v < a ? a : v > b ? b : v; }
@@ -39,15 +69,19 @@
   /* ---------- décor ---------- */
   function world(list){
     return { sys:list.map(function(S){
-      var ks = Object.keys(S.planets), rs = ks.map(function(k){ return S.planets[k].r; }), b = BELT[S.n], B = [], r = gen('b' + S.n), dust = [];
-      if(b && rs.length > 2){ var at = function(x){ var i = Math.min(rs.length - 1, Math.floor(x)); return rs[i] + ((rs[i + 1] || rs[i] + 60) - rs[i]) * (x - i); }, m = (at(b[0]) + at(b[1])) / 2 + 8; for(var i = 0; i < b[2]; i++) B.push([r() * PI2, m + (r() + r() - 1) * 17, .25 + r() * .6]); }
+      var ks = Object.keys(S.planets), b = BELT[S.n], B = [], r = gen('b' + S.n), dust = [];
+      if(b) for(var i = 0; i < b[1]; i++) B.push([r() * PI2, b[0] + (r() + r() - 1) * 17, .25 + r() * .6]);
       for(i = 0; i < 260; i++){ var q = Math.pow(r(), .7) * 470; dust.push([r() * PI2, q, .05 + r() * .16]); }
       return { n:S.n, cx:S.cx, cy:S.cy, belt:B, dust:dust, tone:S.n === 'Pyro' ? 2 : S.n === 'Nyx' ? 3 : 0,
-        pl:ks.map(function(k){ var p = S.planets[k], a = p.a * Math.PI / 180, R = size(k); return { k:k.toLowerCase(), r:p.r, a:a, x:S.cx + Math.cos(a) * p.r, y:S.cy + Math.sin(a) * p.r * SQ, R:R, P:sphere(k.toLowerCase(), 1500), spin:gen('s' + k)() * 6 }; }) }; }),
+        pl:ks.map(function(k){ var p = S.planets[k], a = p.a * Math.PI / 180, R = size(k); return { k:k.toLowerCase(), on:p.on || '', r:p.r, a:a, x:S.cx + Math.cos(a) * p.r, y:S.cy + Math.sin(a) * p.r * SQ, R:R, P:sphere(k.toLowerCase(), 1500), spin:gen('s' + k)() * 6 }; }) }; }),
       moons:[], lps:[], gates:[] };
   }
   /* trois systèmes côte à côte, sans données : pour choisir un lieu */
-  function plain(){ return world(Object.keys(ORDER).map(function(n, i){ var P = {}, l = ORDER[n]; l.forEach(function(f, j){ P[f] = { r:120 + j * (250 / (l.length - 1)), a:ANG[j] }; }); return { n:n, cx:500 + i * 1500, cy:330, planets:P }; })); }
+  function plain(){
+    var W = world(Object.keys(MAP).map(function(n, i){ return { n:n, cx:500 + i * 1500, cy:330, planets:planets(n) }; }));
+    W.sys.forEach(function(S){ var M = MAP[S.n]; Object.keys(M.l).forEach(function(f){ Object.keys(M.l[f]).forEach(function(k){ W.lps.push(xy(S, spot(S.n, f + ' Lagrange Point ' + k))); }); }); Object.keys(M.st).forEach(function(n){ W.lps.push(xy(S, M.st[n])); }); Object.keys(M.g).forEach(function(n){ var p = xy(S, M.g[n]); W.gates.push({ x:p[0], y:p[1] }); }); });
+    return W;
+  }
 
   /* ---------- la scène ---------- */
   function scene(cv){
@@ -80,7 +114,8 @@
         S.pl.forEach(function(P, pi){
           var e = ez(bk * 1.35 - .12 - pi * .09), isH = hot && hot === P.k, tw = (1 - e) * 1.4;
           // orbite : des points qui défilent, plus vifs dans le sillage de l'astre
-          var n = Math.round(cl(P.r * s * .8, 60, 380)), of = T * .05 * 120 / P.r; for(i = 0; i < n; i++){ a = i / n * PI2 + of; q = ang(P.a + tw - a); put(tone, X + Math.cos(a) * P.r * s, Y + Math.sin(a) * P.r * SQ * s, 1.25 * tn, (.13 + (isH ? .3 : 0) + .62 * Math.exp(-q * 1.7) + glow(ang(a)) * .55) * e); }
+          if(P.on){ var O = S.pl.filter(function(q){ return q.k === P.on; })[0]; if(O) for(i = 0; i < 44; i++){ a = i / 44 * PI2 + T * .05; put(tone, sx(O.x + Math.cos(a) * 58), sy(O.y + Math.sin(a) * 58 * .8), 1.1 * tn, .22 * e); } }
+          else { var n = Math.round(cl(P.r * s * .8, 60, 380)), of = T * .05 * 120 / P.r; for(i = 0; i < n; i++){ a = i / n * PI2 + of; q = ang(P.a + tw - a); put(tone, X + Math.cos(a) * P.r * s, Y + Math.sin(a) * P.r * SQ * s, 1.25 * tn, (.13 + (isH ? .3 : 0) + .62 * Math.exp(-q * 1.7) + glow(ang(a)) * .55) * e); } }
           a = P.a + tw; x = X + Math.cos(a) * P.r * s; y = Y + Math.sin(a) * P.r * SQ * s; var R = P.R * s * (.3 + .7 * e); if(x < -R * 2 || x > W + R * 2 || y < -R * 2 || y > H + R * 2) return;
           ball(P, x, y, R, X - x, Y - y, e, T, tone, isH, tn);
           if(sw >= 0 && glow(ang(P.a)) > .55 || isH) for(i = 0; i < 64; i++){ a = i / 64 * PI2; q = (T * .8) % 1; rr = R * 1.22 + q * 13; put(1, x + Math.cos(a) * rr, y + Math.sin(a) * rr, 1.6 * tn, (1 - q) * .9); }
@@ -92,7 +127,7 @@
         Wd.gates.forEach(function(G){ x = sx(G.x); y = sy(G.y); var R = (G.key ? 21 : 11) * cl(s, .75, 1.6), n = G.key ? 74 : 36, an = G.key ? (G.a || 0) : .35, fl = G.key ? .42 : .55; for(i = 0; i < n; i++){ a = i / n * PI2 + T * .3; var ex = Math.cos(a) * R * fl, ey = Math.sin(a) * R, ca = Math.cos(an), sa = Math.sin(an); put(3, x + ex * ca - ey * sa, y + ex * sa + ey * ca, (G.key ? 1.9 : 1.4) * tn, (G.key ? .95 : .55) * e1); }
           if(G.key) for(i = 0; i < 110; i++){ q = (RAND[i] + T * .3) % 1; a = RAND[i + 300] * PI2 + q * 4; rr = R * (1 - q) * .92; ex = Math.cos(a) * rr * fl; ey = Math.sin(a) * rr; put(i % 4 ? 3 : 1, x + ex * Math.cos(an) - ey * Math.sin(an), y + ex * Math.sin(an) + ey * Math.cos(an), 1.3 * tn, q * .85 * e1); } });
         // le couloir entre deux portails
-        var K = Wd.gates.filter(function(G){ return G.key; }); if(K.length > 1){ var A0 = K[0], A1 = K[1], dx = sx(A1.x) - sx(A0.x), dy = sy(A1.y) - sy(A0.y), l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l; for(i = 0; i < 420; i++){ q = (RAND[i] + T * .06 * (1 + RAND[i + 500])) % 1; a = RAND[i + 100] * PI2 + q * 9 + T; var hx = Math.cos(a) * 12 * cl(s, .6, 1.5), dz = Math.sin(a); put(i % 6 ? 3 : 1, sx(A0.x) + dx * q + nx * hx, sy(A0.y) + dy * q + ny * hx, (1.2 + dz * .5) * tn, (.3 - dz * .2) * e1 * Math.min(1, q * 9, (1 - q) * 9)); } }
+        var K = Wd.gates.filter(function(G){ return G.key; }); if(K.length > 1){ var TB = Wd.tube || (Wd.tube = tube([K[0].x, K[0].y], K[0].c, [K[1].x, K[1].y], K[1].c)); for(i = 0; i < 520; i++){ q = (RAND[i] + T * .06 * (1 + RAND[i + 500])) % 1; a = RAND[i + 100] * PI2 + q * 9 + T; var ti = Math.min(23, Math.floor(q * 24)), tf = q * 24 - ti, t0 = TB[ti], t1 = TB[ti + 1], dx = t1[0] - t0[0], dy = t1[1] - t0[1], l = Math.hypot(dx, dy) || 1, hx = Math.cos(a) * 12 * cl(s, .6, 1.5), dz = Math.sin(a); put(i % 6 ? 3 : 1, sx(t0[0] + dx * tf) - dy / l * hx, sy(t0[1] + dy * tf) + dx / l * hx, (1.2 + dz * .5) * tn, (.3 - dz * .2) * e1 * Math.min(1, q * 9, (1 - q) * 9)); } }
       }
       if(rt){
         rm = RM ? 1 : ez((now - rt0) / 850); var px = rt.len[rt.len.length - 1] * s, M = Math.round(cl(px / 4.6, 90, 760)), es = k; q = (T * .16) % 1;
@@ -140,7 +175,7 @@
     function lay(Z){ Z0 = Z; var s = box.offsetWidth / Z.w; [].forEach.call(pts.children, function(b){ b.style.transform = 'translate(' + ((+b.dataset.x - Z.x) * s).toFixed(1) + 'px,' + ((+b.dataset.y - Z.y) * s).toFixed(1) + 'px)'; b.style.setProperty('--r', (+b.dataset.r * s).toFixed(1) + 'px'); }); }
     function show(n, pl){
       var S = list.filter(function(x){ return x.n === n; })[0] || list[0]; if(!S) return; A.hot(pl || '');
-      if(S.n !== cur){ var first = !cur; cur = S.n; pts.innerHTML = S.pl.map(function(p, i){ var nm = ORDER[S.n][i], c = cnt[S.n + '|' + p.k] || 0; return '<button type="button" class="st-p" data-x="' + p.x + '" data-y="' + p.y + '" data-r="' + p.R + '" data-pl="' + esc(nm) + '"' + (c && !o.tour ? '' : ' disabled') + '><span>' + esc(nm) + (c ? '<small>' + c + '</small>' : '') + '</span></button>'; }).join(''); A.view(frame(S), first ? 0 : 1100, lay); lay(first ? frame(S) : A.z); }
+      if(S.n !== cur){ var first = !cur; cur = S.n; pts.innerHTML = S.pl.map(function(p, i){ var nm = ORDER[S.n][i], c = cnt[S.n + '|' + p.k] || 0; return '<button type="button" class="st-p' + (UP[p.k] ? ' is-up' : '') + '" data-x="' + p.x + '" data-y="' + p.y + '" data-r="' + p.R + '" data-pl="' + esc(nm) + '"' + (c && !o.tour ? '' : ' disabled') + '><span>' + esc(nm) + (c ? '<small>' + c + '</small>' : '') + '</span></button>'; }).join(''); A.view(frame(S), first ? 0 : 1100, lay); lay(first ? frame(S) : A.z); }
       [].forEach.call(bar.children, function(b){ b.setAttribute('aria-pressed', b.dataset.st === cur); }); [].forEach.call(pts.children, function(b){ b.classList.toggle('is-on', !!pl && b.dataset.pl.toLowerCase() === String(pl).toLowerCase()); });
     }
     box.addEventListener('click', function(e){ var s = e.target.closest('[data-st]'), p = e.target.closest('[data-pl]'); if(s){ show(s.dataset.st); if(o.tour) trip(); } else if(p && o.pick) o.pick(p.dataset.pl, cur); });
@@ -148,7 +183,7 @@
     var ro = w.ResizeObserver ? new ResizeObserver(function(){ var S = list.filter(function(x){ return x.n === cur; })[0]; if(S && box.offsetWidth){ var z = frame(S); A.view(z, 0, lay); lay(z); } }) : null; if(ro) ro.observe(box);
     show(o.at && o.at.sys || 'Stanton', o.at && o.at.ctx);
     // visite (page d'accueil) : un trajet dans chaque système, l'un après l'autre
-    var t0 = 0, tr = 0, HOPS = { Stanton:[1, 3, 0], Pyro:[5, 2, 4], Nyx:[0, 3, 1] };
+    var t0 = 0, tr = 0, HOPS = { Stanton:[1, 3, 0], Pyro:[5, 2, 3], Nyx:[0, 3, 1] };
     function trip(){
       var S = list.filter(function(x){ return x.n === cur; })[0], h = HOPS[cur].map(function(i){ return S.pl[i]; }), P = [];
       for(var j = 1; j < h.length; j++){ var a = h[j - 1], b = h[j], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, bd = l * .22, mx = (a.x + b.x) / 2 - dy / l * bd, my = (a.y + b.y) / 2 + dx / l * bd; for(var q = 0; q <= 24; q++){ var u = q / 24; P.push([(1 - u) * (1 - u) * a.x + 2 * (1 - u) * u * mx + u * u * b.x, (1 - u) * (1 - u) * a.y + 2 * (1 - u) * u * my + u * u * b.y]); } }
@@ -159,6 +194,6 @@
     return { show:function(n, p){ clearTimeout(tm); tm = setTimeout(function(){ show(n, p); }, 90); }, scan:function(v){ box.classList.toggle('is-scan', !!v); A.scan(v); }, stop:function(){ if(ro) ro.disconnect(); A.stop(); box.remove(); }, el:box };
   }
   /* petite route de démonstration (film de l'overlay) : lieu a → lieu b de Stanton */
-  function demo(cv){ var W = plain(), A = scene(cv), S; W.sys = W.sys.slice(0, 1); S = W.sys[0]; A.world(W); return { at:function(a, b, v){ var p = S.pl[a], q = S.pl[b], P = [], dx = q.x - p.x, dy = q.y - p.y; for(var i = 0; i <= 24; i++){ var u = i / 24, mx = (p.x + q.x) / 2 - dy * .22, my = (p.y + q.y) / 2 + dx * .22; P.push([(1 - u) * (1 - u) * p.x + 2 * (1 - u) * u * mx + u * u * q.x, (1 - u) * (1 - u) * p.y + 2 * (1 - u) * u * my + u * u * q.y]); } var r = cv.offsetHeight / Math.max(1, cv.offsetWidth), wd = Math.max(880, 600 / r); A.view({ x:S.cx - wd / 2, y:S.cy - wd * r / 2, w:wd, h:wd * r }); A.route(P); A.prog(v); }, stop:A.stop }; }
-  w.CUStars = { demo:demo, world:world, scene:scene, atlas:atlas, size:size, sphere:sphere, ORDER:ORDER };
+  function demo(cv){ var W = plain(), A = scene(cv), S; W.sys = W.sys.filter(function(x){ return x.n === 'Stanton'; }); S = W.sys[0]; A.world(W); return { at:function(a, b, v){ var p = S.pl[a], q = S.pl[b], P = [], dx = q.x - p.x, dy = q.y - p.y; for(var i = 0; i <= 24; i++){ var u = i / 24, mx = (p.x + q.x) / 2 - dy * .22, my = (p.y + q.y) / 2 + dx * .22; P.push([(1 - u) * (1 - u) * p.x + 2 * (1 - u) * u * mx + u * u * q.x, (1 - u) * (1 - u) * p.y + 2 * (1 - u) * u * my + u * u * q.y]); } var r = cv.offsetHeight / Math.max(1, cv.offsetWidth), wd = Math.max(880, 600 / r); A.view({ x:S.cx - wd / 2, y:S.cy - wd * r / 2, w:wd, h:wd * r }); A.route(P); A.prog(v); }, stop:A.stop }; }
+  w.CUStars = { demo:demo, world:world, scene:scene, atlas:atlas, size:size, sphere:sphere, ORDER:ORDER, MAP:MAP, planets:planets, spot:spot, tube:tube, moon:function(n){ return MOON[String(n || '').toLowerCase()] || null; } };
 })();

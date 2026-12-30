@@ -45,3 +45,7 @@ html[data-look="bord"] :is(.sp-jempty, .cu-rk-empty) cu-emblem{ --text:var(--l-a
 @media (min-width:1241px){ html[data-look="bord"] .pt-side{ top:216px; right:34px; width:min(30%, 340px); height:auto; aspect-ratio:1; } html[data-look="bord"][data-skin] body.sp-on .ds-fn:not(:has(> .st-atlas)):has(> .pt-side:not(.is-off)) .ds-fn-stage :is(.ds-fn-search, .ds-fn-rows, .ds-fn-choices, .ds-fn-dur, .ds-fn-form):not(#_#_){ max-width:calc(100% - min(30%, 340px) - 30px) !important; } }
 @media (max-width:1099.98px){ html[data-look="bord"] body .ds-fn-choice-ic:not(#_) > cu-pt{ width:82%; height:82%; margin:0; } }
 html[data-look="bord"] .cu-trade-fn .st-say{ bottom:30px; }
+.st-p.is-up > span{ top:auto; bottom:calc(var(--r) + 9px); }
+.cu-l-stars.is-tour .st-p:not(#_), .cu-l-stars.is-tour .st-p:not(#_) > span{ color:var(--text); opacity:.92; }
+/* téléphone : deux systèmes ont besoin de hauteur */
+@media (max-width:700px){ .cu-rt-map.is-two:not(#_){ aspect-ratio:3/4.4; height:auto; max-height:76vh; } }

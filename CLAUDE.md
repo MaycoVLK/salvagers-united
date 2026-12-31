@@ -43,6 +43,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 - **Les écrans du Dashboard et du Market sont dessinés par `cu-sp.js` et `cu-pont.js` seulement** (nettoyage du 31/12/2026). `#view-client-dash` n'est plus qu'un repère invisible : l'onglet affiché, les pastilles, et les cartes de commande en cours. `loadMarketplaceFeed`, `loadBlueprintsFeed` et `loadResourceRequestsFeed` ne font que charger les listes. Ne jamais y remettre d'écran caché.
 - Quand un écran est remplacé, retirer l'ancien dans la même livraison : HTML, dessin, requêtes, textes FR/EN et styles.
 - Au démarrage : une donnée = une seule requête. Avant d'en ajouter une, chercher qui la charge déjà (`CUFrameInfo`, `CUAch.load`, `CUKit.jobStats`, `CUDash`).
+- **Démarrage en un seul appel** (`cu-boot.js`, posé sous supabase-js dans `cu-app.js` et `cu-ov.js` ; `cu_boot()`, `sql/2026-12-31-demarrage.sql`) : une nouvelle lecture au démarrage s'ajoute dans `cu_boot()` **et** dans `KEYS`, jamais en requête de plus. Changer les colonnes, le tri ou la limite d'une de ces lectures = changer les deux. Raison : chaque appel, et sa demande d'autorisation (OPTIONS), est une ligne de log, et Supabase gratuit n'en offre que 1 Go par mois. Un visiteur sans compte n'appelle jamais une table réservée aux connectés.
 - Règles d'accès SQL : écrire `(select auth.uid())`, jamais `auth.uid()` seul.
 
 ## Cache

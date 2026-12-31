@@ -107,7 +107,7 @@
     if(base){
       var r = await c.from('player_radios').select('id,owner_id,name,genre,cover_key,tracks,reviewed_at').eq('status', 'approved').order('reviewed_at', { ascending:false }).limit(60);
       var rows = (r && r.data) || [], ids = rows.map(function(x){ return x.owner_id; }), names = {};
-      if(ids.length){ var p = await c.from('profiles').select('id,rsi_handle,discord_username').in('id', ids); ((p && p.data) || []).forEach(function(x){ names[x.id] = x.rsi_handle || x.discord_username || '—'; }); }
+      if(ids.length && me){ var p = await c.from('profiles').select('id,rsi_handle,discord_username').in('id', ids); ((p && p.data) || []).forEach(function(x){ names[x.id] = x.rsi_handle || x.discord_username || '—'; }); }   // les noms sont réservés aux connectés : un visiteur recevait un refus
       list = rows.map(function(x){ return toStation(x, names); });
       if(me){ var m = await c.from('player_radios').select('*').eq('owner_id', me).maybeSingle(); mineRow = (m && m.data) || null; } else mineRow = null;
       // la décision (validée / refusée) est affichée sur la carte « Ma radio » : la notification correspondante est marquée lue une fois

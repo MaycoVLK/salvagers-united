@@ -54,7 +54,7 @@
   var CL = { map:{}, at:0, p:null };
   function sbc(){ try{ /* global sb */ if(typeof sb !== 'undefined' && sb && sb.rpc) return sb; }catch(e){} return null; }
   function loadClaims(){
-    var c = sbc(); if(!c) return Promise.resolve(CL.map);
+    var c = sbc(), on = false; try{ /* global session */ on = !!session; }catch(e){} if(!c || !on) return Promise.resolve(CL.map);   // réservé aux connectés
     if(Date.now() - CL.at < 90000) return Promise.resolve(CL.map);
     if(CL.p) return CL.p;
     CL.p = Promise.resolve(c.rpc('trade_claims_recent')).then(function(r){

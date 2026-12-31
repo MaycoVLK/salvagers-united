@@ -3,7 +3,6 @@
    - Navigation unique : Accueil (visiteurs) · Marché · Commandes · Coursier · Mon shop · Gestion
      PC : rail vertical à gauche (grand logo, statut en bas) · Téléphone : barre d'onglets en bas.
    - Page d'accueil pour les nouveaux visiteurs (#cuLanding).
-   - En-tête du dashboard client (#cuHomeHead).
    Ce fichier n'appelle que des fonctions existantes d'index.html
    (routeApp, setClientTab, setAdminView, needLogin, loginDiscord, openCreateOrder,
    openListingDetail, mktCardHtml...). Aucune écriture en base.
@@ -339,8 +338,6 @@
     dots();
     heroes();
     var ob = $('cuCoBar'); if(ob) ob.hidden = true;   // remplacé par l'en-tête de profil (cu-company.js)
-    homeHead();
-    dashSections();
     applyLanding();
     applyCustom();
     secTitle();
@@ -365,7 +362,7 @@
   function dotOn(id){ var el = $(id); return !!(el && el.classList.contains('show')); }
   function dots(){
     var map = {
-      market: dotOn('dotTabMarketplace') || dotOn('dotTabResources') || dotOn('dotTabBlueprints'),
+      market: dotOn('dotTabMarketplace') || dotOn('dotTabResources'),
       orders: dotOn('dotTabDeliveries'), jobs: dotOn('dotTabPending'),
       /* demandes d'achat et offres : elles s'ouvrent dans la messagerie, c'est l'enveloppe qui les signale (plus « Ma boutique », où il n'y avait rien à lire) */
       admin: dotOn('dotNavAdmin')
@@ -489,11 +486,6 @@
     return h;
   }
   function heroes(){
-    var dash = $('view-client-dash');
-    if(dash) placeHero('market', dash, dash.querySelector('.tabs-client'), function(a){
-      if(isGuest()){ try{ needLogin(a === 'p' ? 'sell' : 'generic'); }catch(e){} return; }
-      openSellerCreateOption(a === 'p' ? 'listing' : 'resource');
-    });
     var cd = $('courierDash');
     if(cd) placeHero('courier', cd, cd.firstChild, function(){ try{ switchCourierTab('mine'); }catch(e){} });
     var ad = $('view-admin-dash');
@@ -504,104 +496,6 @@
     if(dcol) placeHero('dir', dcol, dcol.firstChild, function(){});
   }
 
-
-  /* ------------------------------------------------------------------ dashboard : sections numérotées (comme l'accueil) */
-  var DSEC = [
-    { id:'clientCurrentOrders', k:'cur' },
-    { id:'clientHomeFreshWrap', k:'fresh', act:'all' },
-    { id:'clientHistoryWrap', k:'hist', act:'toggle' }
-  ];
-  function dashSections(){
-    var box = $('clientTabDeliveries'); if(!box) return;
-    var t = T().dash;
-    DSEC.forEach(function(c){
-      var el = $(c.id); if(!el) return;
-      var sec = $('cuD-' + c.k);
-      if(!sec){
-        sec = d.createElement('section'); sec.id = 'cuD-' + c.k; sec.className = 'cu-dsec cu-dsec-' + c.k;
-        el.parentNode.insertBefore(sec, el);
-        sec.innerHTML = '<header class="cu-sec-h"><span class="cu-sec-k"></span><div class="cu-sec-tt"><h2></h2><p></p></div>' +
-          (c.act ? '<button type="button" class="mk-link cu-dsec-act"></button>' : '') + '</header>';
-        sec.appendChild(el);
-        var b = sec.querySelector('.cu-dsec-act');
-        if(b) b.addEventListener('click', function(){
-          try{
-            if(c.act === 'all') go('market');
-            else if(c.act === 'full'){ openFullHistory(); }
-            else { toggleHistory(); }
-          }catch(e){ console.error(e); }
-          dashLabels();
-        });
-      }
-    });
-    // Encadré « Besoin de quelque chose ? » : seulement pour les joueurs avec moins de 2 commandes.
-    var all = []; try{ all = clientOrdersCache || []; }catch(e){}
-    var active = all.filter(function(o){ return ['delivered','cancelled'].indexOf(o.status) === -1; }).length;
-    var xp = all.length >= 2;
-    d.body.classList.toggle('cu-xp', xp);
-    var cur = $('cuD-cur');
-    if(cur){
-      var empty = $('cuNoOrders');
-      if(!empty){
-        empty = d.createElement('div'); empty.id = 'cuNoOrders'; empty.className = 'cu-empty';
-        cur.appendChild(empty);
-        empty.addEventListener('click', function(e){ if(e.target.closest('button')){ try{ openCreateOrder(); }catch(err){} } });
-      }
-      var et = T().dash;
-      var eh = '<cu-pt class="cu-empty-ic" k="crate" live></cu-pt><div><b>' + esc(et.none[0]) + '</b><p>' + esc(et.none[1]) + '</p></div><button type="button" class="btn-secondary">+ ' + esc(T().newOrder) + '</button>';
-      if(empty.__h !== eh){ empty.innerHTML = eh; empty.__h = eh; }
-      empty.hidden = !(xp && !active);
-    }
-    // ordre de lecture = ordre du DOM (la numérotation automatique en dépend)
-    var order = ['cuD-cur','cuD-events','cuD-jobs','cuD-fresh','cuD-hist'].map($).filter(Boolean);
-    for(var i = 1; i < order.length; i++){
-      if(order[i - 1].nextElementSibling !== order[i]) order[i - 1].parentNode.insertBefore(order[i], order[i - 1].nextSibling);
-    }
-    dashLabels();
-  }
-  function dashLabels(){
-    var t = T().dash;
-    DSEC.forEach(function(c){
-      var sec = $('cuD-' + c.k); if(!sec) return;
-      var h = sec.querySelector('h2'), p = sec.querySelector('.cu-sec-tt p'), b = sec.querySelector('.cu-dsec-act');
-      if(h.textContent !== t[c.k][0]) h.textContent = t[c.k][0];
-      if(p.textContent !== t[c.k][1]) p.textContent = t[c.k][1];
-      if(b){
-        var txt = c.act === 'all' ? t.all + ' ›' : c.act === 'full' ? t.full + ' ›' : (($('clientHistoryList') && !$('clientHistoryList').hidden) ? t.hide : t.show) + ' ›';
-        if(b.textContent !== txt) b.textContent = txt;
-      }
-    });
-  }
-  /* ------------------------------------------------------------------ dashboard : en-tête */
-  function homeHead(){
-    var box = $('clientTabDeliveries'); if(!box || isGuest()) return;
-    var h = $('cuHomeHead');
-    if(!h){ h = d.createElement('header'); h.id = 'cuHomeHead'; h.className = 'cu-hero cu-home-head'; box.insertBefore(h, box.firstChild); }
-    var t = T(), p = null; try{ p = profile; }catch(e){}
-    var name = p ? (p.rsi_handle || p.discord_username || '') : '';
-    var orders = []; try{ orders = clientOrdersCache || []; }catch(e){}
-    var active = orders.filter(function(o){ return ['delivered','cancelled'].indexOf(o.status) === -1; });
-    var moving = active.filter(function(o){ return o.status === 'in_transit'; }).length;
-    var sum = !active.length ? t.none : (active.length === 1 ? t.one : t.many.replace('{n}', active.length));
-    if(active.length && moving) sum += t.transit.replace('{n}', moving);
-    var hr = new Date().getHours();
-    var hello = t.hello[hr < 5 ? 0 : hr < 12 ? 1 : hr < 18 ? 2 : 3];
-    var html =
-      '<div class="cu-hero-copy"><div class="cu-kicker"><i></i>' + esc(t.term) + '</div>' +
-      '<h1 class="cu-hero-t">' + esc(hello) + (name ? ', <span>' + esc(name) + '</span>' : '') + '</h1>' +
-      '<p class="cu-hero-l">' + sum + '</p>' +
-      '<div class="cu-hero-a"><button type="button" class="btn-primary" data-a="order">+ ' + esc(t.newOrder) + '</button>' +
-      '<button type="button" class="btn-secondary" data-a="wanted">' + esc(t.wanted) + '</button></div></div>' +
-      sceneHtml('route', HERO[lang()].orders.cap);
-    if(h.__html !== html){ h.innerHTML = html; h.__html = html; }
-    if(!h.__bound){
-      h.__bound = true;
-      h.addEventListener('click', function(e){
-        var b = e.target.closest('button[data-a]'); if(!b) return;
-        try{ if(b.getAttribute('data-a') === 'order') openCreateOrder(); else openSellerCreateOption('resource'); }catch(err){ console.error(err); }
-      });
-    }
-  }
 
   /* ------------------------------------------------------------------ page d'accueil visiteurs */
   function trackHtml(title, unit, ranks, kind){
@@ -908,7 +802,7 @@
     after('openMsgThread', msgMark);
     after('loadMsgConversations', msgMark);
     after('openMsgList', msgMark);
-    after('setLang', function(){ labels(); landingLang = null; var hh = $('cuHomeHead'); if(hh) hh.__html = null; sync(); });
+    after('setLang', function(){ labels(); landingLang = null; sync(); });
     sync();
   }
   /* ------------------------------------------------------------------ API pour les modules (cu-faq.js, cu-jobs.js) */

@@ -84,7 +84,7 @@ Un composant colore ses éléments actifs avec `var(--tone)` : il suffit de chan
 | Échecs | `CUChess.hub(page)` → « Mes parties » (cartes `.cu-chs-card` + miniature, pastilles `.cu-chs-pill` : à toi / en attente / victoire / défaite / nulle) ; `CUChess.open(id)` → partie : échiquier 3D Three.js (`vendor/three-r170.min.js`, chargé à l'ouverture seulement) dans `.cu-chs-stage`, panneau `.cu-chs-side` (joueurs `.cu-chs-pl`, prises, liste des coups `.cu-chs-ml`, nulle proposée `.cu-chs-offer`), vues « 3D » / « Dessus » (sélecteur `.lb-seg`), fin de partie dans `.cu-arc-card-s` ; symboles des pièces `CUChess.glyph(p)` → `.cu-chs-gl` ; règles `cu-chess-engine.js` (`CUChessRules`) ; défi = fenêtre `CUArcade.invite('chess')`, bulle `::chess::` dans la messagerie, notification `chess` ; se replie sous l'échiquier quand la place manque (`@container chs`) | site + overlay |
 | Étiquette | `CUKit.tag(texte, ton)` → `.ds-tag` (système d'un shop, qualité, craft, négociable, statut) | cartes marketplace, fiche d'annonce |
 | Prix / quantité | `.ds-price` (`.tbd` = à négocier) · `.ds-qty` | cartes |
-| Compte à rebours | `CUKit.cd(date)` dans `.cu-dk-cd` | prochain event |
+| Compte à rebours | `CUKit.cd(date)` | prochain event |
 | Cartes carrière | `CUCareer.html(data, opts)` → `.cu-car` | Mon entreprise, dashboard, overlay |
 | Confirmation | `await cuConfirm(msg, { danger })` | toute action destructive |
 | Bandeau d'info | `cuAlert(msg)` (alert redirigé) | erreurs, confirmations courtes |

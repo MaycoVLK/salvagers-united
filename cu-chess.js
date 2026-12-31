@@ -27,18 +27,18 @@
       view3d:'3D', viewTop:'Dessus', viewL:'Vue', sound:'Sons', mute:'Couper les sons', unmute:'Remettre les sons', more:'Plus d\'actions',
       offer:'Proposer la nulle', resign:'Abandonner', decline:'Refuser la partie', resignQ:'Abandonner la partie contre {n} ? Elle sera comptée comme perdue.', declineQ:'Refuser la partie de {n} ? Elle sera fermée.',
       offerQ:'Proposer la nulle à {n} ? Il pourra l\'accepter ou continuer à jouer.', offered:'Nulle proposée à {n}', theyOffer:'{n} propose la nulle', accept:'Accepter', refuse:'Continuer à jouer', cancelOffer:'Retirer',
-      check:'Échec !', mateT:'Échec et mat', you:'Toi', online:'regarde la partie', offline:'hors ligne', lastSeen:'dernier coup {t}',
+      check:'Échec !', you:'Toi', online:'regarde la partie', offline:'hors ligne',
       moveList:'Coups', noMoves:'Les blancs commencent.', toLive:'Revenir à la position actuelle', review:'Position du coup {n}', rematch:'Revanche', toHub:'Mes parties',
       promo:'Promotion', promoS:'Choisis la pièce', sending:'Envoi du coup…', sent:'Coup envoyé', err:'Le coup n\'a pas pu être envoyé. La partie est rechargée.',
       stale:'Ton adversaire a joué entre-temps : la partie est à jour.', loadErr:'Impossible d\'ouvrir cette partie.', bad:'Un coup invalide a été trouvé dans cette partie : elle s\'arrête au coup {n}.',
       noSql:'Les échecs arrivent bientôt.', loading:'Préparation de l\'échiquier…', webgl:'Ton navigateur n\'affiche pas la 3D : vue de dessus seulement.',
       hint:'Clique une pièce puis sa case, ou glisse-la. Clic droit maintenu : tourner autour du plateau. Molette : zoom.', hintTop:'Clique une pièce puis sa case, ou glisse-la.',
       hintTouch:'Touche une pièce puis sa case, ou fais-la glisser. En 3D, deux doigts : tourner autour du plateau et zoomer.', hintTouchTop:'Touche une pièce puis sa case, ou fais-la glisser.',
-      keys:'← → revoir les coups · V changer de vue', challenge:'Défier aux échecs', challengeS:'Une partie en différé : vous jouez chacun à votre rythme. Ton adversaire reçoit l\'invitation dans sa messagerie et sur l\'overlay.',
+      keys:'← → revoir les coups · V changer de vue', challenge:'Défier aux échecs',
       started:'Partie lancée contre {n}', errors:{ too_many:'Trop de parties créées : attends quelques minutes.', too_many_games:'Tu as déjà 30 parties en cours.', blocked:'Impossible de défier ce joueur.', generic:'La partie n\'a pas pu être créée.' },
-      msgIn:'{n} te défie aux échecs', msgOut:'Tu as défié {n} aux échecs', msgS:'Arcade · Échecs Drake Interplanetary, en différé', prev:'Défi aux échecs', notifT:'Échecs', notifS:'{n} a joué. À toi !', notifG:'Du nouveau dans une partie d\'échecs.',
+      msgIn:'{n} te défie aux échecs', msgOut:'Tu as défié {n} aux échecs', msgS:'Arcade · Échecs Drake Interplanetary, en différé', prev:'Défi aux échecs',
       winW:'Les blancs gagnent', winB:'Les noirs gagnent', test:'Partie de test', testS:'Admin : une partie contre toi-même, tu joues les deux couleurs (base, coups, fin de partie, sons, vues).', testN:'Partie de test (contre toi-même)',
-      captured:'Prises', adv:'+{n}', turnN:'Coup {n}', capT:'Pièces prises', gameN:'Partie contre {n}', liveTag:'En direct' },
+      adv:'+{n}', turnN:'Coup {n}', capT:'Pièces prises', gameN:'Partie contre {n}' },
     en:{ title:'Chess', sub:'Drake Interplanetary', back:'My games', hubL:'Correspondence games against other players: play your move whenever you like, your opponent is notified and answers when they can, even days later.',
       newG:'New game', mine:'My games', live:'Ongoing', done:'Finished', none:'No game in progress. Challenge a player: they get the invite in their messages.',
       yourTurn:'Your move', theirTurn:'{n} to move', waitAcc:'Waiting for {n}', youWhite:'You play white', youBlack:'You play black', white:'White', black:'Black',
@@ -48,18 +48,18 @@
       view3d:'3D', viewTop:'Top', viewL:'View', sound:'Sounds', mute:'Mute sounds', unmute:'Unmute sounds', more:'More actions',
       offer:'Offer a draw', resign:'Resign', decline:'Decline the game', resignQ:'Resign the game against {n}? It will count as a loss.', declineQ:'Decline {n}\'s game? It will be closed.',
       offerQ:'Offer {n} a draw? They can accept it or keep playing.', offered:'Draw offered to {n}', theyOffer:'{n} offers a draw', accept:'Accept', refuse:'Keep playing', cancelOffer:'Withdraw',
-      check:'Check!', mateT:'Checkmate', you:'You', online:'watching the game', offline:'offline', lastSeen:'last move {t}',
+      check:'Check!', you:'You', online:'watching the game', offline:'offline',
       moveList:'Moves', noMoves:'White moves first.', toLive:'Back to the current position', review:'Position after move {n}', rematch:'Rematch', toHub:'My games',
       promo:'Promotion', promoS:'Pick the piece', sending:'Sending move…', sent:'Move sent', err:'The move could not be sent. The game was reloaded.',
       stale:'Your opponent played in the meantime: the game is up to date.', loadErr:'This game could not be opened.', bad:'An invalid move was found in this game: it stops at move {n}.',
       noSql:'Chess is coming soon.', loading:'Setting up the board…', webgl:'Your browser can\'t show 3D: top view only.',
       hint:'Click a piece then its square, or drag it. Hold right click: orbit the board. Wheel: zoom.', hintTop:'Click a piece then its square, or drag it.',
       hintTouch:'Tap a piece then its square, or drag it. In 3D, two fingers: orbit the board and zoom.', hintTouchTop:'Tap a piece then its square, or drag it.',
-      keys:'← → step through moves · V switch view', challenge:'Challenge to chess', challengeS:'A correspondence game: you each play at your own pace. Your opponent gets the invite in their messages and on the overlay.',
+      keys:'← → step through moves · V switch view', challenge:'Challenge to chess',
       started:'Game started against {n}', errors:{ too_many:'Too many games created: wait a few minutes.', too_many_games:'You already have 30 games in progress.', blocked:'You can\'t challenge this player.', generic:'The game could not be created.' },
-      msgIn:'{n} challenges you to chess', msgOut:'You challenged {n} to chess', msgS:'Arcade · Drake Interplanetary chess, correspondence', prev:'Chess challenge', notifT:'Chess', notifS:'{n} played. Your move!', notifG:'News in one of your chess games.',
+      msgIn:'{n} challenges you to chess', msgOut:'You challenged {n} to chess', msgS:'Arcade · Drake Interplanetary chess, correspondence', prev:'Chess challenge',
       winW:'White wins', winB:'Black wins', test:'Test game', testS:'Admin: a game against yourself, you play both colours (database, moves, game end, sounds, views).', testN:'Test game (against yourself)',
-      captured:'Captured', adv:'+{n}', turnN:'Move {n}', capT:'Captured pieces', gameN:'Game against {n}', liveTag:'Live' }
+      adv:'+{n}', turnN:'Move {n}', capT:'Captured pieces', gameN:'Game against {n}' }
   };
   // contexte partagé avec l'arcade (site ou overlay) : langue, client Supabase, joueur, notifications
   function X(){ return (w.CUArcade && w.CUArcade.ctx) ? w.CUArcade.ctx() : { lang:function(){ return 'fr'; }, client:function(){ return null; }, me:function(){ return null; }, toast:function(){}, show:function(){} }; }
@@ -1020,10 +1020,7 @@
       set:set, move:move, marks:marks, topple:topple, view:function(v){ setView(v); },
       cancel:function(){ deselect(); },
       pause:function(v){ paused = !!v; if(!v){ last = 0; wake(); } },
-      destroy:function(){ alive = false; if(raf) cancelAnimationFrame(raf); try{ ro && ro.disconnect(); }catch(e){} try{ R.dispose(); R.forceContextLoss && R.forceContextLoss(); }catch(e){} wrap.remove(); },
-      _screen:function(sq, y){ var p = sqPos(sq), v = new TH.Vector3(p.x, y || 0, p.z).project(cam), r = R.domElement.getBoundingClientRect(); return { x:r.left + (v.x + 1) / 2 * r.width, y:r.top + (1 - v.y) / 2 * r.height }; },
-      _sel:function(){ return SEL; }, _camT:function(o){ Object.assign(camT, o); wake(); }, _pick:function(x, y){ return pick({ clientX:x, clientY:y }); },
-      _scene:S, _cam:cam, _r:R, _pieces:function(){ return PIECES; }, _state:function(){ return { cam:CAM, view:view, tw:TW.length, fx:FX.length }; }
+      destroy:function(){ alive = false; if(raf) cancelAnimationFrame(raf); try{ ro && ro.disconnect(); }catch(e){} try{ R.dispose(); R.forceContextLoss && R.forceContextLoss(); }catch(e){} wrap.remove(); }
     };
   }
 
@@ -1189,7 +1186,6 @@
     watching:function(id){ return !!(G && (id == null || G.id === id) && PAGE && PAGE.isConnected && !PAGE.hidden && !d.hidden); },
     busy:function(){ return !!(G && G.pending); },
     page:function(p){ if(p) PAGE = p; return PAGE; },
-    glyph:glyphSvg, sfx:sfx, T:T,
-    _g:function(){ return G; }, _b3:function(){ return B3; }
+    glyph:glyphSvg, sfx:sfx, T:T
   };
 })();

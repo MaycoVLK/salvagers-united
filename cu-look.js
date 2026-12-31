@@ -85,7 +85,7 @@
   if(d.readyState === 'complete') bar(); else w.addEventListener('load', bar);
   // objets 3D et petits écrans animés : chargés seulement par les styles qui s'en servent
   var hs = null;
-  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=8'; hs.async = true; (d.head || root).appendChild(hs); }
+  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=9'; hs.async = true; (d.head || root).appendChild(hs); }
   var ns = null;   // la ville vivante du Néon
   function neon(){ if(ns) return; ns = d.createElement('script'); ns.src = '/cu-neon.js?v=7'; ns.async = true; (d.head || root).appendChild(ns); }
   function get(){ return { look:cur.look, pal:cur.pal, org:cur.pal === 'org', sig:cur.sig }; }
@@ -172,7 +172,7 @@
     o = { 'l-bg0':bg, kd:sp(tone(h[0], Math.min(.3, h[1]), .075)), 'l-a':kk, 'b-on':on(k), 'b-ka':kk, 'b-ink':ink, 'b-ink2':read4(mix(ink, hu, .34), hu, 4.6), 'b-inka':read4(k, hu, 4.6), 'b-kw':sp(ink), 'b-g':g, 'b-g2':mix(g, dark, .28), 'b-gk':sp(g),
       'b-l':sc, 'b-lh':mix(sc, '#ffffff', .18), 'b-ll':mix(sc, '#000000', .14), 'b-li':'#10120d', 'b-kwi':lt ? '#24231d' : '#efece0', 'b-dg':lt ? '#a3200f' : '#ff9a84', 'b-oni':on(k), 'b-mi':on(k), 'b-pc':hu, 'b-mc':k, 'b-kc':kc, 'b-oc':k };
     if(!lt){ o['b-kwu'] = "url('/looks/bord2/kd.webp')"; o['b-kwd'] = "url('/looks/bord2/kdd.webp')"; }
-    o._ = { sh:['sha', hu], fr:['fra', hu], sm:['sma', hu], st:['sta', hu], lb:['lba', hu], cap:['capa', hu], bec:['beca', hu], mo:['moa', hu, k], ko:['kw', k], kod:['kwd', k], lsh:['lsa', hu], lfr:['lfa', hu], lmo:['lma', hu, k] }; if(lt){ o._.kwu = ['kw', kc]; o._.kwd = ['kwd', kc]; }
+    o._ = { sh:['sha', hu], fr:['fra', hu], sm:['sma', hu], st:['sta', hu], cap:['capa', hu], bec:['beca', hu], mo:['moa', hu, k], ko:['kw', k], kod:['kwd', k], lsh:['lsa', hu], lfr:['lfa', hu], lmo:['lma', hu, k] }; if(lt){ o._.kwu = ['kw', kc]; o._.kwd = ['kwd', kc]; }
     return o;
   }
   // Matériel de bord : les tôles et les touches sont des images ; on les repeint, l'usure et les reflets restent
@@ -205,7 +205,7 @@
     var t = cur.pal === 'org' ? TRY || TH : null; if(!t){ if(ost) ost.textContent = ''; return; }
     if(!ost){ ost = d.createElement('style'); ost.id = 'cuOrgPal'; (d.head || root).appendChild(ost); }
     var p = palette(t), sel = 'html[data-pal="org"][data-pal]' + (t.b ? '[data-look="' + t.b + '"]' : ':not([data-look])') + ':not(.cu-pirate)', x = p._ ? textures(p._, cur.sig) : null, css; delete p._;
-    if(x) ['sh', 'fr', 'sm', 'st', 'lb', 'cap', 'bec', 'mo', 'ko', 'kod', 'kwu', 'kwd'].forEach(function(k){ if(x[k]) p['b-' + k] = 'url(' + x[k] + ')'; });
+    if(x) ['sh', 'fr', 'sm', 'st', 'cap', 'bec', 'mo', 'ko', 'kod', 'kwu', 'kwd'].forEach(function(k){ if(x[k]) p['b-' + k] = 'url(' + x[k] + ')'; });
     css = sel + '{' + Object.keys(p).map(function(k){ return '--' + k + ':' + p[k]; }).join(';') + '}';
     if(t.b === '') css += sel + '{--on-accent:#07080a}';
     if(x) css += '@media (max-width:899px){' + sel + ':not(.q-noski){--b-fr:url(' + x.lfr + ');--b-sh:url(' + x.lsh + ');--b-sm:var(--b-sh);--b-st:var(--b-sh);--b-mo:url(' + x.lmo + ')}}';
@@ -341,7 +341,7 @@
     g = set1.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); SET[cur.look](g);
   }
   // Matériel de bord : la page est un appareil. Derrière, la gaine, les câbles, l'objectif et le tube, dans les gouttières ; devant, le cadre vissé (cu-looks.css)
-  var dev = null, CODE = '<svg viewBox="0 0 74 14" preserveAspectRatio="none">' + [2,1,1,3,1,2,1,1,2,3,1,1,2,1,3,1,1,2,2,1,1,3,1,2].reduce(function(o, n, i){ return { x:o.x + n + 1 + i % 2, h:o.h + '<path d="M' + o.x + ' 0h' + n + 'v14h-' + n + 'z"/>' }; }, { x:0, h:'' }).h + '</svg>';
+  var dev = null;
   function device(on){
     if(!on){ if(dev) dev.forEach(function(e){ e.remove(); }); dev = null; return; } if(dev) return;
 dev = ['<i class="m1"></i><i class="m2"></i><i class="g"></i><i class="r"></i>', ''].map(function(h, i){ var e = d.createElement('div'); e.className = i ? 'cu-frm' : 'cu-dev'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = h; d.body.appendChild(e); return e; });

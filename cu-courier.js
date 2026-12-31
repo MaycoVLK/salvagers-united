@@ -129,7 +129,7 @@
   }
   function refreshAll(){
     [].forEach.call(d.querySelectorAll('[data-cp-slot]'), function(el){ promo(el, el.getAttribute('data-cp-slot') === 'mini'); });
-    try{ renderCourierAd(); renderCourierRequestCard(); }catch(e){}
+    try{ renderCourierRequestCard(); }catch(e){}
   }
   d.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-cp="apply"]'); if(!b) return; e.preventDefault(); apply(); });
 

@@ -96,6 +96,8 @@
       g:{ fr:r.genre || 'Radio de joueur', en:r.genre || 'Player radio' }, cover:url(r.cover_key),
       tracks:(r.tracks || []).map(function(t){ return { f:url(t.k), t:t.t, d:t.d || 180 }; }) };
   }
+  var lt = 0;
+  function soon(ms){ clearTimeout(lt); lt = setTimeout(function(){ load(true); }, ms); }   // plusieurs signaux au démarrage : une seule lecture
   async function load(force){
     var c = client(); if(!c || !w.CUMusic) return;
     if(!force && Date.now() - loadT < 600e3) return; loadT = Date.now();
@@ -382,13 +384,13 @@
   function init(o){
     C = Object.assign({ site:false }, o || {});
     var c = client(); if(!c) return;
-    c.auth.onAuthStateChange(function(ev, s){ var id = s && s.user ? s.user.id : null; if(id !== me || ev === 'SIGNED_IN'){ me = id; loadT = 0; setTimeout(function(){ load(true); }, 400); } });
-    setTimeout(function(){ load(true); }, 600);
+    c.auth.onAuthStateChange(function(ev, s){ var id = s && s.user ? s.user.id : null; if(id !== me || (ev === 'SIGNED_IN' && Date.now() - loadT > 600e3)){ me = id; soon(400); } });
+    soon(600);
     // la liste se met à jour au plus toutes les 10 min, et seulement quand le lecteur est utilisé
     w.addEventListener('cu-music', function(){ if(Date.now() - loadT > 600e3) load(); });
   }
   // site : démarrage automatique dès que le client Supabase et le lecteur sont prêts (l'overlay appelle init lui-même)
   if(!w.CU_OVERLAY) (function ready(n){ var ok = false; try{ ok = typeof sb !== 'undefined' && !!w.CUMusic; }catch(e){} if(ok) init({ site:true }); else if(n < 200) setTimeout(function(){ ready(n + 1); }, 100); })(0);
 
-  w.CURadio = { init:init, load:load, editor:editor, review:review, pendingCount:pendingCount, mine:function(){ return mineRow; }, _cfg:function(b){ base = b; } };
+  w.CURadio = { init:init, load:load, editor:editor, review:review, pendingCount:pendingCount, mine:function(){ return mineRow; } };
 })();

@@ -19,7 +19,6 @@
   .g{ display:grid; gap:14px; } .g2{ grid-template-columns:repeat(auto-fit, minmax(min(300px,100%),1fr)); } .g3{ grid-template-columns:repeat(auto-fit, minmax(min(220px,100%),1fr)); }
   .sw{ display:flex; flex-direction:column; gap:6px; font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--text-2); }
   .sw i{ height:44px; border:1px solid var(--line); }
-  .g > .cu-dk-ev{ grid-column:auto; }
   .g4{ display:grid; grid-template-columns:repeat(auto-fill, minmax(min(210px,100%),1fr)); gap:16px; align-items:stretch; }
   .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .lbl{ font-family:var(--f-mono); font-size:var(--fs-xs); color:var(--muted); }
@@ -70,9 +69,6 @@
   <section class="ds-tile"><header><h3 class="ds-h">8 · Cartes vaisseau</h3><small>fiche d'event</small></header><div class="cu-jships" id="ships"></div></section>
 
   <div class="g g2">
-    <section class="ds-tile cu-dk-ev"><header><h3 class="ds-h">9 · Compte à rebours</h3></header>
-      <div class="cu-dk-ev-b"><div class="cu-dk-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" class="fg" style="--c:339.3;--o:120"/></svg><div class="cu-dk-cd" id="cd"></div></div>
-      <div class="cu-dk-ev-i"><b class="ttl">Opération Scraplands</b><span class="cu-dk-when">Ven. 4 déc., 21:00</span></div></div></section>
     <section class="ds-tile"><header><h3 class="ds-h">10 · Carrière</h3><small>CUCareer.html</small></header><div class="cu-ph-careers" id="car" style="grid-template-columns:minmax(0,1fr)"></div></section>
   </div>
   <section class="ds-tile"><header><h3 class="ds-h">11 · Étiquettes</h3><small>CUKit.tag</small></header><div class="row" id="tags"></div></section>

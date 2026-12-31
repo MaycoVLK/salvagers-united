@@ -276,54 +276,6 @@ function autoPickCategory(inputId, selId){
   if(it && it.cat && ITEM_CATEGORY_BY_ID[it.cat]){ sel.value = String(it.cat); return; }
   if(findUexCommodityPrice(name) !== null) sel.value = '36';
 }
-// Filtre catégorie côté client (marketplace = 'mkt', catalogue blueprints = 'bp')
-const catFilterState = { mkt:{ type:'all', value:null }, bp:{ type:'all', value:null } };
-function catFilterIds(kind){
-  const s = catFilterState[kind];
-  if(s.type === 'cat') return [s.value];
-  if(s.type === 'group'){ const g = ITEM_CATEGORY_GROUPS.find(x => x.key === s.value); return g ? g.cats.map(c => c[0]) : []; }
-  return null;
-}
-function buildCatMenu(kind){
-  const menu = $(kind + 'CatMenu'); if(!menu) return;
-  const d = T[LANG]; const s = catFilterState[kind];
-  let h = `<button type="button" class="cat-group${s.type==='all'?' active':''}" onclick="setCatFilter('${kind}','all')">${d.categoryAll}</button>`;
-  ITEM_CATEGORY_GROUPS.forEach(g => {
-    h += `<button type="button" class="cat-group${s.type==='group'&&s.value===g.key?' active':''}" onclick="setCatFilter('${kind}','group','${g.key}')">${categoryGroupLabel(g)}</button>`;
-    g.cats.forEach(([id, name]) => {
-      h += `<button type="button" class="cat-sub${s.type==='cat'&&s.value===id?' active':''}" onclick="setCatFilter('${kind}','cat',${id})">${name}</button>`;
-    });
-  });
-  menu.innerHTML = h;
-}
-function toggleCatMenu(kind){
-  const menu = $(kind + 'CatMenu'); if(!menu) return;
-  const willOpen = menu.hidden;
-  document.querySelectorAll('.mkt-cat-menu, .mkt-filter-menu').forEach(m => { m.hidden = true; });
-  if(willOpen){ buildCatMenu(kind); menu.hidden = false; }
-}
-function updateCatBtn(kind){
-  const btn = $(kind + 'CatBtn'), lbl = $(kind + 'CatLabel'); if(!btn || !lbl) return;
-  const s = catFilterState[kind]; const d = T[LANG];
-  let text = d.categoryBtn;
-  if(s.type === 'group'){ const g = ITEM_CATEGORY_GROUPS.find(x => x.key === s.value); if(g) text = categoryGroupLabel(g); }
-  else if(s.type === 'cat'){ const c = ITEM_CATEGORY_BY_ID[s.value]; if(c) text = c.name; }
-  lbl.textContent = text;
-  btn.classList.toggle('has-selection', s.type !== 'all');
-}
-function setCatFilter(kind, type, value){
-  catFilterState[kind] = { type, value: (type === 'all') ? null : value };
-  const menu = $(kind + 'CatMenu'); if(menu) menu.hidden = true;
-  updateCatBtn(kind);
-  if(kind === 'mkt') applyMarketplaceFilters(); else applyBlueprintsFilter();
-}
-document.addEventListener('click', (e) => {
-  ['mkt','bp'].forEach(kind => {
-    const menu = $(kind + 'CatMenu');
-    if(!menu || menu.hidden) return;
-    if(!menu.contains(e.target) && !e.target.closest('#' + kind + 'CatBtn')) menu.hidden = true;
-  });
-});
 
 const SUPABASE_URL = "https://hdstkdubotlmlndmuwnl.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhkc3RrZHVib3RsbWxuZG11d25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0OTQ5ODAsImV4cCI6MjEwNjA3MDk4MH0.mcu8_sH5UEmVXROhf12DN2JKjFUG_WgCOeIbZMsDrRI";
@@ -352,10 +304,6 @@ let clientTab = 'deliveries'; // 'deliveries' | 'marketplace' | 'resources' | 'b
 function setClientTab(tab){
   clientTab = tab;
   try{ updatePageTitle(); }catch(e){}
-  $('tabBtnDeliveries').classList.toggle('active', tab === 'deliveries');
-  $('tabBtnMarketplace').classList.toggle('active', tab === 'marketplace');
-  $('tabBtnResources').classList.toggle('active', tab === 'resources');
-  $('tabBtnBlueprints').classList.toggle('active', tab === 'blueprints');
   $('clientTabDeliveries').hidden = tab !== 'deliveries';
   $('clientTabMarketplace').hidden = tab !== 'marketplace';
   $('clientTabResources').hidden = tab !== 'resources';
@@ -363,7 +311,7 @@ function setClientTab(tab){
   if(tab === 'deliveries'){ loadClientDashboard(); markCategoryRead('client_orders'); }
   else if(tab === 'marketplace'){ loadMarketplaceFeed(); }
   else if(tab === 'blueprints'){ loadBlueprintsFeed(); }
-  else { loadMyDesiredItems(); loadResourceRequestsFeed(); }
+  else { loadResourceRequestsFeed(); }
 }
 // Commerce (cu-trade.js, page Commerce et overlay) : « Demander une escorte » ouvre un job Escorte pré-rempli
 function requestEscort(x){
@@ -392,104 +340,81 @@ const T = {
   fr: {
     tagline:"Livraisons inter-système · Stanton · Nyx · Pyro", logout:"DÉCONNEXION",
     loginTitle:"Accès Terminal", loginSub:"Connecte-toi avec Discord pour accéder à ton espace.", loginBtn:"SE CONNECTER AVEC DISCORD",
-    languageLabel:"Langue", themeLabel:"Thème", navAdmin:"GESTION", navClient:"CLIENT", navCourier:"COURSIER", navSeller:"VENDEUR",
-    dashClient:"Mes commandes", dashCourier:"Espace Coursier", dashAdmin:"Gestion", dashSeller:"Espace Vendeur",
+    navAdmin:"GESTION", navClient:"CLIENT", navCourier:"COURSIER", navSeller:"VENDEUR",
+    dashAdmin:"Gestion",
     createOrder:"CRÉER", back:"< RETOUR", newOrder:"Nouvelle commande",
     lblSystem:"Système de livraison souhaité", lblLieu:"Lieu exact de livraison", comboNone:"Aucun lieu connu ne correspond", phLieu:"ex: People's Service Station Theta, Orison...", invalidLocationAlert:"Merci de choisir un lieu de livraison valide dans la liste (station, avant-poste ou ville).", noItemsAlert:"Ajoute au moins un objet à la commande avant de l'envoyer.",
     saveDefaultLoc:"Enregistrer comme lieu par défaut", savedDefaultLoc:"LIEU PAR DÉFAUT ENREGISTRÉ !",
-    rsiRequiredNote:"Merci de renseigner ton pseudo RSI ci-dessous avant d'accéder au reste du site.",
     lblItems:"Objets souhaités", uexHint:"Astuce : tape le nom d'une marchandise, arme, armure ou pièce/composant de vaisseau pour voir le prix UEX (le plus bas trouvé) se remplir automatiquement (modifiable ensuite).",
     addItem:"AJOUTER UN OBJET", itemNamePh:"Nom de l'objet", itemPricePh:"Prix unit.",
     brutLbl:"Prix brut total", commLbl:"Commission (déplacement + risque, 15% + 50 000 aUEC garantis)", totalLbl:"TOTAL À PAYER",
-    sendBtn:"ENVOYER LA COMMANDE", historyLabel:"Historique", noCurrentOrders:"Aucune commande en cours.", noHistory:"Aucune commande livrée pour l'instant.",
+    sendBtn:"ENVOYER LA COMMANDE",
     cancelBtn:"ANNULER", confirmCancel:"Es-tu sûr de vouloir annuler cette commande ?",
     cancelLockedNote:"Annulation impossible : le coursier a déjà acheté la marchandise.",
-    releaseOrderBtn:"REMETTRE EN ATTENTE", confirmReleaseOrder:"Remettre cette commande dans le pool ? Un autre coursier pourra la prendre.",
+    confirmReleaseOrder:"Remettre cette commande dans le pool ? Un autre coursier pourra la prendre.",
     notCourier:"Ton compte n'a pas encore le rôle coursier. Contacte l'administrateur pour être ajouté.",
     notSeller:"Ton accès vendeur a été suspendu par un admin. Contacte l'équipe sur Discord si tu penses que c'est une erreur.",
     tabPending:"À TRAITER", tabMine:"ATTRIBUÉES", noAvailable:"Aucune commande disponible pour le moment.", noDeliveries:"Aucune livraison en cours.",
-    accept:"ACCEPTER", markPurchased:"MARCHANDISE ACHETÉE", markTransit:"MARQUER EN TRANSIT", markDelivered:"MARQUER LIVRÉE",
+    accept:"ACCEPTER",
     members:"Membres", uexCredit:"Données d'items par", uexDisclaimer:"projet de fans non officiel, prix indicatifs", footer:"Couriers United · Risques inclus dans la commission · Paiement à la remise",
     legalNote:"Projet communautaire non officiel, non affilié à CIG. Star Citizen® et Cloud Imperium® sont des marques de Cloud Imperium Rights LLC.",
     discordCtaText:"Rejoins la communauté sur Discord", discordCtaBtn:"REJOINS-NOUS SUR DISCORD",
-    msgClearBtn:"EFFACER", confirmClearConversation:"Vider cette conversation ? Les éléments encore en attente d'une réponse resteront affichés.", msgThreadCleared:"Conversation vidée. Les nouveaux échanges apparaîtront ici.",
+    msgClearBtn:"EFFACER", msgThreadCleared:"Conversation vidée. Les nouveaux échanges apparaîtront ici.",
     clearMsgModalTitle:"Vider cette conversation ?", clearMsgModalWarning:"Tous les messages de cette conversation vont disparaître définitivement de ton affichage, y compris ceux encore en attente d'une réponse. Cette action est irréversible.", confirmClearBtn:"VIDER",
-    dangerZoneTitle:"Zone dangereuse", resetProgressionBtn:"RESET PROGRESSION",
-    resetProgressionNote:"Réinitialise pour TOUS les membres : statistiques, rangs, succès débloqués et historique des livraisons/ventes. Action irréversible.",
-    confirmResetProgression:"Es-tu sûr(e) ? Ceci va effacer TOUTES les statistiques, rangs, succès et historiques de livraisons/ventes de TOUS les membres, définitivement.",
-    confirmResetProgression2:"Dernière confirmation : cette action est irréversible. Continuer ?",
-    progressionReset:"Progression réinitialisée.",
-    confirmResetMember:"Réinitialiser toute la progression de {name} ? Statistiques, rangs, succès débloqués et historique des livraisons/ventes seront effacés définitivement.",
-    toastSent:"COMMANDE ENVOYÉE !", toastUpdated:"MIS À JOUR !",
+    toastUpdated:"MIS À JOUR !",
     orderUnbuyableError:"Commande impossible : introuvable en boutique en jeu, donc non livrable —",
-    navProfile:"PROFIL", profileTitle:"Profil", defaultLocTitle:"Lieu de livraison par défaut", saveDefaultLoc2:"ENREGISTRER",
+    profileTitle:"Profil", defaultLocTitle:"Lieu de livraison par défaut", saveDefaultLoc2:"ENREGISTRER",
     becomeCourierBtn:"DEMANDER À DEVENIR COURSIER", courierPending:"Ta candidature est en attente de validation par l'administrateur.",
     courierRejectedNote:"Ta précédente candidature n'a pas été retenue. Tu peux retenter ta chance.",
-    alreadyRoleNote:"Tu fais déjà partie de l'équipage !",
     crewStatusCourier:"Tu fais déjà partie de l'équipage coursier !", crewStatusSeller:"Tu fais déjà partie de l'équipage vendeur !", crewStatusBoth:"Tu fais déjà partie de l'équipage coursier et vendeur !",
     courierAccepted:"🎉 Ta demande pour devenir coursier a été acceptée !", courierRejected:"Ta demande pour devenir coursier a été refusée.",
-    courierApplications:"Candidatures Coursier", noApplications:"Aucune candidature en attente.", acceptApp:"ACCEPTER", rejectApp:"REFUSER",
     achvTitle:"Succès", achvUnlocked:"Nouveau succès débloqué :",
     achvLabels:{jawas_food:"Jawa's food", first_delivery:"Première livraison", five_deliveries:"5 livraisons", veteran:"Coursier fiable", lightning:"Rapide comme l'éclair", this_is_the_way:"This is the way", trunk_contents:"What is that in your trunk, sir?", dangerous_deliveries:"Dangerous Deliveries", raising_army:"Are you raising an army?", paperwork:"Do you have the paperwork for that?", pyrolowda:"Pyrolowda", keegabelta:"Keegabelta", stantawalla:"Stantawalla", special_delivery:"Special Delivery"},
     achvDesc:{jawas_food:"Transporte des fuses, des Cambio SRT Canister ou des Cambio-lite SRT Canister. Se valide aussi automatiquement côté vendeur.", first_delivery:"Termine ta première commande.", five_deliveries:"Termine 5 commandes.", veteran:"Termine 20 commandes.", lightning:"Marque une commande comme achetée dans les 10 minutes après l'avoir acceptée.", this_is_the_way:"Termine une commande dont l'itinéraire d'achat suggéré traverse les 3 systèmes stellaires (lieu de livraison inclus).", trunk_contents:"Transporte une Colossus Bomb ou une torpille de taille 5 ou plus.", dangerous_deliveries:"Livre une commande à Pyro.", raising_army:"Transporte 100 chargeurs ou plus (toutes armes combinées) dans une même commande.", paperwork:"Transporte plus de 2 000 000 aUEC de marchandise dans une même commande.", pyrolowda:"Termine une commande dont l'itinéraire passe par Pyro à un moment donné.", keegabelta:"Termine une commande dont l'itinéraire passe par Nyx à un moment donné.", stantawalla:"Termine une commande dont l'itinéraire passe par Stanton à un moment donné.", special_delivery:"Termine la livraison d'une vente marketplace."},
     statusLabels:{pending:"En attente d'un coursier",accepted:"Acceptée",purchased:"Marchandise achetée",in_transit:"En transit",delivered:"Livrée",cancelled:"Annulée"},
     statusShort:{pending:"Attente",accepted:"Acceptée",purchased:"Achetée",in_transit:"Transit",delivered:"Livrée"},
-    orderSystem:"Système : ", orderLieu:"Lieu : ", orderTotal:"Total : ", orderCourier:"Coursier : ", orderClient:"Client : ", orderShip:"Vaisseau : ",
-    clearHistory:"VIDER L'HISTORIQUE", confirmClearHistory:"Es-tu sûr de vouloir supprimer définitivement tout ton historique de commandes ?",
     shipInfoTitle:"Vaisseau livreur par défaut", lblShipClass:"Classe de transporteur (modèle)", phShipClass:"ex: Freelancer MAX, Caterpillar, Constellation Taurus",
     lblShipName:"Nom du vaisseau", phShipName:"ex: L'Étoile Vagabonde", savedShipInfo:"VAISSEAU ENREGISTRÉ !",
     craftOnlyNote:"Objet non vendu en boutique — prix à négocier directement avec un crafteur/looter.",
     craftOnlyNotice:"Cet objet n'est pas disponible en boutique. Rapproche-toi d'un crafteur ou d'un looter, le prix sera à définir avec lui.",
-    courierAdTitle:"Envie de rejoindre les coursiers Couriers United ?", courierAdSub:"Livre des commandes, gagne des aUEC et débloque des succès.", courierAdBtn:"JE VEUX ME LANCER DANS LA LIVRAISON",
-    sellerAdTitle:"Envie d'ouvrir ta propre boutique sur Couriers United ?", sellerAdSub:"Vends tes objets, gère ton stock et débloque des succès de vendeur.", sellerAdBtn:"JE VEUX OUVRIR MA BOUTIQUE", 
     rsiTitle:"Pseudo RSI (Handle)", rsiHint:"Permet aux autres membres de t'ajouter facilement en jeu.", phRsiHandle:"ex: Mayco_SC", savedRsi:"PSEUDO RSI ENREGISTRÉ !",
-    soundNotifTitle:"Sons de notification", soundNotifHint:"Joue un petit son quand tu reçois un message ou une nouvelle course (coursiers).", soundOn:"🔊 ACTIVÉS", soundOff:"🔇 COUPÉS", soundPreviewBtn:"▶ TESTER LE SON",
-    presOn:"En ligne", presOff:"Hors ligne", onlineMembersTitle:"Membres en ligne", onlineCouriersAvailTitle:"Dispo maintenant", onlineCrewAv:"Crew available", onlineCourierAv:"Courier available", onlineKCrew:"Crew", onlineKCourier:"Coursier", onlineYou:"toi", onlineIdle:"En ligne", onlineUntil:"jusqu'à {t}", onlineAlone:"Personne d'autre en ligne pour l'instant.", onlineMyAvail:"Ma dispo", onlineMsg:"Message", onlineAllMembersTitle:"En ligne", onlineNoneYet:"Personne pour le moment",
-    availForDeliveryTitle:"Disponible pour livrer", availForDeliveryHint:"Affiche-toi comme disponible auprès des clients quand tu es prêt à prendre des courses.", availForDeliveryOn:"DISPONIBLE", availForDeliveryOff:"DEVENIR DISPONIBLE", dutyK:"Livraisons", dutyOn:"Disponible", dutyOff:"Indisponible", dutyHintOn:"Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.",
-    rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"livraisons",
+    soundOn:"🔊 ACTIVÉS", soundOff:"🔇 COUPÉS", soundPreviewBtn:"▶ TESTER LE SON",
+    presOn:"En ligne", presOff:"Hors ligne", onlineMembersTitle:"Membres en ligne", onlineCrewAv:"Crew available", onlineCourierAv:"Courier available", onlineAlone:"Personne d'autre en ligne pour l'instant.", onlineMsg:"Message", onlineAllMembersTitle:"En ligne", onlineNoneYet:"Personne pour le moment",
+    dutyK:"Livraisons", dutyOn:"Disponible", dutyOff:"Indisponible", dutyHintOn:"Les clients te voient disponible. Coupe-le quand tu arrêtes de livrer.",
+    rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"},
     rankToNext:"Encore {n} livraison(s) avant {rank}", rankMaxed:"Rang maximum atteint !",
     lblDeadline:"Date et heure de livraison souhaitée (optionnel)", orderDeadline:"Deadline : ",
-    viewMoreItems:"Voir {n} de plus", viewLessItems:"Voir moins",
-    viewProfileBtn:"VOIR PROFIL", marketplaceTitle:"Marketplace personnelle", marketplaceWip:"Bientôt disponible — chaque coursier/crafteur pourra proposer ici ses objets à la vente.",
-    memberSearchPh:"Rechercher un membre...", noMembersFound:"Aucun membre ne correspond à cette recherche.",
     noAchvClient:"Pas de succès coursier pour ce membre (rôle client).",
     adminActionsTitle:"Actions admin", resetAchvBtn:"RÉINITIALISER LES SUCCÈS", resetRoleBtn:"RÉINITIALISER LE RÔLE",
     confirmResetAchv:"Es-tu sûr de vouloir réinitialiser tous les succès de ce membre ?", confirmResetRole:"Es-tu sûr de vouloir remettre ce membre au rôle client (perte du rôle coursier/admin) ?",
-    courierMarginLbl:"Ta marge (commission)",
-    purchaseRouteTitle:"Itinéraire d'achat conseillé", routeLoading:"Calcul de l'itinéraire...", routeDeliveryStop:"LIVRAISON", routeUnresolvedNote:"Objet(s) introuvable(s) dans le catalogue UEX (à récupérer par un autre moyen) :", otherDeliveriesTitle:"Tes livraisons en cours",
+    routeLoading:"Calcul de l'itinéraire...", routeDeliveryStop:"LIVRAISON", routeUnresolvedNote:"Objet(s) introuvable(s) dans le catalogue UEX (à récupérer par un autre moyen) :",
     careerStatsTitle:"Statistiques de carrière", careerTotalEarned:"aUEC gagnés au total", careerTopItem:"Objet le plus transporté", careerDeliveries:"Livraisons effectuées", careerAvgMargin:"Marge moyenne / commande", careerNoData:"Pas encore de statistiques — effectue ta première livraison !",
-    shipPhotoTitle:"Photo du vaisseau livreur", shipPhotoHint:"Ajoute une photo de ton vaisseau pour l'immersion — visible sur ton profil public. Format conseillé : image large en paysage, 1600 × 500 px (environ 3:1), avec ton vaisseau au centre : elle est recadrée selon l'écran (JPG, PNG ou GIF).", uploadShipPhoto:"CHOISIR UNE PHOTO", uploadingPhoto:"ENVOI EN COURS...", shipPhotoSaved:"PHOTO ENREGISTRÉE !", shipPhotoError:"Erreur lors de l'envoi de la photo.",
     emptyCtaText:"Besoin de quelque chose ? Commande maintenant !", emptyCtaBtn:"CRÉER UNE COMMANDE",
     dtClear:"EFFACER", dtConfirm:"VALIDER", dtPlaceholder:"Choisir une date et une heure",
     dtMonths:["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"],
     dtWeekdays:["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],
     tabDeliveries:"Accueil", tabMarketplace:"Marketplace",
-    marketplaceFeedTitle:"Derniers objets en vente", marketplaceEmpty:"Aucun objet en vente pour le moment.",
-    leaderboardTitle:"Boutiques de la semaine", lbWeeklySalesLbl:"Ventes cette semaine", lbWeeklyUpvotesLbl:"Upvotes cette semaine", lbMostExpensiveLbl:"Objet le plus cher vendu", lbNoDataYet:"Pas encore de données", lbSalesWord:"ventes", lbUpvotesWord:"upvotes", lbTabThis:"CETTE SEMAINE", lbTabThisS:"CETTE SEM.", lbTabLast:"SEMAINE DERNIÈRE", lbTabLastS:"DERNIÈRE", lbWkNow:"EN COURS", lbWkEnded:"TERMINÉE", lbEndsIn:"se termine dans", lbEndsInS:"FIN DANS", lbDayU:"j", lbFinal:"FINAL", lbLblSales:"Ventes", lbLblUpvotes:"Upvotes", lbLblPrice:"Objet le plus cher vendu", lbThisWeekSuf:" cette semaine", lbEmptyT:"PERSONNE ENCORE", lbEmptyOldT:"AUCUNE DONNÉE", lbEmptySales:"Sois le premier à vendre cette semaine.", lbEmptyUps:"Un upvote suffit pour ouvrir la course.", lbEmptyPrice:"Le record de la semaine est à battre.", sotdTag1:"★ SHOP", sotdTag2:"DU JOUR", sotdChange:"CHANGE DANS", sotdVisit:"VISITER LE SHOP ▸", sotdItems:"objets en vente", sotdItemsS:"objets", sotdSales:"ventes", sotdSince:"en ligne depuis", sotdBadge:"★ SHOP DU JOUR", sotdYou:"★ Ton shop est le shop du jour !",
-    mktSearchPh:"Rechercher un objet…", filterBtn:"FILTRER", categoryBtn:"CATÉGORIE", categoryAll:"Toutes les catégories", categoryLbl:"Catégorie", categoryPh:"— Choisir une catégorie —", categoryRequired:"Erreur : choisis une catégorie pour cet objet.", sortNewest:"Plus récent", sortOldest:"Plus ancien", sortPriceAsc:"Prix croissant", sortPriceDesc:"Prix décroissant", mktNoResults:"Aucun objet ne correspond à ta recherche.",
-    mktByLbl:"Vendu par", visitShopBtn:"VOIR LA MARKETPLACE",
+    sotdBadge:"★ SHOP DU JOUR", sotdYou:"★ Ton shop est le shop du jour !",
+    categoryLbl:"Catégorie", categoryPh:"— Choisir une catégorie —", categoryRequired:"Erreur : choisis une catégorie pour cet objet.",
+    visitShopBtn:"VOIR LA MARKETPLACE",
     roleWords:{client:"client", courier:"coursier", admin:"admin", seller:"vendeur"},
-    becomeSellerBtn:"DEMANDER À DEVENIR VENDEUR", sellerPending:"Ta candidature vendeur est en attente de validation par l'administrateur.",
-    sellerRejectedNote:"Ta précédente candidature vendeur n'a pas été retenue. Tu peux retenter ta chance.",
-    sellerApplications:"Candidatures Vendeur", noSellerApplications:"Aucune candidature vendeur en attente.",
-    sellerAccepted:"🎉 Ta demande pour devenir vendeur a été acceptée !", sellerRejected:"Ta demande pour devenir vendeur a été refusée.",
-    shopSettingsTitle:"Ma boutique", shopNameLbl:"Nom de la marketplace", phShopName:"ex: Le Comptoir de Mayco", shopThemeLbl:"Couleur de la boutique", shopCustomColorLbl:"Couleur personnalisée", shopLogoLbl:"Logo de la boutique (optionnel, GIF accepté)", uploadShopLogo:"CHOISIR UN LOGO", saveShopBtn:"ENREGISTRER LA BOUTIQUE", shopSaved:"BOUTIQUE ENREGISTRÉE !",
+    shopSettingsTitle:"Ma boutique", shopNameLbl:"Nom de la marketplace", phShopName:"ex: Le Comptoir de Mayco", shopThemeLbl:"Couleur de la boutique", shopCustomColorLbl:"Couleur personnalisée", shopLogoLbl:"Logo de la boutique (optionnel, GIF accepté)", saveShopBtn:"ENREGISTRER LA BOUTIQUE", shopSaved:"BOUTIQUE ENREGISTRÉE !",
     shopColorNames:{solarOrange:"Solar Orange", voidTeal:"Void Teal", plasmaViolet:"Plasma Violet", nyxGreen:"Nyx Green", pyroRed:"Pyro Red", stantonBlue:"Stanton Blue", quantumWhite:"Quantum White", cometMagenta:"Comet Magenta"},
     shopSectionIdentity:"Identité", shopSectionAppearance:"Apparence", shopSectionLocation:"Localisation",
     shopLocSystemLbl:"Système", shopLocNameLbl:"Lieu (optionnel)", phShopLoc:"ex: Lorville, Area18, Theta Station...",
     shopLogoDropText:"Glisse une image ici, ou clique pour choisir un logo", shopLogoDropHint:"PNG, JPG ou GIF",
     shopPreviewTitle:"Aperçu en direct — à quoi ressemblera ta page boutique", shopPreviewNoName:"Nom de ta boutique", shopPreviewNoDesc:"La description apparaîtra ici…",
     shopsDirTitle:"Tous les shops", shopsDirSearchPh:"Rechercher un shop, un vendeur, un lieu…", shopsDirEntryTxt:"Cherche, trie, trouve ton prochain vendeur.", shopsDirViewAll:"VOIR TOUS LES SHOPS ▸", shopsDirSortNewest:"LES PLUS RÉCENTS", shopsDirSortSales:"PLUS DE VENTES", shopsDirSortBp:"PLUS DE BLUEPRINTS", shopsDirSortListings:"PLUS D'ANNONCES", shopsDirSortName:"A → Z", shopsDirCount:"{n} SHOPS", shopsDirNone:"Aucun shop ne correspond.", shopsDirSales:"{n} ventes", shopsDirListings:"{n} annonces", shopsDirBp:"{n} BP",
-    homeNewOrder:"+ NOUVELLE COMMANDE", unlockSales:"{n} ventes", frameLbl:"Cadre", frameNone:"Aucun", frameDrops:"Pixels qui tombent", frameOrbit:"Coins orbitaux", frameSkyline:"Vue sur la ville", frameCliff:"Falaise glacée", frameCockpit:"Poste de pilotage", frameGodray:"Lumière divine", frameCavern:"Caverne luminescente", unlockCRank:"Rang coursier : ", frameNeon:"Néon pulsé", frameShield:"Bombardement", frameNyx:"Nyx", framePyro:"Pyro", frameStanton:"Stanton", frameTrail:"Manœuvre", frameCoins:"Poignée de main", frameCrates:"Largage", frameBolts:"Éclairs", frameAmmo:"Armée", frameRoute:"Vitesse lumière", frameFlash:"Flashs", frameForge:"Forge", frameHearts:"Cœurs", frameFifteen:"Poches pleines", frameGlitch:"Glitch", frameShatter:"Éclats", unlockRank:"Rang vendeur : ", unlockCAch:"Succès coursier : ", companyTitle:"ENTREPRISE DE LIVRAISON", companyCustomize:"PERSONNALISER", companyCreate:"CRÉER MON ENTREPRISE", companyNoShop:"Donne un nom, un logo et un style à ton entreprise : ils sont partagés avec ton shop.", unlockUpvotes:"{n} upvotes", unlockAch:"Succès : ", lockedTip:"Pour débloquer : ", unlockedTip:"Condition : ", shopLinkCopied:"Lien de la boutique copié !", shopShareTitle:"Copier le lien de la boutique", loginShopHint:"Connecte-toi pour accéder à la boutique partagée.", offerCancelBtn:"ANNULER", offerCancelConfirm:"Annuler ce desired item ? L'autre joueur sera prévenu.", offerCancelConfirmCourier:"Annuler ? La course sera retirée et le coursier qui l'a prise sera prévenu.", offerCancelled:"Annulé.", cancelledDeliveryTitle:"Livraison annulée", cancelledDeliveryIntro:"Une livraison que tu avais prise a finalement été annulée :", cancelledDeliveryMsg:"Le joueur a annulé cette livraison (desired item). Elle a été retirée de ta liste.", newDesiredBtn:"+ DESIRED ITEM", createMenuOrder:"Nouvelle commande (objets en boutique)", createMenuDesired:"Poster un desired item (introuvable en boutique)",
+    unlockSales:"{n} ventes", frameLbl:"Cadre", frameNone:"Aucun", frameDrops:"Pixels qui tombent", frameOrbit:"Coins orbitaux", frameSkyline:"Vue sur la ville", frameCliff:"Falaise glacée", frameCockpit:"Poste de pilotage", frameGodray:"Lumière divine", frameCavern:"Caverne luminescente", unlockCRank:"Rang coursier : ", frameNeon:"Néon pulsé", frameShield:"Bombardement", frameNyx:"Nyx", framePyro:"Pyro", frameStanton:"Stanton", frameTrail:"Manœuvre", frameCoins:"Poignée de main", frameCrates:"Largage", frameBolts:"Éclairs", frameAmmo:"Armée", frameRoute:"Vitesse lumière", frameFlash:"Flashs", frameForge:"Forge", frameHearts:"Cœurs", frameFifteen:"Poches pleines", frameGlitch:"Glitch", frameShatter:"Éclats", unlockRank:"Rang vendeur : ", unlockCAch:"Succès coursier : ", companyTitle:"ENTREPRISE DE LIVRAISON", companyCustomize:"PERSONNALISER", companyCreate:"CRÉER MON ENTREPRISE", companyNoShop:"Donne un nom, un logo et un style à ton entreprise : ils sont partagés avec ton shop.", unlockUpvotes:"{n} upvotes", unlockAch:"Succès : ", lockedTip:"Pour débloquer : ", unlockedTip:"Condition : ", shopLinkCopied:"Lien de la boutique copié !", shopShareTitle:"Copier le lien de la boutique", loginShopHint:"Connecte-toi pour accéder à la boutique partagée.", offerCancelBtn:"ANNULER", offerCancelConfirm:"Annuler ce desired item ? L'autre joueur sera prévenu.", offerCancelConfirmCourier:"Annuler ? La course sera retirée et le coursier qui l'a prise sera prévenu.", offerCancelled:"Annulé.", cancelledDeliveryTitle:"Livraison annulée", cancelledDeliveryIntro:"Une livraison que tu avais prise a finalement été annulée :", cancelledDeliveryMsg:"Le joueur a annulé cette livraison (desired item). Elle a été retirée de ta liste.", createMenuOrder:"Nouvelle commande (objets en boutique)", createMenuDesired:"Poster un desired item (introuvable en boutique)",
     classicOrderNote:"COMMANDE CLASSIQUE : uniquement des objets achetables dans une boutique en jeu — le coursier les achète puis te les livre. Un objet introuvable en boutique (loot, craft, rare…) ? Poste plutôt un desired item.", classicOrderLink:"POSTER UN DESIRED ITEM ▸",
     commodityQualityNote:"Commodities : seules des commodities de qualité 500 peuvent être livrées par commande. Pour une qualité supérieure, passe par la marketplace ou poste un desired item.", commodityQualityShort:"Commodity : qualité 500 uniquement.",
-    desiredIntroNote:"DESIRED ITEM : un objet que tu cherches et qui n'est PAS achetable en boutique (loot, craft, qualité supérieure…). N'importe quel joueur peut te proposer de te le fournir ; tu choisis l'offre, puis vous pouvez demander un coursier pour la livraison.", myDesiredTitle:"MES DESIRED ITEMS", noMyDesired:"Tu n'as posté aucun desired item.", postDesiredBtn:"+ POSTER", marketplaceTag:"MARKETPLACE", desiredBadge:"DESIRED ITEM", desiredDeliveryBadge:"LIVRAISON DESIRED ITEM",
+    desiredIntroNote:"DESIRED ITEM : un objet que tu cherches et qui n'est PAS achetable en boutique (loot, craft, qualité supérieure…). N'importe quel joueur peut te proposer de te le fournir ; tu choisis l'offre, puis vous pouvez demander un coursier pour la livraison.", marketplaceTag:"MARKETPLACE", desiredBadge:"DESIRED ITEM",
     offerMarkDeliveredBtn:"MARK AS DELIVERED", offerRequestCourierBtn:"DEMANDER UN COURIER", offerCourierPending:"Coursier demandé — en attente d'un coursier.", offerCourierAssigned:"Coursier assigné :", offerDeliveredDone:"Marqué comme livré.", offerNeedLocation:"Renseigne un lieu de livraison valide (liste de lieux).", offerDeliveryFeeNote:"Frais coursier (min 50 000 aUEC) ajoutés à la commande.",
- adminRemoveBtn:"RETIRER", adminRemoveTitle:"Retirer cette commande ?", adminRemoveIntro:"La commande sera supprimée et le client verra ce message dans une fenêtre à sa prochaine connexion.", adminRemoveReasonLbl:"Message au client", adminRemoveDefaultReason:"Ta commande a été retirée car elle contient des objets qui ne sont pas achetables en boutique en jeu, ce qui ne respecte pas les conditions d'utilisation du service. Tu peux en passer une nouvelle avec des objets disponibles en boutique.", adminRemoveConfirm:"RETIRER LA COMMANDE", adminRemoveDone:"Commande retirée, le client sera prévenu.", removedOrderTitle:"Commande retirée", removedOrderIntro:"Une de tes commandes a été retirée par un administrateur :", removedOrderMsgLbl:"MESSAGE", removedOrderOk:"COMPRIS", pAccTitle:"Mon compte", pAccRole:"Rôle", pTabOverview:"APERÇU", pTabSettings:"RÉGLAGES", pTabAccount:"COMPTE", newsTag:"BETA 05", newsTxt:"Nouveau : l'overlay en jeu. Jobs, dispo crew, messagerie et carrière, sans quitter Star Citizen.", newsGo:"Découvrir l'overlay ›", newsDismiss:"MASQUER ✕", homeHello:"Salut, {name}", homeFresh:"NOUVEAUTÉS SUR LA MARKETPLACE", homeSeeAll:"TOUT VOIR ▸", homeInProgress:"En cours", homeStatOrders:"COMMANDES", homeStatDelivered:"LIVRÉES", homeStatSpent:"DÉPENSÉ (aUEC)", homeStatActive:"EN COURS", homeMore:"+{n} DE PLUS ▾", homeLess:"MOINS ▴", homeCargo:"CARGAISON",
-    hmOrdersIn:"COMMANDES EN COURS ({n})", hmMostAdv:"LES PLUS AVANCÉES D'ABORD", hmViewAll:"VOIR TOUTES LES COMMANDES ▸", hmShowLess:"VOIR MOINS ▴", hmNeedElse:"Besoin d'autre chose ?", hmCtaTitle:"Besoin de quelque chose ? Commande maintenant !", hmCtaSub:"Choisis tes objets et une destination à Stanton, Nyx ou Pyro. Un coursier s'occupe du reste.", hmHow:"COMMENT ÇA MARCHE", hm1t:"Tu commandes", hm1x:"Objets et destination. Le prix est affiché avant de confirmer.", hm2t:"Un coursier achète", hm2x:"Il reçoit un itinéraire d'achat suggéré et livre ta cargaison.", hm3t:"Tu suis", hm3x:"Acheté, en transit, livré. Discute avec ton coursier à tout moment.", hmAgain:"COMMANDER À NOUVEAU", hmFullHist:"HISTORIQUE COMPLET ({n}) ▸", hmReorder:"RECOMMANDER", hmDelivered:"LIVRÉE", hmMessage:"MESSAGE", hmWaiting:"EN ATTENTE D'UN COURSIER", hmCargo:"LISTE DE LA CARGAISON", hmStDel:"LIVRÉES", hmStAct:"EN COURS", hmStDes:"OBJETS RECHERCHÉS", hmStCour:"COURSIERS EN LIGNE", hmNewOrderBtn:"CRÉER UNE COMMANDE", titleOrders:"Mes commandes", titleMkt:"Marché", titleDesired:"Objets recherchés", titleBp:"Blueprints", titleCourier:"Coursier", titleSeller:"Mon shop",
-    sdTitle:"Shops", sdSub:"Tous les shops ouverts sur Couriers United. Trouve un vendeur, parcours ses annonces et ses blueprints.", sdSearchPh:"Chercher un shop par nom ou spécialité...", sdSortLbl:"TRIER", sdSortedBy:"TRIÉ PAR {x}", sdCount:"{n} SHOPS", sdNone:"Aucun shop ne correspond à ta recherche.", sdSales:"ventes", sdListings:"annonces", sdBp:"bp", sdVisit:"VISITER ▸", sdSinceWeek:"Ouvert cette semaine", sdSinceDays:"Ouvert depuis {n} jours", sdS_newest:"LES PLUS RÉCENTS", sdS_sales:"PLUS DE VENTES (TOTAL)", sdS_blueprints:"PLUS DE BLUEPRINTS", sdS_listings:"PLUS D'ANNONCES", sdS_name:"NOM DE A À Z",
+ adminRemoveBtn:"RETIRER", adminRemoveTitle:"Retirer cette commande ?", adminRemoveIntro:"La commande sera supprimée et le client verra ce message dans une fenêtre à sa prochaine connexion.", adminRemoveReasonLbl:"Message au client", adminRemoveDefaultReason:"Ta commande a été retirée car elle contient des objets qui ne sont pas achetables en boutique en jeu, ce qui ne respecte pas les conditions d'utilisation du service. Tu peux en passer une nouvelle avec des objets disponibles en boutique.", adminRemoveConfirm:"RETIRER LA COMMANDE", adminRemoveDone:"Commande retirée, le client sera prévenu.", removedOrderTitle:"Commande retirée", removedOrderIntro:"Une de tes commandes a été retirée par un administrateur :", removedOrderMsgLbl:"MESSAGE", removedOrderOk:"COMPRIS", pAccTitle:"Mon compte", pAccRole:"Rôle", pTabOverview:"APERÇU", pTabSettings:"RÉGLAGES", pTabAccount:"COMPTE", homeMore:"+{n} DE PLUS ▾", homeLess:"MOINS ▴",
+    hmOrdersIn:"COMMANDES EN COURS ({n})", hmMostAdv:"LES PLUS AVANCÉES D'ABORD", hmViewAll:"VOIR TOUTES LES COMMANDES ▸", hmShowLess:"VOIR MOINS ▴", hmNeedElse:"Besoin d'autre chose ?", hmMessage:"MESSAGE", hmWaiting:"EN ATTENTE D'UN COURSIER", hmCargo:"LISTE DE LA CARGAISON", hmNewOrderBtn:"CRÉER UNE COMMANDE", titleOrders:"Mes commandes", titleMkt:"Marché", titleDesired:"Objets recherchés", titleBp:"Blueprints", titleCourier:"Coursier", titleSeller:"Mon shop",
+    sdSearchPh:"Chercher un shop par nom ou spécialité...", sdSortLbl:"TRIER", sdCount:"{n} SHOPS", sdNone:"Aucun shop ne correspond à ta recherche.", sdSales:"ventes", sdListings:"annonces", sdBp:"bp", sdS_newest:"LES PLUS RÉCENTS", sdS_sales:"PLUS DE VENTES (TOTAL)", sdS_blueprints:"PLUS DE BLUEPRINTS", sdS_listings:"PLUS D'ANNONCES", sdS_name:"NOM DE A À Z",
     shStSales:"VENTES (TOTAL)", shStListings:"ANNONCES", shStBp:"BLUEPRINTS", shStUp:"UPVOTES",
-    cTabAvail:"Commandes disponibles", cTabMine:"Mes livraisons", cTabAch:"Succès", cStDel:"LIVRÉES", cStProg:"EN COURS", cStMargin:"MARGE TOTALE", cStOpen:"COMMANDES OUVERTES", cActive:"LIVRAISON ACTIVE", cMsgClient:"MESSAGE AU CLIENT", cClient:"Client :", cDeadline:"Échéance :", cCargo:"CARGAISON", cOrderTotal:"Total de la commande", cYourMargin:"Ta marge", cRoute:"ITINÉRAIRE D'ACHAT SUGGÉRÉ", cRelease:"RELÂCHER CETTE COMMANDE", cOthers:"MES AUTRES LIVRAISONS ({n})", cClickRow:"CLIQUE SUR UNE LIGNE POUR L'ACTIVER", cAvailFor:"DISPONIBLE POUR LIVRER", cNextTransit:"MARQUER EN TRANSIT ▸", cNextPurchased:"MARQUER ACHETÉE ▸", cNextDelivered:"MARQUER LIVRÉE ▸", cWaiting:"EN ATTENTE D'UN COURSIER",
+    cTabAvail:"Commandes disponibles", cTabMine:"Mes livraisons", cTabAch:"Succès", cStDel:"LIVRÉES", cStProg:"EN COURS", cStMargin:"MARGE TOTALE", cStOpen:"COMMANDES OUVERTES", cActive:"LIVRAISON ACTIVE", cMsgClient:"MESSAGE AU CLIENT", cClient:"Client :", cDeadline:"Échéance :", cCargo:"CARGAISON", cOrderTotal:"Total de la commande", cYourMargin:"Ta marge", cRoute:"ITINÉRAIRE D'ACHAT SUGGÉRÉ", cRelease:"RELÂCHER CETTE COMMANDE", cOthers:"MES AUTRES LIVRAISONS ({n})", cClickRow:"CLIQUE SUR UNE LIGNE POUR L'ACTIVER", cNextTransit:"MARQUER EN TRANSIT ▸", cNextPurchased:"MARQUER ACHETÉE ▸", cNextDelivered:"MARQUER LIVRÉE ▸",
     shopTextureLbl:"Texture de fond", shopTextureNone:"Aucune", shopTextureDots:"Points", shopTextureScan:"Scanlines", shopTextureGrid:"Grille", shopTextureDiag:"Diagonales", shopTextureNoise:"Grain", shopTextureGlow:"Lueur", shopTextureStars:"Étoiles", shopTextureRays:"Faisceaux",
     viewMyShopBtn:"VOIR MA BOUTIQUE", seeMoreBtn:"VOIR PLUS →", shopOwnerLbl:"Tenue par ", shopListingsTitle:"Objets en vente",
     upvoteBtn:"UPVOTE", upvoteLoginNote:"Connecte-toi pour upvote cette boutique.", upvoteCta:"UPVOTER", cardBtnTitle:"Carte de visite", cardTitle:"CARTE DE VISITE", cardHint:"Partage ce lien : dans un salon Discord, il affiche cette carte et ouvre directement le shop.", cardCopyLink:"COPIER LE LIEN", cardDownload:"TÉLÉCHARGER L'IMAGE", cardCopyImg:"COPIER L'IMAGE", cardShare:"PARTAGER", cardImgCopied:"Image copiée !", cardNeedShop:"Crée d'abord ton shop ou ton entreprise pour avoir une carte de visite.", cardClose:"FERMER", rewardFrame:"RÉCOMPENSE · CADRE", rewardFrames:"RÉCOMPENSES · CADRES", upvoteBpHint:"Craft terminé ! Un upvote met en avant le travail du vendeur :", upvMsgBp:"pour un blueprint", upvMsgRecv:"{n} a upvoté ton travail", upvMsgSent:"Tu as envoyé un upvote", upvMsgShop:"depuis ta page", upvMsgOrder:"pour une livraison", upvMsgSale:"pour une vente", upvMsgValid:"VALIDÉ", upvMsgPrev:"▲ Upvote", upvoteSellerWho:"vendeur", upvotedLbl:"UPVOTÉ", upvoteCourierTip:"Upvote ton coursier pour mettre en avant son travail", upvoteSellerHint:"Vente terminée ! Un upvote met en avant le travail du vendeur et du coursier :", upvoteDoneToast:"Livraison terminée ! Pense à upvoter ton coursier (Commander à nouveau / Historique).", pubMoreTitle:"STATS & SUCCÈS", pubNoCompany:"Ce joueur n'a ni entreprise de livraison ni shop pour le moment.", viewShopBtn:"VOIR LA BOUTIQUE →", kickerBoth:"SHOP · ENTREPRISE DE LIVRAISON",
@@ -497,38 +422,34 @@ const T = {
     sellerAchvTitle:"Succès vendeur", viewAllAchvBtn:"VOIR TOUT", viewLessAchvBtn:"RÉDUIRE",
     sellerAchvLabels:{jawas_food:"Jawa's food", first_sale:"Première vente", first_courier_sale:"Première vente via coursier", five_sales:"5 ventes effectuées", pockets_full:"You had all that in your pockets?!", good_fences:"Good fences make good neighbors", crafter_confirmed:"Crafter confirmed", not_stolen:"It wasn't stolen, I swear !", couldnt_be_bothered:"I couldn't be bothered", your_wish:"Your wish is my command", crafterrrrr:"Crafterrrrr", made_with_love:"Made with love", better_than_wikelo:"Better than Wikelo", masta_thanks:"Masta Thanks"},
     sellerAchvDesc:{jawas_food:"Vends des fuses, des Cambio SRT Canister ou des Cambio-lite SRT Canister. Se valide aussi automatiquement côté coursier.", first_sale:"Conclus ta première vente.", first_courier_sale:"Fais livrer une vente par un coursier.", five_sales:"Conclus 5 ventes.", pockets_full:"Mets en ligne 15 annonces ou plus.", good_fences:"Valide une vente de plus de 2 000 000 aUEC en une seule fois.", crafter_confirmed:"Mets en vente un item crafté de qualité 800 ou plus.", not_stolen:"Valide la vente d'une bombe Colossus.", couldnt_be_bothered:"Mets en ligne une annonce sans photo.", your_wish:"Valide la proposition d'un client sur un de tes desired items.", crafterrrrr:"Ajoute 5 blueprints sur ta page de boutique.", made_with_love:"Ajoute 10 blueprints sur ta page de boutique.", better_than_wikelo:"Vends un item crafté de qualité 800 ou plus.", masta_thanks:"Termine la vente de 5 blueprints (craft livré au client)."},
-    sellerRankLabels:{novice:"Novice", trader:"Négociant", merchant:"Marchand", tycoon:"Magnat"}, rankSales:"ventes",
+    sellerRankLabels:{novice:"Novice", trader:"Négociant", merchant:"Marchand", tycoon:"Magnat"},
     rankToNextSales:"Encore {n} vente(s) avant {rank}",
     newListingTitle:"Ajouter un objet en vente", editListingTitle:"Modifier l'annonce", listingItemLbl:"Objet", phListingItem:"ex: Laranite brute", listingDescriptionLbl:"Description détaillée (optionnel)", phListingDescription:"ex: État, provenance, détails utiles à l'acheteur...", listingQtyLbl:"Quantité", listingPhotoLbl:"Photo (optionnel)", uploadListingPhoto:"CHOISIR UNE PHOTO", addListingBtn:"METTRE EN VENTE", saveListingBtn:"ENREGISTRER LES MODIFICATIONS", listingSaved:"OBJET MIS EN VENTE !", listingUpdated:"ANNONCE MISE À JOUR !", listingPhotoKeepNote:"Photo actuelle conservée si tu n'en choisis pas une nouvelle.",
-    detailDescriptionLbl:"Description", detailNoDescription:"Aucune description fournie pour cette annonce.", detailEyebrowMarketplace:"ANNONCE MARKETPLACE", detailEyebrowBlueprint:"BLUEPRINT",
+    detailNoDescription:"Aucune description fournie pour cette annonce.",
     deliveryAdTitle:"Besoin d'un coursier ?", deliveryAdText:"Cet objet peut t'être livré où tu veux dans l'univers via Couriers United, pour {price} de commission.",
     livePreviewTitle:"Aperçu pour les clients", livePreviewBadge:"Aperçu", livePreviewEmptyHint:"Remplis le formulaire pour voir l'aperçu…",
-    tabBlueprints:"Blueprints", blueprintsCatalogTitle:"Catalogue de blueprints", blueprintsCatalogSub:"Des objets craftés sur commande par les vendeurs qui possèdent le blueprint correspondant.", blueprintsEmpty:"Aucun blueprint publié pour le moment.",
-    newBlueprintTitle:"Ajouter un blueprint", editBlueprintTitle:"Modifier le blueprint", bpItemLbl:"Objet craftable", phBpItem:"ex: Casque d'armure lourde", bpDescriptionLbl:"Description (optionnel)", phBpDescription:"ex: Finition mate, craft sur mesure selon tes specs...", bpMaterialsLbl:"Ressources nécessaires", phBpMaterials:"ex: 50 Laranite, 20 Titanium, 1h de craft", bpPriceTurnkeyLbl:"Prix clé en main (aUEC)", bpPriceClientMatsLbl:"Prix si tu fournis les ressources (aUEC)", bpPriceHint:"Renseigne au moins un des deux prix. Laisse l'autre vide si tu ne proposes pas cette option.", bpPhotoLbl:"Photo (optionnel)", addBlueprintBtn:"AJOUTER AU CATALOGUE", saveBlueprintBtn:"ENREGISTRER LES MODIFICATIONS", blueprintSaved:"BLUEPRINT AJOUTÉ !", blueprintUpdated:"BLUEPRINT MIS À JOUR !", confirmDeleteBlueprint:"Supprimer ce blueprint du catalogue ?",
+    tabBlueprints:"Blueprints",
+    newBlueprintTitle:"Ajouter un blueprint", editBlueprintTitle:"Modifier le blueprint", bpItemLbl:"Objet craftable", phBpItem:"ex: Casque d'armure lourde", bpDescriptionLbl:"Description (optionnel)", phBpDescription:"ex: Finition mate, craft sur mesure selon tes specs...", bpMaterialsLbl:"Ressources nécessaires", phBpMaterials:"ex: 50 Laranite, 20 Titanium, 1h de craft", bpPriceTurnkeyLbl:"Prix clé en main (aUEC)", bpPriceClientMatsLbl:"Prix si tu fournis les ressources (aUEC)", bpPriceHint:"Renseigne au moins un des deux prix. Laisse l'autre vide si tu ne proposes pas cette option.", bpPhotoLbl:"Photo (optionnel)", addBlueprintBtn:"AJOUTER AU CATALOGUE", saveBlueprintBtn:"ENREGISTRER LES MODIFICATIONS", blueprintUpdated:"BLUEPRINT MIS À JOUR !", confirmDeleteBlueprint:"Supprimer ce blueprint du catalogue ?",
     shopBlueprintsTitle:"Blueprints disponibles au craft", noBlueprintsOwn:"Tu n'as encore ajouté aucun blueprint.",
-    bpTurnkeyLbl:"clé en main", bpClientMatsLbl:"avec tes ressources", bpContactTurnkeyBtn:"COMMANDER CLÉ EN MAIN", bpContactMatsBtn:"COMMANDER (MES RESSOURCES)", bpContactBtn:"CONTACTER LE CRAFTER",
+    bpTurnkeyLbl:"clé en main", bpClientMatsLbl:"avec tes ressources", bpContactTurnkeyBtn:"COMMANDER CLÉ EN MAIN", bpContactMatsBtn:"COMMANDER (MES RESSOURCES)",
     bpContactPrefillTurnkey:"Salut ! Je suis intéressé par ton blueprint \"{item}\", en clé en main.", bpContactPrefillMats:"Salut ! Je suis intéressé par ton blueprint \"{item}\", je peux fournir les ressources.",
-    phBpContactMsg:"ex: Salut ! Je suis intéressé par ton blueprint.", bpMsgSent:"MESSAGE ENVOYÉ !", bpRequestRecapTitle:"Demande de craft (blueprint)",
+    phBpContactMsg:"ex: Salut ! Je suis intéressé par ton blueprint.", bpRequestRecapTitle:"Demande de craft (blueprint)",
     listingStockModeLbl:"Vendre par unité (gérer un stock)", listingStockModeHint:"Le prix sera compté à l'unité et l'acheteur choisira la quantité qu'il veut. Le stock diminue automatiquement à chaque vente.", listingPriceUnitLbl:"Prix unitaire (aUEC)", listingStockLbl:"Stock disponible", perUnitSuffix:" / unité", stockLbl:"Stock :", yourQtyLbl:"Quantité souhaitée :", stockAvailableLbl:"Disponible :", stockTooLowAlert:"Erreur : il n'y a plus assez de stock disponible pour cette quantité.", invalidQtyAlert:"Erreur : quantité invalide.", qtyRequestedLbl:"Quantité :", listingModeSingleTab:"VENTE UNIQUE", listingModeStockTab:"VENTE PAR QUANTITÉ",
     listingTagsLbl:"Tags (optionnel)", tagCrafted:"CRAFTÉ", tagQ700:"700+", tagQ800:"800+", tagQ900:"900+", tagNegotiable:"NÉGOCIABLE", editListingBtn:"MODIFIER",
-    requestResourcesTitle:"Poster un objet recherché", requestResourcesBtn:"OBJET RECHERCHÉ", resourceNameLbl:"Objet recherché", phResourceName:"ex: Laranite brute, casque d'armure lourde...", resourceQtyLbl:"Quantité souhaitée", resourcePriceLbl:"Prix proposé (aUEC, optionnel)", resourceNoteLbl:"Note (optionnel)", phResourceNote:"ex: Livraison sur Nyx, quantité négociable...", submitResourceRequestBtn:"PUBLIER L'ANNONCE", resourceRequestSaved:"ANNONCE PUBLIÉE !", resourcePriceNone:"Prix à négocier",
+    requestResourcesTitle:"Poster un objet recherché", resourceNameLbl:"Objet recherché", phResourceName:"ex: Laranite brute, casque d'armure lourde...", resourceQtyLbl:"Quantité souhaitée", resourcePriceLbl:"Prix proposé (aUEC, optionnel)", resourceNoteLbl:"Note (optionnel)", phResourceNote:"ex: Livraison sur Nyx, quantité négociable...", submitResourceRequestBtn:"PUBLIER L'ANNONCE", resourcePriceNone:"Prix à négocier",
     myResourceRequestsTitle:"Objets recherchés", noResourceRequests:"Tu n'as posté aucune annonce d'objet recherché pour le moment.",
-    tabResources:"Desired items", requestedResourcesTitle:"Objets recherchés par les joueurs", noOpenResourceRequests:"Aucune annonce en cours.", resourceRequestedBy:"Demandé par ",
-    proposeResourceBtn:"PROPOSER DE FOURNIR", resourceOfferMsgLbl:"Message au vendeur", phResourceOfferMsg:"ex: J'en ai 50 unités disponibles, je peux livrer sur Stanton.", resourceOfferPriceLbl:"Ton prix (aUEC, optionnel)", submitResourceOfferBtn:"ENVOYER LA PROPOSITION", resourceOfferSent:"PROPOSITION ENVOYÉE !",
-    myResourceOffersTitle:"Mes propositions", noResourceOffers:"Tu n'as envoyé aucune proposition pour le moment.", resourceOfferLabel:"Objet recherché :",
+    tabResources:"Desired items",
+    resourceOfferMsgLbl:"Message au vendeur", phResourceOfferMsg:"ex: J'en ai 50 unités disponibles, je peux livrer sur Stanton.", resourceOfferPriceLbl:"Ton prix (aUEC, optionnel)", submitResourceOfferBtn:"ENVOYER LA PROPOSITION",
+    resourceOfferLabel:"Objet recherché :",
     shopDescLbl:"Description de la boutique (optionnel)", phShopDesc:"ex: Spécialiste minerais rares, livraison rapide sur Stanton.", shopDescMaxHint:"260 caractères max, pour garder un bel alignement avec ta photo de boutique.",
-    legalTerms:"Conditions d'utilisation", legalPrivacy:"Confidentialité", legalContact:"Contact", ttH1Member:"Sur le marché aujourd'hui", ttLeadMember:"Les dernières annonces des shops de joueurs. Vends un objet en deux minutes ou dis à tout le monde ce que tu cherches.", ttCtaSell:"Vendre un objet", ttCtaWant:"Poster un objet recherché", ldBackMkt:"Marketplace", ldBackBp:"Blueprints", ldOnSale:"En vente", ldCrafted:"Craft sur commande", ldShare:"PARTAGER CETTE ANNONCE", ldShareCopied:"Lien copié, colle-le sur Discord, Spectrum ou X.", ldStock:"{n} en stock, achète la quantité que tu veux", ldLot:"Lot de {n}", ldSingle:"Pièce unique", ldOwn:"C'est ton annonce. Tu la modifies depuis ton shop.", ldOwnBp:"C'est ton blueprint. Tu le modifies depuis ton shop.", ldDeliv:"Pas envie de te déplacer ? Un coursier peut te l'apporter dans Stanton, Pyro ou Nyx pour environ {c} de commission.", ldBasedIn:"Shop basé dans {s}", ldSoldBy:"Vendu par", ldSeeShop:"Voir le shop ›", ldDescT:"Description", ldHowT:"Comment se passe l'achat", ldHowBpT:"Comment se passe la commande", ldStep1:"<b>Tu envoies ta demande</b> : quantité, prix proposé si tu veux négocier.", ldStep2:"<b>Le vendeur accepte</b> et vous discutez directement dans la messagerie.", ldStep3:"<b>Rendez-vous en jeu</b> pour l'échange, ou livraison par un coursier.", ldStepBp1:"<b>Tu choisis l'option</b> : clé en main, ou avec tes propres ressources.", ldStepBp2:"<b>Le vendeur crafte l'objet</b> et te tient au courant dans la messagerie.", ldStepBp3:"<b>Rendez-vous en jeu</b> pour récupérer l'objet et payer.", ldOptReady:"Clé en main", ldOptReadyS:"Le vendeur fournit tout", ldOptMats:"Avec tes ressources", ldOptMatsS:"Tu apportes les matériaux", ldMatsT:"Ressources nécessaires", ldMoreFrom:"Aussi chez {s}", ldMoreBpFrom:"Autres blueprints de {s}", guestLoginBtn:"Se connecter", lsLater:"Continuer à regarder", lsFine:"Gratuit. On ne voit ni ton mot de passe ni tes messages Discord, seulement ton pseudo et ton avatar.", lsT_buy:"Connecte-toi pour contacter le vendeur", lsS_buy:"Un clic avec Discord et tu peux envoyer ta demande, discuter avec le vendeur et te faire livrer. Tu reviens ensuite exactement ici.", lsT_sell:"Connecte-toi pour ouvrir ton shop", lsS_sell:"Ton shop est gratuit et prêt en deux minutes. Connecte-toi avec Discord, choisis un nom, poste ta première annonce.", lsT_offer:"Connecte-toi pour proposer cet objet", lsS_offer:"Ce joueur cherche cet objet. Connecte-toi avec Discord pour lui faire une offre.", lsT_generic:"Connecte-toi avec Discord", lsS_generic:"Pour acheter, vendre, commander une livraison et discuter avec les autres joueurs. Tu reviens ensuite exactement ici.", ttH1:"Le marché des joueurs du 'verse", ttLead:"Armures craftées, blueprints, pièces de vaisseau : achète directement à d'autres joueurs, puis retrouve-les en jeu ou fais-toi livrer dans Stanton, Pyro et Nyx.", ttCtaLogin:"Se connecter avec Discord", ttCtaShop:"Ouvrir mon shop gratuitement", ttBoardT:"Arrivées sur le marché", ttLive:"en direct", ttColItem:"Objet", ttColShop:"Shop", ttColPrice:"Prix aUEC", ttFactItems:"annonces en ligne", ttFactShops:"shops actifs", ttFactSystems:"systèmes livrés", ttItem:"Objet", ttPerUnit:"/ unité", ttReady:"clé en main", ttYourMats:"avec tes ressources", ttCrafted:"Craft sur commande", ttMats:"Ressources :", ttWanted:"Recherché", ttWantedLocked:"Les objets recherchés par les joueurs sont visibles une fois connecté.", ttWantedQty:"demandé(s)", ttOffered:"proposé", ttHaveIt:"J'ai cet objet", ttBy:"Par ", loginBrowse:"VOIR LA MARKETPLACE SANS CONNEXION ▸", loginH1:"Marketplace et livraisons entre joueurs Star Citizen", loginPt1T:"Achète", loginPt1:"armures, armes, composants et objets craftés vendus par d'autres joueurs.", loginPt2T:"Vends", loginPt2:"ouvre ton shop gratuitement et propose tes blueprints sur commande.", loginPt3T:"Fais-toi livrer", loginPt3:"par un coursier n'importe où dans Stanton, Pyro et Nyx.", qHeroK:"Livraisons entre joueurs · Stanton · Pyro · Nyx", qHeroA:"Tu commandes.", qHeroB:"On saute.", shNewK:"BIENVENUE DANS TON SHOP", shNewT:"Donne-lui un nom et une couleur", shNewS:"Ton shop est déjà ouvert. Personnalise-le (nom, logo, couleur, lieu), puis poste ta première annonce : elle apparaîtra tout de suite sur la marketplace.", shNewCta:"PERSONNALISER ▸", shAdClose:"Masquer", shAdOpenK:"OUVERT À TOUS · GRATUIT", shAdOpenT:"Ouvre ton shop sur Couriers United", shAdOpenS:"Vends tes objets craftés, tes blueprints et tes surplus à toute la communauté. Ton shop est prêt en deux minutes, sans demande à faire.", shAdOpenCta:"OUVRIR MON SHOP ▸", shAdResumeK:"TON SHOP T'ATTEND", shAdResumeT:"{shop} est vide pour l'instant", shAdResumeS:"Les joueurs passent devant sans rien trouver. Une annonce suffit pour revenir dans le fil des nouveautés et dans le classement de la semaine.", shAdResumeCta:"POSTER UNE ANNONCE ▸", shNudgeK:"RAPPEL VENDEUR", shNudgeT:"Ça fait {n} jours sans nouvelle annonce", shNudgeS:"Ta dernière annonce date du {date}. Une nouveauté te remet en haut du fil et te redonne une chance dans le classement de la semaine.", shNudgeEmptyK:"SHOP VIDE", shNudgeEmptyT:"Ton shop n'a aucune annonce en ligne", shNudgeEmptyS:"Les visiteurs ne voient rien à acheter. Ajoute une annonce ou un blueprint pour réapparaître sur la marketplace.", shNudgeCta:"NOUVELLE ANNONCE ▸", photoTip:"Les annonces avec photo sont affichées en premier et se vendent mieux.", cropModalTitle:"Recadrer la photo", cropZoomLbl:"Zoom", cropDragHint:"Fais glisser l'image pour la repositionner.", cropConfirmBtn:"VALIDER LE RECADRAGE", photoReady:"Photo prête ✓", gifTooBig:"GIF trop lourd (1 Mo maximum) : réduis sa taille ou le nombre d'images, ou choisis une image fixe.",     myListingsTitle:"Mes annonces", noListings:"Tu n'as encore aucune annonce.", deleteListingBtn:"SUPPRIMER", confirmDeleteListing:"Supprimer cette annonce définitivement ?", deleteListingBusy:"Impossible : une livraison est en cours sur cette annonce. Annule-la d'abord.", deleteFailed:"la suppression n'a pas été enregistrée, réessaie.",
-    requestDeliveryBtn:"DEMANDER UNE LIVRAISON", requestDeliveryTitle:"Demander une livraison coursier", buyerHandleLbl:"Pseudo RSI de l'acheteur (optionnel)", phBuyerHandle:"ex: Mayco_SC", deliveryRequested:"LIVRAISON DEMANDÉE !", cancelRequest:"ANNULER", confirmDeliveryBtn:"CONFIRMER LA DEMANDE",
-    marketplaceDeliveryBadge:"LIVRAISON MARKETPLACE", marketplaceDeliveryNote:"Livraison Marketplace : l'objet part de chez un VENDEUR pour être livré à un client, contrairement aux commandes classiques (client → coursier).",
+    legalTerms:"Conditions d'utilisation", legalPrivacy:"Confidentialité", legalContact:"Contact", ldBackMkt:"Marketplace", ldBackBp:"Blueprints", ldOnSale:"En vente", ldCrafted:"Craft sur commande", ldShare:"PARTAGER CETTE ANNONCE", ldShareCopied:"Lien copié, colle-le sur Discord, Spectrum ou X.", ldStock:"{n} en stock, achète la quantité que tu veux", ldLot:"Lot de {n}", ldSingle:"Pièce unique", ldOwn:"C'est ton annonce. Tu la modifies depuis ton shop.", ldOwnBp:"C'est ton blueprint. Tu le modifies depuis ton shop.", ldDeliv:"Pas envie de te déplacer ? Un coursier peut te l'apporter dans Stanton, Pyro ou Nyx pour environ {c} de commission.", ldBasedIn:"Shop basé dans {s}", ldSoldBy:"Vendu par", ldSeeShop:"Voir le shop ›", ldDescT:"Description", ldHowT:"Comment se passe l'achat", ldHowBpT:"Comment se passe la commande", ldStep1:"<b>Tu envoies ta demande</b> : quantité, prix proposé si tu veux négocier.", ldStep2:"<b>Le vendeur accepte</b> et vous discutez directement dans la messagerie.", ldStep3:"<b>Rendez-vous en jeu</b> pour l'échange, ou livraison par un coursier.", ldStepBp1:"<b>Tu choisis l'option</b> : clé en main, ou avec tes propres ressources.", ldStepBp2:"<b>Le vendeur crafte l'objet</b> et te tient au courant dans la messagerie.", ldStepBp3:"<b>Rendez-vous en jeu</b> pour récupérer l'objet et payer.", ldOptReady:"Clé en main", ldOptReadyS:"Le vendeur fournit tout", ldOptMats:"Avec tes ressources", ldOptMatsS:"Tu apportes les matériaux", ldMatsT:"Ressources nécessaires", ldMoreFrom:"Aussi chez {s}", ldMoreBpFrom:"Autres blueprints de {s}", guestLoginBtn:"Se connecter", lsLater:"Continuer à regarder", lsFine:"Gratuit. On ne voit ni ton mot de passe ni tes messages Discord, seulement ton pseudo et ton avatar.", lsT_buy:"Connecte-toi pour contacter le vendeur", lsS_buy:"Un clic avec Discord et tu peux envoyer ta demande, discuter avec le vendeur et te faire livrer. Tu reviens ensuite exactement ici.", lsT_sell:"Connecte-toi pour ouvrir ton shop", lsS_sell:"Ton shop est gratuit et prêt en deux minutes. Connecte-toi avec Discord, choisis un nom, poste ta première annonce.", lsT_offer:"Connecte-toi pour proposer cet objet", lsS_offer:"Ce joueur cherche cet objet. Connecte-toi avec Discord pour lui faire une offre.", lsT_generic:"Connecte-toi avec Discord", lsS_generic:"Pour acheter, vendre, commander une livraison et discuter avec les autres joueurs. Tu reviens ensuite exactement ici.", ttItem:"Objet", ttPerUnit:"/ unité", ttReady:"clé en main", ttYourMats:"avec tes ressources", ttCrafted:"Craft sur commande", ttMats:"Ressources :", ttWanted:"Recherché", ttWantedQty:"demandé(s)", ttOffered:"proposé", ttHaveIt:"J'ai cet objet", ttBy:"Par ", loginBrowse:"VOIR LA MARKETPLACE SANS CONNEXION ▸", loginH1:"Marketplace et livraisons entre joueurs Star Citizen", loginPt1T:"Achète", loginPt1:"armures, armes, composants et objets craftés vendus par d'autres joueurs.", loginPt2T:"Vends", loginPt2:"ouvre ton shop gratuitement et propose tes blueprints sur commande.", loginPt3T:"Fais-toi livrer", loginPt3:"par un coursier n'importe où dans Stanton, Pyro et Nyx.", qHeroK:"Livraisons entre joueurs · Stanton · Pyro · Nyx", qHeroA:"Tu commandes.", qHeroB:"On saute.", shNewK:"BIENVENUE DANS TON SHOP", shNewT:"Donne-lui un nom et une couleur", shNewS:"Ton shop est déjà ouvert. Personnalise-le (nom, logo, couleur, lieu), puis poste ta première annonce : elle apparaîtra tout de suite sur la marketplace.", shNewCta:"PERSONNALISER ▸", shAdClose:"Masquer", shNudgeK:"RAPPEL VENDEUR", shNudgeT:"Ça fait {n} jours sans nouvelle annonce", shNudgeS:"Ta dernière annonce date du {date}. Une nouveauté te remet en haut du fil et te redonne une chance dans le classement de la semaine.", shNudgeEmptyK:"SHOP VIDE", shNudgeEmptyT:"Ton shop n'a aucune annonce en ligne", shNudgeEmptyS:"Les visiteurs ne voient rien à acheter. Ajoute une annonce ou un blueprint pour réapparaître sur la marketplace.", shNudgeCta:"NOUVELLE ANNONCE ▸", photoTip:"Les annonces avec photo sont affichées en premier et se vendent mieux.", cropModalTitle:"Recadrer la photo", cropZoomLbl:"Zoom", cropDragHint:"Fais glisser l'image pour la repositionner.", cropConfirmBtn:"VALIDER LE RECADRAGE", photoReady:"Photo prête ✓", gifTooBig:"GIF trop lourd (1 Mo maximum) : réduis sa taille ou le nombre d'images, ou choisis une image fixe.",     deleteListingBtn:"SUPPRIMER", confirmDeleteListing:"Supprimer cette annonce définitivement ?", deleteListingBusy:"Impossible : une livraison est en cours sur cette annonce. Annule-la d'abord.", deleteFailed:"la suppression n'a pas été enregistrée, réessaie.",
+    requestDeliveryBtn:"DEMANDER UNE LIVRAISON", phBuyerHandle:"ex: Mayco_SC", deliveryRequested:"LIVRAISON DEMANDÉE !", confirmDeliveryBtn:"CONFIRMER LA DEMANDE",
     sellerFrom:"Vendeur : ", buyerTo:"Acheteur : ", shopPageEmpty:"Cette boutique ne propose aucun objet pour le moment.", noShopYet:"Ce vendeur n'a pas encore configuré sa boutique.", noShopYetOwner:"Tu n'as pas encore configuré ta boutique. Clique sur l'icône d'édition pour commencer.",
     imInterested:"JE SUIS INTÉRESSÉ(E)", inquiryMsgLbl:"Message au vendeur (prix ok, contre-offre, etc.)", phInquiryMsg:"ex: Ok pour le prix, je peux passer ce soir vers 20h.",
     deliveryMethodLbl:"Mode de livraison souhaité", deliveryMethodCourier:"Livraison par un coursier", deliveryMethodPickup:"Je viens le chercher sur place",
-    sendInquiryBtn:"ENVOYER LA DEMANDE", inquirySent:"DEMANDE ENVOYÉE !",
-    myInquiriesTitle:"Mes demandes", noInquiries:"Tu n'as envoyé aucune demande pour le moment.",
-    receivedInquiriesTitle:"Propositions reçues", noReceivedInquiries:"Aucune proposition reçue pour le moment.",
-    sellerMktHistoryLabel:"Historique des ventes", sellerMktHistoryEmpty:"Aucune vente terminée pour le moment.",
+    sendInquiryBtn:"ENVOYER LA DEMANDE",
     messagesTitle:"Messagerie", msgNoConversations:"Aucun message pour le moment.",
-    msgNewConversation:"Nouvelle conversation. Écris le premier message !", msgComposePh:"Écris un message…", msgSendBtn:"Envoyer", msgYouPrefix:"Toi : ",
+    msgNewConversation:"Nouvelle conversation. Écris le premier message !", msgComposePh:"Écris un message…", msgYouPrefix:"Toi : ",
     sendMessageBtn:"ENVOYER UN MESSAGE",
     msgKindInqReceived:"Offre marketplace reçue", msgKindInqSent:"Demande marketplace envoyée",
     msgKindOfferReceived:"Offre reçue sur ton objet recherché", msgKindOfferSent:"Proposition envoyée pour un objet recherché",
@@ -540,14 +461,12 @@ const T = {
     orderAccepted:"Commande acceptée !",
     acceptInquiryBtn:"ACCEPTER", rejectInquiryBtn:"REFUSER",
     yourOfferLbl:"Ta proposition (aUEC, optionnel) :", listingPriceLbl:"Prix :", offerFrom:"→ proposition de l'acheteur :", counterFrom:"→ contre-offre du vendeur :",
-    counterBtn:"CONTRE-OFFRE", sendCounterBtn:"ENVOYER", counterPricePh:"Nouveau prix",
+    counterBtn:"CONTRE-OFFRE", sendCounterBtn:"ENVOYER",
     acceptCounterBtn:"ACCEPTER LA CONTRE-OFFRE", rejectCounterBtn:"REFUSER", waitingBuyerResponse:"En attente de la réponse de l'acheteur à ta contre-offre.",
-    mktHistoryLabel:"Historique des achats", mktHistoryEmpty:"Aucun achat terminé pour le moment.",
-    offerModalTotalLbl:"Total estimé :", courierSurchargeNote:"Une livraison par coursier ajoute 15% au prix (au moins 50 000 aUEC garantis au coursier).",
+    offerModalTotalLbl:"Total estimé :",
     pickupByDefaultNote:"La remise en main propre est proposée par défaut. Si besoin, le vendeur pourra ensuite faire appel à un coursier directement dans la conversation (des frais de livraison s'ajoutent alors au prix).",
-    markPickedUpBtn:"MARQUER COMME RÉCUPÉRÉ", handToCourierBtn:"REMETTRE À UN COURSIER",
-    inquiryAcceptedNotif:"🎉 Le vendeur a accepté ta demande !", inquiryRejectedNotif:"Le vendeur a refusé ta demande.",
-    inquiryFrom:"De la part de : ", inquiryDeliveryVia:"Via : ", pickupDoneNote:"Objet récupéré en main propre.",
+    markPickedUpBtn:"MARQUER COMME RÉCUPÉRÉ",
+    inquiryDeliveryVia:"Via : ",
     waitingCourierHandoff:"En attente que le vendeur remette l'objet à un coursier.",
     assignedCourierLbl:"Coursier assigné :",
     buyerRequestDeliveryBtn:"DEMANDER UNE LIVRAISON PAR COURSIER", buyerDeliveryRequestedNote:"Livraison par coursier demandée — en attente de la réponse du vendeur.", sellerDeliveryWantedNote:"🚚 Le client souhaite une livraison par coursier.",
@@ -555,104 +474,81 @@ const T = {
   en: {
     tagline:"Inter-system deliveries · Stanton · Nyx · Pyro", logout:"LOG OUT",
     loginTitle:"Terminal Access", loginSub:"Sign in with Discord to reach your dashboard.", loginBtn:"SIGN IN WITH DISCORD",
-    languageLabel:"Language", themeLabel:"Theme", navAdmin:"MANAGE", navClient:"CLIENT", navCourier:"COURIER", navSeller:"SELLER",
-    dashClient:"My orders", dashCourier:"Courier Area", dashAdmin:"Manage", dashSeller:"Seller Area",
+    navAdmin:"MANAGE", navClient:"CLIENT", navCourier:"COURIER", navSeller:"SELLER",
+    dashAdmin:"Manage",
     createOrder:"CREATE", back:"< BACK", newOrder:"New order",
     lblSystem:"Delivery system", lblLieu:"Exact delivery location", comboNone:"No known location matches", phLieu:"e.g. People's Service Station Theta, Orison...", invalidLocationAlert:"Please choose a valid delivery location from the list (station, outpost or city).", noItemsAlert:"Add at least one item to the order before sending it.",
     saveDefaultLoc:"Save as default location", savedDefaultLoc:"DEFAULT LOCATION SAVED!",
-    rsiRequiredNote:"Please fill in your RSI handle below before accessing the rest of the site.",
     lblItems:"Requested items", uexHint:"Tip: type a commodity, weapon, armor or ship component name to auto-fill its lowest UEX price (still editable).",
     addItem:"ADD AN ITEM", itemNamePh:"Item name", itemPricePh:"Unit price",
     brutLbl:"Gross total price", commLbl:"Commission (travel + risk premium, 15% + 50,000 aUEC guaranteed)", totalLbl:"TOTAL DUE",
-    sendBtn:"SEND ORDER", historyLabel:"History", noCurrentOrders:"No orders in progress.", noHistory:"No delivered orders yet.",
+    sendBtn:"SEND ORDER",
     cancelBtn:"CANCEL", confirmCancel:"Are you sure you want to cancel this order?",
     cancelLockedNote:"Cancellation unavailable: the courier already purchased the items.",
-    releaseOrderBtn:"RELEASE TO POOL", confirmReleaseOrder:"Put this order back in the pending pool? Another courier will be able to take it.",
+    confirmReleaseOrder:"Put this order back in the pending pool? Another courier will be able to take it.",
     notCourier:"Your account doesn't have courier access yet. Contact the admin to be added.",
     notSeller:"Your seller access was suspended by an admin. Reach out to the team on Discord if you think this is a mistake.",
     tabPending:"PENDING", tabMine:"ASSIGNED", noAvailable:"No orders available right now.", noDeliveries:"No deliveries in progress.",
-    accept:"ACCEPT", markPurchased:"MARK PURCHASED", markTransit:"MARK IN TRANSIT", markDelivered:"MARK DELIVERED",
+    accept:"ACCEPT",
     members:"Members", uexCredit:"Item data by", uexDisclaimer:"unofficial fan project, indicative prices", footer:"Couriers United · Risk included in the commission · Payment on delivery",
     legalNote:"Unofficial community project, not affiliated with CIG. Star Citizen® and Cloud Imperium® are trademarks of Cloud Imperium Rights LLC.",
     discordCtaText:"Join our community on Discord", discordCtaBtn:"JOIN US ON DISCORD",
-    msgClearBtn:"CLEAR", confirmClearConversation:"Clear this conversation? Items still awaiting a response will stay visible.", msgThreadCleared:"Conversation cleared. New exchanges will show up here.",
+    msgClearBtn:"CLEAR", msgThreadCleared:"Conversation cleared. New exchanges will show up here.",
     clearMsgModalTitle:"Clear this conversation?", clearMsgModalWarning:"Every message in this conversation will permanently disappear from your view, including anything still awaiting a response. This cannot be undone.", confirmClearBtn:"CLEAR",
-    dangerZoneTitle:"Danger zone", resetProgressionBtn:"RESET PROGRESSION",
-    resetProgressionNote:"Resets, for ALL members: stats, ranks, unlocked achievements and delivery/sales history. Irreversible action.",
-    confirmResetProgression:"Are you sure? This will permanently erase ALL stats, ranks, achievements and delivery/sales history for ALL members.",
-    confirmResetProgression2:"Final confirmation: this action cannot be undone. Continue?",
-    progressionReset:"Progression reset.",
-    confirmResetMember:"Reset all progression for {name}? Stats, ranks, unlocked achievements and delivery/sales history will be permanently erased.",
-    toastSent:"ORDER SENT!", toastUpdated:"UPDATED!",
+    toastUpdated:"UPDATED!",
     orderUnbuyableError:"Order blocked: not found in any in-game shop, so it can't be delivered —",
-    navProfile:"PROFILE", profileTitle:"Profile", defaultLocTitle:"Default delivery location", saveDefaultLoc2:"SAVE",
+    profileTitle:"Profile", defaultLocTitle:"Default delivery location", saveDefaultLoc2:"SAVE",
     becomeCourierBtn:"REQUEST TO BECOME A COURIER", courierPending:"Your application is pending admin review.",
     courierRejectedNote:"Your previous application wasn't accepted. You can try again.",
-    alreadyRoleNote:"You're already part of the crew!",
     crewStatusCourier:"You're already part of the courier crew!", crewStatusSeller:"You're already part of the seller crew!", crewStatusBoth:"You're already part of the courier and seller crew!",
     courierAccepted:"🎉 Your courier application was accepted!", courierRejected:"Your courier application was rejected.",
-    courierApplications:"Courier Applications", noApplications:"No pending applications.", acceptApp:"ACCEPT", rejectApp:"REJECT",
     achvTitle:"Achievements", achvUnlocked:"New achievement unlocked:",
     achvLabels:{jawas_food:"Jawa's food", first_delivery:"First delivery", five_deliveries:"5 deliveries", veteran:"Reliable courier", lightning:"Lightning fast", this_is_the_way:"This is the way", trunk_contents:"What is that in your trunk, sir?", dangerous_deliveries:"Dangerous Deliveries", raising_army:"Are you raising an army?", paperwork:"Do you have the paperwork for that?", pyrolowda:"Pyrolowda", keegabelta:"Keegabelta", stantawalla:"Stantawalla", special_delivery:"Special Delivery"},
     achvDesc:{jawas_food:"Carry fuses, Cambio SRT Canisters or Cambio-lite SRT Canisters. Also unlocks automatically on the seller side.", first_delivery:"Complete your first order.", five_deliveries:"Complete 5 orders.", veteran:"Complete 20 orders.", lightning:"Mark an order as purchased within 10 minutes of accepting it.", this_is_the_way:"Complete an order whose suggested shopping route passes through all 3 star systems (delivery location included).", trunk_contents:"Carry a Colossus Bomb or a size 5+ torpedo.", dangerous_deliveries:"Deliver an order to Pyro.", raising_army:"Carry 100+ magazines (any weapons combined) in a single order.", paperwork:"Carry over 2,000,000 aUEC worth of goods in a single order.", pyrolowda:"Complete an order whose route passes through Pyro at any point.", keegabelta:"Complete an order whose route passes through Nyx at any point.", stantawalla:"Complete an order whose route passes through Stanton at any point.", special_delivery:"Complete the delivery of a marketplace sale."},
     statusLabels:{pending:"Waiting for a courier",accepted:"Accepted",purchased:"Purchased",in_transit:"In transit",delivered:"Delivered",cancelled:"Cancelled"},
     statusShort:{pending:"Waiting",accepted:"Accepted",purchased:"Purchased",in_transit:"Transit",delivered:"Delivered"},
-    orderSystem:"System: ", orderLieu:"Location: ", orderTotal:"Total: ", orderCourier:"Courier: ", orderClient:"Client: ", orderShip:"Ship: ",
-    clearHistory:"CLEAR HISTORY", confirmClearHistory:"Are you sure you want to permanently delete your entire order history?",
     shipInfoTitle:"Default delivery ship", lblShipClass:"Transporter class (model)", phShipClass:"e.g. Freelancer MAX, Caterpillar, Constellation Taurus",
     lblShipName:"Ship name", phShipName:"e.g. The Wandering Star", savedShipInfo:"SHIP SAVED!",
     craftOnlyNote:"Not sold in shops — price to negotiate directly with a crafter/looter.",
     craftOnlyNotice:"This item isn't available in shops. Reach out to a crafter or a looter — the price will need to be set with them directly.",
-    courierAdTitle:"Want to join the Couriers United couriers?", courierAdSub:"Deliver orders, earn aUEC and unlock achievements.", courierAdBtn:"I WANT TO START DELIVERING",
-    sellerAdTitle:"Want to open your own shop on Couriers United?", sellerAdSub:"Sell your items, manage your stock and unlock seller achievements.", sellerAdBtn:"I WANT TO OPEN MY SHOP", 
     rsiTitle:"RSI Handle", rsiHint:"Lets other members add you easily in-game.", phRsiHandle:"e.g. Mayco_SC", savedRsi:"RSI HANDLE SAVED!",
-    soundNotifTitle:"Notification sounds", soundNotifHint:"Plays a short sound when you get a message or a new order (couriers).", soundOn:"🔊 ON", soundOff:"🔇 OFF", soundPreviewBtn:"▶ TEST SOUND",
-    presOn:"Online", presOff:"Offline", onlineMembersTitle:"Online members", onlineCouriersAvailTitle:"Available now", onlineCrewAv:"Crew available", onlineCourierAv:"Courier available", onlineKCrew:"Crew", onlineKCourier:"Courier", onlineYou:"you", onlineIdle:"Online", onlineUntil:"until {t}", onlineAlone:"Nobody else online right now.", onlineMyAvail:"My availability", onlineMsg:"Message", onlineAllMembersTitle:"Online", onlineNoneYet:"No one right now",
-    availForDeliveryTitle:"Available for delivery", availForDeliveryHint:"Show clients you're ready to take on deliveries right now.", availForDeliveryOn:"AVAILABLE", availForDeliveryOff:"BECOME AVAILABLE", dutyK:"Deliveries", dutyOn:"Available", dutyOff:"Unavailable", dutyHintOn:"Customers see you as available. Switch it off when you stop delivering.",
-    rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"}, rankDeliveries:"deliveries",
+    soundOn:"🔊 ON", soundOff:"🔇 OFF", soundPreviewBtn:"▶ TEST SOUND",
+    presOn:"Online", presOff:"Offline", onlineMembersTitle:"Online members", onlineCrewAv:"Crew available", onlineCourierAv:"Courier available", onlineAlone:"Nobody else online right now.", onlineMsg:"Message", onlineAllMembersTitle:"Online", onlineNoneYet:"No one right now",
+    dutyK:"Deliveries", dutyOn:"Available", dutyOff:"Unavailable", dutyHintOn:"Customers see you as available. Switch it off when you stop delivering.",
+    rankLabels:{rookie:"Rookie", junior:"Junior", senior:"Senior", master:"Master"},
     rankToNext:"{n} more deliveries to reach {rank}", rankMaxed:"Maximum rank reached!",
     lblDeadline:"Desired delivery date & time (optional)", orderDeadline:"Deadline: ",
-    viewMoreItems:"View {n} more", viewLessItems:"View less",
-    viewProfileBtn:"VIEW PROFILE", marketplaceTitle:"Personal marketplace", marketplaceWip:"Coming soon — every courier/crafter will be able to list their own items for sale here.",
-    memberSearchPh:"Search for a member...", noMembersFound:"No member matches this search.",
     noAchvClient:"No courier achievements for this member (client role).",
     adminActionsTitle:"Admin actions", resetAchvBtn:"RESET ACHIEVEMENTS", resetRoleBtn:"RESET ROLE",
     confirmResetAchv:"Are you sure you want to reset all of this member's achievements?", confirmResetRole:"Are you sure you want to set this member back to the client role (removing courier/admin access)?",
-    courierMarginLbl:"Your margin (commission)",
-    purchaseRouteTitle:"Suggested shopping route", routeLoading:"Computing route...", routeDeliveryStop:"DELIVERY", routeUnresolvedNote:"Item(s) not found in the UEX catalog (source another way):", otherDeliveriesTitle:"Your ongoing deliveries",
+    routeLoading:"Computing route...", routeDeliveryStop:"DELIVERY", routeUnresolvedNote:"Item(s) not found in the UEX catalog (source another way):",
     careerStatsTitle:"Career stats", careerTotalEarned:"Total aUEC earned", careerTopItem:"Most transported item", careerDeliveries:"Deliveries completed", careerAvgMargin:"Avg margin / delivery", careerNoData:"No stats yet — complete your first delivery!",
-    shipPhotoTitle:"Delivery ship photo", shipPhotoHint:"Add a photo of your ship for immersion — visible on your public profile. Recommended: a wide landscape image, 1600 × 500 px (about 3:1), with your ship centered: it is cropped to fit the screen (JPG, PNG or GIF).", uploadShipPhoto:"CHOOSE A PHOTO", uploadingPhoto:"UPLOADING...", shipPhotoSaved:"PHOTO SAVED!", shipPhotoError:"Error uploading photo.",
     emptyCtaText:"Need something? Order now!", emptyCtaBtn:"CREATE AN ORDER",
     dtClear:"CLEAR", dtConfirm:"CONFIRM", dtPlaceholder:"Choose a date & time",
     dtMonths:["January","February","March","April","May","June","July","August","September","October","November","December"],
     dtWeekdays:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
     tabDeliveries:"Home", tabMarketplace:"Marketplace",
-    marketplaceFeedTitle:"Latest items for sale", marketplaceEmpty:"No items for sale right now.",
-    leaderboardTitle:"Shops of the week", lbWeeklySalesLbl:"Sales this week", lbWeeklyUpvotesLbl:"Upvotes this week", lbMostExpensiveLbl:"Most expensive item sold", lbNoDataYet:"No data yet", lbSalesWord:"sales", lbUpvotesWord:"upvotes", lbTabThis:"THIS WEEK", lbTabThisS:"THIS WEEK", lbTabLast:"LAST WEEK", lbTabLastS:"LAST WEEK", lbWkNow:"LIVE", lbWkEnded:"ENDED", lbEndsIn:"ends in", lbEndsInS:"ENDS IN", lbDayU:"d", lbFinal:"FINAL", lbLblSales:"Sales", lbLblUpvotes:"Upvotes", lbLblPrice:"Most expensive item sold", lbThisWeekSuf:" this week", lbEmptyT:"NOBODY YET", lbEmptyOldT:"NO DATA", lbEmptySales:"Be the first to sell this week.", lbEmptyUps:"One upvote is enough to start the race.", lbEmptyPrice:"This week's record is up for grabs.", sotdTag1:"★ SHOP", sotdTag2:"OF THE DAY", sotdChange:"CHANGES IN", sotdVisit:"VISIT THE SHOP ▸", sotdItems:"items for sale", sotdItemsS:"items", sotdSales:"sales", sotdSince:"online since", sotdBadge:"★ SHOP OF THE DAY", sotdYou:"★ Your shop is the shop of the day!",
-    mktSearchPh:"Search for an item…", filterBtn:"FILTER", categoryBtn:"CATEGORY", categoryAll:"All categories", categoryLbl:"Category", categoryPh:"— Choose a category —", categoryRequired:"Error: please choose a category for this item.", sortNewest:"Newest first", sortOldest:"Oldest first", sortPriceAsc:"Price: low to high", sortPriceDesc:"Price: high to low", mktNoResults:"No items match your search.",
-    mktByLbl:"Sold by", visitShopBtn:"VIEW MARKETPLACE",
+    sotdBadge:"★ SHOP OF THE DAY", sotdYou:"★ Your shop is the shop of the day!",
+    categoryLbl:"Category", categoryPh:"— Choose a category —", categoryRequired:"Error: please choose a category for this item.",
+    visitShopBtn:"VIEW MARKETPLACE",
     roleWords:{client:"client", courier:"courier", admin:"admin", seller:"seller"},
-    becomeSellerBtn:"REQUEST TO BECOME A SELLER", sellerPending:"Your seller application is pending admin review.",
-    sellerRejectedNote:"Your previous seller application wasn't accepted. You can try again.",
-    sellerApplications:"Seller Applications", noSellerApplications:"No pending seller applications.",
-    sellerAccepted:"🎉 Your seller application was accepted!", sellerRejected:"Your seller application was rejected.",
-    shopSettingsTitle:"My shop", shopNameLbl:"Marketplace name", phShopName:"e.g. Mayco's Trading Post", shopThemeLbl:"Shop color", shopCustomColorLbl:"Custom color", shopLogoLbl:"Shop logo (optional, GIF accepted)", uploadShopLogo:"CHOOSE A LOGO", saveShopBtn:"SAVE SHOP", shopSaved:"SHOP SAVED!",
+    shopSettingsTitle:"My shop", shopNameLbl:"Marketplace name", phShopName:"e.g. Mayco's Trading Post", shopThemeLbl:"Shop color", shopCustomColorLbl:"Custom color", shopLogoLbl:"Shop logo (optional, GIF accepted)", saveShopBtn:"SAVE SHOP", shopSaved:"SHOP SAVED!",
     shopColorNames:{solarOrange:"Solar Orange", voidTeal:"Void Teal", plasmaViolet:"Plasma Violet", nyxGreen:"Nyx Green", pyroRed:"Pyro Red", stantonBlue:"Stanton Blue", quantumWhite:"Quantum White", cometMagenta:"Comet Magenta"},
     shopSectionIdentity:"Identity", shopSectionAppearance:"Appearance", shopSectionLocation:"Location",
     shopLocSystemLbl:"System", shopLocNameLbl:"Location (optional)", phShopLoc:"e.g. Lorville, Area18, Theta Station...",
     shopLogoDropText:"Drop an image here, or click to choose a logo", shopLogoDropHint:"PNG, JPG or GIF",
     shopPreviewTitle:"Live preview — what your shop page will look like", shopPreviewNoName:"Your shop name", shopPreviewNoDesc:"Your description will show up here…",
     shopsDirTitle:"All shops", shopsDirSearchPh:"Search a shop, a seller, a location…", shopsDirEntryTxt:"Search them, sort them, find your next seller.", shopsDirViewAll:"VIEW ALL SHOPS ▸", shopsDirSortNewest:"NEWEST", shopsDirSortSales:"MOST SALES", shopsDirSortBp:"MOST BLUEPRINTS", shopsDirSortListings:"MOST LISTINGS", shopsDirSortName:"A → Z", shopsDirCount:"{n} SHOPS", shopsDirNone:"No shop matches.", shopsDirSales:"{n} sales", shopsDirListings:"{n} listings", shopsDirBp:"{n} BP",
-    homeNewOrder:"+ NEW ORDER", unlockSales:"{n} sales", frameLbl:"Frame", frameNone:"None", frameDrops:"Falling pixels", frameOrbit:"Orbiting corners", frameSkyline:"City window", frameCliff:"Frozen cliff", frameCockpit:"Cockpit view", frameGodray:"Heaven's light", frameCavern:"Glowing cavern", unlockCRank:"Courier rank: ", frameNeon:"Pulsing neon", frameShield:"Bombardment", frameNyx:"Nyx", framePyro:"Pyro", frameStanton:"Stanton", frameTrail:"Maneuver", frameCoins:"Handshake", frameCrates:"Airdrop", frameBolts:"Lightning", frameAmmo:"Army", frameRoute:"Lightspeed", frameFlash:"Flashes", frameForge:"Forge", frameHearts:"Hearts", frameFifteen:"Full pockets", frameGlitch:"Glitch", frameShatter:"Shattered", unlockRank:"Seller rank: ", unlockCAch:"Courier achievement: ", companyTitle:"DELIVERY COMPANY", companyCustomize:"CUSTOMIZE", companyCreate:"CREATE MY COMPANY", companyNoShop:"Give your company a name, a logo and a style: they are shared with your shop.", unlockUpvotes:"{n} upvotes", unlockAch:"Achievement: ", lockedTip:"To unlock: ", unlockedTip:"Requirement: ", shopLinkCopied:"Shop link copied!", shopShareTitle:"Copy shop link", loginShopHint:"Sign in to open the shared shop.", offerCancelBtn:"CANCEL", offerCancelConfirm:"Cancel this desired item? The other player will be notified.", offerCancelConfirmCourier:"Cancel? The delivery will be removed and the courier who took it will be notified.", offerCancelled:"Cancelled.", cancelledDeliveryTitle:"Delivery cancelled", cancelledDeliveryIntro:"A delivery you had taken was finally cancelled:", cancelledDeliveryMsg:"The player cancelled this delivery (desired item). It has been removed from your list.", newDesiredBtn:"+ DESIRED ITEM", createMenuOrder:"New order (shop items)", createMenuDesired:"Post a desired item (not sold in shops)",
+    unlockSales:"{n} sales", frameLbl:"Frame", frameNone:"None", frameDrops:"Falling pixels", frameOrbit:"Orbiting corners", frameSkyline:"City window", frameCliff:"Frozen cliff", frameCockpit:"Cockpit view", frameGodray:"Heaven's light", frameCavern:"Glowing cavern", unlockCRank:"Courier rank: ", frameNeon:"Pulsing neon", frameShield:"Bombardment", frameNyx:"Nyx", framePyro:"Pyro", frameStanton:"Stanton", frameTrail:"Maneuver", frameCoins:"Handshake", frameCrates:"Airdrop", frameBolts:"Lightning", frameAmmo:"Army", frameRoute:"Lightspeed", frameFlash:"Flashes", frameForge:"Forge", frameHearts:"Hearts", frameFifteen:"Full pockets", frameGlitch:"Glitch", frameShatter:"Shattered", unlockRank:"Seller rank: ", unlockCAch:"Courier achievement: ", companyTitle:"DELIVERY COMPANY", companyCustomize:"CUSTOMIZE", companyCreate:"CREATE MY COMPANY", companyNoShop:"Give your company a name, a logo and a style: they are shared with your shop.", unlockUpvotes:"{n} upvotes", unlockAch:"Achievement: ", lockedTip:"To unlock: ", unlockedTip:"Requirement: ", shopLinkCopied:"Shop link copied!", shopShareTitle:"Copy shop link", loginShopHint:"Sign in to open the shared shop.", offerCancelBtn:"CANCEL", offerCancelConfirm:"Cancel this desired item? The other player will be notified.", offerCancelConfirmCourier:"Cancel? The delivery will be removed and the courier who took it will be notified.", offerCancelled:"Cancelled.", cancelledDeliveryTitle:"Delivery cancelled", cancelledDeliveryIntro:"A delivery you had taken was finally cancelled:", cancelledDeliveryMsg:"The player cancelled this delivery (desired item). It has been removed from your list.", createMenuOrder:"New order (shop items)", createMenuDesired:"Post a desired item (not sold in shops)",
     classicOrderNote:"CLASSIC ORDER: only items you can buy in an in-game shop — the courier buys them and delivers them to you. Item not sold in shops (loot, crafted, rare…)? Post a desired item instead.", classicOrderLink:"POST A DESIRED ITEM ▸",
     commodityQualityNote:"Commodities: only quality 500 commodities can be delivered through an order. For a higher quality, use the marketplace or post a desired item.", commodityQualityShort:"Commodity: quality 500 only.",
-    desiredIntroNote:"DESIRED ITEM: something you're looking for that is NOT sold in shops (loot, crafted, higher quality…). Any player can offer to supply it; you pick an offer, then you can request a courier for the delivery.", myDesiredTitle:"MY DESIRED ITEMS", noMyDesired:"You haven't posted any desired item.", postDesiredBtn:"+ POST", marketplaceTag:"MARKETPLACE", desiredBadge:"DESIRED ITEM", desiredDeliveryBadge:"DESIRED ITEM DELIVERY",
+    desiredIntroNote:"DESIRED ITEM: something you're looking for that is NOT sold in shops (loot, crafted, higher quality…). Any player can offer to supply it; you pick an offer, then you can request a courier for the delivery.", marketplaceTag:"MARKETPLACE", desiredBadge:"DESIRED ITEM",
     offerMarkDeliveredBtn:"MARK AS DELIVERED", offerRequestCourierBtn:"REQUEST A COURIER", offerCourierPending:"Courier requested — waiting for a courier.", offerCourierAssigned:"Courier assigned:", offerDeliveredDone:"Marked as delivered.", offerNeedLocation:"Enter a valid delivery location (from the list).", offerDeliveryFeeNote:"Courier fee (min 50,000 aUEC) added to the order.",
- adminRemoveBtn:"REMOVE", adminRemoveTitle:"Remove this order?", adminRemoveIntro:"The order will be deleted and the client will see this message in a pop-up the next time they log in.", adminRemoveReasonLbl:"Message to the client", adminRemoveDefaultReason:"Your order was removed because it contains items that can't be bought in in-game shops, which doesn't comply with the service's terms of use. You can place a new one with items available in shops.", adminRemoveConfirm:"REMOVE ORDER", adminRemoveDone:"Order removed, the client will be notified.", removedOrderTitle:"Order removed", removedOrderIntro:"One of your orders was removed by an administrator:", removedOrderMsgLbl:"MESSAGE", removedOrderOk:"GOT IT", pAccTitle:"My account", pAccRole:"Role", pTabOverview:"OVERVIEW", pTabSettings:"SETTINGS", pTabAccount:"ACCOUNT", newsTag:"BETA 05", newsTxt:"New: the in-game overlay. Jobs, crew availability, messages and career, without leaving Star Citizen.", newsGo:"Discover the overlay ›", newsDismiss:"DISMISS ✕", homeHello:"Hello, {name}", homeFresh:"FRESH ON THE MARKETPLACE", homeSeeAll:"SEE ALL ▸", homeInProgress:"In progress", homeStatOrders:"ORDERS", homeStatDelivered:"DELIVERED", homeStatSpent:"SPENT (aUEC)", homeStatActive:"IN PROGRESS", homeMore:"+{n} MORE ▾", homeLess:"LESS ▴", homeCargo:"CARGO",
-    hmOrdersIn:"ORDERS IN PROGRESS ({n})", hmMostAdv:"MOST ADVANCED FIRST", hmViewAll:"VIEW ALL ORDERS ▸", hmShowLess:"SHOW LESS ▴", hmNeedElse:"Need something else?", hmCtaTitle:"Need something? Order now!", hmCtaSub:"Pick your items, choose a destination in Stanton, Nyx or Pyro. A courier takes it from there.", hmHow:"HOW IT WORKS", hm1t:"You order", hm1x:"Items and destination. The price is shown before you confirm.", hm2t:"A courier buys", hm2x:"He gets a suggested shopping route and ships your cargo.", hm3t:"You track it", hm3x:"Bought, in transit, delivered. Chat with your courier any time.", hmAgain:"ORDER AGAIN", hmFullHist:"FULL HISTORY ({n}) ▸", hmReorder:"REORDER", hmDelivered:"DELIVERED", hmMessage:"MESSAGE", hmWaiting:"WAITING FOR A COURIER", hmCargo:"FULL CARGO LIST", hmStDel:"DELIVERED", hmStAct:"IN PROGRESS", hmStDes:"DESIRED ITEMS", hmStCour:"COURIERS ONLINE", hmNewOrderBtn:"CREATE AN ORDER", titleOrders:"My orders", titleMkt:"Market", titleDesired:"Desired items", titleBp:"Blueprints", titleCourier:"Courier", titleSeller:"My shop",
-    sdTitle:"Shops", sdSub:"Every shop open on Couriers United. Find a seller, browse their listings and blueprints.", sdSearchPh:"Search a shop by name or specialty...", sdSortLbl:"SORT", sdSortedBy:"SORTED BY {x}", sdCount:"{n} SHOPS", sdNone:"No shop matches your search.", sdSales:"sales", sdListings:"listings", sdBp:"bp", sdVisit:"VISIT ▸", sdSinceWeek:"Opened this week", sdSinceDays:"Open for {n} days", sdS_newest:"NEWEST", sdS_sales:"MOST SALES (ALL TIME)", sdS_blueprints:"MOST BLUEPRINTS", sdS_listings:"MOST LISTINGS", sdS_name:"NAME A TO Z",
+ adminRemoveBtn:"REMOVE", adminRemoveTitle:"Remove this order?", adminRemoveIntro:"The order will be deleted and the client will see this message in a pop-up the next time they log in.", adminRemoveReasonLbl:"Message to the client", adminRemoveDefaultReason:"Your order was removed because it contains items that can't be bought in in-game shops, which doesn't comply with the service's terms of use. You can place a new one with items available in shops.", adminRemoveConfirm:"REMOVE ORDER", adminRemoveDone:"Order removed, the client will be notified.", removedOrderTitle:"Order removed", removedOrderIntro:"One of your orders was removed by an administrator:", removedOrderMsgLbl:"MESSAGE", removedOrderOk:"GOT IT", pAccTitle:"My account", pAccRole:"Role", pTabOverview:"OVERVIEW", pTabSettings:"SETTINGS", pTabAccount:"ACCOUNT", homeMore:"+{n} MORE ▾", homeLess:"LESS ▴",
+    hmOrdersIn:"ORDERS IN PROGRESS ({n})", hmMostAdv:"MOST ADVANCED FIRST", hmViewAll:"VIEW ALL ORDERS ▸", hmShowLess:"SHOW LESS ▴", hmNeedElse:"Need something else?", hmMessage:"MESSAGE", hmWaiting:"WAITING FOR A COURIER", hmCargo:"FULL CARGO LIST", hmNewOrderBtn:"CREATE AN ORDER", titleOrders:"My orders", titleMkt:"Market", titleDesired:"Desired items", titleBp:"Blueprints", titleCourier:"Courier", titleSeller:"My shop",
+    sdSearchPh:"Search a shop by name or specialty...", sdSortLbl:"SORT", sdCount:"{n} SHOPS", sdNone:"No shop matches your search.", sdSales:"sales", sdListings:"listings", sdBp:"bp", sdS_newest:"NEWEST", sdS_sales:"MOST SALES (ALL TIME)", sdS_blueprints:"MOST BLUEPRINTS", sdS_listings:"MOST LISTINGS", sdS_name:"NAME A TO Z",
     shStSales:"SALES (ALL TIME)", shStListings:"LISTINGS", shStBp:"BLUEPRINTS", shStUp:"UPVOTES",
-    cTabAvail:"Available orders", cTabMine:"My deliveries", cTabAch:"Achievements", cStDel:"DELIVERED", cStProg:"IN PROGRESS", cStMargin:"TOTAL MARGIN", cStOpen:"OPEN ORDERS", cActive:"ACTIVE DELIVERY", cMsgClient:"MESSAGE CLIENT", cClient:"Client:", cDeadline:"Deadline:", cCargo:"CARGO", cOrderTotal:"Order total", cYourMargin:"Your margin", cRoute:"SUGGESTED SHOPPING ROUTE", cRelease:"RELEASE THIS ORDER", cOthers:"MY OTHER DELIVERIES ({n})", cClickRow:"CLICK A ROW TO MAKE IT ACTIVE", cAvailFor:"AVAILABLE FOR DELIVERY", cNextTransit:"MARK AS IN TRANSIT ▸", cNextPurchased:"MARK AS PURCHASED ▸", cNextDelivered:"MARK AS DELIVERED ▸", cWaiting:"WAITING FOR A COURIER",
+    cTabAvail:"Available orders", cTabMine:"My deliveries", cTabAch:"Achievements", cStDel:"DELIVERED", cStProg:"IN PROGRESS", cStMargin:"TOTAL MARGIN", cStOpen:"OPEN ORDERS", cActive:"ACTIVE DELIVERY", cMsgClient:"MESSAGE CLIENT", cClient:"Client:", cDeadline:"Deadline:", cCargo:"CARGO", cOrderTotal:"Order total", cYourMargin:"Your margin", cRoute:"SUGGESTED SHOPPING ROUTE", cRelease:"RELEASE THIS ORDER", cOthers:"MY OTHER DELIVERIES ({n})", cClickRow:"CLICK A ROW TO MAKE IT ACTIVE", cNextTransit:"MARK AS IN TRANSIT ▸", cNextPurchased:"MARK AS PURCHASED ▸", cNextDelivered:"MARK AS DELIVERED ▸",
     shopTextureLbl:"Background texture", shopTextureNone:"None", shopTextureDots:"Dots", shopTextureScan:"Scanlines", shopTextureGrid:"Grid", shopTextureDiag:"Diagonal", shopTextureNoise:"Grain", shopTextureGlow:"Glow", shopTextureStars:"Stars", shopTextureRays:"Rays",
     viewMyShopBtn:"VIEW MY SHOP", seeMoreBtn:"SEE MORE →", shopOwnerLbl:"Run by ", shopListingsTitle:"Items for sale",
     upvoteBtn:"UPVOTE", upvoteLoginNote:"Log in to upvote this shop.", upvoteCta:"UPVOTE", cardBtnTitle:"Business card", cardTitle:"BUSINESS CARD", cardHint:"Share this link: in a Discord channel it shows this card and opens the shop directly.", cardCopyLink:"COPY LINK", cardDownload:"DOWNLOAD IMAGE", cardCopyImg:"COPY IMAGE", cardShare:"SHARE", cardImgCopied:"Image copied!", cardNeedShop:"Create your shop or company first to get a business card.", cardClose:"CLOSE", rewardFrame:"REWARD · FRAME", rewardFrames:"REWARDS · FRAMES", upvoteBpHint:"Craft complete! An upvote highlights the seller's work:", upvMsgBp:"for a blueprint", upvMsgRecv:"{n} upvoted your work", upvMsgSent:"You sent an upvote", upvMsgShop:"from your page", upvMsgOrder:"for a delivery", upvMsgSale:"for a sale", upvMsgValid:"VALIDATED", upvMsgPrev:"▲ Upvote", upvoteSellerWho:"seller", upvotedLbl:"UPVOTED", upvoteCourierTip:"Upvote your courier to highlight their work", upvoteSellerHint:"Sale complete! An upvote highlights the seller's and courier's work:", upvoteDoneToast:"Delivery complete! Remember to upvote your courier (Order again / History).", pubMoreTitle:"STATS & ACHIEVEMENTS", pubNoCompany:"This player has no delivery company or shop yet.", viewShopBtn:"VIEW THE SHOP →", kickerBoth:"SHOP · DELIVERY COMPANY",
@@ -660,38 +556,34 @@ const T = {
     sellerAchvTitle:"Seller achievements", viewAllAchvBtn:"VIEW ALL", viewLessAchvBtn:"COLLAPSE",
     sellerAchvLabels:{jawas_food:"Jawa's food", first_sale:"First sale", first_courier_sale:"First sale via courier", five_sales:"5 sales made", pockets_full:"You had all that in your pockets?!", good_fences:"Good fences make good neighbors", crafter_confirmed:"Crafter confirmed", not_stolen:"It wasn't stolen, I swear !", couldnt_be_bothered:"I couldn't be bothered", your_wish:"Your wish is my command", crafterrrrr:"Crafterrrrr", made_with_love:"Made with love", better_than_wikelo:"Better than Wikelo", masta_thanks:"Masta Thanks"},
     sellerAchvDesc:{jawas_food:"Sell fuses, Cambio SRT Canisters or Cambio-lite SRT Canisters. Also unlocks automatically on the courier side.", first_sale:"Close your first sale.", first_courier_sale:"Have a sale delivered by a courier.", five_sales:"Close 5 sales.", pockets_full:"List 15 or more items for sale.", good_fences:"Close a single sale worth more than 2,000,000 aUEC.", crafter_confirmed:"List a crafted item with quality 800 or higher.", not_stolen:"Complete the sale of a Colossus bomb.", couldnt_be_bothered:"List an item with no photo.", your_wish:"Accept a client's offer on one of your desired items.", crafterrrrr:"Add 5 blueprints to your shop page.", made_with_love:"Add 10 blueprints to your shop page.", better_than_wikelo:"Sell a crafted item with quality 800 or higher.", masta_thanks:"Complete the sale of 5 blueprints (craft delivered to the client)."},
-    sellerRankLabels:{novice:"Novice", trader:"Trader", merchant:"Merchant", tycoon:"Tycoon"}, rankSales:"sales",
+    sellerRankLabels:{novice:"Novice", trader:"Trader", merchant:"Merchant", tycoon:"Tycoon"},
     rankToNextSales:"{n} more sale(s) to reach {rank}",
     newListingTitle:"List an item for sale", editListingTitle:"Edit listing", listingItemLbl:"Item", phListingItem:"e.g. Raw Laranite", listingDescriptionLbl:"Detailed description (optional)", phListingDescription:"e.g. Condition, origin, useful details for the buyer...", listingQtyLbl:"Quantity", listingPhotoLbl:"Photo (optional)", uploadListingPhoto:"CHOOSE A PHOTO", addListingBtn:"LIST FOR SALE", saveListingBtn:"SAVE CHANGES", listingSaved:"ITEM LISTED!", listingUpdated:"LISTING UPDATED!", listingPhotoKeepNote:"Current photo kept unless you choose a new one.",
-    detailDescriptionLbl:"Description", detailNoDescription:"No description provided for this listing.", detailEyebrowMarketplace:"MARKETPLACE LISTING", detailEyebrowBlueprint:"BLUEPRINT",
+    detailNoDescription:"No description provided for this listing.",
     deliveryAdTitle:"Need a courier?", deliveryAdText:"This item can be delivered anywhere in the verse via Couriers United, for {price} commission.",
     livePreviewTitle:"Preview for clients", livePreviewBadge:"Preview", livePreviewEmptyHint:"Fill in the form to see the preview…",
-    tabBlueprints:"Blueprints", blueprintsCatalogTitle:"Blueprints catalog", blueprintsCatalogSub:"Items crafted to order by sellers who own the matching blueprint.", blueprintsEmpty:"No blueprints published yet.",
-    newBlueprintTitle:"Add a blueprint", editBlueprintTitle:"Edit blueprint", bpItemLbl:"Craftable item", phBpItem:"e.g. Heavy armor helmet", bpDescriptionLbl:"Description (optional)", phBpDescription:"e.g. Matte finish, custom craft to your specs...", bpMaterialsLbl:"Required materials", phBpMaterials:"e.g. 50 Laranite, 20 Titanium, 1h craft time", bpPriceTurnkeyLbl:"Ready-made price (aUEC)", bpPriceClientMatsLbl:"Price if you supply the materials (aUEC)", bpPriceHint:"Fill in at least one of the two prices. Leave the other blank if you don't offer that option.", bpPhotoLbl:"Photo (optional)", addBlueprintBtn:"ADD TO CATALOG", saveBlueprintBtn:"SAVE CHANGES", blueprintSaved:"BLUEPRINT ADDED!", blueprintUpdated:"BLUEPRINT UPDATED!", confirmDeleteBlueprint:"Remove this blueprint from the catalog?",
+    tabBlueprints:"Blueprints",
+    newBlueprintTitle:"Add a blueprint", editBlueprintTitle:"Edit blueprint", bpItemLbl:"Craftable item", phBpItem:"e.g. Heavy armor helmet", bpDescriptionLbl:"Description (optional)", phBpDescription:"e.g. Matte finish, custom craft to your specs...", bpMaterialsLbl:"Required materials", phBpMaterials:"e.g. 50 Laranite, 20 Titanium, 1h craft time", bpPriceTurnkeyLbl:"Ready-made price (aUEC)", bpPriceClientMatsLbl:"Price if you supply the materials (aUEC)", bpPriceHint:"Fill in at least one of the two prices. Leave the other blank if you don't offer that option.", bpPhotoLbl:"Photo (optional)", addBlueprintBtn:"ADD TO CATALOG", saveBlueprintBtn:"SAVE CHANGES", blueprintUpdated:"BLUEPRINT UPDATED!", confirmDeleteBlueprint:"Remove this blueprint from the catalog?",
     shopBlueprintsTitle:"Blueprints available to craft", noBlueprintsOwn:"You haven't added any blueprint yet.",
-    bpTurnkeyLbl:"ready-made", bpClientMatsLbl:"with your materials", bpContactTurnkeyBtn:"ORDER READY-MADE", bpContactMatsBtn:"ORDER (MY MATERIALS)", bpContactBtn:"CONTACT CRAFTER",
+    bpTurnkeyLbl:"ready-made", bpClientMatsLbl:"with your materials", bpContactTurnkeyBtn:"ORDER READY-MADE", bpContactMatsBtn:"ORDER (MY MATERIALS)",
     bpContactPrefillTurnkey:"Hey! I'm interested in your \"{item}\" blueprint, ready-made.", bpContactPrefillMats:"Hey! I'm interested in your \"{item}\" blueprint, I can supply the materials.",
-    phBpContactMsg:"e.g. Hey! I'm interested in your blueprint.", bpMsgSent:"MESSAGE SENT!", bpRequestRecapTitle:"Craft request (blueprint)",
+    phBpContactMsg:"e.g. Hey! I'm interested in your blueprint.", bpRequestRecapTitle:"Craft request (blueprint)",
     listingStockModeLbl:"Sell by unit (manage a stock)", listingStockModeHint:"The price is counted per unit and the buyer picks how many they want. Stock goes down automatically with each sale.", listingPriceUnitLbl:"Unit price (aUEC)", listingStockLbl:"Stock available", perUnitSuffix:" / unit", stockLbl:"Stock:", yourQtyLbl:"Quantity wanted:", stockAvailableLbl:"Available:", stockTooLowAlert:"Error: there isn't enough stock left for that quantity.", invalidQtyAlert:"Error: invalid quantity.", qtyRequestedLbl:"Quantity:", listingModeSingleTab:"SINGLE SALE", listingModeStockTab:"SELL BY QUANTITY",
     listingTagsLbl:"Tags (optional)", tagCrafted:"CRAFTED", tagQ700:"700+", tagQ800:"800+", tagQ900:"900+", tagNegotiable:"NEGOTIABLE", editListingBtn:"EDIT",
-    requestResourcesTitle:"Post a desired item", requestResourcesBtn:"DESIRED ITEM", resourceNameLbl:"Item wanted", phResourceName:"e.g. Raw Laranite, heavy armor helmet...", resourceQtyLbl:"Quantity wanted", resourcePriceLbl:"Price offered (aUEC, optional)", resourceNoteLbl:"Note (optional)", phResourceNote:"e.g. Delivery to Nyx, quantity negotiable...", submitResourceRequestBtn:"POST AD", resourceRequestSaved:"AD POSTED!", resourcePriceNone:"Price to negotiate",
+    requestResourcesTitle:"Post a desired item", resourceNameLbl:"Item wanted", phResourceName:"e.g. Raw Laranite, heavy armor helmet...", resourceQtyLbl:"Quantity wanted", resourcePriceLbl:"Price offered (aUEC, optional)", resourceNoteLbl:"Note (optional)", phResourceNote:"e.g. Delivery to Nyx, quantity negotiable...", submitResourceRequestBtn:"POST AD", resourcePriceNone:"Price to negotiate",
     myResourceRequestsTitle:"Desired items", noResourceRequests:"You haven't posted any desired item ad yet.",
-    tabResources:"Desired items", requestedResourcesTitle:"Items players are looking for", noOpenResourceRequests:"No open desired item ads right now.", resourceRequestedBy:"Requested by ",
-    proposeResourceBtn:"PROPOSE TO SUPPLY", resourceOfferMsgLbl:"Message to the seller", phResourceOfferMsg:"e.g. I have 50 units available, I can deliver to Stanton.", resourceOfferPriceLbl:"Your price (aUEC, optional)", submitResourceOfferBtn:"SEND PROPOSAL", resourceOfferSent:"PROPOSAL SENT!",
-    myResourceOffersTitle:"My proposals", noResourceOffers:"You haven't sent any proposal yet.", resourceOfferLabel:"Desired item:",
+    tabResources:"Desired items",
+    resourceOfferMsgLbl:"Message to the seller", phResourceOfferMsg:"e.g. I have 50 units available, I can deliver to Stanton.", resourceOfferPriceLbl:"Your price (aUEC, optional)", submitResourceOfferBtn:"SEND PROPOSAL",
+    resourceOfferLabel:"Desired item:",
     shopDescLbl:"Shop description (optional)", phShopDesc:"e.g. Rare ore specialist, fast delivery on Stanton.", shopDescMaxHint:"260 characters max, to keep a clean alignment with your shop photo.",
-    legalTerms:"Terms of use", legalPrivacy:"Privacy", legalContact:"Contact", ttH1Member:"On the market today", ttLeadMember:"The latest listings from player shops. Sell an item in two minutes or tell everyone what you're looking for.", ttCtaSell:"Sell an item", ttCtaWant:"Post a wanted item", ldBackMkt:"Marketplace", ldBackBp:"Blueprints", ldOnSale:"For sale", ldCrafted:"Crafted to order", ldShare:"SHARE THIS LISTING", ldShareCopied:"Link copied: paste it on Discord, Spectrum or X.", ldStock:"{n} in stock, buy the quantity you need", ldLot:"Lot of {n}", ldSingle:"Single item", ldOwn:"This is your listing. Edit it from your shop.", ldOwnBp:"This is your blueprint. Edit it from your shop.", ldDeliv:"Don't want to travel? A courier can bring it to you in Stanton, Pyro or Nyx for about {c} in commission.", ldBasedIn:"Shop based in {s}", ldSoldBy:"Sold by", ldSeeShop:"See the shop ›", ldDescT:"Description", ldHowT:"How buying works", ldHowBpT:"How ordering works", ldStep1:"<b>Send your request</b>: quantity, and an offer if you want to negotiate.", ldStep2:"<b>The seller accepts</b> and you chat directly in messages.", ldStep3:"<b>Meet in game</b> for the trade, or get it delivered by a courier.", ldStepBp1:"<b>Pick an option</b>: ready-made, or with your own materials.", ldStepBp2:"<b>The seller crafts it</b> and keeps you posted in messages.", ldStepBp3:"<b>Meet in game</b> to collect the item and pay.", ldOptReady:"Ready-made", ldOptReadyS:"The seller provides everything", ldOptMats:"With your materials", ldOptMatsS:"You bring the materials", ldMatsT:"Materials needed", ldMoreFrom:"More from {s}", ldMoreBpFrom:"More blueprints from {s}", guestLoginBtn:"Sign in", lsLater:"Keep browsing", lsFine:"Free. We never see your password or Discord messages, only your username and avatar.", lsT_buy:"Sign in to contact the seller", lsS_buy:"One click with Discord and you can send your request, chat with the seller and get it delivered. You'll land right back here.", lsT_sell:"Sign in to open your shop", lsS_sell:"Your shop is free and ready in two minutes. Sign in with Discord, pick a name, post your first listing.", lsT_offer:"Sign in to offer this item", lsS_offer:"This player is looking for this item. Sign in with Discord to make them an offer.", lsT_generic:"Sign in with Discord", lsS_generic:"To buy, sell, order a delivery and chat with other players. You'll land right back here.", ttH1:"The players' market of the 'verse", ttLead:"Crafted armor, blueprints, ship components: buy straight from other players, then meet in game or get it delivered across Stanton, Pyro and Nyx.", ttCtaLogin:"Sign in with Discord", ttCtaShop:"Open my shop for free", ttBoardT:"Just landed on the market", ttLive:"live", ttColItem:"Item", ttColShop:"Shop", ttColPrice:"Price aUEC", ttFactItems:"live listings", ttFactShops:"active shops", ttFactSystems:"systems delivered", ttItem:"Item", ttPerUnit:"/ unit", ttReady:"ready-made", ttYourMats:"with your materials", ttCrafted:"Crafted to order", ttMats:"Materials:", ttWanted:"Wanted", ttWantedLocked:"Items wanted by players are visible once you sign in.", ttWantedQty:"wanted", ttOffered:"offered", ttHaveIt:"I have this item", ttBy:"By ", loginBrowse:"BROWSE THE MARKETPLACE WITHOUT SIGNING IN ▸", loginH1:"Star Citizen player marketplace & deliveries", loginPt1T:"Buy", loginPt1:"armor, weapons, ship components and crafted items sold by other players.", loginPt2T:"Sell", loginPt2:"open your shop for free and offer your blueprints crafted to order.", loginPt3T:"Get it delivered", loginPt3:"by a courier anywhere in Stanton, Pyro and Nyx.", qHeroK:"Player deliveries · Stanton · Pyro · Nyx", qHeroA:"You order.", qHeroB:"We jump.", shNewK:"WELCOME TO YOUR SHOP", shNewT:"Give it a name and a colour", shNewS:"Your shop is already open. Customise it (name, logo, colour, location), then post your first listing: it shows up on the marketplace right away.", shNewCta:"CUSTOMISE ▸", shAdClose:"Hide", shAdOpenK:"OPEN TO EVERYONE · FREE", shAdOpenT:"Open your shop on Couriers United", shAdOpenS:"Sell your crafted items, blueprints and spare gear to the whole community. Your shop is ready in two minutes, no application needed.", shAdOpenCta:"OPEN MY SHOP ▸", shAdResumeK:"YOUR SHOP IS WAITING", shAdResumeT:"{shop} is empty for now", shAdResumeS:"Players walk past without finding anything. One listing is enough to get back into the latest-items feed and this week's leaderboard.", shAdResumeCta:"POST A LISTING ▸", shNudgeK:"SELLER REMINDER", shNudgeT:"{n} days without a new listing", shNudgeS:"Your latest listing dates from {date}. Something new puts you back at the top of the feed and in this week's leaderboard.", shNudgeEmptyK:"EMPTY SHOP", shNudgeEmptyT:"Your shop has no live listings", shNudgeEmptyS:"Visitors have nothing to buy. Add a listing or a blueprint to show up on the marketplace again.", shNudgeCta:"NEW LISTING ▸", photoTip:"Listings with a photo are shown first and sell better.", cropModalTitle:"Crop the photo", cropZoomLbl:"Zoom", cropDragHint:"Drag the image to reposition it.", cropConfirmBtn:"CONFIRM CROP", photoReady:"Photo ready ✓", gifTooBig:"GIF too heavy (1 MB max): shrink it, cut frames, or pick a still image.",     myListingsTitle:"My listings", noListings:"You have no listings yet.", deleteListingBtn:"DELETE", confirmDeleteListing:"Permanently delete this listing?", deleteListingBusy:"Impossible: a delivery is in progress for this listing. Cancel it first.", deleteFailed:"the deletion was not saved, try again.",
-    requestDeliveryBtn:"REQUEST A DELIVERY", requestDeliveryTitle:"Request a courier delivery", buyerHandleLbl:"Buyer's RSI handle (optional)", phBuyerHandle:"e.g. Mayco_SC", deliveryRequested:"DELIVERY REQUESTED!", cancelRequest:"CANCEL", confirmDeliveryBtn:"CONFIRM REQUEST",
-    marketplaceDeliveryBadge:"MARKETPLACE DELIVERY", marketplaceDeliveryNote:"Marketplace delivery: the item ships from a SELLER to a client, unlike classic orders (client → courier).",
+    legalTerms:"Terms of use", legalPrivacy:"Privacy", legalContact:"Contact", ldBackMkt:"Marketplace", ldBackBp:"Blueprints", ldOnSale:"For sale", ldCrafted:"Crafted to order", ldShare:"SHARE THIS LISTING", ldShareCopied:"Link copied: paste it on Discord, Spectrum or X.", ldStock:"{n} in stock, buy the quantity you need", ldLot:"Lot of {n}", ldSingle:"Single item", ldOwn:"This is your listing. Edit it from your shop.", ldOwnBp:"This is your blueprint. Edit it from your shop.", ldDeliv:"Don't want to travel? A courier can bring it to you in Stanton, Pyro or Nyx for about {c} in commission.", ldBasedIn:"Shop based in {s}", ldSoldBy:"Sold by", ldSeeShop:"See the shop ›", ldDescT:"Description", ldHowT:"How buying works", ldHowBpT:"How ordering works", ldStep1:"<b>Send your request</b>: quantity, and an offer if you want to negotiate.", ldStep2:"<b>The seller accepts</b> and you chat directly in messages.", ldStep3:"<b>Meet in game</b> for the trade, or get it delivered by a courier.", ldStepBp1:"<b>Pick an option</b>: ready-made, or with your own materials.", ldStepBp2:"<b>The seller crafts it</b> and keeps you posted in messages.", ldStepBp3:"<b>Meet in game</b> to collect the item and pay.", ldOptReady:"Ready-made", ldOptReadyS:"The seller provides everything", ldOptMats:"With your materials", ldOptMatsS:"You bring the materials", ldMatsT:"Materials needed", ldMoreFrom:"More from {s}", ldMoreBpFrom:"More blueprints from {s}", guestLoginBtn:"Sign in", lsLater:"Keep browsing", lsFine:"Free. We never see your password or Discord messages, only your username and avatar.", lsT_buy:"Sign in to contact the seller", lsS_buy:"One click with Discord and you can send your request, chat with the seller and get it delivered. You'll land right back here.", lsT_sell:"Sign in to open your shop", lsS_sell:"Your shop is free and ready in two minutes. Sign in with Discord, pick a name, post your first listing.", lsT_offer:"Sign in to offer this item", lsS_offer:"This player is looking for this item. Sign in with Discord to make them an offer.", lsT_generic:"Sign in with Discord", lsS_generic:"To buy, sell, order a delivery and chat with other players. You'll land right back here.", ttItem:"Item", ttPerUnit:"/ unit", ttReady:"ready-made", ttYourMats:"with your materials", ttCrafted:"Crafted to order", ttMats:"Materials:", ttWanted:"Wanted", ttWantedQty:"wanted", ttOffered:"offered", ttHaveIt:"I have this item", ttBy:"By ", loginBrowse:"BROWSE THE MARKETPLACE WITHOUT SIGNING IN ▸", loginH1:"Star Citizen player marketplace & deliveries", loginPt1T:"Buy", loginPt1:"armor, weapons, ship components and crafted items sold by other players.", loginPt2T:"Sell", loginPt2:"open your shop for free and offer your blueprints crafted to order.", loginPt3T:"Get it delivered", loginPt3:"by a courier anywhere in Stanton, Pyro and Nyx.", qHeroK:"Player deliveries · Stanton · Pyro · Nyx", qHeroA:"You order.", qHeroB:"We jump.", shNewK:"WELCOME TO YOUR SHOP", shNewT:"Give it a name and a colour", shNewS:"Your shop is already open. Customise it (name, logo, colour, location), then post your first listing: it shows up on the marketplace right away.", shNewCta:"CUSTOMISE ▸", shAdClose:"Hide", shNudgeK:"SELLER REMINDER", shNudgeT:"{n} days without a new listing", shNudgeS:"Your latest listing dates from {date}. Something new puts you back at the top of the feed and in this week's leaderboard.", shNudgeEmptyK:"EMPTY SHOP", shNudgeEmptyT:"Your shop has no live listings", shNudgeEmptyS:"Visitors have nothing to buy. Add a listing or a blueprint to show up on the marketplace again.", shNudgeCta:"NEW LISTING ▸", photoTip:"Listings with a photo are shown first and sell better.", cropModalTitle:"Crop the photo", cropZoomLbl:"Zoom", cropDragHint:"Drag the image to reposition it.", cropConfirmBtn:"CONFIRM CROP", photoReady:"Photo ready ✓", gifTooBig:"GIF too heavy (1 MB max): shrink it, cut frames, or pick a still image.",     deleteListingBtn:"DELETE", confirmDeleteListing:"Permanently delete this listing?", deleteListingBusy:"Impossible: a delivery is in progress for this listing. Cancel it first.", deleteFailed:"the deletion was not saved, try again.",
+    requestDeliveryBtn:"REQUEST A DELIVERY", phBuyerHandle:"e.g. Mayco_SC", deliveryRequested:"DELIVERY REQUESTED!", confirmDeliveryBtn:"CONFIRM REQUEST",
     sellerFrom:"Seller: ", buyerTo:"Buyer: ", shopPageEmpty:"This shop has no items for sale right now.", noShopYet:"This seller hasn't set up their shop yet.", noShopYetOwner:"You haven't set up your shop yet. Click the edit icon to get started.",
     imInterested:"I'M INTERESTED", inquiryMsgLbl:"Message to the seller (price ok, counter-offer, etc.)", phInquiryMsg:"e.g. Price works for me, I can drop by around 8pm.",
     deliveryMethodLbl:"Preferred delivery method", deliveryMethodCourier:"Courier delivery", deliveryMethodPickup:"I'll pick it up myself",
-    sendInquiryBtn:"SEND REQUEST", inquirySent:"REQUEST SENT!",
-    myInquiriesTitle:"My requests", noInquiries:"You haven't sent any requests yet.",
-    receivedInquiriesTitle:"Received offers", noReceivedInquiries:"No offers received yet.",
-    sellerMktHistoryLabel:"Sales history", sellerMktHistoryEmpty:"No completed sales yet.",
+    sendInquiryBtn:"SEND REQUEST",
     messagesTitle:"Messages", msgNoConversations:"No messages yet.",
-    msgNewConversation:"New conversation. Write the first message!", msgComposePh:"Write a message…", msgSendBtn:"Send", msgYouPrefix:"You: ",
+    msgNewConversation:"New conversation. Write the first message!", msgComposePh:"Write a message…", msgYouPrefix:"You: ",
     sendMessageBtn:"SEND A MESSAGE",
     msgKindInqReceived:"Marketplace offer received", msgKindInqSent:"Marketplace request sent",
     msgKindOfferReceived:"Offer received on your desired item", msgKindOfferSent:"Proposal sent for a desired item",
@@ -703,14 +595,12 @@ const T = {
     orderAccepted:"Order accepted!",
     acceptInquiryBtn:"ACCEPT", rejectInquiryBtn:"REJECT",
     yourOfferLbl:"Your offer (aUEC, optional):", listingPriceLbl:"Price:", offerFrom:"→ buyer's offer:", counterFrom:"→ seller's counter-offer:",
-    counterBtn:"COUNTER-OFFER", sendCounterBtn:"SEND", counterPricePh:"New price",
+    counterBtn:"COUNTER-OFFER", sendCounterBtn:"SEND",
     acceptCounterBtn:"ACCEPT COUNTER-OFFER", rejectCounterBtn:"REJECT", waitingBuyerResponse:"Waiting for the buyer's response to your counter-offer.",
-    mktHistoryLabel:"Purchase history", mktHistoryEmpty:"No completed purchases yet.",
-    offerModalTotalLbl:"Estimated total:", courierSurchargeNote:"A courier delivery adds 15% to the price (at least 50,000 aUEC guaranteed to the courier).",
+    offerModalTotalLbl:"Estimated total:",
     pickupByDefaultNote:"In-person pickup is used by default. If needed, the seller can then request a courier directly from the conversation (delivery fees are added to the price at that point).",
-    markPickedUpBtn:"MARK AS PICKED UP", handToCourierBtn:"HAND TO A COURIER",
-    inquiryAcceptedNotif:"🎉 The seller accepted your request!", inquiryRejectedNotif:"The seller rejected your request.",
-    inquiryFrom:"From: ", inquiryDeliveryVia:"Via: ", pickupDoneNote:"Item picked up in person.",
+    markPickedUpBtn:"MARK AS PICKED UP",
+    inquiryDeliveryVia:"Via: ",
     waitingCourierHandoff:"Waiting for the seller to hand the item to a courier.",
     assignedCourierLbl:"Assigned courier:",
     buyerRequestDeliveryBtn:"REQUEST A COURIER DELIVERY", buyerDeliveryRequestedNote:"Courier delivery requested — waiting on the seller's response.", sellerDeliveryWantedNote:"🚚 The buyer would like a courier delivery.",
@@ -737,7 +627,7 @@ function applyLang(){
   if(session) updatePageTitle();
   syncDiscordCtaWidth();
   updateSoundToggleBtn();
-  refreshCategorySelects(); updateCatBtn('mkt'); updateCatBtn('bp');
+  refreshCategorySelects();
 }
 function setLang(l){ LANG = l; try{ localStorage.setItem('su-lang', l); }catch(e){} applyLang(); try{ renderCourierAvailToggle(); }catch(e){} }
 // Aligne la largeur de l'encart Discord sur celle du texte du footer (qui change de longueur selon
@@ -784,18 +674,13 @@ async function notifyAllUsersOfNewListing(refId, excludeUserId){
     }
   }catch(e){}
 }
-async function getUnreadCount(category){
-  if(!session) return 0;
-  const { count } = await sb.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',session.user.id).eq('category',category).eq('read',false);
-  return count||0;
-}
 async function markCategoryRead(category){
   if(!session) return;
   await sb.from('notifications').update({read:true}).eq('user_id',session.user.id).eq('category',category).eq('read',false);
   refreshNotifBadges();
 }
 function toggleDot(id, show){ const el = $(id); if(el) el.classList.toggle('show', !!show); }
-// --- MESSAGERIE : pastilles par message (mêmes principes que markListingSeen, mais génériques à toute catégorie) ---
+// --- MESSAGERIE : pastilles par message ---
 // rempli par refreshNotifBadges : une entrée par catégorie qui s'affiche dans la messagerie
 const MSG_CATS = ['direct_message','client_marketplace','seller_marketplace','client_resource_offer','seller_resource_offer','client_blueprint_request','seller_blueprint_request'];
 const msgUnreadSets = {}; MSG_CATS.forEach(c => { msgUnreadSets[c] = new Set(); });
@@ -811,11 +696,6 @@ async function cleanupStaleMsgNotifs(knownIds){
     await sb.from('notifications').update({read:true}).in('id', stale);
     refreshNotifBadges();
   }catch(e){}
-}
-async function loadMsgUnreadSet(category){
-  if(!session) return new Set();
-  const { data } = await sb.from('notifications').select('ref_id').eq('user_id',session.user.id).eq('category',category).eq('read',false).not('ref_id','is',null);
-  return new Set((data||[]).map(n=>n.ref_id));
 }
 // Toutes les pastilles de la messagerie en UNE requête (avant : une requête + son preflight OPTIONS par catégorie,
 // soit 14 appels à chaque rafraîchissement de la messagerie — gros poste des logs Supabase)
@@ -1011,7 +891,7 @@ function updateResourceLivePreview(){
 
 // --- MODE INVITÉ : on peut tout parcourir sans compte, la connexion n'est demandée qu'au moment d'agir ---
 const LOGIN_GATED = ['openOfferModal','openResourceOfferModal','toggleShopUpvote','upvoteTarget','openMsgThreadWithUser','sendBlueprintContactMsg',
-  'openCreateOrder','toggleClientCreateMenu','openSellerCreateOption','openPublicProfile','openProfile','reorderFrom','onMessagesBtnClick','toggleSettings'];
+  'openCreateOrder','toggleClientCreateMenu','openSellerCreateOption','openPublicProfile','openProfile','onMessagesBtnClick','toggleSettings'];
 function installLoginGates(){
   LOGIN_GATED.forEach(name => {
     const fn = window[name];
@@ -1064,34 +944,6 @@ function restoreGuestReturn(){
     if(v === 'seller' && availableViews().includes('seller')){ setAdminView('seller'); return; }
     if(t && t !== 'deliveries' && currentView === 'client'){ setClientTab(t); }
   }catch(e){}
-}
-function renderGuestHero(){
-  const hero = $('guestHero'); if(!hero) return;
-  const d = T[LANG];
-  hero.hidden = false;
-  hero.classList.toggle('member', !!session);
-  if(session){
-    $('ttH1').textContent = d.ttH1Member;
-    $('ttLead').textContent = d.ttLeadMember;
-    $('ttCta').innerHTML = `<button type="button" class="tt-btn" onclick="openSellerCreateOption('listing')">${d.ttCtaSell}</button><button type="button" class="tt-btn ghost" onclick="openSellerCreateOption('resource')">${d.ttCtaWant}</button>`;
-  } else {
-    $('ttH1').textContent = d.ttH1;
-    $('ttLead').textContent = d.ttLead;
-    $('ttCta').innerHTML = `<button type="button" class="tt-btn" onclick="needLogin('generic')">${d.ttCtaLogin}</button><button type="button" class="tt-btn ghost" onclick="needLogin('sell')">${d.ttCtaShop}</button>`;
-  }
-  const rows = (marketplaceFeedCache || []).slice(0, 7);
-  const box = $('ttBoardRows');
-  if(box){
-    const first = !box.dataset.done; box.dataset.done = '1';
-    box.innerHTML = rows.length ? rows.map((l, i) => {
-      const s = marketplaceSellerMapCache[l.seller_id];
-      return `<button type="button" class="tt-row${first ? ' flap' : ''}" style="--d:${(i * 0.09).toFixed(2)}s" onclick="openListingDetail('${l.id}')"><span>${escHtml(l.item_name)}</span><span class="s">${escHtml((s && s.shop_name) || '—')}</span><span class="p">${fmtNum(l.price)}</span></button>`;
-    }).join('') : `<p class="tt-lead" style="margin:10px 0">${d.marketplaceEmpty}</p>`;
-    if(first) setTimeout(() => box.querySelectorAll('.tt-row.flap').forEach(r => r.classList.remove('flap')), 1600);
-  }
-  const shops = new Set((marketplaceFeedCache || []).map(l => l.seller_id)).size;
-  const f = $('ttFacts');
-  if(f) f.innerHTML = `<li><b>${fmtNum((marketplaceFeedCache || []).length)}</b>${d.ttFactItems}</li><li><b>${fmtNum(shops)}</b>${d.ttFactShops}</li><li><b>3</b>${d.ttFactSystems}</li>`;
 }
 // --- MESURE D'AUDIENCE (entonnoir : visite -> connexion -> 1re action) -------------------------------------------
 // Sans cookie ni donnée personnelle : un identifiant aléatoire local, et le nom du site d'où vient le visiteur.
@@ -2501,69 +2353,20 @@ function animateShipTracks(container){
 }
 
 
-let homeFreshGroup = null, clientOrdersShowAll = false, clientOrdersCache = [], clientCouriersCache = {};
+let clientOrdersShowAll = false, clientOrdersCache = [];
 const HOME_MAX_ROWS = 4;
-const HOME_CHIP_KEYS = ['weapons','armor','undersuits','systems','utility'];
 function toggleOrderCargo(btn){
   const row = btn.closest('.mk-order'); const ul = row && row.querySelector('.mk-order-cargo'); if(!ul) return;
   ul.hidden = !ul.hidden;
   const d = T[LANG];
   btn.textContent = ul.hidden ? d.homeMore.replace('{n}', btn.dataset.n) : d.homeLess;
 }
-function setHomeFreshGroup(k){ homeFreshGroup = (homeFreshGroup === k) ? null : k; loadClientHomeFresh(); }
-const NEWS_KEY = 'cu_news_beta05';
-function renderNews(){
-  const n = $('clientNews'); if(!n) return;
-  let off = false; try{ off = localStorage.getItem(NEWS_KEY) === '1'; }catch(e){}
-  n.hidden = off;
-}
-function dismissNews(){ try{ localStorage.setItem(NEWS_KEY,'1'); }catch(e){} renderNews(); }
-async function loadClientHomeFresh(){
-  renderNews();
-  const wrap = $('clientHomeFreshWrap'), box = $('clientHomeFresh'), chips = $('clientHomeChips'); if(!wrap || !box) return;
-  if(chips) chips.innerHTML = HOME_CHIP_KEYS.map(k => { const g = ITEM_CATEGORY_GROUPS.find(x => x.key === k); return g ? `<button type="button" class="mk-chip${homeFreshGroup===k?' on':''}" onclick="setHomeFreshGroup('${k}')">${categoryGroupLabel(g)}</button>` : ''; }).join('');
-  let q = sb.from('marketplace_listings').select('*').eq('is_deleted', false).order('created_at',{ascending:false}).limit(6);
-  if(homeFreshGroup){ const g = ITEM_CATEGORY_GROUPS.find(x => x.key === homeFreshGroup); if(g) q = q.in('category_id', g.cats.map(c => c[0])); }
-  const { data: listings } = await q;
-  if(!listings || !listings.length){ if(!homeFreshGroup){ wrap.hidden = true; } else { box.innerHTML = ''; } return; }
-  const ids = [...new Set(listings.map(l => l.seller_id))];
-  const { data: shops } = await sb.from('marketplace_shops').select('id,shop_name').in('id', ids);
-  const map = {}; (shops||[]).forEach(sh => { map[sh.id] = { shop_name: sh.shop_name }; });
-  box.innerHTML = listings.map(l => mktCardHtml(l, map)).join('');
-  wrap.hidden = false;
-}
-function reorderFrom(id){
-  const o = clientOrdersCache.find(x => x.id === id); if(!o) return;
-  openCreateOrder();
-  const list = $('items'); if(list) list.innerHTML = '';
-  (o.items || []).forEach(it => {
-    addItem();
-    const rows = document.querySelectorAll('#items .item-row'); const row = rows[rows.length-1]; if(!row) return;
-    row.querySelector('.name input').value = it.name;
-    row.querySelector('.prix input').value = it.price;
-    row.querySelector('.qte input').value = it.qty;
-  });
-  try{ if(o.destination_system) $('arrivee').value = o.destination_system; if(o.exact_location) $('lieu').value = o.exact_location; calc(); }catch(e){}
-}
 function showAllClientOrders(){ clientOrdersShowAll = !clientOrdersShowAll; loadClientDashboard(); }
-function openFullHistory(){
-  const l = $('clientHistoryList'); if(l && l.hidden) toggleHistory();
-  const w = $('clientHistoryWrap'); if(w) w.scrollIntoView({behavior:'smooth', block:'start'});
-}
-
-// --- DASHBOARD CLIENT ---
+// --- COMMANDES DU JOUEUR : la liste (en cache) et les cartes de suivi, affichées sur le Dashboard (cu-pont.js) ---
 async function loadClientDashboard(){
   if(!session) return;
-  renderCourierAd();
-  renderSellerAd();
-  loadClientHomeFresh();
   const d = T[LANG];
-  const [ordersRes, desiredRes, couriersRes] = await Promise.all([
-    sb.from('orders').select('*').eq('client_id', session.user.id).order('created_at',{ascending:false}),
-    sb.from('resource_requests').select('id',{count:'exact',head:true}).eq('status','open').eq('seller_id', session.user.id),
-    couriersOnlineCountQuery()
-  ]);
-  const { data, error } = ordersRes;
+  const { data, error } = await sb.from('orders').select('*').eq('client_id', session.user.id).order('created_at',{ascending:false});
   if(error){ $('clientCurrentOrders').textContent = error.message; return; }
   const orders = (data || []).filter(o => o.order_type !== 'marketplace');
   { const prevIds = new Set((clientOrdersCache||[]).filter(o => o.status !== 'delivered').map(o => o.id));
@@ -2571,25 +2374,13 @@ async function loadClientDashboard(){
   clientOrdersCache = orders;
   const current = orders.filter(o => !['delivered','cancelled'].includes(o.status))
     .sort((a,b) => stepsFor(b).indexOf(b.status) - stepsFor(a).indexOf(a.status) || new Date(b.created_at) - new Date(a.created_at));
-  const history = orders.filter(o => ['delivered','cancelled'].includes(o.status));
-  const delivered = orders.filter(o => o.status === 'delivered');
 
-  const courierIds = [...new Set(orders.filter(o=>o.courier_id).map(o=>o.courier_id))];
+  const courierIds = [...new Set(current.filter(o=>o.courier_id).map(o=>o.courier_id))];
   let couriers = {};
   if(courierIds.length){
     const { data: profs } = await sb.from('profiles').select('id,discord_username,rsi_handle,avatar_url,ship_class,ship_name').in('id', courierIds);
     (profs||[]).forEach(p => couriers[p.id]=p);
   }
-  clientCouriersCache = couriers;
-  const courierLinkHtml = c => c
-    ? `<a href="javascript:void(0)" onclick="event.stopPropagation(); openPublicProfile('${c.id}')" style="color:var(--accent); text-decoration:underline; cursor:pointer;">${escHtml(displayName(c))}</a>`
-    : '';
-
-  // Bande de stats (// labels, sans encadrés)
-  $('clientHomeStats').innerHTML = [
-    [d.hmStDel, delivered.length, 'accent'], [d.hmStAct, current.length, ''], [d.hmStDes, desiredRes.count || 0, ''], [d.hmStCour, couriersRes.count || 0, 'green']
-  ].map(([l,v,c]) => `<div class="mk-stat"><span class="mk-stat-l"><span class="sl">//</span> ${l}</span><span class="mk-stat-v ${c}">${v}</span></div>`).join('');
-
   const rowHtml = o => {
     const c = couriers[o.courier_id];
     const items = o.items || [];
@@ -2601,7 +2392,6 @@ async function loadClientDashboard(){
     const deadline = o.deadline ? ` · ${d.orderDeadline}${formatDeadline(o.deadline)}` : '';
     const canCancel = !['purchased','in_transit'].includes(o.status);
     const cancelBtn = canCancel ? `<button type="button" class="mk-btn mute sm" onclick="cancelOrder('${o.id}','${o.status}')">${d.cancelBtn}</button>` : '';
-    const stColor = o.status === 'pending' ? 'var(--muted)' : 'var(--text)';
     const right = c
       ? `<span class="mk-avatar">${c.avatar_url ? `<img loading="lazy" decoding="async" src="${escHtml(c.avatar_url)}" alt="">` : escHtml((displayName(c)[0]||'?').toUpperCase())}</span><span class="mk-cname" onclick="openPublicProfile('${c.id}')">${escHtml(displayName(c))}</span><button type="button" class="mk-btn ghost sm" onclick="openMsgThreadWithUser('${c.id}')">${d.hmMessage}</button>${cancelBtn}`
       : `<span class="mk-m12">${d.hmWaiting}</span>${cancelBtn}`;
@@ -2622,66 +2412,8 @@ async function loadClientDashboard(){
         ${overflow ? `<span class="mk-m12"><button type="button" class="mk-link" onclick="showAllClientOrders()">${clientOrdersShowAll ? d.hmShowLess : d.hmViewAll}</button></span>` : ''}
       </div>
       <div class="mk-cta-slim"><span class="t">${d.hmNeedElse}</span><button type="button" class="mk-btn" onclick="openCreateOrder()" onmouseenter="pixelSwoosh(this)">${d.hmNewOrderBtn}</button></div>`;
-  } else {
-    curBox.innerHTML = `
-      <div class="mk-cta-big">
-        <div class="mk-box mk-cta-card"><span class="t">${d.hmCtaTitle}</span><span class="p">${d.hmCtaSub}</span><button type="button" class="mk-btn" style="padding:14px 34px;" onclick="openCreateOrder()" onmouseenter="pixelSwoosh(this)">${d.hmNewOrderBtn}</button></div>
-        <div class="mk-how"><span class="mk-lbl"><span class="sl">//</span> ${d.hmHow}</span><div class="mk-how-steps">
-          ${[['01',d.hm1t,d.hm1x],['02',d.hm2t,d.hm2x],['03',d.hm3t,d.hm3x]].map(([n,t,x]) => `<div class="mk-how-step"><span class="n">${n}</span><span class="h">${t}</span><span class="x">${x}</span></div>`).join('')}
-        </div></div>
-      </div>`;
-  }
+  } else curBox.innerHTML = '';
   animateShipTracks(curBox);
-
-  // Commander à nouveau (3 dernières livrées)
-  const again = $('clientOrderAgain');
-  if(delivered.length){
-    again.hidden = false;
-    again.innerHTML = `<div class="mk-lbl-row" style="margin-bottom:6px;"><span class="mk-lbl"><span class="sl">//</span> ${d.hmAgain}</span><button type="button" class="mk-link" onclick="openFullHistory()">${d.hmFullHist.replace('{n}', history.length)}</button></div>` +
-      delivered.slice(0,3).map(o => {
-        const its = (o.items||[]); const txt = its.slice(0,2).map(it => `${escHtml(it.name)} ×${escHtml(it.qty)}`).join(', ') + (its.length>2 ? ` +${its.length-2}` : '');
-        return `<div class="mk-again-row"><span class="it">${txt}</span><span class="wh">${escHtml(o.exact_location||'-')} · ${escHtml(o.destination_system||'')}</span><span class="stt">${d.hmDelivered}</span><span class="pr">${fmt(o.total_price)}</span>${o.courier_id ? upvoteCtaHtml(o.courier_id, null, o.id) : ''}<button type="button" class="mk-btn ghost sm" onclick="reorderFrom('${o.id}')">${d.hmReorder}</button></div>`;
-      }).join('');
-  } else { again.hidden = true; again.innerHTML = ''; }
-
-  const histWrap = $('clientHistoryWrap'); if(histWrap) histWrap.hidden = !history.length;
-  const histBox = $('clientHistoryList');
-  const clearBtn = history.length ? `<button class="btn-secondary" style="width:100%; margin-bottom:8px;" onclick="clearHistory()"><span data-i18n="clearHistory">${d.clearHistory}</span></button>` : '';
-  histBox.innerHTML = clearBtn + history.map(o => {
-    const c = couriers[o.courier_id];
-    const shipLine = c && (c.ship_class || c.ship_name)
-      ? `<div class="meta">${d.orderShip}${c.ship_name ? '“'+escHtml(c.ship_name)+'”' : ''}${c.ship_class ? (c.ship_name ? ' — ' : '') + escHtml(c.ship_class) : ''}</div>`
-      : '';
-    return `
-    <div class="order-card history ${o.status==='cancelled'?'cancelled':''}" onclick="toggleHistoryDetail('${o.id}')">
-      <div class="hist-row">
-        <div class="hist-main">
-          <span>${escHtml(o.destination_system)} — ${escHtml(o.exact_location||'-')}</span>
-          <span class="muted">${o.status==='cancelled' ? d.statusLabels.cancelled : new Date(o.created_at).toLocaleDateString()}</span>
-        </div>
-        <span class="hist-total">${fmt(o.total_price)}</span>
-        <span class="hist-chevron" id="hist-chevron-${o.id}">▾</span>
-      </div>
-      <div class="hist-detail" id="hist-detail-${o.id}" hidden>
-        <div class="meta">${d.orderSystem}${escHtml(o.destination_system)} — ${d.orderLieu}${escHtml(o.exact_location||'-')}</div>
-        ${c ? `<div class="meta">${d.orderCourier}${courierLinkHtml(c)}</div>` : ''}
-        ${(c && o.status==='delivered') ? `<div class="meta">${upvoteCtaHtml(c.id, null, o.id)}</div>` : ''}
-        ${shipLine}
-        ${o.deadline ? `<div class="meta deadline-meta">${d.orderDeadline}${formatDeadline(o.deadline)}</div>` : ''}
-        <ul>${(o.items||[]).map(it=>`<li>${escHtml(it.name)} x${escHtml(it.qty)} — ${fmt(it.price*it.qty)}</li>`).join('')}</ul>
-        <div class="line total"><span>${d.orderTotal}</span><span>${fmt(o.total_price)}</span></div>
-      </div>
-    </div>`;
-  }).join('');
-  $('historyCount').textContent = history.length;
-  hydrateUpvotes($('clientOrderAgain')); hydrateUpvotes(histBox);
-}
-function toggleHistoryDetail(id){
-  const box = $('hist-detail-'+id);
-  const chevron = $('hist-chevron-'+id);
-  if(!box) return;
-  box.hidden = !box.hidden;
-  if(chevron) chevron.textContent = box.hidden ? '▾' : '▴';
 }
 
 async function cancelOrder(id, currentStatus){
@@ -2699,19 +2431,6 @@ async function cancelOrder(id, currentStatus){
   if(error){ alert('Erreur : '+error.message); return; }
   sweep();
   loadClientDashboard();
-}
-async function clearHistory(){
-  if(!session) return;
-  if(!await cuConfirm(T[LANG].confirmClearHistory)) return;
-  const { error } = await sb.from('orders').delete().eq('client_id', session.user.id).in('status',['delivered','cancelled']);
-  if(error){ alert('Erreur : '+error.message); return; }
-  sweep();
-  loadClientDashboard();
-}
-function toggleHistory(){
-  const box = $('clientHistoryList');
-  box.hidden = !box.hidden;
-  $('historyToggleIcon').textContent = box.hidden ? '▾' : '▴';
 }
 
 // --- MARKETPLACE (onglet client : parcourir les annonces) ---
@@ -2932,18 +2651,16 @@ function cardPriceHtml(amount, sub, right){
 }
 function cardNegoHtml(){ return `<div class="ds-price tbd"><b>${T[LANG].resourcePriceNone}</b></div>`; }
 function cardPhoto(url, catId){ return url ? `<img src="${escHtml(url)}" alt="" loading="lazy" decoding="async">` : mktPlaceholderHtml(catId); }
-function cardNewDot(isNew){ return isNew ? `<span class="new-order-dot" aria-hidden="true"></span>` : ''; }
-function mktCardHtml(listing, sellerMap, unreadSet){
+function mktCardHtml(listing, sellerMap){
   const d = T[LANG];
   const seller = sellerMap[listing.seller_id];
   if(listing.id !== 'preview') listingDetailIndex[listing.id] = { type:'listing', data:listing, seller };
-  const isNew = !!(unreadSet && unreadSet.has(listing.id));
   const price = listing.is_stock
     ? cardPriceHtml(listing.price, d.ttPerUnit, `${d.stockLbl} ${listing.quantity}`)
     : cardPriceHtml(listing.price, '', listing.quantity > 1 ? '×' + listing.quantity : '');
   return CUKit.card({ ...cardKind(listing.category_id), cls:'is-link',
-    attrs:` tabindex="0" onclick="openListingDetail('${listing.id}')"${isNew ? ` onmouseenter="markListingSeen('${listing.id}', this)"` : ''}`,
-    side: cardNewDot(isNew) + sysTagHtml(seller && seller.location_system),
+    attrs:` tabindex="0" onclick="openListingDetail('${listing.id}')"`,
+    side: sysTagHtml(seller && seller.location_system),
     media: cardPhoto(listing.photo_url, listing.category_id), tags: listingTagList(listing.tags),
     title: listing.item_name, body: price, by: cardByHtml(listing.seller_id, seller) });
 }
@@ -3021,90 +2738,48 @@ async function submitOfferModal(){
 }
 let marketplaceFeedCache = [];
 let marketplaceSellerMapCache = {};
-let marketplaceUnreadSet = new Set();
-let marketplaceSortMode = 'newest';
+// Le Market est dessiné par cu-sp.js à partir de ces listes : ici, on ne fait que les charger.
 async function loadMarketplaceFeed(){
-  const box = $('marketplaceFeed'); if(!box) return;
-  const d = T[LANG];
-  box.innerHTML = `<p class="muted">…</p>`;
-  if(window.CURank) window.CURank.strip();   // bande « Top 3 de la semaine »
-  loadShopOfTheDay();
-  renderSellerAd('mktShopAdCard');
+  sotdNotice();
   const { data, error } = await sb.from('marketplace_listings').select('*').eq('is_deleted', false).order('created_at',{ascending:false}).limit(200);
-  if(error){ box.textContent = error.message; return; }
+  if(error) return;
   marketplaceFeedCache = data || [];
-  if(!marketplaceFeedCache.length){ box.innerHTML = `<p class="muted">${d.marketplaceEmpty}</p>`; renderGuestHero(); return; }
+  if(!marketplaceFeedCache.length) return;
   const currentIds = new Set(marketplaceFeedCache.map(l=>l.id));
   const sellerIds = [...new Set(marketplaceFeedCache.map(l=>l.seller_id))];
-  const [{ data: sellers }, { data: shops }, unreadRows] = await Promise.all([
-    sb.from('profiles').select('id,discord_username,rsi_handle').in('id', sellerIds),
-    sb.from('marketplace_shops').select('id,shop_name,theme_color,location_system').in('id', sellerIds),
+  const [sellerMap, unreadRows] = await Promise.all([
+    feedSellers(sellerIds),
     session ? sb.from('notifications').select('id,ref_id').eq('user_id',session.user.id).eq('category','client_new_listing').eq('read',false).then(r=>r.data||[]) : Promise.resolve([])
   ]);
-  const shopNameMap = {}; (shops||[]).forEach(s=>shopNameMap[s.id]=s.shop_name);
-  const sellerMap = {}; (sellers||[]).forEach(s=>sellerMap[s.id]={ ...s, shop_name: shopNameMap[s.id] || null });
-  (shops||[]).forEach(sh=>{ sellerMap[sh.id] = { id:sh.id, ...(sellerMap[sh.id]||{}), shop_name: sh.shop_name, theme_color: sh.theme_color, location_system: sh.location_system }; });
   marketplaceSellerMapCache = sellerMap;
-  renderGuestHero();
-  if(session){
-    // Nettoie les notifs "nouvelle annonce" orphelines (annonce supprimée depuis) pour que la pastille
-    // de l'onglet ne reste pas bloquée sur une carte qui n'existe plus.
-    const staleNotifIds = unreadRows.filter(n => !n.ref_id || !currentIds.has(n.ref_id)).map(n=>n.id);
-    if(staleNotifIds.length){
-      await sb.from('notifications').update({read:true}).in('id', staleNotifIds);
-      refreshNotifBadges();
-    }
-    marketplaceUnreadSet = new Set(unreadRows.filter(n => currentIds.has(n.ref_id)).map(n=>n.ref_id));
-  } else {
-    marketplaceUnreadSet = new Set();
-  }
-  applyMarketplaceFilters();
+  await clearStaleNotifs(unreadRows, currentIds);
+}
+// vendeurs d'une liste : pseudo, nom du shop, couleur, système
+async function feedSellers(ids){
+  const [{ data: sellers }, { data: shops }] = await Promise.all([
+    sb.from('profiles').select('id,discord_username,rsi_handle').in('id', ids),
+    sb.from('marketplace_shops').select('id,shop_name,theme_color,location_system').in('id', ids)
+  ]);
+  const map = {}; (sellers||[]).forEach(s => map[s.id] = { ...s, shop_name: null });
+  (shops||[]).forEach(sh => { map[sh.id] = { ...(map[sh.id]||{}), ...sh }; });
+  return map;
+}
+// notifications d'une annonce supprimée depuis : marquées lues, pour que la pastille ne reste pas allumée
+async function clearStaleNotifs(rows, currentIds){
+  const ids = rows.filter(n => !n.ref_id || !currentIds.has(n.ref_id)).map(n => n.id);
+  if(!ids.length) return;
+  await sb.from('notifications').update({read:true}).in('id', ids);
+  refreshNotifBadges();
 }
 
 // --- CATALOGUE DE BLUEPRINTS (onglet client) : tous les blueprints publiés, toutes boutiques confondues ---
-function sortPhotosFirst(list){
-  // Les annonces avec photo passent devant ; tri stable : l'ordre actuel est gardé à l'intérieur de chaque groupe.
-  return list.map((x,i)=>[x,i]).sort((a,b)=>((b[0].photo_url?1:0)-(a[0].photo_url?1:0)) || (a[1]-b[1])).map(x=>x[0]);
-}
 let blueprintsFeedCache = [];
 let blueprintsSellerMapCache = {};
 async function loadBlueprintsFeed(){
-  const box = $('blueprintsFeed'); if(!box) return;
-  const d = T[LANG];
-  box.innerHTML = `<p class="muted">…</p>`;
   const { data, error } = await sb.from('blueprints').select('*').eq('is_deleted', false).order('created_at',{ascending:false}).limit(200);
-  if(error){ box.textContent = error.message; return; }
+  if(error) return;
   blueprintsFeedCache = data || [];
-  if(!blueprintsFeedCache.length){ box.innerHTML = `<p class="muted">${d.blueprintsEmpty}</p>`; return; }
-  const sellerIds = [...new Set(blueprintsFeedCache.map(bp=>bp.seller_id))];
-  const [{ data: sellers }, { data: shops }] = await Promise.all([
-    sb.from('profiles').select('id,discord_username,rsi_handle').in('id', sellerIds),
-    sb.from('marketplace_shops').select('id,shop_name,theme_color,location_system').in('id', sellerIds)
-  ]);
-  const shopNameMap = {}; (shops||[]).forEach(s=>shopNameMap[s.id]=s.shop_name);
-  blueprintsSellerMapCache = {}; (sellers||[]).forEach(s=>blueprintsSellerMapCache[s.id]={ ...s, shop_name: shopNameMap[s.id] || null });
-  (shops||[]).forEach(sh=>{ blueprintsSellerMapCache[sh.id] = { id:sh.id, ...(blueprintsSellerMapCache[sh.id]||{}), shop_name: sh.shop_name, theme_color: sh.theme_color, location_system: sh.location_system }; });
-  applyBlueprintsFilter();
-}
-let blueprintsSearchDebounceTimer = null;
-function onBlueprintsSearchInput(){
-  clearTimeout(blueprintsSearchDebounceTimer);
-  blueprintsSearchDebounceTimer = setTimeout(applyBlueprintsFilter, 200);
-}
-function applyBlueprintsFilter(){
-  const box = $('blueprintsFeed'); if(!box) return;
-  const d = T[LANG];
-  const searchInput = $('blueprintsSearchInput');
-  const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
-  const catIds = catFilterIds('bp');
-  let list = blueprintsFeedCache;
-  if(q) list = list.filter(bp => (bp.item_name||'').toLowerCase().includes(q));
-  if(catIds) list = list.filter(bp => catIds.includes(bp.category_id));
-  if(!list.length){ box.innerHTML = `<p class="muted">${(q || catIds) ? d.mktNoResults : d.blueprintsEmpty}</p>`; return; }
-  list = sortPhotosFirst(list);
-  // false : même dans le catalogue, les boutons "modifier/supprimer" n'ont de sens que sur la propre page
-  // boutique du vendeur (comme pour les annonces marketplace) — ici on reste en vue "client".
-  box.innerHTML = list.map(bp => blueprintCardHtml(bp, blueprintsSellerMapCache, false)).join('');
+  if(blueprintsFeedCache.length) blueprintsSellerMapCache = await feedSellers([...new Set(blueprintsFeedCache.map(bp=>bp.seller_id))]);
 }
 
 
@@ -3251,7 +2926,7 @@ async function lbFetch(off){
   return data;
 }
 // --- SHOP DU JOUR : tiré au sort une fois par jour (RPC get_shop_of_the_day, mémorisé en base pour que ce soit le même pour tout le monde) ---
-let sotdCache = { day:'', id:null, promise:null }, sotdTimer = 0;
+let sotdCache = { day:'', id:null, promise:null };
 function getSotdId(){
   const day = lbDayKey();
   if(sotdCache.day === day && sotdCache.promise) return sotdCache.promise;
@@ -3265,47 +2940,13 @@ function getSotdId(){
   sotdCache = { day, id:null, promise:pr };
   return pr;
 }
-function sotdTimeLeft(){
-  const q = lbParts(Date.now()), nx = new Date(Date.UTC(q.y, q.m-1, q.d+1));
-  const ms = Math.max(0, lbMidnight(nx.getUTCFullYear(), nx.getUTCMonth()+1, nx.getUTCDate()) - Date.now());
-  return `${Math.floor(ms/36e5)} H ${String(Math.floor(ms%36e5/6e4)).padStart(2,'0')}`;
-}
-async function loadShopOfTheDay(){
-  const strip = $('shopOfDayStrip'); if(!strip) return;
-  const d = T[LANG];
+// le vendeur tiré au sort est prévenu une fois dans la journée
+async function sotdNotice(){
   const id = await getSotdId();
-  if(!id){ strip.hidden = true; return; }
-  const [{ data: shop }, { data: lst }, { data: sales }] = await Promise.all([
-    sb.from('marketplace_shops').select('id,shop_name,logo_url,theme_color,description,location_system,location_name,created_at').eq('id', id).maybeSingle(),
-    sb.from('marketplace_listings').select('id,item_name,price,photo_url').eq('seller_id', id).eq('is_deleted', false).order('created_at',{ascending:false}).limit(60),
-    sb.from('marketplace_inquiries').select('id').eq('seller_id', id).eq('status','completed')
-  ]);
-  if(!shop){ strip.hidden = true; return; }
-  const items = lst || [], nSales = (sales || []).length, nItems = items.length;
-  const col = normalizeShopColor(shop.theme_color), name = shop.shop_name || '—';
-  const logo = shop.logo_url ? `<img loading="lazy" decoding="async" src="${escHtml(shop.logo_url)}" alt="">` : escHtml((name[0]||'?').toUpperCase());
-  const loc = [shop.location_system, shop.location_name].filter(Boolean).join(' · ');
-  const desc = [shop.description, loc].filter(Boolean).join(' · ');
-  const sub = [shop.description, shop.location_name, nItems + ' ' + d.sotdItemsS].filter(Boolean).join(' · ');
-  let since = '';
-  if(shop.created_at){ const dt = new Date(shop.created_at); if(!isNaN(dt)) since = `<span>${d.sotdSince} ${escHtml(new Intl.DateTimeFormat(LANG==='fr'?'fr-FR':'en-GB',{month:'short',year:'numeric'}).format(dt).replace('.','').toUpperCase())}</span>`; }
-  const thumbs = items.slice(0,3).map(l=>`<div class="sotd-it"><div class="sotd-im${l.photo_url?'':' ph'}">${l.photo_url?`<img src="${escHtml(l.photo_url)}" alt="" loading="lazy">`:''}</div><div class="sotd-itn">${escHtml(l.item_name||'')}</div><div class="sotd-itp">${fmtNum(l.price||0)}</div></div>`).join('');
-  strip.style.setProperty('--c', col);
-  strip.innerHTML = `<div class="sotd-l"><span class="sotd-tag"><span>${d.sotdTag1}</span><span>${d.sotdTag2}</span></span><div class="sotd-t" id="sotdTimer">${d.sotdChange} ${sotdTimeLeft()}</div></div>
-    <div class="lb-logo b">${logo}</div>
-    <div class="sotd-m"><div class="sotd-name">${escHtml(name)}</div><div class="sotd-desc">${escHtml(desc)}</div><div class="sotd-sub-m">${escHtml(sub)}</div>
-      <div class="sotd-st"><span>${nItems} ${d.sotdItems}</span><span>${nSales} ${d.sotdSales}</span>${since}</div></div>
-    <div class="sotd-items">${thumbs}</div>
-    <button type="button" class="sotd-btn" aria-label="${escHtml(d.sotdVisit)}"><span class="t">${d.sotdVisit}</span><span class="a">▸</span></button>`;
-  strip.onclick = () => openSellerShop(id);
-  strip.hidden = false;
-  clearInterval(sotdTimer);
-  sotdTimer = setInterval(()=>{ const t = $('sotdTimer'); if(!t || strip.hidden){ clearInterval(sotdTimer); return; } t.textContent = d.sotdChange + ' ' + sotdTimeLeft(); }, 30000);
-  // le vendeur tiré au sort est prévenu une fois dans la journée
   try{
-    if(session && session.user && session.user.id === id){
+    if(id && session && session.user && session.user.id === id){
       const k = 'sotdSeen', day = lbDayKey();
-      if(localStorage.getItem(k) !== day){ localStorage.setItem(k, day); toastShow(d.sotdYou); }
+      if(localStorage.getItem(k) !== day){ localStorage.setItem(k, day); toastShow(T[LANG].sotdYou); }
     }
   }catch(e){}
 }
@@ -3316,74 +2957,11 @@ function sotdBadgeUpdate(shopId){
   if(!shopId) return;
   getSotdId().then(id=>{ if(id && id===shopId){ b.textContent = T[LANG].sotdBadge; b.hidden = false; } });
 }
-// Tri + recherche. Sans recherche : on trie le feed déjà chargé (200 dernières annonces).
-// Avec une recherche : on interroge toute la base (pas seulement les 200 dernières) pour ne rater aucun objet.
-let marketplaceSearchDebounceTimer = null;
-function onMarketplaceSearchInput(){
-  clearTimeout(marketplaceSearchDebounceTimer);
-  marketplaceSearchDebounceTimer = setTimeout(applyMarketplaceFilters, 250);
-}
-async function applyMarketplaceFilters(){
-  const box = $('marketplaceFeed'); if(!box) return;
-  const d = T[LANG];
-  const searchInput = $('marketplaceSearchInput');
-  const q = searchInput ? searchInput.value.trim() : '';
-  const catIds = catFilterIds('mkt');
-  let list, sellerMap;
-  // Avec une recherche OU une catégorie choisie : on interroge toute la base (le feed en cache ne contient que les 200 dernières annonces).
-  if(q || catIds){
-    box.innerHTML = `<p class="muted">…</p>`;
-    let query = sb.from('marketplace_listings').select('*').eq('is_deleted', false);
-    if(q) query = query.ilike('item_name', `%${q}%`);
-    if(catIds) query = query.in('category_id', catIds);
-    const { data, error } = await query.order('created_at',{ascending:false}).limit(q ? 60 : 100);
-    if(error){ box.textContent = error.message; return; }
-    list = data || [];
-    const sellerIds = [...new Set(list.map(l=>l.seller_id))];
-    const missingIds = sellerIds.filter(id => !marketplaceSellerMapCache[id]);
-    if(missingIds.length){
-      const [{ data: sellers }, { data: shops }] = await Promise.all([
-        sb.from('profiles').select('id,discord_username,rsi_handle').in('id', missingIds),
-        sb.from('marketplace_shops').select('id,shop_name').in('id', missingIds)
-      ]);
-      const shopNameMap = {}; (shops||[]).forEach(s=>shopNameMap[s.id]=s.shop_name);
-      (sellers||[]).forEach(s=>{ marketplaceSellerMapCache[s.id] = { ...s, shop_name: shopNameMap[s.id] || null }; });
-      (shops||[]).forEach(sh=>{ marketplaceSellerMapCache[sh.id] = { id:sh.id, ...(marketplaceSellerMapCache[sh.id]||{}), shop_name: sh.shop_name, theme_color: sh.theme_color, location_system: sh.location_system }; });
-    }
-    sellerMap = marketplaceSellerMapCache;
-  } else {
-    if(!marketplaceFeedCache.length){ box.innerHTML = `<p class="muted">${d.marketplaceEmpty}</p>`; return; }
-    list = marketplaceFeedCache.slice();
-    sellerMap = marketplaceSellerMapCache;
-  }
-  list.sort((a,b) => {
-    if(marketplaceSortMode === 'price_asc') return (a.price||0) - (b.price||0);
-    if(marketplaceSortMode === 'price_desc') return (b.price||0) - (a.price||0);
-    if(marketplaceSortMode === 'oldest') return new Date(a.created_at) - new Date(b.created_at);
-    return new Date(b.created_at) - new Date(a.created_at); // newest (défaut)
-  });
-  if(!list.length){ box.innerHTML = `<p class="muted">${d.mktNoResults}</p>`; return; }
-  if(marketplaceSortMode === 'newest' || marketplaceSortMode === 'oldest') list = sortPhotosFirst(list);
-  box.innerHTML = list.map(l => mktCardHtml(l, sellerMap, (q || catIds) ? new Set() : marketplaceUnreadSet)).join('');
-}
-function toggleMktFilterMenu(){ const c = $('mktCatMenu'); if(c) c.hidden = true; $('mktFilterMenu').hidden = !$('mktFilterMenu').hidden; }
-document.addEventListener('click', (e) => {
-  const menu = $('mktFilterMenu');
-  if(!menu || menu.hidden) return;
-  if(!menu.contains(e.target) && !e.target.closest('#mktFilterBtn')) menu.hidden = true;
-});
-function setMarketplaceSort(mode){
-  marketplaceSortMode = mode;
-  document.querySelectorAll('#mktFilterMenu button').forEach(b => b.classList.toggle('active', b.dataset.sort === mode));
-  $('mktFilterMenu').hidden = true;
-  applyMarketplaceFilters();
-}
 // --- FEED "RESSOURCES DEMANDÉES" (coté client) : ce que les vendeurs cherchent à acheter ---
 let resourceRequestsFeedCache = [];
 let myOpenRequestsCache = [];
 let resourceRequestsSellerMapCache = {};
 let resourceRequestsShopMapCache = {};
-let resourceRequestsUnreadSetCache = new Set();
 // carte « objet recherché » : même composant, sans visuel ni étiquette de système
 function wantedCardHtml(r, o){
   const d = T[LANG];
@@ -3400,81 +2978,24 @@ function wantedProposeBtn(r){
   if(session.user.id === r.seller_id) return '';
   return `<button type="button" class="btn-primary" onclick="openResourceOfferModal(this)" data-request-id="${r.id}" data-item-name="${escHtml(r.item_name)}" data-qty="${escHtml(r.quantity)}" data-seller-id="${r.seller_id}">${d.ttHaveIt}</button>`;
 }
-function resourceRequestCardHtml(r){
-  const d = T[LANG];
-  const who = { ...(resourceRequestsSellerMapCache[r.seller_id] || {}), ...(resourceRequestsShopMapCache[r.seller_id] || {}) };
-  const isNew = resourceRequestsUnreadSetCache.has(r.id);
-  return wantedCardHtml(r, { attrs: isNew ? ` onmouseenter="markResourceRequestSeen('${r.id}', this)"` : '', side: cardNewDot(isNew),
-    by: cardByHtml(r.seller_id, who, d.ttBy), acts: wantedProposeBtn(r) });
-}
 async function loadResourceRequestsFeed(){
-  const box = $('resourceRequestsFeed'); if(!box) return;
-  const d = T[LANG];
-  box.innerHTML = `<p class="muted">…</p>`;
   const { data, error } = await sb.from('resource_requests').select('*').eq('status','open').order('created_at',{ascending:false}).limit(50);
-  if(error){
-    if(!session){ box.innerHTML = `<div class="tt-lock"><p>${d.ttWantedLocked}</p><button type="button" class="tt-btn" onclick="needLogin('offer')">${d.ttCtaLogin}</button></div>`; return; }
-    box.textContent = error.message; return;
-  }
+  if(error) return;
   const rows = (data || []).filter(r => !session || r.seller_id !== session.user.id);
   resourceRequestsFeedCache = rows;
   myOpenRequestsCache = session ? (data || []).filter(r => r.seller_id === session.user.id) : [];   // les miennes : visibles dans le Market pour pouvoir les retirer
-  const currentIds = new Set(rows.map(r=>r.id));
   if(session){
-    // Nettoie les notifications "ressource demandée" orphelines (requête close/supprimée depuis) pour
-    // que la pastille de l'onglet ne reste pas bloquée sur une carte qui n'existe plus.
-    const { data: unreadRowsAll } = await sb.from('notifications').select('id,ref_id').eq('user_id',session.user.id).eq('category','client_resources').eq('read',false);
-    const staleNotifIds = (unreadRowsAll||[]).filter(n => !n.ref_id || !currentIds.has(n.ref_id)).map(n=>n.id);
-    if(staleNotifIds.length){
-      await sb.from('notifications').update({read:true}).in('id', staleNotifIds);
-      refreshNotifBadges();
-    }
+    const { data: unreadRows } = await sb.from('notifications').select('id,ref_id').eq('user_id',session.user.id).eq('category','client_resources').eq('read',false);
+    await clearStaleNotifs(unreadRows || [], new Set(rows.map(r=>r.id)));
   }
-  if(!rows.length){ box.innerHTML = `<p class="muted">${d.noOpenResourceRequests}</p>`; return; }
+  if(!rows.length) return;
   const sellerIds = [...new Set(rows.map(r=>r.seller_id))];
-  const [{ data: sellers }, { data: shops }, unreadRows] = await Promise.all([
+  const [{ data: sellers }, { data: shops }] = await Promise.all([
     sb.from('profiles').select('id,discord_username,rsi_handle').in('id', sellerIds),
-    sb.from('marketplace_shops').select('id,shop_name,theme_color,location_system').in('id', sellerIds),
-    session ? sb.from('notifications').select('ref_id').eq('user_id',session.user.id).eq('category','client_resources').eq('read',false).then(r=>r.data||[]) : []
+    sb.from('marketplace_shops').select('id,shop_name,theme_color,location_system').in('id', sellerIds)
   ]);
   resourceRequestsSellerMapCache = {}; (sellers||[]).forEach(s=>resourceRequestsSellerMapCache[s.id]=s);
   resourceRequestsShopMapCache = {}; (shops||[]).forEach(s=>resourceRequestsShopMapCache[s.id]=s);
-  resourceRequestsUnreadSetCache = new Set(unreadRows.map(n=>n.ref_id));
-  box.className = 'resource-request-grid';
-  applyResourceRequestsFilter();
-}
-let resourceRequestsSearchDebounceTimer = null;
-function onResourceRequestsSearchInput(){
-  clearTimeout(resourceRequestsSearchDebounceTimer);
-  resourceRequestsSearchDebounceTimer = setTimeout(applyResourceRequestsFilter, 200);
-}
-function applyResourceRequestsFilter(){
-  const box = $('resourceRequestsFeed'); if(!box) return;
-  const d = T[LANG];
-  const searchInput = $('resourceRequestsSearchInput');
-  const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
-  const list = q ? resourceRequestsFeedCache.filter(r => (r.item_name||'').toLowerCase().includes(q)) : resourceRequestsFeedCache;
-  if(!list.length){ box.innerHTML = `<p class="muted">${q ? d.mktNoResults : d.noOpenResourceRequests}</p>`; return; }
-  box.innerHTML = list.map(resourceRequestCardHtml).join('');
-}
-async function markResourceRequestSeen(reqId, cardEl){
-  const dot = cardEl.querySelector('.new-order-dot');
-  if(!dot) return;
-  dot.remove();
-  cardEl.onmouseenter = null;
-  if(!session) return;
-  await sb.from('notifications').update({read:true}).eq('user_id',session.user.id).eq('category','client_resources').eq('ref_id', reqId).eq('read',false);
-  refreshNotifBadges();
-}
-async function markListingSeen(listingId, cardEl){
-  const dot = cardEl.querySelector('.new-order-dot');
-  if(!dot) return;
-  dot.remove();
-  cardEl.onmouseenter = null;
-  marketplaceUnreadSet.delete(listingId);
-  if(!session) return;
-  await sb.from('notifications').update({read:true}).eq('user_id',session.user.id).eq('category','client_new_listing').eq('ref_id', listingId).eq('read',false);
-  refreshNotifBadges();
 }
 // --- PROPOSITION DE FOURNITURE (un client répond à une "ressource demandée" d'un vendeur) ---
 let resourceOfferModalRequestId = null;
@@ -3724,7 +3245,6 @@ function startPixelScene(layer, kind){
   const inst = { canvas, W:0, H:0, p:2, items:[], parts:[], spawnT:0, color:'#fff', colorAge:99, ready:false, S:{} };
   const burst = (x, y, n, sp, life, type) => { for(let i=0;i<n;i++){ const a = rnd(0, 6.283), v = rnd(.35,1)*sp; inst.parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, age:0, life:rnd(.6,1)*life, s:Math.random()<.35 ? inst.p*1.5 : inst.p, type:type||'px' }); } };
   const star4 = (x, y, r) => { ctx.beginPath(); ctx.moveTo(x, y-r); ctx.quadraticCurveTo(x, y, x+r, y); ctx.quadraticCurveTo(x, y, x, y+r); ctx.quadraticCurveTo(x, y, x-r, y); ctx.quadraticCurveTo(x, y, x, y-r); ctx.fill(); };
-  const easeBack = t => { const c = 1.9; return 1 + (c+1)*Math.pow(t-1,3) + c*Math.pow(t-1,2); };
   const reset = () => {
     const { W, H, p } = inst; inst.items = []; inst.parts = []; inst.spawnT = 0; inst.S = {};
     if(kind === 'skyline'){
@@ -4104,7 +3624,6 @@ function startPixelScene(layer, kind){
     cx = Math.max(hw, Math.min(W - hw, cx)); cy = Math.max(hh, Math.min(H - hh, cy)); const rk = Math.max(0, Math.min(1, (z - 1)/.25));
     ctx.save(); ctx.translate(W/2 + (shk ? rnd(-shk, shk) : 0), H/2 + (shk ? rnd(-shk, shk) : 0)); if(rot) ctx.rotate(rot*rk); ctx.scale(z, z); ctx.translate(-cx, -cy); inst.camOn = true;
   };
-  const sm3 = k => { k = Math.min(1, Math.max(0, k)); return k*k*(3 - 2*k); };
   inst.step = (dt, now) => {
     const w = layer.clientWidth, h = layer.clientHeight;
     if(!w || !h) return;
@@ -4585,7 +4104,7 @@ function startPixelScene(layer, kind){
       // spores qui montent
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; S.spores.forEach(s2 => { s2.y -= s2.v*dt; s2.x += Math.sin(t*.6 + s2.ph)*6*dt; if(s2.y < 220){ s2.y = rnd(700, 1080); s2.x = rnd(880, 1920); } wht(.15 + .45*Math.max(0, Math.sin(t*1.8 + s2.ph))); ctx.fillRect(s2.x, s2.y, s2.r, s2.r); }); ctx.restore();
       // ----- filon à miner + cycle : minage, éclatement, repousse -----
-      const NX = 1016, NY = 790, mining = ph > .8 && ph < 6.6, grow = ph >= 8 ? Math.min(1, (ph - 8)/2) : ph < .8 ? 1 : 0, shr = ph < .8 ? 1 : ph < 6.6 ? 1 - .6*(ph - .8)/5.8 : 0, sc2 = ph >= 8 ? .4*grow + .6*grow*grow*0 + 0 : shr;
+      const NX = 1016, NY = 790, mining = ph > .8 && ph < 6.6, grow = ph >= 8 ? Math.min(1, (ph - 8)/2) : ph < .8 ? 1 : 0, shr = ph < .8 ? 1 : ph < 6.6 ? 1 - .6*(ph - .8)/5.8 : 0;
       if(ph < S.lastPh){ S.chunks = []; } S.lastPh = ph;
       if(ph >= 6.6 && !S.burst){ S.burst = 1; for(let i=0;i<14;i++){ const a = rnd(-2.6, -.5), v = rnd(120, 380); S.chunks.push({ x:NX, y:NY - 40, vx:Math.cos(a)*v, vy:Math.sin(a)*v, r:rnd(5, 11), rot:rnd(0, 6), vr:rnd(-5, 5), age:0 }); } for(let i=0;i<40;i++){ const a = rnd(0, 6.283), v = rnd(80, 420); S.sparks.push({ x:NX, y:NY - 40, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 80, age:0, life:rnd(.4, 1) }); } }
       if(ph < 6.6) S.burst = 0;
@@ -5562,7 +5081,7 @@ function updateListingLivePreview(){
     tags: listingTagsArray(),
     photo_url: photoUrl
   };
-  box.innerHTML = mktCardHtml(fakeListing, previewSellerMap(), null);
+  box.innerHTML = mktCardHtml(fakeListing, previewSellerMap());
   disablePreviewCardInteractions(box);
   if(hadCard) previewTick(box); else previewFx(box, true);
 }
@@ -5625,7 +5144,6 @@ async function openListingById(id, type){
 // Applique la couleur d'accent + la texture de la boutique du vendeur sur l'encadré qui entoure la photo
 // de la page détail (mêmes réglages que sur sa page boutique). Un jeton (listingDetailTextureToken) évite
 // qu'une réponse réseau en retard n'écrase l'encadré si le client a déjà ouvert une autre annonce entre-temps.
-let listingDetailTextureToken = 0;
 // Fiche détail d'une annonce ou d'un blueprint : photo à gauche, achat à droite, puis description, déroulé
 // d'un échange et autres annonces du même shop. Couleur du shop sur le bloc d'achat et la carte vendeur.
 const LD_DELIV_ICON = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="4" width="9" height="7"/><rect x="10" y="6" width="3" height="5"/><rect x="13" y="8" width="2" height="3"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/></g></svg>`;
@@ -5712,7 +5230,7 @@ function renderListingDetailView(entry){
       <section class="ld-block"><h2>${d.ldDescT}</h2><div class="ld-desc${l.description ? '' : ' muted'}">${l.description ? escHtml(l.description) : d.detailNoDescription}</div></section>
       <section class="ld-block"><h2>${d.ldHowT}</h2>${ldStepsHtml('listing')}</section>
     </div>
-    ${ldMoreHtml(others, x => mktCardHtml(x, marketplaceSellerMapCache || {}, null), d.ldMoreFrom.replace('{s}', escHtml((seller && seller.shop_name) || '')))}`;
+    ${ldMoreHtml(others, x => mktCardHtml(x, marketplaceSellerMapCache || {}), d.ldMoreFrom.replace('{s}', escHtml((seller && seller.shop_name) || '')))}`;
   ldLoadSellerLogo(l.seller_id);
 }
 function renderBlueprintDetailView(entry){
@@ -6613,14 +6131,6 @@ function currentShopTextureKey(){
   const found = SHOP_TEXTURE_PRESETS.find(t => layer.classList.contains(t.cls));
   return found ? found.key : 'none';
 }
-const SHOP_UPVOTE_FX_CONFIG = {
-  dots:    { cls:'shop-upvote-fx-dot',  count:14, spawn:'radial',   distMin:30, distMax:68 },
-  scan:    { cls:'shop-upvote-fx-scan', count:9,  spawn:'horizontal', distMin:60, distMax:130 },
-  grid:    { cls:'shop-upvote-fx-grid', count:10, spawn:'radial8',  distMin:30, distMax:60 },
-  diag:    { cls:'shop-upvote-fx-diag', count:12, spawn:'diagonal', distMin:38, distMax:76 },
-  glow:    { cls:'shop-upvote-fx-node', count:8,  spawn:'radial8',  distMin:26, distMax:56 },
-  noise:   { cls:'shop-upvote-fx-noise', count:18, spawn:'random',  distMin:14, distMax:44 },
-};
 // Animation du bouton upvote sur la page boutique : par défaut (pas de texture choisie) on garde la
 // flamme 8-bit existante ; sinon, un effet différent par texture.
 
@@ -6723,7 +6233,7 @@ const SW_THEMES = ['default','neon','terminal','paper','corners','scan','grid','
 const SW_DS = ['line','thick','dashed','dots','double','pixel','hazard','fade'];
 const SW_COLORS = ['', '#ffb020', '#4da3ff', '#3dff7a', '#ff4d6d', '#a56bff', '#4dd9c0'];
 const SW_MAXCOLS = 4, SW_MINW = 3, SW_MAXCUSTOM = 6;
-let swLayout = null, swSaved = null, swEditing = false, swOwner = false, swShop = null, swSel = null, swRO = null, swRAF = 0, swDrag = null, swScrollTimer = null, swMobileCache = null, swPC = null, swMC = null, swES = null, swPW = 390, swTouch = null;
+let swLayout = null, swEditing = false, swOwner = false, swShop = null, swSel = null, swRO = null, swRAF = 0, swDrag = null, swScrollTimer = null, swMobileCache = null, swPC = null, swMC = null, swES = null, swPW = 390, swTouch = null;
 const swCustom = {};
 const swMQ = window.matchMedia ? window.matchMedia('(max-width:720px)') : { matches:false, addEventListener(){} };
 function swMobile(){ return !!swMQ.matches; }
@@ -7596,14 +7106,6 @@ async function createResourceRequest(){
   routeApp(); actionGo('wanted');
 }
 let myResourceRequestsCache = [];
-async function loadMyDesiredItems(){
-  const box = $('myDesiredList'); if(!box || !session) return;
-  const d = T[LANG];
-  const { data, error } = await sb.from('resource_requests').select('*').eq('seller_id', session.user.id).order('created_at',{ascending:false});
-  if(error){ box.textContent = error.message; return; }
-  myResourceRequestsCache = data || [];
-  box.innerHTML = myResourceRequestsCache.length ? myResourceRequestsCache.map(r => ownResourceRequestCardHtml(r)).join('') : `<p class="muted">${d.noMyDesired}</p>`;
-}
 function ownResourceRequestCardHtml(r){
   return wantedCardHtml(r, { attrs:` data-request="${r.id}"`, acts:`<button type="button" class="btn-secondary is-danger" onclick="deleteResourceRequest('${r.id}')">${T[LANG].deleteListingBtn}</button>` });
 }
@@ -7637,7 +7139,6 @@ async function deleteResourceRequest(id){
   myOpenRequestsCache = myOpenRequestsCache.filter(x => x.id !== id);
   await loadMyResourceRequests();
   refreshShopAllResourcesFullIfOpen();
-  if($('myDesiredList') && !$('view-client-dash').hidden) loadMyDesiredItems();
   return true;
 }
 async function loadCourierData(){
@@ -8916,36 +8417,7 @@ function renderSellerRequestCard(){
 }
 // postuler passe toujours par le formulaire (message de motivation + charte, cu-courier.js) ; la base refuse une demande sans message
 function requestCourier(){ if(session && window.CUCourier) window.CUCourier.apply(); }
-// --- PUB "DEVENIR COURSIER" (bannière sur le dashboard client) ---
-function renderCourierAd(boxId){
-  const box = $(boxId || 'courierAdCard'); if(!box || !profile) return;
-  if(profile.role === 'admin' || profile.is_courier){ box.hidden = true; return; }
-  const d = T[LANG];
-  box.hidden = false;
-  const courierAdLogo = `
-    <div class="logo-icon-wrap">
-      <svg class="logo-anim-hero" viewBox="0 0 1260 750" role="img" aria-label="Couriers United"><use href="#cuLogoStatic"/></svg>
-      <svg class="logo-star s1" viewBox="0 0 7 7" shape-rendering="crispEdges"><use href="#cuStar"/></svg>
-      <svg class="logo-star s2" viewBox="0 0 7 7" shape-rendering="crispEdges"><use href="#cuStar"/></svg>
-      <svg class="logo-star s3" viewBox="0 0 7 7" shape-rendering="crispEdges"><use href="#cuStar"/></svg>
-    </div>`;
-  if(profile.courier_request === 'pending'){
-    box.innerHTML = `
-      <div class="courier-ad-icon">${courierAdLogo}</div>
-      <div class="courier-ad-text"><strong>${d.courierAdTitle}</strong><p>${d.courierPending}</p></div>
-    `;
-  } else {
-    box.innerHTML = `
-      <div class="courier-ad-icon">${courierAdLogo}</div>
-      <div class="courier-ad-text"><strong>${d.courierAdTitle}</strong><p>${d.courierAdSub}</p></div>
-      <button class="btn-secondary" onclick="requestCourier()">${d.courierAdBtn}</button>
-    `;
-  }
-}
-// --- PUB "OUVRE / REPRENDS TON SHOP" (côté client) + RAPPEL VENDEUR (sur son propre shop) ---
-// Tout le monde peut ouvrir un shop. La pub apparaît quand le joueur n'a aucune annonce ni blueprint en ligne :
-//   - pas de shop  -> "Ouvre ton shop"      - shop vide -> "Reprends ton shop"
-// Le rappel vendeur apparaît sur son shop quand sa dernière annonce date de plus de SHOP_STALE_DAYS jours.
+// --- RAPPEL VENDEUR (sur son propre shop) : quand sa dernière annonce date de plus de SHOP_STALE_DAYS jours ---
 const SHOP_STALE_DAYS = 14;
 let myShopStateCache = null, myShopStateAt = 0;
 async function getMyShopState(force){
@@ -8969,7 +8441,6 @@ function shopAdDismissed(key, days){
 function dismissShopAd(key, boxId){
   try{ localStorage.setItem('cuAdX_' + key, String(Date.now())); }catch(e){}
   const box = $(boxId); if(box) box.hidden = true;
-  if(key === 'client') ['sellerAdCard','mktShopAdCard'].forEach(id => { const b = $(id); if(b) b.hidden = true; });
 }
 const SHOP_AD_ICON = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="2" width="14" height="2"/><rect x="1" y="4" width="2" height="3"/><rect x="5" y="4" width="2" height="3"/><rect x="9" y="4" width="2" height="3"/><rect x="13" y="4" width="2" height="3"/><rect x="2" y="7" width="12" height="1"/><rect x="2" y="8" width="1" height="7"/><rect x="13" y="8" width="1" height="7"/><rect x="2" y="14" width="12" height="1"/><rect x="4" y="9" width="3" height="5"/><rect x="9" y="9" width="3" height="3"/></g></svg>`;
 function shopAdHtml(o){
@@ -8977,23 +8448,6 @@ function shopAdHtml(o){
     <div class="shop-ad-tx"><span class="shop-ad-k">${o.k}</span><div class="shop-ad-t">${o.t}</div><div class="shop-ad-s">${o.s}</div></div>
     <button type="button" class="shop-ad-cta" onclick="${o.go}">${o.cta}</button>
     <button type="button" class="shop-ad-x" onclick="dismissShopAd('${o.key}','${o.box}')" aria-label="${T[LANG].shAdClose}">✕</button>`;
-}
-async function renderSellerAd(boxId){
-  const ids = boxId ? [boxId] : ['sellerAdCard', 'mktShopAdCard'];
-  const boxes = ids.map(id => $(id)).filter(Boolean);
-  if(!boxes.length) return;
-  const hide = () => boxes.forEach(b => { b.hidden = true; });
-  if(!profile || !session || profile.role === 'admin' || !profile.is_seller || shopAdDismissed('client', 3)) return hide();
-  const st = await getMyShopState();
-  if(!st || st.items > 0) return hide();
-  const d = T[LANG];
-  boxes.forEach(box => {
-    const o = st.shopName
-      ? { k:d.shAdResumeK, t:d.shAdResumeT.replace('{shop}', escHtml(st.shopName)), s:d.shAdResumeS, cta:d.shAdResumeCta, go:"openSellerCreateOption('listing')" }
-      : { k:d.shAdOpenK, t:d.shAdOpenT, s:d.shAdOpenS, cta:d.shAdOpenCta, go:"setAdminView('seller')" };
-    box.innerHTML = shopAdHtml({ ...o, key:'client', box:box.id });
-    box.hidden = false;
-  });
 }
 async function renderSellerNudge(){
   const box = $('sellerNudgeCard'); if(!box) return;
@@ -9157,24 +8611,6 @@ function renderMsgPresence(){
 }
 function renderOnlineBadge(){
   const el = $('onlineCountLabel'); if(el) el.textContent = String(onlineUserIds.size);
-  refreshCouriersOnlineStat();
-}
-// « Coursiers en ligne » = coursiers marqués disponibles ET réellement connectés en ce moment (présence temps réel),
-// et non plus tous les coursiers disponibles (même déconnectés).
-function couriersOnlineCountQuery(){
-  const ids = Array.from(onlineUserIds || []);
-  if(!ids.length) return Promise.resolve({ count:0 });
-  return sb.from('profiles').select('id',{count:'exact',head:true}).eq('available_for_delivery', true).in('id', ids);
-}
-let couriersOnlineStatT = null;
-function refreshCouriersOnlineStat(){
-  clearTimeout(couriersOnlineStatT);
-  couriersOnlineStatT = setTimeout(async () => {
-    const box = $('clientHomeStats'); if(!box || !box.children.length) return;
-    const { count } = await couriersOnlineCountQuery();
-    const v = box.children[3] && box.children[3].querySelector('.mk-stat-v');
-    if(v && typeof count === 'number') v.textContent = count;
-  }, 400);
 }
 function toggleOnlinePanel(){
   const panel = $('onlinePanel');
@@ -9263,7 +8699,6 @@ async function toggleAvailForDelivery(){
   dutyBusy = false;
   if(error){ profile.available_for_delivery = !newVal; renderCourierAvailToggle(); alert('Erreur : ' + error.message); return; }
   renderCourierAvailToggle();
-  try{ if(typeof refreshCouriersOnlineStat === 'function') refreshCouriersOnlineStat(); }catch(e){}
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.cu-duty[data-duty]'); if(!b) return;
@@ -9362,7 +8797,6 @@ function subscribeProfileChannel(){
       checkCourierNotification();
       updateProfileChip();
       if(!$('view-profile').hidden) renderProfileView();
-      if(!$('view-client-dash').hidden){ renderCourierAd(); renderSellerAd(); }
       renderCourierAvailToggle();
       if(profile && profile.role === 'admin' && !$('view-admin-dash').hidden){ loadAdmin(); }
     })
@@ -9540,7 +8974,8 @@ async function initAuth(){
     const wasLoggedIn = !!session;
     const prevUserId = session && session.user ? session.user.id : null;
     session = s2;
-    await loadProfile();
+    // premier signal de Supabase : le profil vient d'être lu juste au-dessus
+    if(!(event === 'INITIAL_SESSION' && profile && s2 && s2.user && s2.user.id === profile.id)) await loadProfile();
     if(event === 'SIGNED_OUT'){ window.__keepFormState = true; setTimeout(() => { window.__keepFormState = false; }, 0); hasBooted = false; unsubscribeProfileChannel(); unsubscribeNotifChannel(); unsubscribePresenceChannel(); unsubscribeDataChannels(); routeApp(); return; }
     if(event === 'SIGNED_IN' && !wasLoggedIn){
       trackEvent('signed_in', true);

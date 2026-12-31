@@ -173,7 +173,7 @@
     var ro = w.ResizeObserver ? new ResizeObserver(fit) : null; if(ro) ro.observe(view); else w.addEventListener('resize', fit);
     var vis = function(){ sync(); }; d.addEventListener('visibilitychange', vis);
     if(!wanted) T = 3.2; fit(); paint(); sync();
-    return el.__film = { play:function(){ wanted = true; sync(); }, pause:function(){ wanted = false; sync(); }, seek:seek, at:function(x){ if(x != null){ T = x; paint(); S.draw(T, clk); } return T; }, focus:function(){ pp.focus({ preventScroll:true }); },
+    return { play:function(){ wanted = true; sync(); }, pause:function(){ wanted = false; sync(); }, seek:seek, at:function(x){ if(x != null){ T = x; paint(); S.draw(T, clk); } return T; }, focus:function(){ pp.focus({ preventScroll:true }); },
       destroy:function(){ dead = true; if(mini) mini.stop(); playing = false; cancelAnimationFrame(raf); if(io) io.disconnect(); if(ro) ro.disconnect(); d.removeEventListener('visibilitychange', vis); el.innerHTML = ''; } };
   }
   w.CUOvFilm = { mount:mount };

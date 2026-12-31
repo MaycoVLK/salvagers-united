@@ -395,6 +395,5 @@
     });
   }
   window.CURanks = { svg:rankSvg, of:rankOf, label:function(k){ var L = (window.CU && window.CU.lang() === 'en') ? 'en' : 'fr'; try{ var t = T[LANG]; var v = (t.sellerRankLabels && t.sellerRankLabels[k]) || (t.rankLabels && t.rankLabels[k]); if(v) return v; }catch(e){} return RANK_LBL[L][k] || k; }, JOBBER:JOBBER_RANKS };
-  window.CUFrames = { apply:applyFrame, keys:Object.keys(F) };
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
 })();

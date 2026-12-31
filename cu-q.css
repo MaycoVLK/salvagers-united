@@ -31,13 +31,12 @@ html[data-da="quantum"]{
   --q-ink:#ece8e1;
   --q-void:#07080a;
   --f-hud:'CU Cond', 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --f-head:var(--f-hud);
   --ls-hud:.08em;
 
   --bg:#07080a; --bg2:#0b0c0f;
   --panel:#0f1013; --panel-2:#15171b;
   --line:rgb(var(--kw, 236 232 225) / .11); --line-2:rgb(var(--kw, 236 232 225) / .24);
-  --border:var(--line); --border-2:var(--line-2); --hull:var(--panel);
+  --border:var(--line); --hull:var(--panel);
   --text:var(--q-ink); --text-2:#bdb9b1; --muted:#8e939a; --faint:#5d6269;
   --accent-dim:color-mix(in srgb, var(--accent) 32%, transparent);
   --accent-soft:color-mix(in srgb, var(--accent) 12%, transparent);
@@ -152,8 +151,6 @@ html[data-da="quantum"] .online-badge-dot{ background:var(--accent) !important; 
 html[data-da="quantum"] :is(.lb-seg, .dt-ampm-toggle, .lang-row){ border-color:var(--line); background:rgb(var(--kw, 236 232 225) / .03); clip-path:var(--clip-sm); }
 html[data-da="quantum"] :is(.lb-seg, .dt-ampm-toggle) button, html[data-da="quantum"] .lang-btn{ font-family:var(--f-hud) !important; font-weight:700 !important; font-size:.9rem !important; letter-spacing:.05em !important; }
 html[data-da="quantum"] :is(.mkt-tag, .listing-tag, .mk-chip, .lb-chip, .chip){ font-family:var(--f-mono) !important; font-weight:500 !important; font-size:.68rem !important; letter-spacing:.1em !important; }
-html[data-da="quantum"] .mk-chip{ clip-path:var(--clip-sm); }
-html[data-da="quantum"] .mk-chip:is(.on, :hover){ color:var(--q-ink) !important; border-color:var(--line-2) !important; background:rgb(var(--kw, 236 232 225) / .08) !important; }
 
 /* ---------- 7. Onglets : texte simple, rail d'accent qui glisse (cu-q.js pose .q-rail) ---------- */
 html[data-da="quantum"] :is(.tabs, .tabs-client):not([hidden]){ position:relative; border-bottom:1px solid var(--line) !important; }
@@ -247,8 +244,6 @@ html[data-da="quantum"] .q-tilt.q-live{ transition:transform .08s linear; }
 html[data-da="quantum"] .q-hold{ position:relative; overflow:hidden; isolation:isolate; touch-action:none; user-select:none; }
 html[data-da="quantum"] .q-hold::before{ content:""; position:absolute; inset:0; z-index:-1; background:rgba(255,255,255,.35); transform-origin:left; transform:scaleX(var(--q-p, 0)); }
 html[data-da="quantum"] .q-hold-hint{ display:block; margin-top:10px; font-family:var(--f-mono); font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); text-align:right; }
-/* titre qui se décrypte : largeur fixe pendant l'effet */
-.q-dc{ font-variant-numeric:tabular-nums; }
 /* entrée des pages : montée + mise au point */
 html[data-da="quantum"] #app section:not([hidden]){ animation:qIn .55s var(--ease) both; }
 html[data-da="quantum"] .q-scan{ position:fixed; left:0; right:0; top:0; height:180px; z-index:57; pointer-events:none;
@@ -432,31 +427,11 @@ html[data-da="quantum"] .cu-hero .cu-scene{ display:none !important; }
   html[data-da="quantum"] .cu-hero-a{ margin-top:16px !important; flex-wrap:wrap; }
 }
 
-/* le pont (dashboard) : la mission en cours sur une plaque chaude, la route à droite */
-html[data-da="quantum"] .cu-hero.cu-home-head{ position:relative; isolation:isolate; grid-template-columns:minmax(0,1fr) minmax(0,520px) !important; align-items:stretch; gap:0; padding:0 !important; margin:0 0 30px !important; min-height:300px; overflow:hidden; clip-path:var(--clip);
-  background:radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--accent) 14%, var(--ks, #121317)), var(--ks, #0c0d10) 60%); box-shadow:inset 0 0 0 1px var(--line); }
-html[data-da="quantum"] .cu-hero.cu-home-head::before{ content:none; }
-html[data-da="quantum"] .cu-home-head .cu-hero-copy{ padding:28px 30px; grid-template-columns:minmax(0,1fr); grid-template-areas:"k" "t" "l" "a"; align-content:start; row-gap:0; }
-html[data-da="quantum"] .cu-home-head .cu-kicker{ margin:0 0 16px; }
-html[data-da="quantum"] .cu-home-head .cu-hero-t{ font-size:clamp(2.6rem, 1.4rem + 2.8vw, 4.4rem) !important; }
-html[data-da="quantum"] .cu-home-head .cu-hero-t span{ color:var(--accent); text-shadow:var(--glow); }
-html[data-da="quantum"] .cu-home-head .cu-hero-l{ display:block; margin-top:16px; font-size:1.05rem; color:var(--text-2); }
-html[data-da="quantum"] .cu-home-head .cu-hero-a{ margin-top:26px !important; justify-self:start; }
-html[data-da="quantum"] .cu-home-head .cu-scene{ display:block !important; margin:0; height:auto; border:0 !important; border-left:1px solid var(--line) !important; background:none !important; box-shadow:none !important; transform:none !important; clip-path:none; }
-html[data-da="quantum"] .cu-home-head .cu-scene:hover{ transform:none; }
-html[data-da="quantum"] .cu-home-head .cu-scene svg{ width:100%; height:100%; }
-html[data-da="quantum"] .cu-home-head .cu-scene .cs-grid{ opacity:.35; }
-@media (max-width:1099.98px){ html[data-da="quantum"] .cu-hero.cu-home-head{ grid-template-columns:minmax(0,1fr) !important; } html[data-da="quantum"] .cu-home-head .cu-scene{ display:none !important; } }
 
 /* ---------- 13.4 Chiffres clés : grands chiffres, pas de boîtes ---------- */
 html[data-da="quantum"] .mk-stats:not([hidden]){ background:none !important; border:0 !important; border-top:1px solid var(--line) !important; border-bottom:1px solid var(--line) !important; }
-html[data-da="quantum"] .mk-stats .mk-stat{ background:none !important; border:0 !important; padding:22px 26px !important; display:flex; flex-direction:column-reverse; gap:10px; position:relative; }
-html[data-da="quantum"] .mk-stats .mk-stat + .mk-stat::before{ content:""; position:absolute; left:0; top:22px; bottom:22px; width:1px; background:var(--line); }
 html[data-da="quantum"] .mk-stat-v{ font-family:var(--f-hud) !important; font-weight:800 !important; font-size:3.4rem !important; line-height:.85 !important; letter-spacing:0 !important; }
 html[data-da="quantum"] .mk-stat-v.green{ color:var(--q-ink) !important; }
-html[data-da="quantum"] .mk-stat-l{ font-size:.68rem !important; }
-@media (min-width:900px){ html[data-da="quantum"] #clientHomeStats:not([hidden]){ grid-template-columns:repeat(4, minmax(0,1fr)) !important; }
-  html[data-da="quantum"] #clientHomeStats .mk-stat{ border:0 !important; } }
 
 html[data-da="quantum"] .cu-strip{ background:none; border:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
 html[data-da="quantum"] .cu-strip > div{ border-right:0; position:relative; padding:20px 26px; display:flex; flex-direction:column-reverse; gap:10px; }
@@ -474,7 +449,6 @@ html[data-da="quantum"] .cu-sec-k{ background:none !important; padding:0 !import
 html[data-da="quantum"] .cu-sec-tt h2{ font-size:2.3rem !important; letter-spacing:.01em !important; line-height:.9; }
 html[data-da="quantum"] .cu-sec-tt p{ margin-top:8px; color:var(--muted); font-size:1rem; }
 html[data-da="quantum"] .cu-sec-h .mk-link{ align-self:flex-end; }
-html[data-da="quantum"] .cu-dsec + .cu-dsec, html[data-da="quantum"] .cu-dsec{ margin-top:40px; }
 @media (max-width:899.98px){ html[data-da="quantum"] .cu-sec-k{ font-size:3rem !important; } html[data-da="quantum"] .cu-sec-tt h2{ font-size:1.6rem !important; } }
 
 /* ---------- 13.6 Cartes : plaques holo (lueur qui suit la souris, montée au survol) ---------- */
@@ -486,7 +460,6 @@ html[data-da="quantum"] .ds-card:hover{ border-color:var(--line-2) !important; }
 html[data-da="quantum"] .ds-card img{ transition:transform .8s var(--ease), filter .4s; }
 html[data-da="quantum"] .ds-card:hover img{ transform:scale(1.06); filter:saturate(1.15); }
 html[data-da="quantum"] .mk-box{ transition:border-color .3s; }
-html[data-da="quantum"] .mk-cta-card .t{ font-family:var(--f-hud); font-weight:800; font-size:2rem; line-height:.9; letter-spacing:.01em; }
 
 /* ---------- 13.7 Pied de page : une ligne sobre ---------- */
 html[data-da="quantum"] body.cu-shell .wrap > footer, html[data-da="quantum"] body.cu-shell .cu-legal, html[data-da="quantum"] body.cu-shell .uex-credit{ opacity:.7; }
@@ -497,8 +470,6 @@ html[data-da="quantum"] .q-rise{ animation:qRise .85s var(--ease) both; animatio
 html[data-da="quantum"] .q-rise .cu-hero-t{ animation:qType .9s var(--ease) both; animation-delay:calc(var(--qi, 0) * 85ms + 220ms); }
 @keyframes qRise{ from{ opacity:0; transform:translateY(46px); filter:blur(10px); } to{ opacity:1; transform:none; filter:none; } }
 @keyframes qType{ from{ opacity:0; letter-spacing:.3em; filter:blur(12px); } to{ opacity:1; filter:none; } }
-@keyframes qHolo{ 0%{ opacity:0; transform:perspective(1300px) rotateY(-40deg) rotateX(12deg) scale(.9); filter:brightness(3) blur(6px); }
-  40%{ opacity:.6; } 60%{ opacity:.2; } 75%{ opacity:1; } 100%{ opacity:1; transform:perspective(1300px) rotateY(-15deg) rotateX(5deg); filter:none; } }
 html[data-da="quantum"] #app section:not([hidden]){ animation:none; }
 
 /* =====================================================================

@@ -37,14 +37,6 @@
       if((f0 > 0 && this.b[this.ep + dr - 1] === pw) || (f0 < 7 && this.b[this.ep + dr + 1] === pw)) ep = sqName(this.ep); }
     return rows.join('/') + ' ' + this.turn + ' ' + (c || '-') + ' ' + ep + ' ' + this.half + ' ' + this.full;
   };
-  Pos.fromFen = function(fen){
-    var p = new Pos(), a = fen.trim().split(/\s+/), rows = a[0].split('/');
-    p.b.fill(null);
-    for(var i = 0; i < 8; i++){ var r = 7 - i, f = 0; for(var k = 0; k < rows[i].length; k++){ var ch = rows[i][k]; if(/\d/.test(ch)) f += +ch; else { p.b[r * 8 + f] = ch; f++; } } }
-    p.turn = a[1] || 'w'; var c = a[2] || '-'; p.cast = { K:c.indexOf('K') >= 0 ? 1 : 0, Q:c.indexOf('Q') >= 0 ? 1 : 0, k:c.indexOf('k') >= 0 ? 1 : 0, q:c.indexOf('q') >= 0 ? 1 : 0 };
-    p.ep = a[3] && a[3] !== '-' ? sqOf(a[3]) : -1; p.half = +(a[4] || 0); p.full = +(a[5] || 1);
-    p.hist = []; p.reps = {}; p.reps[p.key()] = 1; return p;
-  };
   // la case s est-elle attaquée par le camp by ?
   Pos.prototype.attacked = function(s, by){
     var b = this.b, f = s & 7, r = s >> 3, W = by === 'w', i, d, ff, rr, p;

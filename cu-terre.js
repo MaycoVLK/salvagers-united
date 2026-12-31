@@ -84,7 +84,6 @@ void main(){vec3 d=normalize(v.x*k.x*X+v.y*k.y*Y-Z);float h=max(d.z,0.);vec3 c=m
 const quad=vao([[new Float32Array([-1,-1,1,-1,-1,1,1,1]),2]]),fx=vao([[new Float32Array([-1,-1,0,1,-1,0,-1,1,0,1,1,0]),3]]),fxS=vao([[new Float32Array([-1,-1,1,1,-1,1,-1,1,1,1,1,1]),3]]);
 
 const pPar=prog(`layout(location=0)in vec4 a;layout(location=1)in vec4 c;uniform mat4 m;uniform float ht;out float k;out vec4 q;void main(){k=a.w;q=c;gl_Position=m*vec4(a.xy,a.z*${ZX.toFixed(1)}+2.+a.w*ht,1.);}`,`in float k;in vec4 q;out vec4 f;uniform float al,on;void main(){float z=q.a>.5&&abs(q.a-on)<.1?1.6:1.;f=vec4(q.rgb,min(1.,(k<.06?1.:pow(1.-k,1.8)*.5*z)*al));}`);
-const pCar=prog(`layout(location=0)in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`,`in vec2 v;out vec4 f;uniform sampler2D H;void main(){f=texture(H,v);}`);
 
 /* ---------- données ---------- */
 let globeV=null,nbG=0,gros=1,astre=null;const globes=new Map;

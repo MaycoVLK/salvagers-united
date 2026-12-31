@@ -6,7 +6,7 @@
    ===================================================================== */
 (function(){
   'use strict';
-  var d = document, w = window, V = '13', page = null, chessP = null;
+  var d = document, w = window, V = '14', page = null, chessP = null;
   var TX = {
     fr:{ who:'Qui veux-tu défier ?', whoPh:'Pseudo RSI ou Discord…', cancel:'Annuler', noOne:'Aucun joueur trouvé.', needLogin:'Connecte-toi pour défier un joueur.', err:'Ça n\'a pas marché. Réessaie dans un instant.',
       invT:'Défier aux échecs', invS:'Vous jouez chacun à votre rythme, même sur plusieurs jours. Ton adversaire reçoit l\'invitation dans sa messagerie. Couleurs tirées au sort.', send:'Lancer la partie',

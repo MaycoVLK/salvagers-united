@@ -27,10 +27,10 @@
   var HK = {}, LOADED = false;   // HK = branchements de cu-radio.js ; LOADED = la liste est arrivée
   var TX = {
     fr:{ k:'Radio', sts:'Stations', pick:'Choisis ta station', back:'Toutes les stations', openSt:'Ouvrir la station', playSt:'Écouter cette station', now:'En ce moment', tr:'Piste', air:'À l\'antenne', off:'En pause', ready:'Prêt à jouer', play:'Lecture', pause:'Pause', prev:'Titre précédent', next:'Titre suivant',
-      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', up:'À suivre', track:'Titre', playT:'Écouter', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres',
+      vol:'Volume', mute:'Couper le son', unmute:'Remettre le son', seek:'Position dans le titre', list:'Les titres', up:'À suivre', track:'Titre', open:'Ouvrir le lecteur', close:'Arrêter la radio', closeP:'Fermer le lecteur (la musique continue)', n:'{n} titres',
       mk:'Crée ta radio', mkS:'Ta pochette, tes morceaux (Suno…), jusqu\'à 10 titres. Validée par un admin avant d\'être à l\'antenne.', mine:'Ma radio', report:'Signaler cette radio', mkK:'Ta station', st1:'station', n1:'1 titre', load:'Chargement des stations…', none:'Aucune station à l\'antenne pour l\'instant.', none2:'Crée la première !' },
     en:{ k:'Radio', sts:'Stations', pick:'Pick your station', back:'All stations', openSt:'Open the station', playSt:'Play this station', now:'Now playing', tr:'Track', air:'On air', off:'Paused', ready:'Ready to play', play:'Play', pause:'Pause', prev:'Previous track', next:'Next track',
-      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', up:'Up next', track:'Track', playT:'Play', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks',
+      vol:'Volume', mute:'Mute', unmute:'Unmute', seek:'Track position', list:'Tracks', up:'Up next', track:'Track', open:'Open the player', close:'Stop the radio', closeP:'Close the player (music keeps playing)', n:'{n} tracks',
       mk:'Create your radio', mkS:'Your cover, your tracks (Suno…), up to 10 songs. Checked by an admin before going on air.', mine:'My radio', report:'Report this radio', mkK:'Your station', st1:'station', n1:'1 track', load:'Loading stations…', none:'No station on air yet.', none2:'Create the first one!' }
   };
   var IC = {

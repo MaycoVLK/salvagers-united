@@ -34,7 +34,7 @@
   var TX = {
     fr:{
       nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Raffinerie', map:'Map', company:'Ma boutique', org:'Organisation', rank:'Classement', admin:'Gestion', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Échecs', landing:'Accueil', more:'Plus' },
-      quai:'QUAI', cmd:'Où vas-tu ? Un objet, un joueur, une action…', create:'+ Créer', msg:'Messagerie', pirate:'Mode pirate', login:'Se connecter',
+      cmd:'Où vas-tu ? Un objet, un joueur, une action…', create:'+ Créer', msg:'Messagerie', pirate:'Mode pirate', login:'Se connecter',
       roles:{ admin:'Admin', courier:'Coursier', seller:'Vendeur', client:'Pilote' }, online:'en ligne', settings:'Profil et réglages',
       // pont
       arr:'Arrivée dans', start:'Départ dans', live:'En cours', since:'Parti depuis', follow:'Suivre en direct', see:'Voir', open:'Ouvrir',
@@ -63,7 +63,7 @@
     },
     en:{
       nav:{ orders:'Dashboard', market:'Market', jobs:'Jobs', trade:'Trade', refinery:'Refinery', map:'Map', company:'My shop', org:'Organization', rank:'Leaderboard', admin:'Manage', faq:'FAQ', ingame:'Overlay', radio:'Radio', arcade:'Chess', landing:'Home', more:'More' },
-      quai:'BAY', cmd:'Where to? An item, a player, an action…', create:'+ Create', msg:'Messages', pirate:'Pirate mode', login:'Sign in',
+      cmd:'Where to? An item, a player, an action…', create:'+ Create', msg:'Messages', pirate:'Pirate mode', login:'Sign in',
       roles:{ admin:'Admin', courier:'Courier', seller:'Seller', client:'Pilot' }, online:'online', settings:'Profile and settings',
       arr:'Arrival in', start:'Departure in', live:'Ongoing', since:'Started', follow:'Follow live', see:'View', open:'Open',
       route:{ k:'Current route · Trade', s1:'Loaded', s2:'Trip', s3:'Sale', done:'Route done', go:'View in Trade' },
@@ -452,14 +452,13 @@
   }
   // les cartes de commande du site (avec leurs actions) sont déplacées dans le pont
   function slotOrders(){
-    // la page des commandes range d'abord cette boîte dans sa section (cu-shell.js) : on attend que ce soit fait
     var slot = pontEl.querySelector('[data-sp-slot="orders"]'), box = $('clientCurrentOrders');
-    if(!orders().length || !$('cuD-cur')){ restoreOrders(); return; }
+    if(!orders().length){ restoreOrders(); return; }
     if(slot && box && box.parentNode !== slot) slot.appendChild(box);
   }
   function restoreOrders(){
-    var box = $('clientCurrentOrders'), home = $('cuD-cur'), no = $('cuNoOrders');
-    if(box && home && box.parentNode !== home) home.insertBefore(box, no && no.parentNode === home ? no : null);
+    var box = $('clientCurrentOrders'), home = $('clientTabDeliveries');
+    if(box && home && box.parentNode !== home) home.appendChild(box);
   }
 
   /* ================================================================== 02 · MARKET */
@@ -825,10 +824,10 @@
       main.hidden = true; paintTtl(); lastScr = null; lastHtml = '';
       // l'écran a déjà son propre en-tête de quai (Classement, FAQ, Gestion…) : pas de doublon
       // l'écran a son propre en-tête, ou c'est un parcours (il commence par sa barre d'étapes, comme Trade)
-      var own2 = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head, #app .cu-orgp, #app .ds-fn-rail'), function(h){ return h.offsetParent && h.getClientRects().length; });
+      var own2 = [].some.call(d.querySelectorAll('#app .cu-hero, #app .cu-arc-head, #app .cu-orgp, #app .ds-fn-rail'), function(h){ return h.offsetParent && h.getClientRects().length; });
       ttl.hidden = own2;
       d.body.classList.toggle('sp-nottl', own2);
-      if(!own2) requestAnimationFrame(function(){ if(S.scr) return; var again = [].some.call(d.querySelectorAll('#app .cu-hero:not(.cu-home-head), #app .cu-arc-head, #app .cu-orgp, #app .ds-fn-rail'), function(h){ return h.offsetParent; }); if(again){ ttl.hidden = true; d.body.classList.add('sp-nottl'); } });
+      if(!own2) requestAnimationFrame(function(){ if(S.scr) return; var again = [].some.call(d.querySelectorAll('#app .cu-hero, #app .cu-arc-head, #app .cu-orgp, #app .ds-fn-rail'), function(h){ return h.offsetParent; }); if(again){ ttl.hidden = true; d.body.classList.add('sp-nottl'); } });
       return;
     }
     ttl.hidden = true; main.hidden = false;
@@ -990,11 +989,13 @@
     app.insertBefore(top, bar ? bar.nextSibling : app.firstChild);
     app.insertBefore(ttl, top.nextSibling);
     app.insertBefore(main, ttl.nextSibling);
+    // mini lecteur flottant : visible partout quand la radio tourne et qu'aucun lecteur n'est à l'écran
+    if(w.CUMusic) w.CUMusic.pill(d.body, { lang:L, onOpen:function(){ w.CUMusic.panel(true, { lang:L }); } });
     [navMain, navFoot, top, ttl, main, tabbar, moreEl].forEach(function(x){ x.addEventListener('click', onClick); x.addEventListener('keydown', onKey); });
     main.addEventListener('input', onInput);
     // le site change d'écran, de données ou de langue : on redessine (au plus une fois par image)
     new MutationObserver(function(list){
-      for(var i = 0; i < list.length; i++){ var t = list[i].target; if((list[i].oldValue !== null) === t.hidden) continue; /* hidden réécrit à l'identique (le tableau de bord le fait chaque seconde) : rien à redessiner */ if(t === main || main.contains(t) || (tradeHost && tradeHost.contains(t)) || nav.contains(t) || top.contains(t) || ttl.contains(t)) continue; soon(); return; }
+      for(var i = 0; i < list.length; i++){ var t = list[i].target; if((list[i].oldValue !== null) === t.hidden) continue; /* hidden réécrit à l'identique) : rien à redessiner */ if(t === main || main.contains(t) || (tradeHost && tradeHost.contains(t)) || nav.contains(t) || top.contains(t) || ttl.contains(t)) continue; soon(); return; }
     }).observe(app, { attributes:true, attributeFilter:['hidden'], attributeOldValue:true, subtree:true });
     var st = $('cuSecTitle'); if(st) new MutationObserver(function(){ if(!st.__qrun) soon(); }).observe(st, { childList:true, characterData:true, subtree:true });
     new MutationObserver(function(){ pageForms(); }).observe(d.body, { childList:true });
@@ -1003,7 +1004,7 @@
     var cn = $('cuNav'); if(cn) new MutationObserver(soon).observe(cn, { attributes:true, attributeFilter:['class', 'hidden'], subtree:true });
     var mp = $('messagesPanel'); if(mp) new MutationObserver(function(){ paintTop(); if(!mp.hidden) setTimeout(msgAuto, 400); }).observe(mp, { attributes:true, attributeFilter:['hidden'] });
     ['cu-sell-route', 'cu-hot', 'cu-refinery', 'resize', 'cu-da'].forEach(function(ev){ w.addEventListener(ev, function(){ lastHtml = ''; soon(); }); });
-    ['applyMarketplaceFilters', 'applyBlueprintsFilter', 'loadResourceRequestsFeed', 'loadClientDashboard', 'renderClientOrders', 'setLang', 'refreshNotifBadges'].forEach(function(n){
+    ['loadMarketplaceFeed', 'loadBlueprintsFeed', 'loadResourceRequestsFeed', 'loadClientDashboard', 'renderClientOrders', 'setLang', 'refreshNotifBadges'].forEach(function(n){
       var f = w[n]; if(typeof f !== 'function' || f.__sp) return;
       w[n] = function(){ var r = f.apply(this, arguments); Promise.resolve(r).then(function(){ if(n === 'setLang'){ navMain.__h = navFoot.__h = top.__h = ttl.__h = tabbar.__h = foot.__h = ''; lastHtml = ''; } soon(); }); return r; };
       w[n].__sp = 1;
@@ -1032,5 +1033,5 @@
   // onglets de Jobs (Tableau / Livraisons / Mes jobs) changés depuis la page historique : on reprend la main sur « Tableau »
   d.addEventListener('cu:nav', function(){ if(built){ lastHtml = ''; soon(); } });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
-  w.CUSp = { pills:pills, sheet:sheet, coHost:function(){ return S.scr === 'co' ? coHostEl : null; }, coTab:function(k){ S.coTab = k; soon(); }, render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
+  w.CUSp = { pills:pills, sheet:sheet, coHost:function(){ return S.scr === 'co' ? coHostEl : null; }, coTab:function(k){ S.coTab = k; soon(); }, find:function(q){ S.mkQ = q; S.mkCat = ''; soon(); }, render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
 })();

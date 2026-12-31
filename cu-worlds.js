@@ -6,6 +6,8 @@
      CUWorlds.list                       : [{ id, n, s (système), x, y, z, r (rayon, m), p (heures par tour), a (décalage, degrés), seed }]
      CUWorlds.get(id)
      CUWorlds.read(texte)                : [x, y, z] ou null
+     CUWorlds.coord(texte, astre)        : { w, la, lo } lu dans des coordonnées de la starmap du jeu (« -13.895°, 69.126° », « Daymar 13,895° S 69,126° E »), ou null
+     CUWorlds.label(p, nom)              : l'inverse, écrit comme la starmap du jeu, avec le nom de l'astre si demandé
      CUWorlds.locate([x, y, z], ms)      : { w, la, lo, al } ; { space:true, w } loin de tout sol, w = astre le plus proche
      CUWorlds.where({ w, la, lo, al }, ms) : l'inverse, [x, y, z]
      CUWorlds.path(a, b)                 : { m, brg } distance au sol et cap (0 = nord, 90 = est)
@@ -64,6 +66,17 @@
     var m = String(s || '').match(/x\s*[:=]\s*(-?[\d.,]+(?:e[+-]?\d+)?)[\s,;]+y\s*[:=]\s*(-?[\d.,]+(?:e[+-]?\d+)?)[\s,;]+z\s*[:=]\s*(-?[\d.,]+(?:e[+-]?\d+)?)/i); if(!m) return null;
     var v = [m[1], m[2], m[3]].map(function(q){ q = q.replace(/[.,]$/, ''); return +(q.indexOf('.') === -1 ? q.replace(',', '.') : q.replace(/,/g, '')); }); return v.every(isFinite) ? v : null;
   }
+  /* la starmap du jeu compte ses latitudes et longitudes exactement comme nous : l'épave du Javelin de Daymar y est à -13.895°, 69.126°,
+     et sa position mesurée au sol donne les mêmes chiffres. Pas besoin de l'heure : ces coordonnées tournent avec l'astre. */
+  function coord(s, w0){
+    s = String(s || '').slice(0, 200).replace(/[\u2212\u2013\u2014]/g, '-').replace(/[\u00a0\u202f]/g, ' '); var w = by[w0], low = s.toLowerCase();
+    list.slice().sort(function(a, b){ return b.n.length - a.n.length; }).some(function(o){ var i = low.search(new RegExp('(^|[^a-z])' + o.n.toLowerCase() + '(?![a-z])')); if(i < 0) return false; w = o; i = low.indexOf(o.n.toLowerCase(), i); s = s.slice(0, i) + ' ' + s.slice(i + o.n.length); return true; });
+    s = s.replace(/\b(latitude|longitude|lat|long?|coordinates|coordonn\u00e9es)\b/gi, ' ');
+    var m = s.match(/^[\s:;,()\[\]]*([NS])?\s*([-+]?\d{1,3}(?:[.,]\d+)?)\s*\u00b0?\s*([NS])?[\s:;,|/]+([EWO])?\s*([-+]?\d{1,3}(?:[.,]\d+)?)\s*\u00b0?\s*([EWO])?[\s:;,.()\[\]]*$/i); if(!m || !w) return null;
+    var la = +m[2].replace(',', '.'), lo = +m[5].replace(',', '.'), a = (m[1] || m[3] || '').toUpperCase(), b = (m[4] || m[6] || '').toUpperCase(); if(a === 'S') la = -Math.abs(la); if(b === 'W' || b === 'O') lo = -Math.abs(lo);
+    return Math.abs(la) > 90 || Math.abs(lo) > 360 ? null : { w:w.id, la:la, lo:mod(lo + 180, 360) - 180 };
+  }
+  function label(p, nom){ return (nom ? by[p.w].n + ' ' : '') + p.la.toFixed(3) + '\u00b0, ' + p.lo.toFixed(3) + '\u00b0'; }
   function locate(v, t){
     var best = null, k = 1e99; list.forEach(function(o){ var q = Math.hypot(v[0] - o.x, v[1] - o.y, v[2] - o.z), e = q / o.r; if(e < k){ k = e; best = o; best.__d = q; } });
     if(k > 1.45 || k < .5) return { space:true, w:best.id };
@@ -85,8 +98,10 @@
     camp:{ fr:'Camp', en:'Camp', p:'M2 20h20M12 5L4 20M12 5l8 15M12 5l2-2M12 5l-2-2M12 13l-3 7M12 13l3 7' }, cave:{ fr:'Grotte', en:'Cave', p:'M2 20h20M4 20c0-10 4-15 8-15s8 5 8 15M9 20c0-5 1-7 3-7s3 2 3 7' },
     ore:{ fr:'Gisement', en:'Deposit', p:'M12 3l6 6-6 12L6 9zM6 9h12M12 3v18' }, wreck:{ fr:'Épave', en:'Wreck', p:'M3 17l7-3 2-7 3 6 6 1-5 4H8zM3 21h18' },
     post:{ fr:'Avant-poste', en:'Outpost', p:'M4 21V10l8-6 8 6v11M2 21h20M10 21v-6h4v6' }, land:{ fr:'Zone de pose', en:'Landing spot', p:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M12 8v8M8.500 12.500L12 16l3.500-3.500' },
-    view:{ fr:'Panorama', en:'Viewpoint', p:'M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 1 1-.1 0' }, danger:{ fr:'Danger', en:'Danger', p:'M12 3l10 18H2zM12 10v5M12 18v.200' }
+    view:{ fr:'Panorama', en:'Viewpoint', p:'M2 12c5-8 15-8 20 0-5 8-15 8-20 0zM12 9a3 3 0 1 1-.1 0' }, danger:{ fr:'Danger', en:'Danger', p:'M12 3l10 18H2zM12 10v5M12 18v.200' },
+    qt:{ fr:'Point quantum', en:'Quantum marker', p:'M12 2v6M12 16v6M2 12h6M16 12h6M12 9.500a2.500 2.500 0 1 1-.1 0M5.500 5.500l2 2M16.500 16.500l2 2M18.500 5.500l-2 2M7.500 16.500l-2 2' }, station:{ fr:'Station', en:'Station', p:'M12 2v20M9 6h6v12H9zM2 9h4v6H2zM18 9h4v6h-4zM6 12h3M15 12h3' },
+    bunker:{ fr:'Bunker', en:'Bunker', p:'M2 20h20M4 20v-6l4-5h8l4 5v6M9 20v-5h6v5M8 9V5h8v4' }, meet:{ fr:'Rendez-vous', en:'Meeting point', p:'M6 22V3M6 4h13l-3 4.500 3 4.500H6' }
   };
-  root.CUWorlds = { list:list, kinds:KINDS, get:function(id){ return by[id]; }, read:read, locate:locate, where:where, path:path, move:move, noon:noon, hour:hour, sun:sun, now:now, skew:skewed, sync:sync };
+  root.CUWorlds = { list:list, kinds:KINDS, get:function(id){ return by[id]; }, read:read, coord:coord, label:label, locate:locate, where:where, path:path, move:move, noon:noon, hour:hour, sun:sun, now:now, skew:skewed, sync:sync };
   if(typeof module !== 'undefined') module.exports = root.CUWorlds;
 })(typeof window !== 'undefined' ? window : globalThis);

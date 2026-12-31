@@ -47,7 +47,7 @@
           ['Que peuvent faire les officiers ?', 'Inviter, accepter, exclure, écrire l\'ordre du jour et régler le Discord. Le chef garde le thème, les officiers et la suppression.']
         ]],
         ['map', 'outpost', 'Map', [
-          ['À quoi sert la Map ?', 'À garder tes bons coins et à y retourner. Clique sur la planète ou colle ton /showlocation, note le lieu, et l\'overlay t\'y guide.', ['Ouvrir la Map', 'map']],
+          ['À quoi sert la Map ?', 'À garder tes bons coins et à y retourner. Clique sur la planète, colle ton /showlocation ou des coordonnées de la starmap (-13.895°, 69.126°), note le lieu, et l\'overlay t\'y guide.', ['Ouvrir la Map', 'map']],
           ['Qui voit mes lieux ?', 'Toi seul, ou tous les membres de ton organisation : tu choisis en l\'enregistrant. Un lieu perso te suit, même si tu changes d\'organisation.'],
           ['Le relief est-il le vrai ?', 'Oui, partout où on peut se poser, sauf ArcCorp : CU le calcule à partir des données du jeu, à quelques mètres près. C\'est une carte de fans, pas un outil officiel.'],
           ['Ma position est-elle gardée ?', 'Non. Ton /showlocation est lu sur ton PC, et un lieu n\'est gardé que si tu choisis de le noter.']
@@ -98,7 +98,7 @@
           ['What can officers do?', 'Invite, accept, remove, write the order of the day and set up Discord. The leader keeps the theme, the officers and deletion.']
         ]],
         ['map', 'outpost', 'Map', [
-          ['What is the Map for?', 'Keeping your good spots and getting back to them. Click the planet or paste your /showlocation, save the place, and the overlay guides you there.', ['Open the Map', 'map']],
+          ['What is the Map for?', 'Keeping your good spots and getting back to them. Click the planet, paste your /showlocation or starmap coordinates (-13.895°, 69.126°), save the place, and the overlay guides you there.', ['Open the Map', 'map']],
           ['Who can see my places?', 'Only you, or every member of your organization: you choose when you save it. A personal place follows you, even if you change organization.'],
           ['Is the relief real?', 'Yes, everywhere you can land except ArcCorp: CU computes it from the game\'s data, to within a few meters. It\'s a fan-made map, not an official tool.'],
           ['Is my position kept?', 'No. Your /showlocation is read on your PC, and a place is kept only if you choose to save it.']

@@ -29,7 +29,8 @@
       { k:'nuit', fr:'Nuit', en:'Night', c:['#5a5b57', '#e2aa26', '#a5b4b0'] }] },
     { k:'retro', fr:'Rétro', en:'Retro', pals:[
       { k:'vert', fr:'Vert', en:'Green', c:['#04140b', '#2bff88', '#1a8f50'] }, { k:'ambre', fr:'Ambre', en:'Amber', c:['#140c03', '#ffb13d', '#94651f'] },
-      { k:'glacier', fr:'Glacier', en:'Ice', c:['#050e14', '#a6e9ff', '#5c8595'] }] }
+      { k:'glacier', fr:'Glacier', en:'Ice', c:['#050e14', '#a6e9ff', '#5c8595'] },
+      { k:'couleur', fr:'Écrans couleur', en:'Colour screens', c:['#070b16', '#ffa32b', '#4fd8ff'] }] }
   ];
   // couleurs à choisir pour un thème d'organisation : autant que le style de base en demande
   var ASK = {
@@ -85,7 +86,7 @@
   if(d.readyState === 'complete') bar(); else w.addEventListener('load', bar);
   // objets 3D et petits écrans animés : chargés seulement par les styles qui s'en servent
   var hs = null;
-  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=9'; hs.async = true; (d.head || root).appendChild(hs); }
+  function holo(){ if(hs) return; hs = d.createElement('script'); hs.src = '/cu-holo.js?v=10'; hs.async = true; (d.head || root).appendChild(hs); }
   var ns = null;   // la ville vivante du Néon
   function neon(){ if(ns) return; ns = d.createElement('script'); ns.src = '/cu-neon.js?v=7'; ns.async = true; (d.head || root).appendChild(ns); }
   function get(){ return { look:cur.look, pal:cur.pal, org:cur.pal === 'org', sig:cur.sig }; }

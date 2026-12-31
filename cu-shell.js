@@ -712,11 +712,11 @@
   /* ------------------------------------------------------------------ bouton « Créer » : son menu dépend de la rubrique */
   var CM = {
     fr:{ sos:['Appeler les secours','Tu es à terre : un pilote vient te relever'], job:['Publier un job','Prime, transport, escorte…'], event:['Organiser un event','Date, vaisseaux et places à bord'], fleet:['Recruter un équipage','Minage, salvage, crew, taxi'],
-         sell:['Vendre un objet','Une annonce dans ton shop'], bp:['Proposer un blueprint','Un objet que tu sais crafter'], want:['Poster un objet recherché','Introuvable en boutique'],
+         sell:['Vendre un objet','Une annonce dans ton shop'], data:['Vendre des données','Tes bons coins de la Map, livrés à l\'acheteur'], bp:['Proposer un blueprint','Un objet que tu sais crafter'], want:['Poster un objet recherché','Introuvable en boutique'],
          order:['Nouvelle commande','Objets vendus en boutique, livrés par un coursier'], radio:['Créer ma radio','Ta station, tes morceaux, à l\'antenne'], refinery:['Timer de raffinerie','Où, quel minerai, temps restant'], radioEdit:['Modifier ma radio','Pochette, nom, morceaux'],
          q:'Que veux-tu <span>créer</span> ?', s0:'Créer', s1:'Détails' },
     en:{ sos:['Call for a rescue','You\'re down: a pilot comes to get you'], job:['Post a job','Bounty, supply, escort…'], event:['Host an event','Date, ships and seats on board'], fleet:['Recruit a crew','Mining, salvage, crew, taxi'],
-         sell:['Sell an item','A listing in your shop'], bp:['Offer a blueprint','An item you can craft'], want:['Post a wanted item','Not found in shops'],
+         sell:['Sell an item','A listing in your shop'], data:['Sell data','Your best Map spots, delivered to the buyer'], bp:['Offer a blueprint','An item you can craft'], want:['Post a wanted item','Not found in shops'],
          order:['New order','Shop items, delivered by a courier'], radio:['Create my radio','Your station, your tracks, on air'], refinery:['Refinery timer','Where, which ore, time remaining'], radioEdit:['Edit my radio','Cover, name, tracks'],
          q:'What do you want <span>to create</span>?', s0:'Create', s1:'Details' }
   };
@@ -725,14 +725,14 @@
     job:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
     event:'<rect x="4" y="5.5" width="16" height="14.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
     fleet:'<circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M2.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14 14.6c.8-.4 1.6-.6 2.5-.6 2.3 0 4.2 1.6 4.8 4.5"/>',
-    sell:ICONS.seller, bp:'<rect x="4" y="4" width="16" height="16"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3"/>',
+    sell:ICONS.seller, data:'<path d="M12 21s7-6.500 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12zM9 9h6M12 6v6"/>', bp:'<rect x="4" y="4" width="16" height="16"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3"/>',
     want:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>', order:ICONS.orders,
     radio:'<rect x="3" y="8" width="18" height="12"/><path d="M7 8l9-5"/><circle cx="15.5" cy="14" r="3"/><path d="M6 12h4M6 16h4"/>'
   };
   function canSell(){ try{ return views().indexOf('seller') !== -1 || (profile && profile.is_seller !== false); }catch(e){ return false; } }
   /* page « Créer » (bouton Créer) : toutes les créations en tuiles (CUFunnel), puis le parcours de la création choisie.
      Chaque parcours affiche « Créer · <type> » en tête de sa barre d'étapes (CU.createStep) pour revenir ici. */
-  function createKeys(){ return ['job','event','fleet'].concat(window.CURescue ? ['sos'] : []).concat(canSell() ? ['sell','bp'] : []).concat(['want','order','refinery','radio']); }
+  function createKeys(){ return ['job','event','fleet'].concat(window.CURescue ? ['sos'] : []).concat(canSell() ? ['sell'].concat(window.CUPack ? ['data'] : [], ['bp']) : []).concat(['want','order','refinery','radio']); }
   function createLabel(k){ var t = CM[lang()]; if(k === 'radio' && window.CURadio && window.CURadio.mine && window.CURadio.mine()) return t.radioEdit; return t[k]; }
   function openCreate(k){
     try{
@@ -741,6 +741,7 @@
       else if(k === 'event') window.CUJobs && window.CUJobs.form('event');
       else if(k === 'fleet') window.CUJobs && window.CUJobs.form('mining');
       else if(k === 'sell') openSellerCreateOption('listing');
+      else if(k === 'data') window.CUPack.form();
       else if(k === 'bp') openSellerCreateOption('blueprint');
       else if(k === 'want') openSellerCreateOption('resource');
       else if(k === 'order') openCreateOrder();

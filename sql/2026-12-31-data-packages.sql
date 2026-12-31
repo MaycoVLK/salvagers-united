@@ -1,0 +1,167 @@
+-- COURIERS UNITED · Data packages : vendre des lieux de sa Map sur le Market (31/12/2026)
+-- À lancer AVANT ou juste après la fusion. Peut être relancé sans risque.
+--
+-- Ce que tout le monde voit : le nom, le prix, les astres, les types de lieux, les biomes et les ressources (marketplace_listings.pack).
+-- Ce que personne ne voit : les coordonnées, les noms des lieux, les notes et les photos. Elles sont dans data_packs, une table fermée.
+-- Elles n'en sortent que par pack_deliver(), que seul le vendeur peut appeler, pour une demande qu'il a acceptée.
+
+alter table public.marketplace_listings add column if not exists pack jsonb;
+alter table public.org_places add column if not exists src uuid, add column if not exists src_place uuid, add column if not exists src_by uuid references public.profiles(id) on delete set null, add column if not exists packed boolean not null default false;
+comment on column public.org_places.src is 'data package acheté (identifiant de l''annonce)';
+comment on column public.org_places.packed is 'mis en vente au moins une fois : ses photos ne sont plus jamais effacées du stockage';
+
+create table if not exists public.data_packs (
+  listing_id uuid primary key references public.marketplace_listings(id) on delete cascade,
+  seller_id uuid not null references public.profiles(id) on delete cascade,
+  spots jsonb not null check (jsonb_typeof(spots) = 'array' and jsonb_array_length(spots) between 1 and 20),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.pack_grants (
+  inquiry_id uuid primary key references public.marketplace_inquiries(id) on delete cascade,
+  listing_id uuid,
+  buyer_id uuid not null references public.profiles(id) on delete cascade,
+  seller_id uuid references public.profiles(id) on delete set null,
+  name text not null,
+  places uuid[] not null,
+  created_at timestamptz not null default now(),
+  seen_at timestamptz
+);
+create index if not exists pack_grants_buyer on public.pack_grants (buyer_id);
+create index if not exists pack_grants_seller on public.pack_grants (seller_id);
+create index if not exists data_packs_seller on public.data_packs (seller_id);
+create index if not exists org_places_src_by on public.org_places (src_by) where src_by is not null;
+alter table public.data_packs enable row level security;
+alter table public.pack_grants enable row level security;
+revoke all on public.data_packs, public.pack_grants from public, anon, authenticated;
+
+-- la colonne « pack » ne s'écrit que par pack_save() : un joueur ne peut pas annoncer des ressources que ses lieux n'ont pas
+create or replace function cu_private.pack_guard() returns trigger language plpgsql set search_path to 'public' as $$
+begin
+  if current_user in ('anon', 'authenticated') then
+    if tg_op = 'INSERT' then new.pack := null; else new.pack := old.pack; end if;
+  end if;
+  return new;
+end $$;
+revoke all on function cu_private.pack_guard() from public, anon, authenticated;   -- un déclencheur n'a pas besoin de droit d'exécution
+drop trigger if exists cu_pack_guard on public.marketplace_listings;
+create trigger cu_pack_guard before insert or update on public.marketplace_listings for each row execute function cu_private.pack_guard();
+
+-- la fiche publique, tirée des lieux eux-mêmes. Rien qui permette de les retrouver.
+create or replace function cu_private.pack_info(s jsonb) returns jsonb language sql immutable set search_path to 'public' as $$
+  select jsonb_build_object(
+    'n', jsonb_array_length(s),
+    'w', (select jsonb_agg(distinct x->>'w') from jsonb_array_elements(s) x),
+    'k', (select jsonb_object_agg(k, n) from (select x->>'k' k, count(*) n from jsonb_array_elements(s) x group by 1) q),
+    'biome', (select coalesce(jsonb_agg(distinct x->'a'->>'biome'), '[]') from jsonb_array_elements(s) x where coalesce(x->'a'->>'biome', '') ~ '^[a-z]{2,12}$'),
+    'loot', (select coalesce(jsonb_agg(distinct l), '[]') from jsonb_array_elements(s) x, jsonb_array_elements_text(case when jsonb_typeof(x->'a'->'loot') = 'array' then x->'a'->'loot' else '[]' end) l where l ~ '^[a-z]{2,12}$'),
+    'what', (select coalesce(jsonb_agg(l order by l), '[]') from (select distinct left(trim(l), 30) l from jsonb_array_elements(s) x, jsonb_array_elements_text(case when jsonb_typeof(x->'a'->'what') = 'array' then x->'a'->'what' else '[]' end) l where char_length(trim(l)) > 1 order by 1 limit 24) q),
+    'water', exists (select 1 from jsonb_array_elements(s) x where x->'a'->>'water' in ('yes', 'near')),
+    'plans', (select count(*) from jsonb_array_elements(s) x where jsonb_typeof(x->'z') = 'object'),
+    'ph', (select count(*) from jsonb_array_elements(s) x where jsonb_array_length(x->'ph') > 0))
+$$;
+revoke all on function cu_private.pack_info(jsonb) from public, anon, authenticated;
+
+-- mettre en vente, ou modifier. p = { name, price, desc, places:[identifiants de mes lieux] }
+create or replace function public.pack_save(p jsonb, p_id uuid default null) returns uuid language plpgsql security definer set search_path to 'public', 'cu_private' as $$
+declare me uuid := auth.uid(); n text; pr numeric; t text; ids uuid[]; old jsonb := '[]'; s jsonb; r uuid;
+begin
+  if me is null then raise exception 'not_signed_in'; end if;
+  n := left(regexp_replace(trim(coalesce(p->>'name', '')), '\s+', ' ', 'g'), 60); if char_length(n) < 3 then raise exception 'pack_name'; end if;
+  if coalesce(p->>'price', '') !~ '^\d{1,10}$' then raise exception 'pack_price'; end if; pr := (p->>'price')::numeric; if pr < 1 then raise exception 'pack_price'; end if;
+  t := nullif(left(trim(coalesce(p->>'desc', '')), 1000), '');
+  if jsonb_typeof(p->'places') is distinct from 'array' then raise exception 'pack_places'; end if;
+  select array_agg(distinct x::uuid) into ids from jsonb_array_elements_text(p->'places') x; if coalesce(cardinality(ids), 0) not between 1 and 20 then raise exception 'pack_places'; end if;
+  if p_id is not null then
+    select d.spots into old from public.data_packs d join public.marketplace_listings l on l.id = d.listing_id where d.listing_id = p_id and l.seller_id = me and not l.is_deleted for update of d;
+    if not found then raise exception 'pack_gone'; end if;
+  elsif (select count(*) from public.data_packs d join public.marketplace_listings l on l.id = d.listing_id where l.seller_id = me and not l.is_deleted) >= 20 then raise exception 'pack_many';
+  elsif (select count(*) from public.marketplace_listings where seller_id = me and pack is not null and created_at > now() - interval '1 hour') >= 10 then raise exception 'pack_slow'; end if;
+  -- mes lieux à moi, jamais un lieu acheté ; un lieu supprimé depuis reste celui du pack
+  select jsonb_agg(coalesce(live.j, o.j) order by i.k) into s
+  from unnest(ids) with ordinality i(id, k)
+  left join lateral (select jsonb_build_object('id', q.id, 'w', q.world, 'la', q.lat, 'lo', q.lon, 'al', q.alt, 'k', q.kind, 'n', q.name, 'note', q.note, 'a', q.details, 'c', q.camp, 'ph', q.photos,
+      'z', (select jsonb_build_object('w', z.world, 'la', z.lat, 'lo', z.lon, 'al', z.alt, 'poly', z.poly, 'size', z.size, 'lakes', z.lakes, 'img', z.img, 'cal', z.cal) from public.org_zones z where z.place_id = q.id limit 1)) j
+    from public.org_places q where q.id = i.id and q.author_id = me and q.src_place is null) live on true
+  left join lateral (select x j from jsonb_array_elements(old) x where x->>'id' = i.id::text) o on true
+  where live.j is not null or o.j is not null;
+  if s is null or jsonb_array_length(s) <> cardinality(ids) then raise exception 'pack_places'; end if;
+  if p_id is null then
+    insert into public.marketplace_listings (seller_id, item_name, price, quantity, description, is_stock, pack) values (me, n, pr, 1, t, false, cu_private.pack_info(s)) returning id into r;
+    insert into public.data_packs (listing_id, seller_id, spots) values (r, me, s);
+  else
+    r := p_id; update public.marketplace_listings set item_name = n, price = pr, description = t, pack = cu_private.pack_info(s) where id = r;
+    update public.data_packs set spots = s, updated_at = now() where listing_id = r;
+  end if;
+  update public.org_places set packed = true where id = any(ids) and author_id = me and not packed;
+  return r;
+end $$;
+
+-- ce que contient mon propre pack, pour le modifier
+create or replace function public.pack_mine(p_id uuid) returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select jsonb_agg(jsonb_build_object('id', x->>'id', 'n', x->>'n', 'w', x->>'w', 'k', x->>'k', 'a', x->'a')) from public.data_packs d, jsonb_array_elements(d.spots) x where d.listing_id = p_id and d.seller_id = auth.uid()
+$$;
+
+-- la vente est validée : les lieux partent sur la Map de l'acheteur, pour lui seul. Seul le vendeur peut le faire.
+create or replace function public.pack_deliver(p_inquiry uuid) returns integer language plpgsql security definer set search_path to 'public', 'cu_private' as $$
+declare me uuid := auth.uid(); i public.marketplace_inquiries; l public.marketplace_listings; s jsonb; x jsonb; r uuid; got uuid[] := '{}';
+begin
+  if me is null then raise exception 'not_signed_in'; end if;
+  select * into i from public.marketplace_inquiries where id = p_inquiry for update; if not found then raise exception 'inquiry_not_found'; end if;
+  if i.seller_id is distinct from me or i.buyer_id = me then raise exception 'pack_seller_only'; end if;
+  if exists (select 1 from public.pack_grants where inquiry_id = i.id) then return 0; end if;   -- déjà livré
+  if i.status <> 'accepted' then raise exception 'inquiry_not_accepted'; end if;
+  select * into l from public.marketplace_listings where id = i.listing_id; if l.id is null or l.pack is null or l.seller_id is distinct from me then raise exception 'pack_gone'; end if;
+  select spots into s from public.data_packs where listing_id = l.id and seller_id = me; if s is null then raise exception 'pack_gone'; end if;
+  for x in select e from jsonb_array_elements(s) with ordinality z(e, k) order by k loop
+    select id into r from public.org_places where author_id = i.buyer_id and src_place = (x->>'id')::uuid limit 1;   -- déjà acheté dans un autre pack
+    if r is null then
+      insert into public.org_places (org_id, author_id, vis, world, lat, lon, alt, kind, name, note, details, camp, photos, src, src_place, src_by)
+      values (null, i.buyer_id, 'me', x->>'w', (x->>'la')::float8, (x->>'lo')::float8, (x->>'al')::int, x->>'k', x->>'n', x->>'note', x->'a',
+        case when jsonb_typeof(x->'c') = 'array' then array(select c::smallint from jsonb_array_elements_text(x->'c') c) end, array(select jsonb_array_elements_text(x->'ph')), l.id, (x->>'id')::uuid, me) returning id into r;
+      if jsonb_typeof(x->'z') = 'object' then
+        insert into public.org_zones (org_id, place_id, author_id, world, lat, lon, alt, name, poly, size, lakes, img, cal)
+        values (null, r, i.buyer_id, x->'z'->>'w', (x->'z'->>'la')::float8, (x->'z'->>'lo')::float8, (x->'z'->>'al')::int, x->>'n', x->'z'->'poly', (x->'z'->>'size')::smallint, x->'z'->'lakes', x->'z'->>'img', nullif(x->'z'->'cal', 'null'));
+      end if;
+    end if;
+    got := got || r; r := null;
+  end loop;
+  update public.marketplace_inquiries set status = 'completed', snap_item_name = l.item_name, snap_price = coalesce(i.offer_price, l.price), snap_qty = 1, updated_at = now() where id = i.id;
+  insert into public.pack_grants (inquiry_id, listing_id, buyer_id, seller_id, name, places) values (i.id, l.id, i.buyer_id, me, l.item_name, got);
+  insert into public.notifications (user_id, category, ref_id) values (i.buyer_id, 'data_pack', i.id);
+  return cardinality(got);
+end $$;
+
+-- mes achats : ceux que je n'ai pas encore vus arriver, et les annonces que j'ai déjà. p_seen : j'ai vu celui-là
+create or replace function public.pack_inbox(p_seen uuid default null) returns jsonb language plpgsql security definer set search_path to 'public' as $$
+begin
+  if auth.uid() is null then return null; end if;
+  if p_seen is not null then update public.pack_grants set seen_at = now() where inquiry_id = p_seen and buyer_id = auth.uid() and seen_at is null; end if;
+  return jsonb_build_object(
+    'new', (select coalesce(jsonb_agg(jsonb_build_object('id', g.inquiry_id, 'n', g.name, 'p', g.places, 'by', coalesce(nullif(q.rsi_handle, ''), q.discord_username, '?')) order by g.created_at), '[]') from public.pack_grants g left join public.profiles q on q.id = g.seller_id where g.buyer_id = auth.uid() and g.seen_at is null),
+    'own', (select coalesce(jsonb_agg(distinct g.listing_id), '[]') from public.pack_grants g where g.buyer_id = auth.uid() and g.listing_id is not null));
+end $$;
+revoke all on function public.pack_save(jsonb, uuid), public.pack_mine(uuid), public.pack_deliver(uuid), public.pack_inbox(uuid) from public, anon;
+grant execute on function public.pack_save(jsonb, uuid), public.pack_mine(uuid), public.pack_deliver(uuid), public.pack_inbox(uuid) to authenticated;
+
+-- ---------- cinq fonctions existantes : on part de leur version en base, on n'y change que ces passages ----------
+do $do$
+declare c text[]; d text;
+begin
+  foreach c slice 1 in array array[
+    -- un lieu acheté n'a pas été trouvé par le joueur : il ne compte ni pour sa carrière, ni dans ses limites
+    ['cu_private.explorer_eval(uuid)', 'where p.author_id = p_user', 'where p.author_id = p_user and p.src_place is null'],
+    ['public.explorer_stats(uuid)', 'where author_id = p_user', 'where author_id = p_user and src_place is null'],
+    ['public.org_place_save(jsonb,uuid)', 'author_id = me and created_at >', 'author_id = me and src_place is null and created_at >'],
+    ['public.org_place_save(jsonb,uuid)', 'author_id = me and org_id is null)', 'author_id = me and org_id is null and src_place is null)'],
+    ['public.org_places()', $q$'uid', p.author_id,$q$, $q$'uid', p.author_id, 'src', p.src, 'pk', p.packed, 'sby', case when p.src_place is not null then (select coalesce(nullif(s.rsi_handle, ''), s.discord_username, '?') from public.profiles s where s.id = p.src_by) end,$q$],
+    -- un data package se livre par pack_deliver(), par son vendeur seulement
+    ['public.complete_marketplace_inquiry(uuid)', $q$if i.status <> 'accepted' then$q$, $q$if exists (select 1 from marketplace_listings where id = i.listing_id and pack is not null) then raise exception 'pack_seller_only'; end if; if i.status <> 'accepted' then$q$]
+  ] loop
+    d := pg_get_functiondef(c[1]::regprocedure);
+    if position(c[3] in d) > 0 then continue; end if;   -- déjà fait
+    if (length(d) - length(replace(d, c[2], ''))) / length(c[2]) <> 1 then raise exception 'passage introuvable dans %', c[1]; end if;
+    execute replace(d, c[2], c[3]);
+  end loop;
+end $do$;
+
+notify pgrst, 'reload schema';

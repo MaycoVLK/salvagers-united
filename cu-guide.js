@@ -10,7 +10,7 @@
    Tout est calculé ici, sur le PC : la position du joueur n'est ni envoyée ni enregistrée (conditions développeur de CIG).
 
    CUGuide.init({ api, lang(), sb, box, fold(), unfold(), toast(m, bad), store(), changed() })
-   CUGuide.start(lieu | identifiant) · stop() · on() → identifiant du lieu, ou null
+   CUGuide.start(lieu | identifiant | [liste d'étapes]) · stop() · on() → identifiant du lieu, ou null
    CUGuide.can() · listen(fn | null) : attend une position pour « Noter un lieu » · waiting() · game() : retour au jeu
    ===================================================================== */
 (function(){
@@ -18,8 +18,8 @@
 var w = window, d = document, G = w.CUWorlds, RAD = Math.PI / 180, RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 var C = null, S = null, H = null, O = [], linked = false, wait = null, box = null, raf = 0, last = 0, was = 0, drawn = 0;   // O : les dernières secondes de chemin parcouru
 var TX = {
-  fr:{ ask:'Tape /showlocation dans le chat', askS:'Pour partir vers {n}', jump:'Retape /showlocation', jumpS:'Tu as sauté : on repart d\'ici.', left:'Tourne à gauche', right:'Tourne à droite', back:'Demi-tour', ahead:'Tout droit', down:'Descends', up:'Monte', err:'à {d} près', to:'Vers {c}', walk:'À pied, le jeu ne donne pas ton cap', noHd:'{v} ne donne pas son cap', noLk:'Relie l\'overlay au jeu : Réglages, Lien avec le jeu', guess:'Estimé sur ton allure', val:'/showlocation pour valider', other:'C\'est sur {w}', otherS:'Va sur {w}, puis retape /showlocation.', there:'Vous êtes arrivé', about:'C\'est par ici', aboutS:'{n}, noté à 2 km près', stop:'Arrêter le guidage', min:'min', sec:'s', veh:'Ce véhicule', long:['le nord','le nord-est','l\'est','le sud-est','le sud','le sud-ouest','l\'ouest','le nord-ouest'], old:'Mets l\'appli à jour pour être guidé jusqu\'aux lieux.', gone:'Ce lieu n\'est plus sur la map.', bad:'Le lieu n\'a pas pu être chargé. Réessaie.' },
-  en:{ ask:'Type /showlocation in the chat', askS:'To set off for {n}', jump:'Type /showlocation again', jumpS:'You jumped: we start again from here.', left:'Turn left', right:'Turn right', back:'Turn around', ahead:'Straight ahead', down:'Descend', up:'Climb', err:'within {d}', to:'Head {c}', walk:'On foot, the game doesn\'t share your heading', noHd:'{v} doesn\'t share its heading', noLk:'Link the overlay to the game: Settings, Game link', guess:'Estimated from your pace', val:'/showlocation to confirm', other:'It\'s on {w}', otherS:'Go to {w}, then type /showlocation again.', there:'You have arrived', about:'It\'s around here', aboutS:'{n}, saved within 2 km', stop:'Stop guidance', min:'min', sec:'s', veh:'This vehicle', long:['north','north-east','east','south-east','south','south-west','west','north-west'], old:'Update the app to be guided to places.', gone:'This place is no longer on the map.', bad:'The place could not be loaded. Try again.' }
+  fr:{ ask:'Tape /showlocation dans le chat', askS:'Pour partir vers {n}', jump:'Retape /showlocation', jumpS:'Tu as sauté : on repart d\'ici.', left:'Tourne à gauche', right:'Tourne à droite', back:'Demi-tour', ahead:'Tout droit', down:'Descends', up:'Monte', err:'à {d} près', to:'Vers {c}', walk:'À pied, le jeu ne donne pas ton cap', noHd:'{v} ne donne pas son cap', noLk:'Relie l\'overlay au jeu : Réglages, Lien avec le jeu', guess:'Estimé sur ton allure', val:'/showlocation pour valider', other:'C\'est sur {w}', otherS:'Va sur {w}, puis retape /showlocation.', hop:'Plus vite : saute à {n}, il restera {d}', hopO:'Va sur {w}, saute à {n}, puis retape /showlocation.', leg:'Étape {i} sur {n}', legS:'Pour repartir vers {n}', there:'Vous êtes arrivé', about:'C\'est par ici', aboutS:'{n}, noté à 2 km près', stop:'Arrêter le guidage', min:'min', sec:'s', veh:'Ce véhicule', long:['le nord','le nord-est','l\'est','le sud-est','le sud','le sud-ouest','l\'ouest','le nord-ouest'], old:'Mets l\'appli à jour pour être guidé jusqu\'aux lieux.', gone:'Ce lieu n\'est plus sur la map.', bad:'Le lieu n\'a pas pu être chargé. Réessaie.' },
+  en:{ ask:'Type /showlocation in the chat', askS:'To set off for {n}', jump:'Type /showlocation again', jumpS:'You jumped: we start again from here.', left:'Turn left', right:'Turn right', back:'Turn around', ahead:'Straight ahead', down:'Descend', up:'Climb', err:'within {d}', to:'Head {c}', walk:'On foot, the game doesn\'t share your heading', noHd:'{v} doesn\'t share its heading', noLk:'Link the overlay to the game: Settings, Game link', guess:'Estimated from your pace', val:'/showlocation to confirm', other:'It\'s on {w}', otherS:'Go to {w}, then type /showlocation again.', hop:'Faster: jump to {n}, {d} left after that', hopO:'Go to {w}, jump to {n}, then type /showlocation again.', leg:'Stop {i} of {n}', legS:'To set off again for {n}', there:'You have arrived', about:'It\'s around here', aboutS:'{n}, saved within 2 km', stop:'Stop guidance', min:'min', sec:'s', veh:'This vehicle', long:['north','north-east','east','south-east','south','south-west','west','north-west'], old:'Update the app to be guided to places.', gone:'This place is no longer on the map.', bad:'The place could not be loaded. Try again.' }
 };
 function T(){ return TX[C && C.lang() === 'en' ? 'en' : 'fr']; }
 function fill(s, o){ return s.replace(/\{(\w)\}/g, function(m, k){ return o[k]; }); }
@@ -120,15 +120,18 @@ function build(){
 }
 function put(q, v){ var e = box.querySelector(q); if(e.__v !== v){ e.__v = v; e.textContent = v; e.hidden = !v; } }
 function show(a, b, c, k){ put('.gd-d', a); put('.gd-t', b || ''); put('.gd-n', c || ''); if(box.className !== k) box.className = k; }
+// où sauter pour finir au plus près : dit seulement quand le saut fait gagner beaucoup. C'est le joueur qui saute.
+function saut(x){ var h = S.hop === undefined ? S.hop = S.p.hop || G.hop(S.p) : S.hop; return h && (!x || !x.est && x.d > 8e4 && h.m < x.d * .7) ? h : null; }
 function draw(){
   if(!S || !box || !S.p) return; var t = T(), p = S.p, st = S.st, W0 = G.get(p.w).n, l = C.lang(), ap = p.a && p.a.approx; if(box.__l !== l){ box.__l = l; var x0 = box.querySelector('.gd-x'); x0.title = t.stop; x0.setAttribute('aria-label', t.stop); }
   if(st === 'in'){ show(ap ? t.about : t.there, ap ? fill(t.aboutS, { n:p.n }) : p.n, '', 'is-in'); return; }
-  if(st === 'other'){ show(fill(t.other, { w:W0 }), fill(t.otherS, { w:W0 }), '', 'is-ask'); return; }
-  if(st !== 'fly' || !S.fix){ show(st === 'jump' ? t.jump : t.ask, st === 'jump' ? t.jumpS : fill(t.askS, { n:p.n }), '', 'is-ask'); return; }
+  var R = S.R, leg = R && R.l.length > 1 ? fill(t.leg, { i:R.i + 1, n:R.l.length }) : '', hp;
+  if(st === 'other'){ hp = saut(); show(fill(t.other, { w:W0 }), hp ? fill(t.hopO, { w:W0, n:hp.n }) : fill(t.otherS, { w:W0 }), leg, 'is-ask'); return; }
+  if(st !== 'fly' || !S.fix){ show(st === 'jump' ? t.jump : t.ask, st === 'jump' ? t.jumpS : fill(R && R.i ? t.legS : t.askS, { n:p.n }), leg, 'is-ask'); return; }
   var x = gap(), a = S.ang, v = ship(), sp = v ? Math.sqrt(Math.max(0, v.spd * v.spd - (v.vs || 0) * (v.vs || 0))) : 0, eta = S.al && sp > 5 ? x.d / sp : 0, er = S.err + (ap ? 2000 : 0), over = x.m < 400 && Math.abs(x.z) > 400;
   var act = over ? (x.z > 0 ? t.down : t.up) : a == null ? fill(t.to, { c:t.long[Math.round(x.brg / 45) % 8] }) : S.al ? t.ahead : Math.abs(a) > 125 ? t.back : a < 0 ? t.left : t.right;
   show(act, [(x.est ? '≈ ' : '') + dist(x.d), eta ? (eta > 90 ? Math.round(eta / 60) + ' ' + t.min : Math.max(1, Math.round(eta)) + ' ' + t.sec) : '', er > Math.max(150, x.d * .1) ? fill(t.err, { d:dist(er) }) : ''].filter(Boolean).join('  ·  '),
-    x.est ? (x.d < 400 ? t.val : t.guess) : C.mesure && C.mesure() && M.s ? M.s : a != null ? p.n : !linked ? t.noLk : H && H.v || seated() ? fill(t.noHd, { v:H && H.v && H.v.n || t.veh }) : t.walk, 'is-fly' + (S.al ? ' is-al' : ''));
+    x.est ? (x.d < 400 ? t.val : t.guess) : C.mesure && C.mesure() && M.s ? M.s : (hp = saut(x)) ? fill(t.hop, { n:hp.n, d:dist(Math.round(hp.m / 5e3) * 5e3) }) : a != null ? p.n + (leg ? ' · ' + leg : '') : !linked ? t.noLk : H && H.v || seated() ? fill(t.noHd, { v:H && H.v && H.v.n || t.veh }) : t.walk, 'is-fly' + (S.al ? ' is-al' : ''));
 }
 // « jeu » : états reçus par seconde · « cap » : changements de cap · « image » : ce que l'overlay affiche. Entre parenthèses, le plus long trou des 30 dernières
 // secondes : on peut donc le lire après un gel. Trou d'image sans trou du jeu = l'overlay n'est plus dessiné ; les deux à la fois = le PC est saturé.
@@ -140,7 +143,7 @@ function mesure(n){
 var B = null;   // appli 0.5.14 : processus passés en priorité, et priorité obtenue sur la carte graphique
 function loop(n){
   if(!S) return; raf = requestAnimationFrame(loop); if(!S.p) return; var dt = Math.min(1, (n - last) / 1000); if(dt < .004) return; last = n;
-  if(S.st === 'in'){ var k = (n - S.in) / 1300, o = cl((n - S.in - S.hold) / 450, 0, 1); if(k < 1.1 || o > 0) shutter(cl(k, 0, 1), o); box.style.opacity = 1 - o; if(o >= 1) stop(); return; }
+  if(S.st === 'in'){ var k = (n - S.in) / 1300, o = cl((n - S.in - S.hold) / 450, 0, 1); if(k < 1.1 || o > 0) shutter(cl(k, 0, 1), o); box.style.opacity = 1 - o; if(o >= 1) suite(); return; }
   if(S.st === 'fly'){
     guess(); var x = gap(); if(reached(x)){ arrive(); return; }
     var h = live(n, dt); if(h == null) h = ship() ? null : head(); S.h = h == null ? null : ((h % 360) + 360) % 360; mesure(n);
@@ -157,16 +160,19 @@ function arrive(){
 /* ---------- départ, arrêt ---------- */
 // une parcelle : on vise son milieu, son contour sert de zone d'arrivée
 function zoned(l, id){ var o = null; (Array.isArray(l) ? l : []).forEach(function(z){ if(!G.get(z.w)) return; (z.plots || []).forEach(function(p){ if(p.id !== id) return; var x = 0, y = 0, R = G.get(z.w).r; p.poly.forEach(function(q){ x += q[0] / p.poly.length; y += q[1] / p.poly.length; }); o = { id:p.id, n:p.n, w:z.w, la:z.la + y / R / RAD, lo:z.lo + x / R / RAD / Math.cos(z.la * RAD), al:z.al, k:'zone', a:{}, ph:p.ph || [], zone:{ la:z.la, lo:z.lo, poly:p.poly } }; }); }); return o; }
-function start(p){
+// l'étape suivante d'un itinéraire : le ruban attend une nouvelle commande, c'est donc le joueur qui décide de repartir
+function suite(){ var R = S && S.R; if(R && R.i + 1 < R.l.length){ R.i++; start(R.l[R.i], R); } else stop(); }
+function start(p, R){
+  if(Array.isArray(p)){ if(!p.length) return; R = { l:p.slice(0, 12), i:0 }; p = R.l[0]; }
   if(!can() || !(C.api.tele && C.api.tele.odo)){ C.old(T().old); return; }
-  build(); M = { t:0, n:0, c:0, v:0, f:0, s:'' }; var id = typeof p === 'string' ? p : p.id, me = S = { id:id, st:'ask', p:null, fix:null, err:0, h:null, ang:null, al:false, sync:true }; pic = null; box.style.opacity = 1; size(HF); last = was = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); arm();
+  build(); M = { t:0, n:0, c:0, v:0, f:0, s:'' }; var id = typeof p === 'string' ? p : p.id, me = S = { id:id, st:'ask', p:null, fix:null, err:0, h:null, ang:null, al:false, sync:true, R:R || null }; pic = null; box.style.opacity = 1; size(HF); last = was = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); arm();
   // l'heure du serveur est mesurée pendant que le joueur tape sa commande ; au pire, on ne l'attend pas plus de trois secondes
   function ready(){ if(S !== me || !S.sync) return; S.sync = false; if(S.p && S.first){ var f = S.first; S.first = null; onPos(f); } }
   G.sync(function(){ return C.sb.rpc('cu_now').then(function(r){ return +r.data; }); }).then(ready, ready); setTimeout(ready, 3000);
   function go(x){ if(S !== me) return; S.p = x; S.id = x.id; box.className = 'is-ask'; draw(); C.changed(); if(S.first && !S.sync){ var f = S.first; S.first = null; onPos(f); } }
   if(typeof p !== 'string'){ go(p); C.fold(); return; }
-  var t0 = Date.now(); Promise.all([C.sb.rpc('org_places'), C.sb.rpc('org_zones')]).then(function(rr){ if(S !== me) return; var D = rr[0] && rr[0].data, zs = rr[1] && rr[1].data, x = D && (D.places || []).filter(function(q){ return q.id === id && G.get(q.w); })[0]; if(x) x.zone = (Array.isArray(zs) ? zs : []).filter(function(z){ return z.pid === id; })[0] || null; else x = zoned(zs, id);
-    if(D && D.now) G.skew(Math.round(D.now - (t0 + Date.now()) / 2), Date.now() - t0); if(x) go(x); else { stop(); C.toast(D ? T().gone : T().bad, true); } }, function(){ if(S === me){ stop(); C.toast(T().bad, true); } });
+  var t0 = Date.now(); Promise.all([C.sb.rpc('org_places'), C.sb.rpc('org_zones')]).then(function(rr){ if(S !== me) return; var D = rr[0] && rr[0].data, zs = rr[1] && rr[1].data, x = D && (D.places || []).filter(function(q){ return q.id === id && G.get(q.w); })[0]; if(x) x.hop = G.hop(x, D.places); if(x) x.zone = (Array.isArray(zs) ? zs : []).filter(function(z){ return z.pid === id; })[0] || null; else x = zoned(zs, id);
+    if(D && D.now) G.skew(Math.round(D.now - (t0 + Date.now()) / 2), Date.now() - t0); if(x) go(x); else { C.toast(D ? T().gone : T().bad, true); suite(); } }, function(){ if(S === me){ stop(); C.toast(T().bad, true); } });
 }
 function stop(){ if(!S) return; S = null; pic = null; cancelAnimationFrame(raf); if(box){ box.remove(); box = cv = g = null; } arm(); C.changed(); }
 

@@ -38,6 +38,7 @@
           ['Comment ouvrir ma boutique ?', '« Ma boutique », puis « Personnaliser » : un nom, une bannière, et tu es en ligne.', ['Ma boutique', 'company']],
           ['Comment me faire livrer ?', '« Créer », « Nouvelle commande » : tu choisis les objets et le lieu, un coursier fait le reste. Le prix des objets et sa commission s\'affichent avant de confirmer.'],
           ['Comment devenir coursier ?', 'Dans Jobs, « Livraisons coursier », « Postuler ». Il faut un message de motivation et accepter la charte, puis un admin te répond en message.'],
+          ['Vendre ou acheter des lieux de la Map ?', 'C\'est un « data package », sur le Market : l\'acheteur voit les ressources, pas les positions. Il paie en jeu, le vendeur valide, et les lieux arrivent sur sa Map, pour lui et son organisation s\'il veut, sans revente.'],
           ['Comment éviter les arnaques ?', 'Regarde ses ventes, ses missions réussies et ses upvotes, et fais les gros échanges en plusieurs fois. Un problème ? Écris-nous sur Discord avec des captures.']
         ]],
         ['org', 'wing', 'Organisations', [
@@ -48,6 +49,7 @@
         ]],
         ['map', 'outpost', 'Map', [
           ['À quoi sert la Map ?', 'À garder tes bons coins et à y retourner. Clique sur la planète, colle ton /showlocation ou des coordonnées de la starmap (-13.895°, 69.126°), note le lieu, et l\'overlay t\'y guide.', ['Ouvrir la Map', 'map']],
+          ['C\'est quoi OM-3, sur la fiche d\'un lieu ?', 'Un des six repères orbitaux du jeu : saute dessus et tu finis au plus près. La distance qui reste est arrondie.'],
           ['Qui voit mes lieux ?', 'Toi seul, ou tous les membres de ton organisation : tu choisis en l\'enregistrant. Un lieu perso te suit, même si tu changes d\'organisation.'],
           ['Le relief est-il le vrai ?', 'Oui, partout où on peut se poser, sauf ArcCorp : CU le calcule à partir des données du jeu, à quelques mètres près. C\'est une carte de fans, pas un outil officiel.'],
           ['Ma position est-elle gardée ?', 'Non. Ton /showlocation est lu sur ton PC, et un lieu n\'est gardé que si tu choisis de le noter.']
@@ -89,6 +91,7 @@
           ['How do I open my shop?', '"My shop", then "Customize": a name, a banner, and you\'re live.', ['My shop', 'company']],
           ['How do I get something delivered?', '"Create", "New order": you pick the items and the place, a courier does the rest. The item price and their commission show before you confirm.'],
           ['How do I become a courier?', 'In Jobs, "Courier deliveries", "Apply". You need to write why and accept the charter, then an admin replies in your messages.'],
+          ['Can I sell or buy Map places?', 'It\'s a "data package", on the Market: buyers see the resources, not the positions. They pay in game, the seller confirms, and the places land on their Map, for them and their organization if they like, with no resale.'],
           ['How do I avoid scams?', 'Look at their sales, completed missions and upvotes, and split big trades. A problem? Message us on Discord with screenshots.']
         ]],
         ['org', 'wing', 'Organizations', [
@@ -99,6 +102,7 @@
         ]],
         ['map', 'outpost', 'Map', [
           ['What is the Map for?', 'Keeping your good spots and getting back to them. Click the planet, paste your /showlocation or starmap coordinates (-13.895°, 69.126°), save the place, and the overlay guides you there.', ['Open the Map', 'map']],
+          ['What is OM-3 on a place\'s page?', 'One of the game\'s six orbital markers: jump to it and you end up closest. The remaining distance is rounded.'],
           ['Who can see my places?', 'Only you, or every member of your organization: you choose when you save it. A personal place follows you, even if you change organization.'],
           ['Is the relief real?', 'Yes, everywhere you can land except ArcCorp: CU computes it from the game\'s data, to within a few meters. It\'s a fan-made map, not an official tool.'],
           ['Is my position kept?', 'No. Your /showlocation is read on your PC, and a place is kept only if you choose to save it.']

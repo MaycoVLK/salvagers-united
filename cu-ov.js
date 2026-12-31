@@ -19,7 +19,7 @@ var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 try{ Object.defineProperty(window, 'LANG', { get:function(){ return CFG.lang === 'en' ? 'en' : 'fr'; }, configurable:true }); }catch(e){}
 // lock : la page de l'overlay ne prend pas le verrou de session du navigateur, pour ne jamais bloquer le site chargé dedans (même session)
 var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ flowType:'implicit', persistSession:true, detectSessionInUrl:true, autoRefreshToken:true,
-  lock:function(name, timeout, fn){ return fn(); } } });
+  lock:function(name, timeout, fn){ return fn(); } }, global:window.cuFetch ? { fetch:window.cuFetch } : {} });
 var API = window.cuOverlay || null;
 var d = document, root = d.documentElement, $ = function(id){ return d.getElementById(id); };
 if(API) root.classList.add('app');

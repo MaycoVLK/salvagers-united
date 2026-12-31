@@ -280,7 +280,8 @@ function autoPickCategory(inputId, selId){
 const SUPABASE_URL = "https://hdstkdubotlmlndmuwnl.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhkc3RrZHVib3RsbWxuZG11d25sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA0OTQ5ODAsImV4cCI6MjEwNjA3MDk4MH0.mcu8_sH5UEmVXROhf12DN2JKjFUG_WgCOeIbZMsDrRI";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { flowType: 'implicit', persistSession: true, detectSessionInUrl: true, autoRefreshToken: true }
+  auth: { flowType: 'implicit', persistSession: true, detectSessionInUrl: true, autoRefreshToken: true },
+  global: window.cuFetch ? { fetch: window.cuFetch } : {}   // cu-boot.js : un seul appel au démarrage
 });
 
 const $ = id => document.getElementById(id);
@@ -2802,7 +2803,7 @@ async function loadShopsDirData(){
   $('shopsDirGrid').innerHTML = '<p class="muted">…</p>';
   const [shopsRes, salesRes, listRes, bpRes] = await Promise.all([
     sb.from('marketplace_shops').select('*'),
-    sb.from('marketplace_inquiries').select('seller_id').eq('status','completed'),
+    session ? sb.from('marketplace_inquiries').select('seller_id').eq('status','completed') : { data:[] },   // interdit aux visiteurs : un refus et deux lignes de log
     sb.from('marketplace_listings').select('seller_id').eq('is_deleted', false),
     sb.from('blueprints').select('seller_id').eq('is_deleted', false)
   ]);

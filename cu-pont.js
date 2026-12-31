@@ -226,9 +226,9 @@
   function tick(){ if(!host || host.hidden) return; [].forEach.call(host.querySelectorAll('[data-hz-cd]'), function(n){ var x = +n.getAttribute('data-hz-cd') - Date.now(), s = cdTxt(n.hasAttribute('data-up') ? -x : x); if(n.textContent !== s) n.textContent = s; }); }
 
   /* ------------------------------------------------------------------ gestes */
-  function pick(i){ var L = deck().list, n = L.length; if(!n) return; var c = L.findIndex(function(x){ return x.id === S.sel; }); S.sel = L[(c + i + n) % n].id; stage(); }
+  function pick(i){ S.pk = 1; var L = deck().list, n = L.length; if(!n) return; var c = L.findIndex(function(x){ return x.id === S.sel; }); S.sel = L[(c + i + n) % n].id; stage(); }
   function onClick(e){
-    var b = e.target.closest('[data-hz]'); if(!b) return; var k = b.getAttribute('data-hz'), v = b.getAttribute('data-v'); e.stopPropagation();
+    var b = e.target.closest('[data-hz]'); if(!b) return; var k = b.getAttribute('data-hz'), v = b.getAttribute('data-v'); e.stopPropagation(); if(k === 'sel' || k === 'other') S.pk = 1;
     if(k === 'sel'){ S.sel = v; stage(); }
     else if(k === 'other'){ S.pg++; var D = deck(); S.sel = (D.list[D.m ? 1 : 0] || {}).id; stage(); }
     else if(k === 'all'){ S.all = !S.all; list(); }
@@ -262,6 +262,7 @@
     el.st.addEventListener('touchend', function(e){ if(x0 === null) return; var p = e.changedTouches[0], dx = p.clientX - x0; if(Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(p.clientY - y0)) pick(dx < 0 ? 1 : -1); x0 = null; }, { passive:true });
     w.addEventListener('cu-look', function(){ if(holo) requestAnimationFrame(holo.paint); });
     w.addEventListener('cu-sell-route', render);
+    d.addEventListener('cu:jobs', function(){ if(!S.pk) S.sel = null; render(); });   // les jobs peuvent arriver après le reste : tant que le joueur n'a rien choisi, la meilleure proposition passe devant
     setInterval(tick, 1000);
   }
   w.CUPont = { orgMsg:function(){ return (TX[(w.CU && w.CU.lang() === 'en') ? 'en' : 'fr']).o.msg; }, mount:mount, render:render, act:act, stale:function(){ S.at = 0; if(w.CUDash) w.CUDash.stale(); } };

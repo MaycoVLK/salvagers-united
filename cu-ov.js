@@ -48,7 +48,7 @@ var TX = {
     s:{ look:'Style, sur le site et ici', fmt:'Format', fmts:[['large', 'Grand'], ['compact', 'Compact']], op:'Opacité', mini:'Mon état, en jeu', snd:'Sons', jobs:'Alerte nouveaux jobs', lang:'Langue', on:'Oui', off:'Non', logout:'Se déconnecter', test:'Tester une alerte', keys:'Raccourcis' },
     car:{ jobber:'Jobber', courier:'Coursier', seller:'Vendeur', explorer:'Explorateur', newAch:'Succès débloqué', newRank:'Nouveau rang', rk:{ freelancer:'Freelance', mercenary:'Mercenaire', veteran:'Vétéran', legend:'Légende', scout:'Éclaireur', pathfinder:'Pisteur', cartographer:'Cartographe', pioneer:'Pionnier', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Marchand', tycoon:'Magnat' } },
     elev:'Star Citizen tourne en administrateur : Windows bloque alors Alt+M et Alt+J pour l\'overlay. Alt+F6 marche toujours. Pour tout retrouver, lance le jeu normalement (sans les droits administrateur).',
-    notif:{ org_request:['Organisation', 'Un joueur veut entrer dans ton organisation.'], org_in:['Bienvenue', 'Tu fais maintenant partie d\'une organisation.'], seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
+    notif:{ data_pack:['Données reçues', 'Tes nouveaux lieux sont sur ta Map.'], org_request:['Organisation', 'Un joueur veut entrer dans ton organisation.'], org_in:['Bienvenue', 'Tu fais maintenant partie d\'une organisation.'], seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'], client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
       client_resource_offer:['Nouvelle offre', 'Un vendeur propose ton objet recherché.'], seller_resource_offer:['Ton offre a évolué', 'Du nouveau sur un objet recherché.'],
       seller_blueprint_request:['Demande de craft', 'Un joueur veut un de tes blueprints.'], client_blueprint_request:['Ta demande de craft', 'Le crafteur t\'a répondu.'],
       client_orders:['Ta commande', 'Le statut de ta livraison a changé.'], courier_pending:['Nouvelle livraison', 'Une commande attend un coursier.'],
@@ -66,7 +66,7 @@ var TX = {
     s:{ look:'Style, on the site and here', fmt:'Format', fmts:[['large', 'Large'], ['compact', 'Compact']], op:'Opacity', mini:'My status, in game', snd:'Sounds', jobs:'New job alerts', lang:'Language', on:'On', off:'Off', logout:'Sign out', test:'Test an alert', keys:'Shortcuts' },
     car:{ jobber:'Jobber', courier:'Courier', seller:'Seller', explorer:'Explorer', newAch:'Achievement unlocked', newRank:'New rank', rk:{ freelancer:'Freelancer', mercenary:'Mercenary', veteran:'Veteran', legend:'Legend', scout:'Scout', pathfinder:'Pathfinder', cartographer:'Cartographer', pioneer:'Pioneer', rookie:'Rookie', junior:'Junior', senior:'Senior', master:'Master', novice:'Novice', trader:'Trader', merchant:'Merchant', tycoon:'Tycoon' } },
     elev:'Star Citizen is running as administrator: Windows blocks Alt+M and Alt+J for the overlay. Alt+F6 still works. To get everything back, start the game normally (without administrator rights).',
-    notif:{ org_request:['Organization', 'A player wants to join your organization.'], org_in:['Welcome', 'You\'re now part of an organization.'], seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
+    notif:{ data_pack:['Data received', 'Your new places are on your Map.'], org_request:['Organization', 'A player wants to join your organization.'], org_in:['Welcome', 'You\'re now part of an organization.'], seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'], client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
       client_resource_offer:['New offer', 'A seller offers your wanted item.'], seller_resource_offer:['Your offer changed', 'News about a wanted item.'],
       seller_blueprint_request:['Craft request', 'A player wants one of your blueprints.'], client_blueprint_request:['Your craft request', 'The crafter answered you.'],
       client_orders:['Your order', 'Your delivery status changed.'], courier_pending:['New delivery', 'An order is waiting for a courier.'],
@@ -151,7 +151,7 @@ function whoosh(up){
     s.connect(f); f.connect(g); g.connect(master); s.start(t0); }catch(e){}
 }
 function play(kind){ if(!CFG.snd) return; var a = audio(); if(!a) return; try{ if(a.state === 'suspended') a.resume(); (SOUNDS[kind] || SOUNDS.comms)(); }catch(e){} }
-var CATK = { direct_message:'comms', client_marketplace:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
+var CATK = { direct_message:'comms', client_marketplace:'trade', data_pack:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
   client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job', client_order_removed:'alert', crew_expired:'job' };
 
 /* ------------------------------------------------------------------ alertes (cartes .cu-nt du site) : en jeu, fenêtre repliée.
@@ -328,7 +328,8 @@ function subscribe(){
   var c = chan = sb.channel('cu-overlay-' + me())
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'notifications', filter:'user_id=eq.' + me() }, function(p){ if(p && p.new) onNotif(p.new); })
     .on('broadcast', { event:'go' }, function(m){   // « M'y emmener » cliqué sur le site : seul l'identifiant du lieu arrive
-      var id = m && m.payload && m.payload.id; if(c !== chan || !window.CUGuide || !/^[0-9a-f-]{36}$/i.test(id || '')) return;
+      var y = m && m.payload || {}, U = /^[0-9a-f-]{36}$/i, id = Array.isArray(y.ids) ? y.ids.filter(function(k){ return U.test(k); }).slice(0, 12) : U.test(y.id || '') ? y.id : null;
+      if(c !== chan || !window.CUGuide || !id || !id.length) return;   // ids : les étapes d'un itinéraire
       try{ c.send({ type:'broadcast', event:'go-ok', payload:{} }); }catch(e){} window.CUGuide.start(id); })
     .subscribe(function(st){
       // un ancien canal qu'on vient de fermer nous-mêmes envoie « CLOSED » : l'ignorer, sinon on se réabonne en boucle
@@ -382,6 +383,7 @@ async function onNotif(n){
     if(jr.data) text = jr.data.title; act = function(){ openJob(n.ref_id); };
   }
   else if(cat === 'org_request' || cat === 'org_in') act = function(){ go('org'); };
+  else if(cat === 'data_pack') act = function(){ go('map'); };
   else if(cat === 'courier_pending') act = function(){ go('jobs'); };
   else if(REQ_CATS.indexOf(cat) !== -1) act = openMsgs;
   else act = function(){ go('orders'); };
@@ -623,6 +625,7 @@ var TSTEPS = [
   { s:['@.cu-orgp .og-duo', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', tab:'qg', k:'org' },
   { s:['@.cu-orgp .og-br', '@.cu-orgp .og-next', '@.cu-orgp', '#stage'], go:'org', tab:'qg', k:'brief' },
   { s:['@#cuMapPage .pm-map', '#stage'], go:'map', k:'map' },
+  { s:['@#cuMapPage .tr-hd', '@#cuMapPage .pm-map', '#stage'], go:'map', k:'maptools' }, { s:['@.sp-mk', '#stage'], go:'market', k:'data' },
   { s:['@.sp-cohost .cu-ph', '#stage'], go:'company', k:'profile' },
   { s:['@.cu-tc-g[data-g="explorer"]', '@.sp-ach', '#stage'], go:'company', cotab:'ach', k:'explorer' },
   { s:['@.sp-trade', '#stage'], go:'trade', k:'sell' }, { s:['@.spx.scr', '@#cuRefPage', '#stage'], go:'refinery', k:'refinery' },
@@ -642,6 +645,8 @@ var TOUR = {
       ['Ton organisation', 'La prochaine sortie, les jobs réservés aux tiens, qui est en ligne. Le tout sans quitter le jeu.'],
       ['L\'ordre du jour', 'Ce que ton chef ou tes officiers ont prévu, en tête du QG et sur ton dashboard. Un titre, un mot, une photo.'],
       ['La Map', 'Nyx I, Pyro et Stanton en relief. Clique sur la planète, tape /showlocation dans le chat, ou colle des coordonnées de la starmap : le sol apparaît en 3D. Clique où aller, « M\'y guider », et suis le ruban.'],
+      ['Mesurer et enchaîner', 'La règle donne la distance entre deux points. Ajoute des lieux à ton itinéraire : le ruban passe d\'une étape à l\'autre, et te dit à quel OM sauter.'],
+      ['Data packages', 'Sur le Market, les bons coins des joueurs. Le vendeur valide ton paiement, et les lieux arrivent sur ta Map.'],
       ['Ton profil', 'Ta bannière et son cadre animé, tes chiffres, tes annonces et tes succès. Les autres joueurs voient la même page.'],
       ['Explorateur', 'Les lieux que tu notes font monter ton rang. 14 succès à trouver : ceux marqués d\'un losange donnent un cadre animé.'],
       ['Commerce', 'Trois routes calculées depuis ta position. Celle que tu prends reste affichée en jeu, overlay replié.'],
@@ -669,6 +674,8 @@ var TOUR = {
       ['Your organization', 'The next outing, the jobs reserved for your own, who is online. All without leaving the game.'],
       ['The order of the day', 'What your leader or officers have planned, at the top of the HQ and on your dashboard. A title, a few words, a photo.'],
       ['The Map', 'Nyx I, Pyro and Stanton in relief. Click the planet, type /showlocation in the chat, or paste starmap coordinates: the ground appears in 3D. Click where to go, "Guide me there", and follow the ribbon.'],
+      ['Measure and chain', 'The ruler gives the distance between two points. Add places to your route: the ribbon goes from stop to stop, and tells you which OM to jump to.'],
+      ['Data packages', 'On the Market, players\' best spots. The seller confirms your payment, and the places land on your Map.'],
       ['Your profile', 'Your banner and its animated frame, your numbers, your listings and achievements. Other players see the same page.'],
       ['Explorer', 'The places you save raise your rank. 14 achievements to find: the ones with a diamond unlock an animated frame.'],
       ['Trade', 'Three routes computed from your location. The one you take stays on screen in game, overlay folded.'],

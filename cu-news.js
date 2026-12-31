@@ -15,6 +15,14 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-31-data', at:'2026-12-31',
+    fr:{ t:'Vends tes bons coins : les data packages', s:'Un filon, une grotte, une épave ? Mets tes lieux en vente sur le Market. L\'acheteur voit les ressources, jamais les positions. Quand tu valides le paiement, les lieux tombent sur sa Map, pour lui seul.' },
+    en:{ t:'Sell your best spots: data packages', s:'A deposit, a cave, a wreck? Put your places on sale on the Market. Buyers see the resources, never the positions. When you confirm the payment, the places land on their Map, for them alone.' },
+    site:['data'], overlay:['data'] },
+  { id:'2026-12-31-outils', at:'2026-12-31',
+    fr:{ t:'La Map a une règle et un itinéraire', s:'Mesure la distance entre deux points. Enchaîne plusieurs lieux : l\'overlay te guide d\'une étape à l\'autre et te dit à quel OM sauter pour finir au plus près. Et chaque lieu a son biome et ses ressources, pour filtrer. Côté couleurs, le style Rétro gagne « Écrans couleur ».' },
+    en:{ t:'The Map gets a ruler and a route', s:'Measure the distance between two points. Chain several places: the overlay guides you from stop to stop and tells you which OM to jump to so you end up closest. Every place now has its biome and resources, to filter by. And the Retro style gains "Colour screens".' },
+    site:['maptools'], overlay:['maptools'] },
   { id:'2026-12-31-coordonnees', at:'2026-12-31',
     fr:{ t:'La Map lit les coordonnées de la starmap', s:'Colle « -13.895°, 69.126° » dans la Map : elle plonge pile à cet endroit, et l\'overlay t\'y guide. Chaque lieu se copie dans le même format, prêt à partager. Et quatre types de lieux arrivent : point quantum, station, bunker et rendez-vous.' },
     en:{ t:'The Map reads starmap coordinates', s:'Paste "-13.895°, 69.126°" into the Map: it dives right onto that spot, and the overlay guides you there. Every place copies in the same format, ready to share. And four place types join in: quantum marker, station, bunker and meeting point.' },

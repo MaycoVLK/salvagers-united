@@ -71,7 +71,7 @@
     ok:function(){ note({ type:'sine', f:1568, dur:.05, g:.12 }); }
   };
   var CAT = {
-    direct_message:'comms', client_marketplace:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
+    direct_message:'comms', client_marketplace:'trade', data_pack:'trade', seller_marketplace:'trade', client_resource_offer:'trade', seller_resource_offer:'trade',
     client_blueprint_request:'trade', seller_blueprint_request:'trade', client_orders:'order', courier_pending:'courier', jobs:'job',
     client_order_removed:'alert', chess:'courier', radio_ok:'courier', radio_ko:'alert', radio_pending:'job', org_request:'job', org_in:'courier'
   };
@@ -156,6 +156,7 @@
       msgFrom:'Message de {n}', jobAcc:'a accepté ton job', upv:'t\'a envoyé un upvote ▲', see:'Ouvrir',
       seller_marketplace:['Nouvelle demande d\'achat', 'Un joueur veut acheter un de tes objets.'],
       client_marketplace:['Réponse du vendeur', 'Ta demande d\'achat a avancé.'],
+      data_pack:['Données reçues', 'Tes nouveaux lieux arrivent sur ta Map.'],
       client_resource_offer:['Nouvelle offre', 'Un vendeur propose ton objet recherché.'],
       seller_resource_offer:['Ton offre a évolué', 'Du nouveau sur un objet recherché.'],
       seller_blueprint_request:['Demande de craft', 'Un joueur veut un de tes blueprints.'],
@@ -177,6 +178,7 @@
       msgFrom:'Message from {n}', jobAcc:'accepted your job', upv:'sent you an upvote ▲', see:'Open',
       seller_marketplace:['New purchase request', 'A player wants to buy one of your items.'],
       client_marketplace:['Seller replied', 'Your purchase request moved forward.'],
+      data_pack:['Data received', 'Your new places are landing on your Map.'],
       client_resource_offer:['New offer', 'A seller offers your wanted item.'],
       seller_resource_offer:['Your offer changed', 'News about a wanted item.'],
       seller_blueprint_request:['Craft request', 'A player wants one of your blueprints.'],
@@ -234,6 +236,7 @@
     else if(cat === 'radio_ok' || cat === 'radio_ko'){ action = function(){ if(window.CURadio) window.CURadio.editor(); }; }
     else if(cat === 'radio_pending') action = function(){ if(window.CURadio) window.CURadio.review(); };
     else if(cat === 'org_request' || cat === 'org_in'){ if(window.CUOrg) window.CUOrg.load(); action = function(){ if(window.CUOrg) window.CUOrg.open(cat === 'org_request' ? 'mem' : 'qg'); }; }
+    else if(cat === 'data_pack'){ action = function(){ if(window.CUPack) window.CUPack.arrive(true); }; try{ msgRefreshAfterAction(); }catch(e){} if(window.CUPack && window.CUPack.arrive()) return; }   // page libre : la scène parle d'elle-même
     else if(cat === 'courier_pending') action = function(){ if(window.CUJobs) window.CUJobs.courier(); };
     else if(cat === 'client_orders' || cat === 'client_order_removed') action = function(){ window.CU.go('orders'); };
     else if(/marketplace|resource_offer|blueprint_request/.test(cat)) action = function(){ try{ if(isMobileMsgUI()) openMobileMessages(); else openMessagesPanel(); }catch(e){} };

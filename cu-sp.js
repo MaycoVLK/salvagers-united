@@ -52,7 +52,7 @@
       pr:{ review:'{n} preuve(s) à vérifier', send:'Envoie ta preuve', resend:'Preuve refusée : renvoie-la', evSoon:'Event dans {t}', ready:'Commande prête à être remise', transit:'Commande en vol vers toi', rf:'Raffinerie prête', rfS:'Récupère ton minerai' },
       orders:'Commandes en cours',
       // market
-      mk:{ k:'{n} objets en soute', k1:'1 objet en soute', fresh:'Nouveau', segs:['Objets', 'Recherchés', 'Blueprints'], all:'Tout', man:'Manifeste', search:'Chercher un objet…', none:'Rien en soute pour le moment.', sell:'Vendre un objet', want:'Poster un recherché', see:'Voir →', have:'J\'en ai →', craft:'Fabriqué', wanted:'Recherché', nego:'À négocier' },
+      mk:{ k:'{n} objets en soute', k1:'1 objet en soute', fresh:'Nouveau', segs:['Objets', 'Recherchés', 'Blueprints', 'Data packages'], data:'Vendre mes données', dNone:'Aucun data package en vente.', dNoneS:'Vends les lieux de ta Map : l\'acheteur les reçoit sur la sienne.', dk:'{n} data packages', dk1:'1 data package', dSearch:'Quantainium, Daymar, forêt…', dHow:'À ramasser', all:'Tout', man:'Manifeste', search:'Chercher un objet…', none:'Rien en soute pour le moment.', sell:'Vendre un objet', want:'Poster un recherché', see:'Voir →', have:'J\'en ai →', craft:'Fabriqué', wanted:'Recherché', nego:'À négocier' },
       // jobs
       jb:{ k:'Payés en aUEC, en jeu', post:'Poster un job', tabs:['Tableau', 'Livraisons coursier', 'Mes jobs'], all:'Tous', none:'Aucun job ouvert. Publie le premier.', code:'Contrat', pay:'Prime', when:'Départ', crew:'Équipage', open:'Voir le contrat et rejoindre', mine:'Gérer mon contrat', anywhere:'Partout', noPay:'Sans prime', pick:'Choisis un contrat dans le tableau.', pirate:'Pirate', in:'Tu es à bord', join:'Maintenir · rejoindre', ship:'Choisir un vaisseau', view:'Voir', full:'Complet', seats:'places', by:'par' },
       // trade
@@ -80,7 +80,7 @@
       types:{ order:'Order', courier:'Delivery', job:'Contract', event:'Event', route:'Route', refinery:'Refinery', msg:'Message' },
       pr:{ review:'{n} proof(s) to check', send:'Send your proof', resend:'Proof rejected: send it again', evSoon:'Event in {t}', ready:'Order ready for handover', transit:'Order flying to you', rf:'Refinery ready', rfS:'Collect your ore' },
       orders:'Orders in progress',
-      mk:{ k:'{n} items in the hold', k1:'1 item in the hold', fresh:'New', segs:['Items', 'Wanted', 'Blueprints'], all:'All', man:'Manifest', search:'Search an item…', none:'Nothing in the hold right now.', sell:'Sell an item', want:'Post a wanted item', see:'View →', have:'I have it →', craft:'Crafted', wanted:'Wanted', nego:'Negotiable' },
+      mk:{ k:'{n} items in the hold', k1:'1 item in the hold', fresh:'New', segs:['Items', 'Wanted', 'Blueprints', 'Data packages'], data:'Sell my data', dNone:'No data package on sale.', dNoneS:'Sell the places on your Map: buyers get them on theirs.', dk:'{n} data packages', dk1:'1 data package', dSearch:'Quantainium, Daymar, forest…', dHow:'To collect', all:'All', man:'Manifest', search:'Search an item…', none:'Nothing in the hold right now.', sell:'Sell an item', want:'Post a wanted item', see:'View →', have:'I have it →', craft:'Crafted', wanted:'Wanted', nego:'Negotiable' },
       jb:{ k:'Paid in aUEC, in game', post:'Post a job', tabs:['Board', 'Courier runs', 'My jobs'], all:'All', none:'No open job. Post the first one.', code:'Contract', pay:'Reward', when:'Departure', crew:'Crew', open:'View contract and join', mine:'Manage my contract', anywhere:'Anywhere', noPay:'No reward', pick:'Pick a contract on the board.', pirate:'Pirate', in:'You are aboard', join:'Hold · join', ship:'Pick a ship', view:'View', full:'Full', seats:'seats', by:'by' },
       tr:{ k:'Trading · Where to sell' },
       co:{ tabs:{ listings:'Listings', blueprints:'Blueprints', requests:'Wanted', career:'Career', ach:'Achievements' }, add:{ listings:'Listing', blueprints:'Blueprint', requests:'Wanted item' }, empty:{ listings:['No listing online', 'Put an item up for sale: it also shows on the Market.'], blueprints:['No blueprint', 'Offer crafting on demand from your blueprints.'], requests:['No wanted item', 'Tell other players what you want to buy.'] }, emptyV:'Nothing online right now', noShop:'No shop yet', noShopS:'Open your shop: your listings will show here.', openShop:'Open my shop', next:'{n} more for {r}', max:'Max rank', kinds:{ seller:'Seller', courier:'Courier', jobber:'Jobber', explorer:'Explorer' } },
@@ -303,8 +303,8 @@
   function ttlHtml(n, title, sub, right){
     return '<div class="ttl sp-ttl2' + (n ? '' : ' no-n') + '">' + (n ? '<span class="q" aria-hidden="true">' + n + '</span>' : '') + '<h1 class="cd">' + esc(title) + '</h1>' + (sub ? '<div class="k sp-ttl-sub">' + sub + '</div>' : '') + (right ? '<div class="sp-ttl-r">' + right + '</div>' : '') + '</div>';
   }
-  function seg(list, idx, attr, bad){
-    return '<div class="seg" role="group" data-seg="' + attr + '"><span class="pill"></span>' + list.map(function(l, i){ return '<button type="button" aria-pressed="' + (i === idx) + '" data-' + attr + '="' + i + '">' + esc(l) + (bad && bad[i] ? '<em class="sp-segn">' + n99(bad[i]) + '</em>' : '') + '</button>'; }).join('') + '</div>';
+  function seg(list, idx, attr, bad, ord){
+    return '<div class="seg" role="group" data-seg="' + attr + '"><span class="pill"></span>' + (ord || list.map(function(_, i){ return i; })).map(function(i){ var l = list[i]; return '<button type="button" aria-pressed="' + (i === idx) + '" data-' + attr + '="' + i + '">' + esc(l) + (bad && bad[i] ? '<em class="sp-segn">' + n99(bad[i]) + '</em>' : '') + '</button>'; }).join('') + '</div>';
   }
   // bouton à maintenir (prototype) : la jauge se remplit tant qu'on appuie ; au clavier, Entrée valide directement
   function holdBtn(actv, label, cls, done){
@@ -465,15 +465,16 @@
   function mkData(){
     var seg = S.mkSeg, list = [], sellers = {};
     try{
-      if(seg === 0){ list = marketplaceFeedCache || []; sellers = marketplaceSellerMapCache || {}; }
+      if(seg === 0 || seg === 3){ list = (marketplaceFeedCache || []).filter(function(x){ return !x.pack === !seg; }); sellers = marketplaceSellerMapCache || {}; }
       else if(seg === 1){ list = (myOpenRequestsCache || []).concat(resourceRequestsFeedCache || []); sellers = Object.assign({}, resourceRequestsSellerMapCache || {}, resourceRequestsShopMapCache || {}); if(me()) sellers[me()] = prof() || {}; }
       else { list = blueprintsFeedCache || []; sellers = blueprintsSellerMapCache || {}; }
     }catch(e){}
     return { list:list, sellers:sellers };
   }
-  var mkLoaded = [false, false, false];
+  var mkLoaded = [false, false, false, false];
   function mkEnsure(){
-    var seg = S.mkSeg, fn = ['loadMarketplaceFeed', 'loadResourceRequestsFeed', 'loadBlueprintsFeed'][seg];
+    var seg = S.mkSeg, fn = ['loadMarketplaceFeed', 'loadResourceRequestsFeed', 'loadBlueprintsFeed', 'loadMarketplaceFeed'][seg];
+    if(seg === 3 && w.CUPack) w.CUPack.sync();
     if(mkLoaded[seg]) return;
     mkLoaded[seg] = true;
     var dt = mkData();
@@ -497,13 +498,26 @@
       cats.filter(cntOf).forEach(function(c){ call('markCategoryRead', c); });
     }, 2500);
   }
+  // Data packages : on filtre par ce qu'il y a à récolter, on cherche dans les ressources, les astres et les biomes
+  function dataHtml(){
+    var t = T(), all = mkData().list, sel = mkData().sellers, K = w.CUPack, M = w.CUMap, q = S.mkQ.toLowerCase().trim(), n = {}; all.forEach(function(x){ (x.pack.loot || []).forEach(function(l){ n[l] = (n[l] || 0) + 1; }); }); if(!n[S.mkCat]) S.mkCat = '';
+    var list = all.filter(function(x){ if(S.mkCat && (x.pack.loot || []).indexOf(S.mkCat) === -1) return false; return !q || (x.item_name + ' ' + K.words(x.pack).join(' ') + ' ' + (x.pack.w || []).map(function(o){ return M.mot('world', o); }).join(' ')).toLowerCase().indexOf(q) !== -1; });
+    return '<div class="scr" style="padding:28px 0;display:flex;flex-direction:column;gap:22px">' + ttlHtml(numOf('market'), t.nav.market, esc(all.length === 1 ? t.mk.dk1 : t.mk.dk.replace('{n}', num(all.length))), mkSegs()) +
+      '<div class="sp-mk"><aside style="display:flex;flex-direction:column;gap:4px"><span class="k" style="padding:0 12px 8px">' + esc(t.mk.dHow) + '</span><button type="button" class="chip' + (!S.mkCat ? ' on' : '') + '" data-mkcat="">' + pic('pin', 20) + esc(t.mk.all) + '<span class="c">' + all.length + '</span></button>' +
+        (M ? M.loots : []).filter(function(l){ return n[l]; }).map(function(l){ return '<button type="button" class="chip' + (S.mkCat === l ? ' on' : '') + '" data-mkcat="' + l + '">' + pic({ hand:'ore', roc:'ore', ship:'ore', gas:'refine', plant:'pin', box:'cargo', scrap:'craft' }[l] || 'ore', 20) + esc(M.mot('loot', l)) + '<span class="c">' + n[l] + '</span></button>'; }).join('') +
+        '<div style="display:flex;flex-direction:column;gap:8px;margin-top:18px"><button type="button" class="btn p sm" data-act="data">' + esc(t.mk.data) + '</button></div></aside><div style="display:flex;flex-direction:column;gap:18px;min-width:0">' +
+        (all.length > 3 || q ? '<label class="srch">' + pic('search', 18) + '<input type="search" data-mkq placeholder="' + esc(t.mk.dSearch) + '" value="' + esc(S.mkQ) + '" autocomplete="off"></label>' : '') +
+        (list.length ? '<div class="sp-crates">' + list.slice(0, 120).map(function(x){ return crate(x, sel); }).join('') + '</div>' : '<div class="plate">' + CUDots.empty({ k:'scan', t:t.mk.dNone, s:all.length ? '' : t.mk.dNoneS, btn:all.length ? '' : '<button type="button" class="btn p" data-act="data">' + esc(t.mk.data) + '</button>' }) + '</div>') + '</div></div></div>';
+  }
+  function mkSegs(){ var t = T(); return seg(t.mk.segs, S.mkSeg, 'mkseg', null, w.CUPack ? [0, 3, 1, 2] : [0, 1, 2]); }
   function mkHtml(){
+    if(S.mkSeg === 3 && w.CUPack) return dataHtml();
     var t = T(), dt = mkData(), q = S.mkQ.toLowerCase().trim();
     var groups = {}, all = dt.list;
     all.forEach(function(x){ var g = catGroup(x.category_id); var k = g ? g.key : 'misc'; groups[k] = (groups[k] || 0) + 1; });
     var list = all.filter(function(x){ var g = catGroup(x.category_id); if(S.mkCat && (g ? g.key : 'misc') !== S.mkCat) return false; return !q || String(x.item_name || '').toLowerCase().indexOf(q) !== -1; });
     var gl = []; try{ gl = ITEM_CATEGORY_GROUPS.filter(function(g){ return groups[g.key]; }); }catch(e){}
-    var right = seg(t.mk.segs, S.mkSeg, 'mkseg');
+    var right = mkSegs();
     var html = '<div class="scr" style="padding:28px 0;display:flex;flex-direction:column;gap:22px">' +
       ttlHtml(numOf('market'), t.nav.market, esc(all.length === 1 ? t.mk.k1 : t.mk.k.replace('{n}', num(all.length))), right) +
       '<div class="sp-mk"><aside style="display:flex;flex-direction:column;gap:4px"><span class="k" style="padding:0 12px 8px">' + esc(t.mk.man) + '</span>' +
@@ -521,14 +535,14 @@
     return !p && kind !== 'item' ? T().mk.nego : num(p) + ' aUEC';
   }
   function crate(x, sellers, k){   // k : type imposé (page d'un joueur), sinon l'onglet du Market
-    var t = T(), s = (sellers && sellers[x.seller_id]) || {}, pyro = s.location_system === 'Pyro', name = s.shop_name || (s.rsi_handle || s.discord_username || '');
-    var kind = k || (S.mkSeg === 1 ? 'want' : kind === 'bp' ? 'bp' : 'item'), lot = kind === 'want' || (k === 'item' && (x.quantity > 1 || x.is_stock));
-    return '<button type="button" class="crate lk" data-crate="' + esc(x.id) + '" data-kind="' + kind + '" aria-label="' + esc(x.item_name) + '">' +
-      '<span class="vis" data-holo="' + holoOf(x) + '">' + (freshIds[x.id] && x.seller_id !== me() ? '<span class="sp-fresh">' + esc(t.mk.fresh) + '</span>' : '') + (pyro ? '<span class="st red" style="position:absolute;right:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">PYRO</span>' : '') +
+    var t = T(), s = (sellers && sellers[x.seller_id]) || {}, pyro = !x.pack && s.location_system === 'Pyro', name = s.shop_name || (s.rsi_handle || s.discord_username || '');
+    var kind = k || (S.mkSeg === 1 ? 'want' : kind === 'bp' ? 'bp' : 'item'), lot = !x.pack && (kind === 'want' || (k === 'item' && (x.quantity > 1 || x.is_stock))), pk = x.pack && w.CUPack;
+    return '<button type="button" class="crate lk' + (pk ? ' is-pk' : '') + '" data-crate="' + esc(x.id) + '" data-kind="' + kind + '" aria-label="' + esc(x.item_name) + '">' +
+      '<span class="vis"' + (pk ? '' : ' data-holo="' + holoOf(x) + '"') + '>' + (freshIds[x.id] && x.seller_id !== me() ? '<span class="sp-fresh">' + esc(t.mk.fresh) + '</span>' : '') + (pyro ? '<span class="st red" style="position:absolute;right:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">PYRO</span>' : '') +
         (lot ? '<span class="st ok" style="position:absolute;left:10px;top:10px;font-size:10px;padding:3px 7px;z-index:2">×' + (x.quantity || 1) + '</span>' : '') +
-        (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="" loading="lazy">' : pic(kind === 'bp' ? 'bp' : catIc(x.category_id), 76)) + '</span>' +
+        (pk ? pk.vis(x) : x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="" loading="lazy">' : pic(kind === 'bp' ? 'bp' : catIc(x.category_id), 76)) + '</span>' +
       '<span class="bod"><span class="cd" style="font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.item_name) + '</span>' +
-        (name ? '<span class="mono" style="font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name) + '</span>' : '') +
+        (name ? '<span class="mono" style="font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name) + '</span>' : '') + (pk ? pk.chips(x) : '') +
         '<span style="display:flex;align-items:baseline;justify-content:space-between;margin-top:6px;gap:8px"><span class="mono" style="font-size:18px;font-weight:700;color:var(--a);white-space:nowrap">' + esc(priceTxt(x, kind)) + '</span><span class="see' + (kind === 'want' && x.seller_id === me() ? ' own' : '') + '">' + esc(kind !== 'want' ? t.mk.see : x.seller_id === me() ? t.dr.del : t.mk.have) + '</span></span></span></button>';
   }
   /* supprimer une de ses publications : la confirmation et l'écriture restent dans cu-app.js, qui répond true si c'est fait */
@@ -690,19 +704,19 @@
   }
   function paintDrawer(fresh){
     var t = T(), g = GT(), x = DR.e.data, sel = DR.e.seller || {}, bp = DR.kind === 'bp';
-    var own = me() && me() === x.seller_id, grp = catGroup(x.category_id), c = null; try{ c = ITEM_CATEGORY_BY_ID[x.category_id]; }catch(er){}
+    var pk = x.pack && w.CUPack, had = pk && pk.has(x.id), own = me() && me() === x.seller_id, grp = catGroup(x.category_id), c = null; try{ c = ITEM_CATEGORY_BY_ID[x.category_id]; }catch(er){}
     var shopName = sel.shop_name || sel.rsi_handle || sel.discord_username || '—', where = sel.location_system || '';
-    var steps = bp ? [g.ldStepBp1, g.ldStepBp2, g.ldStepBp3] : [g.ldStep1, g.ldStep2, g.ldStep3];
+    var steps = bp ? [g.ldStepBp1, g.ldStepBp2, g.ldStepBp3] : pk ? pk.t().steps : [g.ldStep1, g.ldStep2, g.ldStep3];
     var price = bp ? (DR.opt === 'turnkey' ? x.price_turnkey : x.price_client_mats) : x.price;
     var sec = function(k, body, cls){ return '<section class="sp-dk-sec' + (cls ? ' ' + cls : '') + '"><h4 class="sp-dk-k">' + esc(k) + '</h4>' + body + '</section>'; };
-    var unitLbl = x.is_stock ? t.dr.unit : (x.quantity > 1 ? t.dr.lotP + ' ×' + x.quantity : t.dr.unit);
+    var unitLbl = pk ? pk.nb(x.pack.n || 1) : x.is_stock ? t.dr.unit : (x.quantity > 1 ? t.dr.lotP + ' ×' + x.quantity : t.dr.unit);
     var html = '<div class="veil" data-act="drClose"></div><aside class="drawer sp-dk" role="dialog" aria-modal="true" aria-label="' + esc(x.item_name) + '">' +
-      '<div class="sp-dk-vis' + (x.photo_url ? ' has-img' : '') + '" data-holo="' + holoOf(x) + '">' + (x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : pic(bp ? 'bp' : catIc(x.category_id), 110, 'color:var(--ink)')) +
+      '<div class="sp-dk-vis' + (x.photo_url ? ' has-img' : '') + (pk ? ' is-pk"' : '" data-holo="' + holoOf(x) + '"') + '>' + (pk ? pk.vis(x, true) : x.photo_url ? '<img src="' + esc(x.photo_url) + '" alt="">' : pic(bp ? 'bp' : catIc(x.category_id), 110, 'color:var(--ink)')) +
         '<button type="button" class="ib sp-drx" aria-label="✕" data-act="drClose">✕</button>' +
         '<span class="sp-dk-lot mono">' + esc(t.dr.lot) + ' ' + esc(String(x.id).replace(/-/g, '').slice(0, 4).toUpperCase()) + '</span></div>' +
       '<div class="scroll sp-dk-body">' +
         '<header class="sp-dk-head">' +
-          '<div class="sp-dk-tags">' + (grp ? '<span class="sp-dk-tag">' + pic(bp ? 'bp' : catIc(x.category_id), 14) + esc(L() === 'en' ? grp.en : grp.fr) + '</span>' : '') + (bp ? '<span class="sp-dk-tag">Blueprint</span>' : '') + (where === 'Pyro' ? '<span class="sp-dk-tag red">Pyro</span>' : '') + '</div>' +
+          '<div class="sp-dk-tags">' + (grp ? '<span class="sp-dk-tag">' + pic(bp ? 'bp' : catIc(x.category_id), 14) + esc(L() === 'en' ? grp.en : grp.fr) + '</span>' : '') + (bp ? '<span class="sp-dk-tag">Blueprint</span>' : '') + (pk ? '<span class="sp-dk-tag">Data package</span>' : '') + (had ? '<span class="sp-dk-tag">' + esc(pk.t().own) + '</span>' : '') + (where === 'Pyro' && !pk ? '<span class="sp-dk-tag red">Pyro</span>' : '') + '</div>' +
           '<h2 class="cd">' + esc(x.item_name) + '</h2>' +
           '<button type="button" class="sp-dk-seller" data-act="shop:' + esc(x.seller_id) + '"><span class="av cd">' + esc((shopName || '?').charAt(0).toUpperCase()) + '</span><span class="nm"><b>' + esc(shopName) + '</b><small>' + esc(t.dr.seller) + (where ? ' · ' + esc(where) : '') + '</small></span><span class="go">' + esc(t.dr.shop) + ' ' + ARR + '</span></button>' +
         '</header>' +
@@ -710,16 +724,18 @@
               return '<button type="button" class="sp-dropt' + (DR.opt === o[0] ? ' on' : '') + '" data-dropt="' + o[0] + '"><span><b class="cd">' + esc(o[2]) + '</b><small>' + esc(o[3]) + '</small></span><span class="mono pr">' + num(o[1]) + '</span></button>'; }).join('') + '</div>')
           : '<section class="sp-dk-price"><div><span class="sp-dk-k">' + esc(t.dr.price) + '</span><div class="v"><b class="mono">' + num(price) + '</b><span class="mono u">aUEC</span></div><span class="sub">' + esc(unitLbl) + '</span></div>' +
               (x.is_stock ? '<div class="sp-dk-stock"><b class="mono">' + num(x.quantity) + '</b><span>' + esc(t.dr.stock) + '</span></div>' : '') + '</section>') +
-        (own || guest() ? '' : sec(t.dr.your, '<div class="sp-dk-form">' +
+        (pk ? pk.secs(x).map(function(s){ return sec(s[0], s[1]); }).join('') : '') +
+        (own || guest() || had ? '' : sec(t.dr.your, '<div class="sp-dk-form">' +
           (!bp && x.is_stock ? '<div class="sp-dk-field"><span class="lb">' + esc(t.dr.qty) + '</span><span class="sp-dk-step"><button type="button" data-drq="-1" aria-label="−">−</button><span class="cd" data-drqv>' + DR.qty + '</span><button type="button" data-drq="1" aria-label="+">+</button></span></div>' : '') +
           (!bp && !x.is_stock ? '<label class="sp-dk-field"><span class="lb">' + esc(t.dr.offer) + '</span><span class="sp-dk-in"><input type="number" min="0" inputmode="numeric" data-dr-offer placeholder="' + esc(t.dr.offerPh) + '"><span class="mono u">aUEC</span></span></label>' : '') +
           '<label class="sp-dk-field"><span class="lb">' + esc(t.dr.msg) + '</span><span class="sp-dk-in"><input type="text" maxlength="500" data-dr-msg placeholder="' + esc(t.dr.msgPh) + '"></span></label></div>')) +
         (bp && x.materials ? sec(t.dr.mats, '<div class="sp-dk-mats">' + String(x.materials).split(/[,;\n]+/).map(function(m){ m = m.trim(); return m ? '<span>' + esc(m) + '</span>' : ''; }).join('') + '</div>') : '') +
         sec(t.dr.desc, '<p class="sp-dk-desc' + (x.description ? '' : ' none') + '">' + esc(x.description || t.dr.none) + '</p>') +
         sec(t.dr.how, '<ol class="sp-dk-steps">' + steps.map(function(st, i){ return '<li><span class="n cd">0' + (i + 1) + '</span><span class="tx">' + esc(noTags(st)) + '</span></li>'; }).join('') + '</ol>' +
-          (!bp ? '<div class="sp-dk-note">' + pic('cargo', 16) + '<span>' + esc(t.dr.deliv) + '</span></div>' : '')) +
+          (!bp && !pk ? '<div class="sp-dk-note">' + pic('cargo', 16) + '<span>' + esc(t.dr.deliv) + '</span></div>' : '')) +
       '</div>' +
       '<div class="sp-drfoot sp-dk-foot">' + (own ? '<span class="sp-dk-own">' + esc(t.dr.own) + '</span><span class="sp-dk-mine"><button type="button" class="btn s sp-del" data-act="drDel:' + (bp ? 'bp:' : 'item:') + esc(x.id) + '">' + esc(t.dr.del) + '</button><button type="button" class="btn s" data-act="drEdit:' + (bp ? 'bp:' : 'item:') + esc(x.id) + '">' + esc(t.dr.edit) + '</button></span>'
+        : had ? '<button type="button" class="btn p" style="margin-left:auto" data-act="drMap">' + esc(pk.t().open) + ' ' + ARR + '</button>'
         : guest() ? '<button type="button" class="btn p" style="margin-left:auto" data-act="drLogin">' + esc(t.dr.login) + ' ' + ARR + '</button>'
         : '<div class="sp-dk-tot"><span class="sp-dk-k">' + esc(t.dr.total) + '</span><b class="mono" data-drtot>' + num(drTotal0()) + ' aUEC</b></div><div class="sp-dk-cta">' + holdBtn('drSend', t.dr.send, 'on-a') + '</div>') + '</div>' +
       '</aside>';
@@ -864,7 +880,7 @@
     var g = el.getAttribute('data-go');
     if(el.getAttribute('data-act') === 'online') e.stopPropagation();
     if(g){ if(g === 'close'){ closeMore(); return; } if(g === 'me') e.stopPropagation(); go(g); return; }
-    if(el.hasAttribute('data-mkseg')){ S.mkSeg = +el.getAttribute('data-mkseg'); S.mkCat = ''; try{ setClientTab(['marketplace', 'resources', 'blueprints'][S.mkSeg]); }catch(er){} soon(); return; }
+    if(el.hasAttribute('data-mkseg')){ S.mkSeg = +el.getAttribute('data-mkseg'); S.mkCat = ''; try{ setClientTab(['marketplace', 'resources', 'blueprints', 'marketplace'][S.mkSeg]); }catch(er){} soon(); return; }
     if(el.hasAttribute('data-mkcat')){ S.mkCat = el.getAttribute('data-mkcat'); soon(); return; }
     if(el.hasAttribute('data-crate')){ var k = el.getAttribute('data-kind'), id = el.getAttribute('data-crate'); openCrate(id, k); return; }
     if(el.hasAttribute('data-job')){ var jid = el.getAttribute('data-job'); S.job = jid; if(w.CUJobs) w.CUJobs.open(jid); return; }
@@ -904,6 +920,8 @@
     if(a === 'drSend'){ drSend(); return; }
     if(a === 'drClose'){ closeDrawer(); return; }
     if(a.indexOf('drDel:') === 0){ removeOwn(a.split(':').pop(), a.indexOf(':bp:') > 0 ? 'deleteBlueprint' : 'deleteListing'); return; }
+    if(a === 'drMap'){ closeDrawer(); go('map'); return; }
+    if(a === 'data'){ if(guest()){ call('needLogin', 'sell'); return; } w.CUPack.form(); return; }
     if(a.indexOf('drEdit:') === 0){ closeDrawer(); call(a.indexOf(':bp:') > 0 ? 'openEditBlueprint' : 'openEditListing', a.split(':').pop()); return; }
     if(a.indexOf('shop:') === 0){ closeDrawer(); call('openSellerShop', a.slice(5)); return; }
     if(a === 'drLogin'){ call('needLogin', 'buy'); return; }
@@ -1033,5 +1051,5 @@
   // onglets de Jobs (Tableau / Livraisons / Mes jobs) changés depuis la page historique : on reprend la main sur « Tableau »
   d.addEventListener('cu:nav', function(){ if(built){ lastHtml = ''; soon(); } });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
-  w.CUSp = { pills:pills, sheet:sheet, coHost:function(){ return S.scr === 'co' ? coHostEl : null; }, coTab:function(k){ S.coTab = k; soon(); }, find:function(q){ S.mkQ = q; S.mkCat = ''; soon(); }, render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
+  w.CUSp = { soon:function(){ lastHtml = ''; soon(); }, market:function(seg){ S.mkSeg = seg; S.mkCat = S.mkQ = ''; go('market'); soon(); }, pills:pills, sheet:sheet, coHost:function(){ return S.scr === 'co' ? coHostEl : null; }, coTab:function(k){ S.coTab = k; soon(); }, find:function(q){ S.mkQ = q; S.mkCat = ''; soon(); }, render:function(){ lastHtml = ''; soon(); }, state:function(){ return S; } };
 })();

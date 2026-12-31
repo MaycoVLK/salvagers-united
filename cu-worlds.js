@@ -12,6 +12,7 @@
      CUWorlds.where({ w, la, lo, al }, ms) : l'inverse, [x, y, z]
      CUWorlds.path(a, b)                 : { m, brg } distance au sol et cap (0 = nord, 90 = est)
      CUWorlds.move(p, cap, mètres)       : le point d'arrivée
+     CUWorlds.oms(astre)                 : les six repères orbitaux OM-1 à OM-6 · CUWorlds.hop(p, lieux) : le meilleur saut quantique vers p
      CUWorlds.hour(p, ms)                : heure solaire locale (0 à 24) · CUWorlds.sun(p, ms) : { day, m } minutes avant que ça change
      CUWorlds.now() / skew(ms, rtt) / sync(f) : heure du serveur (l'horloge d'un PC se trompe parfois de plusieurs secondes)
    Sources des mesures : relevés de la communauté (starmap.space, sc-nav de ByteCollective pour Nyx I, Star-Citizen-Navigation de Valalol).
@@ -88,6 +89,17 @@
     return { m:2 * o.r * Math.asin(Math.min(1, Math.sqrt(h))), brg:mod(Math.atan2(Math.sin(l) * Math.cos(q), Math.cos(p) * Math.sin(q) - Math.sin(p) * Math.cos(q) * Math.cos(l)) / D, 360) };
   }
   function move(p, brg, m){ var o = by[p.w], d = m / o.r, a = p.la * D, b = brg * D, q = Math.asin(Math.sin(a) * Math.cos(d) + Math.cos(a) * Math.sin(d) * Math.cos(b)), l = Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(a), Math.cos(d) - Math.sin(a) * Math.sin(q)); return { w:p.w, la:q / D, lo:mod(p.lo + l / D + 180, 360) - 180, al:p.al }; }
+  /* les repères orbitaux du jeu : OM-1 au-dessus du pôle nord, OM-2 du pôle sud, les quatre autres au-dessus de l'équateur, et ils tournent avec l'astre.
+     Leur altitude : 45 % du rayon, à 3 % près d'un astre à l'autre. On n'annonce donc qu'une distance arrondie. */
+  var OM = [['OM-1', 90, 0], ['OM-2', -90, 0], ['OM-3', 0, 90], ['OM-4', 0, -90], ['OM-5', 0, 0], ['OM-6', 0, 180]];
+  function oms(w){ var o = by[w]; return o ? OM.map(function(m){ return { n:m[0], w:w, la:m[1], lo:m[2], al:Math.round(o.r * .455), om:1 }; }) : []; }
+  function chord(a, b){ var R = by[a.w].r, p = R + (a.al || 0), q = R + (b.al || 0); return Math.sqrt(Math.max(0, p * p + q * q - 2 * p * q * Math.cos(path(a, b).m / R))); }
+  // où sauter pour finir au plus près de p : un repère orbital, ou un point quantum / une station déjà notés sur le même astre → { n, om, id, m distance qui reste, brg cap (absent depuis un pôle) }
+  function hop(p, places){
+    if(!by[p.w]) return null; var b = null;
+    oms(p.w).concat((places || []).filter(function(x){ return x.w === p.w && x.id !== p.id && (x.k === 'qt' || x.k === 'station') && !(x.a && x.a.approx); })).forEach(function(m){ var d = chord(m, p); if(!b || d < b.m) b = { n:m.n, om:m.om || 0, id:m.id || null, m:d, la:m.la, lo:m.lo, w:m.w, brg:Math.abs(m.la) > 89 ? null : path(m, p).brg }; });
+    return b;
+  }
   // l'étoile est au centre du système : longitude où il est midi
   function noon(o, t){ return mod(Math.atan2(-o.y, -o.x) / D - spin(o, t) + 180, 360) - 180; }
   function hour(p, t){ return mod(12 + (p.lo - noon(by[p.w], t == null ? now() : t)) / 15, 24); }
@@ -102,6 +114,6 @@
     qt:{ fr:'Point quantum', en:'Quantum marker', p:'M12 2v6M12 16v6M2 12h6M16 12h6M12 9.500a2.500 2.500 0 1 1-.1 0M5.500 5.500l2 2M16.500 16.500l2 2M18.500 5.500l-2 2M7.500 16.500l-2 2' }, station:{ fr:'Station', en:'Station', p:'M12 2v20M9 6h6v12H9zM2 9h4v6H2zM18 9h4v6h-4zM6 12h3M15 12h3' },
     bunker:{ fr:'Bunker', en:'Bunker', p:'M2 20h20M4 20v-6l4-5h8l4 5v6M9 20v-5h6v5M8 9V5h8v4' }, meet:{ fr:'Rendez-vous', en:'Meeting point', p:'M6 22V3M6 4h13l-3 4.500 3 4.500H6' }
   };
-  root.CUWorlds = { list:list, kinds:KINDS, get:function(id){ return by[id]; }, read:read, coord:coord, label:label, locate:locate, where:where, path:path, move:move, noon:noon, hour:hour, sun:sun, now:now, skew:skewed, sync:sync };
+  root.CUWorlds = { list:list, kinds:KINDS, get:function(id){ return by[id]; }, read:read, coord:coord, label:label, locate:locate, where:where, path:path, move:move, oms:oms, hop:hop, chord:chord, noon:noon, hour:hour, sun:sun, now:now, skew:skewed, sync:sync };
   if(typeof module !== 'undefined') module.exports = root.CUWorlds;
 })(typeof window !== 'undefined' ? window : globalThis);

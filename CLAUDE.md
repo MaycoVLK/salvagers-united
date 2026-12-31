@@ -20,7 +20,7 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
 ## Design
 - Se comporter en vrai expert UX/UI (hiérarchie claire, lisible, UX moderne) en gardant la direction artistique du site (Quantum, et Terminal au choix).
 - **Un seul jeu de briques** partagé par le site et l'overlay (`cu-ds.css`, `cu-ui.css`, `CUKit`), habillé par deux directions artistiques : **Quantum** (design system 2, par défaut : `cu-q.css` + `cu-q.js`, `html[data-da="quantum"]`) et **Terminal** (historique). Voir `DESIGN-SYSTEM.md`. Un écran doit marcher dans les deux. Réutiliser les composants, supprimer le code devenu obsolète.
-- **Styles au choix du joueur** : Terminal, Néon, Matériel de bord, Rétro (`cu-look.js`, `cu-looks.css`, voir `DESIGN-SYSTEM.md`). Un style ne change jamais la construction des pages. Un style a **toutes** ses animations à lui, y compris grand / compact dans l'overlay (jetons `--an-*`, `CULook.turn`, `CULook.morph`). Un nouvel écran se vérifie dans les quatre, sans couleur en dur (`--ks`, `--kd`, `--kw`, `--kon`, `--kink`).
+- **Styles au choix du joueur** : Terminal, Néon, Matériel de bord, Rétro (`cu-look.js`, `cu-looks.css`, voir `DESIGN-SYSTEM.md`). Un style ne change jamais la construction des pages. Rétro a une palette `couleur` (« Écrans couleur ») : ne pas y supposer une seule encre. Un style a **toutes** ses animations à lui, y compris grand / compact dans l'overlay (jetons `--an-*`, `CULook.turn`, `CULook.morph`). Un nouvel écran se vérifie dans les quatre, sans couleur en dur (`--ks`, `--kd`, `--kw`, `--kon`, `--kink`).
 - Textes toujours en **FR et EN**.
 
 - **Nuage de points = signature de CU** (`cu-points.js`, `CUPts`, voir `DESIGN-SYSTEM.md`) : toute animation d'action, d'équipage, de logo ou de visite passe par là, dans les quatre styles. Pas de mascotte mignonne, pas d'yeux dans la visière, pas de silhouettes humaines. Les vidéos gardent ce style aussi.
@@ -107,7 +107,17 @@ Propriétaire : Victor (Mayco). Hébergement Vercel (plan Hobby), base Supabase 
     - `/api/relief` ne reçoit qu'un lieu de la Map ou un point collé par le joueur pour le voir, arrondi à 350 m, et n'enregistre rien. **Jamais appelé pendant un guidage.** **Un clic sur la planète plonge** (`creuse()`, `CUTerre.pique`), le point cliqué devient la destination. Un point libre part vers l'overlay par le canal **privé** `cu-go-<joueur>` (`sql/2026-12-30-guidage-prive.sql`), jamais par `cu-overlay-<joueur>`, que d'autres pourraient écouter.
     - C'est la **12e et dernière** fonction `/api` du plan Hobby : la prochaine devra se loger dans une fonction existante.
     - Un nouveau lieu prend son contour (76 points) et ses lacs dans le relief (`contour()`), un ancien se recale par « Modifier › Plan › Suivre la côte ». Après un patch de CIG qui touche un astre : refaire l'extraction.
+  - **Outils de la Map** (`cu-map-outils.js`, 31/12/2026) : règle (deux clics, distance, cap, dénivelé sur une île), itinéraire (12 lieux au plus, gardé sur l'appareil, l'overlay reçoit les identifiants par l'événement `go`, champ `ids`), pluie d'arrivée. Une seule toile `.tr-cal`, redessinée seulement avec le relief.
+  - **Points de saut** : `CUWorlds.oms(astre)` (OM-1 nord, OM-2 sud, OM-3 90°, OM-4 -90°, OM-5 0°, OM-6 180°, altitude 45 % du rayon à 3 % près) et `CUWorlds.hop(p, lieux)` (OM, ou point quantum / station déjà notés). Le joueur saute lui-même. Après chaque étape d'un itinéraire, le ruban attend un nouveau `/showlocation`.
+  - **Biome** (`details.biome`) et **ressources nommées** (`details.what`, 8 au plus) : questions dans `Q` de `cu-map.js`, aucune colonne en base.
   - **Jamais de tracé ni de relief tiré de la télémétrie** : licence du SDK de CIG, § 5 (elle reste sur le PC du joueur, pas de mise en commun). Jamais de `/showlocation` automatique : § 4 interdit macros et automatisation.
+
+## Data packages (`cu-pack.js`, `sql/2026-12-31-data-packages.sql`)
+- Une annonce normale avec `marketplace_listings.pack` (fiche publique calculée par la base, un joueur ne peut pas l'écrire). **Jamais de position, de nom de lieu, de note ni de photo dedans** : tout est figé dans `data_packs`, table fermée.
+- Une seule sortie : `pack_deliver()`, appelée par le **vendeur** sur une demande acceptée. Ne jamais livrer sur la foi d'un statut : l'acheteur peut écrire sa propre demande. `complete_marketplace_inquiry` refuse un pack. L'annonce reste en vente.
+- Chez l'acheteur : lieux `vis = 'me'` avec `src`, `src_place`, `src_by`. Un lieu acheté ne se revend pas et **ne compte pas pour la carrière explorateur** (toute nouvelle fonction qui compte `org_places` par auteur ajoute `src_place is null`). Il peut le modifier et le partager avec son organisation.
+- `org_places.packed` (`pk` côté client) : les photos d'un lieu mis en vente ne sont jamais effacées du stockage, les acheteurs les utilisent.
+- Arrivée : notification `data_pack`, scène en points, puis `CUMap.arrivee(ids)`. Jamais par-dessus un formulaire commencé ; dans l'overlay, seulement quand la Map est ouverte.
 
 ## Carrières, succès, cadres
 - Quatre carrières (vendeur, coursier, jobber, explorateur), rangs à 5, 15 et 25. Icônes : `cu-career.js` **et** `cu-custom.js` (mêmes formes) ; médailles : `cu-medal.js`.

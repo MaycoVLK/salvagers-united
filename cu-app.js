@@ -725,6 +725,7 @@ async function refreshNotifBadges(){
   });
   // partagé avec le titre de l'onglet (cu-notify.js) et la pastille Jobs (cu-jobs.js) : pas de requête en plus
   window.CU_UNREAD = { at:Date.now(), cnt, fresh };
+  if(cnt.data_pack && window.CUPack) CUPack.arrive();   // des lieux achetés sont arrivés
   const sellerCnt = isSeller ? (cnt['seller_marketplace']||0) : 0;
   // Pas de garde-fou "isSeller" ici (contrairement à seller_marketplace ci-dessus) : la pastille par
   // conversation dans la messagerie (loadMsgUnreadSet) ne filtre déjà pas selon ce flag, donc si on le
@@ -1476,7 +1477,7 @@ function chatBubbleHtml(item, isMine){
     </div>`;
 }
 function inquiryThreadItemHtml(r, iAmSeller, listing, order, courierMap){
-  const d = T[LANG];
+  const d = T[LANG], pack = !!(listing && listing.pack && window.CUPack), pt = pack ? CUPack.t() : null;   // data package : pas de livraison, le vendeur envoie les lieux
   const assignedCourier = (order && order.courier_id && courierMap) ? courierMap[order.courier_id] : null;
   const courierHandoffLine = assignedCourier
     ? `<div class="inquiry-meta inquiry-courier-assigned">${d.assignedCourierLbl} <strong>${escHtml(assignedCourier.rsi_handle || assignedCourier.discord_username || '—')}</strong></div>`
@@ -1514,7 +1515,9 @@ function inquiryThreadItemHtml(r, iAmSeller, listing, order, courierMap){
     } else if(r.status === 'countered'){
       actions = `<div class="inquiry-meta">${d.waitingBuyerResponse}</div>`;
     } else if(r.status === 'accepted'){
-      if(r.order_id){
+      if(pack){
+        actions = `<div class="inquiry-meta">${escHtml(pt.payS)}</div><div class="inquiry-actions"><button class="btn-secondary" onclick="CUPack.deliver('${r.id}', this)">${escHtml(pt.send)}</button></div>`;
+      } else if(r.order_id){
         actions = courierHandoffLine;
       } else {
         actions = `<div class="inquiry-actions">
@@ -1532,7 +1535,9 @@ function inquiryThreadItemHtml(r, iAmSeller, listing, order, courierMap){
       }
     }
   } else {
-    if(r.status === 'pending'){
+    if(pack && ['pending','accepted'].includes(r.status)){
+      actions = r.status === 'accepted' ? `<div class="inquiry-meta">${escHtml(pt.payB)}</div>` : '';
+    } else if(r.status === 'pending'){
       actions = r.wants_courier
         ? `<div class="inquiry-meta">${d.buyerDeliveryRequestedNote}</div>`
         : `<div class="inquiry-actions"><button class="btn-secondary" onclick="buyerRequestDelivery('${r.id}')">${d.buyerRequestDeliveryBtn}</button></div>`;
@@ -1554,6 +1559,7 @@ function inquiryThreadItemHtml(r, iAmSeller, listing, order, courierMap){
       const cName = assignedCourier ? (assignedCourier.rsi_handle || assignedCourier.discord_username || '') : '';
       actions = `<div class="inquiry-meta">${d.upvoteSellerHint}</div><div class="inquiry-actions">${upvoteCtaHtml(r.seller_id, d.upvoteSellerHint, r.id, d.upvoteSellerWho, 'sale')}${assignedCourier && order ? upvoteCtaHtml(order.courier_id, d.upvoteCourierTip, order.id, cName, 'order') : ''}</div>`;
     }
+    if(pack && r.status === 'completed') actions = `<div class="inquiry-actions"><button class="btn-secondary" onclick="CU.go('map')">${escHtml(pt.open)}</button></div>` + actions;
     const canCancel = ['pending','countered','accepted'].includes(r.status);
     if(canCancel) actions += `<button class="btn-cancel" onclick="cancelInquiry('${r.id}')">${ICON_CLOSE}<span>${d.cancelBtn}</span></button>`;
   }
@@ -1564,7 +1570,7 @@ function inquiryThreadItemHtml(r, iAmSeller, listing, order, courierMap){
         <div class="inquiry-item">${escHtml(listing ? listing.item_name : (r.snap_item_name || '—'))}</div>
         ${inquiryStatusBadge(r.status)}
       </div>
-      <div class="inquiry-meta">${d.inquiryDeliveryVia}${r.order_id ? d.deliveryMethodCourier : d.deliveryMethodPickup}</div>
+      <div class="inquiry-meta">${pack ? escHtml(pt.via) : d.inquiryDeliveryVia + (r.order_id ? d.deliveryMethodCourier : d.deliveryMethodPickup)}</div>
       ${priceLine}
       ${r.message ? `<div class="inquiry-msg">${escHtml(r.message)}</div>` : ''}
       ${actions}
@@ -2651,7 +2657,7 @@ function cardPriceHtml(amount, sub, right){
   return `<div class="ds-price"><b>${fmtNum(amount)}</b><small>aUEC${sub ? ' ' + sub : ''}</small>${right ? `<em>${right}</em>` : ''}</div>`;
 }
 function cardNegoHtml(){ return `<div class="ds-price tbd"><b>${T[LANG].resourcePriceNone}</b></div>`; }
-function cardPhoto(url, catId){ return url ? `<img src="${escHtml(url)}" alt="" loading="lazy" decoding="async">` : mktPlaceholderHtml(catId); }
+function cardPhoto(url, catId, l){ return l && l.pack && window.CUPack ? CUPack.vis(l) : url ? `<img src="${escHtml(url)}" alt="" loading="lazy" decoding="async">` : mktPlaceholderHtml(catId); }
 function mktCardHtml(listing, sellerMap){
   const d = T[LANG];
   const seller = sellerMap[listing.seller_id];
@@ -2662,7 +2668,7 @@ function mktCardHtml(listing, sellerMap){
   return CUKit.card({ ...cardKind(listing.category_id), cls:'is-link',
     attrs:` tabindex="0" onclick="openListingDetail('${listing.id}')"`,
     side: sysTagHtml(seller && seller.location_system),
-    media: cardPhoto(listing.photo_url, listing.category_id), tags: listingTagList(listing.tags),
+    media: cardPhoto(listing.photo_url, listing.category_id, listing), tags: listingTagList(listing.tags),
     title: listing.item_name, body: price, by: cardByHtml(listing.seller_id, seller) });
 }
 let offerModalListingId = null;
@@ -4749,12 +4755,13 @@ function resetListingForm(){
   renderListingTagButtons();
 }
 async function openEditListing(id){
-  let l = myListingsCache.find(x => x.id === id);
+  let l = myListingsCache.find(x => x.id === id) || (marketplaceFeedCache||[]).find(x => x.id === id && x.pack);
   if(!l){ // ouverte depuis le Market : la liste de la boutique n'a pas forcément été chargée
     ({ data: l } = await sb.from('marketplace_listings').select('*').eq('id', id).eq('seller_id', session.user.id).maybeSingle());
     if(!l) return;
     myListingsCache.push(l);
   }
+  if(l.pack && window.CUPack){ CUPack.form(l); return; }
   const d = T[LANG];
   editingListingId = id;
   hideAllViews();
@@ -5523,7 +5530,7 @@ function myListingCardHtml(l){
     : `<button type="button" class="btn-secondary" onclick="openEditListing('${l.id}')">${d.editListingBtn}</button><button type="button" class="btn-secondary is-danger" onclick="deleteListing('${l.id}')">${d.deleteListingBtn}</button>`;
   const price = l.is_stock ? cardPriceHtml(l.price, d.ttPerUnit, `${d.stockLbl} ${l.quantity}`) : cardPriceHtml(l.price, '', l.quantity > 1 ? '×' + l.quantity : '');
   return CUKit.card({ ...cardKind(l.category_id), el:'div', attrs:` data-listing="${l.id}"`, side: st,
-    media: cardPhoto(l.photo_url, l.category_id), tags: listingTagList(l.tags), title: l.item_name, body: price, acts });
+    media: cardPhoto(l.photo_url, l.category_id, l), tags: listingTagList(l.tags), title: l.item_name, body: price, acts });
 }
 async function sellerCancelDelivery(orderId, currentStatus){
   if(!await cuConfirm(T[LANG].confirmCancel)) return;

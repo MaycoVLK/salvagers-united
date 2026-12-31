@@ -14,4 +14,8 @@ const t = 1796484039871, v = W.where(f, t), b = W.locate(v, t); as(M(f, b) < 1);
 as.deepEqual(W.read('Coordinates: x:-18930439540.12 y:-2610058765.01 z:210.5'), [-18930439540.12, -2610058765.01, 210.5]); as.equal(W.read('bonjour'), null);
 const a = { w: 'nyxi', la: 10, lo: 20, al: 0 }, n = W.move(a, 90, 5000), q = W.path(a, n); as(Math.abs(q.m - 5000) < 1 && Math.abs(q.brg - 90) < .1);
 as(Math.abs(W.path(a, { w: 'nyxi', la: 11, lo: 20 }).brg) < .01); as(W.locate([1e12, 0, 0], t).space);
+// coordonnées de la starmap du jeu : l'épave du Javelin de Daymar, relevée au sol par la communauté
+const j = [102055, 267619, -70856], jr = Math.hypot(...j), J = { w: 'daymar', la: Math.asin(j[2] / jr) * 180 / Math.PI, lo: Math.atan2(j[1], j[0]) * 180 / Math.PI };
+['-13.895°, 69.126°', '-13,895 ; 69,126', '13.895° S 69.126° E', 'Daymar -13.895 69.126', W.label(J, true)].forEach(s => as(M(J, W.coord(s, 'daymar')) < 5, s));
+as.equal(W.coord('Pyro IV 1, 2', 'daymar').w, 'pyroiv'); ['bonjour 1 2', '95, 10', 'x:1 y:2 z:3'].forEach(s => as.equal(W.coord(s, 'daymar'), null)); as.equal(W.coord('1, 2'), null);
 console.log('positions : ok · bâtiment à', Math.round(M(f, site)), 'm · vaisseau posé :', P.map(p => Math.round(M(P[0], p)) + ' m').join(', '));

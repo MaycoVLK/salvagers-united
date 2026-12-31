@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2026-12-31-coordonnees', at:'2026-12-31',
+    fr:{ t:'La Map lit les coordonnées de la starmap', s:'Colle « -13.895°, 69.126° » dans la Map : elle plonge pile à cet endroit, et l\'overlay t\'y guide. Chaque lieu se copie dans le même format, prêt à partager. Et quatre types de lieux arrivent : point quantum, station, bunker et rendez-vous.' },
+    en:{ t:'The Map reads starmap coordinates', s:'Paste "-13.895°, 69.126°" into the Map: it dives right onto that spot, and the overlay guides you there. Every place copies in the same format, ready to share. And four place types join in: quantum marker, station, bunker and meeting point.' },
+    site:['map'], overlay:['map'] },
   { id:'2026-12-30-relief', at:'2026-12-30',
     fr:{ t:'La Map a son onglet', s:'Nyx, Pyro et Stanton en vrai relief, 26 planètes et lunes. Clique n\'importe où, ou colle ton /showlocation : la caméra plonge et le sol apparaît en 3D. Choisis ton point, « M\'y guider », et l\'overlay t\'y emmène. Garde tes lieux pour toi, ou partage-les avec ton organisation.' },
     en:{ t:'The Map has its own tab', s:'Nyx, Pyro and Stanton in true relief, 26 planets and moons. Click anywhere, or paste your /showlocation: the camera dives and the ground appears in 3D. Pick your spot, "Guide me there", and the overlay takes you. Keep your places to yourself, or share them with your organization.' },

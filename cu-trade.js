@@ -482,6 +482,9 @@
     });
     // ouvrir directement un parcours (« Où vendre ? » du dashboard)
     window.CUTrade.open = function(mode){ want = mode || ''; if(window.CU.current() === 'trade') build(); else window.CU.go('trade'); };
+    // lien depuis une page publique /sell/<ressource> (?sell=<id UEX>) : le parcours « Où vendre ? » s'ouvre avec la ressource choisie
+    var link = +new URLSearchParams(location.search).get('sell') || 0;
+    if(link > 0){ ls(KEY, Object.assign(ls(KEY) || {}, { res:link, mode:'sell' })); setTimeout(function(){ window.CUTrade.open('sell'); }, 400); }
   }
 
   /* dashboard : la meilleure route pour le vaisseau et le lieu que le joueur a choisis ici (rien ne vient du jeu) */

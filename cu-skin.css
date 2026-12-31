@@ -20,7 +20,7 @@ html[data-da="quantum"]:not([data-pal]):not(.cu-pirate){ --accent:#ffa43a; }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"]:not(.cu-pirate){ --accent:#4d8dff; }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"]{
   --q-void:#06080d; --q-ink:#e8ecf4; --bg:#06080d; --bg2:#090c13; --panel:#0d111a; --panel-2:#121826;
-  --line:rgba(200,215,255,.1); --line-2:rgba(200,215,255,.24); --border:var(--line); --border-2:var(--line-2);
+  --line:rgba(200,215,255,.1); --line-2:rgba(200,215,255,.24); --border:var(--line);
   --text:#e8ecf4; --text-2:#b3bccb; --muted:#8791a3; --faint:#566072; --pop-bg:#0d111a; --on-accent:#050812; --warn:#9fe3ff;
 }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#e8ecf4; --ink2:#b3bccb; --mute:#8791a3; --faint:#566072; --line:rgba(200,215,255,.1); --line2:rgba(200,215,255,.24); }
@@ -33,7 +33,7 @@ html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="cobalt"] :is(.spx.
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"]:not(.cu-pirate){ --accent:#b8f24a; }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"]{
   --q-void:#070906; --q-ink:#e9eee2; --bg:#070906; --bg2:#0b0e09; --panel:#0f130c; --panel-2:#141910;
-  --line:rgba(215,235,190,.1); --line-2:rgba(215,235,190,.24); --border:var(--line); --border-2:var(--line-2);
+  --line:rgba(215,235,190,.1); --line-2:rgba(215,235,190,.24); --border:var(--line);
   --text:#e9eee2; --text-2:#b6bfab; --muted:#889280; --faint:#58614f; --pop-bg:#0f130c; --on-accent:#0a1004; --warn:#ffd447;
 }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#e9eee2; --ink2:#b6bfab; --mute:#889280; --faint:#58614f; --line:rgba(215,235,190,.1); --line2:rgba(215,235,190,.24); }
@@ -46,7 +46,7 @@ html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="radar"] :is(.spx.s
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"]:not(.cu-pirate){ --accent:#ffd43b; }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"]{
   --q-void:#090805; --q-ink:#f5f1e2; --bg:#090805; --bg2:#0d0c08; --panel:#14120b; --panel-2:#1a170e;
-  --line:rgba(255,225,130,.1); --line-2:rgba(255,225,130,.24); --border:var(--line); --border-2:var(--line-2);
+  --line:rgba(255,225,130,.1); --line-2:rgba(255,225,130,.24); --border:var(--line);
   --text:#f5f1e2; --text-2:#c6bfa6; --muted:#979078; --faint:#615b48; --pop-bg:#14120b; --on-accent:#1a1400; --warn:#ffb35c;
 }
 html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] .spx, html[data-da="quantum"]:not([data-skin="terminal"])[data-pal="soleil"] body.sp-on #cuJobModal:not(.sp-jf){ --ink:#f5f1e2; --ink2:#c6bfa6; --mute:#979078; --faint:#615b48; --line:rgba(255,225,130,.1); --line2:rgba(255,225,130,.24); }
@@ -76,12 +76,11 @@ html[data-skin="terminal"]{
   --t-deep:color-mix(in srgb, var(--accent) 4%, #0c0c0d);
   --t-on:color-mix(in srgb, var(--accent) 20%, #050505);
   --f-hud:'CU Term', 'CU Hud', 'Segoe UI', system-ui, sans-serif;
-  --f-head:var(--f-hud);
   --q-ink:color-mix(in srgb, var(--accent) 10%, #eef0ea);
   --bg:var(--t-bg); --bg2:var(--t-deep);
   --panel:var(--t-panel); --panel-2:var(--t-panel2);
   --line:color-mix(in srgb, var(--accent) 18%, transparent); --line-2:color-mix(in srgb, var(--accent) 38%, transparent);
-  --border:var(--line); --border-2:var(--line-2);
+  --border:var(--line);
   --text:var(--q-ink); --text-2:color-mix(in srgb, var(--accent) 20%, #b4b8b1); --muted:color-mix(in srgb, var(--accent) 30%, #7f8680); --faint:color-mix(in srgb, var(--accent) 30%, #4f534e);
   --tile-bg:linear-gradient(color-mix(in srgb, var(--accent) 6%, transparent), transparent 140px), var(--t-panel);
   --pop-bg:var(--t-panel);

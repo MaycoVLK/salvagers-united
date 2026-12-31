@@ -256,7 +256,7 @@
         isAdmin:function(){ try{ return !!(profile && profile.role === 'admin'); }catch(e){ return false; } },
         onChange:function(){ try{ var op = d.getElementById('onlinePanel'); if(op && !op.hidden) renderOnlinePanelContent(); }catch(e){} },
         canCourier:function(){ try{ return !!(profile && (profile.is_courier || profile.role === 'admin')); }catch(e){ return false; } },
-        onSet:function(m){ try{ if(profile) profile.available_for_delivery = !!m && m !== 'crew'; if(typeof refreshCouriersOnlineStat === 'function') refreshCouriersOnlineStat(); }catch(e){} },
+        onSet:function(m){ try{ if(profile) profile.available_for_delivery = !!m && m !== 'crew'; }catch(e){} },
         notify:function(n){ try{ window.CUNotify.show({ kind:'job', title:n.title, text:n.btn + ' ›', ms:120000, action:n.action }); }catch(e){} }
       });
       window.CUCrew = kit;

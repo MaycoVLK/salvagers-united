@@ -18,7 +18,7 @@
       earned:{ jobber:'{n} aUEC gagnés', courier:'{n} aUEC de commission' }, noFrame:'Sans cadre', free:'Place à prendre',
       empty:{ jobber:'Personne n\'est encore classé sur cette période. Une mission réussie suffit.', courier:'Personne n\'est encore classé sur cette période. Une livraison suffit.', shop:'Aucun shop classé sur cette période pour l\'instant.' },
       setup:'Le classement ne répond pas. Réessaie dans un instant.', meRow:'Toi', go:'Voir les jobs', goC:'Voir les livraisons', goS:'Voir le Market',
-      strip:'Top companies de la semaine', stripGo:'Voir le classement ›', stripNone:'Le classement de la semaine t\'attend', endsIn:'Remise à zéro dans {t}'
+      endsIn:'Remise à zéro dans {t}'
     },
     en:{
       a:'Leaderboard', you:'Your rank', none:'Not ranked yet', all:'All shops', of:'{r} of {t}', kinds1:{ jobber:'Jobber', courier:'Courier' },
@@ -27,7 +27,7 @@
       earned:{ jobber:'{n} aUEC earned', courier:'{n} aUEC commission' }, noFrame:'No frame', free:'Up for grabs',
       empty:{ jobber:'Nobody is ranked for this period yet. One completed mission is enough.', courier:'Nobody is ranked for this period yet. One delivery is enough.', shop:'No shop is ranked for this period yet.' },
       setup:'The leaderboard is not answering. Try again in a moment.', meRow:'You', go:'See the jobs', goC:'See deliveries', goS:'See the Market',
-      strip:'Top companies this week', stripGo:'See the leaderboard ›', stripNone:'This week\'s leaderboard is waiting for you', endsIn:'Resets in {t}'
+      endsIn:'Resets in {t}'
     }
   };
   function L(){ try{ return window.CU && window.CU.lang() === 'en' ? 'en' : 'fr'; }catch(e){ return 'fr'; } }
@@ -136,22 +136,6 @@
   }
   function scrollTo(what){ var el = d.getElementById(what === 'dir' ? 'cuRkDirSec' : 'cuRkPilots'); if(el) window.scrollTo({ top:el.getBoundingClientRect().top + window.scrollY - 90, behavior:'smooth' }); }
 
-  /* ------------------------------------------------------------------ bande du Marché */
-  async function strip(){
-    var el = d.getElementById('cuRankStrip'); if(!el) return;
-    var t = T(), data = null;
-    try{ data = await lbFetch(0); }catch(e){}
-    var list = (data && (data.ups && data.ups.length ? data.ups : data.sales)) || [];
-    var names = list.slice(0, 3).map(function(r, i){
-      var sh = data.shopById && data.shopById[r.id], pr = data.profById && data.profById[r.id];
-      var nm = (sh && sh.shop_name) || (pr && (pr.rsi_handle || pr.discord_username)) || '—';
-      return '<span class="it"><i>' + (i + 1) + '</i>' + esc(nm) + '</span>';
-    }).join('');
-    el.innerHTML = '<span class="cup" aria-hidden="true"></span><span class="t">' + esc(t.strip) + '</span><span class="its">' + (names || '<span class="it none">' + esc(t.stripNone) + '</span>') + '</span>' +
-      '<button type="button" class="mk-link" data-rk="open">' + esc(t.stripGo) + '</button>';
-    el.hidden = false;
-  }
-
   function ready(fn){ if(window.CU && window.CU.register && d.getElementById('view-client-dash')) fn(); else setTimeout(function(){ ready(fn); }, 80); }
   ready(function(){
     var el = d.createElement('div'); el.id = 'cuRankPage'; el.className = 'cu-page cu-rk-page'; el.hidden = true;
@@ -166,7 +150,6 @@
       else if(a === 'who'){ try{ openPublicProfile(v); }catch(err){} }
       else if(a === 'go'){ window.CU.go(S.kind === 'shop' ? 'market' : 'jobs'); if(S.kind === 'courier') setTimeout(function(){ try{ window.CUJobs.setTab('courier'); }catch(err){} }, 300); }
     });
-    d.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#cuRankStrip [data-rk="open"]'); if(b) window.CU.go('rank'); });
     window.CU.register('rank', {
       el:function(){ return el; },
       onShow:function(){
@@ -186,7 +169,7 @@
       return r;
     };
     var oSL = window.setLang;
-    if(typeof oSL === 'function') window.setLang = function(){ var r = oSL.apply(this, arguments); try{ if(!el.hidden){ build(el); adopt(); loadPeople(); } else el.__lang = null; strip(); }catch(e){} return r; };
+    if(typeof oSL === 'function') window.setLang = function(){ var r = oSL.apply(this, arguments); try{ if(!el.hidden){ build(el); adopt(); loadPeople(); } else el.__lang = null; }catch(e){} return r; };
   });
-  window.CURank = { scrollTo:scrollTo, strip:strip };
+  window.CURank = { scrollTo:scrollTo };
 })();

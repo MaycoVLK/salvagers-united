@@ -217,7 +217,7 @@
   function number(el){
     numberNav();
     var i = -1; navBtns().forEach(function(b, k){ if(b.classList.contains('on')) i = k; });
-    var heads = d.querySelectorAll('.cu-hero:not(.cu-home-head)');
+    var heads = d.querySelectorAll('.cu-hero');
     // n'écrire que si la valeur change : chaque écriture relance les observateurs (boucle à 60 images/s sinon)
     function put(h){ if(i >= 0){ if(h.getAttribute('data-q-n') !== nn(i)) h.setAttribute('data-q-n', nn(i)); } else if(h.hasAttribute('data-q-n')) h.removeAttribute('data-q-n'); }
     put(el); [].forEach.call(heads, put);
@@ -411,9 +411,7 @@
       if(w.CU) w.CU.go('market');
       setTimeout(function(){
         try{ if(typeof w.setClientTab === 'function') w.setClientTab('marketplace'); }catch(e){}
-        var i = d.getElementById('marketplaceSearchInput'); if(!i) return;
-        i.value = q; try{ w.onMarketplaceSearchInput(); }catch(e){}
-        i.scrollIntoView({ block:'center', behavior:rm() ? 'auto' : 'smooth' });
+        if(w.CUSp) w.CUSp.find(q);
       }, 120);
     }catch(e){}
   }

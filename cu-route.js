@@ -20,17 +20,17 @@
   'use strict';
   var d = document, w = window;
   var TX = {
-    fr:{ kinds:{ here:'Sur place', near:'Près d\'ici', max:'Gain max', ph:'Gain / heure', bulk:'Gros chargement', low:'Petit budget', short:'La plus courte', far:'Vaut le voyage' }, inv:'Investissement', invS:'aUEC à engager', gain:'Plus-value', roi:'{n} du capital',
+    fr:{ kinds:{ here:'Sur place', near:'Près d\'ici', max:'Gain max', ph:'Gain / heure', bulk:'Gros chargement', low:'Petit budget', short:'La plus courte', far:'Vaut le voyage' }, inv:'Investissement', invS:'aUEC à engager', gain:'Plus-value',
       trip:'Trajet', jumps:'{n} sauts quantiques', jump1:'1 saut quantique', gate:' + portail', dur:'Durée estimée', perH:'{n} aUEC / h', hold:'Soute', holdS:'remplie au plus haut',
-      sheet:'Feuille de route', stops:'{n} arrêts', start:'Départ', buy:'Achat', sell:'Vente', startBuy:'Départ · achat', sellBuy:'Vente · achat', via:'+{n} arrêts', via1:'+1 arrêt', perHs:'Par heure', here:'ici', sameMoon:'même lune', sameOrb:'même orbite',
+      sheet:'Feuille de route', stops:'{n} arrêts', start:'Départ', buy:'Achat', sell:'Vente', via:'+{n} arrêts', via1:'+1 arrêt', perHs:'Par heure', here:'ici', sameMoon:'même lune', sameOrb:'même orbite',
       replay:'Rejouer', take:'Prendre cette route', on:'✓ Route en cours', escort:'Demander une escorte', zoomHint:'Molette ou pincement pour zoomer · double-clic pour recadrer',
-      legend:{ buy:'Achat', sell:'Vente', start:'Départ' }, min:'min', hShort:'h', soute:'Soute', none:'Aucune route rentable depuis ce lieu pour le moment.', mapL:'Carte du système {s}, route {r}',
+      legend:{ buy:'Achat', sell:'Vente', start:'Départ' }, min:'min', soute:'Soute', none:'Aucune route rentable depuis ce lieu pour le moment.', mapL:'Carte du système {s}, route {r}',
       gateTo:'Portail → {s}', farMore:'+{n} % vs ici' },
-    en:{ kinds:{ here:'Right here', near:'Close by', max:'Max profit', ph:'Profit / hour', bulk:'Bulk haul', low:'Small budget', short:'Shortest', far:'Worth the trip' }, inv:'Investment', invS:'aUEC to commit', gain:'Profit', roi:'{n} of capital',
+    en:{ kinds:{ here:'Right here', near:'Close by', max:'Max profit', ph:'Profit / hour', bulk:'Bulk haul', low:'Small budget', short:'Shortest', far:'Worth the trip' }, inv:'Investment', invS:'aUEC to commit', gain:'Profit',
       trip:'Trip', jumps:'{n} quantum jumps', jump1:'1 quantum jump', gate:' + gateway', dur:'Estimated time', perH:'{n} aUEC / h', hold:'Hold', holdS:'filled at peak',
-      sheet:'Route sheet', stops:'{n} stops', start:'Start', buy:'Buy', sell:'Sell', startBuy:'Start · buy', sellBuy:'Sell · buy', via:'+{n} stops', via1:'+1 stop', perHs:'Per hour', here:'here', sameMoon:'same moon', sameOrb:'same orbit',
+      sheet:'Route sheet', stops:'{n} stops', start:'Start', buy:'Buy', sell:'Sell', via:'+{n} stops', via1:'+1 stop', perHs:'Per hour', here:'here', sameMoon:'same moon', sameOrb:'same orbit',
       replay:'Replay', take:'Take this route', on:'✓ Current route', escort:'Request an escort', zoomHint:'Scroll or pinch to zoom · double-click to reframe',
-      legend:{ buy:'Buy', sell:'Sell', start:'Start' }, min:'min', hShort:'h', soute:'Hold', none:'No profitable route from here right now.', mapL:'Map of the {s} system, route {r}',
+      legend:{ buy:'Buy', sell:'Sell', start:'Start' }, min:'min', soute:'Hold', none:'No profitable route from here right now.', mapL:'Map of the {s} system, route {r}',
       gateTo:'Gateway → {s}', farMore:'+{n} % vs here' }
   };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }

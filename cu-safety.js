@@ -35,7 +35,9 @@
   function me(){ try{ return C.me ? C.me() : null; }catch(e){ return null; } }
   function errText(e){ var m = (e && (e.message || e.details)) || ''; if(/too_many/.test(m)) return tx().tooMany; if(/cannot_block_admin/.test(m)) return tx().noAdmin; if(/function .* does not exist|PGRST202|404/.test(m + (e && e.code))) return tx().sqlMissing; return tx().err + m; }
 
-  async function load(){
+  var wait = null;
+  function load(){ return wait || (wait = read().then(function(){ wait = null; })); }   // deux demandes en même temps : une seule lecture
+  async function read(){
     if(!C.sb || !me()) return;
     try{ var r = await C.sb.from('user_blocks').select('blocked').eq('blocker', me()); blocked = {}; ((r && r.data) || []).forEach(function(x){ blocked[x.blocked] = 1; }); loaded = true; }catch(e){}
   }

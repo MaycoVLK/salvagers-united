@@ -32,8 +32,6 @@
         sTodo:'À traiter', sLive:'En cours', sDone:'Réussis', sEarn:'aUEC gagnés', more:'Voir tout l\'historique ({n})', less:'Réduire',
         emptyT:'Rien pour l\'instant', emptyS:'Publie un job ou rejoins-en un : tout ce que tu organises et tout ce à quoi tu participes s\'affichera ici.', browse:'Parcourir le tableau', noneF:'Rien dans ce filtre pour l\'instant.' },
       st:{ open:'Jobs ouverts', events:'Events ouverts', bounty:'Primes ouvertes' },
-      stP:{ posted:'Publiés', active:'En cours', completed:'Terminés', paid:'aUEC versés' },
-      stM:{ active:'En cours', validated:'Validées', earned:'aUEC gagnés', abandoned:'Abandons' },
       all:'Tous', legal:'Légal', pirate:'Pirate', anySys:'Tous les systèmes', anywhere:'Partout',
       ph:'Rechercher un job, une cible, un lieu…',
       cat:{ event:'Event', bounty:'Prime', crew:'Équipage', taxi:'Taxi', escort:'Escorte', cargo:'Ravitaillement', mining:'Minage', salvage:'Salvage', rescue:'Secourisme', other:'Autre' },
@@ -50,7 +48,7 @@
       setupT:'Le module Jobs attend sa base de données', setupS:'L\'administrateur doit lancer le fichier SQL « 2026-11-29-jobs.sql » dans Supabase. Ensuite, recharge la page.',
       fs1:'Type de mission', fs1s:'Ce que tu proposes, et en quelle langue on parle en vocal.', fs2:'L\'essentiel', fs2s:'Ce que les joueurs voient en premier sur le tableau.', fs3:'Équipage & horaire', fs4:'Détails', fs4s:'Description, image, preuve demandée · facultatif', fPv:'Aperçu', fPvS:'C\'est ainsi que ton annonce apparaîtra sur le tableau.', draftR:'Brouillon restauré', draftX:'Repartir de zéro', fT:'Publier un job', fCat:'Type de job', fMode:'Nature', fVoice:'Langue en vocal', voice:{ fr:'Français', en:'English', both:'FR + EN' }, voiceT:'Vocal', fTitle:'Titre', fTitlePh:'ex : Prime sur un pirate de Ruin Station',
       fDesc:'Détails', fDescPh:'Ce qu\'il faut faire, les conditions, le rendez-vous…', fReward:'Récompense (aUEC, par joueur)',
-      noReward:'Sans récompense', cohost:'Co-organisateur', cohostHint:'Il pourra modifier l\'event, approuver les joueurs et le marquer comme terminé.', cohostPh:'Pseudo du joueur…', cohostNone:'Aucun co-organisateur', cohostSet:'Nommer', cohostDel:'Retirer', cohostYou:'Tu es co-organisateur de cet event.', okCohost:'Co-organisateur mis à jour.', errV7:'le co-organisateur n\'est pas encore activé : lance le SQL « Jobs v7 ».', noMatch:'Aucun joueur trouvé', edit:'Modifier', fEdit:'Modifier le job', fEditEv:'Modifier l\'event', fSave:'Enregistrer', okEdit:'Modifications enregistrées. L\'annonce Discord est à jour.', errV5:'la modification n\'est pas encore activée : lance le SQL « Jobs v5 ».', crewOn:'équipage à bord', fEditHint:'La catégorie ne change pas. Un vaisseau avec de l\'équipage à bord ne peut pas être retiré ni avoir moins de places que de joueurs.', mySeat:'Ma place à bord', mySeatNone:'Je ne monte pas à bord', leave:'Quitter ma place', evT:'Events à venir', evS:'Les prochains events organisés par des joueurs : clique pour voir le détail et prendre ta place.', evAll:'Tous les events', okSeat:'Place réservée.', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
+      noReward:'Sans récompense', cohost:'Co-organisateur', cohostHint:'Il pourra modifier l\'event, approuver les joueurs et le marquer comme terminé.', cohostPh:'Pseudo du joueur…', cohostDel:'Retirer', cohostYou:'Tu es co-organisateur de cet event.', okCohost:'Co-organisateur mis à jour.', errV7:'le co-organisateur n\'est pas encore activé : lance le SQL « Jobs v7 ».', noMatch:'Aucun joueur trouvé', edit:'Modifier', fEdit:'Modifier le job', fEditEv:'Modifier l\'event', fSave:'Enregistrer', okEdit:'Modifications enregistrées. L\'annonce Discord est à jour.', errV5:'la modification n\'est pas encore activée : lance le SQL « Jobs v5 ».', crewOn:'équipage à bord', fEditHint:'La catégorie ne change pas. Un vaisseau avec de l\'équipage à bord ne peut pas être retiré ni avoir moins de places que de joueurs.', mySeat:'Ma place à bord', mySeatNone:'Je ne monte pas à bord', leave:'Quitter ma place', fWhen:'Date et heure', fWhenOpt:'Date et heure (facultatif)', fWhenReq:'Pour un event, indique la date et l\'heure.',
       fShips:'Vaisseaux et places', fShipsHint:'Ajoute les vaisseaux de l\'opération et le nombre de places à bord : chaque joueur choisit son vaisseau. Sans vaisseau, le job garde un simple nombre de places.',
       fShip1:'vaisseau', fShipPh:'Vaisseau (ex : Carrack)', fShipAdd:'+ Ajouter un vaisseau', fShipDel:'Retirer ce vaisseau', fShipErr:'Donne au moins un vaisseau à ton event.',
       errV3:'Les events et les vaisseaux ne sont pas encore activés : l\'administrateur doit lancer le SQL « Jobs v3 ».',
@@ -64,8 +62,7 @@
       errTitle:'Le titre doit faire au moins 3 caractères.', errGeneric:'Action impossible : ',
       confirmAbandon:'Abandonner ce job ? Ta place sera libérée.', confirmCancel:'Annuler ce job ? Les joueurs qui l\'ont accepté seront prévenus.',
       confirmClose:'Marquer ce job comme complété ?', pending:'{n} preuve(s) à vérifier',
-      dashT:'Jobs', dashS:'Tes missions et les jobs que tu as publiés.', dashGo:'Tableau des jobs', dashNewT:'Nouveau : le tableau des jobs',
-      dashNewS:'Primes, équipages, taxis : publie ou accepte des missions entre joueurs.', you:'toi', guestAccept:'Se connecter pour accepter',
+      you:'toi', guestAccept:'Se connecter pour accepter',
       org:{ k:'Pour qui', q:'Pour <span>qui</span> ?', all:'Tout le monde', allS:'Visible par tous les joueurs de CU.', onlyS:'Visible par tes membres seulement.', open:'Ouvrir à tous', openQ:'Ouvrir ce job à tous les joueurs de CU ? Il sera aussi annoncé sur le Discord de CU.', okOpen:'Le job est maintenant visible par tous.' },
       err:{ cohost_not_in_org:'le co-organisateur doit être dans ton organisation.', org_outsiders:'un joueur extérieur à ton organisation a déjà une place : le job reste public.', no_org:'tu n\'es plus dans une organisation.', self_review:'tu ne peux pas t\'approuver toi-même.', cohost_self:'tu es déjà l\'organisateur.', cohost_not_found:'joueur introuvable.', cohost_group_only:'réservé aux events et opérations avec vaisseaux.', bad_title:'le titre doit faire au moins 3 caractères.', event_needs_date:'un event a besoin d\'une date.', event_needs_ship:'un event a besoin d\'au moins un vaisseau.', ship_has_crew:'un vaisseau avec de l\'équipage à bord ne peut pas être retiré.', ship_required:'choisis un vaisseau.', ship_full:'ce vaisseau est complet.', ship_not_found:'ce vaisseau n\'existe plus.', own_job:'c\'est ton propre job.', job_not_open:'ce job n\'est plus ouvert.', already_taken:'tu as déjà accepté ce job.', job_full:'ce job est complet.', not_taker:'tu n\'es pas sur ce job.', not_poster:'seul le jobber peut faire ça.', already_closed:'ce job est déjà fermé.', no_participant:'personne n\'a rejoint : tu peux seulement l\'annuler.', nothing_to_review:'rien à valider pour ce joueur.' }
     },
@@ -79,8 +76,6 @@
         sTodo:'Action needed', sLive:'In progress', sDone:'Completed', sEarn:'aUEC earned', more:'Show full history ({n})', less:'Show less',
         emptyT:'Nothing here yet', emptyS:'Post a job or join one: everything you host and everything you take part in shows up here.', browse:'Browse the board', noneF:'Nothing in this filter yet.' },
       st:{ open:'Open jobs', events:'Open events', bounty:'Open bounties' },
-      stP:{ posted:'Posted', active:'In progress', completed:'Completed', paid:'aUEC paid' },
-      stM:{ active:'In progress', validated:'Approved', earned:'aUEC earned', abandoned:'Abandoned' },
       all:'All', legal:'Lawful', pirate:'Pirate', anySys:'All systems', anywhere:'Anywhere',
       ph:'Search a job, a target, a place…',
       cat:{ event:'Event', bounty:'Bounty', crew:'Crew', taxi:'Taxi', escort:'Escort', cargo:'Supply', mining:'Mining', salvage:'Salvage', rescue:'Rescue', other:'Other' },
@@ -97,7 +92,7 @@
       setupT:'The Jobs module is waiting for its database', setupS:'The administrator needs to run the SQL file "2026-11-29-jobs.sql" in Supabase. Then reload the page.',
       fs1:'Mission type', fs1s:'What you offer, and which language is spoken on voice.', fs2:'The essentials', fs2s:'What players see first on the board.', fs3:'Crew & schedule', fs4:'Details', fs4s:'Description, image, proof required · optional', fPv:'Preview', fPvS:'This is how your listing will look on the board.', draftR:'Draft restored', draftX:'Start over', fT:'Post a job', fCat:'Job type', fMode:'Nature', fVoice:'Voice language', voice:{ fr:'Français', en:'English', both:'FR + EN' }, voiceT:'Voice', fTitle:'Title', fTitlePh:'e.g. Bounty on a Ruin Station pirate',
       fDesc:'Details', fDescPh:'What to do, conditions, meeting point…', fReward:'Reward (aUEC, per player)',
-      noReward:'No reward', cohost:'Co-host', cohostHint:'They can edit the event, approve players and mark it as finished.', cohostPh:'Player name…', cohostNone:'No co-host', cohostSet:'Appoint', cohostDel:'Remove', cohostYou:'You are a co-host of this event.', okCohost:'Co-host updated.', errV7:'co-hosts aren\'t enabled yet: run the "Jobs v7" SQL.', noMatch:'No player found', edit:'Edit', fEdit:'Edit the job', fEditEv:'Edit the event', fSave:'Save', okEdit:'Changes saved. The Discord post is up to date.', errV5:'editing isn\'t enabled yet: run the "Jobs v5" SQL.', crewOn:'crew on board', fEditHint:'The category can\'t change. A ship with crew on board can\'t be removed or get fewer seats than players.', mySeat:'My seat on board', mySeatNone:'I\'m not boarding', leave:'Leave my seat', evT:'Upcoming events', evS:'The next events hosted by players: click to see the details and grab your seat.', evAll:'All events', okSeat:'Seat booked.', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
+      noReward:'No reward', cohost:'Co-host', cohostHint:'They can edit the event, approve players and mark it as finished.', cohostPh:'Player name…', cohostDel:'Remove', cohostYou:'You are a co-host of this event.', okCohost:'Co-host updated.', errV7:'co-hosts aren\'t enabled yet: run the "Jobs v7" SQL.', noMatch:'No player found', edit:'Edit', fEdit:'Edit the job', fEditEv:'Edit the event', fSave:'Save', okEdit:'Changes saved. The Discord post is up to date.', errV5:'editing isn\'t enabled yet: run the "Jobs v5" SQL.', crewOn:'crew on board', fEditHint:'The category can\'t change. A ship with crew on board can\'t be removed or get fewer seats than players.', mySeat:'My seat on board', mySeatNone:'I\'m not boarding', leave:'Leave my seat', fWhen:'Date and time', fWhenOpt:'Date and time (optional)', fWhenReq:'For an event, set the date and time.',
       fShips:'Ships and seats', fShipsHint:'Add the ships of the operation and how many seats each one has: every player picks a ship. Without ships, the job keeps a simple slot count.',
       fShip1:'ship', fShipPh:'Ship (e.g. Carrack)', fShipAdd:'+ Add a ship', fShipDel:'Remove this ship', fShipErr:'Add at least one ship to your event.',
       errV3:'Events and ships are not enabled yet: the administrator needs to run the "Jobs v3" SQL.',
@@ -111,8 +106,7 @@
       errTitle:'The title needs at least 3 characters.', errGeneric:'Action not possible: ',
       confirmAbandon:'Abandon this job? Your slot will be freed.', confirmCancel:'Cancel this job? Players who accepted it will be notified.',
       confirmClose:'Mark this job as completed?', pending:'{n} proof(s) to review',
-      dashT:'Jobs', dashS:'Your missions and the jobs you posted.', dashGo:'Job board', dashNewT:'New: the job board',
-      dashNewS:'Bounties, crews, taxis: post or take missions between players.', you:'you', guestAccept:'Sign in to accept',
+      you:'you', guestAccept:'Sign in to accept',
       org:{ k:'Who for', q:'Who is it <span>for</span>?', all:'Everyone', allS:'Visible to every CU player.', onlyS:'Visible to your members only.', open:'Open to everyone', openQ:'Open this job to every CU player? It will also be announced on the CU Discord.', okOpen:'The job is now visible to everyone.' },
       err:{ cohost_not_in_org:'the co-host has to be in your organization.', org_outsiders:'a player from outside your organization already has a seat: the job stays public.', no_org:'you\'re no longer in an organization.', self_review:'you can\'t approve yourself.', cohost_self:'you are already the host.', cohost_not_found:'player not found.', cohost_group_only:'only for events and ship operations.', bad_title:'the title needs at least 3 characters.', event_needs_date:'an event needs a date.', event_needs_ship:'an event needs at least one ship.', ship_has_crew:'a ship with crew on board can\'t be removed.', ship_required:'pick a ship.', ship_full:'this ship is full.', ship_not_found:'this ship no longer exists.', own_job:'it\'s your own job.', job_not_open:'this job is no longer open.', already_taken:'you already accepted this job.', job_full:'this job is full.', not_taker:'you are not on this job.', not_poster:'only the jobber can do that.', already_closed:'this job is already closed.', no_participant:'nobody joined: you can only cancel it.', nothing_to_review:'nothing to review for this player.' }
     }
@@ -223,7 +217,7 @@
       await loadPeople(S.jobs.map(function(j){ return j.poster_id; }).concat(S.jobs.map(function(j){ return j.cohost_id; }).filter(Boolean)));
       S.ready = true;
       if(window.CURescue) window.CURescue.feed(S.jobs, S.myTakes);
-      render(); dashBox(); eventsBox(); dot();
+      render(); dot();
       try{ d.dispatchEvent(new Event('cu:jobs')); }catch(e){}
     }catch(e){ console.warn('jobs', e); }
     finally{ S.loading = false; }
@@ -932,57 +926,6 @@
     if(window.CU_UNREAD) window.CU_UNREAD.cnt.jobs = 0;
     window.CU.setDot('jobs', false);
   }
-  function eventsBox(){
-    var host = $('clientTabDeliveries'); if(!host || window.CU.isGuest()) return;
-    var sec = $('cuD-events'), t = T();
-    if(!sec){
-      sec = d.createElement('section'); sec.id = 'cuD-events'; sec.className = 'cu-dsec cu-dsec-events';
-      var fresh = $('cuD-fresh'); host.insertBefore(sec, fresh || null);
-      sec.addEventListener('click', function(e){
-        var c = e.target.closest('.cu-job[data-id]'); if(c){ openLink(c.getAttribute('data-id')); return; }
-        if(e.target.closest('[data-de]')){ S.cat = 'event'; S.tab = 'board'; window.CU.go('jobs'); render(); }
-      });
-      sec.addEventListener('keydown', function(e){ var c = e.target.closest && e.target.closest('.cu-job[data-id]'); if(c && e.key === 'Enter') openLink(c.getAttribute('data-id')); });
-    }
-    var soon = Date.now() - 3 * 3600 * 1000;
-    var list = S.jobs.filter(function(j){ return j.category === 'event' && (j.status === 'open' || j.status === 'full') && (!j.starts_at || new Date(j.starts_at).getTime() >= soon); })
-      .sort(function(a, b){ return new Date(a.starts_at || 8.64e15) - new Date(b.starts_at || 8.64e15); });
-    if(S.missing || !list.length){ sec.hidden = true; return; }
-    sec.hidden = false;
-    var html = '<header class="cu-sec-h"><span class="cu-sec-k"></span><div class="cu-sec-tt"><h2>' + esc(t.evT) + '</h2><p>' + esc(t.evS) + '</p></div><button type="button" class="mk-link" data-de="1">' + esc(t.evAll) + ' ›</button></header>' +
-      '<div class="cu-jgrid cu-evgrid">' + list.slice(0, 4).map(cardHtml).join('') + '</div>';
-    if(sec.__h !== html){ sec.innerHTML = html; sec.__h = html; }
-  }
-  function dashBox(){
-    var host = $('clientTabDeliveries'); if(!host || window.CU.isGuest()) return;
-    var sec = $('cuD-jobs'), t = T();
-    if(!sec){
-      sec = d.createElement('section'); sec.id = 'cuD-jobs'; sec.className = 'cu-dsec cu-dsec-jobs';
-      var fresh = $('cuD-fresh'); host.insertBefore(sec, fresh || null);
-      sec.addEventListener('click', function(e){
-        var row = e.target.closest('.cu-jrow[data-id]'); if(row){ window.CU.go('jobs'); setTimeout(function(){ openJob(row.getAttribute('data-id')); }, 80); return; }
-        if(e.target.closest('[data-dj]')) window.CU.go('jobs');
-      });
-    }
-    if(S.missing){ sec.hidden = true; return; }
-    sec.hidden = false;
-    var s = S.stats || {};
-    var mine = S.jobs.filter(function(j){ return j.poster_id === me() && (j.status === 'open' || j.status === 'full'); });
-    var active = S.myTakeRows.filter(function(x){ var jj = S.jobs.find(function(y){ return y.id === x.job_id; }); return ['accepted','submitted','rejected','approved'].indexOf(x.status) !== -1 && (!jj || holds(jj, x)); });
-    var head = '<header class="cu-sec-h"><span class="cu-sec-k"></span><div class="cu-sec-tt"><h2>' + esc(t.dashT) + '</h2><p>' + esc(t.dashS) + '</p></div><button type="button" class="mk-link" data-dj="1">' + esc(t.dashGo) + ' ›</button></header>';
-    var body;
-    if(!mine.length && !active.length){
-      body = '<div class="cu-empty"><cu-pt class="cu-empty-ic" k="job" live></cu-pt><div><b>' + esc(t.dashNewT) + '</b><p>' + esc(t.dashNewS) + '</p></div><button type="button" class="btn-secondary" data-dj="1">' + esc(t.dashGo) + ' ›</button></div>';
-    } else {
-      var pend = Object.keys(S.pendingByJob || {}).reduce(function(a, k){ return a + S.pendingByJob[k]; }, 0);
-      body = statStrip([[t.stM.active, fmtN(active.length)], [t.stP.active, fmtN(mine.length)], [t.pending.replace('{n}', '').replace(/\(s\)/g, pend > 1 ? 's' : '').trim(), fmtN(pend), pend ? 'pirate' : ''], [t.stM.earned, fmtN(s.earned || 0)]]) +
-        '<div class="cu-jlist">' + active.slice(0, 3).map(function(x){ var j = S.jobs.find(function(y){ return y.id === x.job_id; }); return j ? rowHtml(j, '<span class="cu-jstatus s-t-' + x.status + '">' + esc(stName(j, x.status)) + '</span>') : ''; }).join('') +
-        mine.slice(0, 3).map(function(j){ var p = S.pendingByJob && S.pendingByJob[j.id]; return rowHtml(j, p ? '<span class="cu-jstatus s-pend">' + esc(t.pending.replace('{n}', p).replace(/\(s\)/g, p > 1 ? 's' : '')) + '</span>' : slotsHtml(j)); }).join('') + '</div>';
-    }
-    var html = head + body;
-    if(sec.__h !== html){ sec.innerHTML = html; sec.__h = html; }
-  }
-
   /* ------------------------------------------------------------------ démarrage */
   ready(function(){
     window.CU.addScene('jobsLock', bountyScene);
@@ -1001,20 +944,20 @@
     var orig = window.loadClientDashboard;
     if(typeof orig === 'function') window.loadClientDashboard = function(){ var r = orig.apply(this, arguments); setTimeout(function(){ if(Date.now() - lastAll > 30000) loadAll(); }, 50); return r; };   // le dashboard se recharge souvent : les jobs suivent au plus toutes les 30 s
     var origL = window.setLang;
-    if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); if(window.CURescue) window.CURescue.repaint(); var s = $('cuD-jobs'); if(s) s.__h = null; var ev = $('cuD-events'); if(ev) ev.__h = null; dashBox(); eventsBox(); return r; };
+    if(typeof origL === 'function') window.setLang = function(){ var r = origL.apply(this, arguments); render(); if(window.CURescue) window.CURescue.repaint(); return r; };
     // secourisme : même module que l'overlay (cu-rescue.js), nourri par les jobs déjà chargés ici
     if(window.CURescue) window.CURescue.init({ sb:sb, me:me, lang:function(){ return window.CU.lang(); }, host:function(){ return d.body; }, toast:toast,
       who:function(id){ return loadPeople([id]).then(function(){ return nameOf(id); }); }, online:function(){ var x = $('onlineCountLabel'); return x ? parseInt(x.textContent, 10) || 0 : 0; },
       alert:function(o){ if(window.CUNotify){ if(o.sound) window.CUNotify.play(o.sound); return window.CUNotify.show(o); } }, chat:function(id){ try{ openMsgThreadWithUser(id); }catch(e){} },
       play:function(k){ if(window.CUNotify) window.CUNotify.play(k); }, login:function(){ try{ needLogin('generic'); }catch(e){} }, changed:function(j, mine){ window.CUJobs.merge(j, mine); }, see:function(j){ openLink(j.id); }, muted:function(){ return window.cuOverlayMuted === true; } });
-    setTimeout(loadAll, 600);
+    setTimeout(function(){ if(!lastAll) loadAll(); }, 600);   // le Dashboard les a peut-être déjà demandés
     var bgN = 0;   // page Jobs affichée : 90 s ; ailleurs (encadré du dashboard, pastille) : 3 min — chaque requête compte dans les logs Supabase
     setInterval(function(){ if(window.CU.quiet()) return; bgN++; if(!el.hidden) loadAll(); else if(bgN % 2) return; else if($('clientTabDeliveries') && !$('clientTabDeliveries').hidden) loadAll(); else dot(); }, 180000);   // les nouveaux jobs arrivent aussi en temps réel : 3 min suffisent en fond
     window.CU.onWake(function(){ if(!el.hidden) loadAll(); else dot(); });
     window.CUJobs = { state:function(){ return S; },
       // SOS reçu en temps réel : la liste suit sans relire la base
       merge:function(j, mine){ if(!j || !S.ready) return; var o = S.jobs.find(function(x){ return x.id === j.id; }); if(o) Object.assign(o, j); else S.jobs.unshift(j);
-        loadPeople([j.poster_id]).then(function(){ render(); dashBox(); try{ d.dispatchEvent(new Event('cu:jobs')); }catch(e){} }); if(mine) loadAll(); },
+        loadPeople([j.poster_id]).then(function(){ render(); try{ d.dispatchEvent(new Event('cu:jobs')); }catch(e){} }); if(mine) loadAll(); },
       kind:function(j){ var t = T(); return { cat:t.cat[j.category] || t.cat.other, st:t.status[j.status] || j.status, icon:icon(j.category) }; },   // Gestion : jobs réservés d'une organisation
       cover:function(j, cls){ return coverHtml(j, cls); },
       canJoin:function(j){ return !!j && !window.CU.isGuest() && j.status === 'open' && j.poster_id !== me() && j.cohost_id !== me() && !holds(j, S.myTakes[j.id]); },

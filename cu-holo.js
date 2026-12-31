@@ -139,14 +139,6 @@ var FLAT = {
     // bords fondus
     g.globalCompositeOperation = 'destination-in'; var q = g.createLinearGradient(0, 0, W, 0); q.addColorStop(0, 'transparent'); q.addColorStop(.12, '#000'); q.addColorStop(.88, '#000'); q.addColorStop(1, 'transparent'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
   },
-  // écran rétro-éclairé du module « prochaine action » : ce qu'il y a à faire défile, au-dessus d'un vumètre
-  lcd:function(g, W, H, t, C, r, bg, b, el){
-    var cs = getComputedStyle(el), ink = cs.getPropertyValue('--b-li').trim(), p = 11 * r, s = [].map.call(el.querySelectorAll(':scope > .cd, :scope > div:not(.cd)'), function(e){ return e.textContent.trim(); }).join(' · ').toUpperCase() + ' · ';
-    g.save(); g.beginPath(); g.rect(p, p, W - 2 * p, H - 2 * p); g.clip(); g.fillStyle = ink; g.font = '700 ' + 13 * r + "px 'LK B612M', monospace"; g.textBaseline = 'middle'; while(s.length < 60) s += s;
-    var w1 = g.measureText(s).width, x = p - (t * 34 * r) % w1; g.fillText(s, x, p + 13 * r); g.fillText(s, x + w1, p + 13 * r);
-    var n = 30, bw = (W - 2 * p - 12 * r) / n, h = H - 2 * p - 34 * r; if(h > 4) for(var i = 0; i < n; i++){ var v = .5 + .5 * Math.sin(Math.floor(t * 9 + i * 3.7) * 12.9898 + i * 4.1) * Math.sin(t * 1.7 + i * .5), k = Math.max(1, Math.round(v * h / (4 * r))); for(var q = 0; q < k; q++) g.fillRect(p + 6 * r + i * bw, H - p - 4 * r - (q + 1) * 4 * r + r, bw - 2.5 * r, 3 * r); }
-    g.restore();
-  },
   route:function(g, W, H, t, C, r, bg, b){
     var R = H * .3, A = [W * .25, H * .64], B = [W * .8, H * .34];
     [[A, R, 1], [B, R * .62, -1]].forEach(function(q){ solid(g, W, H, 'globe', t * .25 * q[2], C, r, bg, { x:q[0][0] / W, y:q[0][1] / H, s:q[1] / (Math.min(W, H) * .4), lw:.8, b:b }); });

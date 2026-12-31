@@ -43,7 +43,7 @@
     if(C.wait) return C.wait; if(C.v && Date.now() - C.at < 3e5) return Promise.resolve(C.v);
     var p = prof(), cour = p.is_courier || p.role === 'admin';
     return (C.wait = Promise.all([
-      w.CUFrameInfo ? safe(w.CUFrameInfo.load(), null) : null, w.CUAch ? w.CUAch.load(uid) : null, w.CUKit && w.CUKit.explorer ? w.CUKit.explorer(uid) : 0,
+      w.CUFrameInfo ? safe(w.CUFrameInfo.load(!!C.v), null) : null, w.CUAch ? w.CUAch.load(uid) : null, w.CUKit && w.CUKit.explorer ? w.CUKit.explorer(uid) : 0,
       cour ? safe(fetchCourierCareerStats(uid), null) : null, rows(sb.from('marketplace_shops').select('id,shop_name,logo_url,theme_color,texture,frame').eq('id', uid).maybeSingle()),
       w.CUKit && w.CUKit.jobStats ? safe(w.CUKit.jobStats(uid), {}) : {}
     ]).then(function(r){
@@ -145,9 +145,20 @@
     else if(a === 'frame'){ var k = b.getAttribute('data-a'); if(k) w.CUAch.openDetail(v.ach, C.k, k); else w.CU.go('company'); }
   }
   function onKey(e){ var b = e.target.closest('.dc-tabs [data-v]'); if(!b || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return; var i = ORDER.indexOf(C.k) + (e.key === 'ArrowRight' ? 1 : 3); e.preventDefault(); C.k = ORDER[i % 4]; ls('cu-dash-car', C.k); paint(C.v); var n = C.box.querySelector('.dc-tabs [data-v="' + C.k + '"]'); if(n) n.focus({ preventScroll:true }); }
+  // nouveau rang : la médaille en points, une fois (la première lecture sur cet appareil sert de repère). L'overlay a ses propres alertes.
+  function rankUp(v){
+    if(!v.me || !w.CUCareer || d.documentElement.classList.contains('cu-ovengine')) return;
+    var k = 'cu-ranks:' + v.uid, old = null, now = {}, up = null, save = function(){ ls(k, JSON.stringify(now)); };
+    ORDER.forEach(function(c){ now[c] = w.CUCareer.of(c, v.n[CNT[c]]).tier; });
+    try{ old = JSON.parse(ls(k)); }catch(e){}
+    if(!old){ save(); return; } ORDER.forEach(function(c){ if(now[c] > (old[c] || 1)) up = c; }); if(!up){ if(JSON.stringify(old) !== JSON.stringify(now)) save(); return; }
+    var P = w.CUPts; if(!P || P.busy() || d.hidden || (w.CUStart && w.CUStart.due()) || d.querySelector('.cu-tv, .cu-jmodal, .cu-rs, .cu-dlg, .modal-overlay:not([hidden])')) return;   // pas le moment : on réessaie au prochain passage
+    save(); var en = L() === 'en', n = v.n[CNT[up]];
+    P.play({ obj:'medal', long:1, t:en ? 'New rank' : 'Nouveau rang', s:(en ? 'You are now ' : 'Tu passes ') + w.CUCareer.TXT[L()][up] + ' ' + w.CUCareer.label(w.CUCareer.of(up, n).key, L()), land:['.spx.sp-nav [data-go="company"]', '.sp-main .hz-holo'] });
+  }
   function career(box){
     if(C.box !== box){ C.box = box; C.html = ''; box.classList.add('dc'); box.hidden = true; box.addEventListener('click', onClick); box.addEventListener('keydown', onKey); }
-    if(C.v && C.uid === me()) paint(C.v); load().then(function(v){ if(v) paint(v); });
+    if(C.v && C.uid === me()) paint(C.v); load().then(function(v){ if(v){ paint(v); rankUp(v); } });
   }
 
   /* ------------------------------------------------------------------ l'overlay : une fenêtre de points au-dessus d'un cockpit */

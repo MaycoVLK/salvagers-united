@@ -143,160 +143,25 @@ end $$;
 revoke all on function public.pack_save(jsonb, uuid), public.pack_mine(uuid), public.pack_deliver(uuid), public.pack_inbox(uuid) from public, anon;
 grant execute on function public.pack_save(jsonb, uuid), public.pack_mine(uuid), public.pack_deliver(uuid), public.pack_inbox(uuid) to authenticated;
 
--- ---------- fonctions existantes, reprises de leur version en base ----------
-CREATE OR REPLACE FUNCTION cu_private.explorer_eval(p_user uuid)
- RETURNS text[]
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'cu_private'
-AS $function$
-declare s record; got text[] := '{}'; k text; newk text[] := '{}';
+-- ---------- cinq fonctions existantes : on part de leur version en base, on n'y change que ces passages ----------
+do $do$
+declare c text[]; d text;
 begin
-  if p_user is null then return newk; end if;
-  with mine as (
-    select p.*, z.img, z.id as zid,
-      case when p.world in ('nyxi', 'delamar') then 'Nyx'
-           when p.world in ('pyroi', 'monox', 'bloom', 'pyroiv', 'pyrov', 'ignis', 'vatra', 'adir', 'fairo', 'fuego', 'vuur', 'terminus') then 'Pyro' else 'Stanton' end as sys
-    from public.org_places p left join public.org_zones z on z.place_id = p.id where p.author_id = p_user and p.src_place is null   -- un lieu acheté n'a pas été trouvé par le joueur
-  )
-  select count(*) as n,
-    count(distinct (world, round(lat::numeric, 1), round(lon::numeric, 1)))                    as spots,
-    count(*) filter (where kind = 'camp')                                                      as camp,
-    count(*) filter (where kind = 'cave')                                                      as cave,
-    count(*) filter (where kind = 'wreck')                                                     as wreck,
-    count(*) filter (where zid is not null and img is null and cardinality(photos) = 0)        as lazy,
-    count(*) filter (where cardinality(photos) >= 5)                                           as five,
-    count(*) filter (where details ?& array['air', 'temp', 'sky', 'risk', 'ground', 'ship', 'car', 'cover', 'loot', 'water', 'near']) as detailed,
-    count(*) filter (where details->>'air' = 'tox')                                            as tox,
-    count(*) filter (where abs(lat) >= 75)                                                     as pole,
-    count(distinct world)                                                                      as worlds,
-    count(distinct sys)                                                                        as systems,
-    (select count(*) from public.org_plots o where o.author_id = p_user)                       as plots,
-    (select coalesce(max(c), 0) from (select count(*) c from public.org_plots o join mine m on m.zid = o.zone_id where o.author_id is distinct from p_user group by o.zone_id) q) as town
-  into s from mine;
-
-  if s.n >= 1        then got := got || 'e_first'::text; end if;
-  if s.camp >= 1     then got := got || 'e_camp'::text; end if;
-  if s.lazy >= 1     then got := got || 'e_lazy'::text; end if;
-  if s.five >= 1     then got := got || 'e_photo'::text; end if;
-  if s.detailed >= 1 then got := got || 'e_full'::text; end if;
-  if s.spots >= 10   then got := got || 'e_ten'::text; end if;
-  if s.worlds >= 5   then got := got || 'e_worlds'::text; end if;
-  if s.systems >= 3  then got := got || 'e_suns'::text; end if;
-  if s.cave >= 3     then got := got || 'e_cave'::text; end if;
-  if s.wreck >= 1    then got := got || 'e_wreck'::text; end if;
-  if s.pole >= 1     then got := got || 'e_pole'::text; end if;
-  if s.tox >= 1      then got := got || 'e_tox'::text; end if;
-  if s.plots >= 1    then got := got || 'e_home'::text; end if;
-  if s.town >= 3     then got := got || 'e_town'::text; end if;
-
-  foreach k in array got loop
-    insert into public.explorer_achievements (user_id, key) values (p_user, k) on conflict do nothing;
-    if found then newk := newk || k; end if;
+  foreach c slice 1 in array array[
+    -- un lieu acheté n'a pas été trouvé par le joueur : il ne compte ni pour sa carrière, ni dans ses limites
+    ['cu_private.explorer_eval(uuid)', 'where p.author_id = p_user', 'where p.author_id = p_user and p.src_place is null'],
+    ['public.explorer_stats(uuid)', 'where author_id = p_user', 'where author_id = p_user and src_place is null'],
+    ['public.org_place_save(jsonb,uuid)', 'author_id = me and created_at >', 'author_id = me and src_place is null and created_at >'],
+    ['public.org_place_save(jsonb,uuid)', 'author_id = me and org_id is null)', 'author_id = me and org_id is null and src_place is null)'],
+    ['public.org_places()', $q$'uid', p.author_id,$q$, $q$'uid', p.author_id, 'src', p.src, 'pk', p.packed, 'sby', case when p.src_place is not null then (select coalesce(nullif(s.rsi_handle, ''), s.discord_username, '?') from public.profiles s where s.id = p.src_by) end,$q$],
+    -- un data package se livre par pack_deliver(), par son vendeur seulement
+    ['public.complete_marketplace_inquiry(uuid)', $q$if i.status <> 'accepted' then$q$, $q$if exists (select 1 from marketplace_listings where id = i.listing_id and pack is not null) then raise exception 'pack_seller_only'; end if; if i.status <> 'accepted' then$q$]
+  ] loop
+    d := pg_get_functiondef(c[1]::regprocedure);
+    if position(c[3] in d) > 0 then continue; end if;   -- déjà fait
+    if (length(d) - length(replace(d, c[2], ''))) / length(c[2]) <> 1 then raise exception 'passage introuvable dans %', c[1]; end if;
+    execute replace(d, c[2], c[3]);
   end loop;
-  return newk;
-end $function$;
-
-CREATE OR REPLACE FUNCTION public.explorer_stats(p_user uuid)
- RETURNS integer
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  select count(distinct (world, round(lat::numeric, 1), round(lon::numeric, 1)))::int from public.org_places where author_id = p_user and src_place is null
-$function$;
-
-CREATE OR REPLACE FUNCTION public.org_place_save(p_place jsonb, p_id uuid DEFAULT NULL::uuid)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public', 'cu_private'
-AS $function$
-declare me uuid := auth.uid(); v_org uuid := cu_private.map_org(); old public.org_places; staff boolean; r uuid; ph text[]; n text; t text; w text; v text; d jsonb;
-begin
-  if me is null then raise exception 'not_signed_in'; end if;
-  staff := v_org is not null and cu_private.map_staff(v_org);
-  if p_id is not null then
-    select * into old from public.org_places where id = p_id and (org_id = v_org or cu_private.map_mine(org_id, author_id)) for update;
-    if old.id is null or not (old.author_id is not distinct from me or (staff and old.vis = 'org')) then raise exception 'org_not_allowed'; end if;
-  elsif (select count(*) from public.org_places where author_id = me and src_place is null and created_at > now() - interval '1 hour') >= 30 then raise exception 'map_slow'; end if;
-  -- partagé seulement si le joueur le demande et a une organisation ; seul l'auteur change qui le voit
-  v := case when p_place->>'vis' = 'me' or v_org is null then 'me' else 'org' end;
-  if old.id is not null and old.author_id is distinct from me then v := old.vis; end if;
-  if v = 'me' then v_org := null; end if;
-  if old.id is null or old.vis <> v then
-    if v = 'org' and (select count(*) from public.org_places where org_id = v_org) >= 300 then raise exception 'map_full'; end if;
-    if v = 'me' and (select count(*) from public.org_places where author_id = me and org_id is null and src_place is null) >= 100 then raise exception 'map_mine_full'; end if;
-  end if;
-  n := left(regexp_replace(trim(coalesce(p_place->>'n', '')), '\s+', ' ', 'g'), 28); if char_length(n) < 3 then raise exception 'map_name'; end if;
-  t := nullif(left(trim(coalesce(p_place->>'note', '')), 300), '');
-  w := p_place->>'w'; d := case when jsonb_typeof(p_place->'a') = 'object' then p_place->'a' else '{}'::jsonb end;
-  -- photos : seulement les nôtres, dans le dossier « places » d'un joueur ; une photo déjà en place le reste
-  select coalesce(array_agg(u order by i), '{}') into ph from (select u, i from jsonb_array_elements_text(case when jsonb_typeof(p_place->'ph') = 'array' then p_place->'ph' else '[]'::jsonb end) with ordinality z(u, i) limit 5) q;
-  if exists (select 1 from unnest(ph) u where u !~ '^https://hdstkdubotlmlndmuwnl\.supabase\.co/storage/v1/object/public/marketplace-photos/[0-9a-f-]{36}/places/[A-Za-z0-9_-]{4,60}\.(webp|jpg|png)$'
-      or not (split_part(u, '/marketplace-photos/', 2) like me::text || '/%' or u = any (coalesce(old.photos, '{}')))) then raise exception 'map_photo'; end if;
-  if old.id is null then
-    insert into public.org_places (org_id, author_id, vis, world, lat, lon, alt, kind, name, note, details, camp, photos)
-    values (v_org, me, v, w, (p_place->>'la')::float8, (p_place->>'lo')::float8, coalesce((p_place->>'al')::int, 0), p_place->>'k', n, t, d,
-      case when p_place->>'k' = 'camp' and jsonb_typeof(p_place->'c') = 'array' then array(select x::smallint from jsonb_array_elements_text(p_place->'c') x) end, ph) returning id into r;
-  else
-    update public.org_places set org_id = v_org, vis = v, world = w, lat = (p_place->>'la')::float8, lon = (p_place->>'lo')::float8, alt = coalesce((p_place->>'al')::int, 0), kind = p_place->>'k', name = n, note = t, details = d,
-      camp = case when p_place->>'k' = 'camp' and jsonb_typeof(p_place->'c') = 'array' then array(select x::smallint from jsonb_array_elements_text(p_place->'c') x) end, photos = ph, updated_at = now() where id = p_id returning id into r;
-    update public.org_zones set org_id = v_org where place_id = p_id and org_id is distinct from v_org;
-    if p_place->>'k' <> 'camp' or v = 'me' then delete from public.org_place_votes where place_id = p_id; end if;
-  end if;
-  return r;
-end $function$;
-
-CREATE OR REPLACE FUNCTION public.org_places()
- RETURNS jsonb
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public', 'cu_private'
-AS $function$
-  select case when auth.uid() is null then null else jsonb_build_object('now', (extract(epoch from clock_timestamp()) * 1000)::bigint,
-    'my', (select v.place_id from public.org_place_votes v where v.user_id = auth.uid()),
-    'places', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'w', p.world, 'la', p.lat, 'lo', p.lon, 'al', p.alt, 'k', p.kind, 'n', p.name, 'note', coalesce(p.note, ''), 'a', p.details, 'c', p.camp, 'ph', p.photos, 'vis', p.vis,
-        'at', p.created_at, 'uid', p.author_id, 'by', coalesce(nullif(q.rsi_handle, ''), q.discord_username, '?'),
-        'src', p.src, 'sby', case when p.src_place is not null then (select coalesce(nullif(s.rsi_handle, ''), s.discord_username, '?') from public.profiles s where s.id = p.src_by) end, 'pk', p.packed,
-        'v', (select count(*) from public.org_place_votes v join public.org_members m on m.user_id = v.user_id and m.org_id = p.org_id where v.place_id = p.id)) order by p.created_at desc)
-      from public.org_places p left join public.profiles q on q.id = p.author_id where p.org_id = x.o or cu_private.map_mine(p.org_id, p.author_id)), '[]'::jsonb)) end
-  from (select cu_private.map_org() o) x
-$function$;
-
-CREATE OR REPLACE FUNCTION public.complete_marketplace_inquiry(p_inquiry_id uuid)
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-declare
-  i marketplace_inquiries%rowtype;
-  l marketplace_listings%rowtype;
-begin
-  select * into i from marketplace_inquiries where id = p_inquiry_id for update;
-  if not found then raise exception 'inquiry_not_found'; end if;
-  if auth.uid() is null or auth.uid() not in (i.seller_id, i.buyer_id) then raise exception 'not_allowed'; end if;
-  if i.status = 'completed' then return; end if;
-  -- un data package se livre par pack_deliver(), par son vendeur seulement
-  if exists (select 1 from marketplace_listings where id = i.listing_id and pack is not null) then raise exception 'pack_seller_only'; end if;
-  if i.status <> 'accepted' then raise exception 'inquiry_not_accepted'; end if;
-
-  if i.requested_qty is not null then
-    -- vente au stock : le stock a déjà été décompté à l'acceptation
-    update marketplace_inquiries set status = 'completed', updated_at = now() where id = i.id;
-  else
-    select * into l from marketplace_listings where id = i.listing_id;
-    update marketplace_inquiries
-       set status = 'completed',
-           snap_item_name = case when found then l.item_name else snap_item_name end,
-           snap_price = coalesce(i.offer_price, case when found then l.price else snap_price end, 0),
-           snap_qty = case when found then l.quantity else snap_qty end,
-           updated_at = now()
-     where id = i.id;
-    if found then update marketplace_listings set is_deleted = true where id = l.id; end if;
-  end if;
-end;
-$function$;
+end $do$;
 
 notify pgrst, 'reload schema';

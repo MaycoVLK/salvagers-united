@@ -141,7 +141,7 @@ function plan(x){
    le lieu, et le virage se lit tout près. Discrète : peu d'encre, moitié moins une fois aligné, fondue sur ses quatre bords et avant le centre du viseur.
    LA SOURIS : la fenêtre de l'appli prend les clics partout où elle dessine. La route laisse donc toujours un trou autour du curseur (au départ, au centre de
    l'écran, là où le jeu le garde), et le trou suit le moindre mouvement avant qu'un clic puisse arriver. Ne jamais retirer ce trou. */
-var RT = { cv:null, g:null, on:false, x:0, y:0, w:0, h:0, k:0, a:1, d:0, f:0, n:0, hx:0, hy:0 }, TROU = 30;
+var RT = { cv:null, g:null, on:false, x:0, y:0, w:0, h:0, k:0, a:1, d:0, f:0, n:0, p:16, q:1, b:null, hx:0, hy:0 }, TROU = 30;
 function routeOk(){ return !!(C.route && C.route()) && !!S && S.st === 'fly' && S.ang != null && !!ship() && !S.est && !!S.pl && G.path(S.fix, S.p).m > 150; }   // pile au-dessus du lieu, elle n'a plus de sens : le texte dit de descendre
 function routeOn(v){
   if(v === RT.on) return; RT.on = v; if(box) box.classList.toggle('is-road', v); S && (S.key = '');
@@ -159,24 +159,29 @@ function zones(){
 }
 function road(n, dt, x){
   var W0 = innerWidth, H0 = innerHeight, c = RT.cv, g = RT.g, w0 = Math.round(Math.min(W0 * .6, H0 * 1.15)), h0 = Math.round(H0 * .58), i, j;
-  if(RT.w !== w0 || RT.h !== h0){ RT.w = w0; RT.h = h0; RT.x = Math.round((W0 - w0) / 2); RT.y = Math.round(H0 * .26); c.width = w0; c.height = h0; c.style.cssText = 'left:' + RT.x + 'px;top:' + RT.y + 'px;width:' + w0 + 'px;height:' + h0 + 'px'; if(C.shape) C.shape(); }
+  if(RT.w !== w0 || RT.h !== h0){ RT.w = w0; RT.h = h0; RT.x = Math.round((W0 - w0) / 2); RT.y = Math.round(H0 * .26); RT.q = Math.min(1, Math.sqrt(45e4 / (w0 * h0))); c.width = Math.round(w0 * RT.q); c.height = Math.round(h0 * RT.q); RT.b = null; c.style.cssText = 'left:' + RT.x + 'px;top:' + RT.y + 'px;width:' + w0 + 'px;height:' + h0 + 'px'; if(C.shape) C.shape(); }
   var v = ship(), sp = v ? Math.max(0, v.spd) : 0, e = function(q){ return 1 - Math.exp(-dt * q); };
-  RT.k += (1 - RT.k) * e(3); RT.a += ((S.al ? .55 : 1) - RT.a) * e(S.al ? 1.2 : 6); RT.d += (cl(S.pl.g - S.nz, -15, 15) - RT.d) * e(4); RT.f += (cl(sp, 12, 160) * .3 + 3) * dt;
-  if(n - RT.n < (S.al ? 30 : 12)) return; RT.n = n;
+  RT.k += (1 - RT.k) * e(3); RT.a += ((S.al ? .55 : 1) - RT.a) * e(S.al ? 1.2 : 6); RT.d += (cl(S.pl.g - S.nz, -15, 15) - RT.d) * e(4); RT.f += (4 + cl(sp, 0, 300) * .035) * Math.min(dt, .1);   // chevrons lents : à 50 m/s, chaque image manquée se voyait
+  // même cadence alignée ou non, 60 à 100 images par seconde : une image d'écran sur une, deux ou trois, jamais un seuil en millisecondes (il saute des images sur un écran 165 Hz)
+  RT.p += (dt * 1000 - RT.p) * .05; if(++RT.n < Math.round(14 / RT.p)) return; RT.n = 0;
   var F = H0 / 2 / Math.tan(29 * RAD), an = cl(S.ang, -74, 74) * RAD, L = Math.min(x.m, 240), k0 = Math.min(x.m * .4, 58), z0 = -3.4, z1 = Math.tan(RT.d * RAD) * L + z0, l = [], s = 0, t, q;
   function P(a, b, z){ return b < 1.5 ? null : [W0 / 2 + a / b * F - RT.x, H0 / 2 - z / b * F - RT.y]; }   // dans le repère du nez : la pente à suivre moins la pente de vol
   for(i = 0; i <= 90; i++){ t = Math.pow(i / 90, 1.9) * RT.k; q = 1 - t; l.push([t * t * Math.sin(an) * L, 2 * q * t * k0 + t * t * Math.cos(an) * L, z0 * (q * q + 2 * q * t) + t * t * z1, 0]); if(i) s += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); l[i][3] = s; }
   function at(u){ for(j = 1; j < l.length - 1 && l[j][3] < u; j++); var a = l[j - 1], b = l[j], m = cl((u - a[3]) / (b[3] - a[3] || 1), 0, 1), h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { p:[a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m], t:[(b[0] - a[0]) / h, (b[1] - a[1]) / h] }; }
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w0, h0); var G = [], D = [];
+  g.setTransform(RT.q, 0, 0, RT.q, 0, 0); g.globalCompositeOperation = 'source-over'; if(RT.b) g.clearRect.apply(g, RT.b); RT.b = null; var G = [], D = [];
   for(i = 1; i < l.length; i++){ var A = l[i - 1], B = l[i], h = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = (B[1] - A[1]) / h * 1.8, ny = -(B[0] - A[0]) / h * 1.8, a = P(B[0] - nx, B[1] - ny, B[2]), b = P(B[0] + nx, B[1] + ny, B[2]); if(!a || !b){ if(G.length) break; continue; } G.push(a); D.push(b); }
   if(G.length > 2){
+    // on n'efface et on ne fond que le rectangle occupé par la route : le jeu a besoin de la carte graphique
+    var X0 = w0, Y0 = h0, X1 = 0, Y1 = 0; G.concat(D).forEach(function(p){ X0 = Math.min(X0, p[0]); X1 = Math.max(X1, p[0]); Y0 = Math.min(Y0, p[1]); Y1 = Math.max(Y1, p[1]); });
+    X0 = Math.max(0, Math.floor(X0) - 8); Y0 = Math.max(0, Math.floor(Y0) - 8); X1 = Math.min(w0, Math.ceil(X1) + 8); Y1 = Math.min(h0, Math.ceil(Y1) + 8); if(X1 > X0 && Y1 > Y0) RT.b = [X0, Y0, X1 - X0, Y1 - Y0];
     function trace(M){ M.forEach(function(p, i){ if(i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); }
     g.beginPath(); trace(G.concat(D.slice().reverse())); g.closePath(); g.globalAlpha = .13; g.fillStyle = INK[0]; g.fill();
     g.lineJoin = 'round'; [[5, '#000', .24], [2.4, INK[0], .9]].forEach(function(o){ g.lineWidth = o[0]; g.strokeStyle = o[1]; g.globalAlpha = o[2]; [G, D].forEach(function(M){ g.beginPath(); trace(M); g.stroke(); }); });
     g.fillStyle = INK[1]; for(var u = 7 + RT.f % 16; u < s * .8; u += 16){ q = at(u); var nn = [q.t[1], -q.t[0]], C0 = [[-1, -1.4], [0, .9], [1, -1.4], [1, -2.3], [0, 0], [-1, -2.3]].map(function(o){ return P(q.p[0] + nn[0] * o[0] + q.t[0] * o[1], q.p[1] + nn[1] * o[0] + q.t[1] * o[1], q.p[2]); }); if(C0.some(function(o){ return !o; })) continue; g.globalAlpha = .62 * cl((u - 6) / 8, 0, 1) * cl((s * .8 - u) / 40, 0, 1); g.beginPath(); trace(C0); g.closePath(); g.fill(); }
   }
+  if(!RT.b) return;
   // fondue sur les bords, et l'intensité générale
-  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; var m = RT.a; [[0, 0, 0, h0, [[0, 0], [.16, m], [.8, m], [1, 0]]], [0, 0, w0, 0, [[0, 0], [.16, 1], [.84, 1], [1, 0]]]].forEach(function(o){ var f = g.createLinearGradient(o[0], o[1], o[2], o[3]); o[4].forEach(function(c){ f.addColorStop(c[0], 'rgba(0,0,0,' + c[1] + ')'); }); g.fillStyle = f; g.fillRect(0, 0, w0, h0); });
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; var m = RT.a; [[0, 0, 0, h0, [[0, 0], [.16, m], [.8, m], [1, 0]]], [0, 0, w0, 0, [[0, 0], [.16, 1], [.84, 1], [1, 0]]]].forEach(function(o){ var f = g.createLinearGradient(o[0], o[1], o[2], o[3]); o[4].forEach(function(c){ f.addColorStop(c[0], 'rgba(0,0,0,' + c[1] + ')'); }); g.fillStyle = f; g.fillRect.apply(g, RT.b); });
   // et autour du curseur, pour que le trou ne coupe pas la route net
   g.globalCompositeOperation = 'destination-out'; var tx = RT.hx - RT.x, ty = RT.hy - RT.y, o = g.createRadialGradient(tx, ty, TROU, tx, ty, TROU * 2.3); o.addColorStop(0, '#000'); o.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = o; g.fillRect(tx - 99, ty - 99, 198, 198);
 }

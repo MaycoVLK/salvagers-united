@@ -12,7 +12,7 @@
      CUWorlds.where({ w, la, lo, al }, ms) : l'inverse, [x, y, z]
      CUWorlds.path(a, b)                 : { m, brg } distance au sol et cap (0 = nord, 90 = est)
      CUWorlds.move(p, cap, mètres)       : le point d'arrivée
-     CUWorlds.oms(astre)                 : les six repères orbitaux OM-1 à OM-6 · CUWorlds.hop(p, lieux) : le meilleur saut quantique vers p · CUWorlds.via(a, b) : le repère par lequel passer quand la planète cache b
+     CUWorlds.oms(astre)                 : les six repères orbitaux OM-1 à OM-6 · CUWorlds.hop(p, lieux) : le meilleur saut quantique vers p · CUWorlds.croisiere(astre) : altitude des longs trajets (m) · CUWorlds.via(a, b) : le repère par lequel passer quand la planète cache b
      CUWorlds.hour(p, ms)                : heure solaire locale (0 à 24) · CUWorlds.sun(p, ms) : { day, m } minutes avant que ça change
      CUWorlds.now() / skew(ms, rtt) / sync(f) : heure du serveur (l'horloge d'un PC se trompe parfois de plusieurs secondes)
    Sources des mesures : relevés de la communauté (starmap.space, sc-nav de ByteCollective pour Nyx I, Star-Citizen-Navigation de Valalol).
@@ -100,6 +100,9 @@
     oms(p.w).concat((places || []).filter(function(x){ return x.w === p.w && x.id !== p.id && (x.k === 'qt' || x.k === 'station') && !(x.a && x.a.approx); })).forEach(function(m){ var d = chord(m, p); if(!b || d < b.m) b = { n:m.n, om:m.om || 0, id:m.id || null, m:d, la:m.la, lo:m.lo, w:m.w, brg:Math.abs(m.la) > 89 ? null : path(m, p).brg }; });
     return b;
   }
+  // épaisseur de l'air, en km : au-dessus, un vaisseau n'est plus freiné. croisiere(w) : l'altitude où le GPS fait voler les longs trajets, 30 km au plus (demande de Victor)
+  var AIR = { nyxi:80, hurston:80, arccorp:80, microtech:32, arial:13, aberdeen:20, magda:7, ita:4.5, cellin:11, daymar:5, yela:6, lyria:10, wala:32, calliope:10, clio:12, euterpe:12, pyroi:38, monox:30, bloom:48, pyroiv:30, ignis:25, vatra:20, adir:20, fairo:30, fuego:37, vuur:60, terminus:32 };
+  function croisiere(w){ return Math.min(30, (AIR[w] || 29) + 1) * 1000; }
   // vu(a, b) : la planète ne cache pas b depuis a. via(a, b) : le repère orbital d'où b est visible, et visible depuis a ; null si le saut direct est dégagé, ou s'il n'y en a pas
   function vu(a, b){ var R = by[a.w].r, h = function(p){ return Math.acos(Math.min(1, R / (R + Math.max(0, p.al || 0)))); }; return path(a, b).m / R <= h(a) + h(b) + .02; }
   function via(a, b){ if(vu(a, b)) return null; var o = oms(a.w).filter(function(m){ return vu(a, m) && vu(m, b); }).sort(function(x, y){ return chord(x, b) - chord(y, b); })[0]; return o ? o.n : null; }
@@ -117,6 +120,6 @@
     qt:{ fr:'Point quantum', en:'Quantum marker', p:'M12 2v6M12 16v6M2 12h6M16 12h6M12 9.500a2.500 2.500 0 1 1-.1 0M5.500 5.500l2 2M16.500 16.500l2 2M18.500 5.500l-2 2M7.500 16.500l-2 2' }, station:{ fr:'Station', en:'Station', p:'M12 2v20M9 6h6v12H9zM2 9h4v6H2zM18 9h4v6h-4zM6 12h3M15 12h3' },
     bunker:{ fr:'Bunker', en:'Bunker', p:'M2 20h20M4 20v-6l4-5h8l4 5v6M9 20v-5h6v5M8 9V5h8v4' }, meet:{ fr:'Rendez-vous', en:'Meeting point', p:'M6 22V3M6 4h13l-3 4.500 3 4.500H6' }
   };
-  root.CUWorlds = { list:list, kinds:KINDS, get:function(id){ return by[id]; }, read:read, coord:coord, label:label, locate:locate, where:where, path:path, move:move, oms:oms, hop:hop, via:via, chord:chord, noon:noon, hour:hour, sun:sun, now:now, skew:skewed, sync:sync };
+  root.CUWorlds = { list:list, kinds:KINDS, get:function(id){ return by[id]; }, read:read, coord:coord, label:label, locate:locate, where:where, path:path, move:move, oms:oms, hop:hop, via:via, croisiere:croisiere, chord:chord, noon:noon, hour:hour, sun:sun, now:now, skew:skewed, sync:sync };
   if(typeof module !== 'undefined') module.exports = root.CUWorlds;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16,8 +16,8 @@
    ===================================================================== */
 window.CU_NEWS = [
   { id:'2027-01-01-route', at:'2027-01-01',
-    fr:{ t:'Le GPS dessine la route devant toi', s:'Dans ton vaisseau, une route part de ton nez et tourne vers le lieu : tu la suis, c\'est tout. Elle s\'efface presque quand tu es bien aligné. Tu préfères l\'ancien ruban ? Réglages de l\'overlay, GPS.' },
-    en:{ t:'The GPS draws the road ahead of you', s:'In your ship, a road starts at your nose and turns towards the place: just follow it. It nearly fades out once you are lined up. Prefer the old ribbon? Overlay settings, GPS.' },
+    fr:{ t:'Le GPS dessine la route devant toi', s:'Dans ton vaisseau, une route part de ton nez et tourne vers le lieu : tu la suis, c\'est tout. Pour un long trajet, elle te fait monter là où l\'air ne freine plus, longer la planète, puis redescendre. Elle s\'efface presque quand tu es bien aligné. Tu préfères l\'ancien ruban ? Réglages de l\'overlay, GPS.' },
+    en:{ t:'The GPS draws the road ahead of you', s:'In your ship, a road starts at your nose and turns towards the place: just follow it. On a long trip it takes you up where the air no longer slows you, along the planet, then back down. It nearly fades out once you are lined up. Prefer the old ribbon? Overlay settings, GPS.' },
     site:['map'], overlay:['map'] },
   { id:'2027-01-01-biomes', at:'2027-01-01',
     fr:{ t:'La Map montre les biomes', s:'Un interrupteur, et la planète se colore : désert, forêt, glace, zone acide… sur 26 planètes et lunes. Survole pour lire le biome, clique pour n\'allumer que lui. Et le GPS te dit d\'abord où sauter : il connaît aussi les points de saut notés sur la Map.' },

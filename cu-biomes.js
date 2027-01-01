@@ -12,6 +12,8 @@
 var w = window, d = document;
 // zone : français, anglais, couleur, biome du formulaire (vide = le joueur choisit)
 var Z = {
+    plateau:['Hauts plateaux', 'Highland', '#a8624f', 'mount'],
+    brousse:['Broussailles', 'Shrubland', '#8d6f35', 'prairie'],
     glace:['Glace et neige', 'Ice and snow', '#e9f3fa', 'arctic'],
     sapin:['Forêt enneigée', 'Snowy forest', '#78afcb', 'arctic'],
     toundra:['Toundra', 'Tundra', '#a98f62', 'arctic'],
@@ -33,9 +35,6 @@ var Z = {
     sel:['Plaine de sel', 'Salt flat', '#f1ece0', ''],
     dune:['Dunes', 'Dunes', '#d98a72', 'desert'],
     brun:['Sol brun', 'Brown soil', '#a87652', ''],
-    steppe:['Steppe', 'Steppe', '#a58f3a', 'prairie'],
-    humide:['Prairie humide', 'Wet grassland', '#62b58a', 'prairie'],
-    tropic:['Côte tropicale', 'Tropical coast', '#2fa37c', 'beach'],
     geyser:['Champ de geysers', 'Geyser field', '#6fb3a6', ''],
     cristal:['Cristaux', 'Crystals', '#8fb7e8', ''],
     rouge:['Sol rouge', 'Red soil', '#c0563f', ''],
@@ -50,7 +49,7 @@ var Z = {
   },
   // astre : [zone, part des terres en %, latitude, longitude de sa plus grande étendue]
   A = {
-    nyxi:[['prairie',46,-21,278],['humide',27,-48,302],['foret',13,-49,244],['steppe',9.3,-4,140],['desert',4.3,-9,237],['tropic',1.3,49,258],['glace',0.3,-65,278]],
+    nyxi:[['prairie',45,-27,84],['foret',22,-26,292],['desert',14,2,137],['plateau',13,34,246],['glace',4.5,-47,246],['brousse',2.0,-47,286]],
     hurston:[['desert',52,-38,308],['mort',14,-26,76],['acide',11,-4,105],['dech',10,50,105],['savane',9.8,-69,203],['mine',1.8,-55,9],['boise',0.8,69,219]],
     arial:[['rouge',42,-69,234],['gris',29,69,240],['orange',20,13,50],['jaune',6.9,69,140],['clair',1.4,49,174]],
     aberdeen:[['brun',53,69,73],['noir',21,-15,143],['clair',17,4,26],['orange',9.0,-63,191]],
@@ -78,7 +77,7 @@ var Z = {
     terminus:[['clair',54,28,123],['gris',38,61,351],['brun',4.9,-43,255],['rouge',3.1,-24,337]]
   };
 var TX = { fr:{ b:'Biomes', k:'Biomes de {n}' }, en:{ b:'Biomes', k:'Biomes of {n}' } };
-function src(id){ return '/relief/b-' + id + '.png?v=1'; }
+function src(id){ return '/relief/b-' + id + '.png?v=2'; }
 var memo = {};
 function carte(id){ return memo[id] || (memo[id] = new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ var c = d.createElement('canvas'), x; c.width = i.width; c.height = i.height; x = c.getContext('2d', { willReadFrequently:true }); x.drawImage(i, 0, 0); ok({ w:i.width, h:i.height, d:x.getImageData(0, 0, i.width, i.height).data }); }; i.onerror = function(){ delete memo[id]; no(Error('biomes')); }; i.src = src(id); })); }
 function at(id, la, lo){

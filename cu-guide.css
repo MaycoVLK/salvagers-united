@@ -14,3 +14,6 @@ html[data-look="retro"] #cuGuide{ --gd-ink:color-mix(in srgb, var(--accent) 45%,
 #cuGuide.is-in .gd-t{ font-family:var(--f-body); font-size:17px; color:var(--accent); } html[data-look="bord"] #cuGuide.is-in .gd-t{ color:var(--l-a); } #cuGuide.is-in :is(b, span){ animation:gd-in .5s .5s cubic-bezier(.2, .8, .2, 1) both; } @keyframes gd-in{ from{ opacity:0; transform:translateY(8px); } }
 .gd-x{ all:unset; box-sizing:border-box; position:absolute; right:0; bottom:8px; display:grid; place-items:center; width:32px; height:32px; cursor:pointer; opacity:.6; } .gd-x:hover, .gd-x:focus-visible{ opacity:1; background:rgba(8, 9, 12, .8); } .gd-x svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.4; } #cuGuide.is-in .gd-x{ display:none; }
 @media (prefers-reduced-motion:reduce){ #cuGuide *{ animation:none !important; transition:none !important; } }
+/* la route (aux commandes) : sa propre toile, sans fond ; le texte reste en haut, plus petit, et le ruban s'efface */
+#cuRoad{ position:fixed; z-index:7; display:block; cursor:none; contain:strict; } html.live #cuRoad{ display:none; }
+#cuGuide.is-road > canvas{ display:none; } #cuGuide.is-road .gd-d{ font-size:23px; } #cuGuide.is-road .gd-t{ font-size:18px; }

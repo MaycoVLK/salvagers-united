@@ -3,17 +3,17 @@
    La boîte est aussi la zone découpée dans la fenêtre de l'appli : elle reste la plus petite possible.
    Fluidité : seule la petite toile du ruban est redessinée. Jamais de filter ici.
    ===================================================================== */
-#cuGuide{ --gd-ink:#fff; position:fixed; left:50%; top:clamp(48px, 6vh, 90px); z-index:8; box-sizing:border-box; display:grid; justify-items:center; width:460px; margin-left:-230px; padding-bottom:10px; text-align:center; color:var(--gd-ink); font-family:var(--f-body); contain:layout paint style; }
-html[data-look="retro"] #cuGuide{ --gd-ink:color-mix(in srgb, var(--accent) 45%, #fff); } html.live #cuGuide{ display:none; }
-#cuGuide canvas{ display:block; width:460px; color:var(--accent); } html[data-look="bord"] #cuGuide canvas{ color:var(--l-a); }
-/* aucun fond : le jeu reste visible. Un liseré sombre suffit, même sur un ciel clair. */
-#cuGuide :is(b, span, small):not(#_#_){ -webkit-text-stroke:5px rgba(0, 0, 0, .62); paint-order:stroke fill; stroke-linejoin:round; text-shadow:none !important; }
-.gd-d{ font-family:var(--f-hud); font-weight:700; font-size:30px; line-height:1.15; } .is-al .gd-d{ color:var(--accent); } html[data-look="bord"] .is-al .gd-d{ color:var(--l-a); }
-.gd-t{ margin-top:2px; font-family:var(--f-hud); font-weight:700; font-size:20px; line-height:1.25; font-variant-numeric:tabular-nums; white-space:pre-wrap; } .gd-n{ margin-top:1px; font-size:15.500px; font-weight:600; line-height:1.35; }
-#cuGuide > [hidden]{ display:none; } #cuGuide.is-ask .gd-d{ font-size:25px; } #cuGuide.is-ask .gd-t{ font-family:var(--f-body); font-weight:600; font-size:17px; }
-#cuGuide.is-in .gd-t{ font-family:var(--f-body); font-size:17px; color:var(--accent); } html[data-look="bord"] #cuGuide.is-in .gd-t{ color:var(--l-a); } #cuGuide.is-in :is(b, span){ animation:gd-in .5s .5s cubic-bezier(.2, .8, .2, 1) both; } @keyframes gd-in{ from{ opacity:0; transform:translateY(8px); } }
-.gd-x{ all:unset; box-sizing:border-box; position:absolute; right:0; bottom:8px; display:grid; place-items:center; width:32px; height:32px; cursor:pointer; opacity:.6; } .gd-x:hover, .gd-x:focus-visible{ opacity:1; background:rgba(8, 9, 12, .8); } .gd-x svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2.4; } #cuGuide.is-in .gd-x{ display:none; }
+#cuGuide{ --gd-ink:#fff; --gd-c:var(--accent); position:fixed; left:50%; top:clamp(40px, 5vh, 76px); z-index:8; box-sizing:border-box; display:grid; justify-items:center; width:420px; margin-left:-210px; padding:4px 0 14px; text-align:center; color:var(--gd-ink); font-family:var(--f-body); contain:layout paint style; }
+html[data-look="bord"] #cuGuide{ --gd-c:var(--l-a); } html[data-look="retro"] #cuGuide{ --gd-ink:color-mix(in srgb, var(--accent) 45%, #fff); } html.live #cuGuide{ display:none; }
+/* pas de panneau : une ombre qui se perd avant les bords, pour lire même sur un ciel clair */
+#cuGuide::before{ content:""; position:absolute; inset:0; z-index:-1; background:radial-gradient(closest-side, rgba(4, 6, 9, .36), rgba(4, 6, 9, .24) 45%, transparent); }
+#cuGuide canvas{ display:block; width:420px; color:var(--gd-c); }
+#cuGuide :is(b, span, small):not(#_#_){ -webkit-text-stroke:4px rgba(0, 0, 0, .6); paint-order:stroke fill; stroke-linejoin:round; text-shadow:none !important; }
+.gd-h{ display:flex; align-items:baseline; justify-content:center; gap:10px; } .gd-d{ font-family:var(--f-hud); font-weight:700; font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; } .gd-e{ font-family:var(--f-hud); font-weight:600; font-size:17px; opacity:.8; font-variant-numeric:tabular-nums; }
+.gd-t{ margin-top:5px; max-width:350px; font-size:17px; font-weight:600; line-height:1.3; } .is-act .gd-t{ color:color-mix(in srgb, var(--gd-c) 62%, #fff); } .gd-n{ margin-top:3px; max-width:350px; font-size:14px; font-weight:500; line-height:1.35; opacity:.85; }
+#cuGuide [hidden]{ display:none; } #cuGuide:is(.is-ask, .is-in) .gd-d{ font-size:22px; line-height:1.3; }
+#cuGuide kbd{ all:unset; display:inline-block; padding:0 .4em; border:1.500px solid var(--gd-c); background:rgba(7, 9, 12, .82); color:var(--gd-c); font:inherit; font-size:.92em; line-height:1.35; -webkit-text-stroke:0; }
+#cuGuide .gd-n kbd{ padding:0; border:0; background:none; }
+#cuGuide.is-in .gd-t{ color:var(--gd-c); } #cuGuide.is-in :is(b, span){ animation:gd-in .5s .5s cubic-bezier(.2, .8, .2, 1) both; } @keyframes gd-in{ from{ opacity:0; transform:translateY(8px); } }
+.gd-x{ all:unset; box-sizing:border-box; position:absolute; right:12px; bottom:14px; display:grid; place-items:center; width:32px; height:32px; cursor:pointer; opacity:.55; } .gd-x:hover, .gd-x:focus-visible{ opacity:1; background:rgba(8, 9, 12, .8); } .gd-x svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2.4; } #cuGuide.is-in .gd-x{ display:none; }
 @media (prefers-reduced-motion:reduce){ #cuGuide *{ animation:none !important; transition:none !important; } }
-/* la route (aux commandes) : sa propre toile, sans fond ; le texte reste en haut, plus petit, et le ruban s'efface */
-#cuRoad{ position:fixed; z-index:7; display:block; cursor:none; contain:strict; } html.live #cuRoad{ display:none; }
-#cuGuide.is-road > canvas{ display:none; } #cuGuide.is-road .gd-d{ font-size:23px; } #cuGuide.is-road .gd-t{ font-size:18px; }

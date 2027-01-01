@@ -59,7 +59,7 @@
           ['Est-ce que ça touche au jeu ?', 'Non. C\'est une fenêtre à part, comme Discord : elle ne modifie rien et ne lit pas la mémoire du jeu.'],
           ['Je ne le vois pas en jeu', 'Passe Star Citizen en Fenêtré ou en Plein écran fenêtré, puis appuie sur Alt+F6.'],
           ['Comment voir mon état en direct ?', 'Bouton « Relier » dans l\'overlay. Dans le jeu, Options › Comms, FOIP, VR & Head Tracking, tout en bas : Game Telemetry sur Yes, puis copie la Passphrase. Rien n\'est envoyé ni gardé.'],
-          ['Comment me faire guider vers un lieu ?', 'Ouvre-le dans la Map, « M\'y guider », puis tape /showlocation dans le chat du jeu. S\'il te dit de sauter quelque part, retape la commande après le saut : un ruban te montre où tourner.']
+          ['Comment me faire guider vers un lieu ?', 'Ouvre-le dans la Map, « M\'y guider », puis tape /showlocation dans le chat du jeu. S\'il te dit de sauter quelque part, retape la commande après le saut : une route se dessine devant ton vaisseau.']
         ]]
       ] },
     en:{ h:'Got a question?', ph:'Search: payment, SOS, banner…', tour:'Replay the guided tour', none:'Nothing on that.', noneS:'Ask on our Discord, we answer fast.', ask:'Ask on Discord', res:['1 answer', '{n} answers'], more:'Can\'t find it? Ask on Discord',
@@ -112,7 +112,7 @@
           ['Does it touch the game?', 'No. It\'s a separate window, like Discord: it changes nothing and doesn\'t read the game\'s memory.'],
           ['I can\'t see it in game', 'Switch Star Citizen to Windowed or Borderless, then press Alt+F6.'],
           ['How do I see my live status?', '"Link" button in the overlay. In game, Options › Comms, FOIP, VR & Head Tracking, at the very bottom: Game Telemetry to Yes, then copy the Passphrase. Nothing is sent or kept.'],
-          ['How do I get guided to a place?', 'Open it on the Map, "Guide me there", then type /showlocation in the game chat. If it tells you to jump somewhere, type it again after the jump: a ribbon shows where to turn.']
+          ['How do I get guided to a place?', 'Open it on the Map, "Guide me there", then type /showlocation in the game chat. If it tells you to jump somewhere, type it again after the jump: a road shows up in front of your ship.']
         ]]
       ] }
   };

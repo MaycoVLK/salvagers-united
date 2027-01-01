@@ -1,5 +1,7 @@
 /* =====================================================================
-   COURIERS UNITED · Guidage vers un lieu de la Map, par-dessus le jeu : le ruban (prototype « A », validé le 29/12/2026 ; appli 0.5.13+)
+   COURIERS UNITED · Guidage vers un lieu de la Map, par-dessus le jeu (appli 0.5.13+)
+   Aux commandes : LA ROUTE, posée devant le nez du vaisseau, qui tourne vers le lieu (prototype « Route », choisi par Victor le 01/01/2027, discrète).
+   Sans cap (à pied, véhicule au sol), en attendant la commande, ou si le joueur le préfère (Réglages › GPS) : le ruban (validé le 29/12/2026).
    Le trait lumineux part de toi vers le lieu : on tourne jusqu'à ce qu'il disparaisse. Dans la zone, la photo du lieu s'ouvre, puis tout disparaît.
 
    UNE commande par trajet. Le jeu ne donne pas la position en continu : elle n'arrive que quand le joueur tape /showlocation, que l'appli attrape
@@ -9,8 +11,9 @@
    Arrivé, c'est fini : le guidage ne revient jamais tout seul, même si le joueur repart (demande de Victor).
    Tout est calculé ici, sur le PC : la position du joueur n'est ni envoyée ni enregistrée (conditions développeur de CIG).
 
-   CUGuide.init({ api, lang(), sb, box, fold(), unfold(), toast(m, bad), store(), changed() })
+   CUGuide.init({ api, lang(), sb, box, route() : la route plutôt que le ruban, shape() : redire la forme à l'appli, fold(), unfold(), toast(m, bad), store(), changed() })
    CUGuide.start(lieu | identifiant | [liste d'étapes]) · stop() · on() → identifiant du lieu, ou null
+   CUGuide.zones() → rectangles de la route, à découper dans la fenêtre de l'appli
    CUGuide.can() · listen(fn | null) : attend une position pour « Noter un lieu » · waiting() · game() : retour au jeu
    ===================================================================== */
 (function(){
@@ -114,6 +117,50 @@ function shutter(k, out){
   for(s = -1; s < 2; s += 2) for(i = 0; i < 62; i++) dot(cx - 156 + i * 5.1, cy + s * (h / 2 + 3), 2.6, INK[0], 1 - out); g.globalAlpha = 1;
 }
 
+/* ---------- la route : une bande en perspective qui part du nez et tourne vers le lieu ----------
+   Le jeu donne cap, vitesse et vitesse verticale, jamais l'inclinaison ni la caméra : gauche et droite sont exactes, la hauteur est déduite de la pente
+   de vol et bridée. Un vaisseau penché ou un regard de côté ne se voient pas d'ici. Le trajet est dessiné sur 240 m : le bout reste sur le même rayon que
+   le lieu, et le virage se lit tout près. Discrète : peu d'encre, moitié moins une fois aligné, fondue sur ses quatre bords et avant le centre du viseur.
+   LA SOURIS : la fenêtre de l'appli prend les clics partout où elle dessine. La route laisse donc toujours un trou autour du curseur (au départ, au centre de
+   l'écran, là où le jeu le garde), et le trou suit le moindre mouvement avant qu'un clic puisse arriver. Ne jamais retirer ce trou. */
+var RT = { cv:null, g:null, on:false, x:0, y:0, w:0, h:0, k:0, a:1, p:0, f:0, n:0, hx:0, hy:0 }, TROU = 38;
+function routeOk(){ return !!(C.route && C.route()) && !!S && S.st === 'fly' && S.ang != null && !!ship() && !S.est && G.path(S.fix, S.p).m > 150; }   // pile au-dessus du lieu, elle n'a plus de sens : le texte dit de descendre
+function routeOn(v){
+  if(v === RT.on) return; RT.on = v; if(box) box.classList.toggle('is-road', v); S && (S.key = '');
+  if(v){ if(!RT.cv){ var c = RT.cv = d.createElement('canvas'); c.id = 'cuRoad'; c.setAttribute('aria-hidden', 'true'); RT.g = c.getContext('2d'); RT.hx = innerWidth / 2; RT.hy = innerHeight / 2;
+      ['pointermove', 'pointerenter', 'pointerdown'].forEach(function(e){ c.addEventListener(e, function(ev){ if(Math.abs(ev.clientX - RT.hx) + Math.abs(ev.clientY - RT.hy) < 6) return; RT.hx = ev.clientX; RT.hy = ev.clientY; if(C.shape) C.shape(); }); }); }
+    RT.k = 0; RT.a = 1; RT.n = 0; C.box.appendChild(RT.cv); }
+  else if(RT.cv) RT.cv.remove();
+  if(C.shape) C.shape();
+}
+// ce que l'appli doit découper dans sa fenêtre : la toile, moins un carré autour du curseur
+function zones(){
+  if(!RT.on || !RT.w || d.documentElement.classList.contains('live')) return []; var x = RT.x, y = RT.y, X = x + RT.w, Y = y + RT.h, a = Math.round(RT.hx - TROU), b = Math.round(RT.hy - TROU), A = a + 2 * TROU, B = b + 2 * TROU;
+  if(A <= x || a >= X || B <= y || b >= Y) return [[x, y, RT.w, RT.h]]; a = Math.max(a, x); b = Math.max(b, y); A = Math.min(A, X); B = Math.min(B, Y);
+  return [[x, y, RT.w, b - y], [x, B, RT.w, Y - B], [x, b, a - x, B - b], [A, b, X - A, B - b]].filter(function(q){ return q[2] > 0 && q[3] > 0; });
+}
+function road(n, dt, x){
+  var W0 = innerWidth, H0 = innerHeight, c = RT.cv, g = RT.g, w0 = Math.round(Math.min(W0 * .6, H0 * 1.15)), h0 = Math.round(H0 * .36), i, j;
+  if(RT.w !== w0 || RT.h !== h0){ RT.w = w0; RT.h = h0; RT.x = Math.round((W0 - w0) / 2); RT.y = Math.round(H0 * .48); c.width = w0; c.height = h0; c.style.cssText = 'left:' + RT.x + 'px;top:' + RT.y + 'px;width:' + w0 + 'px;height:' + h0 + 'px'; if(C.shape) C.shape(); }
+  var v = ship(), sp = v ? Math.max(0, v.spd) : 0, e = function(q){ return 1 - Math.exp(-dt * q); };
+  RT.k += (1 - RT.k) * e(3); RT.a += ((S.al ? .55 : 1) - RT.a) * e(S.al ? 1.2 : 6); RT.p += (cl(Math.asin(cl((v && v.vs || 0) / Math.max(40, sp), -1, 1)) / RAD, -8, 8) - RT.p) * e(4); RT.f += (cl(sp, 12, 160) * .3 + 3) * dt;
+  if(n - RT.n < (S.al ? 30 : 12)) return; RT.n = n;
+  var F = H0 / 2 / Math.tan(29 * RAD), cp = Math.cos(RT.p * RAD), sn = Math.sin(RT.p * RAD), ab = Math.abs(S.ang), an = cl(S.ang, -74, 74) * RAD, L = Math.min(x.m, 240), k0 = Math.min(x.m * .4, 58), z0 = -3.4, z1 = ab > 70 ? z0 : cl(-x.z * L / Math.max(1, x.m), -.16 * L, .1 * L), l = [], s = 0, t, q;
+  function P(a, b, z){ var f = b * cp + z * sn; return f < 1.5 ? null : [W0 / 2 + a / f * F - RT.x, H0 / 2 - (z * cp - b * sn) / f * F - RT.y]; }
+  for(i = 0; i <= 90; i++){ t = Math.pow(i / 90, 1.9) * RT.k; q = 1 - t; l.push([t * t * Math.sin(an) * L, 2 * q * t * k0 + t * t * Math.cos(an) * L, z0 * (q * q + 2 * q * t) + t * t * z1, 0]); if(i) s += Math.hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); l[i][3] = s; }
+  function at(u){ for(j = 1; j < l.length - 1 && l[j][3] < u; j++); var a = l[j - 1], b = l[j], m = cl((u - a[3]) / (b[3] - a[3] || 1), 0, 1), h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { p:[a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m], t:[(b[0] - a[0]) / h, (b[1] - a[1]) / h] }; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w0, h0); var G = [], D = [];
+  for(i = 1; i < l.length; i++){ var A = l[i - 1], B = l[i], h = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = (B[1] - A[1]) / h * 1.8, ny = -(B[0] - A[0]) / h * 1.8, a = P(B[0] - nx, B[1] - ny, B[2]), b = P(B[0] + nx, B[1] + ny, B[2]); if(!a || !b){ if(G.length) break; continue; } G.push(a); D.push(b); }
+  if(G.length > 2){
+    function trace(M){ M.forEach(function(p, i){ if(i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); }
+    g.beginPath(); trace(G.concat(D.slice().reverse())); g.closePath(); g.globalAlpha = .13; g.fillStyle = INK[0]; g.fill();
+    g.lineJoin = 'round'; [[5, '#000', .24], [2.4, INK[0], .9]].forEach(function(o){ g.lineWidth = o[0]; g.strokeStyle = o[1]; g.globalAlpha = o[2]; [G, D].forEach(function(M){ g.beginPath(); trace(M); g.stroke(); }); });
+    g.fillStyle = INK[1]; for(var u = 7 + RT.f % 16; u < s * .8; u += 16){ q = at(u); var nn = [q.t[1], -q.t[0]], C0 = [[-1, -1.4], [0, .9], [1, -1.4], [1, -2.3], [0, 0], [-1, -2.3]].map(function(o){ return P(q.p[0] + nn[0] * o[0] + q.t[0] * o[1], q.p[1] + nn[1] * o[0] + q.t[1] * o[1], q.p[2]); }); if(C0.some(function(o){ return !o; })) continue; g.globalAlpha = .62 * cl((u - 6) / 8, 0, 1) * cl((s * .8 - u) / 40, 0, 1); g.beginPath(); trace(C0); g.closePath(); g.fill(); }
+  }
+  // fondue sur les bords, et l'intensité générale
+  g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; var m = RT.a; [[0, 0, 0, h0, [[0, 0], [.16, m], [.8, m], [1, 0]]], [0, 0, w0, 0, [[0, 0], [.16, 1], [.84, 1], [1, 0]]]].forEach(function(o){ var f = g.createLinearGradient(o[0], o[1], o[2], o[3]); o[4].forEach(function(c){ f.addColorStop(c[0], 'rgba(0,0,0,' + c[1] + ')'); }); g.fillStyle = f; g.fillRect(0, 0, w0, h0); });
+}
+
 /* ---------- affichage ---------- */
 function build(){
   if(box) return; box = d.createElement('div'); box.id = 'cuGuide'; box.setAttribute('role', 'status');
@@ -121,7 +168,7 @@ function build(){
   box.querySelector('.gd-x').addEventListener('click', function(e){ e.stopPropagation(); stop(); }); C.box.appendChild(box); cv = box.firstChild; size(HF); ink();
 }
 function put(q, v){ var e = box.querySelector(q); if(e.__v !== v){ e.__v = v; e.textContent = v; e.hidden = !v; } }
-function show(a, b, c, k){ put('.gd-d', a); put('.gd-t', b || ''); put('.gd-n', c || ''); if(box.className !== k) box.className = k; }
+function show(a, b, c, k){ put('.gd-d', a); put('.gd-t', b || ''); put('.gd-n', c || ''); k += RT.on ? ' is-road' : ''; if(box.className !== k) box.className = k; }
 // où sauter pour finir au plus près, parmi les repères orbitaux et les points de saut notés sur la map : dit seulement quand le saut fait gagner beaucoup.
 // C'est le joueur qui saute. via = le repère orbital d'où ce point est visible, quand la planète le cache depuis sa position.
 function saut(x){ var h = S.hop === undefined ? S.hop = S.p.hop || G.hop(S.p, S.l) : S.hop; if(!h || x && (x.est || x.d <= 8e4 || h.m >= x.d * .7)) return null; h.via = x && !h.om ? G.via(S.fix, h) : null; return h; }
@@ -147,12 +194,14 @@ function mesure(n){
 var B = null;   // appli 0.5.14 : processus passés en priorité, et priorité obtenue sur la carte graphique
 function loop(n){
   if(!S) return; raf = requestAnimationFrame(loop); if(!S.p) return; var dt = Math.min(1, (n - last) / 1000); if(dt < .004) return; last = n;
+  if(routeOk()) RT.ok = n; else if(RT.on && (S.st !== 'fly' || !(C.route && C.route()) || n - RT.ok > 700)) routeOn(false);   // un état isolé sans cap ne l'efface pas
   if(S.st === 'in'){ var k = (n - S.in) / 1300, o = cl((n - S.in - S.hold) / 450, 0, 1); if(k < 1.1 || o > 0) shutter(cl(k, 0, 1), o); box.style.opacity = 1 - o; if(o >= 1) suite(); return; }
   if(S.st === 'fly'){
     guess(); var x = gap(); if(reached(x)){ arrive(); return; }
     var h = live(n, dt); if(h == null) h = ship() ? null : head(); S.h = h == null ? null : ((h % 360) + 360) % 360; mesure(n);
     S.ang = S.h == null ? null : off(x.brg, S.h); var al = S.ang != null && Math.abs(S.ang) < (S.al ? 10 : 6); if(al !== S.al){ S.al = al; was = 0; } if(n - was > 200){ was = n; draw(); }
   }
+  if(routeOk() && !d.documentElement.classList.contains('live')){ routeOn(true); road(n, dt, gap()); return; }
   // à 60 images par seconde quand ça tourne, 30 sinon
   var key = S.ang == null ? 'x' : S.ang.toFixed(1); if(key === S.key && n - drawn < 32) return; S.key = key; drawn = n; ribbon(n);
 }
@@ -179,11 +228,11 @@ function start(p, R){
   var t0 = Date.now(); Promise.all([C.sb.rpc('org_places'), C.sb.rpc('org_zones')]).then(function(rr){ if(S !== me) return; var D = rr[0] && rr[0].data, zs = rr[1] && rr[1].data, x = D && (D.places || []).filter(function(q){ return q.id === id && G.get(q.w); })[0]; if(x) x.hop = G.hop(x, D.places); if(x) x.zone = (Array.isArray(zs) ? zs : []).filter(function(z){ return z.pid === id; })[0] || null; else x = zoned(zs, id);
     if(D && D.now) G.skew(Math.round(D.now - (t0 + Date.now()) / 2), Date.now() - t0); if(x) go(x); else { C.toast(D ? T().gone : T().bad, true); suite(); } }, function(){ if(S === me){ stop(); C.toast(T().bad, true); } });
 }
-function stop(){ if(!S) return; S = null; pic = null; cancelAnimationFrame(raf); if(box){ box.remove(); box = cv = g = null; } arm(); C.changed(); }
+function stop(){ if(!S) return; routeOn(false); S = null; pic = null; cancelAnimationFrame(raf); if(box){ box.remove(); box = cv = g = null; } arm(); C.changed(); }
 
 var vt = 0;   // dernier état avec un vaisseau : un état isolé sans lui ne fait pas disparaître le ruban
 w.CUGuide = {
   init:function(o){ C = o; if(!C.api) return; C.api.on('cu:pos', onPos); C.api.on('cu:boost', function(m){ B = m && m.on ? m : null; }); C.api.on('cu:tele', function(m){ if(!m) return; if(m.state){ linked = m.state === 'on'; if(!linked){ H = null; K.q = []; } } if(m.hud){ var h0 = H; H = m.hud; sample(); if(H.v) vt = performance.now(); else if(h0 && h0.v && performance.now() - vt < 700) H = Object.assign({}, H, { v:h0.v }); } }); w.addEventListener('cu-look', function(){ if(box) requestAnimationFrame(function(){ if(box){ ink(); drawn = 0; S.key = ''; } }); }); },
-  start:start, stop:stop, on:function(){ return S ? S.id : null; }, can:can, listen:function(f){ wait = f || null; arm(); }, say:function(m, bad){ C.toast(m, bad); if(!bad && C.tick) C.tick(); }, waiting:function(){ return !!wait; }, game:function(){ C.fold(); }, name:function(){ return S && S.p ? S.p.n : ''; }, _:function(){ return S; }
+  start:start, stop:stop, zones:zones, on:function(){ return S ? S.id : null; }, can:can, listen:function(f){ wait = f || null; arm(); }, say:function(m, bad){ C.toast(m, bad); if(!bad && C.tick) C.tick(); }, waiting:function(){ return !!wait; }, game:function(){ C.fold(); }, name:function(){ return S && S.p ? S.p.n : ''; }, _:function(){ return S; }
 };
 })();

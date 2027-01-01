@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2027-01-01-route', at:'2027-01-01',
+    fr:{ t:'Le GPS dessine la route devant toi', s:'Dans ton vaisseau, une route part de ton nez et tourne vers le lieu : tu la suis, c\'est tout. Elle s\'efface presque quand tu es bien aligné. Tu préfères l\'ancien ruban ? Réglages de l\'overlay, GPS.' },
+    en:{ t:'The GPS draws the road ahead of you', s:'In your ship, a road starts at your nose and turns towards the place: just follow it. It nearly fades out once you are lined up. Prefer the old ribbon? Overlay settings, GPS.' },
+    site:['map'], overlay:['map'] },
   { id:'2027-01-01-biomes', at:'2027-01-01',
     fr:{ t:'La Map montre les biomes', s:'Un interrupteur, et la planète se colore : désert, forêt, glace, zone acide… sur 26 planètes et lunes. Survole pour lire le biome, clique pour n\'allumer que lui. Et le GPS te dit d\'abord où sauter : il connaît aussi les points de saut notés sur la Map.' },
     en:{ t:'The Map shows biomes', s:'One switch, and the planet lights up: desert, forest, ice, acid land… on 26 planets and moons. Hover to read the biome, click to light up only that one. And the GPS now tells you where to jump first: it knows the jump points saved on the Map too.' },

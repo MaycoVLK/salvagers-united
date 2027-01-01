@@ -15,6 +15,10 @@
      site    : clés des étapes de cu-tour.js · overlay : clés (k) des étapes de la visite de l'overlay (TSTEPS, cu-ov.js)
    ===================================================================== */
 window.CU_NEWS = [
+  { id:'2027-01-01-biomes', at:'2027-01-01',
+    fr:{ t:'La Map montre les biomes', s:'Un interrupteur, et la planète se colore : désert, forêt, glace, zone acide… sur 26 planètes et lunes. Survole pour lire le biome, clique pour n\'allumer que lui. Et le GPS te dit d\'abord où sauter : il connaît aussi les points de saut notés sur la Map.' },
+    en:{ t:'The Map shows biomes', s:'One switch, and the planet lights up: desert, forest, ice, acid land… on 26 planets and moons. Hover to read the biome, click to light up only that one. And the GPS now tells you where to jump first: it knows the jump points saved on the Map too.' },
+    site:['biomes'], overlay:['biomes'] },
   { id:'2026-12-31-data', at:'2026-12-31',
     fr:{ t:'Vends tes bons coins : les data packages', s:'Un filon, une grotte, une épave ? Mets tes lieux en vente sur le Market. L\'acheteur voit les ressources, jamais les positions. Quand tu valides le paiement, les lieux tombent sur sa Map, pour lui seul.' },
     en:{ t:'Sell your best spots: data packages', s:'A deposit, a cave, a wreck? Put your places on sale on the Market. Buyers see the resources, never the positions. When you confirm the payment, the places land on their Map, for them alone.' },

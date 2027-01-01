@@ -10,6 +10,7 @@
        T.dive(zone, { me, cut }) · T.rise() · T.mode('3d' | 'plan') · T.view() → globe | plonge | ile | vol
        T.trace(x, y) → { km2, km, top, px, py, r:[contours], has(x, y) } · T.poly(80) : la côte simplifiée · T.clear()
        T.me, T.to = { x, y, z } | null  · T.plots([{ id, poly, c }]) en mètres · T.fly(A, B, fini) · T.stop()
+       T.biomes(image, couleurs | rien) · T.seul(k | -1) · T.sous() → { x, y, b } : les biomes de l'astre (cu-biomes.js), une teinte par zone ; zone sous la souris, null sur l'eau
        T.loc(la, lo) / T.geo(x, y) / T.alt(x, y) · T.at([x, y, z]) → pixels · T.nail(la, lo) → pixels sur le globe · T.photo(la0, lo0) → vue du dessus calée
    Unités : l'île est en mètres (x est, y nord, z haut) autour du centre de sa zone ; le globe a un rayon de 1.
    Le relief vient des fichiers du jeu, calculé par nos soins (api/_relief.js) : ni texture, ni fichier du jeu. JAMAIS de télémétrie ici.
@@ -39,12 +40,14 @@ const look=(e,c,u)=>{const z=nz(sub(e,c)),x=nz(cr(u,z)),y=cr(z,x);return new Flo
 
 const TN='uniform vec4 te;vec3 tn(vec3 c){return mix(c,dot(c,vec3(.35,.5,.15))*te.rgb*1.15,te.a);}\n';
 const HASH='float ha(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n';
-const pGlobe=prog(`layout(location=0)in vec4 a;layout(location=1)in float h;uniform mat4 m;uniform vec3 e;uniform float dpr,al,na,t,gros;out float o;out vec3 c;
+const pGlobe=prog(`layout(location=0)in vec4 a;layout(location=1)in float h;layout(location=2)in float bi;uniform mat4 m;uniform vec3 e,fr,pal[12];uniform float dpr,al,na,t,gros,cu,seul[12];out float o;out vec3 c;
 void main(){vec3 n=a.xyz;float r=1.+max(h-.15,0.)*.035;vec3 q=mix(n*(1.6+a.w*3.),n*r,na);gl_Position=m*vec4(q,1.);float d=distance(e,q),f=dot(n,normalize(e-q));
 bool ter=h>.15;vec3 vu=normalize(e),co=normalize(cross(vec3(0.,0.,1.),vu));float jour=smoothstep(-.5,.9,dot(n,normalize(vu*.5-co*.8+vec3(0.,0.,.4))));
 gl_PointSize=clamp((ter?2.5+h*1.6:1.3)*dpr*gros*2.1/pow(d,.75),1.,9.*dpr*gros);
 c=ter?mix(vec3(.62,.6,.57),vec3(1.,.97,.92),smoothstep(.3,1.,h))*(.3+.95*jour):vec3(.36,.42,.5)*(.4+.6*jour);
-o=(ter?.95:.42)*al*smoothstep(-.02,.25,f)*mix(.6+.4*sin(t*2.+a.w*40.),1.,ter?1.:.4);if(na<1.)o=al*na*(ter?.9:.4);}`,
+o=(ter?.95:.42)*al*smoothstep(-.02,.25,f)*mix(.6+.4*sin(t*2.+a.w*40.),1.,ter?1.:.4);
+if(ter&&cu>0.){int i=int(bi+.5);float w=cu*1.25-acos(clamp(dot(n,fr),-1.,1.))/3.1416-a.w*.06,k=smoothstep(0.,.1,w),z=seul[i],l=(.5+.55*jour)*(.72+.4*h);vec3 p=mix(vec3(dot(pal[i],vec3(.3,.5,.2)))*.5,pal[i],z)*l;c=mix(c,p+vec3(.55)*(1.-smoothstep(.1,.26,w)),k);gl_PointSize*=1.+k*(.22+.16*z)+.9*k*(1.-smoothstep(.06,.24,w));o*=mix(1.,.2+.8*z,k);}
+if(na<1.)o=al*na*(ter?.9:.4);}`,
 `in float o;in vec3 c;out vec4 f;${TN}void main(){vec2 p=gl_PointCoord-.5;float d=length(p);f=vec4(tn(c),o*smoothstep(.5,.32,d));}`);
 const pBoule=prog(`layout(location=0)in vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a,.999,1.);}`,
 `in vec2 v;out vec4 f;uniform vec3 e,X,Y,Z,cib;uniform vec2 k;uniform vec3 fo,ac;uniform float al,t,pl;${HASH}${TN}
@@ -86,13 +89,20 @@ const quad=vao([[new Float32Array([-1,-1,1,-1,-1,1,1,1]),2]]),fx=vao([[new Float
 const pPar=prog(`layout(location=0)in vec4 a;layout(location=1)in vec4 c;uniform mat4 m;uniform float ht;out float k;out vec4 q;void main(){k=a.w;q=c;gl_Position=m*vec4(a.xy,a.z*${ZX.toFixed(1)}+2.+a.w*ht,1.);}`,`in float k;in vec4 q;out vec4 f;uniform float al,on;void main(){float z=q.a>.5&&abs(q.a-on)<.1?1.6:1.;f=vec4(q.rgb,min(1.,(k<.06?1.:pow(1.-k,1.8)*.5*z)*al));}`);
 
 /* ---------- données ---------- */
-let globeV=null,nbG=0,gros=1,astre=null;const globes=new Map;
-function globe(o,pts){if(astre===o.id&&globeV)return;astre=o.id;RP=o.r;const fini=(A,B,g)=>{if(astre!==o.id)return;const v=vao([[new Float32Array(A),4],[new Float32Array(B),1]]);globes.set(o.id,[v,B.length,g]);pose(o.id)};
+let globeV=null,nbG=0,gros=1,astre=null;const globes=new Map,sols=new Map;
+function globe(o,pts){if(astre===o.id&&globeV)return;astre=o.id;coupe(bc,['cu']);bc.cu=0;carte=null;RP=o.r;const fini=(A,B,g)=>{if(astre!==o.id)return;const v=vao([[new Float32Array(A),4],[new Float32Array(B),1]]);globes.set(o.id,[v,B.length,g,A]);pose(o.id)};
  function pose(id){const g=globes.get(id);globeV=g[0];nbG=g[1];gros=g[2];gc.na=calme?1:0;va(gc,{na:1},vue1?1300:2400,eo);vue1=1;reveil()}
  if(globes.has(o.id)){pose(o.id);return}globeV=null;
  if(pts){const A=[],B=[];for(const p of pts){A.push(p[2],p[0],-p[1],Math.random());B.push(.17+p[3]*.8)}fini(A,B,petit?1.5:2);return}
  const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const p=x.getImageData(0,0,i.width,i.height).data,IW=i.width,IH=i.height,n=petit||opt.ov?70000:150000,A=[],B=[],ga=Math.PI*(3-Math.sqrt(5));
-  for(let i=0;i<n;i++){const z=1-2*(i+.5)/n,r=Math.sqrt(1-z*z),a=i*ga,u=(a/(2*Math.PI))%1,v=.5-Math.asin(z)/Math.PI,h=p[(Math.floor(v*(IH-.1))*IW+Math.floor(u*IW))*4]/255;if(h<=.155&&i%4)continue;A.push(Math.cos(a)*r,Math.sin(a)*r,z,Math.random());B.push(h)}fini(A,B,petit||opt.ov?1.35:1)};i.src='/relief/'+o.id+'.webp'}
+  for(let i=0;i<n;i++){const z=1-2*(i+.5)/n,r=Math.sqrt(1-z*z),a=i*ga,u=(a/(2*Math.PI))%1,v=.5-Math.asin(z)/Math.PI,h=p[(Math.floor(v*(IH-.1))*IW+Math.floor(u*IW))*4]/255;if(h<=.155&&i%4)continue;A.push(Math.cos(a)*r,Math.sin(a)*r,z,Math.random());B.push(h)}sols.set(o.id,{w:IW,h:IH,d:Uint8Array.from({length:IW*IH},(_,k)=>p[k*4])});fini(A,B,petit||opt.ov?1.35:1)};i.src='/relief/'+o.id+'.webp'}
+/* les biomes : une petite carte de zones (gris = numéro x 16 + 8), une couleur par zone ; la teinte part du point qu'on regarde et gagne tout l'astre */
+const bc={cu:0},bs=Array.from({length:12},()=>({v:1})),pal=new Float32Array(36);let carte=null,front=[1,0,0];
+function biomes(src,cols){const id=astre;if(!src){va(bc,{cu:0},500);carte=null;return}const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const p=x.getImageData(0,0,i.width,i.height).data,m={w:i.width,h:i.height,d:new Uint8Array(i.width*i.height)};for(let k=0;k<m.d.length;k++)m.d[k]=p[k*4]>>4;
+ const met=()=>{const g=globes.get(id);if(astre!==id)return;if(!g){setTimeout(met,60);return}if(!g[4]){const A=g[3],n=g[1],B=new Float32Array(n);for(let k=0;k<n;k++){const u=(Math.atan2(A[k*4+1],A[k*4])/(2*Math.PI)+1)%1,v=.5-Math.asin(cl(A[k*4+2],-1,1))/Math.PI;B[k]=m.d[Math.min(m.h-1,v*m.h|0)*m.w+Math.min(m.w-1,u*m.w|0)]}gl.bindVertexArray(g[0]);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,B,gl.STATIC_DRAW);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,0,0);gl.bindVertexArray(null);g[4]=1}
+ carte=m;cols.forEach((q,k)=>{for(let e=0;e<3;e++)pal[k*3+e]=parseInt(q.slice(1+e*2,3+e*2),16)/255});seul(-1);front=dirG(gc.la,gc.lo);bc.cu=0;va(bc,{cu:1},2200,t=>t)};met()};i.src=src}
+function seul(k){bs.forEach((b,i)=>va(b,{v:k<0||k===i?1:0},380))}
+function sous(){const g=mire&&!glisse&&sc==='globe'?pique(mire):null;if(!g||!carte)return null;const u=((g.lo%360)+360)%360/360,s=sols.get(astre),e=s&&s.d[Math.min(s.h-1,(.5-g.la/180)*s.h|0)*s.w+Math.min(s.w-1,u*s.w|0)]<=39;return e?null:{x:mire[0],y:mire[1],b:carte.d[Math.min(carte.h-1,(.5-g.la/180)*carte.h|0)*carte.w+Math.min(carte.w-1,u*carte.w|0)]}}
 let vue1=0;
 function tex(int,fmt,typ,w,d,fil){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,int,w,w,0,fmt,typ,d);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,fil);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return t}
 let maille=null,nbM=0,nuage=null,nbP=0,maL=null,nbL=0,nuL=null,nbN=0;
@@ -194,7 +204,7 @@ function image(n){raf=0;if(mort)return;if(!cv.isConnected||document.hidden){retu
  const a=W/HH;if(sc==='globe'){suit+=((auto&&!glisse&&!calme&&!opt.ov&&!T_.calm&&!mire?1:0)-suit)*Math.min(1,dt*4);gc.lo-=2.1*dt*suit}
  PG=null;if(gc.al>.002){const d=gc.d*mix(1,Math.max(1,.86*HH/(Wc-ox)+.2),sm(1.2,3,gc.d)),k=dirG(gc.la,gc.lo),e=k.map(x=>x*d),v=look(e,[0,0,0],[0,0,1]),m=mul(persp(FOV,a,.0008,14),v),t=Math.tan(FOV/2);PG=m;EG=e;
   gl.disable(gl.DEPTH_TEST);gl.useProgram(pBoule.p);let u=pBoule.u;gl.uniform4fv(u.te,TE);gl.uniform3fv(u.fo,FO);gl.uniform3fv(u.ac,AC);gl.uniform3fv(u.e,e);gl.uniform3f(u.X,v[0],v[4],v[8]);gl.uniform3f(u.Y,v[1],v[5],v[9]);gl.uniform3f(u.Z,v[2],v[6],v[10]);gl.uniform2f(u.k,t*a,t);gl.uniform1f(u.al,gc.al);gl.uniform1f(u.t,T);gl.uniform3fv(u.cib,cib);gl.uniform1f(u.pl,gc.pl);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  if(globeV){gl.useProgram(pGlobe.p);u=pGlobe.u;gl.uniform4fv(u.te,TE);gl.uniformMatrix4fv(u.m,false,m);gl.uniform3fv(u.e,e);gl.uniform1f(u.gros,gros);gl.uniform1f(u.dpr,dpr*Math.min(1.3,HH/760));gl.uniform1f(u.al,gc.al);gl.uniform1f(u.na,gc.na);gl.uniform1f(u.t,T);gl.bindVertexArray(globeV);gl.drawArrays(gl.POINTS,0,nbG)}}
+  if(globeV){gl.useProgram(pGlobe.p);u=pGlobe.u;gl.uniform4fv(u.te,TE);gl.uniformMatrix4fv(u.m,false,m);gl.uniform3fv(u.e,e);gl.uniform1f(u.gros,gros);gl.uniform1f(u.dpr,dpr*Math.min(1.3,HH/760));gl.uniform1f(u.al,gc.al);gl.uniform1f(u.na,gc.na);gl.uniform1f(u.t,T);gl.uniform1f(u.cu,bc.cu);if(bc.cu>0){gl.uniform3fv(u['pal[0]'],pal);gl.uniform1fv(u['seul[0]'],bs.map(b=>b.v));gl.uniform3fv(u.fr,front)}gl.bindVertexArray(globeV);gl.drawArrays(gl.POINTS,0,nbG)}}
  P3=null;if(ile&&ic.al>.002){const o=ile;
   if(vol){const x=cl((n-vol.t0-(calme?0:900))/vol.ms,0,1);vol.k=x<.5?2*x*x*(1.5-x):1-2*(1-x)*(1-x)*(1.5-(1-x));if(x>=1)stop()}
   const c=cam(),v=look(c.e,c.c,c.u),ch=vol?1.35:1,m=mul(persp(FOV*ch,a,vol?8:Math.max(5,ic.d*.02),Math.max(6e4,ic.d*4)),v);P3=m;let u;
@@ -246,7 +256,7 @@ function geo(x,y){const d=Math.hypot(x,y)/RP,b=Math.atan2(x,y),p=ile.la*D,q=Math
 // les couleurs du style en cours : accent (couleur du canvas), fond (--kd), et une seule encre pour Rétro
 function paint(){const s=getComputedStyle(cv),rgb=x=>(String(x).match(/[\d.]+/g)||[]).slice(0,3).map(Number),c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});c.canvas.width=c.canvas.height=1;c.fillStyle=s.color;c.fillRect(0,0,1,1);AC=[...c.getImageData(0,0,1,1).data].slice(0,3).map(x=>x/255);
  const k=rgb(s.getPropertyValue('--kd')),w=rgb(s.getPropertyValue('--kw')),H0=document.documentElement,r=H0.getAttribute('data-look')==='retro'&&H0.getAttribute('data-pal')!=='couleur';FO=(k.length===3?k:[8,9,11]).map(x=>x/255*.88);TE=r&&w.length===3?[...w.map(x=>x/255*1.05),1]:[1,1,1,0];const lu=(FO[0]*.35+FO[1]*.5+FO[2]*.15)*1.15;FT=TE[3]?TE.slice(0,3).map(x=>x*lu):FO;reveil()}
-const T_={hov:0,hot:0,calm:false,globe,pins:l=>{pins=l;reveil()},aim,free,dive,rise,trace,clear,sec,poly,mode:setMode,plots,fly,stop,recule,at,nail,loc,geo,alt:(x,y)=>alt(ile,x,y)+ile.so,photo,paint,kick:reveil,vise,loin:q=>!!ile&&loin(ile,q.x,q.y),
+const T_={biomes,seul,sous,hov:0,hot:0,calm:false,globe,pins:l=>{pins=l;reveil()},aim,free,dive,rise,trace,clear,sec,poly,mode:setMode,plots,fly,stop,recule,at,nail,loc,geo,alt:(x,y)=>alt(ile,x,y)+ile.so,photo,paint,kick:reveil,vise,loin:q=>!!ile&&loin(ile,q.x,q.y),
  view:()=>sc,get mire(){return sc==='globe'&&!glisse?mire:null},get sel(){return mode},get zone(){return ile},get iso(){return zon},get trip(){return vol&&{m:Math.max(0,vol.L*(1-vol.k)),brg:vol.brg/D,cap:(()=>{const k=cam();return Math.atan2(k.c[0]-k.e[0],k.c[1]-k.e[1])/D})()}},get ready(){return ic.so},set me(p){moiDe(p);reveil()},get me(){return moi},set to(p){but=p;reveil()},get to(){return but},cote:x=>{if(x!==oxT){oxT=x;reveil()}},size:()=>[Wc-ox,HH],
  // pour cu-ciel.js : rayon du globe à l'écran, distance de la caméra, centre ; couleurs du style ; angle ; nuit = le ciel est devant, on ne dessine plus
  rayon:x=>{const g=x||gc.d,d=g*mix(1,Math.max(1,.86*HH/(Wc-ox)+.2),sm(1.2,3,g));return[HH/2/Math.tan(FOV/2)/Math.sqrt(d*d-1),d,(Wc-ox)/2,HH/2]},tons:()=>({AC,TE,FT}),pose:(lo,la)=>{coupe(gc,['lo','la','d']);gc.lo=lo;gc.la=la;gc.d=3.3;auto=true},get pret(){return!!globeV&&gc.na>.98},nuit:false,_:{gc,ic}};

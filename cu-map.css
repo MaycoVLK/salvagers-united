@@ -207,3 +207,23 @@ html[data-look="bord"] .pk-in{ --kink:#efeadb; --text-2:#dcd6c4; color:#ffa02e; 
 .pm-gb{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .35s var(--e); } .pm-gb > div{ min-height:0; overflow:hidden; } .pm-gr.on .pm-gb{ grid-template-rows:1fr; } .pm-gb .pm-li{ background:color-mix(in srgb, var(--a) 4%, transparent); } .pm-vide .btn{ margin-top:14px; } .pm-cd small{ font-size:13px; color:var(--ink2); }
 @media (prefers-reduced-motion:reduce){ .pm-gb, .pm-ch{ transition:none !important; } }
 html[data-look="bord"] .pm .pm-tag button.pm-te:not(#_#_#_){ color:#1d1e1a; background:var(--l-a); }
+
+/* ---------- les biomes : un interrupteur sous le nom de la planète, et sa légende (cu-biomes.js) ---------- */
+.tr-bio{ width:232px; margin-top:10px; } .tr-bio[hidden]{ display:none; }
+.pm .tr-bio button:not(#_){ display:flex; align-items:center; gap:12px; width:100%; min-height:44px; padding:0; border:0; background:none; box-shadow:none; color:var(--ink); text-align:left; cursor:pointer; transition:opacity .25s, color .2s; }
+.pm .tr-bio .tb-sw:not(#_){ width:auto; font-family:var(--f-hud); font-weight:700; font-size:19px; }
+.tb-sw i{ position:relative; flex:none; width:46px; height:24px; background:rgb(var(--kd, 15 16 19) / .7); box-shadow:inset 0 0 0 1.5px var(--line2); transition:background .25s; } .tb-sw i::after{ content:''; position:absolute; left:4px; top:4px; width:16px; height:16px; background:var(--ink); transition:transform .35s var(--e), background .25s; }
+.tb-sw[aria-checked="true"] i{ background:var(--a); } .tb-sw[aria-checked="true"] i::after{ transform:translateX(22px); background:var(--kon, var(--on-accent)); }
+.tr-bio ul{ list-style:none; margin:4px 0 0; padding:0; display:grid; } .tr-bio li{ position:relative; animation:tbIn .5s var(--e) calc(var(--i) * 55ms) both; } @keyframes tbIn{ from{ opacity:0; transform:translateX(-14px); } }
+.pm .tr-bio li button:not(#_){ min-height:38px; gap:10px; font-family:var(--f-body, inherit); font-weight:500; font-size:16px; line-height:1.15; text-shadow:0 0 10px rgb(var(--kd, 8 9 11)), 0 0 4px rgb(var(--kd, 8 9 11)); }
+.tr-bio canvas{ flex:none; width:28px; height:20px; color:var(--ink); } .tr-bio li span{ flex:1; } .tr-bio li b{ font-weight:600; font-size:15px; color:var(--ink2); font-variant-numeric:tabular-nums; }
+.tr-bio li button::before{ content:''; position:absolute; left:-14px; top:9px; bottom:9px; width:3px; background:var(--a); opacity:0; transition:opacity .15s; } .tr-bio li :is(.is-vu, [aria-pressed="true"])::before{ opacity:1; }
+.pm .tr-bio.is-un li button:not(#_, [aria-pressed="true"], :hover, :focus-visible){ opacity:.45; } .pm .tr-bio li button[aria-pressed="true"]:not(#_){ font-weight:700; }
+.tr-mire em{ display:block; font-style:normal; font-size:1.2em; color:var(--a); } .tr-mire em:empty{ display:none; } .tr-mire:has(em:not(:empty)) b{ top:-26px !important; }
+html[data-look="bord"] .pm-map.is-tr .tr-bio :is(button, li span):not(#_#_#_#_){ color:#efeadb; } html[data-look="bord"] .pm-map.is-tr .tr-bio li b:not(#_#_#_#_){ color:#b9b3a2; } html[data-look="bord"] .pm-map.is-tr .tr-mire em:not(#_#_#_#_){ color:#ffa02e; }
+html[data-look="bord"] .tb-sw i{ background:#26221a; box-shadow:inset 0 0 0 1.5px #5d5645; border-radius:12px; } html[data-look="bord"] .tb-sw i::after{ background:#efeadb; border-radius:50%; } html[data-look="bord"] .tb-sw[aria-checked="true"] i{ background:#ffa02e; } html[data-look="bord"] .tb-sw[aria-checked="true"] i::after{ background:#1a0b00; }
+@media (max-width:560px){ .is-tr .pm-w:has(.tr-bio ul){ max-width:none; right:0; } .tr-bio:has(ul){ width:100%; } .tr-bio ul{ display:flex; gap:6px; margin:6px 0 0 -16px; padding:0 16px; overflow-x:auto; scrollbar-width:none; background:none; } .tr-bio li{ flex:none; } .tr-bio li b, .tr-bio li button::before{ display:none; } .pm .tr-bio li button:not(#_){ min-height:42px; padding:0 14px 0 10px; font-size:15px; white-space:nowrap; background:rgb(var(--kd, 8 9 11) / .86); } }
+@media (max-height:700px) and (min-width:561px){ .tr-bio{ margin-top:2px; } .pm .tr-bio li button:not(#_){ min-height:32px; } }
+@media (prefers-reduced-motion:reduce){ .tr-bio li, .tb-sw i::after{ animation:none; transition:none; } }
+html[data-look="bord"] .tr-bio ul{ background:none; } @media (max-width:560px){ html[data-look="bord"] .pm .tr-bio li button:not(#_#_#_#_){ background:#12100c; } }
+@media (min-width:561px){ html:not([data-look="bord"]) .is-tr .pm-w:has(.tr-bio ul){ margin:-14px 0 0 -18px; padding:14px 18px 10px; background:rgb(var(--kd, 8 9 11) / .84); } html:not([data-look="bord"]) .is-tr .pm-w:has(.tr-bio ul)::before{ content:none; } .tr-bio li button::before{ left:-18px !important; } }

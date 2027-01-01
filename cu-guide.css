@@ -10,7 +10,7 @@ html[data-look="bord"] #cuGuide{ --gd-c:var(--l-a); } html[data-look="retro"] #c
 #cuGuide canvas{ display:block; width:420px; color:var(--gd-c); }
 #cuGuide :is(b, span, small):not(#_#_){ -webkit-text-stroke:4px rgba(0, 0, 0, .6); paint-order:stroke fill; stroke-linejoin:round; text-shadow:none !important; }
 .gd-h{ display:flex; align-items:baseline; justify-content:center; gap:10px; } .gd-d{ font-family:var(--f-hud); font-weight:700; font-size:30px; line-height:1.1; font-variant-numeric:tabular-nums; } .gd-e{ font-family:var(--f-hud); font-weight:600; font-size:17px; opacity:.8; font-variant-numeric:tabular-nums; }
-.gd-t{ margin-top:5px; max-width:350px; font-size:17px; font-weight:600; line-height:1.3; } .is-act .gd-t{ color:color-mix(in srgb, var(--gd-c) 62%, #fff); } .gd-n{ margin-top:3px; max-width:350px; font-size:14px; font-weight:500; line-height:1.35; opacity:.85; }
+.gd-t{ margin-top:5px; max-width:400px; font-size:17px; font-weight:600; line-height:1.3; } .is-act .gd-t{ color:color-mix(in srgb, var(--gd-c) 62%, #fff); } .gd-n{ margin-top:3px; max-width:340px; font-size:14px; font-weight:500; line-height:1.35; opacity:.85; }
 #cuGuide [hidden]{ display:none; } #cuGuide:is(.is-ask, .is-in) .gd-d{ font-size:22px; line-height:1.3; }
 #cuGuide kbd{ all:unset; display:inline-block; padding:0 .4em; border:1.500px solid var(--gd-c); background:rgba(7, 9, 12, .82); color:var(--gd-c); font:inherit; font-size:.92em; line-height:1.35; -webkit-text-stroke:0; }
 #cuGuide .gd-n kbd{ padding:0; border:0; background:none; }

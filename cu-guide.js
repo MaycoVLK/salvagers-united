@@ -25,7 +25,7 @@ var TX = {
 };
 function T(){ return TX[C && C.lang() === 'en' ? 'en' : 'fr']; }
 function fill(s, o){ return s.replace(/\{(\w)\}/g, function(m, k){ return o[k]; }); }
-function dist(m){ var L = C.lang() === 'en' ? 'en-GB' : 'fr-FR'; return m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toLocaleString(L, { maximumFractionDigits:m < 1e5 ? 1 : 0, minimumFractionDigits:m < 1e5 ? 1 : 0 }) + ' km'; }
+function dist(m){ var L = C.lang() === 'en' ? 'en-GB' : 'fr-FR'; return m < 1000 ? Math.round(m / 10) * 10 + '\u00a0m' : (m / 1000).toLocaleString(L, { maximumFractionDigits:m < 1e5 ? 1 : 0, minimumFractionDigits:m < 1e5 ? 1 : 0 }) + '\u00a0km'; }
 function off(a, b){ return ((a - b + 540) % 360) - 180; }
 function cl(v, a, b){ return Math.max(a, Math.min(b, v)); }
 function can(){ return !!(C && C.api && C.api.loc); }
